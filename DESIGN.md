@@ -173,6 +173,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 | Flyfoto (kart og 3D) | Esri World Imagery (`ibasemaps-api.arcgis.com`): Esri, Vantor, Earthstar Geographics, GIS User Community. Nøkkel i `public/nokler.js` | Esris vilkår; ikke lagret for bruk uten nett |
 | Høydedata (3D-prototype) | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) på AWS (Mapzen m.fl., [kildeliste](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)); over Karmøy Kartverkets 10 m terrengmodell | Åpne data; Kartverket CC BY 4.0 |
 | Nattlys (3D) | [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api), laget `VIIRS_Night_Lights` (2016, Suomi NPP); svak glød og simulerte lysprikker med tetthet etter lysstyrken (`public/nattlys.js`) | NASA-data, fri bruk med kreditering |
+| Veien til vannet (kart og 3D) | Esri ArcGIS routing (`route-api.arcgis.com`), egen nøkkel `ESRI_RUTE_NØKKEL` i `public/nokler.js` (bare Routing, referrer). Startstedet sendes til Esri | Esris vilkår; ruter lagres ikke |
 | Kartbibliotek | [Leaflet](https://leafletjs.com/) 1.9 | BSD-2 |
 | 3D-kart (prototype) | [MapLibre GL JS](https://maplibre.org/) 6.22.0, `public/vendor/maplibre/` | BSD-3 |
 | Database | [SQLite WASM](https://sqlite.org/wasm) 3.54.1 | Apache-2.0 |

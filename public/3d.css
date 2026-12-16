@@ -87,6 +87,13 @@
 .liten-knapp:active { transform: scale(0.97); }
 .forbehold { font-size: 0.75rem; margin: 6px 0 0; }
 
+/* Valg for veien: startsted, «Fly veien» og «Skjul» */
+.vei-valg3d { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.vei-valg3d[hidden] { display: none; }
+.vei-valg3d .fart-knapp { flex: 1 1 auto; padding: 0 10px; }
+.vei-valg3d .fart-knapp[hidden] { display: none; }
+#vei-knapp[aria-expanded="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+
 /* Fart: tre knapper som én gruppe, valgt knapp fylt */
 .fart-rad { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 .fart-rad > span { margin: 0 4px 0 0; font-size: 0.85rem; }
@@ -156,6 +163,7 @@
 	cursor: pointer;
 }
 .nabo3d .status-prikk { width: 8px; height: 8px; border-width: 1px; }
+.nabo-skjult .nabo3d { visibility: hidden; }
 
 .melding3d {
 	position: fixed;

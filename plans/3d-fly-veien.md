@@ -1,6 +1,6 @@
 # Fly veien i 3D
 
-> **Status: FORSLAG, rutetjenester sjekket – 2026-12-16.** Eieren ønsker å kunne «fly hele veien» i 3D når han velger
+> **Status: FERDIG (v1.0.94) – 2026-12-16.** Esri routing med egen nøkkel. Se «Slik ble det» nederst. Eieren ønsker å kunne «fly hele veien» i 3D når han velger
 > veibeskrivelse. Ikke startet. Krever avklaringer under før koding.
 
 ## Ønsket
@@ -64,3 +64,22 @@ som følger linjen med kameraet. Kilde i «© Kilder». Uten posisjon: ingen rut
 - Startpunkt: posisjonen din, eller også et fast sted (hjemme)?
 - Bil, gange eller begge?
 - Er en rutetjeneste med gratis nøkkel (som Esri-nøkkelen) greit?
+
+## Slik ble det (v1.0.94)
+- `public/rute.js` (tester i `test/rute.spec.mjs`): `hentRute`, `lesEsriRute`, `ruteTekst`,
+  `ruteSomGeojson`, `jevnePunkter`, `retning`, startsted i localStorage (`rute-startsted`).
+- **Startsted:** min posisjon, «Velg sted i kartet» (huskes som «sist valgte») eller sist valgte.
+  Utenfor området (samme grenser som 3D) blir det melding, ingen rute (eierens valg).
+- **Esri-svar sjekket 2026-12-16:** kjøreruta fra Kopervik til Nedre Buadalsvatnet er 4,6 km og
+  ca. 7 min, men slutter ca. 3 km fra vannet (nærmeste vei). Gangmodus («Walking Distance») slutter
+  samme sted: Esri har ikke stiene. Ligger startstedet nærmere vannet enn noen vei, svarer Esri med
+  0 km og tom geometri. Rette stykker i terrenget (fra start til vei og fra vei til vann) vises
+  stiplet med lengde.
+- **Nøkkelen håndheves på `Referer`** (ikke Origin): fra `localhost` svarer Esri «Invalid Token».
+  Playwright-tester må hente ruta via `route.fetch` med `referer: https://karmoyfiske.hallgeirolsen.com/`.
+  CORS: Esri svarer med `Access-Control-Allow-Origin` lik avsenderen.
+- 2D: Leaflet-linjer (hvit kant + `RUTE_FARGE`), infoboksen lukkes så veien synes.
+- 3D: kilde `rute` med lagene `rute-kant`, `rute`, `rute-terreng` (stiplet). «Fly veien» følger
+  punkter hver 150 m med `easeTo` og ser 3 punkter fram; fart `veiMps` 120/250/500 m/s.
+- Verten `route-api.arcgis.com` er lagt til i nettverkslisten for miljøet «om-sorg».
+- **Ikke testet på ekte telefon** og ikke fra den ekte siden (bare med riktig Referer i testen).

@@ -4,7 +4,10 @@
 // Plan og valg: plans/3d-visning.md.
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 import { SOL_HORISONT, lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
-import { ESRI_FLYFOTO_URL } from "/nokler.js";
+import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
+import {
+	RUTE_FARGE, RUTE_KANT, avstandM, heleLinja, hentPosisjon, hentRute, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteSomGeojson, ruteTekst,
+} from "/rute.js";
 import { lagNattlysFlis } from "/nattlys.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -32,6 +35,7 @@ const NATTLYS_MAKS = 1;
 const KARMØY_SENTRUM = [5.25, 59.28];
 const NABO_RADIUS_M = 4000;
 const NABO_MAKS = 8;
+const NABO_MIN_ZOOM = 13;
 /** Et trykk så nær en vann-sirkel (piksler) regnes som treff; sirklene er små på skrå. */
 const TREFF_PX = 20;
 const KARMØY_GRENSER = [[4.8, 58.9], [5.9, 59.7]];
@@ -44,9 +48,9 @@ const FLY_TIL_MS = 2500;
  * Sakte er standard: da rekker kartbildene å laste, og telefonen hakker mindre.
  */
 const FART = {
-	sakte: { rundeSek: 180, døgnSek: 90 },
-	normal: { rundeSek: 90, døgnSek: 40 },
-	rask: { rundeSek: 45, døgnSek: 20 },
+	sakte: { rundeSek: 180, døgnSek: 90, veiMps: 120 },
+	normal: { rundeSek: 90, døgnSek: 40, veiMps: 250 },
+	rask: { rundeSek: 45, døgnSek: 20, veiMps: 500 },
 };
 const FART_STANDARD = "sakte";
 const FART_NØKKEL = "3d-fart";
@@ -168,10 +172,13 @@ let fart = FART_STANDARD;
 let stilKlar = false;
 const lysPunkt = () => (valgt ? [valgt.lat, valgt.lng] : [KARMØY_SENTRUM[1], KARMØY_SENTRUM[0]]);
 
-function visMelding(tekst) {
+/** Viser en melding øverst; med `ms` forsvinner den av seg selv. */
+function visMelding(tekst, ms = 0) {
 	const el = $("#melding3d");
 	el.textContent = tekst;
 	el.hidden = !tekst;
+	clearTimeout(visMelding.t);
+	if (tekst && ms) visMelding.t = setTimeout(() => (el.hidden = true), ms);
 }
 
 // ---------- Sol, himmel og skygger ----------
@@ -267,13 +274,6 @@ function lagMarkørElement(v) {
 	return el;
 }
 
-/** Avstand i meter mellom to vann (flat tilnærming; godt nok over noen kilometer). */
-function avstandM(a, b) {
-	const MERIDIAN_M_PER_GRAD = 111320;
-	const dx = (a.lng - b.lng) * Math.cos(((a.lat + b.lat) / 2) * (Math.PI / 180));
-	return Math.hypot(dx, a.lat - b.lat) * MERIDIAN_M_PER_GRAD;
-}
-
 /**
  * Navnelapper for de nærmeste vannene rundt det valgte, så du kan trykke deg videre i 3D
  * (eieren 2026-12-16). Bare noen få, fordi hver lapp flyttes i hvert bilde.
@@ -323,11 +323,118 @@ function velgVann(id) {
 	const v = alleVann.find((x) => x.id === id);
 	if (!v) return;
 	stoppFly();
+	skjulVeien();
 	history.replaceState(null, "", `?vann=${encodeURIComponent(id)}`);
 	visValgt(v);
 	visMelding("");
 	kart.flyTo({ center: [v.lng, v.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
 	oppdaterSol();
+}
+
+// ---------- Veien til vannet (Esri, se rute.js) ----------
+/** Avstand mellom kamerapunktene langs veien i «Fly veien». */
+const VEI_STEG_M = 150;
+/** Kameraet ser mot punktet så mange steg fram, så det svinger i god tid. */
+const VEI_SE_FRAM = 3;
+const VEI_ZOOM = 15.2;
+const MELDING_MS = 9000;
+let rute = null;
+let velgerStart = false;
+let veiRunde = 0;
+const flyrVeien = () => $("#fly-veien").getAttribute("aria-pressed") === "true";
+
+/** Viser valgene for veien: startsted, og «Fly veien» / «Skjul veien» når veien vises. */
+function visVeiValg() {
+	$("#vei-fra-sist").hidden = !lesStartsted();
+	$("#fly-veien").hidden = !rute;
+	$("#skjul-veien").hidden = !rute;
+}
+
+function skjulVeien() {
+	stoppVeiFly();
+	rute = null;
+	velgerStart = false;
+	if (stilKlar) kart.getSource("rute").setData({ type: "FeatureCollection", features: [] });
+	visVeiValg();
+}
+
+async function visVeien(fra) {
+	if (!valgt) return visMelding("Velg et vann først.", MELDING_MS);
+	if (!innenforOmrådet(fra)) return visMelding("Startstedet er for langt fra Karmøy. Velg et sted i kartet i nærheten.", MELDING_MS);
+	visMelding("Henter veien …");
+	try {
+		rute = await hentRute(fra, valgt, ESRI_RUTE_NØKKEL);
+	} catch (e) {
+		rute = null;
+		visVeiValg();
+		return visMelding(`Fant ikke veien: ${e.message}`, MELDING_MS);
+	}
+	kart.getSource("rute").setData(ruteSomGeojson(rute));
+	visVeiValg();
+	const punkter = [[fra.lng, fra.lat], ...heleLinja(rute), [valgt.lng, valgt.lat]];
+	const lng = punkter.map((p) => p[0]);
+	const lat = punkter.map((p) => p[1]);
+	stoppFly();
+	kart.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
+		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
+		pitch: FLY_PITCH,
+		bearing: retning([fra.lng, fra.lat], [valgt.lng, valgt.lat]),
+		duration: FLY_TIL_MS,
+	});
+	visMelding(`${valgt.navn}: ${ruteTekst(rute)}`, MELDING_MS);
+}
+
+async function veiFra(kilde) {
+	if (!navigator.onLine) return visMelding("Veien hentes fra nettet. Prøv igjen når du har dekning.", MELDING_MS);
+	if (kilde === "sist") return visVeien(lesStartsted());
+	if (kilde === "kart") {
+		velgerStart = true;
+		return visMelding("Trykk i kartet der du starter.");
+	}
+	visMelding("Finner posisjonen din …");
+	try {
+		await visVeien(await hentPosisjon());
+	} catch (e) {
+		visMelding(e.message, MELDING_MS);
+	}
+}
+
+/**
+ * «Fly veien»: kameraet følger veien i jevne steg (easeTo, lineært) og ser litt fram langs den,
+ * så det siste stykket i terrenget og ender over vannet. Farten følger fartsvalget.
+ */
+function startVeiFly() {
+	if (!rute) return;
+	stoppFly();
+	$("#fly-veien").setAttribute("aria-pressed", "true");
+	$("#fly-veien").textContent = "Stopp";
+	const runde = ++veiRunde;
+	const p = jevnePunkter(heleLinja(rute), VEI_STEG_M);
+	const framover = (i) => retning(p[i], p[Math.min(i + VEI_SE_FRAM, p.length - 1)]);
+	let i = 0;
+	const neste = () => {
+		if (runde !== veiRunde) return;
+		i++;
+		if (i >= p.length) {
+			stoppVeiFly();
+			kart.easeTo({ center: [valgt.lng, valgt.lat], ...NÆRBILDE, bearing: kart.getBearing(), duration: FLY_TIL_MS });
+			return;
+		}
+		const meter = avstandM({ lng: p[i - 1][0], lat: p[i - 1][1] }, { lng: p[i][0], lat: p[i][1] });
+		const bearing = i < p.length - 1 ? framover(i) : kart.getBearing();
+		kart.easeTo({ center: p[i], bearing, duration: (meter / FART[fart].veiMps) * 1000, easing: (t) => t });
+		kart.once("moveend", neste);
+	};
+	kart.easeTo({ center: p[0], zoom: VEI_ZOOM, pitch: FLY_PITCH, bearing: framover(0), duration: FLY_TIL_MS });
+	kart.once("moveend", neste);
+}
+
+function stoppVeiFly() {
+	if (!flyrVeien()) return;
+	$("#fly-veien").setAttribute("aria-pressed", "false");
+	$("#fly-veien").textContent = "Fly veien";
+	veiRunde++;
+	kart.stop();
 }
 
 // ---------- Fly rundt og spill av dagen ----------
@@ -350,6 +457,7 @@ let tidRaf = null;
  * samme bilde som tegnes; da koden selv snudde kameraet i hvert bilde, ble gangen ujevn («hopp»).
  */
 function startFly() {
+	stoppVeiFly();
 	const knapp = $("#fly-rundt");
 	knapp.setAttribute("aria-pressed", "true");
 	const runde = ++flyRunde;
@@ -449,6 +557,7 @@ function lagStil(vann) {
 				attribution: KILDE_NATTLYS,
 			},
 			vann: { type: "geojson", data: vannSomGeojson(vann) },
+			rute: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Rute: Esri" },
 		},
 		layers: [
 			{ id: "flyfoto", type: "raster", source: "flyfoto", paint: { "raster-fade-duration": 200 } },
@@ -465,6 +574,10 @@ function lagStil(vann) {
 				},
 			},
 			{ id: "nattlys", type: "raster", source: "nattlys", paint: { "raster-opacity": 0, "raster-fade-duration": 0 } },
+			// Veien: hvit kant og klar farge; det siste stykket i terrenget stiplet
+			{ id: "rute-kant", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_KANT, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 10] } },
+			{ id: "rute", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_FARGE, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.5, 15, 6] } },
+			{ id: "rute-terreng", type: "line", source: "rute", filter: ["==", ["get", "type"], "terreng"], layout: { "line-cap": "round" }, paint: { "line-color": RUTE_FARGE, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2, 15, 5], "line-dasharray": [0.5, 2.5] } },
 			{
 				id: "vann-ring",
 				type: "circle",
@@ -519,6 +632,13 @@ function lagKart(vann, start) {
 	kart.once("idle", () => performance.mark("3d-klar"));
 
 	kart.on("click", (e) => {
+		// Etter «Velg i kartet» er trykket startstedet for veien
+		if (velgerStart) {
+			velgerStart = false;
+			const sted = { lng: e.lngLat.lng, lat: e.lngLat.lat };
+			lagreStartsted(sted);
+			return visVeien(sted);
+		}
 		const { x, y } = e.point;
 		const treff = kart.queryRenderedFeatures([[x - TREFF_PX, y - TREFF_PX], [x + TREFF_PX, y + TREFF_PX]], { layers: ["vann-ring"] });
 		if (!treff.length) return;
@@ -528,12 +648,18 @@ function lagKart(vann, start) {
 			.sort((a, b) => Math.hypot(a.p.x - x, a.p.y - y) - Math.hypot(b.p.x - x, b.p.y - y))[0];
 		velgVann(nærmest.id);
 	});
+	// Navnelappene for nabovann ligger oppå hverandre på avstand; vis dem bare når du er nær
+	const visNabolapper = () => kart.getContainer().classList.toggle("nabo-skjult", kart.getZoom() < NABO_MIN_ZOOM);
+	kart.on("zoom", visNabolapper);
+	kart.once("load", visNabolapper);
 	kart.on("mouseenter", "vann-ring", () => (kart.getCanvas().style.cursor = "pointer"));
 	kart.on("mouseleave", "vann-ring", () => (kart.getCanvas().style.cursor = ""));
 	// Stopp «Fly rundt» når brukeren tar på kartet selv (setBearing i animasjonen har ingen originalEvent)
 	for (const hendelse of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) {
 		kart.on(hendelse, (e) => {
-			if (e.originalEvent) stoppFly();
+			if (!e.originalEvent) return;
+			stoppFly();
+			stoppVeiFly();
 		});
 	}
 }
@@ -554,10 +680,23 @@ function koble() {
 	// Kildeteksten nederst i kartet skal stå over panelet, uansett hvor høyt panelet er
 	new ResizeObserver(([e]) => document.documentElement.style.setProperty("--panel-h", `${Math.ceil(e.target.offsetHeight)}px`)).observe($(".panel3d"));
 	$("#fly-rundt").addEventListener("click", () => (flyr() ? stoppFly({ tilbake: true }) : startFly()));
+	$("#vei-knapp").addEventListener("click", () => {
+		const åpen = $("#vei-knapp").getAttribute("aria-expanded") === "true";
+		$("#vei-knapp").setAttribute("aria-expanded", String(!åpen));
+		$("#vei-valg").hidden = åpen;
+		visVeiValg();
+	});
+	for (const b of document.querySelectorAll("[data-vei-fra]")) b.addEventListener("click", () => veiFra(b.dataset.veiFra));
+	$("#fly-veien").addEventListener("click", () => (flyrVeien() ? stoppVeiFly() : startVeiFly()));
+	$("#skjul-veien").addEventListener("click", () => {
+		skjulVeien();
+		visMelding("");
+	});
 	// Ikke bruk batteri på animasjoner når siden ikke vises
 	document.addEventListener("visibilitychange", () => {
 		if (!document.hidden) return;
 		stoppFly();
+		stoppVeiFly();
 		stoppTid();
 	});
 	// Statusfargene er ulike i lys og mørk modus

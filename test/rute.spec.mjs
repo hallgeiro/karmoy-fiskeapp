@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { avstandM, heleLinja, innenforOmrådet, jevnePunkter, lesEsriRute, retning, ruteSomGeojson, ruteTekst } from "../public/rute.js";
+
+// Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
+const SVAR = {
+	routes: {
+		features: [
+			{
+				attributes: { Total_Kilometers: 4.6433, Total_TravelTime: 7.3869 },
+				geometry: { paths: [[[5.307, 59.282], [5.29, 59.275]], [[5.29, 59.275], [5.262194, 59.268249]]] },
+			},
+		],
+	},
+};
+const BUADAL = { lng: 5.26718, lat: 59.24171 };
+const KOPERVIK = { lng: 5.307, lat: 59.282 };
+
+describe("rute", () => {
+	it("avstand mellom to punkter er omtrent riktig", () => {
+		// 0,01° nord på Karmøy er ca. 1,1 km
+		expect(avstandM({ lng: 5.27, lat: 59.24 }, { lng: 5.27, lat: 59.25 })).toBeCloseTo(1113, -1);
+	});
+
+	it("kjenner igjen punkter innenfor og utenfor området", () => {
+		expect(innenforOmrådet(BUADAL)).toBe(true);
+		expect(innenforOmrådet({ lng: 10.75, lat: 59.91 })).toBe(false); // Oslo
+	});
+
+	it("leser veien og legger til det siste stykket i terrenget", () => {
+		const r = lesEsriRute(SVAR, KOPERVIK, BUADAL);
+		expect(r.første).toBeNull();
+		expect(r.vei).toHaveLength(4);
+		expect(r.km).toBeCloseTo(4.64, 2);
+		expect(r.siste.til).toEqual([BUADAL.lng, BUADAL.lat]);
+		expect(r.siste.km).toBeGreaterThan(2.9);
+		expect(r.siste.km).toBeLessThan(3.1);
+		expect(ruteTekst(r)).toMatch(/^Kjøring ca\. 7 min \(4,6 km\), så ca\. 3,0 km i terrenget/);
+		const g = ruteSomGeojson(r);
+		expect(g.features.map((f) => f.properties.type)).toEqual(["vei", "terreng"]);
+		expect(heleLinja(r).at(-1)).toEqual([BUADAL.lng, BUADAL.lat]);
+	});
+
+	it("uten siste stykke når veien når fram til vannet", () => {
+		const r = lesEsriRute(SVAR, KOPERVIK, { lng: 5.26222, lat: 59.26826 });
+		expect(r.siste).toBeNull();
+		expect(ruteTekst(r)).toBe("Kjøring ca. 7 min (4,6 km).");
+		expect(ruteSomGeojson(r).features).toHaveLength(1);
+	});
+
+	it("gir feil med Esri sin melding", () => {
+		expect(() => lesEsriRute({ error: { code: 498, message: "Invalid token." } }, KOPERVIK, BUADAL)).toThrow("Invalid token.");
+		expect(() => lesEsriRute({ routes: { features: [] } }, KOPERVIK, BUADAL)).toThrow("Esri fant ingen rute");
+	});
+
+	it("tom rute fra Esri (start nærmere vannet enn noen vei) blir ett stykke i terrenget", () => {
+		const fra = { lng: 5.26138, lat: 59.24841 };
+		const r = lesEsriRute({ routes: { features: [{ attributes: { Total_Kilometers: 0, Total_TravelTime: 0 }, geometry: { paths: [] } }] } }, fra, BUADAL);
+		expect(r.vei).toEqual([]);
+		expect(r.siste.km).toBeGreaterThan(0.7);
+		expect(r.siste.km).toBeLessThan(0.9);
+		expect(ruteTekst(r)).toMatch(/^Ingen vei å kjøre herfra: ca\. 0,8 km i terrenget/);
+		expect(ruteSomGeojson(r).features.map((f) => f.properties.type)).toEqual(["terreng"]);
+		expect(heleLinja(r)).toEqual([[fra.lng, fra.lat], [BUADAL.lng, BUADAL.lat]]);
+	});
+
+	it("startsted et stykke fra veien gir et første stykke i terrenget", () => {
+		const fra = { lng: 5.31, lat: 59.29 }; // ca. 0,9 km nord for veiens start
+		const r = lesEsriRute(SVAR, fra, BUADAL);
+		expect(r.første.km).toBeGreaterThan(0.8);
+		expect(ruteTekst(r)).toMatch(/^Ca\. 0,9 km til veien, kjøring ca\. 7 min/);
+		expect(heleLinja(r)[0]).toEqual([fra.lng, fra.lat]);
+	});
+
+	it("retning gir kompassgrader", () => {
+		expect(retning([5.27, 59.24], [5.27, 59.25])).toBeCloseTo(0, 5); // nord
+		expect(retning([5.27, 59.24], [5.28, 59.24])).toBeCloseTo(90, 5); // øst
+		expect(retning([5.27, 59.24], [5.27, 59.23])).toBeCloseTo(180, 5); // sør
+	});
+
+	it("jevne punkter har lik avstand og tar med endene", () => {
+		const linje = [[5.27, 59.24], [5.27, 59.25], [5.29, 59.25]]; // ca. 1,1 km nord, så ca. 1,1 km øst
+		const p = jevnePunkter(linje, 100);
+		expect(p[0]).toEqual(linje[0]);
+		expect(p.at(-1)).toEqual(linje.at(-1));
+		for (let i = 1; i < p.length - 1; i++) {
+			const d = avstandM({ lng: p[i - 1][0], lat: p[i - 1][1] }, { lng: p[i][0], lat: p[i][1] });
+			// Rett linje gir 100 m; i hjørnet blir luftlinjen litt kortere
+			expect(d).toBeLessThanOrEqual(100.5);
+			expect(d).toBeGreaterThan(60);
+		}
+		expect(p.length).toBeGreaterThan(20);
+		expect(p.length).toBeLessThan(26);
+	});
+});

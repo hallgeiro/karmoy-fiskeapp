@@ -10,3 +10,11 @@ export const ESRI_NØKKEL = "AAPTaTYhMDjSTLv3m5E5I72FbXw..VHjtf9Y7UUu1EP8DMXVqNd
 
 /** Flisadresse for Esri World Imagery (merk rekkefølgen {z}/{y}/{x}). */
 export const ESRI_FLYFOTO_URL = `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${ESRI_NØKKEL}`;
+
+/**
+ * Esri routing (veien til vannet i kart og 3D). Egen offentlig nøkkel med bare privilegiet Routing
+ * og referrer https://karmoyfiske.hallgeirolsen.com, laget av eieren 2026-12-16, slik at flyfoto-
+ * nøkkelen står urørt. Gratis 20 000 ruter i måneden; uten pay-as-you-go stenges tjenesten når
+ * kvoten er brukt opp. Esri tillater ikke lagring av rutene, så de lagres ikke noe sted.
+ */
+export const ESRI_RUTE_NØKKEL = "AAPTaZZSwFM2sIBIqWBxsoWYbuQ..UHL2PSOE1IyKbsRxHPckAHdwQfQLOF5_mpUWMibONnwPP9DmQa_FvlHsXZjGsw36bM0tmTGInqC5J3khpEik2BhZSny4yIAUKKajqfhlyDOAkAHZlWIFZWdHs3M-0BHf7yK2Ye8i8w-KT8e9hRicz7VfkVEgmRPIh1QaLMgyduBiA5sIrWinapmwcLD_nmdc_Ewpd5SU2Nm1hiYO1kAFiBK03Z8sKcIY5x7olF6JCM1cEViRYYY.AT1_20kETzSO";
