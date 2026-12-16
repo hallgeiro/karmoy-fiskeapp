@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.50):
+  Arbeidsmåten er hentet fra Filmtips og Samler. Nytt sesjonsnotat (`docs/sesjonsnotat.md`) med
+  status, hva som venter og oppstartsprompt for neste økt; regler i `CLAUDE.md` om å dokumentere
+  underveis og si ærlig hva som ikke er testet; og en automatisk sjekk «Tester» på GitHub som kjører
+  testene på hver pull request. Claude slår nå sammen pull requester selv når testene er grønne.
+  Ingen endring i appen.
+
 - **2026.11.24** (v1.0.47):
   Fisketider viser nå vind og skydekke. Tabellen har en «Vær»-kolonne (vind i m/s og retning, skyer i prosent
   i dagslys), og døgnfiguren har egne felt for vind (lett til moderat vind er markert som gunstig, kraftig vind
