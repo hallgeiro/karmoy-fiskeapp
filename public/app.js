@@ -95,16 +95,42 @@ function toast(msg, ms = 3500) {
 }
 
 // ---------- Kart ----------
+const ESRI_NØKKEL = "AAPTaTYhMDjSTLv3m5E5I72FbXw..VHjtf9Y7UUu1EP8DMXVqNdV-SR9mGZ9FVEQIoAHr46vFRgHpogWpT7R1CLroG1sOSYgdf8gN9NlybGJvIYCAMNlw80ZJfaseoRNAbct1JGX4U28jHpBmgC-fVU6QPXubG4WvFagKUiNwIWxz3dGCoIETQ6B3-9LcoXla6pf_1IBBz8Tqo5g6dChYcyGpUp4kITlR_x6t22Rfff_G1mOCweCUizuf-CpEF69gjEQzuLMwm_Mh0MxmkI48AT1_6Orjce9r";
+const KARTLAG_NØKKEL = "kartlag";
 function initMap() {
 	map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: [[58.9, 4.8], [59.7, 5.9]], minZoom: 9 }).fitBounds(KARMOY_BOUNDS);
 
 	// Kartverkets topografiske kart (CC BY 4.0). Merk rekkefølgen {z}/{y}/{x}.
 	// crossOrigin: siden bruker COEP require-corp; Kartverket svarer med CORS-header.
-	L.tileLayer("https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png", {
+	// Kildene vises bak knappen «© Kilder» ved kartknappene (se index.html)
+	const kart = L.tileLayer("https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png", {
 		maxZoom: 18,
 		crossOrigin: true,
-		// Kildene vises bak knappen «© Kilder» ved kartknappene (se index.html)
-	}).addTo(map);
+	});
+	// Flyfoto fra Esri World Imagery (Kartverkets «Norge i bilder» er bare for Norge digitalt-partnere).
+	// Nøkkelen er en offentlig nøkkel fra eierens ArcGIS Location Platform-konto, laget for å ligge i
+	// nettsider: den gir bare tilgang til kartbilder. Den utløper og må fornyes, se docs/sesjonsnotat.md.
+	// Esris vilkår tillater ikke lagring for bruk uten nett, så service workeren lagrer ikke disse flisene.
+	const flyfoto = L.tileLayer(`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${ESRI_NØKKEL}`, {
+		maxZoom: 18,
+		crossOrigin: true,
+	});
+	const kartlag = { Kart: kart, Flyfoto: flyfoto };
+	let valgt = "Kart";
+	try {
+		if (localStorage.getItem(KARTLAG_NØKKEL) === "Flyfoto") valgt = "Flyfoto";
+	} catch {
+		/* privat modus */
+	}
+	kartlag[valgt].addTo(map);
+	L.control.layers(kartlag, null, { position: "topright", collapsed: false }).addTo(map);
+	map.on("baselayerchange", (e) => {
+		try {
+			localStorage.setItem(KARTLAG_NØKKEL, e.name);
+		} catch {
+			/* privat modus */
+		}
+	});
 
 	map.on("click", lukkAlt);
 }
