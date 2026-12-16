@@ -42,8 +42,9 @@ den nye planteksten ligger bare på grenen `claude/plan-uten-nett` (ingen pull r
   grener). Eventuelt også de sammenslåtte `claude/…`-grenene fra i dag.
 - Forny **begge** Esri-nøklene (flyfoto og rute) før **15.12.2027**, se under.
 
-**Forslag til neste steg (eieren bestemmer):** synlig «© Kartverket» under tittelen
-([plan](../plans/kartkreditering.md)), eller noe nytt eieren ønsker.
+**Forslag til neste steg (eieren bestemmer):** se «Forslag til forbedringer» og «Opprydding i
+koden» i [plans/todo.md](../plans/todo.md) (lagt inn 2026-12-16 etter ønske fra eieren), og synlig
+«© Kartverket» under tittelen ([plan](../plans/kartkreditering.md)).
 
 **Lærdom:**
 - Python-skript: `open(f, "w")` tømmer fila før den leses. PR #29 tømte `plans/README.md` slik;
