@@ -100,11 +100,18 @@ function initMap() {
 
 	// Kartverkets topografiske kart (CC BY 4.0). Merk rekkefølgen {z}/{y}/{x}.
 	// crossOrigin: siden bruker COEP require-corp; Kartverket svarer med CORS-header.
-	L.tileLayer("https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png", {
+	// Kildene vises bak knappen «© Kilder» ved kartknappene (se index.html)
+	const topo = L.tileLayer("https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png", {
 		maxZoom: 18,
 		crossOrigin: true,
-		// Kildene vises bak knappen «© Kilder» ved kartknappene (se index.html)
 	}).addTo(map);
+	// Flyfoto fra Esri World Imagery (Kartverkets «Norge i bilder» er bare for Norge digitalt-partnere).
+	// Merk rekkefølgen {z}/{y}/{x}. Esri svarer med CORS-header.
+	const flyfoto = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+		maxZoom: 18,
+		crossOrigin: true,
+	});
+	L.control.layers({ Kart: topo, Flyfoto: flyfoto }, null, { position: "topright", collapsed: false }).addTo(map);
 
 	map.on("click", lukkAlt);
 }
