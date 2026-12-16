@@ -1,0 +1,22 @@
+# Automatiske tester på hver pull request og hver endring i main (som i Filmtips og Samler).
+# Resultatet vises som sjekken «Tester» i pull requesten. Grønn = alle testene gikk bra.
+name: Tester
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tester
+        run: npx vitest run

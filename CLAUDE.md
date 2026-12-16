@@ -6,6 +6,7 @@ service worker for offline. Cloudflare serverer bare statiske filer fra `public/
 (ingen server-API, ingen database på server). Brukerens fangster, bilder og
 erfaringer ligger bare på brukerens enhet.
 
+- Status, hva som venter, lærdom og oppstartsprompt: [docs/sesjonsnotat.md](docs/sesjonsnotat.md). **Les først.**
 - Arkitektur, valg og kilder: [DESIGN.md](DESIGN.md). Les den før større endringer.
 - Hva appen er og hvordan man prøver den: [README.md](README.md).
 - Endringer: [CHANGELOG.md](CHANGELOG.md).
@@ -26,6 +27,19 @@ npm run vendor:sqlite  # kopier SQLite WASM fra node_modules til public/vendor/s
 
 Ingen byggesteg: filene i `public/` serveres som de er. Biblioteker ligger kopiert
 i `public/vendor/` (Leaflet, SQLite WASM, JSZip).
+
+## Dokumentasjon og ærlighet (som i Filmtips og Samler, eieren 2026-12-16)
+
+- **Dokumenter underveis, i samme commit som endringen** (CHANGELOG, plans, DESIGN.md).
+- **Oppsummering ved hver pause og slutt på økta:** skriv «Oppsummering <dato>» øverst under
+  «Start her neste sesjon» i `docs/sesjonsnotat.md`: hva som er live (med PR-numre), hva som
+  venter på eieren, hva som ikke er testet, neste steg og lærdom. Hold oppstartsprompten nederst
+  i notatet oppdatert.
+- **Hjelpetekst i appen:** endres noe synlig, oppdater «Regler & kort» eller guiden i Fisketider
+  i samme pull request når teksten der blir feil.
+- **Skriv aldri at noe er gjort, testet eller dokumentert uten at det er det.** Skriv «virker live»
+  først når eieren har bekreftet det, og skill mellom «Bekreftet av eieren» og «Ikke bekreftet» i
+  sesjonsnotatet. Si alltid ærlig hva som ikke er testet.
 
 ## Regler – når du endrer X, gjør også Y
 
@@ -84,16 +98,29 @@ Vis en plan før endringer i mange filer. Ikke skriv om git-historikken.
 **Publisering – alltid denne veien.** Eieren har ikke terminal på jobb-PC-en og
 publiserer aldri med `npm run deploy`. Foreslå det heller ikke.
 
-1. Arbeid på en gren (aldri rett på `main`). Test, commit og push grenen.
+1. Arbeid på en gren (aldri rett på `main`). Kjør `npx vitest run`, test i nettleseren, commit og
+   push grenen.
 2. Åpne en pull request mot `main`. `gh pr create` virker ikke (GraphQL er blokkert);
    bruk `gh api repos/hallgeiro/karmoy-fiskeapp/pulls -f title=… -f head=… -f base=main -f body=…`.
-3. Si fra til eieren, med lenke, at hen må trykke «Merge pull request» på GitHub.
-   Claude slår ikke sammen selv og pusher ikke til `main`.
-4. Cloudflare Workers Builds publiserer automatisk når `main` endres
+3. Vent til GitHub-sjekken **«Tester»** er grønn
+   (`gh api repos/hallgeiro/karmoy-fiskeapp/commits/<sha>/check-runs`). Rød sjekk = ikke slå
+   sammen; rett feilen på grenen.
+4. **Sammenslåing (eieren 2026-12-16, alternativ A):** når «Tester» er grønn, slår Claude sammen
+   uten å spørre med `gh api -X PUT repos/hallgeiro/karmoy-fiskeapp/pulls/<n>/merge -f merge_method=merge`
+   og sier fra med lenke. **Spør først («Skal jeg slå sammen?») og vent på ja** når det har vært
+   diskusjon eller usikkerhet rundt løsningen. Rene dokumentasjons-PR-er (`.md`) slås sammen uten
+   å spørre. Eieren kan fortsatt trykke «Merge pull request» selv. Claude pusher aldri direkte til
+   `main`.
+5. Cloudflare Workers Builds publiserer automatisk når `main` endres
    (build: `node scripts/versjon.mjs`, deploy: `npx wrangler deploy`).
-5. Etter sammenslåing: sjekk at siden er live, f.eks. `versjon.json` og en endret fil på
+6. Etter sammenslåing: sjekk at siden er live, f.eks. `versjon.json` og en endret fil på
    <https://karmoyfiske.hallgeirolsen.com> med `?sjekk=<tall>` bak adressen for å komme
-   rundt hurtigbufring. Byggestatus står i GitHub-sjekken «Workers Builds».
+   rundt hurtigbufring. Byggestatus står i GitHub-sjekken «Workers Builds». Be eieren laste
+   appen på nytt (PWA-en må lukkes helt på mobil).
+
+**Før en ny push til en gren:** sjekk `gh api repos/hallgeiro/karmoy-fiskeapp/pulls/<n> --jq .merged`.
+Er pull requesten slått sammen, havner nye commits ikke på `main`: lag en ny gren fra
+`origin/main` og en ny pull request.
 
 Versjonsnummeret blir ett høyere enn i CHANGELOG for hver sammenslåing, fordi
 sammenslåingen er en egen commit. Det er greit.
