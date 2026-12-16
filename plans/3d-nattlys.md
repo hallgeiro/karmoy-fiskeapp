@@ -1,6 +1,7 @@
 # Lys fra bebyggelse om natta i 3D
 
-> **Status: FERDIG (v1.0.83) – 2026-12-16.** Eieren valgte NASA-nattlyset. Verten
+> **Status: FERDIG (v1.0.85) – 2026-12-16.** Først som farget glød (v1.0.83); eieren syntes den
+> var for sterk og ba om simulerte lysprikker (v1.0.85). Eieren valgte NASA-nattlyset. Verten
 > `gibs.earthdata.nasa.gov` er lagt til i nettverkslisten for skymiljøet «om-sorg».
 
 ## Mulige kilder (må sjekkes før valg)
@@ -25,3 +26,13 @@ som resten av 3D-visningen), med gul/oransje farge og litt glød. Kreditering i 
 - Laget ligger over fargefilteret og tones inn fra solhøyde 0° til −8° (`nattlysStyrke`).
 - Oppløsningen er grov (ca. 600 m), så det blir en glød over tettstedene, ikke enkeltlys.
 - Service workeren lagrer ikke flisene (andre verter enn Kartverket går rett til nettet).
+
+## Lysprikker (v1.0.85)
+- `public/nattlys.js` (med tester i `test/nattlys.spec.mjs`): et fast rutenett på zoom 14 med én
+  mulig «hus»-prikk per 8×8 piksler (ca. 40 m). Andelen celler med lys følger NASA-lysstyrken
+  (`lysAndel`: 0 under 0,08, høyst 55 %). Plassering og farge kommer fra en fast hash av cellen,
+  så prikkene står stille på alle zoomnivåer.
+- Fliser lages ned til zoom 14 av forelderflisen på zoom 8 (hurtigbufret per NASA-flis); prikker
+  fra zoom 12. Under ligger NASA-gløden med 22 % styrke.
+- **Simulert, ikke data:** prikkene viser tetthet, ikke hus. Noen havner på sjø og vann der NASA-
+  gløden går utover; vi har ikke omriss av sjøen til å luke dem bort. Står i «© Kilder».

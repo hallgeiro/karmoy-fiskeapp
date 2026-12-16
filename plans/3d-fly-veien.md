@@ -23,6 +23,10 @@ Google gir ingen rutelinje appen kan bruke, så 3D-siden vet ikke hvor veien gå
 5. **Siste biten til vannet:** rutetjenesten slutter ved vei. Adkomst-teksten fra fiskekartet
    (`adkomst`) kan vises underveis; sti til vannet finnes ikke i dataene vi har.
 
+## Vis veien i 3D (eierens ønske 2026-12-16)
+Selv uten flyging: tegn ruten i en klar farge på kartet, også i 3D. Krever den samme rutelinjen
+som over; med den på plass er både visning og flyging lite arbeid.
+
 ## Spørsmål til eieren
 - Startpunkt: posisjonen din, eller også et fast sted (hjemme)?
 - Bil, gange eller begge?

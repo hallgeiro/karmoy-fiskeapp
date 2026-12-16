@@ -107,6 +107,17 @@
 /* MapLibre legger kilde-teksten nederst; løft den over panelet */
 .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: calc(var(--panel-h, 200px) + 16px + var(--safe-bottom)); }
 
+/* Lysstyrke og fargetone etter sola (settes fra 3d.js). Ligger over kartbildet i stedet for i
+   terrenget, fordi endringer i terrenget tegner alt på nytt og ga hakk. */
+.tone3d {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background:
+		linear-gradient(color-mix(in srgb, var(--tone, #000) calc(var(--tone-styrke, 0) * 100%), transparent), color-mix(in srgb, var(--tone, #000) calc(var(--tone-styrke, 0) * 100%), transparent)),
+		rgb(0 0 0 / var(--mørke, 0));
+}
+
 /* ---------- Markør for det valgte vannet ---------- */
 .markør3d {
 	display: flex;
@@ -126,6 +137,25 @@
 }
 .markør3d .stang { width: 2px; height: 26px; background: var(--surface); box-shadow: var(--shadow); }
 .markør3d .fot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: var(--shadow); }
+
+/* Navnelapper for nabovann: trykk for å gå dit */
+.nabo3d {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 9px;
+	border: 0;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--surface) 88%, transparent);
+	color: var(--text);
+	font: inherit;
+	font-size: 0.78rem;
+	font-weight: 600;
+	white-space: nowrap;
+	box-shadow: var(--shadow);
+	cursor: pointer;
+}
+.nabo3d .status-prikk { width: 8px; height: 8px; border-width: 1px; }
 
 .melding3d {
 	position: fixed;

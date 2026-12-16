@@ -4,6 +4,22 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.85):
+  Mindre hakking i 3D. «Fly rundt» senker kameravinkelen litt mens det går (færre kartbilder mot
+  horisonten) og vipper tilbake når du stopper. Kameraet styres nå jevnt av kartmotoren selv.
+  Mørkere lys om kvelden og natta tegnes som et lett fargelag over kartet i stedet for i
+  terrenget, og skyggene endres i steg mens dagen spilles av. Knappen «Fly rundt» stopper nå
+  også når du trykker på den igjen.
+
+  Nattlyset er dempet. I stedet for NASA-gløden alene vises små, varme lysprikker der det er
+  bebygd, med en svak glød under. Prikkene er simulert ut fra hvor lyst det er hos NASA. De viser
+  ikke de enkelte husene, og noen havner på vann der gløden går ut over sjøen.
+
+  De nærmeste vannene rundt det du ser på, får navnelapper i 3D. Trykk på en lapp for å fly dit.
+  Det holder å trykke i nærheten av en vann-sirkel.
+
+  Fiskeartene i infoboksen bruker dobbelt så lang tid på animasjonen.
+
 - **2026.12.16** (v1.0.83):
   Lys fra bebyggelse om natta i 3D. Når sola går ned, tones et varmt lys inn der det bor folk
   (Kopervik, Åkrehamn, Haugesund osv.). Lysene er satellittbilder av jorda om natta fra NASA

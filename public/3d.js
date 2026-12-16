@@ -5,6 +5,7 @@
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 import { SOL_HORISONT, lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
+import { lagNattlysFlis } from "/nattlys.js";
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) =>
@@ -22,16 +23,20 @@ const TERRENG_FORSTERKNING = 2;
 // Svarer med Access-Control-Allow-Origin: *, så det virker med COEP require-corp.
 const NATTLYS_URL = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Night_Lights/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png";
 const NATTLYS_PROTOKOLL = "nattlys";
-const NATTLYS_MAKS_ZOOM = 8;
-/** Lysene får en varm gatelysfarge; styrken (gjennomsiktigheten) beholdes fra NASA-bildet. */
-const NATTLYS_FARGE = "#ffc46b";
+/** Lysprikkene lages ned til zoom 14 (ca. 40 m mellom mulige hus); dypere zoom forstørrer dem. */
+const NATTLYS_MAKS_ZOOM = 14;
 /** Nattlyset tones inn fra solnedgang (0°) til det er mørkt (−8°). */
 const NATTLYS_START = 0;
 const NATTLYS_FULL = -8;
-const NATTLYS_MAKS = 0.9;
+const NATTLYS_MAKS = 1;
 const KARMØY_SENTRUM = [5.25, 59.28];
+const NABO_RADIUS_M = 4000;
+const NABO_MAKS = 8;
+/** Et trykk så nær en vann-sirkel (piksler) regnes som treff; sirklene er små på skrå. */
+const TREFF_PX = 20;
 const KARMØY_GRENSER = [[4.8, 58.9], [5.9, 59.7]];
 const OVERSIKT = { zoom: 10.4, pitch: 45, bearing: 0 };
+/** Start-kamera: 72° viser himmel og horisont. «Fly rundt» senker vinkelen, se FLY_PITCH. */
 const NÆRBILDE = { zoom: 14.6, pitch: 72, bearing: 20 };
 const FLY_TIL_MS = 2500;
 /**
@@ -46,10 +51,15 @@ const FART = {
 const FART_STANDARD = "sakte";
 const FART_NØKKEL = "3d-fart";
 /**
- * Hver lysendring tegner hele terrenget på nytt. Når dagen spilles av, oppdateres lyset derfor
- * høyst så ofte; teksten og glidebryteren følger med i hvert bilde.
+ * Endringer i lagene på terrenget (skygger, nattlys) tegner hele terrenget på nytt, og det ga hakk
+ * når dagen ble spilt av. Lysstyrke og fargetone ligger derfor i et fargelag over kartet (CSS,
+ * nesten gratis), og terrenglagene endres bare i steg. Stegene er grovere under avspilling.
  */
-const LYS_MIN_INTERVALL_MS = 250;
+const SKYGGE_RETNING_STEG = { avspilling: 15, ellers: 1 };
+const SKYGGE_STYRKE_STEG = 0.05;
+/** Under avspilling endres terrenglagene høyst så ofte. */
+const TERRENG_MIN_INTERVALL_MS = 2000;
+const NATTLYS_STEG = 0.1;
 // Skyggelegging (hillshade) etter solhøyde i grader, se skyggeStyrke(). Metoden «standard» lar flatt
 // terreng stå urørt og gjør bare skråninger lysere eller mørkere: mer kontrast uten at mellomtonene
 // blir mørkere (eieren 2026-12-16: «litt mer kontrast»).
@@ -58,12 +68,12 @@ const SKYGGE_FULL_VED = 6;
 const SKYGGE_MAKS = 0.7;
 const SKYGGE_DAG = 0.45;
 /**
- * Lengste tidssteg (ms) en animasjon tar i ett bilde. Når et bilde tar lang tid (nye kartbilder
- * lastes), går bevegelsen heller litt saktere enn å hoppe fram (eieren 2026-12-16: «hopp i bevegelse»).
+ * Lengste tidssteg (ms) «Spill av dagen» tar i ett bilde. Når et bilde tar lang tid (nye kartbilder
+ * lastes), går klokka heller litt saktere enn å hoppe fram.
  */
 const MAKS_STEG_MS = 40;
-/** Høyere oppløsning enn 2 gir lite synlig forskjell, men tapper batteriet på telefonen. */
-const MAKS_PIKSELTETTHET = 2;
+/** Høyere oppløsning gir lite synlig forskjell, men flere piksler per bilde og mer hakking. */
+const MAKS_PIKSELTETTHET = 1.5;
 
 const STATUS = {
 	fiskekort: { navn: "Fiskekort", farge: "--status-fiskekort" },
@@ -77,7 +87,7 @@ const statusFarge = (status) => cssFarge((STATUS[status] ?? STATUS.ukjent_grunne
 
 const KILDE_FLYFOTO = 'Flyfoto: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Vantor, Earthstar Geographics, GIS User Community';
 const KILDE_NATTLYS =
-	'Nattlys: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a>, VIIRS Night Lights 2016 (Suomi NPP)';
+	'Nattlys: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a>, VIIRS Night Lights 2016 (Suomi NPP); lysprikkene er simulert ut fra den';
 const KILDE_TERRENG =
 	'Høyde: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (AWS, ' +
 	'<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen m.fl.</a>), ' +
@@ -151,6 +161,7 @@ let kart;
 let alleVann = [];
 let valgt = null;
 let markør = null;
+let naboMarkører = [];
 let dagStart; // Date: midnatt i dag, lokal tid
 let fart = FART_STANDARD;
 /** Satt når stilen er lastet. isStyleLoaded() kan ikke brukes: den er false så lenge fliser lastes. */
@@ -166,8 +177,20 @@ function visMelding(tekst) {
 // ---------- Sol, himmel og skygger ----------
 const tidFraGlider = () => new Date(dagStart.getTime() + Number($("#klokke").value) * MIN_MS);
 
-/** Oppdaterer teksten om sola og, med `medLys`, himmel, lys og skygger i kartet. */
-function oppdaterSol({ medLys = true } = {}) {
+const avrund = (verdi, steg) => Math.round(verdi / steg) * steg;
+/** Sist satte verdier på terrenglagene, så de bare endres når de faktisk blir annerledes. */
+const terrengLys = { retning: null, styrke: null, nattlys: null };
+let sistTerreng = 0;
+
+/** Setter en malingsegenskap bare når verdien er endret (hver endring tegner terrenget på nytt). */
+function settTerreng(nøkkel, lag, egenskap, verdi) {
+	if (terrengLys[nøkkel] === verdi) return;
+	terrengLys[nøkkel] = verdi;
+	kart.setPaintProperty(lag, egenskap, verdi);
+}
+
+/** Oppdaterer teksten om sola og himmel, lys og skygger i kartet (grovere steg under avspilling). */
+function oppdaterSol({ avspilling = false } = {}) {
 	const tid = tidFraGlider();
 	const [lat, lng] = lysPunkt();
 	const sol = solPosisjon(tid, lat, lng);
@@ -178,7 +201,7 @@ function oppdaterSol({ medLys = true } = {}) {
 	const oppNed = dag.opp && dag.ned ? ` Opp ${klokke(dag.opp)}, ned ${klokke(dag.ned)}.` : "";
 	$("#sol-tekst").textContent = solTekst(sol.høyde, sol.azimut) + oppNed;
 
-	if (!stilKlar || !medLys) return;
+	if (!stilKlar) return;
 	kart.setSky({
 		"sky-color": lys.himmel,
 		"horizon-color": lys.horisont,
@@ -187,13 +210,18 @@ function oppdaterSol({ medLys = true } = {}) {
 		"horizon-fog-blend": 0.7,
 		"fog-ground-blend": 0.85,
 	});
-	kart.setPaintProperty("flyfoto", "raster-brightness-max", lys.lysstyrke);
-	kart.setPaintProperty("tone", "fill-color", lys.tone);
-	kart.setPaintProperty("tone", "fill-opacity", lys.toneStyrke);
-	kart.setPaintProperty("nattlys", "raster-opacity", nattlysStyrke(sol.høyde));
+	// Mørkere og fargetone: to lag i fargelaget over kartet (svart for mørke, så fargetonen)
+	const fargelag = kart.getContainer().querySelector(".tone3d");
+	fargelag.style.setProperty("--mørke", String(1 - lys.lysstyrke));
+	fargelag.style.setProperty("--tone", lys.tone);
+	fargelag.style.setProperty("--tone-styrke", String(lys.toneStyrke));
+	if (avspilling && performance.now() - sistTerreng < TERRENG_MIN_INTERVALL_MS) return;
+	sistTerreng = performance.now();
 	// Skyggene følger sola: lav sol gir tydeligere skygger, og de forsvinner i skumringen.
-	kart.setPaintProperty("skygge", "hillshade-illumination-direction", sol.azimut);
-	kart.setPaintProperty("skygge", "hillshade-exaggeration", skyggeStyrke(sol.høyde));
+	const retningSteg = avspilling ? SKYGGE_RETNING_STEG.avspilling : SKYGGE_RETNING_STEG.ellers;
+	settTerreng("retning", "skygge", "hillshade-illumination-direction", avrund(sol.azimut, retningSteg) % 360);
+	settTerreng("styrke", "skygge", "hillshade-exaggeration", avrund(skyggeStyrke(sol.høyde), SKYGGE_STYRKE_STEG));
+	settTerreng("nattlys", "nattlys", "raster-opacity", avrund(nattlysStyrke(sol.høyde), NATTLYS_STEG));
 }
 
 /**
@@ -212,23 +240,10 @@ function nattlysStyrke(høyde) {
 	return NATTLYS_MAKS * Math.min(1, (NATTLYS_START - høyde) / (NATTLYS_START - NATTLYS_FULL));
 }
 
-/**
- * Henter en nattlys-flis og farger lysene varme. NASA-bildet er hvitt med gjennomsiktighet som
- * styrke; «source-in» beholder gjennomsiktigheten og bytter fargen.
- */
-async function hentNattlys(params, avbryt) {
-	const url = params.url.replace(`${NATTLYS_PROTOKOLL}://`, "https://");
-	const svar = await fetch(url, { signal: avbryt.signal });
-	if (!svar.ok) throw new Error(`Nattlys: HTTP ${svar.status}`);
-	const bilde = await createImageBitmap(await svar.blob());
-	const lerret = new OffscreenCanvas(bilde.width, bilde.height);
-	const ctx = lerret.getContext("2d");
-	ctx.drawImage(bilde, 0, 0);
-	ctx.globalCompositeOperation = "source-in";
-	ctx.fillStyle = NATTLYS_FARGE;
-	ctx.fillRect(0, 0, lerret.width, lerret.height);
-	const ut = await lerret.convertToBlob({ type: "image/png" });
-	return { data: await ut.arrayBuffer() };
+/** Nattlys-flis fra nattlys.js: svak NASA-glød og simulerte lysprikker der det er bebygd. */
+async function hentNattlys(params) {
+	const [z, x, y] = params.url.slice(`${NATTLYS_PROTOKOLL}://`.length).split("/").map(Number);
+	return { data: await lagNattlysFlis(NATTLYS_URL, z, x, y) };
 }
 
 /** Lesbar tekst om sola for en høyde og kompassretning i grader. */
@@ -252,6 +267,41 @@ function lagMarkørElement(v) {
 	return el;
 }
 
+/** Avstand i meter mellom to vann (flat tilnærming; godt nok over noen kilometer). */
+function avstandM(a, b) {
+	const MERIDIAN_M_PER_GRAD = 111320;
+	const dx = (a.lng - b.lng) * Math.cos(((a.lat + b.lat) / 2) * (Math.PI / 180));
+	return Math.hypot(dx, a.lat - b.lat) * MERIDIAN_M_PER_GRAD;
+}
+
+/**
+ * Navnelapper for de nærmeste vannene rundt det valgte, så du kan trykke deg videre i 3D
+ * (eieren 2026-12-16). Bare noen få, fordi hver lapp flyttes i hvert bilde.
+ */
+function visNaboer(v) {
+	for (const m of naboMarkører) m.remove();
+	naboMarkører = [];
+	if (!v) return;
+	const naboer = alleVann
+		.filter((n) => n.id !== v.id)
+		.map((n) => ({ n, avstand: avstandM(v, n) }))
+		.filter((x) => x.avstand <= NABO_RADIUS_M)
+		.sort((a, b) => a.avstand - b.avstand)
+		.slice(0, NABO_MAKS);
+	for (const { n } of naboer) {
+		const el = document.createElement("button");
+		el.type = "button";
+		el.className = "nabo3d";
+		el.setAttribute("aria-label", `Gå til ${n.navn}`);
+		el.innerHTML = `<span class="status-prikk" style="background:${esc(statusFarge(n.status))}"></span>${esc(n.navn)}`;
+		el.addEventListener("click", (e) => {
+			e.stopPropagation();
+			velgVann(n.id);
+		});
+		naboMarkører.push(new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -8] }).setLngLat([n.lng, n.lat]).addTo(kart));
+	}
+}
+
 function visValgt(v) {
 	valgt = v;
 	$("#vann-navn").textContent = v ? v.navn : "Se i 3D";
@@ -264,6 +314,7 @@ function visValgt(v) {
 	markør?.remove();
 	markør = null;
 	if (kart.getLayer("vann-ring")) kart.setFilter("vann-ring", ["!=", ["get", "id"], v?.id ?? ""]);
+	visNaboer(v);
 	if (!v) return;
 	markør = new maplibregl.Marker({ element: lagMarkørElement(v), anchor: "bottom" }).setLngLat([v.lng, v.lat]).addTo(kart);
 }
@@ -280,34 +331,50 @@ function velgVann(id) {
 }
 
 // ---------- Fly rundt og spill av dagen ----------
-let flyRaf = null;
+/** Øker ved hver start og stopp; en ventende «moveend» fra en gammel runde gjør da ingenting. */
+let flyRunde = 0;
+const flyr = () => $("#fly-rundt").getAttribute("aria-pressed") === "true";
+/** Grader per steg i «Fly rundt»; nytt fartsvalg slår inn ved neste steg. */
+const FLY_STEG_GRADER = 30;
+/**
+ * Kameravinkel mens «Fly rundt» går (eieren 2026-12-16). Start-vinkelen (NÆRBILDE, 72°) viser himmel
+ * og nattlys i horisonten, men koster nesten dobbelt så mye per bilde som 62°.
+ */
+const FLY_PITCH = 62;
+const FLY_START_MS = 800;
+let pitchFørFly = null;
 let tidRaf = null;
 
+/**
+ * «Fly rundt» lar MapLibre rotere kameraet i korte, lineære steg (easeTo). Da regnes posisjonen ut i
+ * samme bilde som tegnes; da koden selv snudde kameraet i hvert bilde, ble gangen ujevn («hopp»).
+ */
 function startFly() {
 	const knapp = $("#fly-rundt");
 	knapp.setAttribute("aria-pressed", "true");
-	const roter = () => {
-		let forrige = performance.now();
-		const steg = (nå) => {
-			const graderPerMs = 360 / (FART[fart].rundeSek * 1000);
-			kart.setBearing((kart.getBearing() + Math.min(nå - forrige, MAKS_STEG_MS) * graderPerMs) % 360);
-			forrige = nå;
-			flyRaf = requestAnimationFrame(steg);
-		};
-		flyRaf = requestAnimationFrame(steg);
+	const runde = ++flyRunde;
+	pitchFørFly = kart.getPitch();
+	const neste = () => {
+		if (runde !== flyRunde) return;
+		const varighet = (FART[fart].rundeSek * 1000 * FLY_STEG_GRADER) / 360;
+		kart.easeTo({ bearing: kart.getBearing() + FLY_STEG_GRADER, duration: varighet, easing: (t) => t });
+		kart.once("moveend", neste);
 	};
-	if (!valgt) return roter();
-	// Midtstill vannet først, så kameraet går i ring rundt det
-	kart.easeTo({ center: [valgt.lng, valgt.lat], pitch: Math.max(kart.getPitch(), 55), duration: 800 });
-	kart.once("moveend", () => {
-		if (knapp.getAttribute("aria-pressed") === "true") roter();
-	});
+	// Lavere vinkel mens kameraet går rundt (færre kartbilder mot horisonten, mindre hakking),
+	// og vannet midt i bildet så kameraet går i ring rundt det
+	const pitch = Math.min(pitchFørFly, FLY_PITCH);
+	kart.easeTo({ ...(valgt ? { center: [valgt.lng, valgt.lat] } : {}), pitch, duration: FLY_START_MS });
+	kart.once("moveend", neste);
 }
 
-function stoppFly() {
+/** Stopper «Fly rundt». Med `tilbake` (brukeren trykket på knappen) vippes kameraet tilbake. */
+function stoppFly({ tilbake = false } = {}) {
+	if (!flyr()) return;
 	$("#fly-rundt").setAttribute("aria-pressed", "false");
-	if (flyRaf) cancelAnimationFrame(flyRaf);
-	flyRaf = null;
+	flyRunde++;
+	kart.stop();
+	if (tilbake && pitchFørFly !== null) kart.easeTo({ pitch: pitchFørFly, duration: FLY_START_MS });
+	pitchFørFly = null;
 }
 
 function visTidKnapp(spiller) {
@@ -324,15 +391,12 @@ function startTid() {
 	const glider = $("#klokke");
 	let minutter = Number(glider.value);
 	let forrige = performance.now();
-	let sisteLys = 0;
 	const steg = (nå) => {
 		const minutterPerMs = MINUTTER_PER_DØGN / (FART[fart].døgnSek * 1000);
 		minutter = (minutter + Math.min(nå - forrige, MAKS_STEG_MS) * minutterPerMs) % MINUTTER_PER_DØGN;
 		forrige = nå;
 		glider.value = String(Math.floor(minutter));
-		const medLys = nå - sisteLys >= LYS_MIN_INTERVALL_MS;
-		if (medLys) sisteLys = nå;
-		oppdaterSol({ medLys });
+		oppdaterSol({ avspilling: true });
 		tidRaf = requestAnimationFrame(steg);
 	};
 	tidRaf = requestAnimationFrame(steg);
@@ -366,9 +430,6 @@ function velgFart(ny) {
 }
 
 // ---------- Kart ----------
-/** Lukket ring [lng, lat] for et rektangel gitt som [[vest, sør], [øst, nord]]. */
-const rektangel = ([[v, s], [ø, n]]) => [[v, s], [ø, s], [ø, n], [v, n], [v, s]];
-
 function lagStil(vann) {
 	return {
 		version: 8,
@@ -382,14 +443,12 @@ function lagStil(vann) {
 			skygge: { type: "raster-dem", tiles: [TERRENG_URL], encoding: "terrarium", tileSize: 256, maxzoom: TERRENG_MAKS_ZOOM },
 			nattlys: {
 				type: "raster",
-				tiles: [NATTLYS_URL.replace("https://", `${NATTLYS_PROTOKOLL}://`)],
+				tiles: [`${NATTLYS_PROTOKOLL}://{z}/{x}/{y}`],
 				tileSize: 256,
 				maxzoom: NATTLYS_MAKS_ZOOM,
 				attribution: KILDE_NATTLYS,
 			},
 			vann: { type: "geojson", data: vannSomGeojson(vann) },
-			// Et bakgrunnslag tegnes ikke på terrenget i 3D, så fargefilteret er en flate over hele området
-			tonefelt: { type: "geojson", data: { type: "Feature", geometry: { type: "Polygon", coordinates: [rektangel(KARMØY_GRENSER)] } } },
 		},
 		layers: [
 			{ id: "flyfoto", type: "raster", source: "flyfoto", paint: { "raster-fade-duration": 200 } },
@@ -405,8 +464,6 @@ function lagStil(vann) {
 					"hillshade-accent-color": "#0d1a2b",
 				},
 			},
-			{ id: "tone", type: "fill", source: "tonefelt", paint: { "fill-color": "#000000", "fill-opacity": 0, "fill-antialias": false } },
-			// Over fargefilteret, så lysene ikke blir mørkere om natta
 			{ id: "nattlys", type: "raster", source: "nattlys", paint: { "raster-opacity": 0, "raster-fade-duration": 0 } },
 			{
 				id: "vann-ring",
@@ -438,6 +495,10 @@ function lagKart(vann, start) {
 		attributionControl: { compact: true },
 	});
 	kart.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+	// Fargelaget for lysstyrke og fargetone ligger rett over kartbildet og under markøren
+	const fargelag = document.createElement("div");
+	fargelag.className = "tone3d";
+	kart.getCanvas().after(fargelag);
 
 	let flyfotoFeil = false;
 	kart.on("error", (e) => {
@@ -457,7 +518,16 @@ function lagKart(vann, start) {
 	});
 	kart.once("idle", () => performance.mark("3d-klar"));
 
-	kart.on("click", "vann-ring", (e) => velgVann(e.features[0].properties.id));
+	kart.on("click", (e) => {
+		const { x, y } = e.point;
+		const treff = kart.queryRenderedFeatures([[x - TREFF_PX, y - TREFF_PX], [x + TREFF_PX, y + TREFF_PX]], { layers: ["vann-ring"] });
+		if (!treff.length) return;
+		// Nærmeste sirkel til trykket, hvis flere er innenfor
+		const nærmest = treff
+			.map((f) => ({ id: f.properties.id, p: kart.project(f.geometry.coordinates) }))
+			.sort((a, b) => Math.hypot(a.p.x - x, a.p.y - y) - Math.hypot(b.p.x - x, b.p.y - y))[0];
+		velgVann(nærmest.id);
+	});
 	kart.on("mouseenter", "vann-ring", () => (kart.getCanvas().style.cursor = "pointer"));
 	kart.on("mouseleave", "vann-ring", () => (kart.getCanvas().style.cursor = ""));
 	// Stopp «Fly rundt» når brukeren tar på kartet selv (setBearing i animasjonen har ingen originalEvent)
@@ -483,7 +553,7 @@ function koble() {
 	for (const b of document.querySelectorAll("[data-fart]")) b.addEventListener("click", () => velgFart(b.dataset.fart));
 	// Kildeteksten nederst i kartet skal stå over panelet, uansett hvor høyt panelet er
 	new ResizeObserver(([e]) => document.documentElement.style.setProperty("--panel-h", `${Math.ceil(e.target.offsetHeight)}px`)).observe($(".panel3d"));
-	$("#fly-rundt").addEventListener("click", () => (flyRaf ? stoppFly() : startFly()));
+	$("#fly-rundt").addEventListener("click", () => (flyr() ? stoppFly({ tilbake: true }) : startFly()));
 	// Ikke bruk batteri på animasjoner når siden ikke vises
 	document.addEventListener("visibilitychange", () => {
 		if (!document.hidden) return;
