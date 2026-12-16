@@ -29,8 +29,9 @@ programvaregrafikk. **Ikke testet på ekte telefon.**
 
 **Venter på eieren:**
 - Om hakkingen nå er borte, og om lysprikkene ser riktige ut.
-- **Rutetjeneste** for å vise veien i 3D og fly den ([plan](../plans/3d-fly-veien.md)): eieren
-  velger tjeneste (krever ny vert og trolig en gratis nøkkel).
+- **Rutetjeneste** for å vise veien i 3D og fly den ([plan](../plans/3d-fly-veien.md)): sjekket
+  2026-12-16 (PR #29). Anbefalt: Esri routing med en egen API-nøkkel (privilegiet Routing). Eieren
+  lager nøkkelen og sjekker at pay-as-you-go er av; reserve er openrouteservice.
 - [Mer lagret uten nett](../plans/uten-nett.md): eieren bestemmer.
 
 **Lærdom:**
