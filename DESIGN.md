@@ -128,7 +128,7 @@ Rød er reservert for forbud.
 | Fastlandssiden og Fosen | Fastlandssiden og Fosen grunneierlag | Salar Sportsfiske |
 
 Sonen for hvert av de 43 vannene er lest av fiskekortgrensene i kommunens fiskekart.
-Nedre Buadalsvatn (nr. 24) ligger på grensen og er lagt i Øst-Karmøy. Stiklevatn Nord (nr. 17)
+Nedre Buadalsvatn (nr. 24) ligger på grensen i fiskekartet og hører til Vest-Karmøy grunneierlag (avklart av eieren 2026-12-16). Stiklevatn Nord (nr. 17)
 er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er Øst-Karmøy.
 
 ---
