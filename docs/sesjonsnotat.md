@@ -48,8 +48,10 @@ Platform, «Public application», privilegiet Basemaps, referrer `https://karmoy
 Nøkkelen står i `public/app.js` (`ESRI_NØKKEL`); den er laget for å ligge åpent i nettsider.
 - **Utløper 15.12.2027.** Før det: «Regenerate API key» på nøkkelens side i portalen (Content →
   My content → «Karmøy Fiskevann flyfoto») og bytt nøkkelen i koden. Del aldri «Client Secret».
-- **Ikke bekreftet:** referrer-begrensningen så ikke ut til å virke 2026-12-16 (testkall med annen
-  Referer fikk også bilder). Eieren bør sjekke Referrers på nøkkelens side.
+- **Referrer:** riktig satt i portalen (sjekket av eieren 2026-12-16), men testkall mot kartbildene
+  med annen Referer fikk likevel bilder. Esri ser altså ikke ut til å håndheve den for disse flisene.
+  Ikke endre Referrers (det ugyldiggjør nøkkelen). Følg med på bruken i Esri-oversikten; ved misbruk:
+  «Regenerate API key» og bytt nøkkelen i koden.
 - Esris vilkår tillater ikke lagring for bruk uten nett; service workeren lagrer ikke flyfotoflisene.
 - Grenen `claude/flyfoto` er et gammelt utkast uten nøkkel og kan slettes.
 
