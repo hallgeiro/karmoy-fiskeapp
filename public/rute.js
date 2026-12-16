@@ -1,4 +1,5 @@
 // Veien til vannet: kjørerute fra Esri routing, felles for det vanlige kartet og 3D.
+import { erVannVed } from "./vannkart.js";
 //
 // Esri sine ruter følger veinettet og slutter ved nærmeste vei, ofte 1–3 km fra vannet (Esri har
 // ikke stiene i terrenget). Det siste stykket vises derfor som en stiplet rett linje med lengde,
@@ -17,6 +18,9 @@ const SISTE_STYKKE_MIN_M = 50;
 const POSISJON_TIDSFRIST = 15000;
 const MERIDIAN_M_PER_GRAD = 111320;
 const STARTSTED_NØKKEL = "rute-startsted";
+/** Steg (meter) og zoomnivå i Kartverket-kartet når strandkanten letes fram. */
+const STRAND_STEG_M = 8;
+const STRAND_ZOOM = 15;
 
 // ---------- Ren logikk (testes i test/rute.spec.mjs) ----------
 
@@ -67,12 +71,12 @@ const tall = (x, desimaler) => x.toLocaleString("nb", { maximumFractionDigits: d
 export function ruteTekst(rute) {
 	const RETT = "(rett linje, ikke sti)";
 	if (!rute.vei.length) {
-		return rute.siste ? `Ingen vei å kjøre herfra: ca. ${tall(rute.siste.km, 1)} km i terrenget ${RETT}.` : "Du er framme.";
+		return rute.siste ? `Ingen vei å kjøre herfra: ca. ${tall(rute.siste.km, 1)} km i terrenget til vannkanten ${RETT}.` : "Du er framme.";
 	}
 	const deler = [];
 	if (rute.første) deler.push(`ca. ${tall(rute.første.km, 1)} km til veien`);
 	deler.push(`kjøring ca. ${Math.max(1, Math.round(rute.minutter))} min (${tall(rute.km, 1)} km)`);
-	if (rute.siste) deler.push(`så ca. ${tall(rute.siste.km, 1)} km i terrenget uten vei ${RETT}`);
+	if (rute.siste) deler.push(`så ca. ${tall(rute.siste.km, 1)} km i terrenget til vannkanten ${RETT}`);
 	const tekst = deler.join(", ");
 	return `${tekst[0].toUpperCase()}${tekst.slice(1)}.`;
 }
@@ -126,6 +130,31 @@ export function jevnePunkter(linje, stegM) {
 	return ut;
 }
 
+/**
+ * Strandkanten langs et rett stykke: går fra `til` (vannets punkt, ute i vannet) mot `fra` i steg
+ * på `stegM` meter og gir det første punktet som ikke er vann. Baklengs, så et annet vann på veien
+ * ikke stopper linja. Er `til` ikke vann (eller kartet mangler), blir `til` stående.
+ * `erVann` er en (async) sjekk for et punkt [lng, lat] som gir true, false eller null.
+ */
+export async function finnStrandkant(fra, til, erVann, stegM = STRAND_STEG_M) {
+	const punkter = jevnePunkter([til, fra], stegM);
+	if ((await erVann(punkter[0])) !== true) return til;
+	for (let i = 1; i < punkter.length; i++) {
+		const vann = await erVann(punkter[i]);
+		if (vann === null) return til;
+		if (!vann) return punkter[i];
+	}
+	return til;
+}
+
+/** Lar det siste stykket i terrenget slutte ved strandkanten (Kartverkets kart), og regner om lengden. */
+async function sluttVedStrandkanten(rute) {
+	if (!rute.siste) return rute;
+	const kant = await finnStrandkant(rute.siste.fra, rute.siste.til, (p) => erVannVed(p, STRAND_ZOOM));
+	const m = avstandM({ lng: rute.siste.fra[0], lat: rute.siste.fra[1] }, { lng: kant[0], lat: kant[1] });
+	return { ...rute, siste: m >= SISTE_STYKKE_MIN_M ? { fra: rute.siste.fra, til: kant, km: m / 1000 } : null };
+}
+
 // ---------- Nettleser ----------
 
 /** Henter kjøreruta fra `fra` til `til` ({ lng, lat }) hos Esri. */
@@ -139,7 +168,7 @@ export async function hentRute(fra, til, nøkkel) {
 	});
 	const svar = await fetch(`${RUTE_URL}?${q}`);
 	if (!svar.ok) throw new Error(`Esri svarte ${svar.status}`);
-	return lesEsriRute(await svar.json(), fra, til);
+	return sluttVedStrandkanten(lesEsriRute(await svar.json(), fra, til));
 }
 
 /** Posisjonen din som { lng, lat }; avviser med en norsk melding hvis den ikke kan hentes. */

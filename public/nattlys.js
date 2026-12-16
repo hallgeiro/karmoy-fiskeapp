@@ -1,4 +1,6 @@
 // Nattlys i 3D: simulerte lysprikker fra bebyggelse, styrt av NASAs nattlys.
+import { erIVann, hentKartPiksler } from "./vannkart.js";
+
 //
 // NASA-bildet (VIIRS Night Lights 2016, ca. 600 m per piksel) sier hvor lyst det er om natta, ikke
 // hvor husene står. Prikkene er derfor SIMULERT: tilfeldige «hus» der tettheten følger lysstyrken
@@ -76,30 +78,6 @@ export function husICelle(gx, gy, intensitet) {
 	};
 }
 
-/**
- * Om en farge fra Kartverkets topografiske kart er vann. Kartverket tegner sjø og innsjøer i lyse
- * blåtoner (sjø ca. RGB 166,229,255 til 230,255,255, innsjøer ca. 224,254,254); land, myr og hvitt
- * har lite blått i forhold til rødt. Sjekket mot kartruter ved Kopervik og Buadal 2026-12-16.
- */
-export function erVannFarge(r, g, b) {
-	return b >= 245 && g >= 220 && b - r >= 18 && r <= 235;
-}
-
-/** Punktene rundt en prikk (piksler) som sjekkes mot vann; flertallet avgjør. */
-const VANN_NABOER = [[0, 0], [-3, 0], [3, 0], [0, -3], [0, 3]];
-
-/** Om punktet (px, py) i en 256 × 256-flis ligger i vann ifølge Kartverkets kart (flertall av naboene). */
-export function erIVann(kartData, px, py) {
-	let vann = 0;
-	for (const [dx, dy] of VANN_NABOER) {
-		const x = Math.max(0, Math.min(FLIS_PX - 1, Math.round(px + dx)));
-		const y = Math.max(0, Math.min(FLIS_PX - 1, Math.round(py + dy)));
-		const i = (y * FLIS_PX + x) * 4;
-		if (erVannFarge(kartData[i], kartData[i + 1], kartData[i + 2])) vann++;
-	}
-	return vann * 2 > VANN_NABOER.length;
-}
-
 // ---------- Nettleser: lage fliser ----------
 
 /** NASA-lysstyrke 0–1 for én piksel: gjennomsiktighet ganger lysstyrke. */
@@ -144,32 +122,11 @@ function hentNasaFlis(urlMal, z, x, y) {
 }
 
 /**
- * Kartverkets kartrute z/x/y som pikseldata, brukt til å holde lysprikkene unna vann (eieren
- * 2026-12-16: «lyspunkter er i vannene»). Gir null hvis ruta ikke kan hentes; da tegnes prikkene
- * uten vannsjekk.
- */
-async function hentVannKart(kartUrlMal, z, x, y) {
-	if (!kartUrlMal) return null;
-	try {
-		const url = kartUrlMal.replace("{z}", z).replace("{x}", x).replace("{y}", y);
-		const svar = await fetch(url);
-		if (!svar.ok) return null;
-		const bilde = await createImageBitmap(await svar.blob());
-		const lerret = new OffscreenCanvas(FLIS_PX, FLIS_PX);
-		const ctx = lerret.getContext("2d", { willReadFrequently: true });
-		ctx.drawImage(bilde, 0, 0, FLIS_PX, FLIS_PX);
-		return ctx.getImageData(0, 0, FLIS_PX, FLIS_PX).data;
-	} catch {
-		return null;
-	}
-}
-
-/**
  * Lager én nattlys-flis (PNG) for z/x/y: svak glød fra NASA og, fra zoom 12, simulerte lysprikker.
  * `urlMal` er NASA-adressen og `kartUrlMal` Kartverkets topografiske kart (for vannsjekken), begge
  * med {z}, {x} og {y}.
  */
-export async function lagNattlysFlis(urlMal, z, x, y, kartUrlMal = null) {
+export async function lagNattlysFlis(urlMal, z, x, y, kartUrlMal) {
 	const d = Math.max(0, z - KILDE_ZOOM);
 	const nasa = await hentNasaFlis(urlMal, z - d, x >> d, y >> d);
 	const del = FLIS_PX / 2 ** d; // hvor stor del av NASA-flisen denne flisen dekker, i piksler
@@ -188,7 +145,7 @@ export async function lagNattlysFlis(urlMal, z, x, y, kartUrlMal = null) {
 	ctx.fillRect(0, 0, FLIS_PX, FLIS_PX);
 	ctx.globalCompositeOperation = "source-over";
 
-	if (z >= MIN_ZOOM_PRIKKER) tegnPrikker(ctx, nasa.data, z, x, y, ox, oy, await hentVannKart(kartUrlMal, z, x, y));
+	if (z >= MIN_ZOOM_PRIKKER) tegnPrikker(ctx, nasa.data, z, x, y, ox, oy, await hentKartPiksler(z, x, y, kartUrlMal));
 	const ut = await lerret.convertToBlob({ type: "image/png" });
 	return ut.arrayBuffer();
 }

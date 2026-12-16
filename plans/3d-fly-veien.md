@@ -83,3 +83,9 @@ som følger linjen med kameraet. Kilde i «© Kilder». Uten posisjon: ingen rut
   punkter hver 150 m med `easeTo` og ser 3 punkter fram; fart `veiMps` 120/250/500 m/s.
 - Verten `route-api.arcgis.com` er lagt til i nettverkslisten for miljøet «om-sorg».
 - **Ikke testet på ekte telefon** og ikke fra den ekte siden (bare med riktig Referer i testen).
+
+## Stopp ved vannkanten (v1.0.105)
+Eieren: «veien bør stanse ved vannet, ikke midt i». `finnStrandkant` i `rute.js` går fra vannets punkt
+mot veiens ende i steg på 8 m og gir første punkt som ikke er vann i Kartverkets kart (zoom 15, uten
+myr). Baklengs, så andre vann på veien ikke stopper linja. Uten kart: som før. Nedre Buadalsvatnet:
+3,0 → 2,8 km; Tjøsvollvatnet: 0,1 km til kanten.

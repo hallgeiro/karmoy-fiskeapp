@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avstandM, heleLinja, innenforOmrådet, jevnePunkter, lesEsriRute, retning, ruteSomGeojson, ruteTekst } from "../public/rute.js";
+import { avstandM, finnStrandkant, heleLinja, innenforOmrådet, jevnePunkter, lesEsriRute, retning, ruteSomGeojson, ruteTekst } from "../public/rute.js";
 
 // Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
 const SVAR = {
@@ -34,7 +34,7 @@ describe("rute", () => {
 		expect(r.siste.til).toEqual([BUADAL.lng, BUADAL.lat]);
 		expect(r.siste.km).toBeGreaterThan(2.9);
 		expect(r.siste.km).toBeLessThan(3.1);
-		expect(ruteTekst(r)).toMatch(/^Kjøring ca\. 7 min \(4,6 km\), så ca\. 3,0 km i terrenget/);
+		expect(ruteTekst(r)).toMatch(/^Kjøring ca\. 7 min \(4,6 km\), så ca\. 3,0 km i terrenget til vannkanten/);
 		const g = ruteSomGeojson(r);
 		expect(g.features.map((f) => f.properties.type)).toEqual(["vei", "terreng"]);
 		expect(heleLinja(r).at(-1)).toEqual([BUADAL.lng, BUADAL.lat]);
@@ -58,7 +58,7 @@ describe("rute", () => {
 		expect(r.vei).toEqual([]);
 		expect(r.siste.km).toBeGreaterThan(0.7);
 		expect(r.siste.km).toBeLessThan(0.9);
-		expect(ruteTekst(r)).toMatch(/^Ingen vei å kjøre herfra: ca\. 0,8 km i terrenget/);
+		expect(ruteTekst(r)).toMatch(/^Ingen vei å kjøre herfra: ca\. 0,8 km i terrenget til vannkanten/);
 		expect(ruteSomGeojson(r).features.map((f) => f.properties.type)).toEqual(["terreng"]);
 		expect(heleLinja(r)).toEqual([[fra.lng, fra.lat], [BUADAL.lng, BUADAL.lat]]);
 	});
@@ -90,5 +90,19 @@ describe("rute", () => {
 		}
 		expect(p.length).toBeGreaterThan(20);
 		expect(p.length).toBeLessThan(26);
+	});
+
+	it("strandkanten finnes baklengs fra vannets punkt, forbi et annet vann på veien", async () => {
+		// Langs en nord–sør-linje: vann sør for 59.240 (målvannet) og et annet vann ved 59.247–59.248
+		const erVann = async ([, lat]) => lat < 59.24 || (lat > 59.247 && lat < 59.248);
+		const kant = await finnStrandkant([5.27, 59.25], [5.27, 59.235], erVann, 10);
+		expect(kant[1]).toBeGreaterThanOrEqual(59.24);
+		expect(kant[1]).toBeLessThan(59.2402);
+	});
+
+	it("uten vann ved punktet eller uten kart blir målet stående", async () => {
+		const mål = [5.27, 59.235];
+		expect(await finnStrandkant([5.27, 59.25], mål, async () => false)).toEqual(mål);
+		expect(await finnStrandkant([5.27, 59.25], mål, async () => null)).toEqual(mål);
 	});
 });

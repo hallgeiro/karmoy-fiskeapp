@@ -48,3 +48,10 @@ Eieren: «lyspunkter er i vannene». Hver prikk sjekkes mot Kartverkets topograf
 samme z/x/y (`hentVannKart`, `erIVann` i `nattlys.js`): vann er lyse blåtoner (`erVannFarge`, sjekket
 mot ruter ved Kopervik og Buadal). Flertall av 5 punkter rundt prikken avgjør. Uten kartrute tegnes
 prikkene som før. Tall og navn skrevet oppå vannet i kartet kan slippe gjennom.
+
+## Tekst og myr på vann (v1.0.105)
+Eieren: «Tjøsvollvatnet hadde fortsatt litt lysprikker». Navnet «Tjøsvoll-vatnet» står skrevet oppå
+vannet, med blå tekst (0,92,230) og en nesten hvit kant (225–251,254,254); høyre del er myr
+(skravur 154,203,231). Vannsjekken er flyttet til `public/vannkart.js` (`erVannPiksel`, `erIVann`):
+9 punkter i ring på 5 piksler, vann ved minst 4, og tekst, tekstkant og myr teller som vann. Blå
+offentlige bygg (90,135,222) teller ikke. Testet: Tjøsvollvatnet fritt for prikker, Kopervik som før.
