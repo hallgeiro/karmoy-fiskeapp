@@ -46,8 +46,8 @@ v1.0.54).
 bruker Esri World Imagery via `ibasemaps-api.arcgis.com` med eierens API-nøkkel (ArcGIS Location
 Platform, «Public application», privilegiet Basemaps, referrer `https://karmoyfiske.hallgeirolsen.com`).
 Nøkkelen står i `public/app.js` (`ESRI_NØKKEL`); den er laget for å ligge åpent i nettsider.
-- **Utløper:** eieren satte utløpsdato ved opprettelse (mellom 16.03.2027 og 16.12.2027). Før den
-  datoen: «Regenerate» i portalen (Content → My content → nøkkelen) og bytt nøkkelen i koden.
+- **Utløper 15.12.2027.** Før det: «Regenerate API key» på nøkkelens side i portalen (Content →
+  My content → «Karmøy Fiskevann flyfoto») og bytt nøkkelen i koden. Del aldri «Client Secret».
 - **Ikke bekreftet:** referrer-begrensningen så ikke ut til å virke 2026-12-16 (testkall med annen
   Referer fikk også bilder). Eieren bør sjekke Referrers på nøkkelens side.
 - Esris vilkår tillater ikke lagring for bruk uten nett; service workeren lagrer ikke flyfotoflisene.
