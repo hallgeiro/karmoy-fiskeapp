@@ -118,6 +118,14 @@ function animasjonsFigurer(k) {
 	return "";
 }
 
+/** Rolige bobler som alle artene slipper av og til så lenge infoboksen er åpen (eieren 2026-12-16). */
+function roBobler(k) {
+	const [mx, my] = MUNN[k];
+	return `<g class="art-ro" fill="none" stroke="${VANNFARGE}" stroke-width="1.2">${[0, 1]
+		.map((i) => `<circle cx="${mx + i * 3}" cy="${my - 3 - i}" r="${3 - i * 0.7}" opacity="0"/>`)
+		.join("")}</g>`;
+}
+
 /**
  * SVG-silhuett for arten. størrelse = bredden til den største arten (gjedde/laks);
  * de andre tegnes mindre etter STØRRELSE, sentrert i en boks med fast bredde så
@@ -126,5 +134,5 @@ function animasjonsFigurer(k) {
 export function artSvg(art, størrelse = 96) {
 	const k = silhuettNøkkel(art);
 	const b = Math.round(størrelse * STØRRELSE[k]);
-	return `<span class="art-boks" style="width:${størrelse}px;height:${Math.round(størrelse * 0.4)}px"><svg class="art-svg" viewBox="0 0 120 48" width="${b}" height="${Math.round(b * 0.4)}" fill="${FARGE[k]}" color="${FARGE[k]}" role="img" aria-label="${k === "fisk" ? "Fisk" : k}" data-anim="${ANIMASJON[k]}"><g class="art-fisk">${SILHUETT[k]}</g>${animasjonsFigurer(k)}</svg></span>`;
+	return `<span class="art-boks" style="width:${størrelse}px;height:${Math.round(størrelse * 0.4)}px"><svg class="art-svg" viewBox="0 0 120 48" width="${b}" height="${Math.round(b * 0.4)}" fill="${FARGE[k]}" color="${FARGE[k]}" role="img" aria-label="${k === "fisk" ? "Fisk" : k}" data-anim="${ANIMASJON[k]}"><g class="art-fisk">${SILHUETT[k]}</g>${animasjonsFigurer(k)}${roBobler(k)}</svg></span>`;
 }

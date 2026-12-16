@@ -11,7 +11,9 @@ oppdatert.
 ## Oppsummering 2026-12-16 (sen kveld): lengre fiskeanimasjoner
 
 **Bekreftet av eieren:** fiskeanimasjonene (PR #31) virker fint, men burde vare lengre. Nå 2,8 s
-(`--art-tid` i `public/style.css`), boblene 1,6 s hver. Testet i Playwright (iPhone, lys og mørk).
+(`--art-tid` i `public/style.css`), boblene 1,6 s hver. Etter ønske fra eieren slipper nå alle fiskene rolige
+bobler av og til så lenge infoboksen er åpen (`roBobler` i `public/arter.js`, `art-ro-boble` i CSS,
+uendelig, 7–9,5 s rytme per art). Testet i Playwright (iPhone, lys og mørk).
 **Ikke bekreftet** at lengden nå er riktig.
 
 ## Oppsummering 2026-12-16 (sen kveld): fiskeanimasjoner

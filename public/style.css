@@ -571,6 +571,22 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .arter-blokk .arter [data-anim="bobler"] .art-boble:nth-of-type(2) { animation-delay: calc(var(--art-vent) + 0.6s); }
 .arter-blokk .arter [data-anim="bobler"] .art-boble:nth-of-type(3) { animation-delay: calc(var(--art-vent) + 1.2s); }
 
+/* Rolige bobler: når den første animasjonen er ferdig, slipper alle fiskene et par bobler av og til
+   så lenge infoboksen er åpen (eieren 2026-12-16). Ulik rytme per art, så de ikke bobler i takt. */
+@keyframes art-ro-boble {
+	0% { opacity: 0; transform: none; }
+	3% { opacity: 0.8; }
+	20% { opacity: 0.6; }
+	26%, 100% { opacity: 0; transform: translate(-3px, -28px); }
+}
+.arter-blokk .arter li { --ro-vent: 0.6s; --ro-tid: 7s; }
+.arter-blokk .arter li:nth-child(2n) { --ro-vent: 3.2s; --ro-tid: 8.5s; }
+.arter-blokk .arter li:nth-child(3n) { --ro-vent: 1.9s; --ro-tid: 9.5s; }
+.arter-blokk .arter .art-ro circle {
+	animation: art-ro-boble var(--ro-tid) ease-out calc(var(--art-vent) + var(--art-tid) + var(--ro-vent)) infinite both;
+}
+.arter-blokk .arter .art-ro circle:last-child { animation-delay: calc(var(--art-vent) + var(--art-tid) + var(--ro-vent) + 0.7s); }
+
 @media (prefers-reduced-motion: reduce) {
 	.arter-blokk .arter .art-svg, .arter-blokk .arter .art-svg * { animation: none !important; }
 }
