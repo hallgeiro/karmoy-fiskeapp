@@ -87,8 +87,25 @@
 .liten-knapp:active { transform: scale(0.97); }
 .forbehold { font-size: 0.75rem; margin: 6px 0 0; }
 
+/* Fart: tre knapper som én gruppe, valgt knapp fylt */
+.fart-rad { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.fart-rad > span { margin: 0 4px 0 0; font-size: 0.85rem; }
+.fart-knapp {
+	flex: 1;
+	height: 32px;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: var(--surface);
+	color: var(--accent);
+	font: inherit;
+	font-size: 0.85rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+.fart-knapp[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+
 /* MapLibre legger kilde-teksten nederst; løft den over panelet */
-.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: calc(176px + var(--safe-bottom)); }
+.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: calc(var(--panel-h, 200px) + 16px + var(--safe-bottom)); }
 
 /* ---------- Markør for det valgte vannet ---------- */
 .markør3d {
