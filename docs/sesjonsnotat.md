@@ -8,6 +8,12 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-16 (sen kveld): lengre fiskeanimasjoner
+
+**Bekreftet av eieren:** fiskeanimasjonene (PR #31) virker fint, men burde vare lengre. Nå 2,8 s
+(`--art-tid` i `public/style.css`), boblene 1,6 s hver. Testet i Playwright (iPhone, lys og mørk).
+**Ikke bekreftet** at lengden nå er riktig.
+
 ## Oppsummering 2026-12-16 (sen kveld): fiskeanimasjoner
 
 **Gjort (gren `claude/fiskeanimasjoner`, v1.0.91):** hver art i «Arter i vannet» har én fast
