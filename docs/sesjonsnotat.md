@@ -46,7 +46,7 @@ stykker i terrenget vises stiplet. Detaljer i plans/3d-fly-veien.md. `plans/READ
 alle tre startsteder, «Fly veien», tom Esri-rute. Konsollen uten feil. **Ikke testet på ekte
 telefon eller fra den ekte siden** (testene sender riktig `Referer` til Esri).
 
-**Etter PR #34 (eieren):** lysprikkene lå i vannene; v1.0.101 holder dem unna vann (Kartverkets kart).
+**Etter PR #34 (eieren):** lysprikkene lå i vannene; v1.0.101 holder dem unna vann (Kartverkets kart). **Bekreftet av eieren 2026-12-16** (PR #35, live v1.0.102): prikkene er borte fra vannene.
 
 **Venter på eieren:**
 - Prøve veien, fiskene og lysprikkene på telefonen.
