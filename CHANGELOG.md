@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.71):
+  Nedre Buadalsvatnet hører nå til Vest-Karmøy (Vest-Karmøy grunneierlag), med fiskekort og
+  utsalgssteder for den sonen, blant annet Vipps 629636. Vannet ligger på sonegrensen i
+  kommunens fiskekart og var tidligere lagt i Øst-Karmøy.
+
 - **2026.12.16** (v1.0.69):
   Mindre trangt øverst. Valget mellom kart og flyfoto er nå en rund knapp under «Min posisjon»
   (bildeikon = bytt til flyfoto, kartikon = bytt tilbake). Tittelen vises når appen åpnes og glir

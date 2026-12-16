@@ -109,6 +109,8 @@ export const GODKJENTE_VANN = [
 	{ nr: 17, navn: "Stiklevatn Nord", sone: "Vest-Karmøy", punkt: [59.22729, 5.26893] /* ≈ georeferert fra fiskekartet */, arter: "ørret", adkomst: "Ca. 2 km vest for sørenden av Stiklevatn (demning) tar du av nordover og følger samme sti som «Karmøymarsjen» i ca. 1,5 km." },
 	{ nr: 22, navn: "Tretjødnane", sone: "Vest-Karmøy", punkt: [59.22249, 5.23251] /* SSR «Tretjørnane» */, arter: "ørret", adkomst: "Ta av fra RV 47 øst for Ferkingstad havn og følg veg (priv. veg) østover ca. 500 m. Herfra følger du sti ca. 2 km i østlig retning." },
 	{ nr: 23, navn: "Øvre Buadalsvatn", sone: "Vest-Karmøy", punkt: [59.23584, 5.27171], arter: "ørret", adkomst: "Ved Sør-Stokke tar du av mot vest og følger vegen (priv. veg) ca. 500 m. Deretter sti vestover ca. 2 km til S. Sålefjell og dreier SV ca. 1 km." },
+	// Ligger på grensen i fiskekartet. Eieren 2026-12-16: hører til Vest-Karmøy grunneierlag.
+	{ nr: 24, navn: "Nedre Buadalsvatn", sone: "Vest-Karmøy", punkt: [59.24171, 5.26718], arter: "ørret", adkomst: "Nedre Buadalsvatn ligger ca. 200 m nordvest for Øvre Buadalsvatn." },
 	{ nr: 25, navn: "Vaulen", sone: "Vest-Karmøy", punkt: [59.25407, 5.25291], arter: "ørret", adkomst: "Ta av fra RV 47. Følg Grindhaugvegen 500 m øst. Følg Myrdalvegen ca. 1 km sørøstover til den deler seg. Ta av til venstre. Følg stien ca. 2 km." },
 	{ nr: 26, navn: "Tistreidvatn", sone: "Vest-Karmøy", punkt: [59.26102, 5.25492] /* SSR «Tistreivatnet» */, arter: "ørret", adkomst: "Fra Veasletta (100 m øst for Veakrysset) følger du sti sørover ca. 1,5 km." },
 	{ nr: 27, navn: "Aureidvatn", sone: "Vest-Karmøy", punkt: [59.26474, 5.24305] /* SSR «Aureivatnet» */, arter: "ørret", adkomst: "Fra Veasletta (100 m øst for Veakrysset) følger du sti sørover ca. 1 km." },
@@ -130,8 +132,6 @@ export const GODKJENTE_VANN = [
 	{ nr: 19, navn: "Mjåvatn", sone: "Øst-Karmøy", punkt: [59.22552, 5.29646], arter: "ørret", adkomst: "Ta av ved Bakken (Bekkarvika) og følg veien (priv. veg) vestover ca. 500 m. Deretter til fots ca. 1 km vestover." },
 	{ nr: 20, navn: "Røyningsvatn", sone: "Øst-Karmøy", punkt: [59.22435, 5.30527], arter: "ørret", adkomst: "Ta av ved Bakken (Bekkarvika) og følg veien (priv. veg) vestover ca. 500 m. Deretter til fots ca. 500 m vestover langs sti." },
 	{ nr: 21, navn: "Reiarsvatn", sone: "Øst-Karmøy", punkt: [59.23315, 5.30096], arter: "ørret", adkomst: "Ved Sør-Stokke tar du av mot vest og følger vegen ca. 500 m. Deretter følger du sti sørvestover ca. 1,5 km." },
-	// Fiskekortgrensen går langs vestbredden – vannet ligger på Aust-siden
-	{ nr: 24, navn: "Nedre Buadalsvatn", sone: "Øst-Karmøy", punkt: [59.24171, 5.26718], arter: "ørret", adkomst: "Nedre Buadalsvatn ligger ca. 200 m nordvest for Øvre Buadalsvatn." },
 
 	// --- Avaldsnes ---
 	{ nr: 30, navn: "Slettevatn", sone: "Avaldsnes", punkt: [59.2919, 5.26777] /* SSR «Slettvatnet» */, arter: "ørret", adkomst: "Ta av fra RV 47 på Bygnes og følg Sundvegen (priv. veg) ca. 1 km vestover. Deretter til høyre og følg Gamle Sundvegen ca. 500 m." },
