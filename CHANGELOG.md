@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.58):
+  Vannene du har fisket i (minst én fangst eller erfaring) får en lilla ring på kartet. Fargen
+  på selve markøren er den samme som før, så du ser fortsatt om det er fiskekort, forbud eller
+  ukjent. Ringen kan slås av i tegnforklaringen («Marker vann jeg har fisket i»).
+
 - **2026.12.16** (v1.0.56):
   «Min logg» har fått statistikk og merker. Du ser antall fisketurer (dager med fangst eller
   erfaring), en graf over turer per måned i år, lengste rekke uker på rad, hvor mange av vannene

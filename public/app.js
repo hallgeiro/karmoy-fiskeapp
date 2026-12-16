@@ -140,9 +140,26 @@ async function lastEgneSoner() {
 	egne = new Map((await query("SELECT vann_id, sone, kilde, opprettet FROM egne_soner")).map((r) => [r.vann_id, r]));
 }
 
+// ---------- Vann brukeren har fisket i ----------
+// Vann med minst én fangst eller erfaring i loggen får en lilla ring på kartet (kan slås av i
+// tegnforklaringen). Statusfargen beholdes, siden den viser hva som er lov.
+const FISKET_NØKKEL = "visFisketVann";
+let fisket = new Set();
+let visFisket = true;
+try {
+	visFisket = localStorage.getItem(FISKET_NØKKEL) !== "0";
+} catch {
+	/* privat modus */
+}
+async function lastFisket() {
+	const rader = await query("SELECT vann_id FROM fangster WHERE vann_id IS NOT NULL UNION SELECT vann_id FROM erfaringer WHERE vann_id IS NOT NULL");
+	fisket = new Set(rader.map((r) => r.vann_id));
+}
+const visesSomFisket = (v) => visFisket && fisket.has(v.id);
+
 function markerIcon(v) {
 	const s = STATUS[v.status];
-	const valgt = v.id === valgtId ? " selected" : "";
+	const valgt = (v.id === valgtId ? " selected" : "") + (visesSomFisket(v) ? " fisket" : "");
 	if (s.forbud)
 		return L.divIcon({ className: `vann-marker${valgt}`, html: '<span class="pin pin-forbud">!</span>', iconSize: [34, 34], iconAnchor: [17, 17] });
 	if (v.status === "fiskekort")
@@ -156,16 +173,19 @@ function flateStil(v) {
 	const egen = egenSone(v);
 	const farge = cssFarge(egen ? STATUS.fiskekort.farge : STATUS[v.status].farge);
 	const valgt = v.id === valgtId;
+	const fisketVann = visesSomFisket(v);
 	return {
-		color: farge, weight: valgt ? 3 : egen ? 2 : 1.5, fillColor: farge,
+		color: fisketVann ? cssFarge("var(--fisket)") : farge, weight: valgt || fisketVann ? 3 : egen ? 2 : 1.5, fillColor: farge,
 		fillOpacity: egen ? (valgt ? 0.25 : 0.12) : valgt ? 0.45 : 0.25,
 		dashArray: egen ? "6 5" : null,
 	};
 }
 
+// Forbud øverst, deretter fiskekort, så ukjente. Vann du har fisket i løftes litt innenfor sin gruppe.
+const REKKEFØLGE = { forbud_vasspest: 2000, forbud_drikkevann: 2000, forbud_annet: 2000, fiskekort: 1000, ukjent_grunneier: 0 };
+const zIndeks = (v) => REKKEFØLGE[v.status] + (visesSomFisket(v) ? 500 : 0);
+
 function leggTilVann(vann) {
-	// Forbud øverst, deretter fiskekort, så ukjente
-	const rekkefølge = { forbud_vasspest: 2000, forbud_drikkevann: 2000, forbud_annet: 2000, fiskekort: 1000, ukjent_grunneier: 0 };
 	for (const v of vann) {
 		const s = STATUS[v.status];
 		const åpne = (e) => {
@@ -179,7 +199,7 @@ function leggTilVann(vann) {
 			alt: `${v.navn} – ${s.forklaring}`,
 			keyboard: true,
 			riseOnHover: true,
-			zIndexOffset: rekkefølge[v.status],
+			zIndexOffset: zIndeks(v),
 		})
 			.bindTooltip(v.navn, { direction: "top", offset: [0, -12], className: "vann-label" })
 			.on("click", åpne)
@@ -294,6 +314,7 @@ function oppfrisk(id) {
 	const l = lag.get(id);
 	if (!l) return;
 	l.marker.setIcon(markerIcon(l.vann));
+	l.marker.setZIndexOffset(zIndeks(l.vann));
 	l.flate?.setStyle(flateStil(l.vann));
 }
 
@@ -577,8 +598,10 @@ async function egneSonerEndret(v) {
 async function påEndring({ fane } = {}) {
 	// Sonemerkinger kan ha endret seg (gjenoppretting fra backup)
 	const før = egne;
+	const fisketFør = fisket;
 	await lastEgneSoner();
-	for (const id of new Set([...før.keys(), ...egne.keys()])) oppfrisk(id);
+	await lastFisket();
+	for (const id of new Set([...før.keys(), ...egne.keys(), ...fisketFør, ...fisket])) oppfrisk(id);
 	visTegnforklaring(alleVann);
 	if (åpentVann && !$("#sheet").hidden) {
 		const aktiv = fane ?? $("#sheet-content [aria-selected=true]")?.dataset.fane ?? "info";
@@ -661,7 +684,18 @@ async function init() {
 	// Minste vann sist, så de ligger øverst og kan klikkes
 	alleVann = vann;
 	await lastEgneSoner().catch(() => {});
+	await lastFisket().catch(() => {});
 	leggTilVann(vann.reverse());
+	$("#vis-fisket").checked = visFisket;
+	$("#vis-fisket").addEventListener("change", (e) => {
+		visFisket = e.target.checked;
+		try {
+			localStorage.setItem(FISKET_NØKKEL, visFisket ? "1" : "0");
+		} catch {
+			/* privat modus */
+		}
+		for (const id of fisket) oppfrisk(id);
+	});
 	visTegnforklaring(vann);
 	visRegler(info);
 	initLogg({ map, vann: new Map(vann.map((v) => [v.id, v])), åpneVann, toast, lagring: info.lagring, påEndring });

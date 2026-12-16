@@ -46,11 +46,11 @@ v1.0.54).
 («norway digital restricted» i kartkatalogen), så den kan ikke brukes. Utkast med Esri World Imagery
 ligger på grenen `claude/flyfoto` (velger Kart/Flyfoto oppe til høyre), men er ikke publisert: Esris
 vilkår (Esri Master License Agreement) gir ikke klar fri bruk uten konto og forbyr lagring for bruk
-uten nett. Eieren må velge: gratis Esri-konto med API-nøkkel, eller la det ligge. Full 3D (steg 2)
+uten nett. Eieren valgte 2026-12-16 å vente med flyfoto. Full 3D (steg 2)
 og «andre fotos» er ikke startet.
 
 **Statistikk og merker (PR #14):** ny logikk i `public/merker.js` med tester i
-`test/merker.spec.mjs`. Neste mulige steg: farge vannene du har fisket i på kartet, sesongmål og
+`test/merker.spec.mjs`. Vann du har fisket i får lilla ring på kartet (PR #15). Neste mulige steg: sesongmål og
 årsoppsummering. Topplister og deling med venner krever innlogging og server, som appen ikke har.
 
 **Lærdom:**
