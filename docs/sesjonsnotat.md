@@ -13,11 +13,13 @@ oppdatert.
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
 vil gjøre.
 
-**Live i dag:** v1.0.49 (commit 0b5ae20, PR #9 vind og skydekke i Fisketider) på
-<https://karmoyfiske.hallgeirolsen.com>. Sjekket 2026-12-16 med `versjon.json`: live er lik `main`.
+**Live i dag:** v1.0.51 (commit 86771ed, PR #11) på <https://karmoyfiske.hallgeirolsen.com>.
+Sjekket 2026-12-16 kl. 11.00 med `versjon.json`. Siste endring i selve appen er v1.0.47 (PR #9,
+vind og skydekke i Fisketider).
 
 **Gjort i denne økta:** arbeidsregler og vaner hentet fra Filmtips og Samler (dette notatet, regler
-for ærlighet og sammenslåing i `CLAUDE.md`, og GitHub-sjekken «Tester»). Ingen endring i appen.
+for ærlighet og sammenslåing i `CLAUDE.md`, og GitHub-sjekken «Tester»), PR #11, slått sammen av
+Claude etter regel A. Ingen endring i appen.
 
 **Bestemt av eieren 2026-12-16:** Claude slår sammen pull requester selv når «Tester» er grønn
 (alternativ A, som i Filmtips og Samler). Spør først ved diskusjon eller usikkerhet om løsningen.
@@ -32,7 +34,8 @@ for ærlighet og sammenslåing i `CLAUDE.md`, og GitHub-sjekken «Tester»). Ing
   Kartverkets eiendomsoppslag.
 
 **Ikke testet / ikke bekreftet:**
-- At sjekken «Tester» kjører på GitHub, før den første pull requesten med den er åpnet.
+- Sjekken «Tester» kjører og er grønn (PR #11 og `main`). Testene dekker importskriptet, astro
+  og huggtabellen, ikke selve kartet eller loggen i nettleseren.
 - Bakgrunnskartet i skymiljøet: `cache.kartverket.no` er ikke i nettverkslisten for miljøet
   «om-sorg», så skjermbilder herfra viser vannene uten kart. Det er nettverket her, ikke appen.
 
@@ -41,6 +44,10 @@ stilen `primary` (mørk), også når kartet vises. Det er med vilje i koden, men
 er valgt. Skal den se ut som de andre knappene?
 
 **Lærdom:**
+- «Workers Builds» feiler alltid på pull requester (PR #7–#11), men går gjennom på `main`. Det
+  betyr ikke at endringen er feil. Filmtips hadde det samme til eieren slo av grenbygg i Cloudflare
+  (Workers → karmoy-fiskeapp → Settings → Build → Branch control). Forslag til eieren: gjør det
+  samme her, så pull requester ikke får rødt kryss.
 - Live-adressen `karmoyfiske.hallgeirolsen.com` måtte legges til i nettverkslisten for skymiljøet
   (gjort 2026-12-16 i miljøet «om-sorg»). Miljøet «karmoy-fiskeapp» har ikke adressen.
 - `npm test` er `vitest`, som venter på endringer i vanlig terminal. I GitHub Actions og

@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.52):
+  Sesjonsnotatet er oppdatert etter at PR #11 ble slått sammen (live v1.0.51), med lærdom om at
+  grenbygg i Cloudflare alltid feiler på pull requester. Ingen endring i appen.
+
 - **2026.12.16** (v1.0.50):
   Arbeidsmåten er hentet fra Filmtips og Samler. Nytt sesjonsnotat (`docs/sesjonsnotat.md`) med
   status, hva som venter og oppstartsprompt for neste økt; regler i `CLAUDE.md` om å dokumentere
