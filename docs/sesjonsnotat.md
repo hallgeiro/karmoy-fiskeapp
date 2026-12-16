@@ -8,28 +8,34 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-16
+## Start her neste sesjon: Oppsummering 2026-12-16 (kveld)
 
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
 vil gjøre.
 
-**Live i dag:** v1.0.72 på <https://karmoyfiske.hallgeirolsen.com>, sjekket med `versjon.json`
-2026-12-16 kl. 13.15. **Eieren bekreftet på telefonen samme dag at det virker** (tittel, kart/flyfoto-
-knapp og Nedre Buadalsvatnet).
+**Live i dag:** v1.0.78 på <https://karmoyfiske.hallgeirolsen.com>, sjekket med `versjon.json`
+2026-12-16 (commit d057d53). **Ikke bekreftet av eieren på telefonen ennå.**
 
-**Gjort i denne økta (2026-12-16), alt slått sammen og live:**
-- Arbeidsregler fra Filmtips og Samler, sjekken «Tester» (PR #11–#12).
-- «Regler & kort»-knappen ser ut som de andre (PR #13).
-- Statistikk og 14 merker i Min logg (PR #14), lilla ring rundt vann du har fisket i (PR #15),
-  sesongmål og årsoppsummering (PR #16).
-- Flyfoto fra Esri med eierens nøkkel (PR #17–#19), rund knapp for kart/flyfoto og tittel som glir
-  bort etter 4 s (PR #20).
-- Nedre Buadalsvatnet flyttet til Vest-Karmøy grunneierlag (PR #21). Endret i skriptet og i
-  `seed.sql` (ny versjonslinje med skriptets `hash()`), uten ny henting fra nett.
+**Gjort i denne økta (PR #24, slått sammen):** prototype «Se i 3D», en egen side uten lenke fra appen:
+<https://karmoyfiske.hallgeirolsen.com/3d.html?vann=s607048>. Terreng (AWS Terrain Tiles, Kartverkets
+10 m DEM over Karmøy), Esri-flyfoto, sol for valgt klokkeslett i dag, «Spill av dagen» og «Fly rundt».
+Esri-nøkkelen ligger nå i `public/nokler.js`. Detaljer og lærdom i [plans/3d-visning.md](../plans/3d-visning.md).
+Kontrasten er justert etter eierens ønske («litt mer kontrast»); eieren syntes resultatet ble «mye bedre».
 
-**Neste oppgave (eieren 2026-12-16): prototype «Se i 3D».** Hele planen, med kilder som er sjekket
-mot appens sikkerhetsheadere, står i [plans/3d-visning.md](../plans/3d-visning.md). Start der.
-Eieren anbefales å kjøre den i en ny økt med bare `karmoy-fiskeapp` og innsatsnivå «high».
+Tidligere samme dag (PR #11–#23, bekreftet av eieren): arbeidsregler og sjekken «Tester», statistikk
+og merker, sesongmål, flyfoto og Nedre Buadalsvatnet til Vest-Karmøy. Se CHANGELOG.
+
+**Testet:** `npx vitest run` (58/58), Playwright på iPhone-størrelse og 1280 px i lys og mørk
+modus lokalt, og 3D-siden på live-adressen (mørk modus): ingen feil i konsollen fra appen. Live ga én
+blokkert forespørsel til `static.cloudflareinsights.com`, som Cloudflare legger inn og nettverket her
+stopper. **Ikke testet på ekte telefon** (ytelse, berøring, batteri).
+
+**Venter på eieren:**
+- Prøve 3D-siden på telefonen og si om den skal få en knapp «Se i 3D» i infoboksen.
+- Valgene i [Fly veien i 3D](../plans/3d-fly-veien.md) (eierens ønske): startpunkt, bil/gange,
+  rutetjeneste med nøkkel. Ikke startet.
+- Om [mer lagret for bruk uten nett](../plans/uten-nett.md) skal gjøres (svar på eierens spørsmål om
+  database: appen har allerede lokal SQLite; forslaget er å laste ned Kartverket-kartet på forhånd).
 
 **Venter på eieren:** slett grenen `claude/flyfoto` på GitHub (proxyen her tillater ikke sletting av
 grener).
@@ -79,6 +85,8 @@ Nøkkelen står i `public/app.js` (`ESRI_NØKKEL`); den er laget for å ligge å
   samme her, så pull requester ikke får rødt kryss.
 - Live-adressen `karmoyfiske.hallgeirolsen.com` måtte legges til i nettverkslisten for skymiljøet
   (gjort 2026-12-16 i miljøet «om-sorg»). Miljøet «karmoy-fiskeapp» har ikke adressen.
+- MapLibre med 3D-terreng: bruk `transition: { duration: 0 }` i stilen og et eget flagg i stedet
+  for `isStyleLoaded()`, ellers kommer lysendringer ett steg for sent (se plans/3d-visning.md).
 - `npm test` er `vitest`, som venter på endringer i vanlig terminal. I GitHub Actions og
   skript: bruk `npx vitest run`.
 
