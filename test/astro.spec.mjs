@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leggTilDager, lokalDagStart, lokalDato, månefase, måneHendelser, månePosisjon, solHendelser, solHøyde } from "../public/astro.js";
+import { leggTilDager, lokalDagStart, lokalDato, månefase, måneHendelser, månePosisjon, solHendelser, solHøyde, solPosisjon } from "../public/astro.js";
 
 // Kjente verdier fra SunCalcs egne tester: Kyiv-området, 5. mars 2013, kl. 00:00 UTC
 const DATO = new Date("2013-03-05T00:00:00Z");
@@ -8,6 +8,26 @@ const [BREDDE, LENGDE] = [50.5, 30.5];
 describe("sol og måne", () => {
 	it("solhøyde stemmer med referansen", () => {
 		expect(solHøyde(DATO, BREDDE, LENGDE)).toBeCloseTo(-40.109, 2);
+	});
+
+	it("solens posisjon stemmer med referansen, med azimut som kompassretning", () => {
+		// SunCalc: azimut −2,5003 rad (fra sør mot vest) og høyde −0,7000 rad
+		const s = solPosisjon(DATO, BREDDE, LENGDE);
+		expect(s.høyde).toBeCloseTo((-0.7000406838781611 * 180) / Math.PI, 2);
+		expect(s.azimut).toBeCloseTo((-2.5003175907168385 * 180) / Math.PI + 180, 2);
+	});
+
+	it("solen står i sør midt på dagen og i vest om kvelden på Karmøy", () => {
+		// Sommer, kl. 13.30 lokal tid (11.30 UTC): solen står omtrent i sør
+		const middag = solPosisjon(new Date("2026-06-21T11:30:00Z"), 59.24, 5.27);
+		expect(middag.azimut).toBeGreaterThan(170);
+		expect(middag.azimut).toBeLessThan(190);
+		expect(middag.høyde).toBeGreaterThan(50);
+		// Kl. 22 om sommeren: lavt i nordvest
+		const kveld = solPosisjon(new Date("2026-06-21T20:00:00Z"), 59.24, 5.27);
+		expect(kveld.azimut).toBeGreaterThan(290);
+		expect(kveld.azimut).toBeLessThan(330);
+		expect(kveld.høyde).toBeLessThan(10);
 	});
 
 	it("månens posisjon stemmer med referansen", () => {

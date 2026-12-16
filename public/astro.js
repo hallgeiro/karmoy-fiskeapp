@@ -46,6 +46,22 @@ export function solHøyde(dato, breddegrad, lengdegrad) {
 	return høyde(H, RAD * breddegrad, k.dek) / RAD;
 }
 
+/**
+ * Solas posisjon på himmelen: `høyde` over horisonten i grader (uten refraksjon, som
+ * `solHøyde`) og `azimut` som kompassretning i grader (0 = nord, 90 = øst, 180 = sør).
+ * Brukes til lys og skygger i 3D-visningen.
+ */
+export function solPosisjon(dato, breddegrad, lengdegrad) {
+	const phi = RAD * breddegrad;
+	const d = tilDager(dato);
+	const k = solKoordinater(d);
+	const H = siderealTid(d, RAD * -lengdegrad) - k.ra;
+	// Formelen gir azimut fra sør mot vest; +180° gjør den til kompassretning fra nord
+	const fraSør = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(k.dek) * Math.cos(phi));
+	const azimut = ((fraSør / RAD + 180) % 360 + 360) % 360;
+	return { høyde: høyde(H, phi, k.dek) / RAD, azimut };
+}
+
 // ---------- Måne ----------
 function måneKoordinater(dager) {
 	const L = RAD * (218.316 + 13.176396 * dager);

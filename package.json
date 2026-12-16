@@ -9,12 +9,14 @@
 		"test": "vitest",
 		"vann:hent": "NODE_USE_ENV_PROXY=1 node scripts/hent-vann.mjs",
 		"vendor:sqlite": "node scripts/vendor-sqlite.mjs",
-		"versjon": "node scripts/versjon.mjs"
+		"versjon": "node scripts/versjon.mjs",
+		"vendor:maplibre": "node scripts/vendor-maplibre.mjs"
 	},
 	"devDependencies": {
 		"@sqlite.org/sqlite-wasm": "3.54.1-build1",
 		"jszip": "3.10.1",
 		"leaflet": "^1.9.4",
+		"maplibre-gl": "6.22.0",
 		"typescript": "^5.5.2",
 		"vite": "^8.3.8",
 		"vitest": "~5.0.3",

@@ -11,6 +11,11 @@
 - [ ] **Synlig «© Kartverket»** i versjonslinja under tittelen – [plan](kartkreditering.md).
       Venter på at eieren bestemmer seg.
 
+- [ ] **«Se i 3D»** – [plan](3d-visning.md). Prototypen er laget (v1.0.77); eieren prøver den på
+      telefonen og bestemmer om den skal få knapp i infoboksen.
+- [ ] **Fly veien i 3D** – [plan](3d-fly-veien.md). Eierens ønske 2026-12-16; krever rutetjeneste.
+- [ ] **Mer lagret for bruk uten nett** – [plan](uten-nett.md). Forslag 2026-12-16.
+
 ## Venter på noe
 
 - [ ] **Omriss av vann fra OpenStreetMap** – [plan](osm-omriss.md). Importen må kjøres fra en
