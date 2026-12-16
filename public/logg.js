@@ -532,7 +532,7 @@ export async function visMinLogg() {
 				.join("")}
 		</div>
 		<h3>Vann du har fisket i</h3>
-		<p class="vann-samling"><b>${stat.fiskedeVann}</b> av ${stat.antallVann} vann</p>
+		<p class="vann-samling"><b>${stat.fiskedeVann}</b> av ${stat.antallVann} vann <span class="muted">· vises med lilla ring på kartet</span></p>
 		<div class="fremdrift" aria-hidden="true"><span style="width:${Math.round((stat.fiskedeVann / Math.max(1, stat.antallVann)) * 100)}%"></span></div>
 		<h3>Merker <span class="muted">${antallMerker} av ${merker.length}</span></h3>
 		<ul class="merker">${merker
