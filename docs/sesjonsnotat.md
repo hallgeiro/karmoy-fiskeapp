@@ -50,10 +50,9 @@ telefon eller fra den ekte siden** (testene sender riktig `Referer` til Esri).
 
 **Eieren 2026-12-16 (etter PR #36):** veien, fiskene og «Fly rundt» er ok. Ønsket at veien stopper ved
 vannkanten, og så fortsatt lysprikker på Tjøsvollvatnet. Begge rettet i v1.0.105 (felles
-`public/vannkart.js`). **Ikke bekreftet ennå.**
+`public/vannkart.js`). **Bekreftet av eieren 2026-12-16** (PR #37, live v1.0.106): vannkanten og Tjøsvollvatnet ser bra ut.
 
 **Venter på eieren:**
-- Sjekke vannkanten og Tjøsvollvatnet på telefonen.
 - [Mer lagret uten nett](../plans/uten-nett.md): eieren bestemmer.
 
 **Lærdom:**
