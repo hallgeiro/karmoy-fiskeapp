@@ -372,6 +372,24 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .merke-ikon { display: block; font-size: 1.8rem; line-height: 1.2; }
 .merke strong { display: block; font-size: 0.85rem; }
 .merke small { display: block; font-size: 0.7rem; color: var(--muted); }
+/* Sesongmål og årsoppsummering */
+.sesongmål { margin: 10px 0; }
+.mål-linje { margin-bottom: 8px; }
+.mål-linje span { display: block; margin-bottom: 3px; }
+.mål-linje.nådd .fremdrift span { background: var(--status-fiskekort); }
+.årsknapp { width: 100%; margin: 4px 0 8px; }
+.år-valg { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.år-valg button { border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.år-valg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.opps-rutenett { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 12px; }
+.opps-kort { background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 12px; padding: 10px; text-align: center; }
+.opps-kort span { display: block; font-size: 1.5rem; }
+.opps-kort b { display: block; font-size: 1.4rem; }
+.opps-kort small { color: var(--muted); }
+.opps-mål { padding: 8px 10px; border-radius: 10px; background: var(--info-bg); color: var(--info-text); }
+.opps-mål.nådd { background: var(--ok-bg); color: var(--text); }
+.opps-liste { list-style: none; padding: 0; margin: 0 0 8px; }
+.opps-liste li { padding: 6px 0; border-bottom: 1px solid var(--border); }
 .rekorder, .beste-vann { margin: 0; padding-left: 0; list-style: none; }
 .beste-vann { padding-left: 20px; list-style: decimal; }
 .rekorder li, .beste-vann li { padding: 6px 0; border-bottom: 1px solid var(--border); }

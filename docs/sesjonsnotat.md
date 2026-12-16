@@ -50,8 +50,8 @@ uten nett. Eieren valgte 2026-12-16 å vente med flyfoto. Full 3D (steg 2)
 og «andre fotos» er ikke startet.
 
 **Statistikk og merker (PR #14):** ny logikk i `public/merker.js` med tester i
-`test/merker.spec.mjs`. Vann du har fisket i får lilla ring på kartet (PR #15). Neste mulige steg: sesongmål og
-årsoppsummering. Topplister og deling med venner krever innlogging og server, som appen ikke har.
+`test/merker.spec.mjs`. Vann du har fisket i får lilla ring på kartet (PR #15). Sesongmål og årsoppsummering (PR #16; mål lagres i
+`meta` som `maal:ÅR` og er med i backupen som `mål`). Topplister og deling med venner krever innlogging og server, som appen ikke har.
 
 **Lærdom:**
 - «Workers Builds» feiler alltid på pull requester (PR #7–#11), men går gjennom på `main`. Det

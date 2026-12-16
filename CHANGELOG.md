@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.60):
+  Sesongmål og årsoppsummering i «Min logg». Du kan sette mål for antall fisketurer og/eller fisk
+  i år og følge fremdriften. «Årsoppsummering» viser året ditt på vannet: turer, fisk, vekt, vann
+  (og hvor mange som var nye), største fisk, arter, beste måned, favorittvann, lengste rekke og
+  merkene du tok. I desember og januar er knappen fremhevet. Målene blir med i backupen.
+
 - **2026.12.16** (v1.0.58):
   Vannene du har fisket i (minst én fangst eller erfaring) får en lilla ring på kartet. Fargen
   på selve markøren er den samme som før, så du ser fortsatt om det er fiskekort, forbud eller

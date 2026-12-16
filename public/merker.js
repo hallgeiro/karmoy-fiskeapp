@@ -113,3 +113,67 @@ export function beregnMerker({ fangster, erfaringer, vann }) {
 		dato: tatt.get(m.id) ?? null,
 	}));
 }
+
+/** Største fisk: tyngst først, ellers lengst. */
+const større = (a, b) => (a.vekt_gram ?? 0) > (b.vekt_gram ?? 0) || ((a.vekt_gram ?? 0) === (b.vekt_gram ?? 0) && (a.lengde_cm ?? 0) > (b.lengde_cm ?? 0));
+
+/** År som har minst én fangst eller erfaring, nyeste først. */
+export function årMedData(fangster, erfaringer) {
+	return [...new Set([...fangster, ...erfaringer].map((x) => Number(dag(x.dato).slice(0, 4))).filter(Boolean))].sort((a, b) => b - a);
+}
+
+/**
+ * Oppsummering av ett år: turer, fisk, arter, største fisk, beste måned, mest besøkte vann,
+ * nye vann (første gang i loggen) og merker tatt dette året.
+ */
+export function årsoppsummering({ fangster, erfaringer, vann, år }) {
+	const iÅr = (x) => dag(x.dato).startsWith(`${år}-`);
+	const f = fangster.filter(iÅr);
+	const e = erfaringer.filter(iÅr);
+	const turdager = [...new Set([...f, ...e].map((x) => dag(x.dato)))].sort();
+
+	const turerPerMåned = Array(12).fill(0);
+	for (const d of turdager) turerPerMåned[Number(d.slice(5, 7)) - 1]++;
+	const besteMånedIndeks = turerPerMåned.reduce((best, n, i) => (n > turerPerMåned[best] ? i : best), 0);
+
+	const arter = new Map();
+	for (const x of f) {
+		const navn = x.art.trim();
+		const nøkkel = navn.toLowerCase();
+		arter.set(nøkkel, { art: arter.get(nøkkel)?.art ?? navn, n: (arter.get(nøkkel)?.n ?? 0) + 1 });
+	}
+
+	// Turer per vann: én tur per vann og dag
+	const besøk = new Map();
+	for (const x of [...f, ...e]) {
+		if (!x.vann_id) continue;
+		const b = besøk.get(x.vann_id) ?? { id: x.vann_id, navn: vann.get(x.vann_id)?.navn ?? x.vann_navn ?? "Ukjent vann", dager: new Set() };
+		b.dager.add(dag(x.dato));
+		besøk.set(x.vann_id, b);
+	}
+	const mestBesøkt = [...besøk.values()].sort((a, b) => b.dager.size - a.dager.size)[0];
+	const førÅret = new Set([...fangster, ...erfaringer].filter((x) => dag(x.dato) < `${år}-01-01`).map((x) => x.vann_id));
+
+	return {
+		år,
+		turer: turdager.length,
+		fisk: f.length,
+		totalVekt: f.reduce((s, x) => s + (x.vekt_gram ?? 0), 0),
+		arter: [...arter.values()].sort((a, b) => b.n - a.n),
+		største: f.reduce((best, x) => (!best || større(x, best) ? x : best), null),
+		besteMåned: turdager.length ? { måned: besteMånedIndeks, turer: turerPerMåned[besteMånedIndeks] } : null,
+		mestBesøkt: mestBesøkt ? { id: mestBesøkt.id, navn: mestBesøkt.navn, turer: mestBesøkt.dager.size } : null,
+		vann: besøk.size,
+		nyeVann: [...besøk.keys()].filter((id) => !førÅret.has(id)).length,
+		lengsteUkerekke: lengsteUkerekke(turdager),
+		førsteTur: turdager[0] ?? null,
+		sisteTur: turdager.at(-1) ?? null,
+		merker: beregnMerker({ fangster, erfaringer, vann }).filter((m) => m.dato?.startsWith(`${år}-`)),
+	};
+}
+
+/** Fremdrift mot sesongmålet. `mål` er { turer, fisk } der hvert tall kan mangle. */
+export function målFremdrift(mål, { turer, fisk }) {
+	const del = (verdi, m) => (m > 0 ? { verdi, mål: m, prosent: Math.min(100, Math.round((verdi / m) * 100)), nådd: verdi >= m } : null);
+	return { turer: del(turer, mål?.turer), fisk: del(fisk, mål?.fisk) };
+}
