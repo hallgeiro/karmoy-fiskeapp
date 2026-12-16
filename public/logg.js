@@ -3,7 +3,7 @@
 import { batch, eksporterDb, lagreBildefil, query, run } from "/db.js";
 import { alleBilder, bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
 import { artSvg } from "/arter.js";
-import { beregnMerker, statistikk } from "/merker.js";
+import { beregnMerker, målFremdrift, statistikk, årMedData, årsoppsummering } from "/merker.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
 export const esc = (s) =>
@@ -31,7 +31,7 @@ const visDato = (s) => {
 };
 const MÅNEDER = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"];
 const vekt = (g) => (g >= 1000 ? `${(g / 1000).toLocaleString("nb", { maximumFractionDigits: 2 })} kg` : `${g} g`);
-const mål = (f) => [f.vekt_gram ? vekt(f.vekt_gram) : "", f.lengde_cm ? `${f.lengde_cm.toLocaleString("nb")} cm` : ""].filter(Boolean).join(" · ");
+const målAv = (f) => [f.vekt_gram ? vekt(f.vekt_gram) : "", f.lengde_cm ? `${f.lengde_cm.toLocaleString("nb")} cm` : ""].filter(Boolean).join(" · ");
 const tall = (v) => (v === "" || v == null ? null : Number(String(v).replace(",", ".")));
 const datalist = (id, verdier) => `<datalist id="${id}">${verdier.map((v) => `<option value="${esc(v)}">`).join("")}</datalist>`;
 
@@ -119,7 +119,7 @@ function fangstKort(f, { visVann = false } = {}) {
 	return `<article class="logg-kort" data-type="fangst" data-id="${f.id}">
 		${f.bilde_filnavn ? `<img data-bilde="${esc(f.bilde_filnavn)}" alt="Bilde av fangsten" loading="lazy">` : ""}
 		<div class="logg-tekst">
-			<strong class="art-tittel">${artSvg(f.art, 40)} ${esc(f.art)}</strong>${mål(f) ? ` <span class="maal">${esc(mål(f))}</span>` : ""}
+			<strong class="art-tittel">${artSvg(f.art, 40)} ${esc(f.art)}</strong>${målAv(f) ? ` <span class="maal">${esc(målAv(f))}</span>` : ""}
 			<small>${esc(visDato(f.dato))}${visVann && f.vann_navn ? ` · <a href="#vann-${esc(f.vann_id)}" data-gaa-til="${esc(f.vann_id)}">${esc(f.vann_navn)}</a>` : ""}${
 				f.lat != null ? ` · <span title="Fiskeplass lagret">📍</span>` : ""
 			}</small>
@@ -188,6 +188,10 @@ export function kobleListe(el) {
 			await ctx.påEndring();
 			return;
 		}
+		const målKnapp = e.target.closest("[data-sett-maal]");
+		if (målKnapp) return åpneMålSkjema(Number(målKnapp.dataset.settMaal));
+		const oppsummering = e.target.closest("[data-aarsoppsummering]");
+		if (oppsummering) return åpneÅrsoppsummering(Number(oppsummering.dataset.aarsoppsummering));
 		const gå = e.target.closest("[data-gaa-til]");
 		if (gå) {
 			e.preventDefault();
@@ -470,7 +474,7 @@ export async function tegnFangstpunkt() {
 				icon: L.divIcon({ className: "fangst-pin", html: "🐟", iconSize: [22, 22], iconAnchor: [11, 11] }),
 				keyboard: false,
 				zIndexOffset: 3000,
-			}).bindTooltip(`${esc(f.art)}${mål(f) ? ` · ${esc(mål(f))}` : ""}<br>${esc(visDato(f.dato))}${f.vann_navn ? ` · ${esc(f.vann_navn)}` : ""}`, {
+			}).bindTooltip(`${esc(f.art)}${målAv(f) ? ` · ${esc(målAv(f))}` : ""}<br>${esc(visDato(f.dato))}${f.vann_navn ? ` · ${esc(f.vann_navn)}` : ""}`, {
 				direction: "top",
 				offset: [0, -10],
 			}),
@@ -481,6 +485,98 @@ export async function tegnFangstpunkt() {
 
 // ---------- Min logg ----------
 const loggBilder = bildeGruppe();
+
+// ---------- Sesongmål ----------
+// Lagres i meta-tabellen som «maal:ÅR» = {"turer": n, "fisk": n}, og tas med i backupen.
+async function hentMål(år) {
+	const [rad] = await query("SELECT verdi FROM meta WHERE nokkel = ?", [`maal:${år}`]);
+	try {
+		return rad ? JSON.parse(rad.verdi) : null;
+	} catch {
+		return null;
+	}
+}
+
+async function åpneMålSkjema(år) {
+	const mål = await hentMål(år);
+	const form = åpneDialog(`<form class="skjema" novalidate>
+		<h2>Mål for ${år}</h2>
+		<p class="muted">Sett ett eller begge målene. La feltet stå tomt hvis du ikke vil ha mål for det. En fisketur er en dag du har logget fangst eller erfaring.</p>
+		<label class="felt">Antall fisketurer <input type="number" name="turer" min="1" max="366" inputmode="numeric" value="${esc(mål?.turer ?? "")}" placeholder="f.eks. 20"></label>
+		<label class="felt">Antall fisk <input type="number" name="fisk" min="1" max="9999" inputmode="numeric" value="${esc(mål?.fisk ?? "")}" placeholder="f.eks. 30"></label>
+		<p class="skjema-feil" role="alert" hidden></p>
+		${mål ? `<button type="button" class="lenke-knapp" data-fjern-maal>Fjern målene</button>` : ""}
+		<div class="skjema-knapper"><button type="button" data-avbryt class="sekundær">Avbryt</button><button type="submit">Lagre mål</button></div>
+	</form>`);
+	const ferdig = async (tekst) => {
+		await merkEndret();
+		$("#skjema").close();
+		ctx.toast(tekst);
+		await visMinLogg();
+	};
+	$("[data-fjern-maal]", form)?.addEventListener("click", async () => {
+		await run("DELETE FROM meta WHERE nokkel = ?", [`maal:${år}`]);
+		await ferdig("Målene er fjernet.");
+	});
+	form.addEventListener("submit", async (e) => {
+		e.preventDefault();
+		const heltall = (v) => (v === "" ? null : Math.round(Number(v)));
+		const turer = heltall(form.turer.value);
+		const fisk = heltall(form.fisk.value);
+		const feil = $(".skjema-feil", form);
+		if ([turer, fisk].some((n) => n !== null && !(n >= 1)) || (turer === null && fisk === null)) {
+			feil.textContent = "Skriv inn minst ett mål (et tall fra 1 og oppover).";
+			feil.hidden = false;
+			return;
+		}
+		await settMeta(`maal:${år}`, JSON.stringify({ turer, fisk }));
+		await ferdig("Målet er lagret.");
+	});
+}
+
+// ---------- Årsoppsummering ----------
+async function åpneÅrsoppsummering(år) {
+	const [fangster, erfaringer] = await Promise.all([query("SELECT * FROM fangster"), query("SELECT * FROM erfaringer")]);
+	const årene = årMedData(fangster, erfaringer);
+	const o = årsoppsummering({ fangster, erfaringer, vann: ctx.vann, år });
+	const mål = await hentMål(år);
+	const fremdrift = målFremdrift(mål, { turer: o.turer, fisk: o.fisk });
+	const målTekst = [fremdrift.turer && `${fremdrift.turer.verdi} av ${fremdrift.turer.mål} fisketurer`, fremdrift.fisk && `${fremdrift.fisk.verdi} av ${fremdrift.fisk.mål} fisk`]
+		.filter(Boolean)
+		.join(" og ");
+	const målNådd = (fremdrift.turer?.nådd ?? true) && (fremdrift.fisk?.nådd ?? true);
+	const kort = (ikon, tall, tekst) => `<div class="opps-kort"><span aria-hidden="true">${ikon}</span><b>${tall}</b><small>${tekst}</small></div>`;
+
+	$("#skjema-innhold").innerHTML = `<div class="skjema årsoppsummering">
+		<h2>Året ditt på vannet ${år}</h2>
+		${årene.length > 1 ? `<div class="år-valg" role="group" aria-label="Velg år">${årene.map((å) => `<button type="button" data-aar="${å}" aria-pressed="${å === år}">${å}</button>`).join("")}</div>` : ""}
+		${
+			o.turer
+				? `<div class="opps-rutenett">
+				${kort("🥾", o.turer, o.turer === 1 ? "fisketur" : "fisketurer")}
+				${kort("🐟", o.fisk, "fisk")}
+				${kort("⚖️", o.totalVekt ? esc(vekt(o.totalVekt)) : "–", "totalt")}
+				${kort("🗺️", o.vann, o.nyeVann ? `vann, ${o.nyeVann} nye` : "vann")}
+			</div>
+			${mål && målTekst ? `<p class="opps-mål${målNådd ? " nådd" : ""}">🎯 Mål: ${målTekst}.${målNådd ? " Du nådde målet! 🎉" : ""}</p>` : ""}
+			<ul class="opps-liste">
+				${o.største ? `<li><span aria-hidden="true">🏆</span> Største fisk: <b>${esc(o.største.art)}</b> ${esc(målAv(o.største) || "")}${o.største.vann_navn ? ` i ${esc(o.største.vann_navn)}` : ""}, ${esc(visDato(o.største.dato))}</li>` : ""}
+				${o.arter.length ? `<li><span aria-hidden="true">🔍</span> Arter: ${o.arter.map((a) => `${esc(a.art)} (${a.n})`).join(", ")}</li>` : ""}
+				${o.besteMåned ? `<li><span aria-hidden="true">📆</span> Beste måned: <b>${MÅNEDER[o.besteMåned.måned]}</b> med ${o.besteMåned.turer} ${o.besteMåned.turer === 1 ? "tur" : "turer"}</li>` : ""}
+				${o.mestBesøkt ? `<li><span aria-hidden="true">📍</span> Favorittvann: <b>${esc(o.mestBesøkt.navn)}</b> (${o.mestBesøkt.turer} ${o.mestBesøkt.turer === 1 ? "tur" : "turer"})</li>` : ""}
+				${o.lengsteUkerekke > 1 ? `<li><span aria-hidden="true">🔥</span> Lengste rekke: ${o.lengsteUkerekke} uker på rad</li>` : ""}
+				<li><span aria-hidden="true">🗓️</span> Første tur ${esc(visDato(o.førsteTur))}, siste tur ${esc(visDato(o.sisteTur))}</li>
+			</ul>
+			${o.merker.length ? `<h3>Merker tatt i ${år}</h3><ul class="merker">${o.merker.map((m) => `<li class="merke oppnådd"><span class="merke-ikon" aria-hidden="true">${m.ikon}</span><strong>${esc(m.navn)}</strong><small>${esc(visDato(m.dato))}</small></li>`).join("")}</ul>` : ""}`
+				: `<p class="tom">Ingen fisketurer logget i ${år}.</p>`
+		}
+		<div class="skjema-knapper"><button type="button" data-avbryt>Lukk</button></div>
+	</div>`;
+	const rot = $("#skjema-innhold");
+	$("[data-avbryt]", rot).addEventListener("click", () => $("#skjema").close());
+	rot.querySelectorAll("[data-aar]").forEach((b) => b.addEventListener("click", () => åpneÅrsoppsummering(Number(b.dataset.aar))));
+	if (!$("#skjema").open) $("#skjema").showModal();
+}
 
 export async function visMinLogg() {
 	const el = $("#logg-content");
@@ -506,6 +602,16 @@ export async function visMinLogg() {
 	const merker = beregnMerker({ fangster, erfaringer, vann: ctx.vann });
 	const antallMerker = merker.filter((m) => m.oppnådd).length;
 	const flestTurer = Math.max(1, ...stat.turerPerMåned);
+	const mål = await hentMål(år);
+	const fremdrift = målFremdrift(mål, { turer: stat.turerIÅr, fisk: stat.fiskIÅr });
+	const målLinje = (navn, d) =>
+		d
+			? `<div class="mål-linje${d.nådd ? " nådd" : ""}"><span>${navn}: <b>${d.verdi}</b> av ${d.mål}${d.nådd ? " 🎉 Nådd!" : ""}</span><div class="fremdrift" aria-hidden="true"><span style="width:${d.prosent}%"></span></div></div>`
+			: "";
+	const årene = årMedData(fangster, erfaringer);
+	// I desember og januar vises oppsummeringen tydelig; i januar for året som nettopp er slutt
+	const måned = new Date().getMonth();
+	const oppsummeringsÅr = måned === 0 && årene.includes(år - 1) ? år - 1 : årene.includes(år) ? år : årene[0];
 
 	const tidslinje = [...fangster.map((f) => ({ t: f.dato, html: fangstKort(f, { visVann: true }) })), ...erfaringer.map((e) => ({ t: e.dato, html: erfaringKort(e, { visVann: true }) }))]
 		.sort((a, b) => (a.t < b.t ? 1 : -1))
@@ -531,6 +637,18 @@ export async function visMinLogg() {
 				.map((n, i) => `<div class="måned"><span class="søyle" style="height:${Math.round((n / flestTurer) * 100)}%">${n || ""}</span><small>${MÅNEDER[i].slice(0, 1)}</small></div>`)
 				.join("")}
 		</div>
+		<div class="sesongmål">
+			${
+				fremdrift.turer || fremdrift.fisk
+					? `${målLinje("Fisketurer", fremdrift.turer)}${målLinje("Fisk", fremdrift.fisk)}<button type="button" class="lenke-knapp" data-sett-maal="${år}">Endre mål</button>`
+					: `<button type="button" class="knapp-stor sekundær" data-sett-maal="${år}">🎯 Sett mål for ${år}</button>`
+			}
+		</div>
+		${
+			oppsummeringsÅr
+				? `<button type="button" class="knapp-stor${måned === 11 || måned === 0 ? "" : " sekundær"} årsknapp" data-aarsoppsummering="${oppsummeringsÅr}">📅 Årsoppsummering ${oppsummeringsÅr}</button>`
+				: ""
+		}
 		<h3>Vann du har fisket i</h3>
 		<p class="vann-samling"><b>${stat.fiskedeVann}</b> av ${stat.antallVann} vann <span class="muted">· vises med lilla ring på kartet</span></p>
 		<div class="fremdrift" aria-hidden="true"><span style="width:${Math.round((stat.fiskedeVann / Math.max(1, stat.antallVann)) * 100)}%"></span></div>
@@ -549,7 +667,7 @@ export async function visMinLogg() {
 			største.size
 				? `<h3>Største fisk per art</h3><ul class="rekorder">${[...største.values()]
 						.sort((a, b) => (b.vekt_gram ?? 0) - (a.vekt_gram ?? 0))
-						.map((f) => `<li class="rekord">${artSvg(f.art, 64)}<div><strong>${esc(f.art)}</strong> ${esc(mål(f) || "–")}<small>${esc(visDato(f.dato))}${f.vann_navn ? ` · ${esc(f.vann_navn)}` : ""}</small></div></li>`)
+						.map((f) => `<li class="rekord">${artSvg(f.art, 64)}<div><strong>${esc(f.art)}</strong> ${esc(målAv(f) || "–")}<small>${esc(visDato(f.dato))}${f.vann_navn ? ` · ${esc(f.vann_navn)}` : ""}</small></div></li>`)
 						.join("")}</ul>`
 				: ""
 		}
@@ -642,10 +760,11 @@ function lastJSZip() {
 
 export async function eksporterBackup() {
 	const JSZip = await lastJSZip();
-	const [fangster, erfaringer, egneSoner, bilder, dbBytes] = await Promise.all([
+	const [fangster, erfaringer, egneSoner, målRader, bilder, dbBytes] = await Promise.all([
 		query("SELECT * FROM fangster ORDER BY id"),
 		query("SELECT * FROM erfaringer ORDER BY id"),
 		query("SELECT * FROM egne_soner ORDER BY vann_id"),
+		query("SELECT nokkel, verdi FROM meta WHERE nokkel GLOB 'maal:*'"),
 		alleBilder(),
 		eksporterDb(),
 	]);
@@ -653,7 +772,11 @@ export async function eksporterBackup() {
 	const nå = new Date();
 	zip.file(
 		"fiskedagbok.json",
-		JSON.stringify({ app: "Karmøy Fiskevann", format: 2, eksportert: nå.toISOString(), fangster, erfaringer, egneSoner }, null, 2),
+		JSON.stringify(
+			{ app: "Karmøy Fiskevann", format: 2, eksportert: nå.toISOString(), fangster, erfaringer, egneSoner, mål: Object.fromEntries(målRader.map((r) => [r.nokkel.slice(5), r.verdi])) },
+			null,
+			2,
+		),
 	);
 	zip.file("karmoy.sqlite3", dbBytes);
 	const mappe = zip.folder("bilder");
@@ -663,7 +786,7 @@ export async function eksporterBackup() {
 		[
 			"Backup av fiskedagboka fra Karmøy Fiskevann.",
 			"",
-			"fiskedagbok.json – fangster, erfaringer og egne sonemerkinger (brukes ved gjenoppretting i appen)",
+			"fiskedagbok.json – fangster, erfaringer, egne sonemerkinger og sesongmål (brukes ved gjenoppretting i appen)",
 			"karmoy.sqlite3   – hele SQLite-databasen (kan åpnes med f.eks. DB Browser for SQLite)",
 			"bilder/          – bildene (JPEG)",
 			"",
@@ -696,6 +819,8 @@ export async function importerBackup(fil) {
 	if (!Array.isArray(data.fangster) || !Array.isArray(data.erfaringer)) throw new Error("Ugyldig backup.");
 	// Backup fra før sonemerkinger fantes (format 1) har ikke egneSoner – da beholdes dagens merkinger
 	const egneSoner = Array.isArray(data.egneSoner) ? data.egneSoner : null;
+	// Sesongmål kom senere; eldre backuper har dem ikke, og da beholdes dagens mål
+	const mål = data.mål && typeof data.mål === "object" ? Object.entries(data.mål).filter(([år, v]) => /^\d{4}$/.test(år) && typeof v === "string") : null;
 	const [{ n }] = await query(
 		"SELECT (SELECT COUNT(*) FROM fangster) + (SELECT COUNT(*) FROM erfaringer)" + (egneSoner ? " + (SELECT COUNT(*) FROM egne_soner)" : "") + " AS n",
 	);
@@ -724,6 +849,7 @@ export async function importerBackup(fil) {
 		...data.fangster.map((r) => ins("fangster", FANGST_KOL, r)),
 		...data.erfaringer.map((r) => ins("erfaringer", ERFARING_KOL, r)),
 		...(egneSoner ? [{ sql: "DELETE FROM egne_soner" }, ...egneSoner.map((r) => ins("egne_soner", EGEN_SONE_KOL, r))] : []),
+		...(mål ? [{ sql: "DELETE FROM meta WHERE nokkel GLOB 'maal:*'" }, ...mål.map(([år, v]) => ({ sql: "INSERT INTO meta (nokkel, verdi) VALUES (?, ?)", bind: [`maal:${år}`, v] }))] : []),
 	]);
 	// Rydd bort bilder som ikke hører til den gjenopprettede loggen
 	for (const b of await alleBilder()) if (!iBackup.has(b.navn)) await slettBilde(b.navn).catch(() => {});

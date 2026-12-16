@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beregnMerker, lengsteUkerekke, statistikk } from "../public/merker.js";
+import { beregnMerker, lengsteUkerekke, målFremdrift, statistikk, årMedData, årsoppsummering } from "../public/merker.js";
 
 const vann = new Map([
 	["a", { id: "a", sone: "Vest-Karmøy" }],
@@ -79,5 +79,56 @@ describe("beregnMerker", () => {
 		expect(merke(m, "morgenfugl").dato).toBe("2026-05-01");
 		expect(merke(m, "nattugle").oppnådd).toBe(false);
 		expect(merke(m, "tre-arter")).toMatchObject({ oppnådd: true, dato: "2026-05-03" });
+	});
+});
+
+describe("årsoppsummering", () => {
+	const fangster = [
+		{ ...fangst("2025-08-01T10:00", "a", "Ørret", 300) },
+		{ ...fangst("2026-05-01T08:00", "a", "Ørret", 400), lengde_cm: 30 },
+		{ ...fangst("2026-05-01T09:00", "a", "ørret", 900) },
+		{ ...fangst("2026-05-08T09:00", "b", "Abbor", 200) },
+		{ ...fangst("2026-07-01T09:00", "c", "Gjedde", null), lengde_cm: 60 },
+	];
+	const erfaringer = [erfaring("2026-05-15", "a")];
+	const o = årsoppsummering({ fangster, erfaringer, vann, år: 2026 });
+
+	it("teller turer, fisk og vekt bare for året", () => {
+		expect(o).toMatchObject({ turer: 4, fisk: 4, totalVekt: 1500, vann: 3, førsteTur: "2026-05-01", sisteTur: "2026-07-01" });
+	});
+	it("slår sammen arter uansett store og små bokstaver", () => {
+		expect(o.arter).toEqual([{ art: "Ørret", n: 2 }, { art: "Abbor", n: 1 }, { art: "Gjedde", n: 1 }]);
+	});
+	it("finner største fisk, beste måned og mest besøkte vann", () => {
+		expect(o.største.vekt_gram).toBe(900);
+		expect(o.besteMåned).toEqual({ måned: 4, turer: 3 });
+		expect(o.mestBesøkt).toMatchObject({ id: "a", turer: 2 });
+	});
+	it("nye vann er vann som ikke var i loggen før året", () => {
+		expect(o.nyeVann).toBe(2);
+	});
+	it("tar med merker tatt i året", () => {
+		expect(o.merker.map((m) => m.id)).toContain("tre-arter");
+		expect(o.merker.map((m) => m.id)).not.toContain("første-fisk");
+	});
+	it("tomt år gir null for beste måned og største fisk", () => {
+		const tom = årsoppsummering({ fangster, erfaringer, vann, år: 2020 });
+		expect(tom).toMatchObject({ turer: 0, fisk: 0, største: null, besteMåned: null, mestBesøkt: null });
+	});
+	it("lister år med data, nyeste først", () => {
+		expect(årMedData(fangster, erfaringer)).toEqual([2026, 2025]);
+	});
+});
+
+describe("målFremdrift", () => {
+	it("regner prosent og om målet er nådd", () => {
+		expect(målFremdrift({ turer: 20, fisk: null }, { turer: 5, fisk: 9 })).toEqual({
+			turer: { verdi: 5, mål: 20, prosent: 25, nådd: false },
+			fisk: null,
+		});
+		expect(målFremdrift({ fisk: 4 }, { turer: 0, fisk: 6 }).fisk).toMatchObject({ prosent: 100, nådd: true });
+	});
+	it("uten mål gir null", () => {
+		expect(målFremdrift(null, { turer: 1, fisk: 1 })).toEqual({ turer: null, fisk: null });
 	});
 });
