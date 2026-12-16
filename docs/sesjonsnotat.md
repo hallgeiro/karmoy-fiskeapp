@@ -13,7 +13,7 @@ oppdatert.
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
 vil gjøre.
 
-**Live i dag:** v1.0.51 (commit 86771ed, PR #11) på <https://karmoyfiske.hallgeirolsen.com>.
+**Live i dag:** v1.0.53 (commit 10dc1e7, PR #12) på <https://karmoyfiske.hallgeirolsen.com>.
 Sjekket 2026-12-16 kl. 11.00 med `versjon.json`. Siste endring i selve appen er v1.0.47 (PR #9,
 vind og skydekke i Fisketider).
 
@@ -39,9 +39,11 @@ Claude etter regel A. Ingen endring i appen.
 - Bakgrunnskartet i skymiljøet: `cache.kartverket.no` er ikke i nettverkslisten for miljøet
   «om-sorg», så skjermbilder herfra viser vannene uten kart. Det er nettverket her, ikke appen.
 
-**Spørsmål til eieren (designforslag, ikke bygget):** knappen «Regler & kort» nederst har alltid
-stilen `primary` (mørk), også når kartet vises. Det er med vilje i koden, men kan se ut som at den
-er valgt. Skal den se ut som de andre knappene?
+**Avklart:** knappen «Regler & kort» nederst ser nå ut som de andre knappene (eieren ønsket det,
+v1.0.54).
+
+**Neste ønske fra eieren:** kartet skal kunne vises mer i 3D, med flyfoto og andre bilder lagt på.
+Se forslaget i chatten 2026-12-16; ikke bygget ennå.
 
 **Lærdom:**
 - «Workers Builds» feiler alltid på pull requester (PR #7–#11), men går gjennom på `main`. Det

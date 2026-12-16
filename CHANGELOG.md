@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.54):
+  Knappen «Regler & kort» nederst ser nå ut som de andre knappene, så det er lettere å se hvilken
+  visning som er valgt.
+
 - **2026.12.16** (v1.0.52):
   Sesjonsnotatet er oppdatert etter at PR #11 ble slått sammen (live v1.0.51), med lærdom om at
   grenbygg i Cloudflare alltid feiler på pull requester. Ingen endring i appen.

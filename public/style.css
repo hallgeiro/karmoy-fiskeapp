@@ -279,7 +279,6 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	border: 1px solid var(--border); border-radius: 12px; background: transparent; color: var(--accent);
 	font: inherit; font-weight: 600; cursor: pointer;
 }
-.bottom-nav button.primary { flex: 1.4; background: var(--accent); border-color: var(--accent); color: var(--surface); }
 .bottom-nav button[aria-expanded="true"] { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 1px; }
 .leaflet-bottom { bottom: calc(var(--nav-h) + var(--safe-bottom)); }
 
@@ -314,7 +313,6 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 
 /* ---------- Bunnmeny med tre knapper ---------- */
 .bottom-nav button { flex-direction: column; gap: 2px; font-size: 0.78rem; min-height: 50px; }
-.bottom-nav button.primary { flex: 1; }
 :root { --nav-h: 66px; }
 
 /* ---------- Faner i infoarket ---------- */
