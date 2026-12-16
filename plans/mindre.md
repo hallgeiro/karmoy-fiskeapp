@@ -12,3 +12,5 @@
 - **Tile-feil i konsollen:** Leaflet avbryter kartfliser når kartet flyr til et vann, og service
   workeren rapporterer det som feil. Ufarlig, men støyende ved feilsøking.
 - **Kontaktinfo til grunneierlagene:** ikke oppgitt i kildene. Legg inn hvis eieren skaffer den.
+- **3D: små streker i horisonten.** Vann-sirklene langt unna blir tynne streker når de sees helt
+  fra siden i 3D. Kan skjules over en viss avstand.

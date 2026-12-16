@@ -1,0 +1,126 @@
+/* «Se i 3D» – prototype. Fargene (lys og mørk modus) og .round-btn kommer fra style.css. */
+
+#kart3d { position: fixed; inset: 0; background: #9cc3dd; }
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* ---------- Toppen: tilbake og vannets navn ---------- */
+.topp3d {
+	position: fixed;
+	top: calc(10px + var(--safe-top));
+	left: 12px;
+	right: 12px;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	pointer-events: none;
+}
+.topp3d > * { pointer-events: auto; }
+.topp3d a.round-btn { flex: none; text-decoration: none; }
+.vann3d {
+	min-width: 0;
+	padding: 7px 14px;
+	background: var(--surface);
+	border-radius: 999px;
+	box-shadow: var(--shadow);
+}
+.vann3d h1 { font-size: 1rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vann3d small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.8rem; }
+.status-prikk { width: 10px; height: 10px; border-radius: 50%; flex: none; border: 1.5px solid #fff; }
+
+/* MapLibre-kontrollene under toppen */
+.maplibregl-ctrl-top-right { top: calc(62px + var(--safe-top)); }
+.maplibregl-ctrl-group { background: var(--surface); box-shadow: var(--shadow); }
+.maplibregl-ctrl-group button { width: 40px; height: 40px; }
+.maplibregl-ctrl-group button + button { border-top-color: var(--border); }
+@media (prefers-color-scheme: dark) {
+	.maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
+	.maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface); color: var(--text); }
+	.maplibregl-ctrl-attrib a { color: var(--text); }
+	.maplibregl-ctrl-attrib-button { filter: invert(1); }
+}
+
+/* ---------- Panelet nederst: klokkeslett og kamera ---------- */
+.panel3d {
+	position: fixed;
+	left: 12px;
+	right: 12px;
+	bottom: calc(12px + var(--safe-bottom));
+	z-index: 10;
+	max-width: 460px;
+	margin: 0 auto;
+	padding: 10px 14px 8px;
+	background: var(--surface);
+	border-radius: 16px;
+	box-shadow: var(--shadow);
+}
+.tid-rad { display: flex; align-items: center; gap: 10px; }
+.tid-glider { flex: 1; display: flex; }
+.tid-glider input { width: 100%; accent-color: var(--accent); }
+#klokke-tekst { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 3em; text-align: right; }
+.sol-tekst { margin: 4px 0 8px; font-size: 0.9rem; }
+.knapp-rad { display: flex; gap: 8px; }
+.liten-knapp {
+	min-width: 40px;
+	height: 40px;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: var(--surface);
+	color: var(--accent);
+	font: inherit;
+	font-weight: 600;
+	display: inline-grid;
+	place-items: center;
+	cursor: pointer;
+}
+.liten-knapp.tekst { flex: 1; padding: 0 14px; }
+.liten-knapp[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.liten-knapp svg[hidden] { display: none; }
+.liten-knapp:active { transform: scale(0.97); }
+.forbehold { font-size: 0.75rem; margin: 6px 0 0; }
+
+/* MapLibre legger kilde-teksten nederst; løft den over panelet */
+.maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: calc(176px + var(--safe-bottom)); }
+
+/* ---------- Markør for det valgte vannet ---------- */
+.markør3d {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	pointer-events: none;
+}
+.markør3d .navn {
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--text);
+	font-weight: 700;
+	font-size: 0.9rem;
+	white-space: nowrap;
+	box-shadow: var(--shadow);
+}
+.markør3d .stang { width: 2px; height: 26px; background: var(--surface); box-shadow: var(--shadow); }
+.markør3d .fot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: var(--shadow); }
+
+.melding3d {
+	position: fixed;
+	top: calc(70px + var(--safe-top));
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 20;
+	max-width: calc(100vw - 32px);
+	padding: 10px 16px;
+	background: var(--surface);
+	color: var(--text);
+	border-radius: 12px;
+	box-shadow: var(--shadow);
+	font-size: 0.92rem;
+}

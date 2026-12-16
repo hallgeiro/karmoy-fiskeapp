@@ -1,6 +1,7 @@
 # «Se i 3D» – prototype
 
-> **Status: PLANLAGT – 2026-12-16.** Eieren ba om en prototype. Ikke startet i kode.
+> **Status: FERDIG (v1.0.77) – 2026-12-16.** Prototypen er laget som egen side, uten lenke fra appen.
+> Eieren prøver den på telefonen før noe kobles inn. Se «Slik ble det» nederst.
 
 ## Mål
 En 3D-visning av ett vann med terreng og flyfoto, mer «spill-lik» enn kartet. Først som en egen
@@ -38,3 +39,28 @@ side som ikke påvirker appen, så eieren kan prøve den på telefonen før noe 
 
 ## Neste steg etter prototypen (ikke bestemt)
 Knapp «Se i 3D» i infoboksen, «fly over»-tur, vær fra Fisketider på vannet, figur som går/ror.
+
+## Slik ble det (v1.0.77)
+- `public/3d.html`, `public/3d.js`, `public/3d.css`. Adresse: `/3d.html?vann=<id>` (Cloudflare
+  sender videre til `/3d?vann=<id>`). Uten `?vann=` vises hele Karmøy; trykk på et vann for å fly dit.
+- MapLibre 6.22.0 kopiert med `npm run vendor:maplibre` (`scripts/vendor-maplibre.mjs`). Bare
+  `maplibre-gl.mjs`, `maplibre-gl-worker.mjs` og CSS; `maplibre-gl-shared.mjs` er tom i 6.x.
+- Esri-nøkkelen ligger nå i `public/nokler.js` (`ESRI_NØKKEL`, `ESRI_FLYFOTO_URL`), brukt av både
+  `app.js` og `3d.js`. `nokler.js` er lagt i `SHELL_FILES` (service worker v8).
+- Høydedata: AWS Terrain Tiles svarer at kilden over Karmøy er Kartverkets 10 m terrengmodell
+  (`x-amz-meta-x-imagery-sources: kartverket/Terrengdata_67m1_2_UTM33_10m_DEM.tif`). Forsterkning 2.
+- `solPosisjon()` i `astro.js` med tester. Lyset blandes mellom stoppunkter (`LYS` i `3d.js`) etter
+  solhøyden: himmel (`setSky`), lysstyrke på flyfotoet, et fargefilter (gyllent/blått) og
+  skyggelegging som følger solretningen og forsvinner i skumringen.
+- Skyggeleggingen bruker metoden «standard» (flatt terreng urørt, skråninger lysere/mørkere).
+  Eieren ville ha mer kontrast; `raster-contrast` på flyfotoet gjorde bare alt mørkere, fordi
+  flyfotoet er mørkere enn midttonen. «basic» gjorde også flate partier mørke.
+- **Lærdom:** stilen må ha `transition: { duration: 0 }`. Med terreng mellomlagrer MapLibre bakken
+  som bilde ved første bilde av en overgang, så lysendringer ble tegnet ett steg for sent. Og
+  `isStyleLoaded()` er `false` så lenge fliser lastes; bruk et eget flagg etter `load`.
+- 3D-filene (ca. 1,7 MB) er ikke i `SHELL_FILES`: siden krever nett uansett, og alle brukere ville
+  ellers lastet dem ned. Service workeren lagrer dem likevel hvis siden åpnes (nett først).
+- Testet med Playwright (Chromium med programvaregrafikk) i iPhone-størrelse og 1280 px, lys og mørk
+  modus: konsollen uten feil. Første ferdige bilde etter ca. 6–7 s på mobilstørrelse og ca. 28 s på
+  1280 px her; det er programvaregrafikk i skymiljøet, så det sier lite om en ekte telefon.
+  **Ikke testet på ekte telefon.**

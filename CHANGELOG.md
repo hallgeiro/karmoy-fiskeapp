@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.77):
+  Prototype «Se i 3D»: en egen side som viser et fiskevann i 3D med terreng og flyfoto, f.eks.
+  <https://karmoyfiske.hallgeirolsen.com/3d.html?vann=s607048> (Nedre Buadalsvatnet). Lyset følger
+  sola for det klokkeslettet du velger i dag: skygger, himmel og kveldslys. «Spill av dagen» lar
+  sola gå over himmelen, og «Fly rundt» flyr sakte rundt vannet. Trykk på et annet vann for å fly
+  dit. Siden krever nett og er ikke lenket fra appen ennå; det vanlige kartet virker som før.
+
 - **2026.12.16** (v1.0.71):
   Nedre Buadalsvatnet hører nå til Vest-Karmøy (Vest-Karmøy grunneierlag), med fiskekort og
   utsalgssteder for den sonen, blant annet Vipps 629636. Vannet ligger på sonegrensen i

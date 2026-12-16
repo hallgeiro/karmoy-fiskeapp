@@ -3,6 +3,7 @@
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { artSvg } from "/arter.js";
+import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { visFisketider } from "/fisketider.js";
 import {
 	antallFor, eksporterBackup, erfaringerHtml, fangsterHtml, importerBackup, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
@@ -95,7 +96,6 @@ function toast(msg, ms = 3500) {
 }
 
 // ---------- Kart ----------
-const ESRI_NØKKEL = "AAPTaTYhMDjSTLv3m5E5I72FbXw..VHjtf9Y7UUu1EP8DMXVqNdV-SR9mGZ9FVEQIoAHr46vFRgHpogWpT7R1CLroG1sOSYgdf8gN9NlybGJvIYCAMNlw80ZJfaseoRNAbct1JGX4U28jHpBmgC-fVU6QPXubG4WvFagKUiNwIWxz3dGCoIETQ6B3-9LcoXla6pf_1IBBz8Tqo5g6dChYcyGpUp4kITlR_x6t22Rfff_G1mOCweCUizuf-CpEF69gjEQzuLMwm_Mh0MxmkI48AT1_6Orjce9r";
 const KARTLAG_NØKKEL = "kartlag";
 function initMap() {
 	map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: [[58.9, 4.8], [59.7, 5.9]], minZoom: 9 }).fitBounds(KARMOY_BOUNDS);
@@ -108,10 +108,8 @@ function initMap() {
 		crossOrigin: true,
 	});
 	// Flyfoto fra Esri World Imagery (Kartverkets «Norge i bilder» er bare for Norge digitalt-partnere).
-	// Nøkkelen er en offentlig nøkkel fra eierens ArcGIS Location Platform-konto, laget for å ligge i
-	// nettsider: den gir bare tilgang til kartbilder. Den utløper og må fornyes, se docs/sesjonsnotat.md.
-	// Esris vilkår tillater ikke lagring for bruk uten nett, så service workeren lagrer ikke disse flisene.
-	const flyfoto = L.tileLayer(`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${ESRI_NØKKEL}`, {
+	// Nøkkelen og vilkårene står i nokler.js.
+	const flyfoto = L.tileLayer(ESRI_FLYFOTO_URL, {
 		maxZoom: 18,
 		crossOrigin: true,
 	});

@@ -23,10 +23,11 @@ npm test               # vitest – tester for importskriptet
 npm run vann:hent      # hent vann (Overpass → SSR) og arter (GBIF) → public/data/seed.sql
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)
 npm run vendor:sqlite  # kopier SQLite WASM fra node_modules til public/vendor/sqlite
+npm run vendor:maplibre # kopier MapLibre (3D-prototypen) til public/vendor/maplibre
 ```
 
 Ingen byggesteg: filene i `public/` serveres som de er. Biblioteker ligger kopiert
-i `public/vendor/` (Leaflet, SQLite WASM, JSZip).
+i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
 
 ## Dokumentasjon og ærlighet (som i Filmtips og Samler, eieren 2026-12-16)
 
