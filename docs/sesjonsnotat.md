@@ -8,29 +8,34 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-16 (sent)
+## Start her neste sesjon: Oppsummering 2026-12-16 (slutt)
 
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
-vil gjøre.
+vil gjøre. Eieren fortsetter hjemme på Mac-en (samme sky-økt eller en ny).
 
-**Live:** v1.0.82 etter PR #26 (sjekkes med `versjon.json` etter sammenslåing). **Bekreftet av eieren:**
-3D-prototypen (PR #24) går «raskt nok» på telefonen, men med «noen glitches», og kontrasten ble
-«mye bedre». **Ikke bekreftet:** knappen «Se i 3D», fartsvalget og om hakkingen er mindre (PR #26).
+**Live:** v1.0.84 etter PR #27 (sjekkes med `versjon.json`). **Bekreftet av eieren:** 3D-prototypen
+går raskt nok; kontrasten ble «mye bedre». **Ikke bekreftet:** «Se i 3D»-knappen og fartsvalget
+(PR #26), nattlys, jevnere bevegelse og fiskeanimasjonen (PR #27).
 
-**Gjort i PR #26:** knapp «Se i 3D» i infoboksen (melding uten nett), tilbake fra 3D åpner samme
-vann (`/#vann-<id>`), fartsvalg Sakte/Normal/Rask (huskes), lyset oppdateres høyst 4 ganger i
-sekundet når dagen spilles av. Testet med Playwright på iPhone-størrelse i lys og mørk modus: hele
-flyten app → 3D → tilbake, uten nett, konsollen uten feil. **Ikke testet på ekte telefon.**
+**Gjort i PR #26:** knapp «Se i 3D» i infoboksen, tilbake til samme vann, fartsvalg.
+**Gjort i PR #27:** nattlys fra NASA (VIIRS 2016) i 3D om natta, tidssteg per bilde begrenset til
+40 ms mot «hopp i bevegelse» (eierens beskrivelse av glitchene), og fiskeartene i infoboksen
+svømmer inn eller rister på seg (av ved redusert bevegelse).
+
+**Testet:** `npx vitest run` (58/58). Playwright på iPhone-størrelse, lys og mørk modus: nattlys ved
+skumring og natt, fiskeanimasjonene (også med to arter og med redusert bevegelse). Konsollen uten
+feil. **Ikke testet på ekte telefon**, og om hoppene er borte er ikke bekreftet.
 
 **Venter på eieren:**
-- Hva var «glitchene»? (fliser som mangler, markøren som rister, hopp i animasjonen?)
-- Lys fra bebyggelse om natta ([plan](../plans/3d-nattlys.md)): godkjenne kilde (forslag: NASA
-  Black Marble) og at verten `gibs.earthdata.nasa.gov` legges til i nettverkslisten.
+- Prøve på telefonen: hopp i «Fly rundt», nattlyset og fiskene.
 - [Fly veien i 3D](../plans/3d-fly-veien.md) og [mer lagret uten nett](../plans/uten-nett.md):
   eieren bestemmer.
 
-**Lærdom:** proxy-porten i skymiljøet endres når økta starter på nytt. Playwright-skript må bruke
-`process.env.HTTPS_PROXY`, ikke en fast port; ellers feiler alle eksterne fliser.
+**Lærdom:**
+- Proxy-porten i skymiljøet endres når økta starter på nytt. Playwright-skript må bruke
+  `process.env.HTTPS_PROXY`, ikke en fast port.
+- Nye eksterne verter legges til i miljøet «om-sorg» (som denne økta bruker) med update_environment;
+  eieren godkjenner på et kort.
 
 Tidligere i økta (PR #24–#25): 3D-prototypen og forrige oppsummering. Tidligere samme dag (PR #11–#23, bekreftet av eieren): arbeidsregler og sjekken «Tester», statistikk
 og merker, sesongmål, flyfoto og Nedre Buadalsvatnet til Vest-Karmøy. Se CHANGELOG.

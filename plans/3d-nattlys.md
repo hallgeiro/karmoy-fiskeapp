@@ -1,7 +1,7 @@
 # Lys fra bebyggelse om natta i 3D
 
-> **Status: FORSLAG – 2026-12-16.** Eieren ønsker at 3D-visningen om natta viser generelle
-> lysansamlinger der det er tett bebyggelse. Ikke startet: trenger en datakilde (vi gjetter ikke).
+> **Status: FERDIG (v1.0.83) – 2026-12-16.** Eieren valgte NASA-nattlyset. Verten
+> `gibs.earthdata.nasa.gov` er lagt til i nettverkslisten for skymiljøet «om-sorg».
 
 ## Mulige kilder (må sjekkes før valg)
 1. **NASA Black Marble / VIIRS nattlys** via NASA GIBS (`gibs.earthdata.nasa.gov`, WMTS). Ekte
@@ -16,3 +16,12 @@
 ## Forslag
 Kilde 1: et rasterlag med nattlys som tones inn når sola er under horisonten (samme lysstyring
 som resten av 3D-visningen), med gul/oransje farge og litt glød. Kreditering i «© Kilder».
+
+## Slik ble det (v1.0.83)
+- Lag `VIIRS_Night_Lights` (2016) fra GIBS, `GoogleMapsCompatible_Level8` (maks zoom 8), PNG med
+  hvite lys og gjennomsiktighet. Sjekket: `Access-Control-Allow-Origin: *`.
+- MapLibre-protokollen `nattlys://` (`hentNattlys` i `3d.js`) henter flisen og farger lysene varme
+  (`#ffc46b`) med canvas «source-in»; styrken beholdes.
+- Laget ligger over fargefilteret og tones inn fra solhøyde 0° til −8° (`nattlysStyrke`).
+- Oppløsningen er grov (ca. 600 m), så det blir en glød over tettstedene, ikke enkeltlys.
+- Service workeren lagrer ikke flisene (andre verter enn Kartverket går rett til nettet).

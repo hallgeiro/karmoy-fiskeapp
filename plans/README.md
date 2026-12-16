@@ -17,6 +17,6 @@ Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen
 | [Kartkreditering synlig på kartet](kartkreditering.md) | Forslag |
 | [Mindre forbedringer](mindre.md) | Samleliste |
 | [«Se i 3D» – prototype](3d-visning.md) | Ferdig (v1.0.81), knapp i infoboksen |
-| [Lys fra bebyggelse om natta i 3D](3d-nattlys.md) | Forslag – venter på eieren |
+| [Lys fra bebyggelse om natta i 3D](3d-nattlys.md) | Ferdig (v1.0.83) |
 | [Fly veien i 3D](3d-fly-veien.md) | Forslag |
 | [Mer lagret for bruk uten nett](uten-nett.md) | Forslag |
