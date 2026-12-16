@@ -8,6 +8,17 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-16 (sen kveld): fiskeanimasjoner
+
+**Gjort (gren `claude/fiskeanimasjoner`, v1.0.91):** hver art i «Arter i vannet» har én fast
+animasjon (`ANIMASJON` i `public/arter.js`, bevegelsen i `public/style.css` under «Silhuetter av
+fiskeartene»): laks hopper med plask, ørret og abbor snapper flue, gjedde lurer og gjør utfall,
+røye/karpe/ål vifter med halen og bobler, ukjent art svømmer inn. Flue, plask og bobler er små
+SVG-figurer inne i silhuetten (usynlige utenom animasjonen). Av ved redusert bevegelse.
+**Testet:** `npx vitest run`, Playwright på iPhone-størrelse i lys og mørk modus (alle artene lagt
+inn i Aksnesvatnet for testen), redusert bevegelse og bred skjerm; konsollen uten feil.
+**Ikke bekreftet av eieren, ikke testet på ekte telefon.**
+
 ## Start her neste sesjon: Oppsummering 2026-12-16 (kveld, etter PR #28)
 
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
