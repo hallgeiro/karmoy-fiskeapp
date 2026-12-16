@@ -27,8 +27,14 @@ fiskeanimasjon 1,8 s. Detaljer i plans/3d-visning.md og plans/3d-nattlys.md.
 stoppknappen, lysprikker ved Kopervik, trykk på nabolapp. Konsollen uten feil. Bildetid målt med
 programvaregrafikk. **Ikke testet på ekte telefon.**
 
+**Etter PR #28 (eieren):** flyging rundt og bytte av vann virker bra. Lysprikkene hadde lik
+styrke; PR #30 gir dem variasjon i styrke og størrelse (ikke bekreftet ennå).
+
 **Venter på eieren:**
-- Om hakkingen nå er borte, og om lysprikkene ser riktige ut.
+- **Esri-nøkkel for ruter:** eieren lager en egen API-nøkkel med bare *Routing* (oppskrift i
+  plans/3d-fly-veien.md og i chatten 2026-12-16) og sjekker at pay-as-you-go er av. Deretter: legg
+  `route-api.arcgis.com` til i nettverkslisten, test, og lag rute i klar farge + «Fly veien».
+- Om lysprikkene med variasjon ser riktige ut.
 - **Rutetjeneste** for å vise veien i 3D og fly den ([plan](../plans/3d-fly-veien.md)): sjekket
   2026-12-16 (PR #29). Anbefalt: Esri routing med en egen API-nøkkel (privilegiet Routing). Eieren
   lager nøkkelen og sjekker at pay-as-you-go er av; reserve er openrouteservice.

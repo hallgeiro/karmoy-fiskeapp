@@ -37,4 +37,35 @@ describe("simulerte nattlys", () => {
 		expect(hus.dx).toBeLessThan(1);
 		expect(hus.farge).toMatch(/^#[0-9a-f]{6}$/);
 	});
+
+	it("prikkene varierer i størrelse og styrke, med flest små og dempede", () => {
+		const hus = [];
+		for (let gx = 0; gx < 200; gx++) for (let gy = 0; gy < 200; gy++) {
+			const h = husICelle(9000 + gx, 5000 + gy, 0.5);
+			if (h) hus.push(h);
+		}
+		const størrelser = hus.map((h) => h.størrelse).sort((a, b) => a - b);
+		const styrker = hus.map((h) => h.styrke).sort((a, b) => a - b);
+		const median = (l) => l[Math.floor(l.length / 2)];
+		expect(størrelser[0]).toBeGreaterThanOrEqual(0.6);
+		expect(størrelser.at(-1)).toBeLessThanOrEqual(2.2);
+		expect(størrelser.at(-1) / størrelser[0]).toBeGreaterThan(2.5);
+		expect(median(størrelser)).toBeLessThan(1.2);
+		expect(styrker[0]).toBeGreaterThanOrEqual(0.35);
+		expect(styrker.at(-1)).toBeLessThanOrEqual(1);
+		expect(median(styrker)).toBeLessThan(0.8);
+	});
+
+	it("sterkt NASA-lys (sentrum) gir i snitt sterkere prikker enn svakt lys", () => {
+		const snitt = (intensitet) => {
+			let sum = 0;
+			let n = 0;
+			for (let gx = 0; gx < 150; gx++) for (let gy = 0; gy < 150; gy++) {
+				const h = husICelle(12000 + gx, 7000 + gy, intensitet);
+				if (h) (sum += h.styrke), n++;
+			}
+			return sum / n;
+		};
+		expect(snitt(1)).toBeGreaterThan(snitt(0.2));
+	});
 });

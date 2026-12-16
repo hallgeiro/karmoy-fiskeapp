@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.89):
+  Lysprikkene om natta i 3D varierer nå i styrke og størrelse. De fleste er små og dempede, noen
+  få er store og sterke med en nesten hvit kjerne, og de sterkeste ligger oftest der det er mest
+  lys (sentrum). Gløden rundt hvert lys svinner mykt utover i stedet for å være en flat skive.
+
 - **2026.12.16** (v1.0.85):
   Mindre hakking i 3D. «Fly rundt» senker kameravinkelen litt mens det går (færre kartbilder mot
   horisonten) og vipper tilbake når du stopper. Kameraet styres nå jevnt av kartmotoren selv.
