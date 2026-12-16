@@ -472,14 +472,15 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
    Silhuettene har hodet til venstre. Bevegelsen ligger på fisken (.art-fisk) eller hele svg-en
    (svøm); flue, plask og bobler er egne små figurer i svg-en. Ingenting for dem som har slått av
    bevegelse. Tall i px inne i svg-en er viewBox-enheter (fisken er 120 bred). */
-.arter-blokk .arter li { --art-vent: 0s; }
+/* Varighet per art: 2,8 s (eieren ønsket lengre enn 1,8 s, 2026-12-16) */
+.arter-blokk .arter li { --art-vent: 0s; --art-tid: 2.8s; }
 .arter-blokk .arter li:nth-child(2) { --art-vent: 0.24s; }
 .arter-blokk .arter li:nth-child(3) { --art-vent: 0.48s; }
 .arter-blokk .arter li:nth-child(4) { --art-vent: 0.72s; }
 .arter-blokk .arter li:nth-child(n + 5) { --art-vent: 0.96s; }
 .arter-blokk .arter .art-svg { overflow: visible; }
 .arter-blokk .arter .art-svg :is(.art-fisk, .art-plask, .art-dråpe, .art-flue, .art-boble) {
-	animation-duration: 1.8s; animation-delay: var(--art-vent); animation-fill-mode: both;
+	animation-duration: var(--art-tid); animation-delay: var(--art-vent); animation-fill-mode: both;
 }
 .arter-blokk .arter .art-fisk { transform-box: fill-box; transform-origin: 50% 50%; }
 
@@ -491,7 +492,7 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	75% { transform: translateX(2px) rotate(2deg); }
 	100% { transform: none; opacity: 1; }
 }
-.arter-blokk .arter .art-svg[data-anim="svøm"] { animation: art-svøm 1.8s ease-out var(--art-vent) both; }
+.arter-blokk .arter .art-svg[data-anim="svøm"] { animation: art-svøm var(--art-tid) ease-out var(--art-vent) both; }
 
 /* Hopp: opp fra vannet til høyre, bue over og ned på plass med et lite plask under */
 @keyframes art-hopp {
@@ -566,9 +567,25 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	100% { opacity: 0; transform: translate(-3px, -26px); }
 }
 .arter-blokk .arter [data-anim="bobler"] .art-fisk { animation-name: art-vift; animation-timing-function: ease-in-out; transform-origin: 0% 50%; }
-.arter-blokk .arter [data-anim="bobler"] .art-boble { animation-name: art-boble; animation-duration: 1.1s; animation-timing-function: ease-out; }
-.arter-blokk .arter [data-anim="bobler"] .art-boble:nth-of-type(2) { animation-delay: calc(var(--art-vent) + 0.35s); }
-.arter-blokk .arter [data-anim="bobler"] .art-boble:nth-of-type(3) { animation-delay: calc(var(--art-vent) + 0.7s); }
+.arter-blokk .arter [data-anim="bobler"] .art-boble { animation-name: art-boble; animation-duration: 1.6s; animation-timing-function: ease-out; }
+.arter-blokk .arter [data-anim="bobler"] .art-boble:nth-of-type(2) { animation-delay: calc(var(--art-vent) + 0.6s); }
+.arter-blokk .arter [data-anim="bobler"] .art-boble:nth-of-type(3) { animation-delay: calc(var(--art-vent) + 1.2s); }
+
+/* Rolige bobler: når den første animasjonen er ferdig, slipper alle fiskene et par bobler av og til
+   så lenge infoboksen er åpen (eieren 2026-12-16). Ulik rytme per art, så de ikke bobler i takt. */
+@keyframes art-ro-boble {
+	0% { opacity: 0; transform: none; }
+	3% { opacity: 0.8; }
+	20% { opacity: 0.6; }
+	26%, 100% { opacity: 0; transform: translate(-3px, -28px); }
+}
+.arter-blokk .arter li { --ro-vent: 0.6s; --ro-tid: 7s; }
+.arter-blokk .arter li:nth-child(2n) { --ro-vent: 3.2s; --ro-tid: 8.5s; }
+.arter-blokk .arter li:nth-child(3n) { --ro-vent: 1.9s; --ro-tid: 9.5s; }
+.arter-blokk .arter .art-ro circle {
+	animation: art-ro-boble var(--ro-tid) ease-out calc(var(--art-vent) + var(--art-tid) + var(--ro-vent)) infinite both;
+}
+.arter-blokk .arter .art-ro circle:last-child { animation-delay: calc(var(--art-vent) + var(--art-tid) + var(--ro-vent) + 0.7s); }
 
 @media (prefers-reduced-motion: reduce) {
 	.arter-blokk .arter .art-svg, .arter-blokk .arter .art-svg * { animation: none !important; }

@@ -16,6 +16,13 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   kameraet langs veien og ender over vannet, i farten du har valgt. Navnelappene for nabovann
   skjules når du zoomer langt ut, så de ikke ligger oppå hverandre.
 
+- **2026.12.16** (v1.0.96):
+  Fiskeanimasjonene i «Arter i vannet» varer nå lengre (2,8 sekunder i stedet for 1,8), så det er
+  lettere å få med seg hoppet, fluen, gjeddeutfallet og boblene.
+
+  Blir du stående og se på infoboksen, slipper alle fiskene etterpå et par bobler av og til, hver
+  i sin egen rolige rytme, så lenge boksen er åpen.
+
 - **2026.12.16** (v1.0.91):
   Fiskene i «Arter i vannet» har fått hver sin faste animasjon når infoboksen åpnes: laksen hopper
   ut av vannet og lander med et lite plask, ørret og abbor snapper etter en flue, gjedda ligger
