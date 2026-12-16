@@ -13,13 +13,22 @@ oppdatert.
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
 vil gjøre.
 
-**Live i dag:** v1.0.55 (PR #13, «Regler & kort»-knappen), og statistikk og merker kommer i PR #14 på <https://karmoyfiske.hallgeirolsen.com>.
-Sjekket 2026-12-16 kl. 11.00 med `versjon.json`. Siste endring i selve appen er v1.0.47 (PR #9,
-vind og skydekke i Fisketider).
+**Live i dag:** v1.0.72 på <https://karmoyfiske.hallgeirolsen.com>, sjekket med `versjon.json`
+2026-12-16 kl. 13.15. **Eieren bekreftet på telefonen samme dag at det virker** (tittel, kart/flyfoto-
+knapp og Nedre Buadalsvatnet).
 
-**Gjort i denne økta:** arbeidsregler og vaner hentet fra Filmtips og Samler (dette notatet, regler
-for ærlighet og sammenslåing i `CLAUDE.md`, og GitHub-sjekken «Tester»), PR #11, slått sammen av
-Claude etter regel A. Ingen endring i appen.
+**Gjort i denne økta (2026-12-16), alt slått sammen og live:**
+- Arbeidsregler fra Filmtips og Samler, sjekken «Tester» (PR #11–#12).
+- «Regler & kort»-knappen ser ut som de andre (PR #13).
+- Statistikk og 14 merker i Min logg (PR #14), lilla ring rundt vann du har fisket i (PR #15),
+  sesongmål og årsoppsummering (PR #16).
+- Flyfoto fra Esri med eierens nøkkel (PR #17–#19), rund knapp for kart/flyfoto og tittel som glir
+  bort etter 4 s (PR #20).
+- Nedre Buadalsvatnet flyttet til Vest-Karmøy grunneierlag (PR #21). Endret i skriptet og i
+  `seed.sql` (ny versjonslinje med skriptets `hash()`), uten ny henting fra nett.
+
+**Venter på eieren:** slett grenen `claude/flyfoto` på GitHub (proxyen her tillater ikke sletting av
+grener).
 
 **Bestemt av eieren 2026-12-16:** Claude slår sammen pull requester selv når «Tester» er grønn
 (alternativ A, som i Filmtips og Samler). Spør først ved diskusjon eller usikkerhet om løsningen.
