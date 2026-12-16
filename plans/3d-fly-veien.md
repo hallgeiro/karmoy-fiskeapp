@@ -44,7 +44,7 @@ nettsiden, gratis for vår bruk, og helst gangvei/sti det siste stykket til vann
   med `f`, `token` og `stops`. Enkle ruter er med i gratisnivået; «optimaliserte» ruter krever
   betaling (trengs ikke).
 - Uten «pay-as-you-go» stenges tjenesten når gratisnivået er brukt opp, i stedet for å gi regning
-  (ifølge Esris FAQ i søket). **Eieren må sjekke at pay-as-you-go er av.**
+  (ifølge Esris FAQ i søket). **Bekreftet av eieren 2026-12-16: pay-as-you-go er av.** Nøkkelen utløper 15.12.2027.
 - Esri forbyr lagring av resultater («Resultant Output»); vi viser ruten og kaster den, og service
   workeren lagrer den ikke.
 - **Ikke sjekket:** CORS fra nettleseren (Esris eget JavaScript-bibliotek kaller samme adresse, så

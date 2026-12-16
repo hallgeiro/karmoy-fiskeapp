@@ -48,7 +48,6 @@ telefon eller fra den ekte siden** (testene sender riktig `Referer` til Esri).
 
 **Venter på eieren:**
 - Prøve veien, fiskene og lysprikkene på telefonen.
-- Om pay-as-you-go er av hos Esri, og utløpsdatoen til rute-nøkkelen (skriv den i `nokler.js`).
 - [Mer lagret uten nett](../plans/uten-nett.md): eieren bestemmer.
 
 **Lærdom:**
@@ -85,6 +84,11 @@ grener).
 
 **Avklart:** knappen «Regler & kort» nederst ser nå ut som de andre knappene (eieren ønsket det,
 v1.0.54).
+
+**Rute-nøkkel (PR #32):** egen Esri-nøkkel «Karmøy Fiskevann rute» (`ESRI_RUTE_NØKKEL` i
+`public/nokler.js`), bare privilegiet Routing, samme referrer. **Bekreftet av eieren 2026-12-16:**
+pay-as-you-go er av, og nøkkelen utløper 15.12.2027, samme dag som flyfoto-nøkkelen. **Før det:
+forny begge nøklene** («Regenerate API key» i portalen) og bytt dem i `nokler.js`.
 
 **Flyfoto (PR #17):** Kartverkets «Norge i bilder» er bare for Norge digitalt-partnere, så appen
 bruker Esri World Imagery via `ibasemaps-api.arcgis.com` med eierens API-nøkkel (ArcGIS Location
