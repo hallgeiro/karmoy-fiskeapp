@@ -3,6 +3,7 @@
 import { batch, eksporterDb, lagreBildefil, query, run } from "/db.js";
 import { alleBilder, bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
 import { artSvg } from "/arter.js";
+import { beregnMerker, statistikk } from "/merker.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
 export const esc = (s) =>
@@ -28,6 +29,7 @@ const visDato = (s) => {
 		? d.toLocaleDateString("nb", { day: "numeric", month: "short", year: "numeric" })
 		: d.toLocaleString("nb", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 };
+const MÅNEDER = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"];
 const vekt = (g) => (g >= 1000 ? `${(g / 1000).toLocaleString("nb", { maximumFractionDigits: 2 })} kg` : `${g} g`);
 const mål = (f) => [f.vekt_gram ? vekt(f.vekt_gram) : "", f.lengde_cm ? `${f.lengde_cm.toLocaleString("nb")} cm` : ""].filter(Boolean).join(" · ");
 const tall = (v) => (v === "" || v == null ? null : Number(String(v).replace(",", ".")));
@@ -499,6 +501,11 @@ export async function visMinLogg() {
 	for (const f of fangster) if (f.vann_navn) perVann.set(f.vann_id, { navn: f.vann_navn, id: f.vann_id, n: (perVann.get(f.vann_id)?.n ?? 0) + 1 });
 	const besteVann = [...perVann.values()].sort((a, b) => b.n - a.n).slice(0, 3);
 	const totalVekt = fangster.reduce((s, f) => s + (f.vekt_gram ?? 0), 0);
+	const år = new Date().getFullYear();
+	const stat = statistikk({ fangster, erfaringer, vann: ctx.vann, år });
+	const merker = beregnMerker({ fangster, erfaringer, vann: ctx.vann });
+	const antallMerker = merker.filter((m) => m.oppnådd).length;
+	const flestTurer = Math.max(1, ...stat.turerPerMåned);
 
 	const tidslinje = [...fangster.map((f) => ({ t: f.dato, html: fangstKort(f, { visVann: true }) })), ...erfaringer.map((e) => ({ t: e.dato, html: erfaringKort(e, { visVann: true }) }))]
 		.sort((a, b) => (a.t < b.t ? 1 : -1))
@@ -515,8 +522,29 @@ export async function visMinLogg() {
 			<div class="stat"><b>${fangster.length}</b><span>fisk</span></div>
 			<div class="stat"><b>${totalVekt ? esc(vekt(totalVekt)) : "–"}</b><span>totalt</span></div>
 			<div class="stat"><b>${perVann.size}</b><span>vann</span></div>
-			<div class="stat"><b>${erfaringer.length}</b><span>erfaringer</span></div>
+			<div class="stat"><b>${stat.turer}</b><span>fisketurer</span></div>
 		</div>
+		<h3>${år}</h3>
+		<p class="år-tall"><b>${stat.turerIÅr}</b> ${stat.turerIÅr === 1 ? "fisketur" : "fisketurer"} · <b>${stat.fiskIÅr}</b> fisk${stat.lengsteUkerekke > 1 ? ` · lengste rekke <b>${stat.lengsteUkerekke}</b> uker på rad` : ""}</p>
+		<div class="måned-graf" role="img" aria-label="Fisketurer per måned i ${år}: ${stat.turerPerMåned.map((n, i) => `${MÅNEDER[i]} ${n}`).join(", ")}">
+			${stat.turerPerMåned
+				.map((n, i) => `<div class="måned"><span class="søyle" style="height:${Math.round((n / flestTurer) * 100)}%">${n || ""}</span><small>${MÅNEDER[i].slice(0, 1)}</small></div>`)
+				.join("")}
+		</div>
+		<h3>Vann du har fisket i</h3>
+		<p class="vann-samling"><b>${stat.fiskedeVann}</b> av ${stat.antallVann} vann</p>
+		<div class="fremdrift" aria-hidden="true"><span style="width:${Math.round((stat.fiskedeVann / Math.max(1, stat.antallVann)) * 100)}%"></span></div>
+		<h3>Merker <span class="muted">${antallMerker} av ${merker.length}</span></h3>
+		<ul class="merker">${merker
+			.map(
+				(m) => `<li class="merke${m.oppnådd ? " oppnådd" : ""}" title="${esc(m.tekst)}">
+					<span class="merke-ikon" aria-hidden="true">${m.ikon}</span>
+					<strong>${esc(m.navn)}</strong>
+					<small>${m.oppnådd ? esc(visDato(m.dato)) : `${esc(m.tekst)} · ${m.verdi}/${m.mål}`}</small>
+				</li>`,
+			)
+			.join("")}</ul>
+		<p class="muted">En fisketur er en dag du har logget fangst eller erfaring. Alt regnes ut på telefonen din og deles ikke med noen.</p>
 		${
 			største.size
 				? `<h3>Største fisk per art</h3><ul class="rekorder">${[...største.values()]

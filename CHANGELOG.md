@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.56):
+  «Min logg» har fått statistikk og merker. Du ser antall fisketurer (dager med fangst eller
+  erfaring), en graf over turer per måned i år, lengste rekke uker på rad, hvor mange av vannene
+  du har fisket i, og 14 merker å samle, som «Første fisk», «Kilofisk», «Alle soner» og
+  «Morgenfugl». Alt regnes ut på telefonen og deles ikke.
+
 - **2026.12.16** (v1.0.54):
   Knappen «Regler & kort» nederst ser nå ut som de andre knappene, så det er lettere å se hvilken
   visning som er valgt.
