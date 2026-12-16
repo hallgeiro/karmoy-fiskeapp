@@ -23,10 +23,22 @@ const KARMØY_GRENSER = [[4.8, 58.9], [5.9, 59.7]];
 const OVERSIKT = { zoom: 10.4, pitch: 45, bearing: 0 };
 const NÆRBILDE = { zoom: 14.6, pitch: 72, bearing: 20 };
 const FLY_TIL_MS = 2500;
-/** «Fly rundt»: én runde rundt vannet på ca. 90 sekunder. */
-const GRADER_PER_MS = 360 / 90000;
-/** «Spill av dagen»: minutter i døgnet per millisekund (døgnet på ca. 40 sekunder). */
-const MINUTTER_PER_MS = MINUTTER_PER_DØGN / 40000;
+/**
+ * Fart for «Fly rundt» (sekunder per runde) og «Spill av dagen» (sekunder per døgn). Valget huskes.
+ * Sakte er standard: da rekker kartbildene å laste, og telefonen hakker mindre.
+ */
+const FART = {
+	sakte: { rundeSek: 180, døgnSek: 90 },
+	normal: { rundeSek: 90, døgnSek: 40 },
+	rask: { rundeSek: 45, døgnSek: 20 },
+};
+const FART_STANDARD = "sakte";
+const FART_NØKKEL = "3d-fart";
+/**
+ * Hver lysendring tegner hele terrenget på nytt. Når dagen spilles av, oppdateres lyset derfor
+ * høyst så ofte; teksten og glidebryteren følger med i hvert bilde.
+ */
+const LYS_MIN_INTERVALL_MS = 250;
 // Skyggelegging (hillshade) etter solhøyde i grader, se skyggeStyrke(). Metoden «standard» lar flatt
 // terreng stå urørt og gjør bare skråninger lysere eller mørkere: mer kontrast uten at mellomtonene
 // blir mørkere (eieren 2026-12-16: «litt mer kontrast»).
@@ -122,6 +134,7 @@ let alleVann = [];
 let valgt = null;
 let markør = null;
 let dagStart; // Date: midnatt i dag, lokal tid
+let fart = FART_STANDARD;
 /** Satt når stilen er lastet. isStyleLoaded() kan ikke brukes: den er false så lenge fliser lastes. */
 let stilKlar = false;
 const lysPunkt = () => (valgt ? [valgt.lat, valgt.lng] : [KARMØY_SENTRUM[1], KARMØY_SENTRUM[0]]);
@@ -135,7 +148,8 @@ function visMelding(tekst) {
 // ---------- Sol, himmel og skygger ----------
 const tidFraGlider = () => new Date(dagStart.getTime() + Number($("#klokke").value) * MIN_MS);
 
-function oppdaterSol() {
+/** Oppdaterer teksten om sola og, med `medLys`, himmel, lys og skygger i kartet. */
+function oppdaterSol({ medLys = true } = {}) {
 	const tid = tidFraGlider();
 	const [lat, lng] = lysPunkt();
 	const sol = solPosisjon(tid, lat, lng);
@@ -146,7 +160,7 @@ function oppdaterSol() {
 	const oppNed = dag.opp && dag.ned ? ` Opp ${klokke(dag.opp)}, ned ${klokke(dag.ned)}.` : "";
 	$("#sol-tekst").textContent = solTekst(sol.høyde, sol.azimut) + oppNed;
 
-	if (!stilKlar) return;
+	if (!stilKlar || !medLys) return;
 	kart.setSky({
 		"sky-color": lys.himmel,
 		"horizon-color": lys.horisont,
@@ -201,6 +215,8 @@ function visValgt(v) {
 		? `<span class="status-prikk" style="background:${esc(statusFarge(v.status))}"></span>${esc((STATUS[v.status] ?? STATUS.ukjent_grunneier).navn)}`
 		: "Trykk på et vann";
 	document.title = v ? `${v.navn} i 3D – Karmøy Fiskevann` : "Se i 3D – Karmøy Fiskevann";
+	// Tilbake til kartet med samme vann åpent (app.js åpner #vann-<id>)
+	$("#tilbake").href = v ? `/#vann-${encodeURIComponent(v.id)}` : "/";
 	markør?.remove();
 	markør = null;
 	if (kart.getLayer("vann-ring")) kart.setFilter("vann-ring", ["!=", ["get", "id"], v?.id ?? ""]);
@@ -229,7 +245,8 @@ function startFly() {
 	const roter = () => {
 		let forrige = performance.now();
 		const steg = (nå) => {
-			kart.setBearing((kart.getBearing() + (nå - forrige) * GRADER_PER_MS) % 360);
+			const graderPerMs = 360 / (FART[fart].rundeSek * 1000);
+			kart.setBearing((kart.getBearing() + (nå - forrige) * graderPerMs) % 360);
 			forrige = nå;
 			flyRaf = requestAnimationFrame(steg);
 		};
@@ -263,11 +280,15 @@ function startTid() {
 	const glider = $("#klokke");
 	let minutter = Number(glider.value);
 	let forrige = performance.now();
+	let sisteLys = 0;
 	const steg = (nå) => {
-		minutter = (minutter + (nå - forrige) * MINUTTER_PER_MS) % MINUTTER_PER_DØGN;
+		const minutterPerMs = MINUTTER_PER_DØGN / (FART[fart].døgnSek * 1000);
+		minutter = (minutter + (nå - forrige) * minutterPerMs) % MINUTTER_PER_DØGN;
 		forrige = nå;
 		glider.value = String(Math.floor(minutter));
-		oppdaterSol();
+		const medLys = nå - sisteLys >= LYS_MIN_INTERVALL_MS;
+		if (medLys) sisteLys = nå;
+		oppdaterSol({ medLys });
 		tidRaf = requestAnimationFrame(steg);
 	};
 	tidRaf = requestAnimationFrame(steg);
@@ -277,6 +298,27 @@ function stoppTid() {
 	visTidKnapp(false);
 	if (tidRaf) cancelAnimationFrame(tidRaf);
 	tidRaf = null;
+	oppdaterSol(); // siste lys stemmer med klokkeslettet der avspillingen stoppet
+}
+
+function lesFart() {
+	try {
+		const lagret = localStorage.getItem(FART_NØKKEL);
+		if (lagret in FART) return lagret;
+	} catch {
+		/* privat modus */
+	}
+	return FART_STANDARD;
+}
+
+function velgFart(ny) {
+	fart = ny;
+	for (const b of document.querySelectorAll("[data-fart]")) b.setAttribute("aria-pressed", String(b.dataset.fart === ny));
+	try {
+		localStorage.setItem(FART_NØKKEL, ny);
+	} catch {
+		/* privat modus */
+	}
 }
 
 // ---------- Kart ----------
@@ -383,6 +425,10 @@ function koble() {
 		settNå();
 	});
 	$("#spill-tid").addEventListener("click", () => (tidRaf ? stoppTid() : startTid()));
+	velgFart(lesFart());
+	for (const b of document.querySelectorAll("[data-fart]")) b.addEventListener("click", () => velgFart(b.dataset.fart));
+	// Kildeteksten nederst i kartet skal stå over panelet, uansett hvor høyt panelet er
+	new ResizeObserver(([e]) => document.documentElement.style.setProperty("--panel-h", `${Math.ceil(e.target.offsetHeight)}px`)).observe($(".panel3d"));
 	$("#fly-rundt").addEventListener("click", () => (flyRaf ? stoppFly() : startFly()));
 	// Ikke bruk batteri på animasjoner når siden ikke vises
 	document.addEventListener("visibilitychange", () => {

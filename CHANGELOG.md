@@ -4,6 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.81):
+  Knappen «Se i 3D» i infoboksen til hvert vann åpner vannet i 3D. Uten nett får du en melding i
+  stedet, fordi 3D-visningen henter flyfoto og høydedata fra nettet. Tilbake-knappen i 3D åpner
+  kartet med det samme vannet.
+
+  Ny «Fart» i 3D: Sakte, Normal eller Rask for «Fly rundt» og «Spill av dagen». Sakte er valgt
+  fra start, og valget huskes. Når dagen spilles av, oppdateres lyset fire ganger i sekundet i
+  stedet for i hvert bilde, så telefonen skal hakke mindre.
+
 - **2026.12.16** (v1.0.77):
   Prototype «Se i 3D»: en egen side som viser et fiskevann i 3D med terreng og flyfoto, f.eks.
   <https://karmoyfiske.hallgeirolsen.com/3d.html?vann=s607048> (Nedre Buadalsvatnet). Lyset følger

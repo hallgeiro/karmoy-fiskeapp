@@ -1,7 +1,7 @@
 # «Se i 3D» – prototype
 
-> **Status: FERDIG (v1.0.77) – 2026-12-16.** Prototypen er laget som egen side, uten lenke fra appen.
-> Eieren prøver den på telefonen før noe kobles inn. Se «Slik ble det» nederst.
+> **Status: FERDIG (v1.0.81) – 2026-12-16.** Prototypen kom i v1.0.77. Eieren prøvde den på telefonen
+> («raskt nok, men noen glitches») og ba om knapp i infoboksen og valg for fart, som kom i v1.0.81.
 
 ## Mål
 En 3D-visning av ett vann med terreng og flyfoto, mer «spill-lik» enn kartet. Først som en egen
@@ -64,3 +64,14 @@ Knapp «Se i 3D» i infoboksen, «fly over»-tur, vær fra Fisketider på vannet
   modus: konsollen uten feil. Første ferdige bilde etter ca. 6–7 s på mobilstørrelse og ca. 28 s på
   1280 px her; det er programvaregrafikk i skymiljøet, så det sier lite om en ekte telefon.
   **Ikke testet på ekte telefon.**
+
+## Knapp og fart (v1.0.81)
+- «Se i 3D» i `.actions` i infoboksen (`app.js`, `data-se-3d`). Uten nett: toast i stedet for å
+  åpne siden (service workeren ville ellers vist appen på adressen /3d).
+- Tilbake-knappen går til `/#vann-<id>`, som appen allerede åpner ved oppstart.
+- `FART` i `3d.js` (sakte 180 s/runde og 90 s/døgn, normal 90/40, rask 45/20), lagret i
+  localStorage (`3d-fart`). Standard er sakte.
+- **Hakking:** eieren så «noen glitches» på telefonen, uten å si hva. Sannsynlig årsak: «Spill av
+  dagen» endret lyset i hvert bilde, og hver lysendring tegner hele terrenget på nytt. Nå høyst
+  hvert 250. ms (`LYS_MIN_INTERVALL_MS`). Om hakkingen er borte, er **ikke bekreftet**; spør eieren
+  hva som hakket (fliser som mangler, markøren som rister, eller hopp i animasjonen).

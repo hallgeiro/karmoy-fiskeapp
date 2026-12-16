@@ -16,7 +16,7 @@
 	<div id="kart3d" role="application" aria-label="3D-kart over fiskevann på Karmøy"></div>
 
 	<header class="topp3d">
-		<a href="/" class="round-btn" aria-label="Tilbake til kartet" title="Tilbake til kartet">
+		<a href="/" id="tilbake" class="round-btn" aria-label="Tilbake til kartet" title="Tilbake til kartet">
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 		</a>
 		<div class="vann3d">
@@ -42,7 +42,13 @@
 			<button id="naa" class="liten-knapp tekst" type="button">Nå</button>
 			<button id="fly-rundt" class="liten-knapp tekst" type="button" aria-pressed="false">Fly rundt</button>
 		</div>
-		<p class="muted forbehold">Prototype. Krever nett. Høyder er forsterket for å synes bedre.</p>
+		<div class="fart-rad" role="group" aria-label="Fart for Fly rundt og Spill av dagen">
+			<span class="muted">Fart</span>
+			<button class="fart-knapp" type="button" data-fart="sakte" aria-pressed="false">Sakte</button>
+			<button class="fart-knapp" type="button" data-fart="normal" aria-pressed="false">Normal</button>
+			<button class="fart-knapp" type="button" data-fart="rask" aria-pressed="false">Rask</button>
+		</div>
+		<p class="muted forbehold">Krever nett. Høyder er forsterket for å synes bedre.</p>
 	</section>
 
 	<div id="melding3d" class="melding3d" role="status" hidden></div>

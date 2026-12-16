@@ -8,34 +8,32 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-16 (kveld)
+## Start her neste sesjon: Oppsummering 2026-12-16 (sent)
 
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
 vil gjøre.
 
-**Live i dag:** v1.0.78 på <https://karmoyfiske.hallgeirolsen.com>, sjekket med `versjon.json`
-2026-12-16 (commit d057d53). **Ikke bekreftet av eieren på telefonen ennå.**
+**Live:** v1.0.82 etter PR #26 (sjekkes med `versjon.json` etter sammenslåing). **Bekreftet av eieren:**
+3D-prototypen (PR #24) går «raskt nok» på telefonen, men med «noen glitches», og kontrasten ble
+«mye bedre». **Ikke bekreftet:** knappen «Se i 3D», fartsvalget og om hakkingen er mindre (PR #26).
 
-**Gjort i denne økta (PR #24, slått sammen):** prototype «Se i 3D», en egen side uten lenke fra appen:
-<https://karmoyfiske.hallgeirolsen.com/3d.html?vann=s607048>. Terreng (AWS Terrain Tiles, Kartverkets
-10 m DEM over Karmøy), Esri-flyfoto, sol for valgt klokkeslett i dag, «Spill av dagen» og «Fly rundt».
-Esri-nøkkelen ligger nå i `public/nokler.js`. Detaljer og lærdom i [plans/3d-visning.md](../plans/3d-visning.md).
-Kontrasten er justert etter eierens ønske («litt mer kontrast»); eieren syntes resultatet ble «mye bedre».
-
-Tidligere samme dag (PR #11–#23, bekreftet av eieren): arbeidsregler og sjekken «Tester», statistikk
-og merker, sesongmål, flyfoto og Nedre Buadalsvatnet til Vest-Karmøy. Se CHANGELOG.
-
-**Testet:** `npx vitest run` (58/58), Playwright på iPhone-størrelse og 1280 px i lys og mørk
-modus lokalt, og 3D-siden på live-adressen (mørk modus): ingen feil i konsollen fra appen. Live ga én
-blokkert forespørsel til `static.cloudflareinsights.com`, som Cloudflare legger inn og nettverket her
-stopper. **Ikke testet på ekte telefon** (ytelse, berøring, batteri).
+**Gjort i PR #26:** knapp «Se i 3D» i infoboksen (melding uten nett), tilbake fra 3D åpner samme
+vann (`/#vann-<id>`), fartsvalg Sakte/Normal/Rask (huskes), lyset oppdateres høyst 4 ganger i
+sekundet når dagen spilles av. Testet med Playwright på iPhone-størrelse i lys og mørk modus: hele
+flyten app → 3D → tilbake, uten nett, konsollen uten feil. **Ikke testet på ekte telefon.**
 
 **Venter på eieren:**
-- Prøve 3D-siden på telefonen og si om den skal få en knapp «Se i 3D» i infoboksen.
-- Valgene i [Fly veien i 3D](../plans/3d-fly-veien.md) (eierens ønske): startpunkt, bil/gange,
-  rutetjeneste med nøkkel. Ikke startet.
-- Om [mer lagret for bruk uten nett](../plans/uten-nett.md) skal gjøres (svar på eierens spørsmål om
-  database: appen har allerede lokal SQLite; forslaget er å laste ned Kartverket-kartet på forhånd).
+- Hva var «glitchene»? (fliser som mangler, markøren som rister, hopp i animasjonen?)
+- Lys fra bebyggelse om natta ([plan](../plans/3d-nattlys.md)): godkjenne kilde (forslag: NASA
+  Black Marble) og at verten `gibs.earthdata.nasa.gov` legges til i nettverkslisten.
+- [Fly veien i 3D](../plans/3d-fly-veien.md) og [mer lagret uten nett](../plans/uten-nett.md):
+  eieren bestemmer.
+
+**Lærdom:** proxy-porten i skymiljøet endres når økta starter på nytt. Playwright-skript må bruke
+`process.env.HTTPS_PROXY`, ikke en fast port; ellers feiler alle eksterne fliser.
+
+Tidligere i økta (PR #24–#25): 3D-prototypen og forrige oppsummering. Tidligere samme dag (PR #11–#23, bekreftet av eieren): arbeidsregler og sjekken «Tester», statistikk
+og merker, sesongmål, flyfoto og Nedre Buadalsvatnet til Vest-Karmøy. Se CHANGELOG.
 
 **Venter på eieren:** slett grenen `claude/flyfoto` på GitHub (proxyen her tillater ikke sletting av
 grener).

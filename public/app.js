@@ -401,6 +401,7 @@ function åpneVann(v, fane = "info") {
 
 	const s = STATUS[v.status];
 	const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`;
+	const se3d = `/3d.html?vann=${encodeURIComponent(v.id)}`;
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=14&lat=${v.lat}&lon=${v.lng}&markerLat=${v.lat}&markerLon=${v.lng}`;
 	const areal = v.areal_m2 ? (v.areal_m2 >= 100_000 ? `${(v.areal_m2 / 1e6).toLocaleString("nb", { maximumFractionDigits: 2 })} km²` : `${(v.areal_m2 / 1000).toLocaleString("nb", { maximumFractionDigits: 1 })} daa`) : null;
 
@@ -441,6 +442,7 @@ function åpneVann(v, fane = "info") {
 		</dl>
 		<div class="actions">
 			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
+			<a href="${esc(se3d)}" class="secondary" data-se-3d>Se i 3D</a>
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
 			<a href="${KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
@@ -556,6 +558,12 @@ $("#nav-legend").addEventListener("click", () => veksle("#legend"));
 $("#nav-logg").addEventListener("click", () => veksle("#logg"));
 // «© Kilder» ligger i knapperaden i vann-infoboksen og nederst i «Regler & kort»
 document.addEventListener("click", (e) => e.target.closest("[data-vis-kilder]") && veksle("#kilder"));
+// «Se i 3D» henter flyfoto og høydedata fra nettet (Esri tillater ikke lagring), så den åpnes bare med nett
+document.addEventListener("click", (e) => {
+	if (!e.target.closest("[data-se-3d]") || navigator.onLine) return;
+	e.preventDefault();
+	toast("«Se i 3D» krever nett. Det vanlige kartet virker uten nett.");
+});
 
 // Fangstlogg: faner, «+ Logg fangst», «+ Ny erfaring», backup
 kobleListe($("#sheet-content"));
