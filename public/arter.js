@@ -82,6 +82,42 @@ export function silhuettNøkkel(art) {
 	return "fisk";
 }
 
+// ---------- Animasjon per art ----------
+// Hver art har én fast animasjon i infoboksen (eieren 2026-12-16). Selve bevegelsen står i
+// style.css under «Silhuetter av fiskeartene»; her ligger bare hvilken animasjon arten har, og de
+// små ekstra figurene (plask, flue, bobler). De er usynlige (opacity 0) til CSS-animasjonen viser
+// dem, så de synes aldri i lister uten animasjon.
+
+/** Animasjon per silhuett: hopp, flue (snapper etter flue), lur (gjedde), bobler eller svøm. */
+const ANIMASJON = { laks: "hopp", ørret: "flue", abbor: "flue", gjedde: "lur", røye: "bobler", karpe: "bobler", ål: "bobler", fisk: "svøm" };
+
+/** Munnen (x, y i viewBox) per silhuett: der fluen forsvinner og boblene starter. */
+const MUNN = { ørret: [4, 26], røye: [4, 26], laks: [4, 26], gjedde: [2, 25], abbor: [6, 28], ål: [2, 25], karpe: [8, 28], fisk: [6, 26] };
+
+const VANNFARGE = "#4a90c2";
+
+/** Ekstra SVG-figurer for animasjonen, tegnet i samme koordinater som silhuetten. */
+function animasjonsFigurer(k) {
+	const [mx, my] = MUNN[k];
+	const anim = ANIMASJON[k];
+	if (anim === "hopp")
+		return `<g class="art-plask" opacity="0" fill="${VANNFARGE}" stroke="${VANNFARGE}">
+			<ellipse cx="60" cy="44" rx="16" ry="3" fill="none" stroke-width="1.6"/>
+			<circle class="art-dråpe" cx="48" cy="42" r="2.4" stroke="none"/>
+			<circle class="art-dråpe" cx="60" cy="40" r="2.6" stroke="none"/>
+			<circle class="art-dråpe" cx="72" cy="42" r="2.4" stroke="none"/></g>`;
+	if (anim === "flue")
+		return `<g class="art-flue" opacity="0" style="transform-origin:${mx}px ${my - 2}px">
+			<ellipse cx="${mx - 1}" cy="${my - 5}" rx="2.6" ry="1.6" fill="${VANNFARGE}" fill-opacity=".6"/>
+			<ellipse cx="${mx + 2}" cy="${my - 5}" rx="2.6" ry="1.6" fill="${VANNFARGE}" fill-opacity=".6"/>
+			<circle class="art-flue-kropp" cx="${mx}" cy="${my - 2}" r="2.8"/></g>`;
+	if (anim === "bobler")
+		return [0, 1, 2]
+			.map((i) => `<circle class="art-boble" cx="${mx + i * 3}" cy="${my - 3 - i}" r="${3.4 - i * 0.6}" fill="none" stroke="${VANNFARGE}" stroke-width="1.2" opacity="0"/>`)
+			.join("");
+	return "";
+}
+
 /**
  * SVG-silhuett for arten. størrelse = bredden til den største arten (gjedde/laks);
  * de andre tegnes mindre etter STØRRELSE, sentrert i en boks med fast bredde så
@@ -90,5 +126,5 @@ export function silhuettNøkkel(art) {
 export function artSvg(art, størrelse = 96) {
 	const k = silhuettNøkkel(art);
 	const b = Math.round(størrelse * STØRRELSE[k]);
-	return `<span class="art-boks" style="width:${størrelse}px;height:${Math.round(størrelse * 0.4)}px"><svg class="art-svg" viewBox="0 0 120 48" width="${b}" height="${Math.round(b * 0.4)}" fill="${FARGE[k]}" color="${FARGE[k]}" role="img" aria-label="${k === "fisk" ? "Fisk" : k}"><g>${SILHUETT[k]}</g></svg></span>`;
+	return `<span class="art-boks" style="width:${størrelse}px;height:${Math.round(størrelse * 0.4)}px"><svg class="art-svg" viewBox="0 0 120 48" width="${b}" height="${Math.round(b * 0.4)}" fill="${FARGE[k]}" color="${FARGE[k]}" role="img" aria-label="${k === "fisk" ? "Fisk" : k}" data-anim="${ANIMASJON[k]}"><g class="art-fisk">${SILHUETT[k]}</g>${animasjonsFigurer(k)}</svg></span>`;
 }

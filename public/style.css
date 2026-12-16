@@ -457,8 +457,24 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .arter-blokk h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 4px; }
 .art-boks { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .arter-kilde { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
-/* Artene svømmer kort inn når infoboksen åpnes (silhuettene har hodet til venstre, så de kommer
-   fra høyre), én etter én. Ikke for dem som har slått av bevegelse. */
+/* Artene beveger seg kort når infoboksen åpnes, én etter én (forsinkelsen settes per art i
+   --art-vent). Hver art har én fast animasjon, valgt i ANIMASJON i arter.js (eieren 2026-12-16):
+   hopp (laks), flue (ørret, abbor), lur (gjedde), bobler (røye, karpe, ål) og svøm (ukjent art).
+   Silhuettene har hodet til venstre. Bevegelsen ligger på fisken (.art-fisk) eller hele svg-en
+   (svøm); flue, plask og bobler er egne små figurer i svg-en. Ingenting for dem som har slått av
+   bevegelse. Tall i px inne i svg-en er viewBox-enheter (fisken er 120 bred). */
+.arter-blokk .arter li { --art-vent: 0s; }
+.arter-blokk .arter li:nth-child(2) { --art-vent: 0.24s; }
+.arter-blokk .arter li:nth-child(3) { --art-vent: 0.48s; }
+.arter-blokk .arter li:nth-child(4) { --art-vent: 0.72s; }
+.arter-blokk .arter li:nth-child(n + 5) { --art-vent: 0.96s; }
+.arter-blokk .arter .art-svg { overflow: visible; }
+.arter-blokk .arter .art-svg :is(.art-fisk, .art-plask, .art-dråpe, .art-flue, .art-boble) {
+	animation-duration: 1.8s; animation-delay: var(--art-vent); animation-fill-mode: both;
+}
+.arter-blokk .arter .art-fisk { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* Svøm inn fra høyre (arter uten egen animasjon) */
 @keyframes art-svøm {
 	0% { transform: translateX(36px) rotate(4deg); opacity: 0; }
 	35% { opacity: 1; }
@@ -466,22 +482,88 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	75% { transform: translateX(2px) rotate(2deg); }
 	100% { transform: none; opacity: 1; }
 }
-/* Annenhver art rister heller litt på seg der den ligger (eieren 2026-12-16) */
-@keyframes art-rist {
-	0%, 100% { transform: none; }
-	15% { transform: rotate(-6deg) skewX(4deg); }
-	30% { transform: rotate(5deg) skewX(-4deg); }
-	45% { transform: rotate(-4deg) skewX(3deg); }
-	60% { transform: rotate(3deg) skewX(-2deg); }
-	75% { transform: rotate(-1deg); }
+.arter-blokk .arter .art-svg[data-anim="svøm"] { animation: art-svøm 1.8s ease-out var(--art-vent) both; }
+
+/* Hopp: opp fra vannet til høyre, bue over og ned på plass med et lite plask under */
+@keyframes art-hopp {
+	0% { transform: translate(34px, 26px) rotate(38deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+	12% { opacity: 1; }
+	45% { transform: translate(14px, -20px) rotate(4deg); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.5); }
+	72% { transform: translate(0, 4px) rotate(-14deg); animation-timing-function: ease-out; }
+	86% { transform: translate(0, -1px) rotate(2deg); }
+	100% { transform: none; opacity: 1; }
 }
-.arter-blokk .arter .art-svg { animation: art-svøm 1.8s ease-out both; }
-.arter-blokk .arter li:nth-child(2n) .art-svg { animation-name: art-rist; transform-origin: 40% 50%; }
-.arter-blokk .arter li:nth-child(2) .art-svg { animation-delay: 0.24s; }
-.arter-blokk .arter li:nth-child(3) .art-svg { animation-delay: 0.48s; }
-.arter-blokk .arter li:nth-child(4) .art-svg { animation-delay: 0.72s; }
-.arter-blokk .arter li:nth-child(n + 5) .art-svg { animation-delay: 0.96s; }
-@media (prefers-reduced-motion: reduce) { .arter-blokk .arter .art-svg { animation: none; } }
+@keyframes art-plask {
+	0%, 68% { opacity: 0; transform: scale(0.4); }
+	76% { opacity: 1; }
+	100% { opacity: 0; transform: scale(1.5, 1.3); }
+}
+@keyframes art-dråpe {
+	0%, 68% { opacity: 0; transform: none; }
+	76% { opacity: 1; }
+	88% { transform: translateY(-12px); }
+	100% { opacity: 0; transform: translateY(-4px); }
+}
+.arter-blokk .arter [data-anim="hopp"] .art-fisk { animation-name: art-hopp; }
+.arter-blokk .arter [data-anim="hopp"] .art-plask { animation-name: art-plask; transform-box: fill-box; transform-origin: 50% 80%; }
+.arter-blokk .arter [data-anim="hopp"] .art-dråpe { animation-name: art-dråpe; animation-timing-function: ease-out; }
+.arter-blokk .arter [data-anim="hopp"] .art-dråpe:first-of-type { translate: -2px 0; }
+.arter-blokk .arter [data-anim="hopp"] .art-dråpe:last-of-type { translate: 2px 0; }
+
+/* Flue: en flue surrer inn foran munnen, fisken rykker fram og spiser den */
+@keyframes art-flue {
+	0% { opacity: 0; transform: translate(-46px, -22px); }
+	10% { opacity: 1; }
+	25% { transform: translate(-34px, -10px); }
+	40% { transform: translate(-20px, -18px); }
+	54% { transform: translate(-8px, -4px); }
+	60% { opacity: 1; transform: translate(-6px, 0) scale(1); }
+	64%, 100% { opacity: 0; transform: translate(-6px, 0) scale(0); }
+}
+@keyframes art-snapp {
+	0%, 54% { transform: none; }
+	60% { transform: translateX(-7px) rotate(-3deg); animation-timing-function: ease-out; }
+	72% { transform: translateX(1px) rotate(1deg); }
+	80% { transform: scaleY(1.04); }
+	88% { transform: none; }
+	100% { transform: none; }
+}
+.arter-blokk .arter [data-anim="flue"] .art-flue { animation-name: art-flue; animation-timing-function: ease-in-out; }
+.arter-blokk .arter [data-anim="flue"] .art-flue-kropp { fill: var(--text); }
+.arter-blokk .arter [data-anim="flue"] .art-fisk { animation-name: art-snapp; }
+
+/* Lur gjedde: ligger helt stille, så et lynraskt utfall fram og tilbake */
+@keyframes art-lur {
+	0%, 50% { transform: none; animation-timing-function: cubic-bezier(0.9, 0, 1, 1); }
+	56% { transform: translateX(-18px) scaleX(1.03); animation-timing-function: linear; }
+	62% { transform: translateX(-18px); animation-timing-function: ease-in-out; }
+	84% { transform: translateX(2px); }
+	100% { transform: none; }
+}
+.arter-blokk .arter [data-anim="lur"] .art-fisk { animation-name: art-lur; }
+
+/* Bobler: fisken står og vifter rolig med halen mens små bobler stiger opp fra munnen */
+@keyframes art-vift {
+	0%, 100% { transform: none; }
+	20% { transform: skewY(-3deg); }
+	40% { transform: skewY(2.5deg); }
+	60% { transform: skewY(-2deg); }
+	80% { transform: skewY(1.5deg); }
+}
+@keyframes art-boble {
+	0% { opacity: 0; transform: none; }
+	15% { opacity: 1; }
+	70% { opacity: 0.8; }
+	100% { opacity: 0; transform: translate(-3px, -26px); }
+}
+.arter-blokk .arter [data-anim="bobler"] .art-fisk { animation-name: art-vift; animation-timing-function: ease-in-out; transform-origin: 0% 50%; }
+.arter-blokk .arter [data-anim="bobler"] .art-boble { animation-name: art-boble; animation-duration: 1.1s; animation-timing-function: ease-out; }
+.arter-blokk .arter [data-anim="bobler"] .art-boble:nth-of-type(2) { animation-delay: calc(var(--art-vent) + 0.35s); }
+.arter-blokk .arter [data-anim="bobler"] .art-boble:nth-of-type(3) { animation-delay: calc(var(--art-vent) + 0.7s); }
+
+@media (prefers-reduced-motion: reduce) {
+	.arter-blokk .arter .art-svg, .arter-blokk .arter .art-svg * { animation: none !important; }
+}
 .arter-kilde a { color: inherit; }
 
 /* ---------- Backup-påminnelse og varig lagring ---------- */

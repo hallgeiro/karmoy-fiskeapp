@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.91):
+  Fiskene i «Arter i vannet» har fått hver sin faste animasjon når infoboksen åpnes: laksen hopper
+  ut av vannet og lander med et lite plask, ørret og abbor snapper etter en flue, gjedda ligger
+  helt stille og gjør så et lynraskt utfall, og røye, karpe og ål vifter rolig med halen mens små
+  bobler stiger opp. Andre arter svømmer inn som før. Animasjonene er av når telefonen er satt til
+  redusert bevegelse.
+
 - **2026.12.16** (v1.0.89):
   Lysprikkene om natta i 3D varierer nå i styrke og størrelse. De fleste er små og dempede, noen
   få er store og sterke med en nesten hvit kjerne, og de sterkeste ligger oftest der det er mest
