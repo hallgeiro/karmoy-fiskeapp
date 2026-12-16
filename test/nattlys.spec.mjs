@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { erIVann, erVannFarge, hash01, husICelle, lysAndel } from "../public/nattlys.js";
+import { hash01, husICelle, lysAndel } from "../public/nattlys.js";
 
 describe("simulerte nattlys", () => {
 	it("hash01 er deterministisk og ligger i [0, 1)", () => {
@@ -67,23 +67,5 @@ describe("simulerte nattlys", () => {
 			return sum / n;
 		};
 		expect(snitt(1)).toBeGreaterThan(snitt(0.2));
-	});
-
-	it("kjenner igjen Kartverkets vannfarger og ikke land", () => {
-		// Farger hentet fra Kartverkets topografiske kart ved Kopervik og Buadal
-		for (const vann of [[166, 229, 255], [184, 237, 255], [209, 245, 255], [230, 255, 255], [224, 254, 254]]) expect(erVannFarge(...vann)).toBe(true);
-		for (const land of [[241, 241, 224], [210, 224, 150], [237, 214, 194], [110, 110, 110], [255, 255, 255], [255, 255, 219]]) expect(erVannFarge(...land)).toBe(false);
-	});
-
-	it("et punkt er i vann når flertallet av naboene er vannfarget", () => {
-		const flis = new Uint8ClampedArray(256 * 256 * 4);
-		// Venstre halvdel vann, høyre halvdel land
-		for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
-			const i = (y * 256 + x) * 4;
-			flis.set(x < 128 ? [209, 245, 255, 255] : [241, 241, 224, 255], i);
-		}
-		expect(erIVann(flis, 40, 100)).toBe(true);
-		expect(erIVann(flis, 200, 100)).toBe(false);
-		expect(erIVann(flis, 129, 100)).toBe(false); // like ved strandkanten, mest land rundt
 	});
 });

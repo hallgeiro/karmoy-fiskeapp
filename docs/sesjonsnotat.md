@@ -48,8 +48,12 @@ telefon eller fra den ekte siden** (testene sender riktig `Referer` til Esri).
 
 **Etter PR #34 (eieren):** lysprikkene lå i vannene; v1.0.101 holder dem unna vann (Kartverkets kart). **Bekreftet av eieren 2026-12-16** (PR #35, live v1.0.102): prikkene er borte fra vannene.
 
+**Eieren 2026-12-16 (etter PR #36):** veien, fiskene og «Fly rundt» er ok. Ønsket at veien stopper ved
+vannkanten, og så fortsatt lysprikker på Tjøsvollvatnet. Begge rettet i v1.0.105 (felles
+`public/vannkart.js`). **Ikke bekreftet ennå.**
+
 **Venter på eieren:**
-- Prøve veien, fiskene og lysprikkene på telefonen.
+- Sjekke vannkanten og Tjøsvollvatnet på telefonen.
 - [Mer lagret uten nett](../plans/uten-nett.md): eieren bestemmer.
 
 **Lærdom:**

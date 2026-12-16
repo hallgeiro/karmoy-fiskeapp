@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.105):
+  Veien til vannet stopper nå ved vannkanten i stedet for midt i vannet. Det stiplede stykket i
+  terrenget slutter der Kartverkets kart viser at vannet begynner, og lengden i teksten er til
+  vannkanten.
+
+  Færre lysprikker på vann om natta i 3D. Prikkene ble også holdt unna der navnet på vannet står
+  skrevet i kartet (som på Tjøsvollvatnet) og på myr.
+
 - **2026.12.16** (v1.0.101):
   Lysprikkene om natta i 3D havner ikke lenger i sjøen eller i vann. Hver prikk sjekkes mot
   Kartverkets kart, og der kartet viser vann, tegnes ingen prikk. Den svake gløden fra NASA kan
