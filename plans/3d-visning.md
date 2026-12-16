@@ -75,3 +75,5 @@ Knapp «Se i 3D» i infoboksen, «fly over»-tur, vær fra Fisketider på vannet
   dagen» endret lyset i hvert bilde, og hver lysendring tegner hele terrenget på nytt. Nå høyst
   hvert 250. ms (`LYS_MIN_INTERVALL_MS`). Om hakkingen er borte, er **ikke bekreftet**; spør eieren
   hva som hakket (fliser som mangler, markøren som rister, eller hopp i animasjonen).
+- **Svar fra eieren:** «hopp i bevegelse». v1.0.83: tidssteget per bilde er begrenset til 40 ms
+  (`MAKS_STEG_MS`), så et tregt bilde gir litt saktere bevegelse i stedet for et hopp. Ikke bekreftet.

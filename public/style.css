@@ -457,6 +457,31 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .arter-blokk h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 4px; }
 .art-boks { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .arter-kilde { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
+/* Artene svømmer kort inn når infoboksen åpnes (silhuettene har hodet til venstre, så de kommer
+   fra høyre), én etter én. Ikke for dem som har slått av bevegelse. */
+@keyframes art-svøm {
+	0% { transform: translateX(36px) rotate(4deg); opacity: 0; }
+	35% { opacity: 1; }
+	55% { transform: translateX(-5px) rotate(-3deg); }
+	75% { transform: translateX(2px) rotate(2deg); }
+	100% { transform: none; opacity: 1; }
+}
+/* Annenhver art rister heller litt på seg der den ligger (eieren 2026-12-16) */
+@keyframes art-rist {
+	0%, 100% { transform: none; }
+	15% { transform: rotate(-6deg) skewX(4deg); }
+	30% { transform: rotate(5deg) skewX(-4deg); }
+	45% { transform: rotate(-4deg) skewX(3deg); }
+	60% { transform: rotate(3deg) skewX(-2deg); }
+	75% { transform: rotate(-1deg); }
+}
+.arter-blokk .arter .art-svg { animation: art-svøm 0.9s ease-out both; }
+.arter-blokk .arter li:nth-child(2n) .art-svg { animation-name: art-rist; transform-origin: 40% 50%; }
+.arter-blokk .arter li:nth-child(2) .art-svg { animation-delay: 0.12s; }
+.arter-blokk .arter li:nth-child(3) .art-svg { animation-delay: 0.24s; }
+.arter-blokk .arter li:nth-child(4) .art-svg { animation-delay: 0.36s; }
+.arter-blokk .arter li:nth-child(n + 5) .art-svg { animation-delay: 0.48s; }
+@media (prefers-reduced-motion: reduce) { .arter-blokk .arter .art-svg { animation: none; } }
 .arter-kilde a { color: inherit; }
 
 /* ---------- Backup-påminnelse og varig lagring ---------- */

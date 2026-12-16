@@ -4,6 +4,17 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.83):
+  Lys fra bebyggelse om natta i 3D. Når sola går ned, tones et varmt lys inn der det bor folk
+  (Kopervik, Åkrehamn, Haugesund osv.). Lysene er satellittbilder av jorda om natta fra NASA
+  (VIIRS, 2016), så de viser hvor det er lyst generelt, ikke enkelthus.
+
+  Jevnere bevegelse i 3D: når kartbilder lastes og telefonen bruker lang tid på ett bilde, går
+  «Fly rundt» og «Spill av dagen» litt saktere et øyeblikk i stedet for å hoppe fram.
+
+  Fiskeartene i infoboksen får en kort animasjon når du åpner et vann: annenhver art svømmer inn,
+  de andre rister litt på seg. Har du slått av bevegelse på telefonen, står de stille.
+
 - **2026.12.16** (v1.0.81):
   Knappen «Se i 3D» i infoboksen til hvert vann åpner vannet i 3D. Uten nett får du en melding i
   stedet, fordi 3D-visningen henter flyfoto og høydedata fra nettet. Tilbake-knappen i 3D åpner

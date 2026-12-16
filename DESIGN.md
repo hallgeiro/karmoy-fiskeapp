@@ -172,6 +172,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 | Sol og måne (Fisketider) | Regnes lokalt i `astro.js` etter forenklede Meeus-/Astronomy Answers-formler, samme tilnærming som [SunCalc](https://github.com/mourner/suncalc) | MIT (SunCalc) |
 | Flyfoto (kart og 3D) | Esri World Imagery (`ibasemaps-api.arcgis.com`): Esri, Vantor, Earthstar Geographics, GIS User Community. Nøkkel i `public/nokler.js` | Esris vilkår; ikke lagret for bruk uten nett |
 | Høydedata (3D-prototype) | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) på AWS (Mapzen m.fl., [kildeliste](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)); over Karmøy Kartverkets 10 m terrengmodell | Åpne data; Kartverket CC BY 4.0 |
+| Nattlys (3D) | [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api), laget `VIIRS_Night_Lights` (2016, Suomi NPP), farget varmt i nettleseren | NASA-data, fri bruk med kreditering |
 | Kartbibliotek | [Leaflet](https://leafletjs.com/) 1.9 | BSD-2 |
 | 3D-kart (prototype) | [MapLibre GL JS](https://maplibre.org/) 6.22.0, `public/vendor/maplibre/` | BSD-3 |
 | Database | [SQLite WASM](https://sqlite.org/wasm) 3.54.1 | Apache-2.0 |

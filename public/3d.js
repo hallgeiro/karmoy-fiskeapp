@@ -18,6 +18,17 @@ const TERRENG_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}
 const TERRENG_MAKS_ZOOM = 15;
 /** Karmøy er flatt; høydene forsterkes så terrenget synes. */
 const TERRENG_FORSTERKNING = 2;
+// Nattlys fra NASA GIBS: VIIRS Night Lights 2016 (hvite lys med gjennomsiktighet, maks zoom 8, ca. 600 m).
+// Svarer med Access-Control-Allow-Origin: *, så det virker med COEP require-corp.
+const NATTLYS_URL = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Night_Lights/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png";
+const NATTLYS_PROTOKOLL = "nattlys";
+const NATTLYS_MAKS_ZOOM = 8;
+/** Lysene får en varm gatelysfarge; styrken (gjennomsiktigheten) beholdes fra NASA-bildet. */
+const NATTLYS_FARGE = "#ffc46b";
+/** Nattlyset tones inn fra solnedgang (0°) til det er mørkt (−8°). */
+const NATTLYS_START = 0;
+const NATTLYS_FULL = -8;
+const NATTLYS_MAKS = 0.9;
 const KARMØY_SENTRUM = [5.25, 59.28];
 const KARMØY_GRENSER = [[4.8, 58.9], [5.9, 59.7]];
 const OVERSIKT = { zoom: 10.4, pitch: 45, bearing: 0 };
@@ -46,6 +57,11 @@ const SKYGGE_AV_UNDER = -3;
 const SKYGGE_FULL_VED = 6;
 const SKYGGE_MAKS = 0.7;
 const SKYGGE_DAG = 0.45;
+/**
+ * Lengste tidssteg (ms) en animasjon tar i ett bilde. Når et bilde tar lang tid (nye kartbilder
+ * lastes), går bevegelsen heller litt saktere enn å hoppe fram (eieren 2026-12-16: «hopp i bevegelse»).
+ */
+const MAKS_STEG_MS = 40;
 /** Høyere oppløsning enn 2 gir lite synlig forskjell, men tapper batteriet på telefonen. */
 const MAKS_PIKSELTETTHET = 2;
 
@@ -60,6 +76,8 @@ const cssFarge = (navn) => getComputedStyle(document.documentElement).getPropert
 const statusFarge = (status) => cssFarge((STATUS[status] ?? STATUS.ukjent_grunneier).farge);
 
 const KILDE_FLYFOTO = 'Flyfoto: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Vantor, Earthstar Geographics, GIS User Community';
+const KILDE_NATTLYS =
+	'Nattlys: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a>, VIIRS Night Lights 2016 (Suomi NPP)';
 const KILDE_TERRENG =
 	'Høyde: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (AWS, ' +
 	'<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen m.fl.</a>), ' +
@@ -172,6 +190,7 @@ function oppdaterSol({ medLys = true } = {}) {
 	kart.setPaintProperty("flyfoto", "raster-brightness-max", lys.lysstyrke);
 	kart.setPaintProperty("tone", "fill-color", lys.tone);
 	kart.setPaintProperty("tone", "fill-opacity", lys.toneStyrke);
+	kart.setPaintProperty("nattlys", "raster-opacity", nattlysStyrke(sol.høyde));
 	// Skyggene følger sola: lav sol gir tydeligere skygger, og de forsvinner i skumringen.
 	kart.setPaintProperty("skygge", "hillshade-illumination-direction", sol.azimut);
 	kart.setPaintProperty("skygge", "hillshade-exaggeration", skyggeStyrke(sol.høyde));
@@ -185,6 +204,31 @@ function skyggeStyrke(høyde) {
 	if (høyde <= SKYGGE_AV_UNDER) return 0;
 	if (høyde <= SKYGGE_FULL_VED) return SKYGGE_MAKS * ((høyde - SKYGGE_AV_UNDER) / (SKYGGE_FULL_VED - SKYGGE_AV_UNDER));
 	return SKYGGE_MAKS - (SKYGGE_MAKS - SKYGGE_DAG) * Math.min(1, (høyde - SKYGGE_FULL_VED) / 40);
+}
+
+/** Hvor sterkt nattlyset vises (0–1) for en solhøyde i grader: av om dagen, fullt når det er mørkt. */
+function nattlysStyrke(høyde) {
+	if (høyde >= NATTLYS_START) return 0;
+	return NATTLYS_MAKS * Math.min(1, (NATTLYS_START - høyde) / (NATTLYS_START - NATTLYS_FULL));
+}
+
+/**
+ * Henter en nattlys-flis og farger lysene varme. NASA-bildet er hvitt med gjennomsiktighet som
+ * styrke; «source-in» beholder gjennomsiktigheten og bytter fargen.
+ */
+async function hentNattlys(params, avbryt) {
+	const url = params.url.replace(`${NATTLYS_PROTOKOLL}://`, "https://");
+	const svar = await fetch(url, { signal: avbryt.signal });
+	if (!svar.ok) throw new Error(`Nattlys: HTTP ${svar.status}`);
+	const bilde = await createImageBitmap(await svar.blob());
+	const lerret = new OffscreenCanvas(bilde.width, bilde.height);
+	const ctx = lerret.getContext("2d");
+	ctx.drawImage(bilde, 0, 0);
+	ctx.globalCompositeOperation = "source-in";
+	ctx.fillStyle = NATTLYS_FARGE;
+	ctx.fillRect(0, 0, lerret.width, lerret.height);
+	const ut = await lerret.convertToBlob({ type: "image/png" });
+	return { data: await ut.arrayBuffer() };
 }
 
 /** Lesbar tekst om sola for en høyde og kompassretning i grader. */
@@ -246,7 +290,7 @@ function startFly() {
 		let forrige = performance.now();
 		const steg = (nå) => {
 			const graderPerMs = 360 / (FART[fart].rundeSek * 1000);
-			kart.setBearing((kart.getBearing() + (nå - forrige) * graderPerMs) % 360);
+			kart.setBearing((kart.getBearing() + Math.min(nå - forrige, MAKS_STEG_MS) * graderPerMs) % 360);
 			forrige = nå;
 			flyRaf = requestAnimationFrame(steg);
 		};
@@ -283,7 +327,7 @@ function startTid() {
 	let sisteLys = 0;
 	const steg = (nå) => {
 		const minutterPerMs = MINUTTER_PER_DØGN / (FART[fart].døgnSek * 1000);
-		minutter = (minutter + (nå - forrige) * minutterPerMs) % MINUTTER_PER_DØGN;
+		minutter = (minutter + Math.min(nå - forrige, MAKS_STEG_MS) * minutterPerMs) % MINUTTER_PER_DØGN;
 		forrige = nå;
 		glider.value = String(Math.floor(minutter));
 		const medLys = nå - sisteLys >= LYS_MIN_INTERVALL_MS;
@@ -336,6 +380,13 @@ function lagStil(vann) {
 			terreng: { type: "raster-dem", tiles: [TERRENG_URL], encoding: "terrarium", tileSize: 256, maxzoom: TERRENG_MAKS_ZOOM, attribution: KILDE_TERRENG },
 			// MapLibre anbefaler egen kilde for skyggelegging, med de samme flisene
 			skygge: { type: "raster-dem", tiles: [TERRENG_URL], encoding: "terrarium", tileSize: 256, maxzoom: TERRENG_MAKS_ZOOM },
+			nattlys: {
+				type: "raster",
+				tiles: [NATTLYS_URL.replace("https://", `${NATTLYS_PROTOKOLL}://`)],
+				tileSize: 256,
+				maxzoom: NATTLYS_MAKS_ZOOM,
+				attribution: KILDE_NATTLYS,
+			},
 			vann: { type: "geojson", data: vannSomGeojson(vann) },
 			// Et bakgrunnslag tegnes ikke på terrenget i 3D, så fargefilteret er en flate over hele området
 			tonefelt: { type: "geojson", data: { type: "Feature", geometry: { type: "Polygon", coordinates: [rektangel(KARMØY_GRENSER)] } } },
@@ -355,6 +406,8 @@ function lagStil(vann) {
 				},
 			},
 			{ id: "tone", type: "fill", source: "tonefelt", paint: { "fill-color": "#000000", "fill-opacity": 0, "fill-antialias": false } },
+			// Over fargefilteret, så lysene ikke blir mørkere om natta
+			{ id: "nattlys", type: "raster", source: "nattlys", paint: { "raster-opacity": 0, "raster-fade-duration": 0 } },
 			{
 				id: "vann-ring",
 				type: "circle",
@@ -373,6 +426,7 @@ function lagStil(vann) {
 }
 
 function lagKart(vann, start) {
+	maplibregl.addProtocol(NATTLYS_PROTOKOLL, hentNattlys);
 	kart = new maplibregl.Map({
 		container: "kart3d",
 		style: lagStil(vann),

@@ -12,7 +12,7 @@
       Venter på at eieren bestemmer seg.
 
 - [x] **«Se i 3D»** – [plan](3d-visning.md). Prototype v1.0.77, knapp og fart v1.0.81.
-- [ ] **Lys fra bebyggelse om natta i 3D** – [plan](3d-nattlys.md). Eierens ønske; trenger datakilde.
+- [x] **Lys fra bebyggelse om natta i 3D** – [plan](3d-nattlys.md). Ferdig i v1.0.83.
 - [ ] **Fly veien i 3D** – [plan](3d-fly-veien.md). Eierens ønske 2026-12-16; krever rutetjeneste.
 - [ ] **Mer lagret for bruk uten nett** – [plan](uten-nett.md). Forslag 2026-12-16.
 
