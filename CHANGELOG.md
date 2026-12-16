@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.62):
+  Flyfoto i kartet. Velg «Kart» eller «Flyfoto» oppe til høyre; valget huskes. Flyfotoene er fra
+  Esri World Imagery og vises bare med nett. Kilden står under «© Kilder».
+
 - **2026.12.16** (v1.0.60):
   Sesongmål og årsoppsummering i «Min logg». Du kan sette mål for antall fisketurer og/eller fisk
   i år og følge fremdriften. «Årsoppsummering» viser året ditt på vannet: turer, fisk, vekt, vann

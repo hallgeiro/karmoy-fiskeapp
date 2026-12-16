@@ -42,12 +42,16 @@ Claude etter regel A. Ingen endring i appen.
 **Avklart:** knappen «Regler & kort» nederst ser nå ut som de andre knappene (eieren ønsket det,
 v1.0.54).
 
-**Flyfoto (venter på eieren):** Kartverkets «Norge i bilder» er bare for Norge digitalt-partnere
-(«norway digital restricted» i kartkatalogen), så den kan ikke brukes. Utkast med Esri World Imagery
-ligger på grenen `claude/flyfoto` (velger Kart/Flyfoto oppe til høyre), men er ikke publisert: Esris
-vilkår (Esri Master License Agreement) gir ikke klar fri bruk uten konto og forbyr lagring for bruk
-uten nett. Eieren valgte 2026-12-16 å vente med flyfoto. Full 3D (steg 2)
-og «andre fotos» er ikke startet.
+**Flyfoto (PR #17):** Kartverkets «Norge i bilder» er bare for Norge digitalt-partnere, så appen
+bruker Esri World Imagery via `ibasemaps-api.arcgis.com` med eierens API-nøkkel (ArcGIS Location
+Platform, «Public application», privilegiet Basemaps, referrer `https://karmoyfiske.hallgeirolsen.com`).
+Nøkkelen står i `public/app.js` (`ESRI_NØKKEL`); den er laget for å ligge åpent i nettsider.
+- **Utløper:** eieren satte utløpsdato ved opprettelse (mellom 16.03.2027 og 16.12.2027). Før den
+  datoen: «Regenerate» i portalen (Content → My content → nøkkelen) og bytt nøkkelen i koden.
+- **Ikke bekreftet:** referrer-begrensningen så ikke ut til å virke 2026-12-16 (testkall med annen
+  Referer fikk også bilder). Eieren bør sjekke Referrers på nøkkelens side.
+- Esris vilkår tillater ikke lagring for bruk uten nett; service workeren lagrer ikke flyfotoflisene.
+- Grenen `claude/flyfoto` er et gammelt utkast uten nøkkel og kan slettes.
 
 **Statistikk og merker (PR #14):** ny logikk i `public/merker.js` med tester i
 `test/merker.spec.mjs`. Vann du har fisket i får lilla ring på kartet (PR #15). Sesongmål og årsoppsummering (PR #16; mål lagres i
