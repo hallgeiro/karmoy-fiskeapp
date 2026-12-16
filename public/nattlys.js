@@ -26,6 +26,16 @@ const DIS_FARGE = "#ffb45c";
 /** Varme lysfarger: gatelys, vinduer og lysere LED. */
 const FARGER = ["#ffe2a8", "#ffc978", "#fff6e0"];
 const FLIS_PX = 256;
+// Variasjon mellom prikkene (eieren 2026-12-16: «noen mer intense, og litt ulik størrelse»).
+// Fordelingen er skjev: de fleste er små og dempede, noen få store og sterke.
+const STØRRELSE_MIN = 0.6;
+const STØRRELSE_MAKS = 2.2;
+const STYRKE_MIN = 0.35;
+/** Hvor mye sterkere og større prikkene blir der NASA-lyset er sterkt (sentrum) enn i utkanten. */
+const SENTRUM_TILLEGG = 0.35;
+/** Prikker sterkere enn dette får en nesten hvit kjerne. */
+const STERK_KJERNE = 0.75;
+const KJERNE_FARGE = "#fffbef";
 
 // ---------- Ren logikk (testes i test/nattlys.spec.mjs) ----------
 
@@ -48,11 +58,22 @@ export function lysAndel(intensitet) {
 
 /**
  * Huset i cellen (gx, gy) på zoom 14-rutenettet, eller null. `dx`, `dy` (0–1) er plasseringen
- * inne i cellen, så prikkene ikke står på rad.
+ * inne i cellen, så prikkene ikke står på rad. `størrelse` (ganges med grunnradien) og `styrke`
+ * (0–1, gjennomsiktighet) varierer: tredjepotens gir mange små og dempede og få store og sterke,
+ * og sterkt NASA-lys (sentrum) løfter begge litt.
  */
 export function husICelle(gx, gy, intensitet) {
 	if (hash01(gx, gy) >= lysAndel(intensitet)) return null;
-	return { dx: hash01(gx, gy, 1), dy: hash01(gx, gy, 2), farge: FARGER[Math.floor(hash01(gx, gy, 3) * FARGER.length)] };
+	const sentrum = SENTRUM_TILLEGG * Math.min(1, intensitet);
+	const u = Math.min(1, hash01(gx, gy, 4) + sentrum * 0.5);
+	const v = Math.min(1, hash01(gx, gy, 5) + sentrum);
+	return {
+		dx: hash01(gx, gy, 1),
+		dy: hash01(gx, gy, 2),
+		farge: FARGER[Math.floor(hash01(gx, gy, 3) * FARGER.length)],
+		størrelse: STØRRELSE_MIN + (STØRRELSE_MAKS - STØRRELSE_MIN) * u ** 3,
+		styrke: STYRKE_MIN + (1 - STYRKE_MIN) * v ** 2,
+	};
 }
 
 // ---------- Nettleser: lage fliser ----------
@@ -141,17 +162,34 @@ function tegnPrikker(ctx, data, z, x, y, ox, oy) {
 			if (!hus) continue;
 			const px = (i + hus.dx) * cellePx;
 			const py = (j + hus.dy) * cellePx;
+			const r = radius * hus.størrelse;
 			ctx.fillStyle = hus.farge;
 			if (medGlød) {
-				ctx.globalAlpha = 0.22;
+				// Myk glød som svinner utover; sterke lys får større og tydeligere glød
+				const gr = r * (2 + 2.5 * hus.styrke);
+				const glød = ctx.createRadialGradient(px, py, 0, px, py, gr);
+				glød.addColorStop(0, hus.farge);
+				glød.addColorStop(1, "transparent");
+				ctx.globalAlpha = 0.45 * hus.styrke;
+				ctx.fillStyle = glød;
 				ctx.beginPath();
-				ctx.arc(px, py, radius * 3, 0, Math.PI * 2);
+				ctx.arc(px, py, gr, 0, Math.PI * 2);
 				ctx.fill();
-				ctx.globalAlpha = 1;
+				ctx.fillStyle = hus.farge;
 			}
+			ctx.globalAlpha = hus.styrke;
 			ctx.beginPath();
-			ctx.arc(px, py, radius, 0, Math.PI * 2);
+			ctx.arc(px, py, r, 0, Math.PI * 2);
 			ctx.fill();
+			// De sterkeste lysene får en nesten hvit kjerne
+			if (hus.styrke > STERK_KJERNE) {
+				ctx.globalAlpha = 1;
+				ctx.fillStyle = KJERNE_FARGE;
+				ctx.beginPath();
+				ctx.arc(px, py, r * 0.45, 0, Math.PI * 2);
+				ctx.fill();
+			}
+			ctx.globalAlpha = 1;
 		}
 	}
 }

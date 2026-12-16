@@ -36,3 +36,9 @@ som resten av 3D-visningen), med gul/oransje farge og litt glød. Kreditering i 
   fra zoom 12. Under ligger NASA-gløden med 22 % styrke.
 - **Simulert, ikke data:** prikkene viser tetthet, ikke hus. Noen havner på sjø og vann der NASA-
   gløden går utover; vi har ikke omriss av sjøen til å luke dem bort. Står i «© Kilder».
+
+## Variasjon (v1.0.89)
+Eieren: «alle har samme intensitet; noen burde være mer intense og variere i størrelse».
+`husICelle` gir nå `størrelse` (0,6–2,2 × grunnradius) og `styrke` (0,35–1) fra egne hash-kanaler,
+skjevt fordelt (mange små/dempede, få store/sterke), og sterkt NASA-lys løfter begge. Gløden er en
+radial gradient; styrke over 0,75 får hvit kjerne. Tester i `test/nattlys.spec.mjs`.
