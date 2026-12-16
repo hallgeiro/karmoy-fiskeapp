@@ -27,6 +27,10 @@ knapp og Nedre Buadalsvatnet).
 - Nedre Buadalsvatnet flyttet til Vest-Karmøy grunneierlag (PR #21). Endret i skriptet og i
   `seed.sql` (ny versjonslinje med skriptets `hash()`), uten ny henting fra nett.
 
+**Neste oppgave (eieren 2026-12-16): prototype «Se i 3D».** Hele planen, med kilder som er sjekket
+mot appens sikkerhetsheadere, står i [plans/3d-visning.md](../plans/3d-visning.md). Start der.
+Eieren anbefales å kjøre den i en ny økt med bare `karmoy-fiskeapp` og innsatsnivå «high».
+
 **Venter på eieren:** slett grenen `claude/flyfoto` på GitHub (proxyen her tillater ikke sletting av
 grener).
 

@@ -16,3 +16,4 @@ Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen
 | [Finn grunneier](finn-grunneier.md) | Planlagt – venter på avklaring |
 | [Kartkreditering synlig på kartet](kartkreditering.md) | Forslag |
 | [Mindre forbedringer](mindre.md) | Samleliste |
+| [«Se i 3D» – prototype](3d-visning.md) | Planlagt (neste) |
