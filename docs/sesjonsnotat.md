@@ -53,7 +53,10 @@ vannkanten, og så fortsatt lysprikker på Tjøsvollvatnet. Begge rettet i v1.0.
 `public/vannkart.js`). **Bekreftet av eieren 2026-12-16** (PR #37, live v1.0.106): vannkanten og Tjøsvollvatnet ser bra ut.
 
 **Venter på eieren:**
-- [Mer lagret uten nett](../plans/uten-nett.md): eieren bestemmer.
+- [Mer lagret uten nett](../plans/uten-nett.md): planlagt 2026-12-16. Kartverkets vilkår krever
+  særskilt tillatelse for å kopiere kartet på zoom 12–20 (Geovekst-data), så forhåndsnedlasting
+  av detaljkart venter på svar fra post@kartverket.no (e-postutkast i planen; eieren sender).
+  Trinn 1 (flere lagrede ruter av det du ser, oversiktskart zoom 9–11, varig lagring) kan gjøres nå.
 
 **Lærdom:**
 - Python-skript: `open(f, "w")` tømmer fila før den leses. PR #29 tømte `plans/README.md` slik;
