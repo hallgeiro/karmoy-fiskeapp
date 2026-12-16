@@ -293,6 +293,15 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .leaflet-bottom { bottom: calc(var(--nav-h) + var(--safe-bottom)); }
 
 .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+/* «Vis veien hit» i infoboksen */
+.vei-valg { margin-top: 14px; }
+.vei-valg h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 6px; }
+.vei-knapper { display: flex; flex-wrap: wrap; gap: 8px; }
+.vei-knapper button {
+	flex: 1 1 120px; padding: 9px 10px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer;
+	background: transparent; color: var(--accent); border: 1px solid var(--border);
+}
+.vei-valg .muted { font-size: 0.8rem; }
 .actions a {
 	flex: 1 1 140px;
 	text-align: center;

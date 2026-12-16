@@ -1,0 +1,22 @@
+# Planer
+
+Én fil per planlagt funksjon eller kjent forbedring. Øverst i hver fil står en statuslinje:
+
+> **Status: PLANLAGT | PÅGÅR | FERDIG (vX.Y.N) | DROPPET – dato.** Kort om hvorfor.
+
+Gjøremålslista med alt som gjenstår, står i [todo.md](todo.md).
+
+Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen føres i
+[CHANGELOG.md](../CHANGELOG.md). Fila blir liggende som dokumentasjon av valget.
+
+| Plan | Status |
+|---|---|
+| [Omriss av vann fra OpenStreetMap](osm-omriss.md) | Planlagt |
+| [Redigere fangster og erfaringer](rediger-logg.md) | Ferdig (v1.0.37) |
+| [Finn grunneier](finn-grunneier.md) | Planlagt – venter på avklaring |
+| [Kartkreditering synlig på kartet](kartkreditering.md) | Forslag |
+| [Mindre forbedringer](mindre.md) | Samleliste |
+| [«Se i 3D» – prototype](3d-visning.md) | Ferdig (v1.0.81), knapp i infoboksen |
+| [Lys fra bebyggelse om natta i 3D](3d-nattlys.md) | Ferdig (v1.0.89), simulerte lysprikker |
+| [Fly veien i 3D](3d-fly-veien.md) | Ferdig (v1.0.91), veien vises også i vanlig kart |
+| [Mer lagret for bruk uten nett](uten-nett.md) | Forslag |

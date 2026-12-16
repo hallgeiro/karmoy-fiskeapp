@@ -3,7 +3,8 @@
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { artSvg } from "/arter.js";
-import { ESRI_FLYFOTO_URL } from "/nokler.js";
+import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
+import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRute, innenforOmrådet, lagreStartsted, lesStartsted, ruteTekst } from "/rute.js";
 import { visFisketider } from "/fisketider.js";
 import {
 	antallFor, eksporterBackup, erfaringerHtml, fangsterHtml, importerBackup, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
@@ -95,6 +96,100 @@ function toast(msg, ms = 3500) {
 	toast.t = setTimeout(() => (el.hidden = true), ms);
 }
 
+// ---------- Veien til vannet (Esri routing, se rute.js) ----------
+let ruteLag = null;
+let ruteVannId = null;
+/** Vannet du velger startsted for (etter «Velg sted i kartet»), ellers null. */
+let startValgFor = null;
+
+/** Knappene «Vis veien hit» i infoboksen: fra posisjonen din, sist valgte sted eller et sted i kartet. */
+function veiValgHtml(v) {
+	const sist = lesStartsted();
+	return `<section class="vei-valg" aria-label="Vis veien hit">
+		<h3>Vis veien hit</h3>
+		<div class="vei-knapper">
+			<button type="button" data-vei-fra="posisjon">Fra min posisjon</button>
+			${sist ? `<button type="button" data-vei-fra="sist">Fra sist valgte sted</button>` : ""}
+			<button type="button" data-vei-fra="kart">Velg sted i kartet</button>
+			${ruteVannId === v.id ? `<button type="button" class="sekundær" data-vei-skjul>Skjul veien</button>` : ""}
+		</div>
+		<p class="muted">Kjørerute fra Esri. Startstedet sendes til Esri for å regne ut veien.</p>
+	</section>`;
+}
+
+function skjulVeien() {
+	ruteLag?.remove();
+	ruteLag = null;
+	ruteVannId = null;
+}
+
+/** Henter og tegner veien fra `fra` ({ lng, lat }) til vannet `v`, og lukker infoboksen så veien synes. */
+async function visVeien(fra, v) {
+	if (!innenforOmrådet(fra)) return toast("Startstedet er for langt fra Karmøy. Velg et sted i kartet i nærheten.", 6000);
+	toast("Henter veien …");
+	let rute;
+	try {
+		rute = await hentRute(fra, v, ESRI_RUTE_NØKKEL);
+	} catch (e) {
+		return toast(`Fant ikke veien: ${e.message}`, 6000);
+	}
+	skjulVeien();
+	const tilLatLng = ([lng, lat]) => [lat, lng];
+	const linje = rute.vei.map(tilLatLng);
+	const deler = [];
+	if (linje.length) {
+		deler.push(L.polyline(linje, { color: RUTE_KANT, weight: 9, opacity: 0.9, interactive: false }));
+		deler.push(L.polyline(linje, { color: RUTE_FARGE, weight: 5, interactive: false }));
+	}
+	// Rette stykker i terrenget (til veien og fra veien til vannet): stiplet
+	for (const stykke of [rute.første, rute.siste]) {
+		if (!stykke) continue;
+		const strek = [tilLatLng(stykke.fra), tilLatLng(stykke.til)];
+		deler.push(L.polyline(strek, { color: RUTE_KANT, weight: 6, opacity: 0.8, dashArray: "1 12", lineCap: "round", interactive: false }));
+		deler.push(L.polyline(strek, { color: RUTE_FARGE, weight: 4, dashArray: "1 12", lineCap: "round", interactive: false }));
+	}
+	deler.push(L.circleMarker([fra.lat, fra.lng], { radius: 7, color: RUTE_KANT, weight: 3, fillColor: RUTE_FARGE, fillOpacity: 1, interactive: false }));
+	ruteLag = L.layerGroup(deler).addTo(map);
+	ruteVannId = v.id;
+	lukkVann();
+	// Plass til tittelen øverst og meldingen og menyen nederst
+	map.fitBounds(L.latLngBounds([[fra.lat, fra.lng], ...linje, [v.lat, v.lng]]), { paddingTopLeft: [40, 90], paddingBottomRight: [40, 200] });
+	toast(`${v.navn}: ${ruteTekst(rute)}`, 9000);
+}
+
+async function veiFra(kilde, v) {
+	if (!navigator.onLine) return toast("Veien hentes fra nettet. Prøv igjen når du har dekning.");
+	if (kilde === "sist") return visVeien(lesStartsted(), v);
+	if (kilde === "kart") {
+		startValgFor = v;
+		lukkVann();
+		return toast("Trykk i kartet der du starter.", 8000);
+	}
+	toast("Finner posisjonen din …");
+	try {
+		await visVeien(await hentPosisjon(), v);
+	} catch (e) {
+		toast(e.message, 6000);
+	}
+}
+
+function velgStartIKartet(ll) {
+	const v = startValgFor;
+	startValgFor = null;
+	const sted = { lng: ll.lng, lat: ll.lat };
+	lagreStartsted(sted);
+	visVeien(sted, v);
+}
+
+document.addEventListener("click", (e) => {
+	const fra = e.target.closest("#sheet-content [data-vei-fra]");
+	if (fra && åpentVann) return veiFra(fra.dataset.veiFra, åpentVann);
+	if (e.target.closest("#sheet-content [data-vei-skjul]")) {
+		skjulVeien();
+		if (åpentVann) åpneVann(åpentVann);
+	}
+});
+
 // ---------- Kart ----------
 const KARTLAG_NØKKEL = "kartlag";
 function initMap() {
@@ -146,7 +241,8 @@ function initMap() {
 		}
 	});
 
-	map.on("click", lukkAlt);
+	// Mens du velger startsted for veien, er et trykk i kartet startstedet (ellers lukkes paneler)
+	map.on("click", (e) => (startValgFor ? velgStartIKartet(e.latlng) : lukkAlt()));
 }
 
 const ARTER_KILDE = {
@@ -440,6 +536,7 @@ function åpneVann(v, fane = "info") {
 			${v.adkomst ? `<dt>Parkering og adkomst</dt><dd>${esc(v.adkomst)}<br><small class="muted">Fra kommunens fiskekart – kan være utdatert.</small></dd>` : ""}
 			${areal ? `<dt>Areal</dt><dd>${areal}</dd>` : ""}
 		</dl>
+		${veiValgHtml(v)}
 		<div class="actions">
 			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
 			<a href="${esc(se3d)}" class="secondary" data-se-3d>Se i 3D</a>

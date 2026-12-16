@@ -31,9 +31,11 @@ programvaregrafikk. **Ikke testet på ekte telefon.**
 styrke; PR #30 gir dem variasjon i styrke og størrelse (ikke bekreftet ennå).
 
 **Venter på eieren:**
-- **Esri-nøkkel for ruter:** eieren lager en egen API-nøkkel med bare *Routing* (oppskrift i
-  plans/3d-fly-veien.md og i chatten 2026-12-16) og sjekker at pay-as-you-go er av. Deretter: legg
-  `route-api.arcgis.com` til i nettverkslisten, test, og lag rute i klar farge + «Fly veien».
+- **Veien til vannet (PR #31):** eieren laget Esri-nøkkelen (bare Routing); veien vises i kart og
+  3D, med «Fly veien». **Ikke bekreftet av eieren.** Spør om pay-as-you-go er av (ikke bekreftet)
+  og hvilken utløpsdato nøkkelen fikk (skriv den i nokler.js og sesjonsnotatet).
+- **Fiskeanimasjoner:** egen sky-økt «Karmøy Fiskevann: varierte fiskeanimasjoner» (startet
+  2026-12-16 fra denne økta) lager hopp, flue-snapping, lur gjedde og bobler. Sjekk PR-en derfra.
 - Om lysprikkene med variasjon ser riktige ut.
 - **Rutetjeneste** for å vise veien i 3D og fly den ([plan](../plans/3d-fly-veien.md)): sjekket
   2026-12-16 (PR #29). Anbefalt: Esri routing med en egen API-nøkkel (privilegiet Routing). Eieren
@@ -41,6 +43,8 @@ styrke; PR #30 gir dem variasjon i styrke og størrelse (ikke bekreftet ennå).
 - [Mer lagret uten nett](../plans/uten-nett.md): eieren bestemmer.
 
 **Lærdom:**
+- Python-skript: `open(f, "w")` tømmer fila før den leses. PR #29 tømte `plans/README.md` slik;
+  gjenopprettet i PR #31. Les fila først, skriv etterpå.
 - Med 3D-terreng i MapLibre koster hver endring i et terrenglag en full ny tegning av terrenget.
   Legg det som endres ofte, utenfor terrenget (CSS-lag, himmel).
 - Proxy-porten endres når økta starter på nytt: Playwright må bruke `process.env.HTTPS_PROXY`.

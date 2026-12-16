@@ -41,6 +41,14 @@
 		<div class="knapp-rad">
 			<button id="naa" class="liten-knapp tekst" type="button">Nå</button>
 			<button id="fly-rundt" class="liten-knapp tekst" type="button" aria-pressed="false">Fly rundt</button>
+			<button id="vei-knapp" class="liten-knapp tekst" type="button" aria-expanded="false" aria-controls="vei-valg">Veien</button>
+		</div>
+		<div id="vei-valg" class="vei-valg3d" hidden>
+			<button type="button" class="fart-knapp" data-vei-fra="posisjon">Fra meg</button>
+			<button type="button" class="fart-knapp" data-vei-fra="sist" id="vei-fra-sist" hidden>Sist valgte</button>
+			<button type="button" class="fart-knapp" data-vei-fra="kart">Velg i kartet</button>
+			<button type="button" class="fart-knapp" id="fly-veien" aria-pressed="false" hidden>Fly veien</button>
+			<button type="button" class="fart-knapp" id="skjul-veien" hidden>Skjul</button>
 		</div>
 		<div class="fart-rad" role="group" aria-label="Fart for Fly rundt og Spill av dagen">
 			<span class="muted">Fart</span>
