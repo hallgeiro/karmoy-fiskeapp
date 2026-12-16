@@ -8,52 +8,42 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Oppsummering 2026-12-16 (sen kveld): lengre fiskeanimasjoner
-
-**Bekreftet av eieren:** fiskeanimasjonene (PR #31) virker fint, men burde vare lengre. Nå 2,8 s
-(`--art-tid` i `public/style.css`), boblene 1,6 s hver. Etter ønske fra eieren slipper nå alle fiskene rolige
-bobler av og til så lenge infoboksen er åpen (`roBobler` i `public/arter.js`, `art-ro-boble` i CSS,
-uendelig, 7–9,5 s rytme per art). Testet i Playwright (iPhone, lys og mørk).
-**Ikke bekreftet** at lengden nå er riktig.
-
-## Oppsummering 2026-12-16 (sen kveld): fiskeanimasjoner
-
-**Gjort (gren `claude/fiskeanimasjoner`, v1.0.91):** hver art i «Arter i vannet» har én fast
-animasjon (`ANIMASJON` i `public/arter.js`, bevegelsen i `public/style.css` under «Silhuetter av
-fiskeartene»): laks hopper med plask, ørret og abbor snapper flue, gjedde lurer og gjør utfall,
-røye/karpe/ål vifter med halen og bobler, ukjent art svømmer inn. Flue, plask og bobler er små
-SVG-figurer inne i silhuetten (usynlige utenom animasjonen). Av ved redusert bevegelse.
-**Testet:** `npx vitest run`, Playwright på iPhone-størrelse i lys og mørk modus (alle artene lagt
-inn i Aksnesvatnet for testen), redusert bevegelse og bred skjerm; konsollen uten feil.
-**Ikke bekreftet av eieren, ikke testet på ekte telefon.**
-
-## Start her neste sesjon: Oppsummering 2026-12-16 (natt, etter PR #32)
+## Start her neste sesjon: Oppsummering 2026-12-16 (slutt på økta)
 
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
 vil gjøre.
 
-**Live:** v1.0.95 etter PR #32 (sjekkes med `versjon.json`). **Bekreftet av eieren:** 3D går raskt
-nok, kontrasten er god, «Se i 3D», flyging rundt og bytte av vann virker.
-**Ikke bekreftet:** lysprikker med variasjon (PR #30), fiskeanimasjonene (PR #31, egen sky-økt),
-veien til vannet i kart og 3D med «Fly veien» (PR #32).
+**Live:** v1.0.108 på <https://karmoyfiske.hallgeirolsen.com> (commit cbe8882, sjekket med
+`versjon.json` 2026-12-16 kl. 19.43 UTC).
 
-**Gjort i PR #32:** `public/rute.js` + Esri routing med egen nøkkel (`ESRI_RUTE_NØKKEL`, bare
-Routing, referrer). «Vis veien hit» i infoboksen (min posisjon / velg sted i kartet / sist valgte
-sted), «Veien» og «Fly veien» i 3D. Esri slutter ved nærmeste vei (ofte 1–3 km fra vannet); rette
-stykker i terrenget vises stiplet. Detaljer i plans/3d-fly-veien.md. `plans/README.md` gjenopprettet.
+**Gjort og bekreftet av eieren 2026-12-16 (PR #24–#38):**
+- **3D-visning** (`/3d.html?vann=<id>`, knapp «Se i 3D» i infoboksen): terreng, flyfoto, sol for valgt
+  klokkeslett, «Spill av dagen», «Fly rundt» (62° under flyging, tilbake til 72°), fartsvalg, bytt
+  vann ved å trykke på navnelapper. Eieren: går raskt nok, kontrasten er god, flyging og bytte virker.
+- **Nattlys i 3D:** simulerte lysprikker etter NASA-nattlys med variasjon i styrke og størrelse
+  (`public/nattlys.js`), holdt unna vann, tekst på vann og myr (`public/vannkart.js`, Kartverkets
+  kart). Eieren: prikkene er borte fra vannene, også Tjøsvollvatnet.
+- **Veien til vannet** i kart og 3D med «Fly veien» (`public/rute.js`, Esri routing med egen nøkkel).
+  Startsted: min posisjon, valgt sted i kartet eller sist valgte. Stopper ved vannkanten; stykket
+  i terrenget er stiplet. Eieren: ok.
+- **Fiskeanimasjoner** i infoboksen (egen sky-økt, PR #31 og #33): fast animasjon per art, 2,8 s, og
+  rolige bobler mens infoboksen er åpen. Eieren: ok.
 
-**Testet:** `npx vitest run` (73/73). Playwright i iPhone-størrelse, lys og mørk modus: kart og 3D,
-alle tre startsteder, «Fly veien», tom Esri-rute. Konsollen uten feil. **Ikke testet på ekte
-telefon eller fra den ekte siden** (testene sender riktig `Referer` til Esri).
+**Ikke testet av Claude på ekte telefon** (alt over er testet med Playwright på iPhone-størrelse i
+lys og mørk modus; eieren har prøvd det på telefonen).
 
-**Etter PR #34 (eieren):** lysprikkene lå i vannene; v1.0.101 holder dem unna vann (Kartverkets kart). **Bekreftet av eieren 2026-12-16** (PR #35, live v1.0.102): prikkene er borte fra vannene.
-
-**Eieren 2026-12-16 (etter PR #36):** veien, fiskene og «Fly rundt» er ok. Ønsket at veien stopper ved
-vannkanten, og så fortsatt lysprikker på Tjøsvollvatnet. Begge rettet i v1.0.105 (felles
-`public/vannkart.js`). **Bekreftet av eieren 2026-12-16** (PR #37, live v1.0.106): vannkanten og Tjøsvollvatnet ser bra ut.
+**Droppet av eieren 2026-12-16:** mer lagring for bruk uten nett. Planen ble skrevet (Kartverkets
+vilkår krever særskilt tillatelse for å kopiere kartet på zoom 12–20), men eieren stoppet den.
+`plans/uten-nett.md` står med status «Forslag» etter eierens ønske («la det ligge»). Commiten med
+den nye planteksten ligger bare på grenen `claude/plan-uten-nett` (ingen pull request).
 
 **Venter på eieren:**
-- [Mer lagret uten nett](../plans/uten-nett.md): eieren bestemmer.
+- Slett grenene `claude/flyfoto` og `claude/plan-uten-nett` på GitHub (proxyen her kan ikke slette
+  grener). Eventuelt også de sammenslåtte `claude/…`-grenene fra i dag.
+- Forny **begge** Esri-nøklene (flyfoto og rute) før **15.12.2027**, se under.
+
+**Forslag til neste steg (eieren bestemmer):** synlig «© Kartverket» under tittelen
+([plan](../plans/kartkreditering.md)), eller noe nytt eieren ønsker.
 
 **Lærdom:**
 - Python-skript: `open(f, "w")` tømmer fila før den leses. PR #29 tømte `plans/README.md` slik;
@@ -62,12 +52,13 @@ vannkanten, og så fortsatt lysprikker på Tjøsvollvatnet. Begge rettet i v1.0.
   Legg det som endres ofte, utenfor terrenget (CSS-lag, himmel).
 - Proxy-porten endres når økta starter på nytt: Playwright må bruke `process.env.HTTPS_PROXY`.
 - Nye eksterne verter legges til i miljøet «om-sorg» med update_environment.
+- Esri rute-nøkkelen håndheves på `Referer`: fra `localhost` svarer Esri «Invalid Token». I
+  Playwright: hent ruta med `route.fetch` og `referer: https://karmoyfiske.hallgeirolsen.com/`.
+- Playwright-ruter (`page.route`) ser ikke forespørsler som service workeren tar; bruk
+  `serviceWorkers: "block"` når en test skal endre appens egne filer.
 
 Tidligere i økta (PR #24–#25): 3D-prototypen og forrige oppsummering. Tidligere samme dag (PR #11–#23, bekreftet av eieren): arbeidsregler og sjekken «Tester», statistikk
 og merker, sesongmål, flyfoto og Nedre Buadalsvatnet til Vest-Karmøy. Se CHANGELOG.
-
-**Venter på eieren:** slett grenen `claude/flyfoto` på GitHub (proxyen her tillater ikke sletting av
-grener).
 
 **Bestemt av eieren 2026-12-16:** Claude slår sammen pull requester selv når «Tester» er grønn
 (alternativ A, som i Filmtips og Samler). Spør først ved diskusjon eller usikkerhet om løsningen.
@@ -84,8 +75,8 @@ grener).
 **Ikke testet / ikke bekreftet:**
 - Sjekken «Tester» kjører og er grønn (PR #11 og `main`). Testene dekker importskriptet, astro
   og huggtabellen, ikke selve kartet eller loggen i nettleseren.
-- Bakgrunnskartet i skymiljøet: `cache.kartverket.no` er ikke i nettverkslisten for miljøet
-  «om-sorg», så skjermbilder herfra viser vannene uten kart. Det er nettverket her, ikke appen.
+- Skymiljøet «om-sorg» har nå `cache.kartverket.no`, `ibasemaps-api.arcgis.com`,
+  `s3.amazonaws.com`, `gibs.earthdata.nasa.gov` og `route-api.arcgis.com` i nettverkslisten.
 
 **Avklart:** knappen «Regler & kort» nederst ser nå ut som de andre knappene (eieren ønsket det,
 v1.0.54).
@@ -98,7 +89,7 @@ forny begge nøklene** («Regenerate API key» i portalen) og bytt dem i `nokler
 **Flyfoto (PR #17):** Kartverkets «Norge i bilder» er bare for Norge digitalt-partnere, så appen
 bruker Esri World Imagery via `ibasemaps-api.arcgis.com` med eierens API-nøkkel (ArcGIS Location
 Platform, «Public application», privilegiet Basemaps, referrer `https://karmoyfiske.hallgeirolsen.com`).
-Nøkkelen står i `public/app.js` (`ESRI_NØKKEL`); den er laget for å ligge åpent i nettsider.
+Nøkkelen står i `public/nokler.js` (`ESRI_NØKKEL`); den er laget for å ligge åpent i nettsider.
 - **Utløper 15.12.2027.** Før det: «Regenerate API key» på nøkkelens side i portalen (Content →
   My content → «Karmøy Fiskevann flyfoto») og bytt nøkkelen i koden. Del aldri «Client Secret».
 - **Referrer:** riktig satt i portalen (sjekket av eieren 2026-12-16), men testkall mot kartbildene
@@ -135,6 +126,9 @@ Se [../plans/todo.md](../plans/todo.md) for hele gjøremålslista. Kort:
 | Fisketider med vind og skydekke | Live (v1.0.47) |
 | Eget domene | Live (v1.0.27) |
 | Automatisk publisering fra `main` | Live (v1.0.31) |
+| «Se i 3D» med sol, nattlys og «Fly rundt» | Live (v1.0.85–v1.0.106) |
+| Veien til vannet i kart og 3D, «Fly veien» | Live (v1.0.94–v1.0.106) |
+| Fiskeanimasjoner i infoboksen | Live (v1.0.91–v1.0.98) |
 
 ## Oppstartsprompt
 
