@@ -123,10 +123,26 @@ function initMap() {
 		/* privat modus */
 	}
 	kartlag[valgt].addTo(map);
-	L.control.layers(kartlag, null, { position: "topright", collapsed: false }).addTo(map);
-	map.on("baselayerchange", (e) => {
+
+	// Én rund knapp under «Min posisjon» bytter mellom kart og flyfoto (tar mindre plass enn en meny).
+	// Knappen viser det du bytter TIL.
+	const knapp = $("#kartlag");
+	const visKnapp = () => {
+		const tilFlyfoto = valgt === "Kart";
+		knapp.setAttribute("aria-label", tilFlyfoto ? "Vis flyfoto" : "Vis vanlig kart");
+		knapp.title = tilFlyfoto ? "Flyfoto" : "Kart";
+		// SVG-elementer har ikke .hidden-egenskapen, så attributtet settes direkte
+		knapp.querySelector(".ikon-flyfoto").toggleAttribute("hidden", !tilFlyfoto);
+		knapp.querySelector(".ikon-kart").toggleAttribute("hidden", tilFlyfoto);
+	};
+	visKnapp();
+	knapp.addEventListener("click", () => {
+		map.removeLayer(kartlag[valgt]);
+		valgt = valgt === "Kart" ? "Flyfoto" : "Kart";
+		kartlag[valgt].addTo(map);
+		visKnapp();
 		try {
-			localStorage.setItem(KARTLAG_NØKKEL, e.name);
+			localStorage.setItem(KARTLAG_NØKKEL, valgt);
 		} catch {
 			/* privat modus */
 		}
@@ -749,6 +765,10 @@ async function visVersjon() {
 	}
 }
 visVersjon();
+
+// Tittelen tar plass på små skjermer: vis den når appen åpnes, og la den gli bort etter 4 sekunder.
+// Versjonen står også under «© Kilder».
+setTimeout(() => $(".title-pill").classList.add("skjult"), 4000);
 
 // ---------- PWA ----------
 if ("serviceWorker" in navigator) {
