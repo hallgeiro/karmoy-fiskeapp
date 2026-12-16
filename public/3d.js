@@ -25,6 +25,8 @@ const TERRENG_FORSTERKNING = 2;
 // Nattlys fra NASA GIBS: VIIRS Night Lights 2016 (hvite lys med gjennomsiktighet, maks zoom 8, ca. 600 m).
 // Svarer med Access-Control-Allow-Origin: *, så det virker med COEP require-corp.
 const NATTLYS_URL = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Night_Lights/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png";
+/** Kartverkets topografiske kart (samme som i appen) brukes til å holde lysprikkene unna vann. */
+const KARTVERKET_TOPO_URL = "https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png";
 const NATTLYS_PROTOKOLL = "nattlys";
 /** Lysprikkene lages ned til zoom 14 (ca. 40 m mellom mulige hus); dypere zoom forstørrer dem. */
 const NATTLYS_MAKS_ZOOM = 14;
@@ -250,7 +252,7 @@ function nattlysStyrke(høyde) {
 /** Nattlys-flis fra nattlys.js: svak NASA-glød og simulerte lysprikker der det er bebygd. */
 async function hentNattlys(params) {
 	const [z, x, y] = params.url.slice(`${NATTLYS_PROTOKOLL}://`.length).split("/").map(Number);
-	return { data: await lagNattlysFlis(NATTLYS_URL, z, x, y) };
+	return { data: await lagNattlysFlis(NATTLYS_URL, z, x, y, KARTVERKET_TOPO_URL) };
 }
 
 /** Lesbar tekst om sola for en høyde og kompassretning i grader. */

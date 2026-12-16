@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.16** (v1.0.101):
+  Lysprikkene om natta i 3D havner ikke lenger i sjøen eller i vann. Hver prikk sjekkes mot
+  Kartverkets kart, og der kartet viser vann, tegnes ingen prikk. Den svake gløden fra NASA kan
+  fortsatt ligge litt utover vannet.
+
 - **2026.12.16** (v1.0.94):
   Se veien til vannet i kartet. I infoboksen under «Vis veien hit» velger du «Fra min posisjon»,
   «Velg sted i kartet» (trykk der du starter, f.eks. hjemme) eller «Fra sist valgte sted». Veien
