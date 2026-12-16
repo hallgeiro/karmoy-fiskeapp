@@ -475,12 +475,12 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	60% { transform: rotate(3deg) skewX(-2deg); }
 	75% { transform: rotate(-1deg); }
 }
-.arter-blokk .arter .art-svg { animation: art-svøm 0.9s ease-out both; }
+.arter-blokk .arter .art-svg { animation: art-svøm 1.8s ease-out both; }
 .arter-blokk .arter li:nth-child(2n) .art-svg { animation-name: art-rist; transform-origin: 40% 50%; }
-.arter-blokk .arter li:nth-child(2) .art-svg { animation-delay: 0.12s; }
-.arter-blokk .arter li:nth-child(3) .art-svg { animation-delay: 0.24s; }
-.arter-blokk .arter li:nth-child(4) .art-svg { animation-delay: 0.36s; }
-.arter-blokk .arter li:nth-child(n + 5) .art-svg { animation-delay: 0.48s; }
+.arter-blokk .arter li:nth-child(2) .art-svg { animation-delay: 0.24s; }
+.arter-blokk .arter li:nth-child(3) .art-svg { animation-delay: 0.48s; }
+.arter-blokk .arter li:nth-child(4) .art-svg { animation-delay: 0.72s; }
+.arter-blokk .arter li:nth-child(n + 5) .art-svg { animation-delay: 0.96s; }
 @media (prefers-reduced-motion: reduce) { .arter-blokk .arter .art-svg { animation: none; } }
 .arter-kilde a { color: inherit; }
 

@@ -77,3 +77,18 @@ Knapp «Se i 3D» i infoboksen, «fly over»-tur, vær fra Fisketider på vannet
   hva som hakket (fliser som mangler, markøren som rister, eller hopp i animasjonen).
 - **Svar fra eieren:** «hopp i bevegelse». v1.0.83: tidssteget per bilde er begrenset til 40 ms
   (`MAKS_STEG_MS`), så et tregt bilde gir litt saktere bevegelse i stedet for et hopp. Ikke bekreftet.
+
+## Hakking, runde 2 (v1.0.85)
+Eieren: «hoppene er ikke borte, det hakker på alle hastighetene». Målt med Playwright
+(programvaregrafikk, bildetid under «Fly rundt» og «Spill av dagen»):
+- Bratt kamera (72°) og oppløsning 2 kostet mest; markøren betydde ingenting. 62° eller
+  oppløsning 1 gjorde hvert bilde omtrent dobbelt så raskt. Eieren valgte: start på 72° (himmel og
+  nattlys), «Fly rundt» senker til 62° og vipper tilbake ved stopp (`FLY_PITCH`). Oppløsning 1,5.
+- «Fly rundt» bruker nå `easeTo` i lineære steg på 30°, i stedet for `setBearing` i egen
+  animasjonsløkke.
+- Hver endring i terrenglagene (lysstyrke, fargefilter, skygger, nattlys) tegnet hele terrenget
+  på nytt og ga et bilde med dobbel tid. Lysstyrke og fargetone er flyttet til et CSS-lag
+  (`.tone3d`) over kartbildet. Skygger og nattlys endres i steg, og høyst hvert 2. sekund under
+  avspilling.
+- Feil rettet: `stoppFly` satte knappen til «av» før sjekken, så knappen stoppet aldri rotasjonen.
+- **Ikke bekreftet på telefon.**
