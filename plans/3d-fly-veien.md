@@ -1,6 +1,6 @@
 # Fly veien i 3D
 
-> **Status: FERDIG (v1.0.91) – 2026-12-16.** Esri routing med egen nøkkel. Se «Slik ble det» nederst. Eieren ønsker å kunne «fly hele veien» i 3D når han velger
+> **Status: FERDIG (v1.0.94) – 2026-12-16.** Esri routing med egen nøkkel. Se «Slik ble det» nederst. Eieren ønsker å kunne «fly hele veien» i 3D når han velger
 > veibeskrivelse. Ikke startet. Krever avklaringer under før koding.
 
 ## Ønsket
@@ -65,7 +65,7 @@ som følger linjen med kameraet. Kilde i «© Kilder». Uten posisjon: ingen rut
 - Bil, gange eller begge?
 - Er en rutetjeneste med gratis nøkkel (som Esri-nøkkelen) greit?
 
-## Slik ble det (v1.0.91)
+## Slik ble det (v1.0.94)
 - `public/rute.js` (tester i `test/rute.spec.mjs`): `hentRute`, `lesEsriRute`, `ruteTekst`,
   `ruteSomGeojson`, `jevnePunkter`, `retning`, startsted i localStorage (`rute-startsted`).
 - **Startsted:** min posisjon, «Velg sted i kartet» (huskes som «sist valgte») eller sist valgte.

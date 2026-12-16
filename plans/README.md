@@ -18,5 +18,5 @@ Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen
 | [Mindre forbedringer](mindre.md) | Samleliste |
 | [«Se i 3D» – prototype](3d-visning.md) | Ferdig (v1.0.81), knapp i infoboksen |
 | [Lys fra bebyggelse om natta i 3D](3d-nattlys.md) | Ferdig (v1.0.89), simulerte lysprikker |
-| [Fly veien i 3D](3d-fly-veien.md) | Ferdig (v1.0.91), veien vises også i vanlig kart |
+| [Fly veien i 3D](3d-fly-veien.md) | Ferdig (v1.0.94), veien vises også i vanlig kart |
 | [Mer lagret for bruk uten nett](uten-nett.md) | Forslag |

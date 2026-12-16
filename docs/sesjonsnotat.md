@@ -8,43 +8,44 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-16 (kveld, etter PR #28)
+## Oppsummering 2026-12-16 (sen kveld): fiskeanimasjoner
+
+**Gjort (gren `claude/fiskeanimasjoner`, v1.0.91):** hver art i «Arter i vannet» har én fast
+animasjon (`ANIMASJON` i `public/arter.js`, bevegelsen i `public/style.css` under «Silhuetter av
+fiskeartene»): laks hopper med plask, ørret og abbor snapper flue, gjedde lurer og gjør utfall,
+røye/karpe/ål vifter med halen og bobler, ukjent art svømmer inn. Flue, plask og bobler er små
+SVG-figurer inne i silhuetten (usynlige utenom animasjonen). Av ved redusert bevegelse.
+**Testet:** `npx vitest run`, Playwright på iPhone-størrelse i lys og mørk modus (alle artene lagt
+inn i Aksnesvatnet for testen), redusert bevegelse og bred skjerm; konsollen uten feil.
+**Ikke bekreftet av eieren, ikke testet på ekte telefon.**
+
+## Start her neste sesjon: Oppsummering 2026-12-16 (natt, etter PR #32)
 
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
 vil gjøre.
 
-**Live:** v1.0.86 etter PR #28 (sjekkes med `versjon.json`). **Bekreftet av eieren:** 3D går raskt
-nok, kontrasten er god, og knappen «Se i 3D» er i bruk. Eieren rapporterte etter PR #27: fortsatt
-hakking på alle hastigheter, for sterkt NASA-lys, ønsket lengre fiskeanimasjon.
-**Ikke bekreftet:** alt i PR #28 (se under).
+**Live:** v1.0.95 etter PR #32 (sjekkes med `versjon.json`). **Bekreftet av eieren:** 3D går raskt
+nok, kontrasten er god, «Se i 3D», flyging rundt og bytte av vann virker.
+**Ikke bekreftet:** lysprikker med variasjon (PR #30), fiskeanimasjonene (PR #31, egen sky-økt),
+veien til vannet i kart og 3D med «Fly veien» (PR #32).
 
-**Gjort i PR #28:** mindre hakking (62° under «Fly rundt», `easeTo`, lys som CSS-lag, skygger i
-steg, oppløsning 1,5) og rettet stoppknapp. Simulerte lysprikker i stedet for sterk NASA-glød
-(`public/nattlys.js`), navnelapper for nabovann (trykk for å fly dit), større treffområde,
-fiskeanimasjon 1,8 s. Detaljer i plans/3d-visning.md og plans/3d-nattlys.md.
+**Gjort i PR #32:** `public/rute.js` + Esri routing med egen nøkkel (`ESRI_RUTE_NØKKEL`, bare
+Routing, referrer). «Vis veien hit» i infoboksen (min posisjon / velg sted i kartet / sist valgte
+sted), «Veien» og «Fly veien» i 3D. Esri slutter ved nærmeste vei (ofte 1–3 km fra vannet); rette
+stykker i terrenget vises stiplet. Detaljer i plans/3d-fly-veien.md. `plans/README.md` gjenopprettet.
 
-**Testet:** `npx vitest run` (62/62). Playwright på iPhone-størrelse: «Fly rundt» 72° → 62° → 72°,
-stoppknappen, lysprikker ved Kopervik, trykk på nabolapp. Konsollen uten feil. Bildetid målt med
-programvaregrafikk. **Ikke testet på ekte telefon.**
-
-**Etter PR #28 (eieren):** flyging rundt og bytte av vann virker bra. Lysprikkene hadde lik
-styrke; PR #30 gir dem variasjon i styrke og størrelse (ikke bekreftet ennå).
+**Testet:** `npx vitest run` (73/73). Playwright i iPhone-størrelse, lys og mørk modus: kart og 3D,
+alle tre startsteder, «Fly veien», tom Esri-rute. Konsollen uten feil. **Ikke testet på ekte
+telefon eller fra den ekte siden** (testene sender riktig `Referer` til Esri).
 
 **Venter på eieren:**
-- **Veien til vannet (PR #31):** eieren laget Esri-nøkkelen (bare Routing); veien vises i kart og
-  3D, med «Fly veien». **Ikke bekreftet av eieren.** Spør om pay-as-you-go er av (ikke bekreftet)
-  og hvilken utløpsdato nøkkelen fikk (skriv den i nokler.js og sesjonsnotatet).
-- **Fiskeanimasjoner:** egen sky-økt «Karmøy Fiskevann: varierte fiskeanimasjoner» (startet
-  2026-12-16 fra denne økta) lager hopp, flue-snapping, lur gjedde og bobler. Sjekk PR-en derfra.
-- Om lysprikkene med variasjon ser riktige ut.
-- **Rutetjeneste** for å vise veien i 3D og fly den ([plan](../plans/3d-fly-veien.md)): sjekket
-  2026-12-16 (PR #29). Anbefalt: Esri routing med en egen API-nøkkel (privilegiet Routing). Eieren
-  lager nøkkelen og sjekker at pay-as-you-go er av; reserve er openrouteservice.
+- Prøve veien, fiskene og lysprikkene på telefonen.
+- Om pay-as-you-go er av hos Esri, og utløpsdatoen til rute-nøkkelen (skriv den i `nokler.js`).
 - [Mer lagret uten nett](../plans/uten-nett.md): eieren bestemmer.
 
 **Lærdom:**
 - Python-skript: `open(f, "w")` tømmer fila før den leses. PR #29 tømte `plans/README.md` slik;
-  gjenopprettet i PR #31. Les fila først, skriv etterpå.
+  gjenopprettet i PR #32. Les fila først, skriv etterpå.
 - Med 3D-terreng i MapLibre koster hver endring i et terrenglag en full ny tegning av terrenget.
   Legg det som endres ofte, utenfor terrenget (CSS-lag, himmel).
 - Proxy-porten endres når økta starter på nytt: Playwright må bruke `process.env.HTTPS_PROXY`.

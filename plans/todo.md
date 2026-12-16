@@ -13,7 +13,7 @@
 
 - [x] **«Se i 3D»** – [plan](3d-visning.md). Prototype v1.0.77, knapp og fart v1.0.81.
 - [x] **Lys fra bebyggelse om natta i 3D** – [plan](3d-nattlys.md). Ferdig i v1.0.83.
-- [x] **Fly veien i 3D** – [plan](3d-fly-veien.md). Ferdig i v1.0.91, med veien i vanlig kart.
+- [x] **Fly veien i 3D** – [plan](3d-fly-veien.md). Ferdig i v1.0.94, med veien i vanlig kart.
 - [ ] **Mer lagret for bruk uten nett** – [plan](uten-nett.md). Forslag 2026-12-16.
 
 ## Venter på noe

@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.16** (v1.0.91):
+- **2026.12.16** (v1.0.94):
   Se veien til vannet i kartet. I infoboksen under «Vis veien hit» velger du «Fra min posisjon»,
   «Velg sted i kartet» (trykk der du starter, f.eks. hjemme) eller «Fra sist valgte sted». Veien
   tegnes i en klar rosa farge, med kjøretid og lengde. Kjøreruta kommer fra Esri og slutter ved
@@ -15,6 +15,13 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   I 3D finnes de samme valgene under «Veien». Der kan du også trykke «Fly veien», så flyr
   kameraet langs veien og ender over vannet, i farten du har valgt. Navnelappene for nabovann
   skjules når du zoomer langt ut, så de ikke ligger oppå hverandre.
+
+- **2026.12.16** (v1.0.91):
+  Fiskene i «Arter i vannet» har fått hver sin faste animasjon når infoboksen åpnes: laksen hopper
+  ut av vannet og lander med et lite plask, ørret og abbor snapper etter en flue, gjedda ligger
+  helt stille og gjør så et lynraskt utfall, og røye, karpe og ål vifter rolig med halen mens små
+  bobler stiger opp. Andre arter svømmer inn som før. Animasjonene er av når telefonen er satt til
+  redusert bevegelse.
 
 - **2026.12.16** (v1.0.89):
   Lysprikkene om natta i 3D varierer nå i styrke og størrelse. De fleste er små og dempede, noen
