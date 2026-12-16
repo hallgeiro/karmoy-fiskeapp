@@ -42,3 +42,9 @@ Eieren: «alle har samme intensitet; noen burde være mer intense og variere i s
 `husICelle` gir nå `størrelse` (0,6–2,2 × grunnradius) og `styrke` (0,35–1) fra egne hash-kanaler,
 skjevt fordelt (mange små/dempede, få store/sterke), og sterkt NASA-lys løfter begge. Gløden er en
 radial gradient; styrke over 0,75 får hvit kjerne. Tester i `test/nattlys.spec.mjs`.
+
+## Ikke på vann (v1.0.101)
+Eieren: «lyspunkter er i vannene». Hver prikk sjekkes mot Kartverkets topografiske kartrute på
+samme z/x/y (`hentVannKart`, `erIVann` i `nattlys.js`): vann er lyse blåtoner (`erVannFarge`, sjekket
+mot ruter ved Kopervik og Buadal). Flertall av 5 punkter rundt prikken avgjør. Uten kartrute tegnes
+prikkene som før. Tall og navn skrevet oppå vannet i kartet kan slippe gjennom.
