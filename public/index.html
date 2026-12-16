@@ -29,6 +29,10 @@
 		<button id="locate" class="round-btn" aria-label="Vis min posisjon" title="Min posisjon">
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
 		</button>
+		<button id="kartlag" class="round-btn" aria-label="Vis flyfoto" title="Flyfoto">
+			<svg class="ikon-flyfoto" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 16l5-5 4 4 3-3 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.8" fill="currentColor"/></svg>
+			<svg class="ikon-kart" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" hidden><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+		</button>
 	</div>
 
 	<section id="legend" class="legend" hidden aria-labelledby="legend-title">
@@ -41,7 +45,7 @@
 		<p id="filter-status" class="legend-hint" aria-live="polite"></p>
 		<label class="bryter"><input type="checkbox" id="vis-fisket"> <span><span class="fisket-tegn" aria-hidden="true"></span> Marker vann jeg har fisket i</span></label>
 		<label class="bryter"><input type="checkbox" id="vis-fangstpunkt"> <span>🐟 Vis mine fangstpunkt</span></label>
-		<p class="legend-hint">Velg <strong>Kart</strong> eller <strong>Flyfoto</strong> oppe til høyre på kartet. Flyfoto vises bare når du har nett.</p>
+		<p class="legend-hint">Bytt mellom kart og flyfoto med knappen under «Min posisjon» oppe til høyre. Flyfoto vises bare når du har nett.</p>
 	</section>
 
 	<!-- Infoboks for ett vann -->
