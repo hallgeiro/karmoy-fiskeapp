@@ -22,3 +22,20 @@ export const STATUS = {
 	ukjent_grunneier: { navn: "Ukjent", cssVar: "--status-ukjent", forklaring: "Ikke i fiskekartet – kontakt grunneier" },
 };
 for (const s of Object.values(STATUS)) s.farge = `var(${s.cssVar})`;
+
+// ---------- Fangster ----------
+
+/** Dato fra fangstloggen ('YYYY-MM-DD' eller 'YYYY-MM-DDTHH:MM') som «12. juni 2026, 18:30». */
+export function visDato(s) {
+	if (!s) return "";
+	const d = new Date(s.length === 10 ? `${s}T12:00` : s);
+	return s.length === 10
+		? d.toLocaleDateString("nb", { day: "numeric", month: "short", year: "numeric" })
+		: d.toLocaleString("nb", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+/** Vekt i gram som «450 g» eller «1,2 kg». */
+export const vekt = (g) => (g >= 1000 ? `${(g / 1000).toLocaleString("nb", { maximumFractionDigits: 2 })} kg` : `${g} g`);
+
+/** Vekt og lengde for en fangst, f.eks. «450 g · 32 cm»; tom hvis ingen er ført. */
+export const målAv = (f) => [f.vekt_gram ? vekt(f.vekt_gram) : "", f.lengde_cm ? `${f.lengde_cm.toLocaleString("nb")} cm` : ""].filter(Boolean).join(" · ");

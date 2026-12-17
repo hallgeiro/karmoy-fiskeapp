@@ -1,6 +1,6 @@
 // Personlig fiskedagbok: fangster og erfaringer per vann, med bilder.
 // Alt lagres lokalt i nettleseren (SQLite + OPFS) og virker offline.
-import { esc } from "/felles.js";
+import { esc, målAv, vekt, visDato } from "/felles.js";
 import { batch, eksporterDb, lagreBildefil, query, run } from "/db.js";
 import { alleBilder, bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
 import { artSvg } from "/arter.js";
@@ -21,16 +21,7 @@ const lokalNå = () => {
 	d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
 	return d.toISOString().slice(0, 16);
 };
-const visDato = (s) => {
-	if (!s) return "";
-	const d = new Date(s.length === 10 ? `${s}T12:00` : s);
-	return s.length === 10
-		? d.toLocaleDateString("nb", { day: "numeric", month: "short", year: "numeric" })
-		: d.toLocaleString("nb", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-};
 const MÅNEDER = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"];
-const vekt = (g) => (g >= 1000 ? `${(g / 1000).toLocaleString("nb", { maximumFractionDigits: 2 })} kg` : `${g} g`);
-const målAv = (f) => [f.vekt_gram ? vekt(f.vekt_gram) : "", f.lengde_cm ? `${f.lengde_cm.toLocaleString("nb")} cm` : ""].filter(Boolean).join(" · ");
 const tall = (v) => (v === "" || v == null ? null : Number(String(v).replace(",", ".")));
 const datalist = (id, verdier) => `<datalist id="${id}">${verdier.map((v) => `<option value="${esc(v)}">`).join("")}</datalist>`;
 

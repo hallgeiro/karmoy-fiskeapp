@@ -180,6 +180,22 @@
 .nabo3d .status-prikk { width: 8px; height: 8px; border-width: 1px; }
 .nabo-skjult .nabo3d { visibility: hidden; }
 
+/* Dine fangster: samme 🐟-merke som i det vanlige kartet, så de ikke forveksles med kommunens status */
+.fangst3d {
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+	font-size: 16px;
+	line-height: 26px;
+	text-align: center;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+	cursor: pointer;
+}
+.vann3d .fangst-linje { display: block; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 .melding3d {
 	position: fixed;
 	top: calc(70px + var(--safe-top));
