@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.130):
+  Regnet i 3D ser mer naturlig ut: dråper nær og langt unna med ulik størrelse og fart, tettere når
+  det regner kraftig, ujevnt fordelt og i byger, og det heller med vinden.
+
 - **2026.12.17** (v1.0.128):
   Været vises i 3D, etter samme varsel som Fisketider og for klokkeslettet du har valgt. Når det er
   skyet, blir himmelen grå og skyggene mykere. Når det regner, blir det mørkere og regnet faller over

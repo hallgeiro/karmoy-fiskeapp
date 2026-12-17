@@ -96,6 +96,23 @@ const REGN_MIN_MM = 0.1;
 const REGN_FULL_MM = 3;
 /** Kraftig regn gjør bakken så mye mørkere. */
 const REGN_MØRKE = 0.25;
+/**
+ * Regnlagene fra nær til fjern: flisstørrelse (px, ulike tall så mønstrene ikke går i takt), dråper
+ * per flis ved kraftig regn, lengde og bredde (px), gjennomsiktighet og tid for ett fall (s).
+ * Nære dråper er lengre, sterkere og raskere (eieren 2026-12-17: «for jevnt og uniformt»).
+ */
+const REGN_LAG = [
+	{ str: 223, antall: 8, lengde: [18, 34], bredde: [1, 1.6], alfa: [0.3, 0.65], fall: 0.34 },
+	{ str: 167, antall: 14, lengde: [10, 20], bredde: [0.8, 1.2], alfa: [0.25, 0.5], fall: 0.52 },
+	{ str: 109, antall: 18, lengde: [5, 11], bredde: [0.6, 0.9], alfa: [0.15, 0.35], fall: 0.78 },
+];
+/** Svakt regn har så stor andel av dråpene; resten kommer når det regner kraftigere. */
+const REGN_MIN_TETTHET = 0.35;
+/** Regnet heller høyst så mye (grader) i sterk vind, og så sterk vind (m/s) gir full helling. */
+const REGN_MAKS_SKRÅ = 35;
+const REGN_FULL_VIND_MS = 12;
+/** Regnstyrken rundes til så store steg før dråpene tegnes på nytt. */
+const REGN_STEG = 0.25;
 /** Skydekke (%) for ikonene: delvis skyet fra første, overskyet fra andre (som i Fisketider). */
 const SKY_DELVIS_PST = 25;
 const SKY_OVERSKYET_PST = 75;
@@ -261,7 +278,59 @@ function værTekst(v) {
 /** Vindpila peker dit vinden blåser, sett fra kameraets retning. */
 function snuVindpil() {
 	if (vær?.vindretning == null || !kart) return;
-	$("#vaer3d .vind-pil").style.transform = `rotate(${vær.vindretning + 180 - kart.getBearing()}deg)`;
+	const retning = vær.vindretning + 180 - kart.getBearing();
+	$("#vaer3d .vind-pil").style.transform = `rotate(${retning}deg)`;
+	// Regnet heller dit vinden blåser, sett fra kameraet (bare sidelengs del av vinden)
+	const styrke = Math.min(1, (vær.vind ?? 0) / REGN_FULL_VIND_MS);
+	const skrå = REGN_MAKS_SKRÅ * styrke * Math.sin((retning * Math.PI) / 180);
+	kart.getContainer().querySelector(".regn3d")?.style.setProperty("--skrå", `${skrå.toFixed(1)}deg`);
+}
+
+/** Tilfeldige tall som blir like hver gang (samme dråpemønster), fra et frø. */
+function tilfeldig(frø) {
+	let t = frø >>> 0;
+	return () => {
+		t = (t + 0x6d2b79f5) >>> 0;
+		let x = Math.imul(t ^ (t >>> 15), 1 | t);
+		x ^= x + Math.imul(x ^ (x >>> 7), 61 | x);
+		return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+	};
+}
+
+/**
+ * Ett regnlag som SVG-flis (data-URL) med dråper av ulik lengde, bredde og styrke. Hver dråpe er en
+ * smal stripe som svinner oppover (fart). Dråper som går over nederste kant tegnes også øverst, så
+ * flisen kan gjentas uten skjøt.
+ */
+function regnFlis(lag, tetthet, frø) {
+	const r = tilfeldig(frø);
+	const mellom = ([a, b]) => a + (b - a) * r();
+	let streker = "";
+	for (let i = 0; i < Math.round(lag.antall * tetthet); i++) {
+		const x = r() * lag.str;
+		const y = r() * lag.str;
+		const lengde = mellom(lag.lengde);
+		const bredde = mellom(lag.bredde);
+		const stil = `width="${bredde.toFixed(2)}" height="${lengde.toFixed(1)}" rx="${(bredde / 2).toFixed(2)}" fill-opacity="${mellom(lag.alfa).toFixed(2)}"`;
+		for (const dy of y + lengde > lag.str ? [0, -lag.str] : [0]) streker += `<rect x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" ${stil}/>`;
+	}
+	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${lag.str}" height="${lag.str}"><defs><linearGradient id="d" x2="0" y2="1"><stop offset="0" stop-color="#e4ecff" stop-opacity="0"/><stop offset="1" stop-color="#eef3ff"/></linearGradient></defs><g fill="url(#d)">${streker}</g></svg>`;
+	return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+/** Tegner regnlagene for en regnstyrke 0–1 (tettere dråper ved kraftig regn). */
+let regnTegnet = null;
+function tegnRegn(regnlag, regn) {
+	const steg = avrund(regn, REGN_STEG);
+	if (steg === regnTegnet) return;
+	regnTegnet = steg;
+	const tetthet = REGN_MIN_TETTHET + (1 - REGN_MIN_TETTHET) * steg;
+	regnlag.querySelectorAll(".regn-skrå > i").forEach((el, i) => {
+		const lag = REGN_LAG[i];
+		el.style.backgroundImage = regnFlis(lag, tetthet, i + 1);
+		el.style.setProperty("--h", `${lag.str}px`);
+		el.style.setProperty("--fart", `${lag.fall}s`);
+	});
 }
 
 function visVær(solHøyde) {
@@ -271,6 +340,7 @@ function visVær(solHøyde) {
 	if (regnlag) {
 		regnlag.hidden = !regn;
 		regnlag.style.setProperty("--regn", String(regn));
+		if (regn) tegnRegn(regnlag, regn);
 	}
 	knapp.hidden = !vær;
 	if (!vær) return;
@@ -791,6 +861,7 @@ function lagKart(vann, start) {
 	const regnlag = document.createElement("div");
 	regnlag.className = "regn3d";
 	regnlag.hidden = true;
+	regnlag.innerHTML = `<div class="regn-byge"><div class="regn-skrå">${REGN_LAG.map(() => "<i></i>").join("")}</div></div>`;
 	fargelag.after(regnlag);
 	kart.on("rotate", snuVindpil);
 

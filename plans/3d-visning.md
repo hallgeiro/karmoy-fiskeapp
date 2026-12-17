@@ -127,3 +127,7 @@ klokkeslettet i panelet (timen nærmest):
   2,4 mm i timen, 6 °C, vind 9 m/s fra sørvest …»).
 Uten varsel (aldri hentet og uten nett) vises ikke noe vær. Testet med et falskt varsel (Open-Meteo
 er sperret i testmiljøet), ikke med et ekte.
+- **Regnet mer naturlig (v1.0.130).** Eieren: «regnværet ser for jevnt og uniformt ut». Nå tre lag
+  (nær, midt, fjern; `REGN_LAG`) med dråper av ulik lengde, bredde og styrke som svinner oppover,
+  ulik fart per lag, tettere ved kraftig regn, ujevn tetthet (maske med felt), sakte byger
+  (opacity) og helling med vinden (`--skrå`, sidelengs del av vinden sett fra kameraet).

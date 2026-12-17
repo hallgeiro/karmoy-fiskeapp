@@ -219,26 +219,44 @@
 .vaer3d .vind-pil { transition: transform 0.2s; }
 .vaer3d .vind-tall { font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
 
-/* Regnstriper: et mønster som flyttes nedover (bare transform, så det er billig å tegne) */
+/*
+ * Regn: tre lag med dråper (nær, midt og fjern) med ulik størrelse, styrke og fart, så det ikke ser
+ * jevnt ut. Mønstrene lages i 3d.js (tettere ved kraftig regn). .regn-skrå heller regnet med vinden,
+ * .regn-byge lar styrken variere sakte som byger. Bare transform og opacity animeres (billig å tegne).
+ */
 .regn3d {
 	position: absolute;
 	inset: 0;
 	overflow: hidden;
 	pointer-events: none;
-	opacity: calc(0.35 + 0.65 * var(--regn, 0));
+	opacity: calc(0.45 + 0.55 * var(--regn, 0));
 }
-.regn3d::before {
-	content: "";
+/* Ujevn tetthet: tettere i noen felt og glissent i andre, som når regnet driver i byger */
+.regn-byge {
 	position: absolute;
-	inset: -128px 0 0;
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cg stroke='%23dfe9ff' stroke-width='1.3' stroke-linecap='round' opacity='.7'%3E%3Cpath d='M10 4l-3 14M40 30l-3 14M74 8l-3 14M104 40l-3 14M22 62l-3 14M58 84l-3 14M92 70l-3 14M120 98l-3 14M8 104l-3 14M46 116l-3 10'/%3E%3C/g%3E%3C/svg%3E");
-	animation: regn3d 0.45s linear infinite;
+	inset: 0;
+	animation: regn-byge 9s ease-in-out infinite alternate;
+	-webkit-mask-image: radial-gradient(ellipse 55% 40% at 25% 70%, #000 20%, transparent 100%), radial-gradient(ellipse 50% 45% at 80% 35%, #000 15%, transparent 100%), linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45));
+	mask-image: radial-gradient(ellipse 55% 40% at 25% 70%, #000 20%, transparent 100%), radial-gradient(ellipse 50% 45% at 80% 35%, #000 15%, transparent 100%), linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45));
 }
-@keyframes regn3d {
-	to { transform: translate3d(0, 128px, 0); }
+.regn-skrå { position: absolute; inset: 0 -100%; transform: skewX(var(--skrå, 0deg)); transition: transform 0.6s; }
+.regn-skrå > i {
+	position: absolute;
+	inset: calc(-1 * var(--h, 128px)) 0 0;
+	background-size: var(--h, 128px) var(--h, 128px);
+	animation: regn-fall var(--fart, 0.5s) linear infinite;
+}
+@keyframes regn-fall {
+	to { transform: translate3d(0, var(--h, 128px), 0); }
+}
+@keyframes regn-byge {
+	0% { opacity: 0.65; }
+	35% { opacity: 1; }
+	60% { opacity: 0.8; }
+	100% { opacity: 0.95; }
 }
 @media (prefers-reduced-motion: reduce) {
-	.regn3d::before { animation: none; }
+	.regn-skrå > i, .regn-byge { animation: none; }
 }
 .vann3d .fangst-linje { display: block; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
