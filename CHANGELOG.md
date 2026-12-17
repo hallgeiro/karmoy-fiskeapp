@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.122):
+  Appen starter mye raskere når dekningen er dårlig, f.eks. ved vannet. Før ventet den på nettet
+  for hver fil etter hverandre, og oppstarten kunne ta 15–40 sekunder. Svarer ikke nettet raskt,
+  starter appen nå fra det som er lagret på telefonen (3–5 sekunder), og sier fra med «Tregt nett –
+  viser lagrede vann». Med godt nett er alt som før, og nye versjoner vises med en gang.
+
 - **2026.12.17** (v1.0.120):
   Lysene om natta i 3D står ikke lenger i vannet når du er nær eller flyr rundt, og kartet viser
   ikke lenger lyse firkanter (rutenett) mens nye kartbiter lastes. Lysene er like store og like

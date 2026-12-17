@@ -20,12 +20,17 @@
 //                 { id, type: "lagre-bilde", navn, blob }  → { id }
 //                 { id, type: "slett-bilde", navn }        → { id }
 //                 { id, type: "eksporter-db" }             → { id, bytes }  (Uint8Array)
-// Meldinger ut:   { type: "klar", lagring, sqlite, dataVersjon, importert, frakoblet }
+// Meldinger ut:   { type: "klar", lagring, sqlite, dataVersjon, importert, frakoblet, tregtNett }
 //                 { id, feil } ved feil
 import sqlite3InitModule from "/vendor/sqlite/index.mjs";
 
 const DB_FIL = "/karmoy.sqlite3";
 const SEED_URL = "/data/seed.sql";
+/**
+ * Har vi vann lagret fra før, venter vi høyst så lenge (ms) på å sjekke om det finnes nye. Ved
+ * vannet er dekningen ofte dårlig, og da skal appen starte med de lagrede vannene i stedet for å vente.
+ */
+const SEED_TIDSFRIST = 3000;
 
 let db;
 let sqlite3;
@@ -113,10 +118,13 @@ async function oppdaterData() {
 	let sql;
 	try {
 		// no-cache: revaliderer mot serveren (ETag), så uendret fil koster lite
-		const res = await fetch(SEED_URL, { cache: "no-cache" });
+		const signal = før ? AbortSignal.timeout(SEED_TIDSFRIST) : undefined;
+		const res = await fetch(SEED_URL, { cache: "no-cache", signal });
 		if (!res.ok) throw new Error(`HTTP ${res.status}`);
 		sql = await res.text();
 	} catch (e) {
+		// Tregt nett: bruk vannene vi har, og sjekk på nytt neste gang appen startes
+		if (e.name === "TimeoutError") return { dataVersjon: før, importert: false, frakoblet: false, tregtNett: true };
 		// Uten nett og uten lagrede vann: fangstloggen skal likevel virke
 		return { dataVersjon: før, importert: false, frakoblet: true, ingenVann: !før };
 	}

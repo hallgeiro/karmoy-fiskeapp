@@ -1,12 +1,18 @@
 // Service worker for Karmøy Fiskevann.
 // - App-filene (HTML/JS/CSS) hentes fra nettet først, så en ny versjon vises med
-//   en gang etter publisering. Lagret kopi brukes bare uten nett (eller hvis nettet
-//   bruker mer enn NETT_TIDSFRIST ms – dårlig dekning ved vannene).
+//   en gang etter publisering. Svarer nettet tregt når appen åpnes (dårlig dekning
+//   ved vannene), startes hele appen fra lagret kopi i stedet; se nettFørst.
 // - Fiskevann-data ligger i SQLite/OPFS (db-worker.js), så /data/seed.sql går
 //   rett til nettet; uten nett bruker workeren det som allerede er lagret.
 // - Kartfliser fra Kartverket: lagres etter hvert som du ser på dem (maks MAX_TILES).
-const VERSION = "v11";
+const VERSION = "v12";
 const NETT_TIDSFRIST = 4000;
+/**
+ * Svarer ikke nettet på siden innen så mange ms når appen åpnes, startes appen fra lagret kopi.
+ * Før ventet hver fil for seg på nettet (opptil NETT_TIDSFRIST), etter hverandre, og med dårlig
+ * dekning tok oppstarten 13–50 sekunder (målt 2026-12-17).
+ */
+const TREG_NETT_MS = 1500;
 const SHELL = `shell-${VERSION}`;
 const TILES = "tiles-v1"; // uavhengig av appversjonen, så kartflisene beholdes ved oppdatering
 const MAX_TILES = 800;
@@ -79,9 +85,42 @@ self.addEventListener("fetch", (e) => {
 	e.respondWith(nettFørst(req));
 });
 
-/** App-filer: nettet først (ny versjon med en gang), lagret kopi uten nett. */
+/**
+ * Om appen ble åpnet fra lagret kopi fordi nettet var tregt. Da hentes også resten av filene fra
+ * lagret kopi, så alle filene er fra samme versjon og ingen venter på nettet.
+ */
+let fraLagret = false;
+
+/** Lagret kopi av en app-fil. Sider matches uten «?…», og uten nett faller de tilbake til index.html. */
+async function lagret(cache, req, tilForsiden = false) {
+	if (req.mode !== "navigate") return cache.match(req);
+	return (await cache.match(req, { ignoreSearch: true })) || (tilForsiden ? cache.match("/index.html") : undefined);
+}
+
+/**
+ * App-filer: nettet først (ny versjon med en gang), lagret kopi uten nett. Når appen åpnes og nettet
+ * ikke svarer innen TREG_NETT_MS, brukes lagret kopi av hele appen. Nettsvaret som kommer senere,
+ * lagres ikke, så lagret kopi ikke blir en blanding av to versjoner.
+ */
 async function nettFørst(req) {
 	const cache = await caches.open(SHELL);
+	if (req.mode === "navigate") {
+		const kopi = await lagret(cache, req);
+		fraLagret = false;
+		if (kopi) {
+			const nett = fetch(req).catch(() => null);
+			const svar = await Promise.race([nett, new Promise((løs) => setTimeout(() => løs("treg"), TREG_NETT_MS))]);
+			if (svar === "treg" || !svar?.ok) {
+				fraLagret = true;
+				return kopi;
+			}
+			await cache.put(req, svar.clone());
+			return svar;
+		}
+	} else if (fraLagret) {
+		const kopi = await lagret(cache, req);
+		if (kopi) return kopi;
+	}
 	try {
 		const res = await Promise.race([
 			fetch(req),
@@ -90,10 +129,9 @@ async function nettFørst(req) {
 		if (res.ok) await cache.put(req, res.clone());
 		return res;
 	} catch {
-		const hit =
-			(await cache.match(req, { ignoreSearch: req.mode === "navigate" })) ||
-			(req.mode === "navigate" ? await cache.match("/index.html") : undefined);
-		return hit || Response.error();
+		// Nettet svarte ikke: resten av oppstarten tar lagret kopi med en gang
+		fraLagret = true;
+		return (await lagret(cache, req, true)) || Response.error();
 	}
 }
 

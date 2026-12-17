@@ -4,7 +4,7 @@ const worker = new Worker("/db-worker.js", { type: "module" });
 let nesteId = 1;
 const venter = new Map();
 let klarLøs;
-/** Løses med { lagring, sqlite, dataVersjon, importert, frakoblet, ingenVann? } når databasen er klar. */
+/** Løses med { lagring, sqlite, dataVersjon, importert, frakoblet, tregtNett?, ingenVann? } når databasen er klar. */
 export const klar = new Promise((løs, avvis) => (klarLøs = { løs, avvis }));
 
 worker.onmessage = ({ data }) => {

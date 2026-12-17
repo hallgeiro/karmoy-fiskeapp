@@ -77,7 +77,10 @@ rulles tilbake slik at forrige vanndata beholdes og appen fortsatt virker.
 - `<input type="file" accept="image/*">` uten `capture`, så mobilen tilbyr både kamera og galleri.
 
 ### Service worker (offline)
-- App-filer: **nettet først** (ny versjon vises med en gang), lagret kopi uten nett eller etter 4 s.
+- App-filer: **nettet først** (ny versjon vises med en gang), lagret kopi uten nett. Svarer nettet
+  ikke innen 1,5 s når appen åpnes, startes hele appen fra lagret kopi (`TREG_NETT_MS` i `sw.js`).
+- Vann-data: sjekkes ved oppstart, men har appen vann fra før, ventes det høyst 3 s
+  (`SEED_TIDSFRIST` i `db-worker.js`); ellers brukes de lagrede.
 - Kartfliser fra Kartverket: lagret først, maks 800 fliser, beholdes ved app-oppdateringer.
 - `/data/seed.sql` går rett til nettet; uten nett bruker workeren data som allerede ligger i SQLite.
 - Siden lastes på nytt én gang når en ny versjon tar over (ikke mens et skjema er åpent).
@@ -232,6 +235,10 @@ arten finnes der i dag.
 **Nettet først i service workeren.** «Lagret først» ga raskere oppstart, men telefonen viste
 forrige versjon etter hver oppdatering, og gamle og nye filer kunne blandes. Nettet først med
 4 sekunders frist gir ny versjon med en gang og faller tilbake til lagret kopi ute i terrenget.
+Men fristen gjaldt hver fil for seg, og filene lastes etter hverandre: med dårlig dekning tok
+oppstarten 16–42 s (målt 2026-12-17). Nå avgjøres det én gang, når siden åpnes: svarer nettet
+innen 1,5 s, hentes alt fra nettet; ellers tas hele appen fra lagret kopi (3–5 s), og svaret som
+kommer senere, lagres ikke, så kopien ikke blandes.
 
 **Ingen byggesteg.** Appen er noen få ES-moduler. Uten bundler er det det som ligger i
 `public/` som kjører, og bibliotekene er kopiert inn med fast versjon. Det eneste som lages ved
