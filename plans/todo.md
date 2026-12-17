@@ -29,6 +29,10 @@
       (innen 5 km fra vannet, høyst 40), og antall fangster i vannet under navnet.
 - [x] **Været i 3D** – ferdig i v1.0.128: gråere himmel og mykere skygger når det er skyet, mørkere
       med regnstriper ved regn, og en vindpil med vindstyrke (se [3D-planen](3d-visning.md)).
+- [x] **Beste tid på året per art** – ferdig i v1.0.132: «Årstiden» i Fisketider, «Nå i <måned>» under
+      artene i infoboksen og én linje i «Gode tider i dag». Bare norske kilder (SNL, NJFF, Lovdata), i
+      `public/sesong.js`. Ikke funnet: noe spesielt for Karmøy/Rogaland, regional fredningstid for
+      ørret, og noe om trepigget stingsild.
 - [ ] **Automatisk nettlesertest i «Tester»:** Playwright i GitHub Actions som åpner appen og
       3D-siden og sjekker at konsollen er uten feil. I dag tester «Tester» bare logikken.
 - [ ] **Grenbygg av i Cloudflare** (eieren, ikke kode): Workers → karmoy-fiskeapp → Settings →

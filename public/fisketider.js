@@ -6,6 +6,7 @@ import { leggTilDager, lokalDato } from "./astro.js";
 import { byggDag, byggUke, godeTider, SKY_KLART_PST as SKY_KLART, SKY_SKYET_PST as SKY_SKYET, VIND_GUNSTIG_MS as VIND_GUNSTIG, VIND_KRAFTIG_MS as VIND_KRAFTIG } from "./huggtabell.js";
 import { esc } from "/felles.js";
 import { STED, VARSEL_GYLDIG_MS, hentOgLagreVarsel, lagretVarsel } from "/varsel.js";
+import { MÅNEDER, SESONGARTER, sesongFor, sesongListeHtml } from "/sesong.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
 
@@ -297,6 +298,14 @@ const GUIDE = `<details class="ft-guide">
 </details>`;
 
 // ---------- Visning ----------
+/** Hva norske kilder sier om artene på Karmøy denne måneden, med gytetid (sesong.js). */
+function årstidHtml() {
+	const måned = new Date().getMonth() + 1;
+	return `<h3 class="ft-tittel">Årstiden <small>${MÅNEDER[måned - 1]}</small></h3>
+		${sesongListeHtml(SESONGARTER, måned, { medGyting: true })}
+		<p class="ft-hint muted">Fra Store norske leksikon (SNL), Norges Jeger- og Fiskerforbund (NJFF) og Lovdata. Ingen av kildene gjelder Karmøy spesielt, og lokale fiskeregler kan ha egne fredningstider.</p>`;
+}
+
 function stedHtml() {
 	const lat = STED.lat.toLocaleString("nb", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 	const lng = STED.lng.toLocaleString("nb", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -320,6 +329,7 @@ function tegn() {
 			<tbody>${dager.map(tabellRad).join("")}</tbody>
 		</table></div>
 		<p class="ft-hint muted">Trykk på en dag for å se døgnfiguren for den dagen. Hovedperioder er ±1 time rundt månens høyeste og laveste punkt, biperioder ±30 minutter rundt opp- og nedgang.</p>
+		${årstidHtml()}
 		${GUIDE}
 		<p class="kilde">Sol og måne er regnet ut i appen og stemmer til noen minutter. Lufttrykk, temperatur, vind og skydekke: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</p>`;
 	tegnFigur();
@@ -399,9 +409,14 @@ export function fisketidKortHtml(v) {
 		.map((t) => `<span class="ft-kort-tid"><b>${tid(t.fra)}–${tid(t.til)}</b> ${esc(t.grunner.join(", "))}</span>`)
 		.join("");
 	const vind = dag.vind ? ` Vind ca. ${gradTall(dag.vind.snitt)} m/s${dag.vind.navn ? ` fra ${esc(dag.vind.navn)}` : ""}.` : "";
+	// Årstiden for den første arten i vannet som kildene sier noe om (se sesong.js)
+	const måned = new Date().getMonth() + 1;
+	const art = (v.arter ?? []).find((a) => sesongFor(a, måned) && !sesongFor(a, måned).forbud);
+	const sesong = art ? `<span class="ft-kort-sesong">${esc(art[0].toUpperCase() + art.slice(1))} i ${MÅNEDER[måned - 1]}: ${esc(sesongFor(art, måned).tekst)}</span>` : "";
 	return `<button type="button" class="ft-kort" data-vis-fisketider aria-label="Gode tider ${når}, åpne Fisketider">
 		<span class="ft-kort-tittel">Gode tider ${når}</span>
 		<span class="ft-kort-tider">${liste || "Ingen flere i dag."}</span>
+		${sesong}
 		<span class="ft-kort-mer">${vind ? `${vind.trim()} ` : ""}Se Fisketider ›</span>
 	</button>`;
 }

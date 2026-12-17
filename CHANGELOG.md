@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.132):
+  Når på året er det best å fiske? Fisketider har fått «Årstiden» med hva Store norske leksikon og
+  Norges Jeger- og Fiskerforbund sier om ørret, gjedde, abbor, suter og karpe denne måneden, og når
+  de gyter. Under artene i et vann står «Nå i desember» for artene i vannet, og «Gode tider i dag»
+  har én linje om årstiden. Appen sier også tydelig at ål er fredet og ikke er lov å fiske (siden
+  2009). Kildene gjelder ikke Karmøy spesielt; sjekk alltid lokale regler.
+
 - **2026.12.17** (v1.0.130):
   Regnet i 3D ser mer naturlig ut: dråper nær og langt unna med ulik størrelse og fart, tettere når
   det regner kraftig, ujevnt fordelt og i byger, og det heller med vinden.

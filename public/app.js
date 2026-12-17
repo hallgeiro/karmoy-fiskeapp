@@ -8,6 +8,7 @@ import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRute, innenforOmrådet, lagreStartsted, lesStartsted, ruteTekst } from "/rute.js";
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
+import { MÅNEDER, sesongListeHtml } from "/sesong.js";
 import {
 	antallFor, eksporterBackup, erfaringerHtml, fangsterHtml, importerBackup, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -513,11 +514,13 @@ function åpneVann(v, fane = "info") {
 			<button type="button" class="knapp-stor sekundær" data-merk-sone>Merk som del av fiskekortsone …</button>
 			<div class="alert alert-info"><span class="icon" aria-hidden="true">ℹ</span><div>${BARN_INFO}</div></div>`;
 
+	const måned = new Date().getMonth() + 1;
+	const sesong = sesongListeHtml(v.arter, måned);
 	const arter = `<section class="arter-blokk" aria-label="Arter i vannet"><h3>Arter i vannet</h3>${
 		v.arter.length
 			? `<ul class="arter">${v.arter.map((a) => `<li>${artSvg(a, 112)}<span>${esc(a)}</span>${artFunn(v, a)}</li>`).join("")}</ul>${
 					s.forbud ? `<p class="muted">Artene finnes i vannet, men det er ikke lov å fiske her.</p>` : ""
-				}<p class="arter-kilde">${artKilde(v.arter_kilde)}</p>`
+				}<p class="arter-kilde">${artKilde(v.arter_kilde)}</p>${sesong ? `<div class="sesong"><h4>Nå i ${MÅNEDER[måned - 1]}</h4>${sesong}</div>` : ""}`
 			: `<p class="muted arter-ukjent">Arter ikke registrert – verken kommunens fiskekart eller fiskefunn i GBIF har opplysninger om dette vannet.</p>`
 	}</section>`;
 	const info = `
