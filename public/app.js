@@ -3,7 +3,9 @@
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { artSvg } from "/arter.js";
+import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
+import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRute, innenforOmrådet, lagreStartsted, lesStartsted, ruteTekst } from "/rute.js";
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
 import {
@@ -12,8 +14,6 @@ import {
 } from "/logg.js";
 
 const $ = (sel) => document.querySelector(sel);
-const esc = (s) =>
-	String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const KILDER = {
 	njff: "https://www.njff.no/fiske/fiskeregler",
@@ -64,14 +64,6 @@ function kjøpestedHtml(s) {
 		<a href="${esc(s.lenke || kartsøk(s))}" target="_blank" rel="noopener">${s.lenke ? "Nettside" : "Vis på kart"}</a></li>`;
 }
 
-// Fargene ligger i style.css. Rød er reservert for forbud.
-const STATUS = {
-	fiskekort: { navn: "Fiskekort", farge: "var(--status-fiskekort)", forklaring: "Godkjent fiskevann – kjøp fiskekort" },
-	forbud_vasspest: { navn: "Fiskeforbud", farge: "var(--danger)", forklaring: "Fiskeforbud (vasspest)", forbud: true },
-	forbud_drikkevann: { navn: "Fiskeforbud", farge: "var(--danger)", forklaring: "Fiskeforbud (drikkevann)", forbud: true },
-	forbud_annet: { navn: "Fiskeforbud", farge: "var(--danger)", forklaring: "Fiske ikke tillatt", forbud: true },
-	ukjent_grunneier: { navn: "Ukjent", farge: "var(--status-ukjent)", forklaring: "Ikke i fiskekartet – kontakt grunneier" },
-};
 // Leaflet-polygoner trenger ekte farger, ikke CSS-variabler
 const cssFarge = (v) => getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)).trim();
 
@@ -193,12 +185,12 @@ document.addEventListener("click", (e) => {
 // ---------- Kart ----------
 const KARTLAG_NØKKEL = "kartlag";
 function initMap() {
-	map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: [[58.9, 4.8], [59.7, 5.9]], minZoom: 9 }).fitBounds(KARMOY_BOUNDS);
+	map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: KARMØY_OMRÅDE.map(([lng, lat]) => [lat, lng]), minZoom: 9 }).fitBounds(KARMOY_BOUNDS);
 
 	// Kartverkets topografiske kart (CC BY 4.0). Merk rekkefølgen {z}/{y}/{x}.
 	// crossOrigin: siden bruker COEP require-corp; Kartverket svarer med CORS-header.
 	// Kildene vises bak knappen «© Kilder» ved kartknappene (se index.html)
-	const kart = L.tileLayer("https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png", {
+	const kart = L.tileLayer(KARTVERKET_TOPO_URL, {
 		maxZoom: 18,
 		crossOrigin: true,
 	});

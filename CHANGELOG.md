@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.119):
+  Opprydding i koden: ting som sto flere steder (tekstvask, navn og farger på status,
+  kartområdet og adressen til Kartverkets kart) ligger nå ett sted. Appen skal se ut og virke som
+  før. Øverst i 3D står nå forklaringen på statusen (f.eks. «Godkjent fiskevann – kjøp fiskekort»),
+  som i kartet.
+
 - **2026.12.17** (v1.0.117):
   Skarpere lys om natta i 3D. Lysene er nå lyspunkter, hvite i midten og varme utover, og de
   sterkeste (ca. 1 av 10) har en skarp hvit kjerne og en liten stråleglans når du er nær. Lysene

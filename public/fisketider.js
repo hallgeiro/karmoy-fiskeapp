@@ -4,7 +4,7 @@
 // Reglene ligger i huggtabell.js.
 import { leggTilDager, lokalDato } from "./astro.js";
 import { byggDag, byggUke, godeTider, SKY_KLART_PST as SKY_KLART, SKY_SKYET_PST as SKY_SKYET, VIND_GUNSTIG_MS as VIND_GUNSTIG, VIND_KRAFTIG_MS as VIND_KRAFTIG } from "./huggtabell.js";
-import { esc } from "/logg.js";
+import { esc } from "/felles.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
 

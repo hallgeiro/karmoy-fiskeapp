@@ -33,12 +33,13 @@
 
 ## Opprydding i koden (Claude 2026-12-16)
 
-Liten opprydding (anbefalt, appen skal se ut og virke som før):
-- [ ] Samle `esc()` (finnes i `public/app.js`, `public/logg.js` og `public/3d.js`) i én felles fil.
-- [ ] Samle statusnavn og farger (`STATUS` i `public/app.js` og `public/3d.js`).
-- [ ] Samle grensene for kartområdet (`KARMOY_BOUNDS`/`maxBounds` i `app.js`, `KARMØY_GRENSER` i
+Liten opprydding (anbefalt, appen skal se ut og virke som før). Gjort i v1.0.119: felles ting
+ligger i `public/felles.js` (`esc`, `STATUS`, `KARMØY_OMRÅDE`), Kartverket-adressen i `vannkart.js`.
+- [x] Samle `esc()` (finnes i `public/app.js`, `public/logg.js` og `public/3d.js`) i én felles fil.
+- [x] Samle statusnavn og farger (`STATUS` i `public/app.js` og `public/3d.js`).
+- [x] Samle grensene for kartområdet (`KARMOY_BOUNDS`/`maxBounds` i `app.js`, `KARMØY_GRENSER` i
       `3d.js`, `RUTE_OMRÅDE` i `rute.js`) og Kartverket-adressen (`app.js` og `vannkart.js`).
-- [ ] Rett den utdaterte kommentaren i `public/3d.js` (ved «Stopp «Fly rundt» når brukeren tar på
+- [x] Rett den utdaterte kommentaren i `public/3d.js` (ved «Stopp «Fly rundt» når brukeren tar på
       kartet selv»): den nevner `setBearing`, men «Fly rundt» bruker nå `easeTo`.
 
 Kan vente:
