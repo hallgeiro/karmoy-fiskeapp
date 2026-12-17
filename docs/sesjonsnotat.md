@@ -8,10 +8,72 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-16 (slutt på økta)
+## Start her neste sesjon: Oppsummering 2026-12-17 (slutt på økta)
 
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
 vil gjøre.
+
+**Live:** v1.0.136 på <https://karmoyfiske.hallgeirolsen.com> (commit 677da39, sjekket med
+`versjon.json` 2026-12-17). Alle punktene eieren ba om i dag er gjort, og lista i
+[plans/todo.md](../plans/todo.md) er oppdatert.
+
+**Bekreftet av eieren 2026-12-17:**
+- Lysprikker i vannet og rutenett ved start av «Fly rundt» er rettet (PR #44, eieren: «ser bra ut
+  nå»). Årsaker: innsjøfargen på zoom 16 i Kartverkets kart (220,242,242) ble ikke kjent igjen;
+  grove fliser var lysere enn fine og ble vist forstørret mens nye fliser lastet; gløden ble kuttet
+  i flisekanten. Nå: lik størrelse på alle zoomnivåer, lys fra nabocellene, vannmaske som visker ut
+  alt lys over vann (`vannMaske` i `vannkart.js`).
+
+**Gjort i dag, ikke bekreftet av eieren** (testet med Playwright på mobil og bred skjerm, lys og mørk):
+- PR #41 «Gode tider i dag» i infoboksen. PR #42 kompakt 3D-panel som folder seg sammen under flyging.
+- PR #43 skarpere NASA-lys, høyder ×1,8 (10 % mindre), «Fly veien» fortsetter med «Fly rundt».
+- PR #44 også: opprydding (`public/felles.js`: `esc`, `STATUS`, `KARMØY_OMRÅDE`).
+- PR #45 rask oppstart ved dårlig dekning: 16 s → 3,3 s og 42 s → 4,7 s (målt på live). Service
+  workeren tar hele appen fra lagret kopi når nettet ikke svarer innen 1,5 s; vann-data venter høyst 3 s.
+- PR #46 gangtid i terrenget (DNTs 3,5 km/t, uten stigning og pauser).
+- PR #47 dine fangster i 3D (🐟 der fiskeplassen er lagret, antall under navnet).
+- PR #48 været i 3D (skyer, regn, vindpil; varselet i `public/varsel.js`, nå med nedbør). Eieren så
+  det live og syntes regnet var for jevnt; PR #49 gjorde regnet ujevnt (tre lag, byger, helling med
+  vinden). Ikke sett av eieren etter #49. Testet med ekte varsel bare én gang (Open-Meteo svarer 429
+  til testmiljøet etter noen få kall).
+- PR #50 beste tid på året per art fra SNL, NJFF og Lovdata (`public/sesong.js`), og at ål er fredet.
+  Ikke funnet: noe for Karmøy/Rogaland spesielt, regional fredningstid, stingsild.
+- PR #51 nettlesertester (Playwright, `e2e/`) i sjekken «Tester»: 16 av 16 grønne på GitHub.
+
+**Venter på eieren:**
+- Prøv på telefonen (lukk appen helt først): oppstart ved vannet, gangtid, fangster og vær i 3D,
+  regnet, «Årstiden» i Fisketider.
+- Slett gamle `claude/…`-grener på GitHub (proxyen her kan ikke slette grener), særlig
+  `claude/flyfoto` og `claude/plan-uten-nett`.
+- Slå av grenbygg i Cloudflare (Workers → karmoy-fiskeapp → Settings → Build → Branch control), så
+  «Workers Builds» ikke gir rødt kryss på pull requester.
+- Vurder å slå av Cloudflare Web Analytics hvis den ikke brukes (hentes ved hver oppstart).
+- Forny **begge** Esri-nøklene før **15.12.2027** (se under).
+
+**Forslag til neste steg (eieren bestemmer):** stigning i gangtiden i 3D (DNT: +15 min per 100 m),
+minifisert SQLite (−90 kB første gang), dele `public/3d.js` (nå 1017 linjer), og resten i
+[plans/todo.md](../plans/todo.md).
+
+**Skymiljøet «om-sorg»** fikk i dag også `api.open-meteo.com`, `snl.no`, `njff.no`, `www.njff.no`,
+`www.miljodirektoratet.no`, `tips.inatur.no` og `www.inatur.no` (eieren godkjente).
+
+**Lærdom 2026-12-17:**
+- Feil som hurtigbufres, gir feil som «kommer og går». `hentKartPiksler` husket en mislykket
+  henting og tegnet da lys uten vannmaske. Husk aldri feil; prøv igjen og begrens samtidige kall.
+- MapLibre viser grove fliser forstørret mens fine lastes. Laget må se likt ut på alle zoomnivåer,
+  ellers blir det rutenett. Tegn også det som rekker inn fra nabofliser.
+- Kartverkets farger er ulike per zoomnivå (innsjø, tekst). Sjekk fargene på alle nivåene som brukes.
+- «Nettet først» med frist per fil ga lang oppstart med dårlig dekning, fordi filene lastes etter
+  hverandre. Mål med forsinkelse på serveren (Playwright `context.route`), og vent til service
+  workeren styrer siden før «andre besøk» måles.
+- Open-Meteo gir 429 til testmiljøet etter noen kall: test med falskt varsel (se `e2e/hjelp.mjs`).
+- WebFetch følger nettverkslisten i miljøet; legg til verter med update_environment.
+- `npm run dev &` i et vanlig skall stopper når kommandoen er ferdig; start den med
+  `run_in_background`.
+- Nettlesertester av 3D på GitHub: vent til kartet er lastet (statuslinja), ikke til alt er tegnet
+  («3d-klar» tok over ett minutt med SwiftShader).
+
+## Tidligere: Oppsummering 2026-12-16 (slutt på økta)
 
 **Live:** v1.0.108 på <https://karmoyfiske.hallgeirolsen.com> (commit cbe8882, sjekket med
 `versjon.json` 2026-12-16 kl. 19.43 UTC).
@@ -130,6 +192,10 @@ Se [../plans/todo.md](../plans/todo.md) for hele gjøremålslista. Kort:
 | «Se i 3D» med sol, nattlys og «Fly rundt» | Live (v1.0.85–v1.0.106) |
 | Veien til vannet i kart og 3D, «Fly veien» | Live (v1.0.94–v1.0.106) |
 | Fiskeanimasjoner i infoboksen | Live (v1.0.91–v1.0.98) |
+| «Gode tider i dag», årstiden per art, ål fredet | Live (v1.0.114, v1.0.133) |
+| Rask oppstart ved dårlig dekning | Live (v1.0.123) |
+| Gangtid, fangster og vær i 3D | Live (v1.0.125–v1.0.131) |
+| Nettlesertester i «Tester» | Live (v1.0.136) |
 
 ## Oppstartsprompt
 
