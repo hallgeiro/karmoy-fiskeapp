@@ -28,7 +28,11 @@ grunneier». Arter (GBIF), Fisketider, veien, 3D, loggen og årstiden virker lik
 | Nord-Rogaland og Sunnhordland Friluftsråd, brosjyre «Fritidsfiske» (2013) | Ifølge søkeresultat: fiskevann i Bokn (bl.a. Gunnarstadvatnet, Vatnalandsvatnet, Middagsvatnet); fiske og parkering etter avtale med grunneier | Ikke lest. nrshf.no har utløpt sikkerhetssertifikat, og kopien på docplayer.me stenger for automatisk lesing. Trenger PDF-en. |
 | inatur.no | Fant ikke fiskekort for Bokn (siden krever JavaScript, og søk ga ingen treff) | Ikke bekreftet |
 | mittfiske.no | Boknabergvatnet: ål, ørret, røye; «kjøre helt frem» | Nei – brukerskrevet, ikke kilde for status |
+| finnfisk.no/fiske/bokn (eieren foreslo, lest 2026-12-17) | 13 navngitte vann fra NVEs innsjødatabase (største: Vatnalandsvatnet 0,43 km², Gunnarstadvatnet, Ulvåna); arter i GBIF for kommunen: ørret og laks; «fiskekorttilbud i nærheten: 0 av 13» (inatur); vassdrag «Kyst Nedstrand-Haugesund-Tittelsnes». Gjengir ikke regler eller fiskerett. | Som pekepinn. Finnfisk samler åpne data; vi bør hente fra kildene selv (NVE, GBIF, inatur), ikke kopiere siden. |
 | Statsforvalteren i Rogaland | Generelle regler (fiskekort fra fiskerettshaver, gratis for barn under 16 år 1. januar–20. august) | Ja, generelt |
+
+**NVEs innsjødatabase** (åpne data, NLOD) har navn, omriss, høyde og areal for alle innsjøer. Den kan
+erstatte Overpass i importen og gi omriss av vannene (se [osm-omriss.md](osm-omriss.md)) – må sjekkes.
 
 **Konklusjon for Bokn:** vannene kan legges inn med arter fra GBIF, men status blir «Ukjent –
 kontakt grunneier». Det stemmer med det brosjyren ser ut til å si (fiske etter avtale med
