@@ -10,6 +10,7 @@ import {
 	RUTE_FARGE, RUTE_KANT, avstandM, heleLinja, hentPosisjon, hentRute, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteSomGeojson, ruteTekst,
 } from "/rute.js";
 import { lagNattlysFlis } from "/nattlys.js";
+import { lagTerrengFlis } from "/terreng.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
@@ -27,6 +28,8 @@ const TERRENG_FORSTERKNING = 1.8;
 // Svarer med Access-Control-Allow-Origin: *, så det virker med COEP require-corp.
 const NATTLYS_URL = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Night_Lights/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png";
 const NATTLYS_PROTOKOLL = "nattlys";
+/** Høydeflisene går via terreng.js, som retter feilpunkter (dype groper i sjøen). */
+const TERRENG_PROTOKOLL = "terreng";
 /**
  * Lysprikkene lages ned til zoom 16, så de er skarpe også nært (husene ligger fortsatt på et
  * rutenett med ca. 40 m mellom mulige hus); dypere zoom forstørrer dem.
@@ -417,6 +420,12 @@ async function hentNattlys(params) {
 	return { data: await lagNattlysFlis(NATTLYS_URL, z, x, y, KARTVERKET_TOPO_URL) };
 }
 
+/** Høydeflis fra Terrarium, med feilpunktene rettet (se terreng.js). */
+async function hentTerreng(params) {
+	const [z, x, y] = params.url.slice(`${TERRENG_PROTOKOLL}://`.length).split("/").map(Number);
+	return { data: await lagTerrengFlis(TERRENG_URL, z, x, y) };
+}
+
 /** Kort tekst om sola (én linje i panelet) for en høyde og kompassretning i grader. */
 function solTekst(høyde, azimut) {
 	if (høyde >= 1) return `Sola ${Math.round(høyde)}° i ${kompass(azimut)}`;
@@ -790,9 +799,9 @@ function lagStil(vann) {
 		transition: { duration: 0, delay: 0 },
 		sources: {
 			flyfoto: { type: "raster", tiles: [ESRI_FLYFOTO_URL], tileSize: 256, maxzoom: 19, attribution: KILDE_FLYFOTO },
-			terreng: { type: "raster-dem", tiles: [TERRENG_URL], encoding: "terrarium", tileSize: 256, maxzoom: TERRENG_MAKS_ZOOM, attribution: KILDE_TERRENG },
+			terreng: { type: "raster-dem", tiles: [`${TERRENG_PROTOKOLL}://{z}/{x}/{y}`], encoding: "terrarium", tileSize: 256, maxzoom: TERRENG_MAKS_ZOOM, attribution: KILDE_TERRENG },
 			// MapLibre anbefaler egen kilde for skyggelegging, med de samme flisene
-			skygge: { type: "raster-dem", tiles: [TERRENG_URL], encoding: "terrarium", tileSize: 256, maxzoom: TERRENG_MAKS_ZOOM },
+			skygge: { type: "raster-dem", tiles: [`${TERRENG_PROTOKOLL}://{z}/{x}/{y}`], encoding: "terrarium", tileSize: 256, maxzoom: TERRENG_MAKS_ZOOM },
 			nattlys: {
 				type: "raster",
 				tiles: [`${NATTLYS_PROTOKOLL}://{z}/{x}/{y}`],
@@ -841,6 +850,7 @@ function lagStil(vann) {
 
 function lagKart(vann, start) {
 	maplibregl.addProtocol(NATTLYS_PROTOKOLL, hentNattlys);
+	maplibregl.addProtocol(TERRENG_PROTOKOLL, hentTerreng);
 	kart = new maplibregl.Map({
 		container: "kart3d",
 		style: lagStil(vann),
