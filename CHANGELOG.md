@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.141):
+  Fisketider bruker «lang månetid» og «kort månetid» i stedet for «hovedperiode» og «biperiode», som
+  var uklare ord. Lang månetid er rundt at månen står høyest eller lavest, kort månetid rundt at den
+  går opp eller ned.
+
 - **2026.12.17** (v1.0.139):
   Fisketider sier nå hva som er dagens beste vinduer. Øverst står «Beste vinduer» med tidene og
   hvorfor (grålysning, skumring, månen, fallende trykk, lett vind), og ★ ved den eller de beste.

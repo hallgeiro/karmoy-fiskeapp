@@ -253,7 +253,7 @@ export function byggDag({ dato, tidssone, breddegrad, lengdegrad, varsel }) {
 }
 
 /**
- * Dagens gode tider til infoboksen: grålysning, skumring, månens hovedtider og (i kaldt vær) midt
+ * Dagens gode tider til infoboksen: grålysning, skumring, lang månetid og (i kaldt vær) midt
  * på dagen. Overlappende tider slås sammen med alle grunnene, sortert etter tid, og bare tider som
  * ikke er over ved `nå` (ms) tas med.
  *

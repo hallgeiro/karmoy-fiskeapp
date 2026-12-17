@@ -208,8 +208,8 @@ function figurSvg(dag, bredde) {
 	bane(
 		"Måne",
 		spor() +
-			dag.måne.bi.map((p) => bånd(p.fra, p.til, "ft-mane-bi", `Biperiode: ${MÅNE_TYPE[p.type]} ${tid(p.midt)}`)).join("") +
-			dag.måne.hoved.map((p) => bånd(p.fra, p.til, "ft-mane-hoved", `Hovedperiode: ${MÅNE_TYPE[p.type]} ${tid(p.midt)}`)).join(""),
+			dag.måne.bi.map((p) => bånd(p.fra, p.til, "ft-mane-bi", `Kort månetid: ${MÅNE_TYPE[p.type]} ${tid(p.midt)}`)).join("") +
+			dag.måne.hoved.map((p) => bånd(p.fra, p.til, "ft-mane-hoved", `Lang månetid: ${MÅNE_TYPE[p.type]} ${tid(p.midt)}`)).join(""),
 	);
 
 	// Timeakse: en strek hver tredje time, med klokkeslett i stedets tid
@@ -272,7 +272,7 @@ function figurForklaring(dag) {
 	const hoved = dag.måne.hoved.map((p) => `${periode(p)} (${MÅNE_TYPE[p.type]})`).join(", ");
 	const bi = dag.måne.bi.map((p) => `${periode(p)} (${MÅNE_TYPE[p.type]})`).join(", ");
 	punkter.push(
-		`<li><span class="ft-prikk ft-mane-hoved"></span><span><strong>Måne:</strong> ${hoved ? `hovedperiode ${hoved}` : "ingen hovedperiode i dag"}${bi ? `; biperiode ${bi}` : ""}.
+		`<li><span class="ft-prikk ft-mane-hoved"></span><span><strong>Måne:</strong> ${hoved ? `lang månetid ${hoved}` : "ingen lang månetid i dag"}${bi ? `; kort månetid ${bi}` : ""}.
 			<small class="muted">Månen har svakere faglig belegg enn lys og trykk – bruk den som et ekstra hint.</small></span></li>`,
 	);
 	return `<ul class="ft-forklaring">${punkter.join("")}</ul>`;
@@ -301,8 +301,8 @@ function tabellRad(dag) {
 		${celle("Lufttrykk", trykk, "ft-trykkcelle")}
 		${celle("Vær (dagslys)", vær, "ft-vær")}
 		${celle("Måne", `${månefaseSvg(dag.måne.fase, dag.måne.lyst)}<span>${Math.round(dag.måne.lyst * 100)} %</span>`, "ft-fase")}
-		${celle("Månens hovedperioder", måne(dag.måne.hoved))}
-		${celle("Månens biperioder", måne(dag.måne.bi))}
+		${celle("Lang månetid", måne(dag.måne.hoved))}
+		${celle("Kort månetid", måne(dag.måne.bi))}
 	</tr>`;
 }
 
@@ -310,13 +310,13 @@ const GUIDE = `<details class="ft-guide">
 	<summary>Slik bruker du tabellen</summary>
 	<p class="muted">Dette er tommelfingerregler fra fiskere, ikke noe fasitsvar. Bruk tabellen til å velge <em>når</em> du drar, og se på forholdene ved vannet for å velge <em>hvordan</em>.</p>
 	<dl>
-		<dt>Beste vinduer</dt><dd>Øverst står dagens gode tider: grålysning, skumring, månens hovedtider og (i kaldt vær) midt på dagen, med været som gjør dem bedre (fallende trykk, lett vind) eller dårligere (kraftig vind). ★ markerer den eller de beste: grålysning og skumring teller mest, månen minst. Er alle like gode, får ingen stjerne. Vær som gjelder hele dagen, står én gang til slutt.</dd>
+		<dt>Beste vinduer</dt><dd>Øverst står dagens gode tider: grålysning, skumring, månen høyest og lavest (lang månetid) og (i kaldt vær) midt på dagen, med været som gjør dem bedre (fallende trykk, lett vind) eller dårligere (kraftig vind). ★ markerer den eller de beste: grålysning og skumring teller mest, månen minst. Er alle like gode, får ingen stjerne. Vær som gjelder hele dagen, står én gang til slutt.</dd>
 		<dt>Lys</dt><dd>Grålysning og skumring er ofte de mest pålitelige periodene, særlig for ørret, abbor og gjedde. Fisken er mer aktiv når lyset skifter.</dd>
 		<dt>Lufttrykk</dt><dd>Værskifte og ustabilt vær gir ofte godt fiske, særlig for ørret og gjedde, så fallende trykk før et skifte kan være bra. Abbor liker oftere stabilt vær og høytrykk, og kan bli mindre aktiv når trykket faller. Sterkt og raskt stigende trykk gjør ofte fisken kresen.</dd>
 		<dt>Vanntemperatur</dt><dd>I kaldt vann (omtrent under 5 °C) er fisken tregere, og midt på dagen, når vannet er varmest, kan også være bra – i tillegg til grålysning og skumring. I varmt sommervann er tidlig morgen og sen kveld best, og fisken står gjerne dypere midt på dagen. Tabellen kjenner bare lufttemperaturen, så sjekk vannet selv hvis du kan.</dd>
 		<dt>Vind</dt><dd>Litt vind som kruser overflaten er nesten alltid bra: fisken blir mindre var, og vind inn mot land virvler opp næring, særlig på grunt og klart vann. Helt blankt vann gjør fisken var. Nordavind regnes ofte som minst gunstig, særlig for ørret og røye i fjellet, fordi kald vind gjør insektene mindre aktive, mens sør og sørøst ofte gir best fiske. Er det veldig varmt, kan likevel kald nordavind gjøre sørsiden (pålandsvind) best. Kraftig vind (rundt 10 m/s og mer) er mer en sikkerhetssak. Tabellen viser værvarselets vind. På vannet kan retning og styrke bli en annen på grunn av terreng og bukter, og vinden virker gjerne først noen timer etter at den har skiftet.</dd>
 		<dt>Skydekke</dt><dd>Overskyet vær gir jevnt lys, og fisken er mindre var, også midt på dagen. Klarvær og sterk sol gjør ofte fisket tregere midt på dagen, særlig i klare vann, der ørreten trekker dypere eller til skygge. Abbor tåler sol bedre og liker gjerne stabilt vær. Bruk skydekke som et lite pluss, ikke som fasit.</dd>
-		<dt>Måne</dt><dd>Månens betydning er svakest dokumentert. Bruk den som et ekstra hint når lys og trykk allerede peker i samme retning.</dd>
+		<dt>Måne</dt><dd>Lang månetid (±1 time rundt at månen står høyest eller lavest) regnes som sterkest, kort månetid (±30 minutter rundt at den går opp eller ned) som svakere. Månens betydning er likevel svakest dokumentert. Bruk den som et ekstra hint når lys og trykk allerede peker i samme retning.</dd>
 	</dl>
 	<p class="muted">Sjekk alltid fiskekort og regler for vannet under «Kart» og «Regler &amp; kort» før du fisker.</p>
 </details>`;
@@ -349,10 +349,10 @@ function tegn() {
 		<div id="ft-forklaring">${dag ? figurForklaring(dag) : ""}</div>
 		<h3 class="ft-tittel">Huggtabell – de neste tre dagene</h3>
 		<div class="ft-tabell-ramme"><table class="ft-tabell">
-			<thead><tr><th scope="col">Dag</th><th scope="col">Grålysning</th><th scope="col">Skumring</th><th scope="col">Lufttrykk</th><th scope="col">Vær</th><th scope="col">Måne</th><th scope="col">Hovedperioder</th><th scope="col">Biperioder</th></tr></thead>
+			<thead><tr><th scope="col">Dag</th><th scope="col">Grålysning</th><th scope="col">Skumring</th><th scope="col">Lufttrykk</th><th scope="col">Vær</th><th scope="col">Måne</th><th scope="col">Lang månetid</th><th scope="col">Kort månetid</th></tr></thead>
 			<tbody>${dager.map(tabellRad).join("")}</tbody>
 		</table></div>
-		<p class="ft-hint muted">Trykk på en dag for å se døgnfiguren for den dagen. Hovedperioder er ±1 time rundt månens høyeste og laveste punkt, biperioder ±30 minutter rundt opp- og nedgang.</p>
+		<p class="ft-hint muted">Trykk på en dag for å se døgnfiguren for den dagen. Lang månetid er ±1 time rundt månens høyeste og laveste punkt, kort månetid ±30 minutter rundt opp- og nedgang (i eldre huggtabeller kalt hoved- og biperioder).</p>
 		${årstidHtml()}
 		${GUIDE}
 		<p class="kilde">Sol og måne er regnet ut i appen og stemmer til noen minutter. Lufttrykk, temperatur, vind og skydekke: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</p>`;
