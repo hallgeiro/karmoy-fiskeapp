@@ -213,6 +213,24 @@ describe("GBIF-arter", () => {
 		expect(rader[0].arter_gbif).toEqual({ ørret: [1998, 2024, 2], ål: [null, null, 1] });
 		expect(rader[1]).toMatchObject({ arter: "abbor", arter_kilde: "gbif" });
 	});
+
+	it("funn uten oppgitt nøyaktighet kobles bare når de ligger nær vannets punkt (NINA Vanndata fisk)", () => {
+		const funn = [
+			{ art: "ørret", lat: 59.26545, lng: 5.1989, usikkerhet: null, lokalitet: "Ukjent", datasett: "nina", år: 1993 }, // ca. 5 m unna
+			{ art: "røye", lat: 59.2235, lng: 5.2935, usikkerhet: null, lokalitet: "Ukjent", datasett: "nina", år: 1993 }, // ca. 190 m unna
+		];
+		const { perVann } = gbifArterPerVann(funn, vann);
+		expect([...perVann.get("s1").keys()]).toEqual(["ørret"]);
+		expect(perVann.has("s2")).toBe(false);
+	});
+
+	it("stedsnavnet vinner over et annet vann som ligger nærmere", () => {
+		const tre = [...vann, { id: "s3", navn: "Fosenvatnet", lat: 59.26545, lng: 5.1989, arter: null }];
+		const funn = [{ art: "ørret", lat: 59.26546, lng: 5.1989, usikkerhet: null, lokalitet: "Tjøsvollvatnet", datasett: "nina", år: 1993 }];
+		const { perVann } = gbifArterPerVann(funn, tre);
+		expect(perVann.has("s1")).toBe(true);
+		expect(perVann.has("s3")).toBe(false);
+	});
 });
 
 describe("seed.sql", () => {

@@ -288,10 +288,16 @@ export function vannFraSsr(ssr) {
 // ============================================================================
 // Fiskefunn i og rundt kommunen. Et funn kobles til et vann når stedsnavnet nevner
 // vannet (innen 3 km), eller når det ligger innen 250 m fra vannets punkt og har
-// koordinatnøyaktighet på 250 m eller bedre. Rene sjøarter tas ikke med.
+// koordinatnøyaktighet på 250 m eller bedre. Funn uten oppgitt nøyaktighet kobles når de
+// ligger innen GBIF_UTEN_NØYAKTIGHET_M fra vannets punkt: NINA Vanndata fisk har punkt midt i
+// vannet uten nøyaktighet, og stedsnavnet er ofte «Ukjent» eller stavet annerledes
+// («Spannevatnet», «Midtre Fotvatnet»); de bommet før (funnet via Pelgo 2026-12-17).
+// Rene sjøarter tas ikke med.
 // Data: GBIF.org, CC BY 4.0 (datasettene er listet i seed.sql).
 
 const GBIF = "https://api.gbif.org/v1";
+/** Funn uten oppgitt koordinatnøyaktighet kobles bare når de ligger så nær vannets punkt. */
+const GBIF_UTEN_NØYAKTIGHET_M = 100;
 export const GBIF_ARTER = {
 	"Salmo trutta": "ørret",
 	"Salvelinus alpinus": "røye",
@@ -350,13 +356,18 @@ export function gbifArterPerVann(funn, vann) {
 	const brukt = new Set();
 	for (const f of funn) {
 		const lok = løsStamme(String(f.lokalitet ?? "").split(",")[0].trim());
-		let beste = null;
+		// Treffer stedsnavnet et vann, går funnet dit, selv om et annet vanns punkt ligger nærmere
+		// (f.eks. «Nedre Helgalandsvatnet» nær punktet for Fosenvatnet). Ellers det nærmeste vannet.
+		let navnBeste = null;
+		let nærBeste = null;
 		for (const v of vann) {
 			const d = avstandMeter([f.lat, f.lng], [v.lat, v.lng]);
 			const navnTreff = lok.length >= 3 && lok === løsStamme(v.navn) && d < 3000;
-			const nær = d <= 250 && (f.usikkerhet ?? Infinity) <= 250;
-			if ((navnTreff || nær) && (!beste || d < beste.d)) beste = { v, d };
+			const nær = f.usikkerhet == null ? d <= GBIF_UTEN_NØYAKTIGHET_M : d <= 250 && f.usikkerhet <= 250;
+			if (navnTreff && (!navnBeste || d < navnBeste.d)) navnBeste = { v, d };
+			if (nær && (!nærBeste || d < nærBeste.d)) nærBeste = { v, d };
 		}
+		const beste = navnBeste ?? nærBeste;
 		if (!beste) continue;
 		if (!perVann.has(beste.v.id)) perVann.set(beste.v.id, new Map());
 		const arter = perVann.get(beste.v.id);
