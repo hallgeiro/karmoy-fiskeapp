@@ -80,9 +80,9 @@ Kan vente:
 
 ## Venter på noe
 
-- [ ] **Flere kommuner på Haugalandet** – [plan](haugalandet.md). Bokn: trenger friluftsrådets
-      brosjyre «Fritidsfiske» (PDF) eller svar fra kommunen om fiskeretten; ellers blir status «ukjent».
-
+- [ ] **Flere kommuner på Haugalandet** – planer og kildesjekk ligger i eget repo,
+      [haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp), så det ikke blandes
+      inn i Karmøy-appen ennå (eieren 2026-12-17).
 - [ ] **Omriss av vann fra OpenStreetMap** – [plan](osm-omriss.md). Importen må kjøres fra en
       maskin der Overpass svarer.
 - [ ] **Finn grunneier** – [plan](finn-grunneier.md). Venter på nettverkstilgang til Geonorge og
