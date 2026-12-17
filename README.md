@@ -41,7 +41,8 @@ Krever Node 22+.
 ```bash
 npm ci
 npm run dev        # http://localhost:8787
-npm test
+npm test           # logikken (vitest)
+npm run test:nettleser  # appen og 3D i Chromium (Playwright, e2e/)
 npm run vann:hent  # oppdater vann og arter
 npm run deploy     # publiser til Cloudflare
 ```

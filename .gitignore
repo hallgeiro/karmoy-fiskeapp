@@ -168,3 +168,7 @@ dist
 
 # Genereres ved publisering (scripts/versjon.mjs)
 public/versjon.json
+
+# Nettlesertestene (npm run test:nettleser)
+test-results/
+playwright-report/
