@@ -55,3 +55,13 @@ vannet, med blå tekst (0,92,230) og en nesten hvit kant (225–251,254,254); h�
 (skravur 154,203,231). Vannsjekken er flyttet til `public/vannkart.js` (`erVannPiksel`, `erIVann`):
 9 punkter i ring på 5 piksler, vann ved minst 4, og tekst, tekstkant og myr teller som vann. Blå
 offentlige bygg (90,135,222) teller ikke. Testet: Tjøsvollvatnet fritt for prikker, Kopervik som før.
+
+## Skarpere lys (v1.0.117)
+Eieren: «lyset fra NASA skulle hatt noen som var enda skarpere». Årsaker og endringer:
+- Fargelaget over kartet (CSS) mørknet også lysene til ca. en tredjedel. Nå ligger mørket i
+  flyfotoets `raster-brightness-max` (i steg på 0,05, `LYSSTYRKE_STEG`), og bare halve fargetonen
+  (`TONE_OVER_LYS`) ligger over lysene.
+- Lysflisene lages ned til zoom 16 (`NATTLYS_MAKS_ZOOM`); radius vokser lineært med zoom fra 14.
+- Hvert lys er en radial gradient (hvitt → lysfarge → gjennomsiktig) i stedet for en flat skive;
+  styrke over 0,9 (`SKARPT_LYS`) får hvit kjerne og stråleglans fra zoom 15 (`tegnGlans`).
+- NASA-gløden er dempet (`DIS_STYRKE` 0,22 → 0,1); den ga brunlig bakke og synlige flisekanter.

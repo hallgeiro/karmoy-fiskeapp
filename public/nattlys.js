@@ -23,7 +23,7 @@ const SPENN = 0.6;
 /** Høyst denne andelen av cellene får lys, selv midt i byen. */
 const MAKS_ANDEL = 0.55;
 /** Hvor mye av NASA-gløden som blir igjen under prikkene. */
-const DIS_STYRKE = 0.22;
+const DIS_STYRKE = 0.1;
 const DIS_FARGE = "#ffb45c";
 /** Varme lysfarger: gatelys, vinduer og lysere LED. */
 const FARGER = ["#ffe2a8", "#ffc978", "#fff6e0"];
@@ -35,9 +35,16 @@ const STØRRELSE_MAKS = 2.2;
 const STYRKE_MIN = 0.35;
 /** Hvor mye sterkere og større prikkene blir der NASA-lyset er sterkt (sentrum) enn i utkanten. */
 const SENTRUM_TILLEGG = 0.35;
-/** Prikker sterkere enn dette får en nesten hvit kjerne. */
-const STERK_KJERNE = 0.75;
+/** Hvitt i midten av lysene. */
 const KJERNE_FARGE = "#fffbef";
+/**
+ * De aller sterkeste lysene (ca. 1 av 10) tegnes ekstra skarpt: større hvit kjerne og, når du er
+ * nær (zoom 15+), en liten stråleglans som et gatelys om natta (eieren 2026-12-17: «noen enda skarpere»).
+ */
+const SKARPT_LYS = 0.9;
+/** Radius (piksler) for et lys med størrelse 1 på zoom 14. */
+const GRUNN_RADIUS = 1.5;
+const GLANS_ZOOM = 15;
 
 // ---------- Ren logikk (testes i test/nattlys.spec.mjs) ----------
 
@@ -150,13 +157,40 @@ export async function lagNattlysFlis(urlMal, z, x, y, kartUrlMal) {
 	return ut.arrayBuffer();
 }
 
+/** «#rrggbb» som rgba-farge med gjennomsiktighet a (0–1), til fargeoverganger. */
+function medAlfa(hex, a) {
+	const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+	return `rgba(${r}, ${g}, ${b}, ${a})`;
+}
+
+/** Liten stråleglans (kryss som svinner utover) rundt et skarpt lys med radius r. */
+function tegnGlans(ctx, px, py, r) {
+	const lengde = r * 2.2;
+	ctx.lineWidth = Math.max(0.6, r * 0.22);
+	ctx.lineCap = "round";
+	for (const [dx, dy] of [[1, 0], [0, 1]]) {
+		const strek = ctx.createLinearGradient(px - dx * lengde, py - dy * lengde, px + dx * lengde, py + dy * lengde);
+		strek.addColorStop(0, "transparent");
+		strek.addColorStop(0.5, KJERNE_FARGE);
+		strek.addColorStop(1, "transparent");
+		ctx.strokeStyle = strek;
+		ctx.globalAlpha = 0.85;
+		ctx.beginPath();
+		ctx.moveTo(px - dx * lengde, py - dy * lengde);
+		ctx.lineTo(px + dx * lengde, py + dy * lengde);
+		ctx.stroke();
+	}
+}
+
 /** Tegner husene i flisen z/x/y. Cellene er globale (zoom 14), så prikkene står fast. */
 function tegnPrikker(ctx, data, z, x, y, ox, oy, vannKart) {
 	const skala = 2 ** (PRIKK_ZOOM - z); // zoom 14-piksler per flis-piksel
 	const cellePx = CELLE_PX / skala;
 	const celler = FLIS_PX / cellePx;
 	const tilNasa = 1 / 2 ** (z - KILDE_ZOOM); // flis-piksel → NASA-piksel
-	const radius = Math.max(0.7, 1.5 / Math.sqrt(skala));
+	// Grunnradius 1,5 px på zoom 14. Dypere (15–16) vokser den med zoomen, så prikken er like stor på
+	// skjermen men skarpere; grovere krymper den saktere, så lysene fortsatt synes på avstand.
+	const radius = z >= PRIKK_ZOOM ? GRUNN_RADIUS / skala : Math.max(0.7, GRUNN_RADIUS / Math.sqrt(skala));
 	const medGlød = z >= PRIKK_ZOOM - 1;
 	for (let j = 0; j < celler; j++) {
 		for (let i = 0; i < celler; i++) {
@@ -167,31 +201,38 @@ function tegnPrikker(ctx, data, z, x, y, ox, oy, vannKart) {
 			const py = (j + hus.dy) * cellePx;
 			if (vannKart && erIVann(vannKart, px, py)) continue;
 			const r = radius * hus.størrelse;
-			ctx.fillStyle = hus.farge;
 			if (medGlød) {
 				// Myk glød som svinner utover; sterke lys får større og tydeligere glød
-				const gr = r * (2 + 2.5 * hus.styrke);
+				const gr = r * (2.5 + 2.5 * hus.styrke);
 				const glød = ctx.createRadialGradient(px, py, 0, px, py, gr);
 				glød.addColorStop(0, hus.farge);
-				glød.addColorStop(1, "transparent");
-				ctx.globalAlpha = 0.45 * hus.styrke;
+				glød.addColorStop(1, medAlfa(hus.farge, 0));
+				ctx.globalAlpha = 0.35 * hus.styrke;
 				ctx.fillStyle = glød;
 				ctx.beginPath();
 				ctx.arc(px, py, gr, 0, Math.PI * 2);
 				ctx.fill();
-				ctx.fillStyle = hus.farge;
 			}
-			ctx.globalAlpha = hus.styrke;
+			// Selve lyset: hvitt i midten, lysfargen utover og myk kant, så det ser ut som et lys og
+			// ikke som en flat skive når det er stort
+			const punkt = ctx.createRadialGradient(px, py, 0, px, py, r);
+			punkt.addColorStop(0, KJERNE_FARGE);
+			punkt.addColorStop(0.3, hus.farge);
+			punkt.addColorStop(0.7, medAlfa(hus.farge, 0.7));
+			punkt.addColorStop(1, medAlfa(hus.farge, 0));
+			ctx.globalAlpha = Math.min(1, 0.15 + hus.styrke);
+			ctx.fillStyle = punkt;
 			ctx.beginPath();
 			ctx.arc(px, py, r, 0, Math.PI * 2);
 			ctx.fill();
-			// De sterkeste lysene får en nesten hvit kjerne
-			if (hus.styrke > STERK_KJERNE) {
+			// De aller sterkeste får en skarp hvit kjerne og, nært, en liten stråleglans
+			if (hus.styrke > SKARPT_LYS) {
 				ctx.globalAlpha = 1;
 				ctx.fillStyle = KJERNE_FARGE;
 				ctx.beginPath();
-				ctx.arc(px, py, r * 0.45, 0, Math.PI * 2);
+				ctx.arc(px, py, Math.max(0.6, r * 0.22), 0, Math.PI * 2);
 				ctx.fill();
+				if (z >= GLANS_ZOOM) tegnGlans(ctx, px, py, r);
 			}
 			ctx.globalAlpha = 1;
 		}

@@ -21,14 +21,17 @@ const MIN_MS = 60000;
 const MINUTTER_PER_DØGN = 1440;
 const TERRENG_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 const TERRENG_MAKS_ZOOM = 15;
-/** Karmøy er flatt; høydene forsterkes så terrenget synes. */
-const TERRENG_FORSTERKNING = 2;
+/** Karmøy er flatt; høydene forsterkes så terrenget synes (2 → 1,8: eieren 2026-12-17, «10 % mindre»). */
+const TERRENG_FORSTERKNING = 1.8;
 // Nattlys fra NASA GIBS: VIIRS Night Lights 2016 (hvite lys med gjennomsiktighet, maks zoom 8, ca. 600 m).
 // Svarer med Access-Control-Allow-Origin: *, så det virker med COEP require-corp.
 const NATTLYS_URL = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Night_Lights/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png";
 const NATTLYS_PROTOKOLL = "nattlys";
-/** Lysprikkene lages ned til zoom 14 (ca. 40 m mellom mulige hus); dypere zoom forstørrer dem. */
-const NATTLYS_MAKS_ZOOM = 14;
+/**
+ * Lysprikkene lages ned til zoom 16, så de er skarpe også nært (husene ligger fortsatt på et
+ * rutenett med ca. 40 m mellom mulige hus); dypere zoom forstørrer dem.
+ */
+const NATTLYS_MAKS_ZOOM = 16;
 /** Nattlyset tones inn fra solnedgang (0°) til det er mørkt (−8°). */
 const NATTLYS_START = 0;
 const NATTLYS_FULL = -8;
@@ -66,6 +69,13 @@ const SKYGGE_STYRKE_STEG = 0.05;
 /** Under avspilling endres terrenglagene høyst så ofte. */
 const TERRENG_MIN_INTERVALL_MS = 2000;
 const NATTLYS_STEG = 0.1;
+const LYSSTYRKE_STEG = 0.05;
+/**
+ * Hvor mye av natt-fargetonen som legges over hele kartet (også over nattlyset). Resten av mørket
+ * ligger i flyfotoets lysstyrke under nattlyset, så lysene ikke dempes (eieren 2026-12-17: «enda
+ * skarpere»). Før lå alt mørket over kartet og tok to tredjedeler av lysene.
+ */
+const TONE_OVER_LYS = 0.5;
 // Skyggelegging (hillshade) etter solhøyde i grader, se skyggeStyrke(). Metoden «standard» lar flatt
 // terreng stå urørt og gjør bare skråninger lysere eller mørkere: mer kontrast uten at mellomtonene
 // blir mørkere (eieren 2026-12-16: «litt mer kontrast»).
@@ -188,7 +198,7 @@ const tidFraGlider = () => new Date(dagStart.getTime() + Number($("#klokke").val
 
 const avrund = (verdi, steg) => Math.round(verdi / steg) * steg;
 /** Sist satte verdier på terrenglagene, så de bare endres når de faktisk blir annerledes. */
-const terrengLys = { retning: null, styrke: null, nattlys: null };
+const terrengLys = { retning: null, styrke: null, nattlys: null, lysstyrke: null };
 let sistTerreng = 0;
 
 /** Setter en malingsegenskap bare når verdien er endret (hver endring tegner terrenget på nytt). */
@@ -221,9 +231,10 @@ function oppdaterSol({ avspilling = false } = {}) {
 	});
 	// Mørkere og fargetone: to lag i fargelaget over kartet (svart for mørke, så fargetonen)
 	const fargelag = kart.getContainer().querySelector(".tone3d");
-	fargelag.style.setProperty("--mørke", String(1 - lys.lysstyrke));
+	// Mørket ligger i flyfotoet (under nattlyset, se settTerreng under); over kartet bare en svak tone
+	fargelag.style.setProperty("--mørke", "0");
 	fargelag.style.setProperty("--tone", lys.tone);
-	fargelag.style.setProperty("--tone-styrke", String(lys.toneStyrke));
+	fargelag.style.setProperty("--tone-styrke", String(lys.toneStyrke * TONE_OVER_LYS));
 	if (avspilling && performance.now() - sistTerreng < TERRENG_MIN_INTERVALL_MS) return;
 	sistTerreng = performance.now();
 	// Skyggene følger sola: lav sol gir tydeligere skygger, og de forsvinner i skumringen.
@@ -231,6 +242,9 @@ function oppdaterSol({ avspilling = false } = {}) {
 	settTerreng("retning", "skygge", "hillshade-illumination-direction", avrund(sol.azimut, retningSteg) % 360);
 	settTerreng("styrke", "skygge", "hillshade-exaggeration", avrund(skyggeStyrke(sol.høyde), SKYGGE_STYRKE_STEG));
 	settTerreng("nattlys", "nattlys", "raster-opacity", avrund(nattlysStyrke(sol.høyde), NATTLYS_STEG));
+	// Mørkere bakke uten å dempe lysene: lysstyrken på flyfotoet, i steg (hver endring tegner terrenget)
+	const mørkBakke = lys.lysstyrke * (1 - lys.toneStyrke * (1 - TONE_OVER_LYS));
+	settTerreng("lysstyrke", "flyfoto", "raster-brightness-max", avrund(mørkBakke, LYSSTYRKE_STEG));
 }
 
 /**
@@ -418,8 +432,9 @@ function startVeiFly() {
 		if (runde !== veiRunde) return;
 		i++;
 		if (i >= p.length) {
+			// Framme: fortsett med «Fly rundt» rundt vannet til brukeren trykker Stopp (eieren 2026-12-17)
 			stoppVeiFly();
-			kart.easeTo({ center: [valgt.lng, valgt.lat], ...NÆRBILDE, bearing: kart.getBearing(), duration: FLY_TIL_MS });
+			startFly({ zoom: NÆRBILDE.zoom, pitchEtter: NÆRBILDE.pitch });
 			return;
 		}
 		const meter = avstandM({ lng: p[i - 1][0], lat: p[i - 1][1] }, { lng: p[i][0], lat: p[i][1] });
@@ -470,12 +485,16 @@ let tidRaf = null;
  * «Fly rundt» lar MapLibre rotere kameraet i korte, lineære steg (easeTo). Da regnes posisjonen ut i
  * samme bilde som tegnes; da koden selv snudde kameraet i hvert bilde, ble gangen ujevn («hopp»).
  */
-function startFly() {
+/**
+ * Starter «Fly rundt». `zoom` flytter kameraet til den zoomen først (etter «Fly veien»), og
+ * `pitchEtter` er vinkelen kameraet vippes tilbake til når brukeren stopper.
+ */
+function startFly({ zoom = null, pitchEtter = null } = {}) {
 	stoppVeiFly();
 	const knapp = $("#fly-rundt");
 	knapp.setAttribute("aria-pressed", "true");
 	const runde = ++flyRunde;
-	pitchFørFly = kart.getPitch();
+	pitchFørFly = pitchEtter ?? kart.getPitch();
 	const neste = () => {
 		if (runde !== flyRunde) return;
 		const varighet = (FART[fart].rundeSek * 1000 * FLY_STEG_GRADER) / 360;
@@ -485,7 +504,7 @@ function startFly() {
 	// Lavere vinkel mens kameraet går rundt (færre kartbilder mot horisonten, mindre hakking),
 	// og vannet midt i bildet så kameraet går i ring rundt det
 	const pitch = Math.min(pitchFørFly, FLY_PITCH);
-	kart.easeTo({ ...(valgt ? { center: [valgt.lng, valgt.lat] } : {}), pitch, duration: FLY_START_MS });
+	kart.easeTo({ ...(valgt ? { center: [valgt.lng, valgt.lat] } : {}), ...(zoom === null ? {} : { zoom }), pitch, duration: zoom === null ? FLY_START_MS : FLY_TIL_MS });
 	kart.once("moveend", neste);
 	visPanel();
 }
@@ -629,7 +648,7 @@ function lagKart(vann, start) {
 		maxBounds: KARMØY_GRENSER,
 		pixelRatio: Math.min(window.devicePixelRatio || 1, MAKS_PIKSELTETTHET),
 		// Forbeholdet sto før nederst i panelet; nå ligger det sammen med kildene bak ⓘ
-		attributionControl: { compact: true, customAttribution: `Krever nett. Høyder er forsterket ×${TERRENG_FORSTERKNING} for å synes bedre.` },
+		attributionControl: { compact: true, customAttribution: `Krever nett. Høyder er forsterket ×${TERRENG_FORSTERKNING.toLocaleString("nb")} for å synes bedre.` },
 	});
 	kart.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
 	// Fargelaget for lysstyrke og fargetone ligger rett over kartbildet og under markøren
@@ -731,7 +750,7 @@ function koble() {
 	});
 	// Kildeteksten nederst i kartet skal stå over panelet, uansett hvor høyt panelet er
 	new ResizeObserver(([e]) => document.documentElement.style.setProperty("--panel-h", `${Math.ceil(e.target.offsetHeight)}px`)).observe($(".panel3d"));
-	$("#fly-rundt").addEventListener("click", () => (flyr() ? stoppFly({ tilbake: true }) : startFly()));
+	$("#fly-rundt").addEventListener("click", () => (flyr() ? stoppFly({ tilbake: true }) : startFly({ pitchEtter: kart.getPitch() })));
 	$("#vei-knapp").addEventListener("click", () => {
 		const åpen = $("#vei-knapp").getAttribute("aria-expanded") === "true";
 		$("#vei-knapp").setAttribute("aria-expanded", String(!åpen));

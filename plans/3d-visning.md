@@ -100,3 +100,8 @@ soltekst på én linje, forbeholdet i `customAttribution`. Under flyging har pan
 og viser bare `.flyr-rad` (Stopp + fart, 56 px). ▾ (`#panel-sammen`) gir klassen `sammen` (bare
 klokkeslett-raden), lagret i localStorage (`3d-panel-sammen`). Knappene har bredde etter teksten,
 så «Fly rundt» får plass på iPhone SE.
+
+## Forsterkning og Fly veien → Fly rundt (v1.0.117)
+- `TERRENG_FORSTERKNING` 2 → 1,8 (eieren: «10 % mindre»).
+- Når «Fly veien» er framme, starter `startFly({ zoom, pitchEtter })`, så kameraet går rundt vannet;
+  Stopp vipper tilbake til 72°.
