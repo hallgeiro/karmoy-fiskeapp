@@ -18,13 +18,6 @@ vil gjøre.
 [plans/todo.md](../plans/todo.md) er oppdatert.
 
 **Senere samme dag (etter oppsummeringen), ikke bekreftet av eieren:**
-- Striper i 3D (eierens iPad-bilder): ved Vormedalsvatnet er de lyse båndene to kraftledninger
-  (ryddet gate i skogen, ledningene glinser på flyfotoet over vannet) – ingen feil, ingen endring.
-  Sør for Kopervik var den stiplede streken over sjøen feil i Terrarium-flisene på zoom 15
-  (enkeltpunkter på −5 000 til −17 000 m på rette linjer i sjøen). `public/terreng.js` retter dem
-  via egen protokoll `terreng://` for både terrenget og skyggeleggingen (PR for v1.0.153).
-  Lærdom: MapLibres «skjørt» (loddrette vegger i flisekanter, `getSkirtLength`) gir gardiner når
-  flyfotoet skjules, men synes ikke i vanlig visning; glatting av høydene hjalp ikke.
 - PR #53 Fisketider viser «Beste vinduer» med ★ for de beste (`besteVinduer` i `huggtabell.js`), og
   vinduene er markert over døgnbåndet. Perioder til midnatt vises som «24:00».
 - PR #54 «Lang månetid» og «kort månetid» i stedet for hoved- og biperiode.
@@ -41,6 +34,14 @@ vil gjøre.
   api.gbif.org og ws.geonorge.no.
 
 **Bekreftet av eieren 2026-12-17:**
+- Striper i 3D (eierens iPad-bilder): ved Vormedalsvatnet er de lyse båndene to kraftledninger
+  (ryddet gate i skogen, ledningene glinser på flyfotoet over vannet) – ingen feil, ingen endring.
+  Sør for Kopervik var den stiplede streken over sjøen feil i Terrarium-flisene på zoom 15
+  (enkeltpunkter på −5 000 til −17 000 m på rette linjer i sjøen). `public/terreng.js` retter dem
+  via egen protokoll `terreng://` for både terrenget og skyggeleggingen (PR #59, live v1.0.154).
+  Eieren har bekreftet at streken er borte på iPad.
+  Lærdom: MapLibres «skjørt» (loddrette vegger i flisekanter, `getSkirtLength`) gir gardiner når
+  flyfotoet skjules, men synes ikke i vanlig visning; glatting av høydene hjalp ikke.
 - Lysprikker i vannet og rutenett ved start av «Fly rundt» er rettet (PR #44, eieren: «ser bra ut
   nå»). Årsaker: innsjøfargen på zoom 16 i Kartverkets kart (220,242,242) ble ikke kjent igjen;
   grove fliser var lysere enn fine og ble vist forstørret mens nye fliser lastet; gløden ble kuttet
