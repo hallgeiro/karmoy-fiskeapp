@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.120):
+  Lysene om natta i 3D står ikke lenger i vannet når du er nær eller flyr rundt, og kartet viser
+  ikke lenger lyse firkanter (rutenett) mens nye kartbiter lastes. Lysene er like store og like
+  sterke uansett hvor langt unna du er, og gløden fortsetter over kanten mellom kartbitene. Over
+  sjø og vann er det nå helt mørkt.
+
 - **2026.12.17** (v1.0.119):
   Opprydding i koden: ting som sto flere steder (tekstvask, navn og farger på status,
   kartområdet og adressen til Kartverkets kart) ligger nå ett sted. Appen skal se ut og virke som

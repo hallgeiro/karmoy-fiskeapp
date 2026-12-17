@@ -65,3 +65,26 @@ Eieren: «lyset fra NASA skulle hatt noen som var enda skarpere». Årsaker og e
 - Hvert lys er en radial gradient (hvitt → lysfarge → gjennomsiktig) i stedet for en flat skive;
   styrke over 0,9 (`SKARPT_LYS`) får hvit kjerne og stråleglans fra zoom 15 (`tegnGlans`).
 - NASA-gløden er dempet (`DIS_STYRKE` 0,22 → 0,1); den ga brunlig bakke og synlige flisekanter.
+
+## Rutenett og lys i vann under flyging (v1.0.120)
+Eieren: «lysprikkene har kommet tilbake i vannene … bare da jeg startet Fly rundt», «kart-rutenettet
+var også veldig tydelig i starten av Fly rundt» (med skjermbilde fra Tjøsvollvatnet). Årsaker:
+- **Zoom 16 har en annen vannfarge.** Kartverket tegner innsjøer på zoom 16 grålig blågrønne
+  (ca. 220,242,242) og navnet i lysere blått (55,127,235 til 190,213,248). Lysene på zoom 16 kom i
+  v1.0.117, og da sto de i vannet. `erVannFarge` og `erVannPiksel` kjenner nå igjen begge.
+- **Grove fliser var lysere enn fine.** Lysene var større på zoom 12–13 (kvadratrot-skalering og
+  minste radius), så en zoom 13-flis var mye lysere enn naboene. Mens kartet laster nye fliser
+  under flyging, viser det grove fliser forstørret: lyse firkanter med store prikker. Nå er lysene
+  like store i terrenget på alle zoomnivåer (`GRUNN_RADIUS / skala`); lys som blir mindre enn
+  `MIN_TEGNET_RADIUS` tegnes så stort, men svakere med samme lysmengde (`tegnetLys`).
+- **Gløden ble kuttet i flisekanten.** Hver flis tegnet bare lys fra egne celler, så gløden fra
+  et lys nær kanten stoppet der og ga mørke streker. Nå tegnes også lys i nabocellene som rekker
+  inn i flisen.
+- **Alt lys over vann viskes ut.** Etter tegningen fjernes alt lys (prikker, glød og NASA-dis) der
+  Kartverkets kart har vann (`vannMaske` i `vannkart.js`, `destination-out`), også på grove fliser.
+  Masken tetter bokstavkanter midt i vannet og tar ut tynne bekker og myr (ga striper).
+- **Uten kart, ingen prikker.** Kan ikke kartruta hentes, tegnes bare gløden. Feil huskes ikke
+  lenger; ruta prøves én gang til etter 0,4 s, og høyst 6 kartruter hentes samtidig.
+Testet i Chromium (Playwright): Tjøsvollvatnet nært (zoom 16) og under «Fly rundt», og Kopervik
+på mobil, sammenlignet med live. Ikke bekreftet av eieren.
+

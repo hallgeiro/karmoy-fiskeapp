@@ -20,9 +20,12 @@ const VANN_TERSKEL = 4;
  * Om en farge fra Kartverkets topografiske kart er vann. Kartverket tegner sjø og innsjøer i lyse
  * blåtoner (sjø ca. RGB 166,229,255 til 230,255,255, innsjøer ca. 224,254,254); land, myr og hvitt
  * har lite blått i forhold til rødt. Sjekket mot kartruter ved Kopervik, Buadal og Tjøsvoll 2026-12-16.
+ * På zoom 16 er innsjøene en grålig blågrønn (ca. 220,242,242), sjekket ved Tjøsvoll og Buadal
+ * 2026-12-17; lysene på zoom 16 sto i vannet før den kom med.
  */
 export function erVannFarge(r, g, b) {
-	return b >= 245 && g >= 220 && b - r >= 18 && r <= 235;
+	if (b >= 245 && g >= 220 && b - r >= 18 && r <= 235) return true;
+	return b >= 235 && Math.abs(g - b) <= 3 && b - r >= 15 && r <= 230; // innsjø på zoom 16
 }
 
 /**
@@ -30,12 +33,15 @@ export function erVannFarge(r, g, b) {
  * navn på vann (ca. RGB 225–251, ≥ 250, ≥ 250), selve den blå teksten (ca. 0, 92, 230) og myr eller
  * bekk (lyseblå skravur, ca. 154, 203, 231; der står det ikke hus). Offentlige bygg er også blå
  * (ca. 90, 135, 222), men har mer rødt og regnes ikke med. Sjekket ved Tjøsvollvatnet, Buadal og
- * Kopervik 2026-12-16.
+ * Kopervik 2026-12-16. På zoom 16 er teksten lysere blå (ca. 55,127,235 til 190,213,248) og kanten
+ * rundt går mot innsjøfargen (ca. 233,246,246), sjekket ved Tjøsvollvatnet 2026-12-17.
  */
 export function erVannPiksel(r, g, b, medMyr = true) {
 	if (erVannFarge(r, g, b)) return true;
 	if (g >= 250 && b >= 250 && r >= 225 && r <= 251) return true; // kant rundt navn på vann
 	if (r <= 40 && b >= 200) return true; // blå tekst på vann
+	if (b >= 230 && b - r >= 50 && b - g >= 33 && r <= 200) return true; // lysere blå tekst på vann (zoom 16), ikke myr
+	if (b >= 240 && Math.abs(g - b) <= 1 && b - r >= 5) return true; // kant rundt navn på innsjø (zoom 16)
 	return medMyr && Math.abs(r - 154) <= 8 && Math.abs(g - 203) <= 8 && Math.abs(b - 231) <= 8; // myr og bekk
 }
 
@@ -65,30 +71,96 @@ export function rutePiksel(lng, lat, z) {
 	return { x, y, px: (fx - x) * FLIS_PX, py: (fy - y) * FLIS_PX };
 }
 
+/** Nabopikslene (avstand 3) som tettingen av masken ser på. */
+const MASKE_NABOER = [[-3, -3], [0, -3], [3, -3], [-3, 0], [3, 0], [-3, 3], [0, 3], [3, 3]];
+/** Så mange av MASKE_NABOER må være vann for at en piksel som ikke selv er vannfarget, regnes som vann. */
+const MASKE_TETT = 5;
+/** Færre vann-naboer enn dette, og en vannfarget piksel er en tynn strek (bekk), ikke vann. */
+const MASKE_TYNN = 3;
+
+/**
+ * Maske for vannet i en kartrute: RGBA der vann er hvitt og ugjennomsiktig og resten gjennomsiktig.
+ * Nattlyset visker ut alt lys under masken. Myr er ikke med (det ga striper i lyset, for myr er
+ * skravert i kartet). Piksler som er omgitt av vann, f.eks. de myke kantene på bokstavene i navnet
+ * på vannet, tettes, så navnet ikke skinner gjennom. Tynne blå streker (bekker) tas ut, ellers ble de
+ * mørke streker gjennom lyset.
+ */
+export function vannMaske(kartData) {
+	const vann = new Uint8Array(FLIS_PX * FLIS_PX);
+	for (let p = 0; p < vann.length; p++) vann[p] = erVannPiksel(kartData[p * 4], kartData[p * 4 + 1], kartData[p * 4 + 2], false) ? 1 : 0;
+	const maske = new Uint8ClampedArray(kartData.length);
+	for (let y = 0; y < FLIS_PX; y++) {
+		for (let x = 0; x < FLIS_PX; x++) {
+			const p = y * FLIS_PX + x;
+			const naboer = omgittAvVann(vann, x, y);
+			if (naboer < (vann[p] ? MASKE_TYNN : MASKE_TETT)) continue;
+			maske.fill(255, p * 4, p * 4 + 4);
+		}
+	}
+	return maske;
+}
+
+/** Hvor mange av MASKE_NABOER rundt (x, y) som er vann; utenfor ruta teller ikke. */
+function omgittAvVann(vann, x, y) {
+	let n = 0;
+	for (const [dx, dy] of MASKE_NABOER) {
+		const nx = x + dx;
+		const ny = y + dy;
+		if (nx >= 0 && ny >= 0 && nx < FLIS_PX && ny < FLIS_PX) n += vann[ny * FLIS_PX + nx];
+	}
+	return n;
+}
+
 // ---------- Nettleser ----------
 
-/** Kartruter som pikseldata, delt mellom lysprikkene og veien. null hvis ruta ikke kan hentes. */
+/** Så mange kartruter hentes samtidig; mange på én gang ga feil fra Kartverket under flyging. */
+const MAKS_SAMTIDIGE = 6;
+/** Ventetid før ett nytt forsøk når en kartrute ikke kunne hentes. */
+const NYTT_FORSØK_MS = 400;
+
+let aktive = 0;
+const kø = [];
+/** Kjører `oppgave` når det er ledig plass blant MAKS_SAMTIDIGE henteforespørsler. */
+async function iKø(oppgave) {
+	if (aktive >= MAKS_SAMTIDIGE) await new Promise((klar) => kø.push(klar));
+	aktive++;
+	try {
+		return await oppgave();
+	} finally {
+		aktive--;
+		kø.shift()?.();
+	}
+}
+
+async function hentPiksler(url) {
+	const svar = await fetch(url);
+	if (!svar.ok) throw new Error(`Kartverket: HTTP ${svar.status}`);
+	const bilde = await createImageBitmap(await svar.blob());
+	const lerret = new OffscreenCanvas(FLIS_PX, FLIS_PX);
+	const ctx = lerret.getContext("2d", { willReadFrequently: true });
+	ctx.drawImage(bilde, 0, 0, FLIS_PX, FLIS_PX);
+	return ctx.getImageData(0, 0, FLIS_PX, FLIS_PX).data;
+}
+
+/**
+ * Kartruter som pikseldata, delt mellom lysprikkene og veien. null hvis ruta ikke kan hentes etter
+ * ett nytt forsøk. En feil huskes ikke, så neste gang ruta trengs, hentes den på nytt.
+ */
 const kartRuter = new Map();
 export function hentKartPiksler(z, x, y, urlMal = KARTVERKET_TOPO_URL) {
 	const nøkkel = `${z}/${x}/${y}`;
 	if (!kartRuter.has(nøkkel)) {
-		kartRuter.set(
-			nøkkel,
-			(async () => {
-				try {
-					const url = urlMal.replace("{z}", z).replace("{x}", x).replace("{y}", y);
-					const svar = await fetch(url);
-					if (!svar.ok) return null;
-					const bilde = await createImageBitmap(await svar.blob());
-					const lerret = new OffscreenCanvas(FLIS_PX, FLIS_PX);
-					const ctx = lerret.getContext("2d", { willReadFrequently: true });
-					ctx.drawImage(bilde, 0, 0, FLIS_PX, FLIS_PX);
-					return ctx.getImageData(0, 0, FLIS_PX, FLIS_PX).data;
-				} catch {
-					return null;
-				}
-			})(),
-		);
+		const url = urlMal.replace("{z}", z).replace("{x}", x).replace("{y}", y);
+		const løfte = iKø(async () => {
+			try {
+				return await hentPiksler(url);
+			} catch {
+				await new Promise((klar) => setTimeout(klar, NYTT_FORSØK_MS));
+				return hentPiksler(url).catch(() => null);
+			}
+		});
+		løfte.then((data) => data || kartRuter.delete(nøkkel));
+		kartRuter.set(nøkkel, løfte);
 	}
 	return kartRuter.get(nøkkel);
 }
