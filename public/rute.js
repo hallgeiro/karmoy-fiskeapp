@@ -20,6 +20,14 @@ const STARTSTED_NØKKEL = "rute-startsted";
 /** Steg (meter) og zoomnivå i Kartverket-kartet når strandkanten letes fram. */
 const STRAND_STEG_M = 8;
 const STRAND_ZOOM = 15;
+/**
+ * Gangfart (km/t) for gangtiden i terrenget: DNTs tommelfingerregel for merket sti i fjellet med
+ * 10 kg sekk, uten pauser. DNT legger til 15 min per 100 m stigning; den har vi ikke med, for i det
+ * vanlige kartet kjenner vi ikke høydene. Uten sti går det ofte saktere (eieren 2026-12-17).
+ */
+export const GANGFART_KMT = 3.5;
+/** Gangtiden rundes opp til nærmeste så mange minutter; den er et grovt anslag. */
+const GANGTID_STEG_MIN = 5;
 
 // ---------- Ren logikk (testes i test/rute.spec.mjs) ----------
 
@@ -70,14 +78,28 @@ const tall = (x, desimaler) => x.toLocaleString("nb", { maximumFractionDigits: d
 export function ruteTekst(rute) {
 	const RETT = "(rett linje, ikke sti)";
 	if (!rute.vei.length) {
-		return rute.siste ? `Ingen vei å kjøre herfra: ca. ${tall(rute.siste.km, 1)} km i terrenget til vannkanten ${RETT}.` : "Du er framme.";
+		return rute.siste ? `Ingen vei å kjøre herfra: ca. ${tall(rute.siste.km, 1)} km i terrenget til vannkanten ${RETT}, ${gangtidTekst(rute.siste.km)}.` : "Du er framme.";
 	}
 	const deler = [];
-	if (rute.første) deler.push(`ca. ${tall(rute.første.km, 1)} km til veien`);
+	if (rute.første) deler.push(`ca. ${tall(rute.første.km, 1)} km til veien (${gangtidTekst(rute.første.km)})`);
 	deler.push(`kjøring ca. ${Math.max(1, Math.round(rute.minutter))} min (${tall(rute.km, 1)} km)`);
-	if (rute.siste) deler.push(`så ca. ${tall(rute.siste.km, 1)} km i terrenget til vannkanten ${RETT}`);
+	if (rute.siste) deler.push(`så ca. ${tall(rute.siste.km, 1)} km i terrenget til vannkanten ${RETT}, ${gangtidTekst(rute.siste.km)}`);
 	const tekst = deler.join(", ");
 	return `${tekst[0].toUpperCase()}${tekst.slice(1)}.`;
+}
+
+/** Gangtid i minutter for `km` i terrenget (GANGFART_KMT), rundet opp til GANGTID_STEG_MIN. */
+export function gangMinutter(km) {
+	const minutter = (km / GANGFART_KMT) * 60;
+	return Math.max(GANGTID_STEG_MIN, Math.ceil(minutter / GANGTID_STEG_MIN) * GANGTID_STEG_MIN);
+}
+
+/** «ca. 50 min å gå» eller «ca. 1 t 25 min å gå». */
+function gangtidTekst(km) {
+	const min = gangMinutter(km);
+	if (min < 60) return `ca. ${min} min å gå`;
+	const rest = min % 60;
+	return `ca. ${Math.floor(min / 60)} t${rest ? ` ${rest} min` : ""} å gå`;
 }
 
 /** Hele strekningen som én linje av [lng, lat]: første stykke, veien og siste stykke. */
