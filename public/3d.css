@@ -66,7 +66,7 @@
 .tid-glider { flex: 1; display: flex; }
 .tid-glider input { width: 100%; accent-color: var(--accent); }
 #klokke-tekst { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 3em; text-align: right; }
-.sol-tekst { margin: 4px 0 8px; font-size: 0.9rem; }
+.sol-tekst { margin: 2px 0 6px; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 .knapp-rad { display: flex; gap: 8px; }
 .liten-knapp {
 	min-width: 40px;
@@ -81,11 +81,28 @@
 	place-items: center;
 	cursor: pointer;
 }
-.liten-knapp.tekst { flex: 1; padding: 0 14px; }
+.liten-knapp.tekst { flex: 1; padding: 0 10px; }
+/* Bredde etter teksten, så «Fly rundt» får plass også på smale telefoner (iPhone SE) */
+.knapp-rad .liten-knapp.tekst { flex: 1 1 auto; min-width: 0; height: 38px; padding: 0 10px; white-space: nowrap; font-size: 0.92rem; }
+.knapp-rad { gap: 6px; }
+.fart-syklus { flex: 0 1 auto !important; }
+.panel-sammen { flex: none; width: 34px; min-width: 34px; height: 34px; border: 0; }
+.panel-sammen svg { transition: transform 0.2s; }
+
+/* Sammenfoldet panel: bare klokkeslett-raden (knappen ▾) */
+.panel3d.sammen > :not(.tid-rad) { display: none !important; }
+.panel3d.sammen .panel-sammen svg { transform: rotate(180deg); }
+
+/* Mens kameraet flyr: bare «Stopp» og fart, så panelet ikke er i veien */
+.flyr-rad { display: none; gap: 8px; }
+.panel3d.flyr > :not(.flyr-rad) { display: none !important; }
+.panel3d.flyr .flyr-rad { display: flex; }
+.flyr-rad #stopp-flyging { display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+.panel3d.flyr { padding: 8px 10px; }
 .liten-knapp[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
 .liten-knapp svg[hidden] { display: none; }
 .liten-knapp:active { transform: scale(0.97); }
-.forbehold { font-size: 0.75rem; margin: 6px 0 0; }
+
 
 /* Valg for veien: startsted, «Fly veien» og «Skjul» */
 .vei-valg3d { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -94,9 +111,7 @@
 .vei-valg3d .fart-knapp[hidden] { display: none; }
 #vei-knapp[aria-expanded="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
 
-/* Fart: tre knapper som én gruppe, valgt knapp fylt */
-.fart-rad { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-.fart-rad > span { margin: 0 4px 0 0; font-size: 0.85rem; }
+/* Små knapper (valgene for veien); valgt knapp fylt */
 .fart-knapp {
 	flex: 1;
 	height: 32px;

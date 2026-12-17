@@ -55,6 +55,7 @@ const FART = {
 };
 const FART_STANDARD = "sakte";
 const FART_NØKKEL = "3d-fart";
+const PANEL_SAMMEN_NØKKEL = "3d-panel-sammen";
 /**
  * Endringer i lagene på terrenget (skygger, nattlys) tegner hele terrenget på nytt, og det ga hakk
  * når dagen ble spilt av. Lysstyrke og fargetone ligger derfor i et fargelag over kartet (CSS,
@@ -206,7 +207,7 @@ function oppdaterSol({ avspilling = false } = {}) {
 	$("#klokke-tekst").textContent = klokke(tid);
 
 	const dag = solHendelser(dagStart, new Date(dagStart.getTime() + MINUTTER_PER_DØGN * MIN_MS), lat, lng);
-	const oppNed = dag.opp && dag.ned ? ` Opp ${klokke(dag.opp)}, ned ${klokke(dag.ned)}.` : "";
+	const oppNed = dag.opp && dag.ned ? ` · opp ${klokke(dag.opp)} · ned ${klokke(dag.ned)}` : "";
 	$("#sol-tekst").textContent = solTekst(sol.høyde, sol.azimut) + oppNed;
 
 	if (!stilKlar) return;
@@ -254,11 +255,11 @@ async function hentNattlys(params) {
 	return { data: await lagNattlysFlis(NATTLYS_URL, z, x, y, KARTVERKET_TOPO_URL) };
 }
 
-/** Lesbar tekst om sola for en høyde og kompassretning i grader. */
+/** Kort tekst om sola (én linje i panelet) for en høyde og kompassretning i grader. */
 function solTekst(høyde, azimut) {
-	if (høyde >= 1) return `Sola står ${Math.round(høyde)}° over horisonten i ${kompass(azimut)}.`;
-	if (høyde > SOL_HORISONT) return `Sola er ved horisonten i ${kompass(azimut)}.`;
-	return `Sola er under horisonten (${Math.round(høyde)}°).`;
+	if (høyde >= 1) return `Sola ${Math.round(høyde)}° i ${kompass(azimut)}`;
+	if (høyde > SOL_HORISONT) return `Sola ved horisonten i ${kompass(azimut)}`;
+	return `Sola under horisonten (${Math.round(høyde)}°)`;
 }
 
 function settNå() {
@@ -428,6 +429,7 @@ function startVeiFly() {
 	};
 	kart.easeTo({ center: p[0], zoom: VEI_ZOOM, pitch: FLY_PITCH, bearing: framover(0), duration: FLY_TIL_MS });
 	kart.once("moveend", neste);
+	visPanel();
 }
 
 function stoppVeiFly() {
@@ -436,6 +438,17 @@ function stoppVeiFly() {
 	$("#fly-veien").textContent = "Fly veien";
 	veiRunde++;
 	kart.stop();
+	visPanel();
+}
+
+/**
+ * Panelet folder seg sammen til «Stopp» og fart mens kameraet flyr, så det ikke er i veien
+ * (eieren 2026-12-17: «knappen nederst tar mye plass og kommer i veien»).
+ */
+function visPanel() {
+	const flyrNå = flyr() || flyrVeien();
+	$(".panel3d").classList.toggle("flyr", flyrNå);
+	$("#flyr-tekst").textContent = flyrVeien() ? "Stopp «Fly veien»" : "Stopp «Fly rundt»";
 }
 
 // ---------- Fly rundt og spill av dagen ----------
@@ -474,6 +487,7 @@ function startFly() {
 	const pitch = Math.min(pitchFørFly, FLY_PITCH);
 	kart.easeTo({ ...(valgt ? { center: [valgt.lng, valgt.lat] } : {}), pitch, duration: FLY_START_MS });
 	kart.once("moveend", neste);
+	visPanel();
 }
 
 /** Stopper «Fly rundt». Med `tilbake` (brukeren trykket på knappen) vippes kameraet tilbake. */
@@ -484,6 +498,7 @@ function stoppFly({ tilbake = false } = {}) {
 	kart.stop();
 	if (tilbake && pitchFørFly !== null) kart.easeTo({ pitch: pitchFørFly, duration: FLY_START_MS });
 	pitchFørFly = null;
+	visPanel();
 }
 
 function visTidKnapp(spiller) {
@@ -528,9 +543,16 @@ function lesFart() {
 	return FART_STANDARD;
 }
 
+const FART_NAVN = { sakte: "Sakte", normal: "Normal", rask: "Rask" };
+
 function velgFart(ny) {
 	fart = ny;
-	for (const b of document.querySelectorAll("[data-fart]")) b.setAttribute("aria-pressed", String(b.dataset.fart === ny));
+	// Én knapp som bytter fart ved trykk (sparer en rad i panelet)
+	for (const b of document.querySelectorAll("[data-fart-syklus]")) {
+		b.textContent = FART_NAVN[ny];
+		b.setAttribute("aria-label", `Fart: ${FART_NAVN[ny]}. Trykk for å bytte.`);
+		b.title = "Fart for Fly rundt, Fly veien og Spill av dagen";
+	}
 	try {
 		localStorage.setItem(FART_NØKKEL, ny);
 	} catch {
@@ -606,7 +628,8 @@ function lagKart(vann, start) {
 		maxPitch: 85,
 		maxBounds: KARMØY_GRENSER,
 		pixelRatio: Math.min(window.devicePixelRatio || 1, MAKS_PIKSELTETTHET),
-		attributionControl: { compact: true },
+		// Forbeholdet sto før nederst i panelet; nå ligger det sammen med kildene bak ⓘ
+		attributionControl: { compact: true, customAttribution: `Krever nett. Høyder er forsterket ×${TERRENG_FORSTERKNING} for å synes bedre.` },
 	});
 	kart.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
 	// Fargelaget for lysstyrke og fargetone ligger rett over kartbildet og under markøren
@@ -677,7 +700,35 @@ function koble() {
 	});
 	$("#spill-tid").addEventListener("click", () => (tidRaf ? stoppTid() : startTid()));
 	velgFart(lesFart());
-	for (const b of document.querySelectorAll("[data-fart]")) b.addEventListener("click", () => velgFart(b.dataset.fart));
+	const fartRekke = Object.keys(FART);
+	for (const b of document.querySelectorAll("[data-fart-syklus]")) {
+		b.addEventListener("click", () => velgFart(fartRekke[(fartRekke.indexOf(fart) + 1) % fartRekke.length]));
+	}
+	$("#stopp-flyging").addEventListener("click", () => {
+		stoppFly({ tilbake: true });
+		stoppVeiFly();
+	});
+	// ▾ folder panelet sammen til bare klokkeslett-raden; valget huskes
+	const settSammen = (sammen) => {
+		$(".panel3d").classList.toggle("sammen", sammen);
+		$("#panel-sammen").setAttribute("aria-expanded", String(!sammen));
+		$("#panel-sammen").setAttribute("aria-label", sammen ? "Vis knappene" : "Skjul knappene");
+		$("#panel-sammen").title = sammen ? "Vis knappene" : "Skjul knappene";
+	};
+	try {
+		settSammen(localStorage.getItem(PANEL_SAMMEN_NØKKEL) === "1");
+	} catch {
+		/* privat modus */
+	}
+	$("#panel-sammen").addEventListener("click", () => {
+		const sammen = !$(".panel3d").classList.contains("sammen");
+		settSammen(sammen);
+		try {
+			localStorage.setItem(PANEL_SAMMEN_NØKKEL, sammen ? "1" : "0");
+		} catch {
+			/* privat modus */
+		}
+	});
 	// Kildeteksten nederst i kartet skal stå over panelet, uansett hvor høyt panelet er
 	new ResizeObserver(([e]) => document.documentElement.style.setProperty("--panel-h", `${Math.ceil(e.target.offsetHeight)}px`)).observe($(".panel3d"));
 	$("#fly-rundt").addEventListener("click", () => (flyr() ? stoppFly({ tilbake: true }) : startFly()));

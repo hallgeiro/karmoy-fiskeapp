@@ -92,3 +92,11 @@ Eieren: «hoppene er ikke borte, det hakker på alle hastighetene». Målt med P
   avspilling.
 - Feil rettet: `stoppFly` satte knappen til «av» før sjekken, så knappen stoppet aldri rotasjonen.
 - **Ikke bekreftet på telefon.**
+
+## Kompakt panel (v1.0.115)
+Eieren: «knappen nederst tar mye plass og kommer i veien når vi tar Fly veien og Fly rundt».
+Panelet er 120 px (før ca. 205 px på iPhone 13): fart er én knapp med syklus (`data-fart-syklus`),
+soltekst på én linje, forbeholdet i `customAttribution`. Under flyging har panelet klassen `flyr`
+og viser bare `.flyr-rad` (Stopp + fart, 56 px). ▾ (`#panel-sammen`) gir klassen `sammen` (bare
+klokkeslett-raden), lagret i localStorage (`3d-panel-sammen`). Knappene har bredde etter teksten,
+så «Fly rundt» får plass på iPhone SE.
