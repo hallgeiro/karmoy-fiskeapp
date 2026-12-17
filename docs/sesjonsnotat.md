@@ -8,10 +8,40 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-17 (slutt på økta)
+## Start her neste sesjon: Oppsummering 2026-12-17 kveld (slutt på økta)
 
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
 vil gjøre.
+
+**Live:** v1.0.154 på <https://karmoyfiske.hallgeirolsen.com> (commit dd73e18, sjekket med
+`versjon.json` 2026-12-17). Pull requestene etter den (#60 og denne) er rene notat-endringer.
+
+**Siden ettermiddagsoppsummeringen (under):** PR #53, #54, #57 (Fisketider, månetid, ørret fra
+NINA), Haugalandet-repoet med Bokn (PR #55/#56 her, PR #1–#6 der) og stripene i 3D (PR #59).
+Detaljer i avsnittene «Senere samme dag» og «Bekreftet av eieren» under.
+
+**Bekreftet av eieren i kveld:** den stiplede streken over sjøen sør for Kopervik er borte (PR #59).
+
+**Ikke bekreftet av eieren:** PR #53, #54 og #57 (sett bare i Playwright), regnet etter PR #49.
+
+**Venter på eieren:**
+- Bokn: svar fra Bokn kommune om fiskerett og fiskekort; publisering av Haugalandet-appen senere
+  (egen Worker via Cloudflare «Import a repository»; Esri-rutenøkkelen virker ikke på nytt domene).
+- Slett gamle `claude/…`-grener, slå av grenbygg i Cloudflare, vurder Web Analytics, forny begge
+  Esri-nøklene før **15.12.2027** (se lista under).
+
+**Forslag til neste steg (eieren bestemmer):** stigning i gangtiden i 3D, minifisert SQLite, dele
+`public/3d.js` (nå 1027 linjer), og resten i [plans/todo.md](../plans/todo.md).
+
+**Lærdom i kveld:**
+- Før du «retter» en stripe i kartet: sjekk Kartverkets topokart og flyfotoet ovenfra. Stripene ved
+  Vormedalsvatnet var kraftledninger, ikke feil.
+- Finn ut hvilket lag som lager feilen ved å skjule ett og ett lag (`setLayoutProperty`), snu
+  kameraet og sette forsterkningen nær 0. Skann høydeflisene på alle zoomnivåer som brukes; feilen
+  sør for Kopervik fantes bare på zoom 15.
+- MapLibres zoom gjelder 512-pikslers fliser: én Terrarium-piksel på zoom z er 2^(Z−z+1) skjermpiksler.
+
+## Tidligere: Oppsummering 2026-12-17 ettermiddag
 
 **Live:** v1.0.150 på <https://karmoyfiske.hallgeirolsen.com> (commit 048efd4, sjekket med
 `versjon.json` 2026-12-17). Alle punktene eieren ba om i dag er gjort, og lista i
@@ -220,6 +250,8 @@ Se [../plans/todo.md](../plans/todo.md) for hele gjøremålslista. Kort:
 | Rask oppstart ved dårlig dekning | Live (v1.0.123) |
 | Gangtid, fangster og vær i 3D | Live (v1.0.125–v1.0.131) |
 | Nettlesertester i «Tester» | Live (v1.0.136) |
+| «Beste vinduer» og månetid i Fisketider | Live (v1.0.139–v1.0.141) |
+| Feilpunkter i høydedataene rettes i 3D | Live (v1.0.154) |
 
 ## Oppstartsprompt
 
