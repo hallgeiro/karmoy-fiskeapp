@@ -11,10 +11,16 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(feil.filter((f) => !f.includes("GL Driver")), "feil i konsollen").toEqual([]));
 
-/** Åpner 3D for et vann og venter til kartet har tegnet ferdig første gang. */
+// 3D tegnes uten skjermkort (SwiftShader) og er tregt på GitHubs maskiner
+test.setTimeout(120000);
+
+/**
+ * Åpner 3D for et vann og venter til kartet er lastet (statuslinja fylles ut når kartet er klart).
+ * Å vente til alt er ferdig tegnet («3d-klar») tok over ett minutt på GitHub.
+ */
 async function åpne3d(page) {
 	await page.goto(`/3d.html?vann=${BUADAL}`);
-	await page.waitForFunction(() => performance.getEntriesByName("3d-klar").length > 0, null, { timeout: 45000 });
+	await expect(page.locator("#vann-status")).toContainText("Godkjent fiskevann", { timeout: 60000 });
 }
 
 test("3D viser vannet, panelet og været", async ({ page }) => {
