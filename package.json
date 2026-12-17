@@ -7,12 +7,14 @@
 		"start": "wrangler dev",
 		"deploy": "node scripts/versjon.mjs && wrangler deploy",
 		"test": "vitest",
+		"test:nettleser": "playwright test",
 		"vann:hent": "NODE_USE_ENV_PROXY=1 node scripts/hent-vann.mjs",
 		"vendor:sqlite": "node scripts/vendor-sqlite.mjs",
 		"versjon": "node scripts/versjon.mjs",
 		"vendor:maplibre": "node scripts/vendor-maplibre.mjs"
 	},
 	"devDependencies": {
+		"@playwright/test": "1.63.0",
 		"@sqlite.org/sqlite-wasm": "3.54.1-build1",
 		"jszip": "3.10.1",
 		"leaflet": "^1.9.4",

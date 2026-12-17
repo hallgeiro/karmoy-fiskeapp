@@ -1,0 +1,74 @@
+// Felles for nettlesertestene: falske svar fra eksterne tjenester og innsamling av feil.
+// Alt utenfor appen (kart, flyfoto, høyder, NASA, værvarsel) besvares av testen selv, så testene
+// ikke feiler fordi en tjeneste er nede eller treg, og ikke belaster tjenestene.
+import { deflateSync } from "node:zlib";
+import { crc32 } from "node:zlib";
+
+/** PNG med én farge (RGBA), laget her så testene ikke trenger bildefiler. */
+function lagPng(størrelse, [r, g, b, a]) {
+	const bit = (type, data) => {
+		const lengde = Buffer.alloc(4);
+		lengde.writeUInt32BE(data.length);
+		const innhold = Buffer.concat([Buffer.from(type), data]);
+		const sum = Buffer.alloc(4);
+		sum.writeUInt32BE(crc32(innhold));
+		return Buffer.concat([lengde, innhold, sum]);
+	};
+	const ihdr = Buffer.alloc(13);
+	ihdr.writeUInt32BE(størrelse, 0);
+	ihdr.writeUInt32BE(størrelse, 4);
+	ihdr.set([8, 6, 0, 0, 0], 8); // 8 bit, RGBA
+	const rad = Buffer.concat([Buffer.from([0]), Buffer.from(Array(størrelse).fill([r, g, b, a]).flat())]);
+	const data = deflateSync(Buffer.concat(Array(størrelse).fill(rad)));
+	return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bit("IHDR", ihdr), bit("IDAT", data), bit("IEND", Buffer.alloc(0))]);
+}
+
+/** Kartflis (land), flyfoto, høyde 0 m i Terrarium-format (128,0,0) og mørk NASA-flis. */
+const PNG = {
+	kart: lagPng(256, [241, 241, 224, 255]),
+	flyfoto: lagPng(256, [70, 90, 60, 255]),
+	høyde: lagPng(256, [128, 0, 0, 255]),
+	nasa: lagPng(256, [0, 0, 0, 0]),
+};
+
+/** Værvarsel på Open-Meteos form: i går, i dag og to dager til, med litt regn og vind fra sørvest. */
+export function falskVarsel() {
+	const nå = new Date();
+	const start = Date.UTC(nå.getUTCFullYear(), nå.getUTCMonth(), nå.getUTCDate() - 1) / 1000;
+	const time = Array.from({ length: 96 }, (_, i) => start + i * 3600);
+	const fyll = (v) => time.map(() => v);
+	return { timezone: "Europe/Oslo", hourly: { time, surface_pressure: time.map((_, i) => 1010 - i * 0.1), temperature_2m: fyll(7), wind_speed_10m: fyll(6), wind_direction_10m: fyll(225), cloud_cover: fyll(90), precipitation: fyll(1.5) } };
+}
+
+/** Svar på alt som ikke er appen selv. Med COEP må svarene tillate bruk fra en annen opprinnelse. */
+export async function falskeTjenester(side) {
+	const hoder = { "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" };
+	await side.context().route(
+		(url) => url.hostname !== "localhost",
+		(rute) => {
+			const { hostname } = new URL(rute.request().url());
+			const png = (body) => rute.fulfill({ status: 200, contentType: "image/png", headers: hoder, body });
+			if (hostname === "cache.kartverket.no") return png(PNG.kart);
+			if (hostname.endsWith("arcgis.com") || hostname.endsWith("arcgisonline.com")) return png(PNG.flyfoto);
+			if (hostname === "s3.amazonaws.com") return png(PNG.høyde);
+			if (hostname === "gibs.earthdata.nasa.gov") return png(PNG.nasa);
+			if (hostname === "api.open-meteo.com") return rute.fulfill({ status: 200, contentType: "application/json", headers: hoder, body: JSON.stringify(falskVarsel()) });
+			return rute.fulfill({ status: 204, headers: hoder });
+		},
+	);
+}
+
+/** Samler JavaScript-feil og feil i konsollen, så testene kan kreve at det ikke er noen. */
+export function samleFeil(side) {
+	const feil = [];
+	side.on("pageerror", (e) => feil.push(e.message));
+	side.on("console", (m) => {
+		if (m.type() === "error") feil.push(m.text());
+	});
+	return feil;
+}
+
+/** Venter til vannene er tegnet i kartet. */
+export async function ventPåVann(side) {
+	await side.waitForFunction(() => document.querySelectorAll(".leaflet-interactive").length > 50, null, { timeout: 30000 });
+}

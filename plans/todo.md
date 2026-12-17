@@ -33,8 +33,10 @@
       artene i infoboksen og én linje i «Gode tider i dag». Bare norske kilder (SNL, NJFF, Lovdata), i
       `public/sesong.js`. Ikke funnet: noe spesielt for Karmøy/Rogaland, regional fredningstid for
       ørret, og noe om trepigget stingsild.
-- [ ] **Automatisk nettlesertest i «Tester»:** Playwright i GitHub Actions som åpner appen og
-      3D-siden og sjekker at konsollen er uten feil. I dag tester «Tester» bare logikken.
+- [x] **Automatisk nettlesertest i «Tester»** – ferdig i v1.0.134: 16 Playwright-tester (`e2e/`) i
+      GitHub-sjekken «Tester»: kart, infoboks, ål fredet, Fisketider, Min logg, oppstart uten nett og
+      3D (vær, «Fly rundt»), på mobil (lys) og bred skjerm (mørk), uten feil i konsollen. Eksterne
+      tjenester besvares av testene (`e2e/hjelp.mjs`), så de ikke feiler når en tjeneste er nede.
 - [ ] **Grenbygg av i Cloudflare** (eieren, ikke kode): Workers → karmoy-fiskeapp → Settings →
       Build → Branch control, så «Workers Builds» ikke gir rødt kryss på pull requester.
 

@@ -19,7 +19,8 @@ erfaringer ligger bare på brukerens enhet.
 ```bash
 npm ci                 # installer
 npm run dev            # lokal server på http://localhost:8787 (skriver versjon.json først)
-npm test               # vitest – tester for importskriptet
+npm test               # vitest – tester for logikken (importskript, huggtabell, vann, rute …)
+npm run test:nettleser # Playwright – appen og 3D i Chromium, mobil og bred skjerm (e2e/)
 npm run vann:hent      # hent vann (Overpass → SSR) og arter (GBIF) → public/data/seed.sql
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)
 npm run vendor:sqlite  # kopier SQLite WASM fra node_modules til public/vendor/sqlite
@@ -99,7 +100,7 @@ Vis en plan før endringer i mange filer. Ikke skriv om git-historikken.
 **Publisering – alltid denne veien.** Eieren har ikke terminal på jobb-PC-en og
 publiserer aldri med `npm run deploy`. Foreslå det heller ikke.
 
-1. Arbeid på en gren (aldri rett på `main`). Kjør `npx vitest run`, test i nettleseren, commit og
+1. Arbeid på en gren (aldri rett på `main`). Kjør `npx vitest run` og `npx playwright test --trace off`, test i nettleseren, commit og
    push grenen.
 2. Åpne en pull request mot `main`. `gh pr create` virker ikke (GraphQL er blokkert);
    bruk `gh api repos/hallgeiro/karmoy-fiskeapp/pulls -f title=… -f head=… -f base=main -f body=…`.

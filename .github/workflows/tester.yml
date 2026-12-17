@@ -1,5 +1,7 @@
 # Automatiske tester på hver pull request og hver endring i main (som i Filmtips og Samler).
 # Resultatet vises som sjekken «Tester» i pull requesten. Grønn = alle testene gikk bra.
+# 1) Logikken (vitest). 2) Nettlesertester (Playwright, e2e/): appen og 3D åpnes i Chromium på
+#    mobil og bred skjerm; eksterne tjenester (kart, NASA, værvarsel) besvares av testene selv.
 name: Tester
 on:
   pull_request:
@@ -10,7 +12,7 @@ permissions:
 jobs:
   tester:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -20,3 +22,16 @@ jobs:
       - run: npm ci
       - name: Tester
         run: npx vitest run
+      - name: Installer Chromium for nettlesertestene
+        run: npx playwright install --with-deps chromium
+      - name: Nettlesertester
+        run: npx playwright test
+      - name: Rapport fra nettlesertestene (bare ved feil)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nettlesertester
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

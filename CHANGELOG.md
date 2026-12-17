@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.134):
+  Automatiske nettlesertester: ved hver endring åpnes appen og 3D-visningen i en nettleser på mobil og
+  bred skjerm, og det sjekkes at kartet, infoboksen, Fisketider, Min logg, oppstart uten nett og 3D
+  virker uten feil. Ingenting endres i appen.
+
 - **2026.12.17** (v1.0.132):
   Når på året er det best å fiske? Fisketider har fått «Årstiden» med hva Store norske leksikon og
   Norges Jeger- og Fiskerforbund sier om ørret, gjedde, abbor, suter og karpe denne måneden, og når

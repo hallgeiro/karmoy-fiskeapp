@@ -285,7 +285,8 @@ værmelding er ikke med i dagens app.
 ```bash
 npm ci                 # installer
 npm run dev            # lokal server (wrangler dev) på http://localhost:8787
-npm test               # tester for importskriptet
+npm test               # tester for logikken (vitest, test/)
+npm run test:nettleser # nettlesertester (Playwright, e2e/): eksterne tjenester besvares av testene
 npm run vann:hent      # hent vann og arter på nytt → public/data/seed.sql
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)
 ```
