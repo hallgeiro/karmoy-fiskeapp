@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byggDag, byggUke, KALDT_BÅND_MIN, retningNavn, trykkForDag, trykkPerioder, vindPerioder, værSnitt } from "../public/huggtabell.js";
+import { byggDag, byggUke, godeTider, KALDT_BÅND_MIN, retningNavn, trykkForDag, trykkPerioder, vindPerioder, værSnitt } from "../public/huggtabell.js";
 
 const TIME = 3600000;
 const MIN = 60000;
@@ -158,5 +158,42 @@ describe("vind og skydekke", () => {
 		const uten = byggDag({ ...OSLO, dato: "2026-11-24", varsel: { tider: alle, trykk: alle.map(() => 1010), temp: alle.map(() => 8) } });
 		expect(uten.vind).toBeNull();
 		expect(uten.sky).toBeNull();
+	});
+});
+
+describe("godeTider (infoboksen)", () => {
+	const T = 3600000;
+	const dag = (o) => ({ gråLys: null, skumring: null, måne: { hoved: [] }, kaldtBånd: null, ...o });
+
+	it("slår sammen overlappende tider med alle grunnene og sorterer", () => {
+		const d = dag({
+			gråLys: { fra: 8 * T, til: 10 * T },
+			skumring: { fra: 15 * T, til: 17 * T },
+			måne: { hoved: [{ type: "øvre", fra: 16 * T, til: 18 * T }, { type: "nedre", fra: 3 * T, til: 5 * T }] },
+		});
+		const t = godeTider(d, 0);
+		expect(t.map((x) => [x.fra / T, x.til / T])).toEqual([[3, 5], [8, 10], [15, 18]]);
+		expect(t[2].grunner).toEqual(["skumring", "månen høyest"]);
+		expect(t[0].grunner).toEqual(["månen lavest"]);
+	});
+
+	it("tar bare med tider som ikke er over", () => {
+		const d = dag({ gråLys: { fra: 8 * T, til: 10 * T }, skumring: { fra: 15 * T, til: 17 * T } });
+		expect(godeTider(d, 9 * T).map((x) => x.grunner[0])).toEqual(["grålysning", "skumring"]);
+		expect(godeTider(d, 11 * T).map((x) => x.grunner[0])).toEqual(["skumring"]);
+		expect(godeTider(d, 18 * T)).toEqual([]);
+	});
+
+	it("i kaldt vær er midt på dagen med", () => {
+		const d = dag({ kaldtBånd: { fra: 11 * T, til: 14.5 * T } });
+		expect(godeTider(d, 0)[0].grunner).toEqual(["varmest på dagen"]);
+	});
+
+	it("virker på et ekte døgn fra byggDag (Nedre Buadalsvatnet, 17. desember)", () => {
+		const d = byggDag({ dato: "2026-12-17", tidssone: "Europe/Oslo", breddegrad: 59.2417, lengdegrad: 5.2672, varsel: null });
+		const t = godeTider(d, d.start);
+		expect(t.length).toBeGreaterThanOrEqual(2);
+		expect(t.some((x) => x.grunner.includes("skumring"))).toBe(true);
+		for (let i = 1; i < t.length; i++) expect(t[i].fra).toBeGreaterThan(t[i - 1].til);
 	});
 });

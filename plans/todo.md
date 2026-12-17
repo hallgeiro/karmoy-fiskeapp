@@ -21,8 +21,8 @@
 
 - [ ] **Gangtid for stykket i terrenget** i veibeskrivelsen («ca. 2,8 km i terrenget – ca. 45 min å
       gå»), regnet med rolig gange i terreng. Lite arbeid (`ruteTekst` i `public/rute.js`).
-- [ ] **Dagens fisketid i infoboksen:** én linje som «Beste tid i dag: 15.10–16.40 (solnedgang, lite
-      vind)», hentet fra Fisketider.
+- [x] **Dagens fisketid i infoboksen** – ferdig i v1.0.113 («Gode tider i dag», `godeTider` i
+      `huggtabell.js`, `fisketidKortHtml` i `fisketider.js`).
 - [ ] **Fangstene dine i 3D:** fangster med posisjon som små markører i 3D-visningen.
 - [ ] **Været i 3D:** varselet fra Fisketider som skyer, mørkere ved regn og en pil for vindretning
       (nevnt som mulig neste steg i [3D-planen](3d-visning.md)).

@@ -5,7 +5,7 @@ import { bildeGruppe } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRute, innenforOmrådet, lagreStartsted, lesStartsted, ruteTekst } from "/rute.js";
-import { visFisketider } from "/fisketider.js";
+import { fisketidKortHtml, visFisketider } from "/fisketider.js";
 import {
 	antallFor, eksporterBackup, erfaringerHtml, fangsterHtml, importerBackup, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -548,6 +548,7 @@ function åpneVann(v, fane = "info") {
 	$("#sheet-content").innerHTML = `
 		${s.forbud ? status : ""}
 		<h2>${esc(v.navn)}</h2>
+		${s.forbud ? "" : fisketidKortHtml(v)}
 		${s.forbud ? "" : `<button type="button" class="knapp-stor logg-hurtig" data-ny="fangst">+ Logg fangst</button>`}
 		<div class="faner" role="tablist" aria-label="Om vannet">
 			<button type="button" role="tab" data-fane="info">Info &amp; fiskekort</button>
@@ -655,6 +656,8 @@ $("#nav-legend").addEventListener("click", () => veksle("#legend"));
 $("#nav-logg").addEventListener("click", () => veksle("#logg"));
 // «© Kilder» ligger i knapperaden i vann-infoboksen og nederst i «Regler & kort»
 document.addEventListener("click", (e) => e.target.closest("[data-vis-kilder]") && veksle("#kilder"));
+// «Gode tider i dag» i infoboksen åpner Fisketider
+document.addEventListener("click", (e) => e.target.closest("[data-vis-fisketider]") && veksle("#fisketider"));
 // «Se i 3D» henter flyfoto og høydedata fra nettet (Esri tillater ikke lagring), så den åpnes bare med nett
 document.addEventListener("click", (e) => {
 	if (!e.target.closest("[data-se-3d]") || navigator.onLine) return;
