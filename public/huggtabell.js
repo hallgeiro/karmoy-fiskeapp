@@ -278,6 +278,36 @@ export function godeTider(dag, nå) {
 	return sammen.filter((t) => t.til > nå);
 }
 
+/**
+ * Poeng for hver grunn i `besteVinduer`. Lyset (grålysning, skumring) teller mest; månen er svakest
+ * dokumentert (se guiden i Fisketider). Vær som gjør vinduet bedre eller dårligere, teller også.
+ */
+const VINDU_POENG = { grålysning: 2, skumring: 2, "månen høyest": 1, "månen lavest": 1, "varmest på dagen": 1, "trykket faller": 1, "lett vind": 1, "kraftig vind": -2 };
+
+/**
+ * Dagens beste vinduer til Fisketider: de gode tidene for hele døgnet (som `godeTider`), med været
+ * som gjør dem bedre (`pluss`: fallende trykk, lett til moderat vind) eller dårligere (`minus`:
+ * kraftig vind). Vinduene med flest poeng (VINDU_POENG) er `ekstra` gode, men bare når de skiller
+ * seg fra resten: har alle like mange poeng, er ingen ekstra.
+ *
+ * @param {ReturnType<typeof byggDag>} dag
+ * @returns {{fra:number, til:number, grunner:string[], pluss:string[], minus:string[], poeng:number, ekstra:boolean}[]}
+ */
+export function besteVinduer(dag) {
+	const overlapper = (t, liste) => (liste ?? []).some((p) => p.fra < t.til && p.til > t.fra);
+	const vinduer = godeTider(dag, -Infinity).map((t) => {
+		const pluss = [];
+		if (overlapper(t, dag.trykk?.filter((p) => p.retning === "faller"))) pluss.push("trykket faller");
+		if (overlapper(t, dag.vind?.gunstige)) pluss.push("lett vind");
+		const minus = overlapper(t, dag.vind?.kraftige) ? ["kraftig vind"] : [];
+		const poeng = [...t.grunner, ...pluss, ...minus].reduce((sum, g) => sum + (VINDU_POENG[g] ?? 0), 0);
+		return { ...t, pluss, minus, poeng };
+	});
+	const høyest = Math.max(...vinduer.map((v) => v.poeng));
+	const lavest = Math.min(...vinduer.map((v) => v.poeng));
+	return vinduer.map((v) => ({ ...v, ekstra: høyest > lavest && v.poeng === høyest }));
+}
+
 /** `antall` døgn fra og med `startDato`. */
 export const byggUke = (o, startDato, antall = 7) =>
   Array.from({ length: antall }, (_, i) => byggDag({ ...o, dato: leggTilDager(startDato, i) }));

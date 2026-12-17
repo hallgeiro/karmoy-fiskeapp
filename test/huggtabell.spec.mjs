@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byggDag, byggUke, godeTider, KALDT_BÅND_MIN, retningNavn, trykkForDag, trykkPerioder, vindPerioder, værSnitt } from "../public/huggtabell.js";
+import { besteVinduer, byggDag, byggUke, godeTider, KALDT_BÅND_MIN, retningNavn, trykkForDag, trykkPerioder, vindPerioder, værSnitt } from "../public/huggtabell.js";
 
 const TIME = 3600000;
 const MIN = 60000;
@@ -195,5 +195,31 @@ describe("godeTider (infoboksen)", () => {
 		expect(t.length).toBeGreaterThanOrEqual(2);
 		expect(t.some((x) => x.grunner.includes("skumring"))).toBe(true);
 		for (let i = 1; i < t.length; i++) expect(t[i].fra).toBeGreaterThan(t[i - 1].til);
+	});
+});
+
+describe("besteVinduer (Fisketider)", () => {
+	const TIME = 3600000;
+	const dag = {
+		gråLys: { fra: 8 * TIME, til: 10 * TIME },
+		skumring: { fra: 14 * TIME, til: 16 * TIME },
+		måne: { hoved: [] },
+		kaldtBånd: null,
+		trykk: [{ retning: "faller", fra: 0, til: 9 * TIME, endring: -6 }],
+		vind: { gunstige: [], kraftige: [{ fra: 15 * TIME, til: 17 * TIME }] },
+	};
+
+	it("fallende trykk gjør grålysningen ekstra god, kraftig vind trekker ned skumringen", () => {
+		const [morgen, kveld] = besteVinduer(dag);
+		expect(morgen).toMatchObject({ grunner: ["grålysning"], pluss: ["trykket faller"], ekstra: true });
+		expect(kveld).toMatchObject({ grunner: ["skumring"], minus: ["kraftig vind"], ekstra: false });
+	});
+
+	it("like gode vinduer gir ingen stjerne; lys teller mer enn månen", () => {
+		const uten = besteVinduer({ ...dag, trykk: null, vind: null });
+		expect(uten).toHaveLength(2);
+		expect(uten.some((v) => v.ekstra)).toBe(false);
+		const medMåne = besteVinduer({ ...dag, trykk: null, vind: null, måne: { hoved: [{ type: "øvre", fra: 20 * TIME, til: 22 * TIME }] } });
+		expect(medMåne.map((v) => v.ekstra)).toEqual([true, true, false]);
 	});
 });

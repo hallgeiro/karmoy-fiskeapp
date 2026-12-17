@@ -797,6 +797,30 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .ft-v-tikk { position: absolute; transform: translateX(-50%); }
 .ft-v-tikk:first-child { transform: none; }
 .ft-v-tikk:last-child { transform: translateX(-100%); }
+/* Beste vinduer: svaret på én linje og en markering over båndet (★ = ekstra godt) */
+.ft-v-beste { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 6px 0 2px; font-size: 0.9rem; }
+.ft-v-beste-tittel { font-weight: 700; }
+.ft-v-beste-tid b { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.ft-v-beste-tid.ekstra b { color: var(--ft-faller); }
+.ft-v-stjerne { color: var(--ft-faller); }
+.ft-v-felles { color: var(--muted); }
+.ft-v-merker { position: relative; height: 26px; margin-top: 6px; }
+.ft-v-merke { position: absolute; bottom: 0; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ft-faller) 45%, var(--surface)); }
+.ft-v-merke.ekstra { background: var(--ft-faller); }
+.ft-v-merke-tid {
+	position: absolute;
+	bottom: 8px;
+	left: 50%;
+	transform: translateX(-50%);
+	font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+	font-size: 0.72rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+.ft-v-merke.ekstra .ft-v-merke-tid { color: var(--ft-faller); }
+@media (max-width: 520px) {
+	.ft-v-merke-tid .lang { display: none; }
+}
 .ft-v-lgr { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 0.9rem; }
 .ft-v-lg { display: inline-flex; align-items: center; gap: 6px; }
 .ft-v-lg b { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-weight: 700; }

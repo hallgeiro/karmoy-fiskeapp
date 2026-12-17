@@ -3,7 +3,7 @@
 // Uten nett vises sol og måne likevel, og siste lagrede varsel brukes hvis det finnes.
 // Reglene ligger i huggtabell.js.
 import { leggTilDager, lokalDato } from "./astro.js";
-import { byggDag, byggUke, godeTider, SKY_KLART_PST as SKY_KLART, SKY_SKYET_PST as SKY_SKYET, VIND_GUNSTIG_MS as VIND_GUNSTIG, VIND_KRAFTIG_MS as VIND_KRAFTIG } from "./huggtabell.js";
+import { besteVinduer, byggDag, byggUke, godeTider, SKY_KLART_PST as SKY_KLART, SKY_SKYET_PST as SKY_SKYET, VIND_GUNSTIG_MS as VIND_GUNSTIG, VIND_KRAFTIG_MS as VIND_KRAFTIG } from "./huggtabell.js";
 import { esc } from "/felles.js";
 import { STED, VARSEL_GYLDIG_MS, hentOgLagreVarsel, lagretVarsel } from "/varsel.js";
 import { MÅNEDER, SESONGARTER, sesongFor, sesongListeHtml } from "/sesong.js";
@@ -33,7 +33,8 @@ function tid(ms) {
 	if (!tidFormat.has(tz)) tidFormat.set(tz, new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
 	return tidFormat.get(tz).format(new Date(ms));
 }
-const periode = (p) => `${tid(p.fra)}–${tid(p.til)}`;
+/** «08:47–10:37». En periode som slutter ved midnatt, slutter «24:00», ikke «00:00». */
+const periode = (p) => `${tid(p.fra)}–${p.til > p.fra && tid(p.til) === "00:00" ? "24:00" : tid(p.til)}`;
 const hPa = (v) => `${v.toLocaleString("nb", { maximumFractionDigits: 1, signDisplay: "exceptZero" })} hPa`;
 const gradTall = (v) => v.toLocaleString("nb", { maximumFractionDigits: 0 });
 const tidssone = () => varsel?.tidssone ?? STED.tidssone;
@@ -114,6 +115,26 @@ function vinduBånd(dag) {
 	const visNå = nå && nå >= fra && nå < til;
 	const nålinje = visNå ? `<span class="ft-v-nå" style="left:${pst(nå).toFixed(2)}%"></span>` : "";
 
+	// De beste vinduene: én linje med svaret og en markering over båndet (huggtabell.js: besteVinduer).
+	// Vær som gjelder alle vinduene (f.eks. fallende trykk hele dagen), står én gang til slutt.
+	const beste = polar ? [] : besteVinduer(dag);
+	const iAlle = (g) => beste.length > 1 && beste.every((v) => [...v.pluss, ...v.minus].includes(g));
+	const felles = beste.length > 1 ? [...beste[0].pluss, ...beste[0].minus].filter(iAlle) : [];
+	const grunnTekst = (v) => [...v.grunner, ...v.pluss, ...v.minus].filter((g) => !felles.includes(g)).join(", ");
+	const besteLinje = beste.length
+		? `<p class="ft-v-beste"><span class="ft-v-beste-tittel">Beste vinduer:</span> ${beste
+				.map((v) => `<span class="ft-v-beste-tid${v.ekstra ? " ekstra" : ""}">${v.ekstra ? '<span class="ft-v-stjerne" aria-label="best">★</span> ' : ""}<b>${periode(v)}</b> ${esc(grunnTekst(v))}</span>`)
+				.join("")}${felles.length ? `<span class="ft-v-felles">Hele dagen: ${esc(felles.join(", "))}</span>` : ""}</p>`
+		: "";
+	const markører = beste
+		.filter((v) => v.til > fra && v.fra < til)
+		.map((v) => {
+			const a = pst(v.fra);
+			const tittel = `${periode(v)}: ${grunnTekst(v)}`;
+			return `<span class="ft-v-merke${v.ekstra ? " ekstra" : ""}" style="left:${a.toFixed(2)}%;width:${(pst(v.til) - a).toFixed(2)}%" title="${esc(tittel)}"><span class="ft-v-merke-tid">${tid(v.fra)}<span class="lang">–${periode(v).slice(6)}</span></span></span>`;
+		})
+		.join("");
+
 	const tegnforklaring = [];
 	if (dag.gråLys && !polar) tegnforklaring.push(`<span class="ft-v-lg"><i class="ft-v-lys"></i>Grålysning <b>${periode(dag.gråLys)}</b></span>`);
 	if (dag.skumring && !polar) tegnforklaring.push(`<span class="ft-v-lg"><i class="ft-v-lys"></i>Skumring <b>${periode(dag.skumring)}</b></span>`);
@@ -121,6 +142,8 @@ function vinduBånd(dag) {
 
 	return `<div class="ft-vindu">
 		<div class="ft-v-topp"><span>Dagens beste vinduer</span><span class="ft-v-sol">${esc(sol)}</span></div>
+		${besteLinje}
+		${markører ? `<div class="ft-v-merker" aria-hidden="true">${markører}</div>` : ""}
 		<div class="ft-v-bånd" role="img" aria-label="Dagslys ${esc(dagNavn(dag))}: ${esc(sol)}">${deler}${nålinje}</div>
 		<div class="ft-v-akse" aria-hidden="true">${akse}</div>
 		<div class="ft-v-lgr">${tegnforklaring.join("")}</div>
@@ -287,6 +310,7 @@ const GUIDE = `<details class="ft-guide">
 	<summary>Slik bruker du tabellen</summary>
 	<p class="muted">Dette er tommelfingerregler fra fiskere, ikke noe fasitsvar. Bruk tabellen til å velge <em>når</em> du drar, og se på forholdene ved vannet for å velge <em>hvordan</em>.</p>
 	<dl>
+		<dt>Beste vinduer</dt><dd>Øverst står dagens gode tider: grålysning, skumring, månens hovedtider og (i kaldt vær) midt på dagen, med været som gjør dem bedre (fallende trykk, lett vind) eller dårligere (kraftig vind). ★ markerer den eller de beste: grålysning og skumring teller mest, månen minst. Er alle like gode, får ingen stjerne. Vær som gjelder hele dagen, står én gang til slutt.</dd>
 		<dt>Lys</dt><dd>Grålysning og skumring er ofte de mest pålitelige periodene, særlig for ørret, abbor og gjedde. Fisken er mer aktiv når lyset skifter.</dd>
 		<dt>Lufttrykk</dt><dd>Værskifte og ustabilt vær gir ofte godt fiske, særlig for ørret og gjedde, så fallende trykk før et skifte kan være bra. Abbor liker oftere stabilt vær og høytrykk, og kan bli mindre aktiv når trykket faller. Sterkt og raskt stigende trykk gjør ofte fisken kresen.</dd>
 		<dt>Vanntemperatur</dt><dd>I kaldt vann (omtrent under 5 °C) er fisken tregere, og midt på dagen, når vannet er varmest, kan også være bra – i tillegg til grålysning og skumring. I varmt sommervann er tidlig morgen og sen kveld best, og fisken står gjerne dypere midt på dagen. Tabellen kjenner bare lufttemperaturen, så sjekk vannet selv hvis du kan.</dd>

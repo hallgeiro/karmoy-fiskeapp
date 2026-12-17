@@ -40,6 +40,7 @@ test("Fisketider viser tabellen, været og årstiden", async ({ page }) => {
 	await expect(page.locator(".ft-tabell tbody tr")).toHaveCount(3);
 	// Med varsel står vinden og skydekket fra varselet i tabellen (uten varsel står det «–»)
 	await expect(page.locator(".ft-tabell tbody tr").first()).toContainText("Vind 6 m/s fra SV");
+	await expect(page.locator(".ft-v-beste")).toContainText(/★ \d\d:\d\d–\d\d:\d\d grålysning/);
 	await expect(page.locator("#fisketider")).toContainText("Årstiden");
 });
 

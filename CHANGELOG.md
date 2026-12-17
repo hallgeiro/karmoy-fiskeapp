@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.139):
+  Fisketider sier nå hva som er dagens beste vinduer. Øverst står «Beste vinduer» med tidene og
+  hvorfor (grålysning, skumring, månen, fallende trykk, lett vind), og ★ ved den eller de beste.
+  Over døgnbåndet er vinduene markert med tid. Perioder som varer til midnatt, slutter nå «24:00» i
+  stedet for «00:00».
+
 - **2026.12.17** (v1.0.134):
   Automatiske nettlesertester: ved hver endring åpnes appen og 3D-visningen i en nettleser på mobil og
   bred skjerm, og det sjekkes at kartet, infoboksen, Fisketider, Min logg, oppstart uten nett og 3D
