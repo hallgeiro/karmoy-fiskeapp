@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.153):
+  3D: den stiplede streken over sjøen sør for Kopervik er borte. Den kom fra feil i høydedataene:
+  enkeltpunkter på flere tusen meter under havet, på rette linjer gjennom Karmsundet og lenger sør.
+  Kartet tegnet dem som dype groper. Nå rettes slike punkter før kartet tegnes (`public/terreng.js`);
+  høydeflisene ellers er urørt.
+  De lyse båndene og strekene ved Vormedalsvatnet er ikke feil: det er to kraftledninger med ryddet
+  gate gjennom skogen, og ledningene synes over vannet i flyfotoet.
+
 - **2026.12.17** (v1.0.149):
   Seks vann har fått ørret under «Arter i vannet»: Kvalavågstjørna, Midtra Fotvatnet, Grasvatnet,
   Spannavatnet, Killingtjørna og Johannesvatnet. Funnene er fra NINAs fiskeundersøkelser (1993–1999)
