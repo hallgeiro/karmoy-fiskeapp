@@ -19,8 +19,10 @@
 
 ## Forslag til forbedringer (Claude 2026-12-16, eieren har ikke valgt ennå)
 
-- [ ] **Gangtid for stykket i terrenget** i veibeskrivelsen («ca. 2,8 km i terrenget – ca. 45 min å
-      gå»), regnet med rolig gange i terreng. Lite arbeid (`ruteTekst` i `public/rute.js`).
+- [x] **Gangtid for stykket i terrenget** – ferdig i v1.0.124 («…, ca. 50 min å gå»). Regnet med
+      DNTs tommelfingerregel 3,5 km/t (sti, uten pauser), rundet opp til 5 min (`gangMinutter` i
+      `public/rute.js`). Stigning (DNT: +15 min per 100 m) er ikke med; kan legges til i 3D, der
+      høydene finnes.
 - [x] **Dagens fisketid i infoboksen** – ferdig i v1.0.113 («Gode tider i dag», `godeTider` i
       `huggtabell.js`, `fisketidKortHtml` i `fisketider.js`).
 - [ ] **Fangstene dine i 3D:** fangster med posisjon som små markører i 3D-visningen.

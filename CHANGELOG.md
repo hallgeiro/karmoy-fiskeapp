@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.124):
+  Veibeskrivelsen viser nå hvor lang tid det tar å gå stykket i terrenget, f.eks. «ca. 2,8 km i
+  terrenget til vannkanten (rett linje, ikke sti), ca. 50 min å gå». Tiden er regnet med DNTs
+  tommelfingerregel på 3,5 km/t uten pauser og stigning. Uten sti tar det ofte lengre.
+
 - **2026.12.17** (v1.0.122):
   Appen starter mye raskere når dekningen er dårlig, f.eks. ved vannet. Før ventet den på nettet
   for hver fil etter hverandre, og oppstarten kunne ta 15–40 sekunder. Svarer ikke nettet raskt,

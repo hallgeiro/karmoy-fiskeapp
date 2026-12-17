@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avstandM, finnStrandkant, heleLinja, innenforOmrådet, jevnePunkter, lesEsriRute, retning, ruteSomGeojson, ruteTekst } from "../public/rute.js";
+import { avstandM, finnStrandkant, gangMinutter, heleLinja, innenforOmrådet, jevnePunkter, lesEsriRute, retning, ruteSomGeojson, ruteTekst } from "../public/rute.js";
 
 // Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
 const SVAR = {
@@ -34,7 +34,7 @@ describe("rute", () => {
 		expect(r.siste.til).toEqual([BUADAL.lng, BUADAL.lat]);
 		expect(r.siste.km).toBeGreaterThan(2.9);
 		expect(r.siste.km).toBeLessThan(3.1);
-		expect(ruteTekst(r)).toMatch(/^Kjøring ca\. 7 min \(4,6 km\), så ca\. 3,0 km i terrenget til vannkanten/);
+		expect(ruteTekst(r)).toMatch(/^Kjøring ca\. 7 min \(4,6 km\), så ca\. 3,0 km i terrenget til vannkanten \(rett linje, ikke sti\), ca\. 55 min å gå\.$/);
 		const g = ruteSomGeojson(r);
 		expect(g.features.map((f) => f.properties.type)).toEqual(["vei", "terreng"]);
 		expect(heleLinja(r).at(-1)).toEqual([BUADAL.lng, BUADAL.lat]);
@@ -58,7 +58,7 @@ describe("rute", () => {
 		expect(r.vei).toEqual([]);
 		expect(r.siste.km).toBeGreaterThan(0.7);
 		expect(r.siste.km).toBeLessThan(0.9);
-		expect(ruteTekst(r)).toMatch(/^Ingen vei å kjøre herfra: ca\. 0,8 km i terrenget til vannkanten/);
+		expect(ruteTekst(r)).toMatch(/^Ingen vei å kjøre herfra: ca\. 0,8 km i terrenget til vannkanten .*, ca\. 15 min å gå\.$/);
 		expect(ruteSomGeojson(r).features.map((f) => f.properties.type)).toEqual(["terreng"]);
 		expect(heleLinja(r)).toEqual([[fra.lng, fra.lat], [BUADAL.lng, BUADAL.lat]]);
 	});
@@ -67,8 +67,16 @@ describe("rute", () => {
 		const fra = { lng: 5.31, lat: 59.29 }; // ca. 0,9 km nord for veiens start
 		const r = lesEsriRute(SVAR, fra, BUADAL);
 		expect(r.første.km).toBeGreaterThan(0.8);
-		expect(ruteTekst(r)).toMatch(/^Ca\. 0,9 km til veien, kjøring ca\. 7 min/);
+		expect(ruteTekst(r)).toMatch(/^Ca\. 0,9 km til veien \(ca\. 20 min å gå\), kjøring ca\. 7 min/);
 		expect(heleLinja(r)[0]).toEqual([fra.lng, fra.lat]);
+	});
+
+	it("gangtid etter DNTs 3,5 km/t, rundet opp til 5 min", () => {
+		expect(gangMinutter(0.1)).toBe(5);
+		expect(gangMinutter(1)).toBe(20); // 17,1 min
+		expect(gangMinutter(2.8)).toBe(50); // 48 min
+		expect(gangMinutter(3.5)).toBe(60);
+		expect(gangMinutter(5)).toBe(90); // 85,7 min
 	});
 
 	it("retning gir kompassgrader", () => {
