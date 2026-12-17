@@ -80,6 +80,9 @@ Kan vente:
 
 ## Venter på noe
 
+- [ ] **Flere kommuner på Haugalandet** – [plan](haugalandet.md). Bokn: trenger friluftsrådets
+      brosjyre «Fritidsfiske» (PDF) eller svar fra kommunen om fiskeretten; ellers blir status «ukjent».
+
 - [ ] **Omriss av vann fra OpenStreetMap** – [plan](osm-omriss.md). Importen må kjøres fra en
       maskin der Overpass svarer.
 - [ ] **Finn grunneier** – [plan](finn-grunneier.md). Venter på nettverkstilgang til Geonorge og
