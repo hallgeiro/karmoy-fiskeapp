@@ -4,6 +4,17 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.117):
+  Skarpere lys om natta i 3D. Lysene er nå lyspunkter, hvite i midten og varme utover, og de
+  sterkeste (ca. 1 av 10) har en skarp hvit kjerne og en liten stråleglans når du er nær. Lysene
+  lages i høyere oppløsning, så de er skarpe også nært. Mørket om natta ligger nå i bakken og
+  ikke over lysene, så de ikke dempes, og den svake gløden fra NASA er dempet.
+
+  Høydene i 3D er forsterket litt mindre enn før (×1,8 i stedet for ×2).
+
+  Når «Fly veien» er framme ved vannet, fortsetter kameraet med «Fly rundt» rundt vannet til du
+  trykker Stopp.
+
 - **2026.12.17** (v1.0.115):
   Panelet nederst i 3D tar mindre plass. Farten er nå én knapp (trykk for å bytte mellom Sakte,
   Normal og Rask), og sola står på én kort linje. Mens «Fly rundt» eller «Fly veien» går, folder
