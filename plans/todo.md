@@ -31,6 +31,28 @@
 - [ ] **Grenbygg av i Cloudflare** (eieren, ikke kode): Workers → karmoy-fiskeapp → Settings →
       Build → Branch control, så «Workers Builds» ikke gir rødt kryss på pull requester.
 
+## Mindre og raskere (målt 2026-12-17)
+
+Målt med Playwright mot live (mobilbredde, appen åpnet før):
+
+| Nett | Før | Etter v1.0.122 |
+| --- | --- | --- |
+| Godt nett | ca. 1 s | ca. 0,5–1 s |
+| 1,5 s svartid | 16 s | 3,3 s |
+| Dårlig dekning (5 s svartid) | 42 s | 4,7 s |
+
+- [x] Oppstart ved dårlig dekning (v1.0.122): service workeren avgjør én gang om nettet er raskt nok,
+      og vann-data venter høyst 3 s når appen har vann fra før.
+- [ ] `public/vendor/sqlite/index.mjs` er ikke minifisert (657 kB, 180 kB komprimert). Minifisert
+      blir den ca. halvparten. Sparer ca. 90 kB første gang appen åpnes. Krever et verktøy
+      (esbuild) i `npm run vendor:sqlite`.
+- [ ] `data/seed.sql` sendes ukomprimert (63 kB), fordi Cloudflare ikke komprimerer `application/sql`.
+      Gjelder bare når vann-dataene er endret. Kan løses med `_headers` (text/plain) – må prøves live.
+- [ ] Cloudflare Web Analytics legges inn automatisk (`static.cloudflareinsights.com`) og hentes ved
+      hver oppstart. Eieren kan slå det av i Cloudflare hvis det ikke brukes (ikke kode).
+- Resten er allerede små: appens egne filer er ca. 60 kB komprimert, Leaflet 44 kB, SQLite WASM
+  410 kB (lagres etter første gang), MapLibre lastes bare i 3D.
+
 ## Opprydding i koden (Claude 2026-12-16)
 
 Liten opprydding (anbefalt, appen skal se ut og virke som før). Gjort i v1.0.119: felles ting

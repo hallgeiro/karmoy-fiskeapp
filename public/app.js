@@ -818,6 +818,7 @@ async function init() {
 	}
 	window.__dbInfo = info; // for feilsøking
 	if (info.frakoblet) toast("Du er frakoblet – viser lagrede data.");
+	if (info.tregtNett) toast("Tregt nett – viser lagrede vann. Nye vann-data sjekkes neste gang.");
 	if (!vann.length) toast(info.frakoblet ? "Ingen vann lastet ennå – koble til nett én gang." : "Ingen vann er lastet inn ennå.", 6000);
 	if (info.lagring === "minne") console.warn("OPFS er ikke tilgjengelig; data lagres ikke lokalt.");
 
