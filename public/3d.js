@@ -4,7 +4,7 @@
 // Plan og valg: plans/3d-visning.md.
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 import { SOL_HORISONT, lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
-import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
+import { KARMØY_OMRÅDE, STATUS, esc, målAv, visDato } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import {
 	RUTE_FARGE, RUTE_KANT, avstandM, heleLinja, hentPosisjon, hentRute, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteSomGeojson, ruteTekst,
@@ -309,6 +309,59 @@ function visNaboer(v) {
 	}
 }
 
+// ---------- Dine fangster ----------
+// Fangstene ligger bare på telefonen (SQLite i OPFS, som «Min logg»). Fangster med lagret
+// fiskeplass vises med 🐟 der de ble tatt; antallet i vannet står under navnet (eieren 2026-12-17).
+
+/** Fangstmerker vises bare så nær det valgte vannet, og høyst så mange (hvert merke flyttes i hvert bilde). */
+const FANGST_RADIUS_M = 5000;
+const FANGST_MAKS = 40;
+let fangster = [];
+let fangstMarkører = [];
+
+/** Henter fangstene fra den lokale databasen. Går det ikke (f.eks. ingen lagring), vises ingen. */
+async function hentFangster() {
+	try {
+		const { query } = await import("/db.js");
+		fangster = await query("SELECT id, vann_id, vann_navn, dato, art, vekt_gram, lengde_cm, lat, lng FROM fangster ORDER BY dato DESC");
+	} catch {
+		fangster = [];
+	}
+	visFangster(valgt);
+}
+
+/** «Ørret · 450 g · 12. juni 2026, 18:30 · Stakkestadvatnet» */
+function fangstTekst(f) {
+	return [f.art, målAv(f), visDato(f.dato), f.vann_navn].filter(Boolean).join(" · ");
+}
+
+function visFangster(v) {
+	for (const m of fangstMarkører) m.remove();
+	fangstMarkører = [];
+	const linje = $("#vann-fangster");
+	linje.hidden = true;
+	if (!v) return;
+	const her = fangster.filter((f) => f.vann_id === v.id);
+	if (her.length) {
+		linje.textContent = `🐟 ${her.length === 1 ? "1 fangst" : `${her.length} fangster`} her · siste ${visDato(her[0].dato.slice(0, 10))}`;
+		linje.hidden = false;
+	}
+	const nære = fangster.filter((f) => f.lat != null && f.lng != null && avstandM(v, f) <= FANGST_RADIUS_M).slice(0, FANGST_MAKS);
+	for (const f of nære) {
+		const el = document.createElement("button");
+		el.type = "button";
+		el.className = "fangst3d";
+		el.textContent = "🐟";
+		el.title = fangstTekst(f);
+		el.setAttribute("aria-label", `Din fangst: ${fangstTekst(f)}`);
+		el.addEventListener("click", (e) => {
+			e.stopPropagation();
+			visMelding(`Din fangst: ${fangstTekst(f)}`, MELDING_MS);
+		});
+		fangstMarkører.push(new maplibregl.Marker({ element: el }).setLngLat([f.lng, f.lat]).addTo(kart));
+	}
+}
+
 function visValgt(v) {
 	valgt = v;
 	$("#vann-navn").textContent = v ? v.navn : "Se i 3D";
@@ -322,6 +375,7 @@ function visValgt(v) {
 	markør = null;
 	if (kart.getLayer("vann-ring")) kart.setFilter("vann-ring", ["!=", ["get", "id"], v?.id ?? ""]);
 	visNaboer(v);
+	visFangster(v);
 	if (!v) return;
 	markør = new maplibregl.Marker({ element: lagMarkørElement(v), anchor: "bottom" }).setLngLat([v.lng, v.lat]).addTo(kart);
 }
@@ -788,6 +842,7 @@ async function start() {
 	valgt = startVann;
 	try {
 		lagKart(alleVann, startVann);
+		hentFangster();
 	} catch {
 		visMelding("Nettleseren kan ikke vise 3D-kart (WebGL mangler eller er slått av).");
 	}

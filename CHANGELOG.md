@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.126):
+  Fangstene dine vises i 3D. Fangster der du lagret fiskeplassen, står med 🐟 i terrenget (trykk for
+  art, vekt og dato), og under navnet på vannet står hvor mange fangster du har der og når den
+  siste var. Fangstene leses fra telefonen og sendes ingen steder.
+
 - **2026.12.17** (v1.0.124):
   Veibeskrivelsen viser nå hvor lang tid det tar å gå stykket i terrenget, f.eks. «ca. 2,8 km i
   terrenget til vannkanten (rett linje, ikke sti), ca. 50 min å gå». Tiden er regnet med DNTs

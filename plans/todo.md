@@ -25,7 +25,8 @@
       høydene finnes.
 - [x] **Dagens fisketid i infoboksen** – ferdig i v1.0.113 («Gode tider i dag», `godeTider` i
       `huggtabell.js`, `fisketidKortHtml` i `fisketider.js`).
-- [ ] **Fangstene dine i 3D:** fangster med posisjon som små markører i 3D-visningen.
+- [x] **Fangstene dine i 3D** – ferdig i v1.0.126: 🐟 der fangster med lagret fiskeplass ble tatt
+      (innen 5 km fra vannet, høyst 40), og antall fangster i vannet under navnet.
 - [ ] **Været i 3D:** varselet fra Fisketider som skyer, mørkere ved regn og en pil for vindretning
       (nevnt som mulig neste steg i [3D-planen](3d-visning.md)).
 - [ ] **Automatisk nettlesertest i «Tester»:** Playwright i GitHub Actions som åpner appen og

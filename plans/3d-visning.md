@@ -105,3 +105,11 @@ så «Fly rundt» får plass på iPhone SE.
 - `TERRENG_FORSTERKNING` 2 → 1,8 (eieren: «10 % mindre»).
 - Når «Fly veien» er framme, starter `startFly({ zoom, pitchEtter })`, så kameraet går rundt vannet;
   Stopp vipper tilbake til 72°.
+
+## Dine fangster (v1.0.126)
+Eieren: «fangstene dine i 3D». 3D-siden henter fangstene fra den lokale databasen (`/db.js`, lastes
+etter at kartet er startet; går det ikke, vises ingen). Fangster med lagret fiskeplass vises med samme
+🐟-merke som i det vanlige kartet, innen 5 km fra det valgte vannet og høyst 40 (`FANGST_RADIUS_M`,
+`FANGST_MAKS`). Trykk viser art, mål, dato og vann. Under navnet øverst står «🐟 2 fangster her · siste
+2. aug. 2026» når du har fangster i vannet, også uten fiskeplass. `visDato`, `vekt` og `målAv` er flyttet
+fra `logg.js` til `felles.js`.
