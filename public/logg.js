@@ -1,13 +1,12 @@
 // Personlig fiskedagbok: fangster og erfaringer per vann, med bilder.
 // Alt lagres lokalt i nettleseren (SQLite + OPFS) og virker offline.
+import { esc } from "/felles.js";
 import { batch, eksporterDb, lagreBildefil, query, run } from "/db.js";
 import { alleBilder, bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { beregnMerker, målFremdrift, statistikk, årMedData, årsoppsummering } from "/merker.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
-export const esc = (s) =>
-	String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const ARTER = ["Ørret", "Røye", "Gjedde", "Abbor", "Sjøørret", "Laks", "Ål", "Karpe"];
 const REDSKAP = ["Sluk", "Spinner", "Wobbler", "Mark", "Mark og dupp", "Flue", "Jig", "Mais/deig"];

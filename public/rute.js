@@ -1,4 +1,5 @@
 // Veien til vannet: kjørerute fra Esri routing, felles for det vanlige kartet og 3D.
+import { KARMØY_OMRÅDE } from "./felles.js";
 import { erVannVed } from "./vannkart.js";
 //
 // Esri sine ruter følger veinettet og slutter ved nærmeste vei, ofte 1–3 km fra vannet (Esri har
@@ -11,8 +12,6 @@ const RUTE_URL = "https://route-api.arcgis.com/arcgis/rest/services/World/Route/
 /** Klar farge som synes på både kart og flyfoto. */
 export const RUTE_FARGE = "#ff2bd6";
 export const RUTE_KANT = "#ffffff";
-/** Området appen dekker ([[vest, sør], [øst, nord]]), det samme som 3D-kartets grenser. */
-export const RUTE_OMRÅDE = [[4.8, 58.9], [5.9, 59.7]];
 /** Kortere enn dette mellom veiens ende og vannet regnes som framme. */
 const SISTE_STYKKE_MIN_M = 50;
 const POSISJON_TIDSFRIST = 15000;
@@ -32,7 +31,7 @@ export function avstandM(a, b) {
 
 /** Om et punkt { lng, lat } ligger innenfor området appen dekker. */
 export function innenforOmrådet({ lng, lat }) {
-	const [[v, s], [ø, n]] = RUTE_OMRÅDE;
+	const [[v, s], [ø, n]] = KARMØY_OMRÅDE;
 	return lng >= v && lng <= ø && lat >= s && lat <= n;
 }
 

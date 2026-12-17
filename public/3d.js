@@ -4,6 +4,7 @@
 // Plan og valg: plans/3d-visning.md.
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 import { SOL_HORISONT, lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
+import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import {
 	RUTE_FARGE, RUTE_KANT, avstandM, heleLinja, hentPosisjon, hentRute, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteSomGeojson, ruteTekst,
@@ -12,8 +13,6 @@ import { lagNattlysFlis } from "/nattlys.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 
 const $ = (sel) => document.querySelector(sel);
-const esc = (s) =>
-	String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // ---------- Konstanter ----------
 const TIDSSONE = "Europe/Oslo";
@@ -42,7 +41,6 @@ const NABO_MAKS = 8;
 const NABO_MIN_ZOOM = 13;
 /** Et trykk så nær en vann-sirkel (piksler) regnes som treff; sirklene er små på skrå. */
 const TREFF_PX = 20;
-const KARMØY_GRENSER = [[4.8, 58.9], [5.9, 59.7]];
 const OVERSIKT = { zoom: 10.4, pitch: 45, bearing: 0 };
 /** Start-kamera: 72° viser himmel og horisont. «Fly rundt» senker vinkelen, se FLY_PITCH. */
 const NÆRBILDE = { zoom: 14.6, pitch: 72, bearing: 20 };
@@ -91,15 +89,8 @@ const MAKS_STEG_MS = 40;
 /** Høyere oppløsning gir lite synlig forskjell, men flere piksler per bilde og mer hakking. */
 const MAKS_PIKSELTETTHET = 1.5;
 
-const STATUS = {
-	fiskekort: { navn: "Fiskekort", farge: "--status-fiskekort" },
-	forbud_vasspest: { navn: "Fiskeforbud (vasspest)", farge: "--danger" },
-	forbud_drikkevann: { navn: "Fiskeforbud (drikkevann)", farge: "--danger" },
-	forbud_annet: { navn: "Fiske ikke tillatt", farge: "--danger" },
-	ukjent_grunneier: { navn: "Ukjent – kontakt grunneier", farge: "--status-ukjent" },
-};
 const cssFarge = (navn) => getComputedStyle(document.documentElement).getPropertyValue(navn).trim();
-const statusFarge = (status) => cssFarge((STATUS[status] ?? STATUS.ukjent_grunneier).farge);
+const statusFarge = (status) => cssFarge((STATUS[status] ?? STATUS.ukjent_grunneier).cssVar);
 
 const KILDE_FLYFOTO = 'Flyfoto: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Vantor, Earthstar Geographics, GIS User Community';
 const KILDE_NATTLYS =
@@ -322,7 +313,7 @@ function visValgt(v) {
 	valgt = v;
 	$("#vann-navn").textContent = v ? v.navn : "Se i 3D";
 	$("#vann-status").innerHTML = v
-		? `<span class="status-prikk" style="background:${esc(statusFarge(v.status))}"></span>${esc((STATUS[v.status] ?? STATUS.ukjent_grunneier).navn)}`
+		? `<span class="status-prikk" style="background:${esc(statusFarge(v.status))}"></span>${esc((STATUS[v.status] ?? STATUS.ukjent_grunneier).forklaring)}`
 		: "Trykk på et vann";
 	document.title = v ? `${v.navn} i 3D – Karmøy Fiskevann` : "Se i 3D – Karmøy Fiskevann";
 	// Tilbake til kartet med samme vann åpent (app.js åpner #vann-<id>)
@@ -645,7 +636,7 @@ function lagKart(vann, start) {
 		center: start ? [start.lng, start.lat] : KARMØY_SENTRUM,
 		...(start ? NÆRBILDE : OVERSIKT),
 		maxPitch: 85,
-		maxBounds: KARMØY_GRENSER,
+		maxBounds: KARMØY_OMRÅDE,
 		pixelRatio: Math.min(window.devicePixelRatio || 1, MAKS_PIKSELTETTHET),
 		// Forbeholdet sto før nederst i panelet; nå ligger det sammen med kildene bak ⓘ
 		attributionControl: { compact: true, customAttribution: `Krever nett. Høyder er forsterket ×${TERRENG_FORSTERKNING.toLocaleString("nb")} for å synes bedre.` },
@@ -697,7 +688,8 @@ function lagKart(vann, start) {
 	kart.once("load", visNabolapper);
 	kart.on("mouseenter", "vann-ring", () => (kart.getCanvas().style.cursor = "pointer"));
 	kart.on("mouseleave", "vann-ring", () => (kart.getCanvas().style.cursor = ""));
-	// Stopp «Fly rundt» når brukeren tar på kartet selv (setBearing i animasjonen har ingen originalEvent)
+	// Stopp «Fly rundt» og «Fly veien» når brukeren tar på kartet selv (kameraets egne easeTo-steg
+	// har ingen originalEvent)
 	for (const hendelse of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) {
 		kart.on(hendelse, (e) => {
 			if (!e.originalEvent) return;

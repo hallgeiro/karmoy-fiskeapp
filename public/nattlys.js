@@ -1,5 +1,5 @@
 // Nattlys i 3D: simulerte lysprikker fra bebyggelse, styrt av NASAs nattlys.
-import { erIVann, hentKartPiksler } from "./vannkart.js";
+import { erIVann, hentKartPiksler, vannMaske } from "./vannkart.js";
 
 //
 // NASA-bildet (VIIRS Night Lights 2016, ca. 600 m per piksel) sier hvor lyst det er om natta, ikke
@@ -42,9 +42,20 @@ const KJERNE_FARGE = "#fffbef";
  * nær (zoom 15+), en liten stråleglans som et gatelys om natta (eieren 2026-12-17: «noen enda skarpere»).
  */
 const SKARPT_LYS = 0.9;
-/** Radius (piksler) for et lys med størrelse 1 på zoom 14. */
+/**
+ * Radius (piksler) for et lys med størrelse 1 på zoom 14. Lysene er like store i terrenget på alle
+ * zoomnivåer. Før ble de større på grove fliser, og mens kartet lastet nye fliser under flyging, ble
+ * de grove flisene vist forstørret som lyse firkanter med store prikker (eieren 2026-12-17).
+ */
 const GRUNN_RADIUS = 1.5;
+/**
+ * Mindre enn dette (piksler) tegnes ikke et lys; det tegnes så stort, men svakere, så lysmengden
+ * blir den samme og grove og fine fliser er like lyse.
+ */
+const MIN_TEGNET_RADIUS = 0.5;
 const GLANS_ZOOM = 15;
+/** Gløden rundt et lys rekker høyst så mange ganger lysets radius (stråleglansen kortere). */
+const GLØD_MAKS = 5;
 
 // ---------- Ren logikk (testes i test/nattlys.spec.mjs) ----------
 
@@ -129,7 +140,8 @@ function hentNasaFlis(urlMal, z, x, y) {
 }
 
 /**
- * Lager én nattlys-flis (PNG) for z/x/y: svak glød fra NASA og, fra zoom 12, simulerte lysprikker.
+ * Lager én nattlys-flis (PNG) for z/x/y: svak glød fra NASA og, fra zoom 12, simulerte lysprikker,
+ * uten lys over vann.
  * `urlMal` er NASA-adressen og `kartUrlMal` Kartverkets topografiske kart (for vannsjekken), begge
  * med {z}, {x} og {y}.
  */
@@ -152,9 +164,33 @@ export async function lagNattlysFlis(urlMal, z, x, y, kartUrlMal) {
 	ctx.fillRect(0, 0, FLIS_PX, FLIS_PX);
 	ctx.globalCompositeOperation = "source-over";
 
-	if (z >= MIN_ZOOM_PRIKKER) tegnPrikker(ctx, nasa.data, z, x, y, ox, oy, await hentKartPiksler(z, x, y, kartUrlMal));
+	// Uten kartet vet vi ikke hvor vannet er; da heller bare gløden enn lys midt i vannet. Gløden
+	// viskes også ut over vann på grove fliser, så de ser ut som de fine ved siden av.
+	const kart = await hentKartPiksler(z, x, y, kartUrlMal);
+	if (kart) {
+		if (z >= MIN_ZOOM_PRIKKER) tegnPrikker(ctx, nasa.data, z, x, y, ox, oy, kart);
+		viskUtVann(ctx, kart);
+	}
 	const ut = await lerret.convertToBlob({ type: "image/png" });
 	return ut.arrayBuffer();
+}
+
+/** Fjerner alt lys (prikker, glød og dis) som ligger over vann i Kartverkets kart. */
+function viskUtVann(ctx, kart) {
+	const maske = new OffscreenCanvas(FLIS_PX, FLIS_PX);
+	maske.getContext("2d").putImageData(new ImageData(vannMaske(kart), FLIS_PX, FLIS_PX), 0, 0);
+	ctx.globalCompositeOperation = "destination-out";
+	ctx.drawImage(maske, 0, 0);
+	ctx.globalCompositeOperation = "source-over";
+}
+
+/**
+ * Tegnet radius og gjennomsiktighet for et lys med radius r: under MIN_TEGNET_RADIUS tegnes det
+ * større og svakere med samme lysmengde (areal ganger styrke).
+ */
+function tegnetLys(r) {
+	if (r >= MIN_TEGNET_RADIUS) return { r, alfa: 1 };
+	return { r: MIN_TEGNET_RADIUS, alfa: (r / MIN_TEGNET_RADIUS) ** 2 };
 }
 
 /** «#rrggbb» som rgba-farge med gjennomsiktighet a (0–1), til fargeoverganger. */
@@ -188,31 +224,32 @@ function tegnPrikker(ctx, data, z, x, y, ox, oy, vannKart) {
 	const cellePx = CELLE_PX / skala;
 	const celler = FLIS_PX / cellePx;
 	const tilNasa = 1 / 2 ** (z - KILDE_ZOOM); // flis-piksel → NASA-piksel
-	// Grunnradius 1,5 px på zoom 14. Dypere (15–16) vokser den med zoomen, så prikken er like stor på
-	// skjermen men skarpere; grovere krymper den saktere, så lysene fortsatt synes på avstand.
-	const radius = z >= PRIKK_ZOOM ? GRUNN_RADIUS / skala : Math.max(0.7, GRUNN_RADIUS / Math.sqrt(skala));
-	const medGlød = z >= PRIKK_ZOOM - 1;
-	for (let j = 0; j < celler; j++) {
-		for (let i = 0; i < celler; i++) {
+	// Like stor i terrenget på alle zoomnivåer: 1,5 px på zoom 14, 6 px på zoom 16, 0,375 px på zoom 12
+	const radius = GRUNN_RADIUS / skala;
+	// Lys i nabocellene utenfor flisen tegnes også, så gløden fra et lys nær kanten fortsetter over
+	// i flisen ved siden av. Uten dette ble gløden kuttet i flisekanten og ga mørke streker (rutenett).
+	const kant = Math.ceil(tegnetLys(radius * STØRRELSE_MAKS * GLØD_MAKS).r / cellePx);
+	for (let j = -kant; j < celler + kant; j++) {
+		for (let i = -kant; i < celler + kant; i++) {
 			const intensitet = intensitetVed(data, ox + (i + 0.5) * cellePx * tilNasa, oy + (j + 0.5) * cellePx * tilNasa);
 			const hus = husICelle(x * celler + i, y * celler + j, intensitet);
 			if (!hus) continue;
 			const px = (i + hus.dx) * cellePx;
 			const py = (j + hus.dy) * cellePx;
-			if (vannKart && erIVann(vannKart, px, py)) continue;
-			const r = radius * hus.størrelse;
-			if (medGlød) {
-				// Myk glød som svinner utover; sterke lys får større og tydeligere glød
-				const gr = r * (2.5 + 2.5 * hus.styrke);
-				const glød = ctx.createRadialGradient(px, py, 0, px, py, gr);
-				glød.addColorStop(0, hus.farge);
-				glød.addColorStop(1, medAlfa(hus.farge, 0));
-				ctx.globalAlpha = 0.35 * hus.styrke;
-				ctx.fillStyle = glød;
-				ctx.beginPath();
-				ctx.arc(px, py, gr, 0, Math.PI * 2);
-				ctx.fill();
-			}
+			if (erIVann(vannKart, px, py)) continue;
+			const lys = tegnetLys(radius * hus.størrelse);
+			const r = lys.r;
+			// Myk glød som svinner utover; sterke lys får større og tydeligere glød
+			const halo = tegnetLys(radius * hus.størrelse * (GLØD_MAKS / 2) * (1 + hus.styrke));
+			const gr = halo.r;
+			const glød = ctx.createRadialGradient(px, py, 0, px, py, gr);
+			glød.addColorStop(0, hus.farge);
+			glød.addColorStop(1, medAlfa(hus.farge, 0));
+			ctx.globalAlpha = 0.35 * hus.styrke * halo.alfa;
+			ctx.fillStyle = glød;
+			ctx.beginPath();
+			ctx.arc(px, py, gr, 0, Math.PI * 2);
+			ctx.fill();
 			// Selve lyset: hvitt i midten, lysfargen utover og myk kant, så det ser ut som et lys og
 			// ikke som en flat skive når det er stort
 			const punkt = ctx.createRadialGradient(px, py, 0, px, py, r);
@@ -220,17 +257,18 @@ function tegnPrikker(ctx, data, z, x, y, ox, oy, vannKart) {
 			punkt.addColorStop(0.3, hus.farge);
 			punkt.addColorStop(0.7, medAlfa(hus.farge, 0.7));
 			punkt.addColorStop(1, medAlfa(hus.farge, 0));
-			ctx.globalAlpha = Math.min(1, 0.15 + hus.styrke);
+			ctx.globalAlpha = Math.min(1, 0.15 + hus.styrke) * lys.alfa;
 			ctx.fillStyle = punkt;
 			ctx.beginPath();
 			ctx.arc(px, py, r, 0, Math.PI * 2);
 			ctx.fill();
 			// De aller sterkeste får en skarp hvit kjerne og, nært, en liten stråleglans
 			if (hus.styrke > SKARPT_LYS) {
-				ctx.globalAlpha = 1;
+				const kjerne = tegnetLys(r * 0.22 * Math.sqrt(lys.alfa));
+				ctx.globalAlpha = kjerne.alfa;
 				ctx.fillStyle = KJERNE_FARGE;
 				ctx.beginPath();
-				ctx.arc(px, py, Math.max(0.6, r * 0.22), 0, Math.PI * 2);
+				ctx.arc(px, py, kjerne.r, 0, Math.PI * 2);
 				ctx.fill();
 				if (z >= GLANS_ZOOM) tegnGlans(ctx, px, py, r);
 			}
