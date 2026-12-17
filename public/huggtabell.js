@@ -252,6 +252,32 @@ export function byggDag({ dato, tidssone, breddegrad, lengdegrad, varsel }) {
 	};
 }
 
+/**
+ * Dagens gode tider til infoboksen: grålysning, skumring, månens hovedtider og (i kaldt vær) midt
+ * på dagen. Overlappende tider slås sammen med alle grunnene, sortert etter tid, og bare tider som
+ * ikke er over ved `nå` (ms) tas med.
+ *
+ * @param {ReturnType<typeof byggDag>} dag
+ * @returns {{fra:number, til:number, grunner:string[]}[]}
+ */
+export function godeTider(dag, nå) {
+	const kandidater = [];
+	if (dag.gråLys) kandidater.push({ ...dag.gråLys, grunner: ["grålysning"] });
+	if (dag.skumring) kandidater.push({ ...dag.skumring, grunner: ["skumring"] });
+	for (const p of dag.måne.hoved) kandidater.push({ fra: p.fra, til: p.til, grunner: [p.type === "øvre" ? "månen høyest" : "månen lavest"] });
+	if (dag.kaldtBånd) kandidater.push({ ...dag.kaldtBånd, grunner: ["varmest på dagen"] });
+	kandidater.sort((a, b) => a.fra - b.fra);
+	const sammen = [];
+	for (const k of kandidater) {
+		const sist = sammen[sammen.length - 1];
+		if (sist && k.fra <= sist.til) {
+			sist.til = Math.max(sist.til, k.til);
+			for (const g of k.grunner) if (!sist.grunner.includes(g)) sist.grunner.push(g);
+		} else sammen.push({ fra: k.fra, til: k.til, grunner: [...k.grunner] });
+	}
+	return sammen.filter((t) => t.til > nå);
+}
+
 /** `antall` døgn fra og med `startDato`. */
 export const byggUke = (o, startDato, antall = 7) =>
   Array.from({ length: antall }, (_, i) => byggDag({ ...o, dato: leggTilDager(startDato, i) }));

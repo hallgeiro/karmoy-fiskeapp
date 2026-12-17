@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.113):
+  Infoboksen til hvert vann (der fiske er lov) viser «Gode tider i dag»: grålysning, skumring og
+  når månen står høyest eller lavest, regnet ut for akkurat det vannet. Tider som er passert, vises
+  ikke; er alle passert, vises morgendagens. Har Fisketider hentet et værvarsel, står også vinden
+  der. Trykk på boksen for å åpne Fisketider.
+
 - **2026.12.16** (v1.0.105):
   Veien til vannet stopper nå ved vannkanten i stedet for midt i vannet. Det stiplede stykket i
   terrenget slutter der Kartverkets kart viser at vannet begynner, og lengden i teksten er til

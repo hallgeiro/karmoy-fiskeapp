@@ -2,8 +2,8 @@
 // Sol og måne regnes ut lokalt (astro.js); bare lufttrykk og temperatur hentes fra Open-Meteo.
 // Uten nett vises sol og måne likevel, og siste lagrede varsel brukes hvis det finnes.
 // Reglene ligger i huggtabell.js.
-import { lokalDato } from "./astro.js";
-import { byggUke, SKY_KLART_PST as SKY_KLART, SKY_SKYET_PST as SKY_SKYET, VIND_GUNSTIG_MS as VIND_GUNSTIG, VIND_KRAFTIG_MS as VIND_KRAFTIG } from "./huggtabell.js";
+import { leggTilDager, lokalDato } from "./astro.js";
+import { byggDag, byggUke, godeTider, SKY_KLART_PST as SKY_KLART, SKY_SKYET_PST as SKY_SKYET, VIND_GUNSTIG_MS as VIND_GUNSTIG, VIND_KRAFTIG_MS as VIND_KRAFTIG } from "./huggtabell.js";
 import { esc } from "/logg.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
@@ -433,6 +433,41 @@ function bygg() {
 	dager = byggUke({ tidssone: tz, breddegrad: STED.lat, lengdegrad: STED.lng, varsel }, iDag(), ANTALL_DAGER);
 	if (!dager.some((d) => d.dato === valgtDato)) valgtDato = dager[0].dato;
 	tegn();
+}
+
+// ---------- Kort i infoboksen ----------
+/** Så mange gode tider vises i infoboksen. */
+const KORT_MAKS_TIDER = 3;
+
+/**
+ * Én linje med dagens gode tider for et vann ({ lat, lng }) til infoboksen. Bruker et lagret
+ * værvarsel hvis Fisketider har hentet ett (for vinden), men henter aldri noe selv, så infoboksen
+ * åpnes like raskt med og uten nett. Er alle dagens tider passert, vises morgendagens.
+ */
+export function fisketidKortHtml(v) {
+	const tz = tidssone();
+	const lagret = varsel ?? lagretVarsel(STED);
+	const nå = Date.now();
+	const iDagDato = lokalDato(tz, nå);
+	const lag = (dato) => byggDag({ dato, tidssone: tz, breddegrad: v.lat, lengdegrad: v.lng, varsel: lagret });
+	let dag = lag(iDagDato);
+	let tider = godeTider(dag, nå);
+	let når = "i dag";
+	if (!tider.length) {
+		dag = lag(leggTilDager(iDagDato, 1));
+		tider = godeTider(dag, nå);
+		når = "i morgen";
+	}
+	const liste = tider
+		.slice(0, KORT_MAKS_TIDER)
+		.map((t) => `<span class="ft-kort-tid"><b>${tid(t.fra)}–${tid(t.til)}</b> ${esc(t.grunner.join(", "))}</span>`)
+		.join("");
+	const vind = dag.vind ? ` Vind ca. ${gradTall(dag.vind.snitt)} m/s${dag.vind.navn ? ` fra ${esc(dag.vind.navn)}` : ""}.` : "";
+	return `<button type="button" class="ft-kort" data-vis-fisketider aria-label="Gode tider ${når}, åpne Fisketider">
+		<span class="ft-kort-tittel">Gode tider ${når}</span>
+		<span class="ft-kort-tider">${liste || "Ingen flere i dag."}</span>
+		<span class="ft-kort-mer">${vind ? `${vind.trim()} ` : ""}Se Fisketider ›</span>
+	</button>`;
 }
 
 // ---------- Oppstart ----------
