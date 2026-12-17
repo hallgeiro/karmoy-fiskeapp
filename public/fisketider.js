@@ -5,20 +5,13 @@
 import { leggTilDager, lokalDato } from "./astro.js";
 import { byggDag, byggUke, godeTider, SKY_KLART_PST as SKY_KLART, SKY_SKYET_PST as SKY_SKYET, VIND_GUNSTIG_MS as VIND_GUNSTIG, VIND_KRAFTIG_MS as VIND_KRAFTIG } from "./huggtabell.js";
 import { esc } from "/felles.js";
+import { STED, VARSEL_GYLDIG_MS, hentOgLagreVarsel, lagretVarsel } from "/varsel.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
 
 // ---------- Oppsett ----------
-const STED = { navn: "Karmøy kommune", lat: 59.27, lng: 5.28, tidssone: "Europe/Oslo" };
-const VARSEL_URL = "https://api.open-meteo.com/v1/forecast";
-const NETT_TIDSFRIST_MS = 10000;
 /** Antall dager i tabellen: i dag og de to neste. */
 const ANTALL_DAGER = 3;
-/** Varselet hentes på nytt når panelet åpnes og det er eldre enn dette. */
-const VARSEL_GYLDIG_MS = 30 * 60000;
-/** Et lagret varsel brukes uten nett så lenge det ikke er eldre enn dette. */
-const VARSEL_LAGRET_MAKS_MS = 3 * 86400000;
-const NØKKEL_VARSEL = "fisketider-varsel";
 const TIME_MS = 3600000;
 
 // ---------- Tilstand ----------
@@ -30,20 +23,6 @@ let lastet = false;
 let sisteHenting = 0;
 let figurBredde = 0;
 
-function lesLagret(nøkkel) {
-	try {
-		return JSON.parse(localStorage.getItem(nøkkel));
-	} catch {
-		return null; // ingenting lagret, eller lagring er ikke tilgjengelig
-	}
-}
-function lagre(nøkkel, verdi) {
-	try {
-		localStorage.setItem(nøkkel, JSON.stringify(verdi));
-	} catch {
-		/* varselet gjelder da bare til siden lastes på nytt */
-	}
-}
 
 // ---------- Formatering ----------
 const tidFormat = new Map();
@@ -369,57 +348,14 @@ function oppdaterValgtDag() {
 }
 
 // ---------- Data ----------
-const varselNøkkel = (s) => `${s.lat.toFixed(2)},${s.lng.toFixed(2)}`;
-
-async function hentJson(url) {
-	const stopp = new AbortController();
-	const frist = setTimeout(() => stopp.abort(), NETT_TIDSFRIST_MS);
-	try {
-		const svar = await fetch(url, { signal: stopp.signal });
-		if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
-		return await svar.json();
-	} finally {
-		clearTimeout(frist);
-	}
-}
-
-/** Timeserie for lufttrykk og temperatur: i dag og seks dager framover, pluss i går som bakgrunn for trykkendringer. */
-async function hentVarsel(s) {
-	const q = new URLSearchParams({ latitude: s.lat, longitude: s.lng, hourly: "surface_pressure,temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover", wind_speed_unit: "ms", timezone: "auto", timeformat: "unixtime", past_days: 1, forecast_days: ANTALL_DAGER });
-	const j = await hentJson(`${VARSEL_URL}?${q}`);
-	const h = j?.hourly;
-	const gyldig = Array.isArray(h?.time) && h.time.length > 24 && h.time.every(Number.isFinite) && Array.isArray(h.surface_pressure) && h.surface_pressure.length === h.time.length;
-	if (!gyldig) throw new Error("Uventet svar fra værtjenesten");
-	const valgfri = (liste) => (Array.isArray(liste) && liste.length === h.time.length ? liste : null);
-	return {
-		tider: h.time.map((t) => t * 1000),
-		trykk: h.surface_pressure,
-		temp: Array.isArray(h.temperature_2m) && h.temperature_2m.length === h.time.length ? h.temperature_2m : h.time.map(() => null),
-		// Vind og skydekke er tilleggsdata: mangler de, vises resten som før
-		vind: valgfri(h.wind_speed_10m),
-		vindretning: valgfri(h.wind_direction_10m),
-		sky: valgfri(h.cloud_cover),
-		tidssone: typeof j.timezone === "string" ? j.timezone : STED.tidssone,
-		hentet: Date.now(),
-		fraCache: false,
-	};
-}
-
-function lagretVarsel(s) {
-	const c = lesLagret(NØKKEL_VARSEL);
-	if (!c || c.nøkkel !== varselNøkkel(s) || !Array.isArray(c.varsel?.tider) || Date.now() - c.varsel.hentet > VARSEL_LAGRET_MAKS_MS) return null;
-	return { ...c.varsel, fraCache: true };
-}
-
 async function last() {
 	status = "Henter værvarsel …";
 	tegn();
 	try {
-		varsel = await hentVarsel(STED);
-		lagre(NØKKEL_VARSEL, { nøkkel: varselNøkkel(STED), varsel });
+		varsel = await hentOgLagreVarsel();
 		status = "";
 	} catch {
-		varsel = lagretVarsel(STED);
+		varsel = lagretVarsel();
 		status = varsel
 			? `Ingen nett akkurat nå. Viser lagret varsel fra ${new Date(varsel.hentet).toLocaleString("nb", { dateStyle: "short", timeStyle: "short" })}.`
 			: "Fikk ikke hentet værvarsel (ingen nett?). Sol og måne er regnet ut i appen, men lufttrykk og temperatur mangler.";
@@ -446,7 +382,7 @@ const KORT_MAKS_TIDER = 3;
  */
 export function fisketidKortHtml(v) {
 	const tz = tidssone();
-	const lagret = varsel ?? lagretVarsel(STED);
+	const lagret = varsel ?? lagretVarsel();
 	const nå = Date.now();
 	const iDagDato = lokalDato(tz, nå);
 	const lag = (dato) => byggDag({ dato, tidssone: tz, breddegrad: v.lat, lengdegrad: v.lng, varsel: lagret });

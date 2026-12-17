@@ -5,7 +5,7 @@
 // - Fiskevann-data ligger i SQLite/OPFS (db-worker.js), så /data/seed.sql går
 //   rett til nettet; uten nett bruker workeren det som allerede er lagret.
 // - Kartfliser fra Kartverket: lagres etter hvert som du ser på dem (maks MAX_TILES).
-const VERSION = "v12";
+const VERSION = "v13";
 const NETT_TIDSFRIST = 4000;
 /**
  * Svarer ikke nettet på siden innen så mange ms når appen åpnes, startes appen fra lagret kopi.
@@ -34,6 +34,7 @@ const SHELL_FILES = [
 	"/astro.js",
 	"/huggtabell.js",
 	"/fisketider.js",
+	"/varsel.js",
 	"/vendor/jszip/jszip.min.js",
 	"/db-worker.js",
 	"/vendor/sqlite/index.mjs",
