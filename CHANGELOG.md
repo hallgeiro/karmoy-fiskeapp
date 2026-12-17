@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.115):
+  Panelet nederst i 3D tar mindre plass. Farten er nå én knapp (trykk for å bytte mellom Sakte,
+  Normal og Rask), og sola står på én kort linje. Mens «Fly rundt» eller «Fly veien» går, folder
+  panelet seg sammen til bare «Stopp» og fart, så det ikke er i veien. Med ▾ kan du folde panelet
+  sammen til bare klokkeslettet; valget huskes. Forbeholdet om nett og forsterkede høyder står nå
+  bak ⓘ sammen med kildene.
+
 - **2026.12.17** (v1.0.113):
   Infoboksen til hvert vann (der fiske er lov) viser «Gode tider i dag»: grålysning, skumring og
   når månen står høyest eller lavest, regnet ut for akkurat det vannet. Tider som er passert, vises

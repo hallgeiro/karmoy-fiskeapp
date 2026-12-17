@@ -36,12 +36,16 @@
 				<input id="klokke" type="range" min="0" max="1439" step="1" value="720" />
 			</label>
 			<output id="klokke-tekst" for="klokke">12:00</output>
+			<button id="panel-sammen" class="liten-knapp panel-sammen" type="button" aria-expanded="true" aria-label="Skjul knappene" title="Skjul knappene">
+				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			</button>
 		</div>
 		<p id="sol-tekst" class="sol-tekst" aria-live="polite"></p>
 		<div class="knapp-rad">
 			<button id="naa" class="liten-knapp tekst" type="button">Nå</button>
 			<button id="fly-rundt" class="liten-knapp tekst" type="button" aria-pressed="false">Fly rundt</button>
 			<button id="vei-knapp" class="liten-knapp tekst" type="button" aria-expanded="false" aria-controls="vei-valg">Veien</button>
+			<button class="liten-knapp tekst fart-syklus" type="button" data-fart-syklus>Sakte</button>
 		</div>
 		<div id="vei-valg" class="vei-valg3d" hidden>
 			<button type="button" class="fart-knapp" data-vei-fra="posisjon">Fra meg</button>
@@ -50,13 +54,14 @@
 			<button type="button" class="fart-knapp" id="fly-veien" aria-pressed="false" hidden>Fly veien</button>
 			<button type="button" class="fart-knapp" id="skjul-veien" hidden>Skjul</button>
 		</div>
-		<div class="fart-rad" role="group" aria-label="Fart for Fly rundt og Spill av dagen">
-			<span class="muted">Fart</span>
-			<button class="fart-knapp" type="button" data-fart="sakte" aria-pressed="false">Sakte</button>
-			<button class="fart-knapp" type="button" data-fart="normal" aria-pressed="false">Normal</button>
-			<button class="fart-knapp" type="button" data-fart="rask" aria-pressed="false">Rask</button>
+		<!-- Vises i stedet for resten mens kameraet flyr («Fly rundt» eller «Fly veien») -->
+		<div class="flyr-rad">
+			<button id="stopp-flyging" class="liten-knapp tekst" type="button">
+				<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+				<span id="flyr-tekst">Stopp</span>
+			</button>
+			<button class="liten-knapp tekst fart-syklus" type="button" data-fart-syklus>Sakte</button>
 		</div>
-		<p class="muted forbehold">Krever nett. Høyder er forsterket for å synes bedre.</p>
 	</section>
 
 	<div id="melding3d" class="melding3d" role="status" hidden></div>
