@@ -13,9 +13,25 @@ oppdatert.
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
 vil gjøre.
 
-**Live:** v1.0.136 på <https://karmoyfiske.hallgeirolsen.com> (commit 677da39, sjekket med
+**Live:** v1.0.150 på <https://karmoyfiske.hallgeirolsen.com> (commit 048efd4, sjekket med
 `versjon.json` 2026-12-17). Alle punktene eieren ba om i dag er gjort, og lista i
 [plans/todo.md](../plans/todo.md) er oppdatert.
+
+**Senere samme dag (etter oppsummeringen), ikke bekreftet av eieren:**
+- PR #53 Fisketider viser «Beste vinduer» med ★ for de beste (`besteVinduer` i `huggtabell.js`), og
+  vinduene er markert over døgnbåndet. Perioder til midnatt vises som «24:00».
+- PR #54 «Lang månetid» og «kort månetid» i stedet for hoved- og biperiode.
+- PR #57 Seks vann fikk ørret fra NINA (Kvalavågstjørna, Midtra Fotvatnet, Grasvatnet,
+  Spannavatnet, Killingtjørna, Johannesvatnet): funn uten oppgitt nøyaktighet kobles nå innen 100 m,
+  og stedsnavn vinner over nærhet. Funnet ved å sammenligne med pelgo.no.
+- PR #55/#56 Planen for flere kommuner er flyttet til et eget privat repo,
+  **hallgeiro/haugalandet-fiskeapp** («så det ikke blandes inn i Karmøy ennå»). Der er Bokn lagt inn
+  (36 vann, gule, «Kontakt grunneier», arter fra GBIF, forumtips om fiskekort). Ikke publisert;
+  eieren sjekker fiskeretten med Bokn kommune og tar publisering senere. Se
+  `docs/sesjonsnotat.md` i det repoet.
+- Skymiljøet fikk også verter for kildesjekken: bokn.kommune.no, nrshf.no, docplayer.me,
+  mittfiske.no, finnfisk.no, pelgo.no, fiskekortguide.no, krokivannet.no, fiskersiden.no,
+  api.gbif.org og ws.geonorge.no.
 
 **Bekreftet av eieren 2026-12-17:**
 - Lysprikker i vannet og rutenett ved start av «Fly rundt» er rettet (PR #44, eieren: «ser bra ut
