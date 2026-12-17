@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.128):
+  Været vises i 3D, etter samme varsel som Fisketider og for klokkeslettet du har valgt. Når det er
+  skyet, blir himmelen grå og skyggene mykere. Når det regner, blir det mørkere og regnet faller over
+  kartet. En knapp under kompasset viser værikon, en pil for hvor vinden blåser og vindstyrken; trykk
+  på den for hele varselet. Varselet har nå også nedbør.
+
 - **2026.12.17** (v1.0.126):
   Fangstene dine vises i 3D. Fangster der du lagret fiskeplassen, står med 🐟 i terrenget (trykk for
   art, vekt og dato), og under navnet på vannet står hvor mange fangster du har der og når den

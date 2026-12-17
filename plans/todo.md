@@ -27,8 +27,8 @@
       `huggtabell.js`, `fisketidKortHtml` i `fisketider.js`).
 - [x] **Fangstene dine i 3D** – ferdig i v1.0.126: 🐟 der fangster med lagret fiskeplass ble tatt
       (innen 5 km fra vannet, høyst 40), og antall fangster i vannet under navnet.
-- [ ] **Været i 3D:** varselet fra Fisketider som skyer, mørkere ved regn og en pil for vindretning
-      (nevnt som mulig neste steg i [3D-planen](3d-visning.md)).
+- [x] **Været i 3D** – ferdig i v1.0.128: gråere himmel og mykere skygger når det er skyet, mørkere
+      med regnstriper ved regn, og en vindpil med vindstyrke (se [3D-planen](3d-visning.md)).
 - [ ] **Automatisk nettlesertest i «Tester»:** Playwright i GitHub Actions som åpner appen og
       3D-siden og sjekker at konsollen er uten feil. I dag tester «Tester» bare logikken.
 - [ ] **Grenbygg av i Cloudflare** (eieren, ikke kode): Workers → karmoy-fiskeapp → Settings →

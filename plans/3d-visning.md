@@ -113,3 +113,17 @@ etter at kartet er startet; går det ikke, vises ingen). Fangster med lagret fis
 `FANGST_MAKS`). Trykk viser art, mål, dato og vann. Under navnet øverst står «🐟 2 fangster her · siste
 2. aug. 2026» når du har fangster i vannet, også uten fiskeplass. `visDato`, `vekt` og `målAv` er flyttet
 fra `logg.js` til `felles.js`.
+
+## Været i 3D (v1.0.128)
+Eieren: «været i 3D». Samme varsel som Fisketider (Open-Meteo for et punkt midt på Karmøy), nå i
+`public/varsel.js` (`ferskVarsel`, `værVed`), og med nedbør (`precipitation`). Været følger
+klokkeslettet i panelet (timen nærmest):
+- **Skyer:** himmel og horisont blandes mot grått med samme lysstyrke (`SKY_GRÅ` 0,75 ved 100 %),
+  skyggene dempes (`SKY_SKYGGE_DEMP` 0,7) og bakken blir litt mørkere (`SKY_MØRKE`).
+- **Regn** (fra 0,1 mm i timen, fullt ved 3 mm): bakken blir mørkere (`REGN_MØRKE` 0,25) og et lag
+  med regnstriper glir nedover (`.regn3d`, bare `transform`, stopper ved «reduser bevegelse»).
+- **Vind:** en knapp under kompasset med værikon, en pil som peker dit vinden blåser (snus med
+  kartet) og vindstyrken. Trykk gir hele teksten («Vær kl. 13 på Karmøy: overskyet (100 %), regn
+  2,4 mm i timen, 6 °C, vind 9 m/s fra sørvest …»).
+Uten varsel (aldri hentet og uten nett) vises ikke noe vær. Testet med et falskt varsel (Open-Meteo
+er sperret i testmiljøet), ikke med et ekte.

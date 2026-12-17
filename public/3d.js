@@ -11,6 +11,7 @@ import {
 } from "/rute.js";
 import { lagNattlysFlis } from "/nattlys.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
+import { ferskVarsel, værVed } from "/varsel.js";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -81,6 +82,23 @@ const SKYGGE_AV_UNDER = -3;
 const SKYGGE_FULL_VED = 6;
 const SKYGGE_MAKS = 0.7;
 const SKYGGE_DAG = 0.45;
+
+// ---------- Vær (Open-Meteo, samme varsel som Fisketider) ----------
+// Varselet gjelder Karmøy som helhet og timen nærmest klokkeslettet i panelet (eieren 2026-12-17:
+// «været i 3D»: skyer, mørkere ved regn og en pil for vindretning).
+/** Ved helt overskyet blandes himmelen så mye mot grått, og skyggene dempes så mye. */
+const SKY_GRÅ = 0.75;
+const SKY_SKYGGE_DEMP = 0.7;
+/** Helt overskyet gjør bakken så mye mørkere. */
+const SKY_MØRKE = 0.1;
+/** Nedbør (mm i timen) fra dette regnes som regn; fullt regnbilde ved REGN_FULL_MM. */
+const REGN_MIN_MM = 0.1;
+const REGN_FULL_MM = 3;
+/** Kraftig regn gjør bakken så mye mørkere. */
+const REGN_MØRKE = 0.25;
+/** Skydekke (%) for ikonene: delvis skyet fra første, overskyet fra andre (som i Fisketider). */
+const SKY_DELVIS_PST = 25;
+const SKY_OVERSKYET_PST = 75;
 /**
  * Lengste tidssteg (ms) «Spill av dagen» tar i ett bilde. Når et bilde tar lang tid (nye kartbilder
  * lastes), går klokka heller litt saktere enn å hoppe fram.
@@ -173,6 +191,9 @@ let dagStart; // Date: midnatt i dag, lokal tid
 let fart = FART_STANDARD;
 /** Satt når stilen er lastet. isStyleLoaded() kan ikke brukes: den er false så lenge fliser lastes. */
 let stilKlar = false;
+/** Værvarselet (varsel.js) og været ved klokkeslettet i panelet, eller null. */
+let varsel3d = null;
+let vær = null;
 const lysPunkt = () => (valgt ? [valgt.lat, valgt.lng] : [KARMØY_SENTRUM[1], KARMØY_SENTRUM[0]]);
 
 /** Viser en melding øverst; med `ms` forsvinner den av seg selv. */
@@ -199,12 +220,75 @@ function settTerreng(nøkkel, lag, egenskap, verdi) {
 	kart.setPaintProperty(lag, egenskap, verdi);
 }
 
+/** Farge blandet mot grått med samme lysstyrke (andel 0–1), for overskyet himmel dag og natt. */
+function gråere(hex, andel) {
+	const [r, g, b] = tilRgb(hex);
+	const l = 0.299 * r + 0.587 * g + 0.114 * b;
+	return blandFarge(hex, tilHex([l, l, l]), andel);
+}
+
+/** Skydekke 0–1 og regn 0–1 ved været i panelet; 0 uten varsel. */
+function værStyrke() {
+	const sky = vær?.sky != null ? vær.sky / 100 : 0;
+	const mm = vær?.nedbør ?? 0;
+	const regn = mm >= REGN_MIN_MM ? Math.min(1, mm / REGN_FULL_MM) : 0;
+	return { sky, regn };
+}
+
+/** Henter værvarselet (lagret eller fra nettet) og viser været. Uten varsel vises ikke noe vær. */
+async function hentVær() {
+	varsel3d = await ferskVarsel();
+	oppdaterSol();
+}
+
+function værIkon(v, solHøyde) {
+	if ((v.nedbør ?? 0) >= REGN_MIN_MM) return "🌧️";
+	if ((v.sky ?? 0) >= SKY_OVERSKYET_PST) return "☁️";
+	if ((v.sky ?? 0) >= SKY_DELVIS_PST) return solHøyde > 0 ? "⛅" : "☁️";
+	return solHøyde > 0 ? "☀️" : "🌙";
+}
+
+/** «Vær kl. 14: overskyet (80 %), regn 1,2 mm, 7 °C, vind 5 m/s fra sørvest.» */
+function værTekst(v) {
+	const deler = [];
+	if (v.sky != null) deler.push(`${v.sky >= SKY_OVERSKYET_PST ? "overskyet" : v.sky >= SKY_DELVIS_PST ? "delvis skyet" : "lite skyer"} (${Math.round(v.sky)} %)`);
+	if ((v.nedbør ?? 0) >= REGN_MIN_MM) deler.push(`regn ${v.nedbør.toLocaleString("nb", { maximumFractionDigits: 1 })} mm i timen`);
+	if (v.temp != null) deler.push(`${Math.round(v.temp)} °C`);
+	if (v.vind != null) deler.push(`vind ${Math.round(v.vind)} m/s${v.vindretning != null ? ` fra ${kompass(v.vindretning)}` : ""}`);
+	return `Vær kl. ${klokke(new Date(v.tid)).slice(0, 2)} på Karmøy: ${deler.join(", ")}. Pila viser hvor vinden blåser. Varsel: Open-Meteo.`;
+}
+
+/** Vindpila peker dit vinden blåser, sett fra kameraets retning. */
+function snuVindpil() {
+	if (vær?.vindretning == null || !kart) return;
+	$("#vaer3d .vind-pil").style.transform = `rotate(${vær.vindretning + 180 - kart.getBearing()}deg)`;
+}
+
+function visVær(solHøyde) {
+	const knapp = $("#vaer3d");
+	const { regn } = værStyrke();
+	const regnlag = kart?.getContainer().querySelector(".regn3d");
+	if (regnlag) {
+		regnlag.hidden = !regn;
+		regnlag.style.setProperty("--regn", String(regn));
+	}
+	knapp.hidden = !vær;
+	if (!vær) return;
+	knapp.querySelector(".vaer-ikon").textContent = værIkon(vær, solHøyde);
+	knapp.querySelector(".vind-tall").textContent = vær.vind != null ? `${Math.round(vær.vind)} m/s` : "";
+	knapp.querySelector(".vind-pil").hidden = vær.vindretning == null;
+	knapp.setAttribute("aria-label", værTekst(vær));
+	snuVindpil();
+}
+
 /** Oppdaterer teksten om sola og himmel, lys og skygger i kartet (grovere steg under avspilling). */
 function oppdaterSol({ avspilling = false } = {}) {
 	const tid = tidFraGlider();
 	const [lat, lng] = lysPunkt();
 	const sol = solPosisjon(tid, lat, lng);
 	const lys = lysFor(sol.høyde);
+	vær = værVed(varsel3d, tid.getTime());
+	const { sky, regn } = værStyrke();
 	$("#klokke-tekst").textContent = klokke(tid);
 
 	const dag = solHendelser(dagStart, new Date(dagStart.getTime() + MINUTTER_PER_DØGN * MIN_MS), lat, lng);
@@ -212,10 +296,13 @@ function oppdaterSol({ avspilling = false } = {}) {
 	$("#sol-tekst").textContent = solTekst(sol.høyde, sol.azimut) + oppNed;
 
 	if (!stilKlar) return;
+	visVær(sol.høyde);
+	const himmel = gråere(lys.himmel, SKY_GRÅ * sky);
+	const horisont = gråere(lys.horisont, SKY_GRÅ * sky);
 	kart.setSky({
-		"sky-color": lys.himmel,
-		"horizon-color": lys.horisont,
-		"fog-color": lys.horisont,
+		"sky-color": himmel,
+		"horizon-color": horisont,
+		"fog-color": horisont,
 		"sky-horizon-blend": 0.6,
 		"horizon-fog-blend": 0.7,
 		"fog-ground-blend": 0.85,
@@ -231,10 +318,10 @@ function oppdaterSol({ avspilling = false } = {}) {
 	// Skyggene følger sola: lav sol gir tydeligere skygger, og de forsvinner i skumringen.
 	const retningSteg = avspilling ? SKYGGE_RETNING_STEG.avspilling : SKYGGE_RETNING_STEG.ellers;
 	settTerreng("retning", "skygge", "hillshade-illumination-direction", avrund(sol.azimut, retningSteg) % 360);
-	settTerreng("styrke", "skygge", "hillshade-exaggeration", avrund(skyggeStyrke(sol.høyde), SKYGGE_STYRKE_STEG));
+	settTerreng("styrke", "skygge", "hillshade-exaggeration", avrund(skyggeStyrke(sol.høyde) * (1 - SKY_SKYGGE_DEMP * sky), SKYGGE_STYRKE_STEG));
 	settTerreng("nattlys", "nattlys", "raster-opacity", avrund(nattlysStyrke(sol.høyde), NATTLYS_STEG));
 	// Mørkere bakke uten å dempe lysene: lysstyrken på flyfotoet, i steg (hver endring tegner terrenget)
-	const mørkBakke = lys.lysstyrke * (1 - lys.toneStyrke * (1 - TONE_OVER_LYS));
+	const mørkBakke = lys.lysstyrke * (1 - lys.toneStyrke * (1 - TONE_OVER_LYS)) * (1 - SKY_MØRKE * sky) * (1 - REGN_MØRKE * regn);
 	settTerreng("lysstyrke", "flyfoto", "raster-brightness-max", avrund(mørkBakke, LYSSTYRKE_STEG));
 }
 
@@ -693,13 +780,19 @@ function lagKart(vann, start) {
 		maxBounds: KARMØY_OMRÅDE,
 		pixelRatio: Math.min(window.devicePixelRatio || 1, MAKS_PIKSELTETTHET),
 		// Forbeholdet sto før nederst i panelet; nå ligger det sammen med kildene bak ⓘ
-		attributionControl: { compact: true, customAttribution: `Krever nett. Høyder er forsterket ×${TERRENG_FORSTERKNING.toLocaleString("nb")} for å synes bedre.` },
+		attributionControl: { compact: true, customAttribution: `Krever nett. Høyder er forsterket ×${TERRENG_FORSTERKNING.toLocaleString("nb")} for å synes bedre. Vær: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).` },
 	});
 	kart.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
 	// Fargelaget for lysstyrke og fargetone ligger rett over kartbildet og under markøren
 	const fargelag = document.createElement("div");
 	fargelag.className = "tone3d";
 	kart.getCanvas().after(fargelag);
+	// Regnstriper over kartet når varselet har regn
+	const regnlag = document.createElement("div");
+	regnlag.className = "regn3d";
+	regnlag.hidden = true;
+	fargelag.after(regnlag);
+	kart.on("rotate", snuVindpil);
 
 	let flyfotoFeil = false;
 	kart.on("error", (e) => {
@@ -764,6 +857,7 @@ function koble() {
 		settNå();
 	});
 	$("#spill-tid").addEventListener("click", () => (tidRaf ? stoppTid() : startTid()));
+	$("#vaer3d").addEventListener("click", () => vær && visMelding(værTekst(vær), MELDING_MS));
 	velgFart(lesFart());
 	const fartRekke = Object.keys(FART);
 	for (const b of document.querySelectorAll("[data-fart-syklus]")) {
@@ -843,6 +937,7 @@ async function start() {
 	try {
 		lagKart(alleVann, startVann);
 		hentFangster();
+		hentVær();
 	} catch {
 		visMelding("Nettleseren kan ikke vise 3D-kart (WebGL mangler eller er slått av).");
 	}
