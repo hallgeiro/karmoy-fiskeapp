@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.17** (v1.0.149):
+  Seks vann har fått ørret under «Arter i vannet»: Kvalavågstjørna, Midtra Fotvatnet, Grasvatnet,
+  Spannavatnet, Killingtjørna og Johannesvatnet. Funnene er fra NINAs fiskeundersøkelser (1993–1999)
+  og lå allerede i GBIF, men ble ikke koblet til vannene fordi stedsnavnet var stavet annerledes
+  eller manglet. Pelgo.no viste at de manglet. Vann-dataene er hentet på nytt.
+
 - **2026.12.17** (v1.0.141):
   Fisketider bruker «lang månetid» og «kort månetid» i stedet for «hovedperiode» og «biperiode», som
   var uklare ord. Lang månetid er rundt at månen står høyest eller lavest, kort månetid rundt at den

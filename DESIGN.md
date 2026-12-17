@@ -106,7 +106,9 @@ rulles tilbake slik at forrige vanndata beholdes og appen fortsatt virker.
    Uten omriss må navnet ligne eller avstanden være under 150 m. Finnes vannet ikke, lages det
    fra konfigurasjonen. Doble SSR-oppføringer for samme vann fjernes.
 4. **Arter fra GBIF** – fiskefunn fra GBIF kobles til vann når stedsnavnet nevner vannet, eller
-   funnet ligger innen 250 m med god nøyaktighet. Slås sammen med fiskekartets arter; eldste og
+   funnet ligger innen 250 m med god nøyaktighet, eller innen 100 m når nøyaktigheten ikke er
+   oppgitt (NINA Vanndata fisk har punkt midt i vannet uten nøyaktighet). Treffer stedsnavnet, vinner
+   det over et annet vann som ligger nærmere. Slås sammen med fiskekartets arter; eldste og
    nyeste år og antall funn lagres per art. `--uten-gbif` slår det av.
 5. Skriver `public/data/seed.sql` med en versjonslinje øverst. Appen importerer bare når den endres.
 
