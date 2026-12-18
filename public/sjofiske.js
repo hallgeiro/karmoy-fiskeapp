@@ -2,7 +2,7 @@
 // Et tilleggsvalg i Tegnforklaringen; ferskvann er hovedvisningen (eieren 2026-12-18: «Det er
 // ferskvann som er hovedfokus, men sjøfiske kan være et tilleggsvalg»). Plassene lages av
 // scripts/hent-sjofiske.py (public/data/sjofiske.json); teksten er kommunens, posisjonen er lest
-// av kartet (± om lag 100 m).
+// av kartet og rettet mot Kartverkets kystlinje.
 
 import { esc } from "./felles.js";
 
@@ -80,6 +80,6 @@ export function sjøInfoHtml(p) {
 		<dl>
 			${p.adkomst ? `<dt>Parkering og adkomst</dt><dd>${esc(p.adkomst)}</dd>` : ""}
 		</dl>
-		<p class="muted">Tekst fra kommunens kart – kan være utdatert. Plassen er lest av kartet og kan ligge om lag 100 m feil.</p>
+		<p class="muted">Tekst fra kommunens kart – kan være utdatert. Plassen er lest av kommunens kart og rettet mot Kartverkets kystlinje; den kan ligge noen titalls meter feil.</p>
 		<section class="sjo-regler" aria-label="Regler for fiske i sjøen"><h3>Fiske i sjøen</h3>${sjøReglerHtml()}</section>`;
 }
