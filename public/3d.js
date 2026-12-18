@@ -10,6 +10,7 @@ import {
 	RUTE_FARGE, RUTE_KANT, avstandM, heleLinja, hentPosisjon, hentRutevalg, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
 } from "/rute.js";
 import { lagNattlysFlis } from "/nattlys.js";
+import { lastSjøplasser } from "/sjofiske.js";
 import { lagTerrengFlis } from "/terreng.js";
 import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv } from "/ringer.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
@@ -133,6 +134,8 @@ const MAKS_PIKSELTETTHET = 1.5;
 
 const cssFarge = (navn) => getComputedStyle(document.documentElement).getPropertyValue(navn).trim();
 const statusFarge = (status) => cssFarge((STATUS[status] ?? STATUS.ukjent_grunneier).cssVar);
+/** Farge for et vann eller en sjøfiskeplass (sjøplassene er mørkeblå, som i kartet). */
+const fargeFor = (v) => (v.sjø ? cssFarge("--sjo") : statusFarge(v.status));
 
 const KILDE_FLYFOTO = 'Flyfoto: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Vantor, Earthstar Geographics, GIS User Community';
 const KILDE_NATTLYS =
@@ -208,6 +211,8 @@ const klokke = (dato) => klokkeFormat.format(dato);
 // ---------- Tilstand ----------
 let kart;
 let alleVann = [];
+/** Sjøfiskeplassene (tillegg, se sjofiske.js): lastes når 3D åpnes for en sjøplass. */
+let sjøPlasser = [];
 let valgt = null;
 let markør = null;
 let naboMarkører = [];
@@ -464,7 +469,7 @@ function settNå() {
 function lagMarkørElement(v) {
 	const el = document.createElement("div");
 	el.className = "markør3d";
-	el.innerHTML = `<span class="navn">${esc(v.navn)}</span><span class="stang"></span><span class="fot" style="background:${esc(statusFarge(v.status))}"></span>`;
+	el.innerHTML = `<span class="navn">${esc(v.navn)}</span><span class="stang"></span><span class="fot" style="background:${esc(fargeFor(v))}"></span>`;
 	return el;
 }
 
@@ -476,7 +481,8 @@ function visNaboer(v) {
 	for (const m of naboMarkører) m.remove();
 	naboMarkører = [];
 	if (!v) return;
-	const naboer = alleVann
+	// Ved en sjøplass er naboene de andre sjøplassene, ellers vannene
+	const naboer = (v.sjø ? sjøPlasser : alleVann)
 		.filter((n) => n.id !== v.id)
 		.map((n) => ({ n, avstand: avstandM(v, n) }))
 		.filter((x) => x.avstand <= NABO_RADIUS_M)
@@ -487,7 +493,7 @@ function visNaboer(v) {
 		el.type = "button";
 		el.className = "nabo3d";
 		el.setAttribute("aria-label", `Gå til ${n.navn}`);
-		el.innerHTML = `<span class="status-prikk" style="background:${esc(statusFarge(n.status))}"></span>${esc(n.navn)}`;
+		el.innerHTML = `<span class="status-prikk" style="background:${esc(fargeFor(n))}"></span>${esc(n.navn)}`;
 		el.addEventListener("click", (e) => {
 			e.stopPropagation();
 			velgVann(n.id);
@@ -552,12 +558,11 @@ function visFangster(v) {
 function visValgt(v) {
 	valgt = v;
 	$("#vann-navn").textContent = v ? v.navn : "Se i 3D";
-	$("#vann-status").innerHTML = v
-		? `<span class="status-prikk" style="background:${esc(statusFarge(v.status))}"></span>${esc((STATUS[v.status] ?? STATUS.ukjent_grunneier).forklaring)}`
-		: "Trykk på et vann";
+	const statusTekst = (x) => (x.sjø ? `Sjøfiskeplass nr. ${x.nr} – gratis fra land` : (STATUS[x.status] ?? STATUS.ukjent_grunneier).forklaring);
+	$("#vann-status").innerHTML = v ? `<span class="status-prikk" style="background:${esc(fargeFor(v))}"></span>${esc(statusTekst(v))}` : "Trykk på et vann";
 	document.title = v ? `${v.navn} i 3D – Karmøy Fiskevann` : "Se i 3D – Karmøy Fiskevann";
 	// Tilbake til kartet med samme vann åpent (app.js åpner #vann-<id>)
-	$("#tilbake").href = v ? `/#vann-${encodeURIComponent(v.id)}` : "/";
+	$("#tilbake").href = !v ? "/" : v.sjø ? `/#${encodeURIComponent(v.id)}` : `/#vann-${encodeURIComponent(v.id)}`;
 	markør?.remove();
 	markør = null;
 	if (kart.getLayer("vann-ring")) kart.setFilter("vann-ring", ["!=", ["get", "id"], v?.id ?? ""]);
@@ -613,7 +618,8 @@ function bakkePunkt([lng, lat]) {
 
 /** Ringer ved vannet `v` når kameraet står stille (etter flyturen dit). */
 function visRinger3d(v) {
-	if (!v || ringerAv()) return;
+	// Bare ferskvann: bølger ved sjøfiskeplassene er en egen idé (plans/mindre.md)
+	if (!v || v.sjø || ringerAv()) return;
 	ringerFor3d = v.id;
 	const vis = async () => {
 		if (ringerFor3d !== v.id) return; // et annet vann er valgt i mellomtiden
@@ -629,7 +635,7 @@ function visRinger3d(v) {
 }
 
 function velgVann(id) {
-	const v = alleVann.find((x) => x.id === id);
+	const v = alleVann.find((x) => x.id === id) ?? sjøPlasser.find((x) => x.id === id);
 	if (!v) return;
 	stoppFly();
 	skjulVeien();
@@ -684,7 +690,7 @@ async function visVeien(fra) {
 	if (!innenforOmrådet(fra)) return visMelding("Startstedet er for langt fra Karmøy. Velg et sted i kartet i nærheten.", MELDING_MS);
 	visMelding("Henter veien …");
 	try {
-		ruteValg = await hentRutevalg(fra, valgt, ESRI_RUTE_NØKKEL);
+		ruteValg = await hentRutevalg(fra, valgt, ESRI_RUTE_NØKKEL, { sjø: valgt.sjø });
 	} catch (e) {
 		rute = null;
 		ruteValg = [];
@@ -1122,7 +1128,8 @@ async function start() {
 		visMelding("Fant ikke listen over vann. Sjekk nettet og prøv igjen.");
 	}
 	const id = new URLSearchParams(location.search).get("vann");
-	const startVann = alleVann.find((v) => v.id === id) ?? null;
+	if (id?.startsWith("sjo-")) sjøPlasser = await lastSjøplasser();
+	const startVann = alleVann.find((v) => v.id === id) ?? sjøPlasser.find((v) => v.id === id) ?? null;
 	if (id && !startVann && alleVann.length) visMelding("Fant ikke vannet. Trykk på et vann i kartet.");
 	if (!id && alleVann.length) visMelding("Trykk på et vann for å se det nærmere.");
 	valgt = startVann;
