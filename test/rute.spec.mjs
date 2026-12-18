@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg } from "../public/rute.js";
+import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs } from "../public/rute.js";
 
 // Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
 const SVAR = {
@@ -240,4 +240,17 @@ describe("rute", () => {
 			expect(ruteOverskrift(rute([5.25, 59.24], 50, 1.75))).toBe("Ca. 1 t 20 min i alt");
 		});
 	});
+
+	it("«Fly veien» følger hovedretningen og snur ikke ved små svinger", () => {
+		// Nordover med små sikksakk (±10°), så en skarp sving østover
+		const p = [];
+		for (let i = 0; i < 10; i++) p.push([5.3 + (i % 2) * 0.0003, 59.2 + i * 0.0014]);
+		for (let i = 1; i <= 6; i++) p.push([5.3 + i * 0.0026, 59.2 + 9 * 0.0014]);
+		const kurs = hovedKurs(p, 2, 30);
+		expect(new Set(kurs.slice(0, 6)).size).toBe(1);
+		expect(kurs[0]).toBeLessThan(20);
+		expect(kurs.at(-2)).toBeGreaterThan(70);
+		expect(kurs.at(-1)).toBe(kurs.at(-2));
+	});
 });
+

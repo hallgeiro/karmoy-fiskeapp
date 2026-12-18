@@ -4,6 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.246):
+  Høydene i 3D er mindre overdrevne: forsterket ×1,2 i stedet for ×1,8, så åser og knauser ser mer ut
+  som i virkeligheten, men fortsatt synes på flate Karmøy.
+
+  «Fly rundt» zoomer litt inn først når kameraet står langt unna, så det går rundt vannet og ikke
+  rundt et lite punkt i det fjerne.
+
+  «Fly veien» snur kameraet bare ved de store retningsendringene (mer enn 30°), ikke ved hver lille
+  sving, og ser lenger fram langs veien. Det gir en roligere flytur.
+
 - **2026.12.18** (v1.0.245):
   Turstier: et nytt tillegg i tegnforklaringen viser de merkede stiene fra Kartverkets turrutebase
   som oransje linjer, om lag 60 km på Karmøy (for eksempel Fotvatnet rundt, Rossavatnet, Gamle

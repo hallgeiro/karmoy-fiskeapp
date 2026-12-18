@@ -7,7 +7,7 @@ import { SOL_HORISONT, lokalDagStart, lokalDato, solHendelser, solPosisjon } fro
 import { KARMØY_OMRÅDE, STATUS, esc, målAv, visDato } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import {
-	RUTE_KANT, avstandM, heleLinja, hentPosisjon, hentRutevalg, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
+	RUTE_KANT, avstandM, heleLinja, hentPosisjon, hovedKurs, hentRutevalg, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
 } from "/rute.js";
 import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
@@ -26,8 +26,11 @@ const MIN_MS = 60000;
 const MINUTTER_PER_DØGN = 1440;
 const TERRENG_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 const TERRENG_MAKS_ZOOM = 15;
-/** Karmøy er flatt; høydene forsterkes så terrenget synes (2 → 1,8: eieren 2026-12-17, «10 % mindre»). */
-const TERRENG_FORSTERKNING = 1.8;
+/**
+ * Karmøy er flatt; høydene forsterkes litt så terrenget synes. 2 → 1,8 (eieren 2026-12-17, «10 % mindre»),
+ * så 1,2 etter sammenligning av ×1,8, ×1,4 og ×1,0 (eieren 2026-12-18: «Bruk 1.2x på høyden»).
+ */
+const TERRENG_FORSTERKNING = 1.2;
 // Nattlys fra NASA GIBS: VIIRS Night Lights 2016 (hvite lys med gjennomsiktighet, maks zoom 8, ca. 600 m).
 // Svarer med Access-Control-Allow-Origin: *, så det virker med COEP require-corp.
 const NATTLYS_URL = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Night_Lights/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png";
@@ -721,7 +724,9 @@ function velgVann(id) {
 /** Avstand mellom kamerapunktene langs veien i «Fly veien». */
 const VEI_STEG_M = 150;
 /** Kameraet ser mot punktet så mange steg fram, så det svinger i god tid. */
-const VEI_SE_FRAM = 3;
+const VEI_SE_FRAM = 5;
+/** Kameraet snur bare når veien har skiftet retning mer enn dette (grader). */
+const VEI_SNU_GRADER = 30;
 const VEI_ZOOM = 15.2;
 const MELDING_MS = 9000;
 /**
@@ -840,7 +845,7 @@ function startVeiFly() {
 	$("#fly-veien").textContent = "Stopp";
 	const runde = ++veiRunde;
 	const p = jevnePunkter(heleLinja(rute), VEI_STEG_M);
-	const framover = (i) => retning(p[i], p[Math.min(i + VEI_SE_FRAM, p.length - 1)]);
+	const kurs = hovedKurs(p, VEI_SE_FRAM, VEI_SNU_GRADER);
 	let i = 0;
 	const neste = () => {
 		if (runde !== veiRunde) return;
@@ -852,11 +857,10 @@ function startVeiFly() {
 			return;
 		}
 		const meter = avstandM({ lng: p[i - 1][0], lat: p[i - 1][1] }, { lng: p[i][0], lat: p[i][1] });
-		const bearing = i < p.length - 1 ? framover(i) : kart.getBearing();
-		kart.easeTo({ center: p[i], bearing, duration: (meter / FART[fart].veiMps) * 1000, easing: (t) => t });
+		kart.easeTo({ center: p[i], bearing: kurs[i], duration: (meter / FART[fart].veiMps) * 1000, easing: (t) => t });
 		kart.once("moveend", neste);
 	};
-	kart.easeTo({ center: p[0], zoom: VEI_ZOOM, pitch: FLY_PITCH, bearing: framover(0), duration: FLY_TIL_MS });
+	kart.easeTo({ center: p[0], zoom: VEI_ZOOM, pitch: FLY_PITCH, bearing: kurs[0], duration: FLY_TIL_MS });
 	kart.once("moveend", neste);
 	visPanel();
 }
@@ -891,6 +895,8 @@ const FLY_STEG_GRADER = 30;
  * og nattlys i horisonten, men koster nesten dobbelt så mye per bilde som 62°.
  */
 const FLY_PITCH = 62;
+/** «Fly rundt» fra lenger unna enn dette zoomer inn hit først (NÆRBILDE er 14,6). */
+const FLY_MIN_ZOOM = 13;
 const FLY_START_MS = 800;
 let tidRaf = null;
 
@@ -903,6 +909,8 @@ let tidRaf = null;
  */
 function startFly({ zoom = null } = {}) {
 	stoppVeiFly();
+	// Langt unna går kameraet i ring rundt et lite punkt; zoom inn først (eieren 2026-12-18)
+	if (zoom === null && kart.getZoom() < FLY_MIN_ZOOM) zoom = FLY_MIN_ZOOM;
 	const knapp = $("#fly-rundt");
 	knapp.setAttribute("aria-pressed", "true");
 	const runde = ++flyRunde;
