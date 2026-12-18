@@ -15,8 +15,8 @@
   over infoboksen.
 - **Fiskevak (eieren 2026-12-18):** enkle ringer med ujevne mellomrom mens et vann står åpent –
   FERDIG (v1.0.224, `planleggVak` / `planleggVak3d`). Ikke ved sjøplassene.
-- **Liv ved sjøfiskeplassene (eieren 2026-12-18):** de rullende bølgene ble forkastet. I stedet
-  brenning langs stranden (kart), solglitter (3D) og små måker som av og til seiler over (begge) –
+- **Liv ved sjøfiskeplassene (eieren 2026-12-18):** rullende bølger og brenning langs stranden ble
+  prøvd og tatt bort (v1.0.226: «ser ikke bra ut»). Igjen er solglitter (3D) og små måker som av og til seiler over (begge) –
   FERDIG (v1.0.224, `public/sjopynt.js`).
 - **Strigvatn / Strigvatnet:** stedsnavnregisteret har to oppføringer ca. 300 m fra hverandre;
   markøren «Strigvatnet» ligger i det lange vannet ved Vaulen, mens kartets eget navn står ved

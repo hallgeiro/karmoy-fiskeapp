@@ -8,6 +8,15 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: brenningen tatt bort
+
+**Gjort (gren `claude/fjern-brenning`, v1.0.226):** eieren likte ikke brenningen langs stranden
+(«ser ikke bra ut»), så `lagBrenning` og alt som hørte til, er fjernet fra `sjopynt.js`, `app.js` og
+`style.css`. Måkene (kart og 3D) og solglitteret (3D) er igjen. Glitteret var for stort langt unna:
+`glitterSkala` (sjopynt.js) krymper det fra zoom 15,5 og ut til 35 % på zoom 12 (`--glitter-skala`).
+Testet: 10 px nær, 4 px etter tre trykk på zoom ut. Sjølivet (PR #82) er live i v1.0.225.
+**Neste:** duppen i Fisketider (nr. 5 i plans/mindre.md).
+
 ## Oppsummering 2026-12-18: fiskevak og liv ved sjøfiskeplassene
 
 **Gjort (gren `claude/sjo-bolger`, v1.0.224):** fiskevak (enkle ringsett med ujevne mellomrom mens et

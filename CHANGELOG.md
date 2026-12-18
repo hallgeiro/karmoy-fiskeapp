@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.226):
+  Brenningen langs stranden ved sjøfiskeplassene er tatt bort igjen; den så ikke bra nok ut. Måkene
+  er som før. Solglitteret i 3D blir mindre jo lenger ut du zoomer, så det ikke er for stort langt
+  unna (om lag en tredjedel av størrelsen når du er langt ute).
+
 - **2026.12.18** (v1.0.224):
   Fiskevak: så lenge et vann står åpent i kartet eller i 3D, dukker et enkelt ringsett opp et
   tilfeldig sted i vannet med ujevne mellomrom (noen sekunder til vel ti), som fisk som vaker.
