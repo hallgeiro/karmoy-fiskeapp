@@ -413,6 +413,52 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .mål-linje { margin-bottom: 8px; }
 .mål-linje span { display: block; margin-bottom: 3px; }
 .mål-linje.nådd .fremdrift span { background: var(--status-fiskekort); }
+/* Nytt merke eller nådd mål siden sist (feiring i visMinLogg, logg.js): spretter inn, et lysglimt
+   går over, og en ring brer seg ut. Én etter én med --nytt-nr. Av ved redusert bevegelse. */
+.merke.nytt, .mål-linje.nytt { position: relative; --nytt-vent: calc(0.35s + var(--nytt-nr, 0) * 0.45s); }
+.merke.nytt {
+	background-image: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.8) 50%, transparent 65%);
+	background-size: 260% 100%; background-repeat: no-repeat; background-position: 160% 0;
+	animation: merke-sprett 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) var(--nytt-vent) both, merke-glimt 0.9s ease-in-out calc(var(--nytt-vent) + 0.5s) both;
+}
+.merke.nytt .merke-ikon { animation: merke-ikon 1.1s ease-out calc(var(--nytt-vent) + 0.2s) both; }
+.merke.nytt::after, .mål-linje.nytt::after {
+	content: ""; position: absolute; inset: -2px; border: 2px solid var(--accent); border-radius: 14px;
+	pointer-events: none; opacity: 0; animation: merke-ring 1s ease-out calc(var(--nytt-vent) + 0.35s) both;
+}
+.merke.nytt::before {
+	content: "✦"; position: absolute; top: -6px; right: 2px; color: #e8b528; font-size: 1rem;
+	pointer-events: none; opacity: 0; animation: merke-stjerne 1.2s ease-out calc(var(--nytt-vent) + 0.45s) both;
+}
+.mål-linje.nytt .fremdrift span { transform-origin: left; animation: mål-fyll 1.1s cubic-bezier(0.3, 0.8, 0.4, 1) var(--nytt-vent) both; }
+.mål-linje.nytt > span { animation: mål-tekst 0.7s ease-out calc(var(--nytt-vent) + 0.9s) both; transform-origin: left center; }
+@keyframes merke-sprett {
+	0% { transform: scale(0.4); opacity: 0.55; }
+	60% { transform: scale(1.12); opacity: 1; }
+	100% { transform: none; opacity: 1; }
+}
+@keyframes merke-glimt { from { background-position: 160% 0; } to { background-position: -60% 0; } }
+@keyframes merke-ikon {
+	0%, 100% { transform: none; }
+	30% { transform: scale(1.25) rotate(-10deg); }
+	55% { transform: scale(1.1) rotate(6deg); }
+	80% { transform: rotate(-2deg); }
+}
+@keyframes merke-ring {
+	0% { opacity: 0.9; transform: none; }
+	100% { opacity: 0; transform: scale(1.25); }
+}
+@keyframes merke-stjerne {
+	0% { opacity: 0; transform: scale(0.3) rotate(0); }
+	30% { opacity: 1; transform: scale(1.3) rotate(40deg); }
+	100% { opacity: 0; transform: translate(6px, -10px) scale(0.6) rotate(120deg); }
+}
+@keyframes mål-tekst { 0%, 100% { transform: none; } 40% { transform: scale(1.08); } }
+@keyframes mål-fyll { from { transform: scaleX(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+	.merke.nytt, .merke.nytt .merke-ikon, .mål-linje.nytt > span, .mål-linje.nytt .fremdrift span { animation: none; }
+	.merke.nytt::before, .merke.nytt::after, .mål-linje.nytt::after { display: none; }
+}
 .årsknapp { width: 100%; margin: 4px 0 8px; }
 .år-valg { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .år-valg button { border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; background: none; color: inherit; font: inherit; cursor: pointer; }

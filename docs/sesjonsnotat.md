@@ -8,6 +8,18 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: nye merker feires
+
+**Gjort (gren `claude/merke-glimt`, v1.0.181):** merker og nådde sesongmål som er nye siden sist
+«Min logg» ble vist, spretter inn med glimt, ring og stjerne (`nyeÅFeire` i `public/logg.js`, CSS
+etter `.mål-linje.nådd` i `public/style.css`). Feirede id-er ligger i `localStorage`
+(`feirede-merker`), ikke i databasen eller backup; første gang lagres alt uten feiring.
+**Fangst i håven (PR #68)** er live i v1.0.176, ikke bekreftet av eieren ennå.
+**Testet:** `npx vitest run` (119), `npx playwright test` (18), egen Playwright-kjøring på
+iPhone-størrelse i lys og mørk modus (mål satt til 1 fisk, logget abbor: «Første fisk» og målet
+feires, ingen ny feiring ved ny åpning, konsollen uten feil). **Ikke testet på ekte telefon.**
+**Lærdom:** kjør `npm ci` på nytt når `package.json` har fått nye pakker (`@playwright/test`).
+
 ## Oppsummering 2026-12-18: fangst i håven
 
 **Gjort (gren `claude/fangst-haav`, v1.0.175):** når en ny fangst lagres, vises et lite kort over
