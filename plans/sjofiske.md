@@ -83,7 +83,15 @@ nr. N – gratis fra land», nabolapper for de nærmeste sjøplassene, «Veien»
 plassen (`hentRutevalg(..., { sjø: true })`, teksten sier «til fiskeplassen»), «Fly veien» og
 «Fly rundt» som for vannene.
 
-### 4. Senere
+### 4. Tidevann – GJORT (v1.0.212)
+Eieren: «har fisketider noe å bety i sjø?» og «Ta det». Kartverkets vannstandstjeneste
+(`vannstand.kartverket.no/tideapi.php`, CC BY 4.0, CORS `*`, sjekket 2026-12-18) gir beregnet flo og
+fjære for hvilken som helst posisjon (justert fra Stavanger for Karmøy). `public/tidevann.js` viser de
+neste fire i infoboksen for en sjøplass, lagret per plass i localStorage for bruk uten nett.
+Mortholmen 18.12.2026: flo 94 cm, fjære 66 cm (om lag 28 cm). Ikke i Fisketider-panelet (det gjelder
+hele Karmøy); ikke i 3D.
+
+### 4 (opprinnelig). Senere
 Tidevann i Fisketider for sjøplassene (Kartverket), hvis vilkår og CORS tillater det.
 
 ## Ukjent før start

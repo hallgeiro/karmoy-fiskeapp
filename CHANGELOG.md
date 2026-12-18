@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.212):
+  Flo og fjære for sjøfiskeplassene: infoboksen viser de neste fire flo- og fjæretidene med høyde for
+  akkurat den plassen, fra Kartverkets vannstandstjeneste (beregnet). Tidevannet er lite her (rundt
+  30 cm ved Mortholmen), og teksten sier det. Siste svar lagres, så tidene vises også uten nett.
+
 - **2026.12.18** (v1.0.206):
   Ringene i vannet kommer nå også i 3D: når kameraet har kommet fram til vannet, brer ujevne ringer
   seg ut ved vannet og et par steder til. I 3D ligger ringene flatt på vannflaten og følger
