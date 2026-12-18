@@ -56,6 +56,9 @@ test("sjøfiske fra land er et tillegg som slås på i tegnforklaringen", async 
 	await expect(page.locator("#sheet-content h2")).toHaveText("Hemnesmoloen");
 	await expect(page.locator(".badge-sjo")).toContainText("nr. 27");
 	await expect(page.locator(".sjo-regler")).toContainText("Torsk 40 cm");
+	// Flo og fjære fra Kartverket (falskt svar i testen)
+	await expect(page.locator("#sheet-content .tidevann li")).toHaveCount(4);
+	await expect(page.locator("#sheet-content .sjo-tidevann")).toContainText("Om lag 28 cm");
 });
 
 test("sjøplassene er med i loggskjemaet bare når sjøfiske er slått på", async ({ page }) => {

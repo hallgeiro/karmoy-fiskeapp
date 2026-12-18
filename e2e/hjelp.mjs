@@ -40,6 +40,16 @@ export function falskVarsel() {
 	return { timezone: "Europe/Oslo", hourly: { time, surface_pressure: time.map((_, i) => 1010 - i * 0.1), temperature_2m: fyll(7), wind_speed_10m: fyll(6), wind_direction_10m: fyll(225), cloud_cover: fyll(90), precipitation: fyll(1.5) } };
 }
 
+/** Tidevann på Kartverkets form: flo og fjære hver sjette time fra nå, rundt 30 cm forskjell. */
+function falskTidevann() {
+	const nå = Date.now();
+	const nivå = Array.from({ length: 8 }, (_, i) => {
+		const tid = new Date(nå + (i * 6 + 1) * 3600 * 1000).toISOString().slice(0, 19) + "+00:00";
+		return `<waterlevel value="${i % 2 ? 66 : 94}" time="${tid}" flag="${i % 2 ? "low" : "high"}"/>`;
+	});
+	return `<tide><locationdata><location name="Stavanger" descr="Fra Stavanger"/><data type="prediction" unit="cm">${nivå.join("")}</data></locationdata></tide>`;
+}
+
 /** Svar på alt som ikke er appen selv. Med COEP må svarene tillate bruk fra en annen opprinnelse. */
 export async function falskeTjenester(side) {
 	const hoder = { "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" };
@@ -52,6 +62,7 @@ export async function falskeTjenester(side) {
 			if (hostname.endsWith("arcgis.com") || hostname.endsWith("arcgisonline.com")) return png(PNG.flyfoto);
 			if (hostname === "s3.amazonaws.com") return png(PNG.høyde);
 			if (hostname === "gibs.earthdata.nasa.gov") return png(PNG.nasa);
+			if (hostname === "vannstand.kartverket.no") return rute.fulfill({ status: 200, contentType: "text/xml", headers: hoder, body: falskTidevann() });
 			if (hostname === "api.open-meteo.com") return rute.fulfill({ status: 200, contentType: "application/json", headers: hoder, body: JSON.stringify(falskVarsel()) });
 			return rute.fulfill({ status: 204, headers: hoder });
 		},
