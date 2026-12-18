@@ -642,8 +642,11 @@ function velgVann(id) {
 	history.replaceState(null, "", `?vann=${encodeURIComponent(id)}`);
 	visValgt(v);
 	visMelding("");
+	// Ringene når kameraet har landet (flyTo er ikke i gang ennå før neste bilde, så isMoving() hjelper
+	// ikke her). ringerFor3d settes først, så en avbrutt flytur til et annet vann ikke gir ringer der.
+	ringerFor3d = v.id;
 	kart.flyTo({ center: [v.lng, v.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
-	visRinger3d(v);
+	kart.once("moveend", () => ringerFor3d === v.id && visRinger3d(v));
 	oppdaterSol();
 }
 

@@ -16,7 +16,9 @@ oppdatert.
 `moveend` etter `velgVann`), som MapLibre-markører med `pitchAlignment: "map"`. Etter eierens
 tilbakemelding (for store, gikk inn på land, kunne være saktere): mindre og saktere ringer i
 `3d.css` (`RINGER_3D_TID` 4 s), steder regnet langs bakken (`bakkePunkt`) og sjekket for vann ut
-til ringens kant (`kant` i `finnRingSteder`).
+til ringens kant (`kant` i `finnRingSteder`). Ved bytte av vann i 3D kom ringene før kameraet fløy
+(eieren så ingen ringer); nå venter `velgVann` på `moveend` etter `flyTo`. Testet: bytte til
+Vassbrekkevatnet ga ringer tre steder etter om lag 3 s. Ingen ringer ved sjøplassene i 3D.
 **Ringer i kartet (PR #73)** er live i v1.0.194, ikke bekreftet av eieren ennå.
 **Testet:** `npx vitest run` (122), `npx playwright test` (22), egne Playwright-kjøringer på
 iPhone-størrelse i lys og mørk modus for kartet og 3D (tre steder i Aksnesvatnet, konsollen uten
