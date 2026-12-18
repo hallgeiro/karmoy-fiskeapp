@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.161):
+  3D: når du stopper «Fly rundt», blir kameravinkelen stående, så du kan se på vannet og terrenget
+  derfra. Før vippet kameraet tilbake til startvinkelen (72°). Vinkelen endrer du med to fingre
+  eller kompassknappen.
+
 - **2026.12.18** (v1.0.159):
   3D: regnet hakker mindre når «Spill av dagen» og «Fly rundt» går samtidig, særlig på iPad.
   Regnlagene var tre skjermbredder brede og brukte rundt 180 MB bildeminne på iPad; nå er de akkurat

@@ -103,8 +103,9 @@ så «Fly rundt» får plass på iPhone SE.
 
 ## Forsterkning og Fly veien → Fly rundt (v1.0.117)
 - `TERRENG_FORSTERKNING` 2 → 1,8 (eieren: «10 % mindre»).
-- Når «Fly veien» er framme, starter `startFly({ zoom, pitchEtter })`, så kameraet går rundt vannet;
-  Stopp vipper tilbake til 72°.
+- Når «Fly veien» er framme, starter `startFly({ zoom })`, så kameraet går rundt vannet.
+  Stopp vippet tilbake til 72°; fra v1.0.161 blir vinkelen stående (eieren 2026-12-18: «ønskelig å
+  beholde den vinkelen for å se på vannet/terrenget»).
 
 ## Dine fangster (v1.0.126)
 Eieren: «fangstene dine i 3D». 3D-siden henter fangstene fra den lokale databasen (`/db.js`, lastes

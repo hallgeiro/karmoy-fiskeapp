@@ -665,7 +665,7 @@ function startVeiFly() {
 		if (i >= p.length) {
 			// Framme: fortsett med «Fly rundt» rundt vannet til brukeren trykker Stopp (eieren 2026-12-17)
 			stoppVeiFly();
-			startFly({ zoom: NÆRBILDE.zoom, pitchEtter: NÆRBILDE.pitch });
+			startFly({ zoom: NÆRBILDE.zoom });
 			return;
 		}
 		const meter = avstandM({ lng: p[i - 1][0], lat: p[i - 1][1] }, { lng: p[i][0], lat: p[i][1] });
@@ -709,7 +709,6 @@ const FLY_STEG_GRADER = 30;
  */
 const FLY_PITCH = 62;
 const FLY_START_MS = 800;
-let pitchFørFly = null;
 let tidRaf = null;
 
 /**
@@ -717,15 +716,13 @@ let tidRaf = null;
  * samme bilde som tegnes; da koden selv snudde kameraet i hvert bilde, ble gangen ujevn («hopp»).
  */
 /**
- * Starter «Fly rundt». `zoom` flytter kameraet til den zoomen først (etter «Fly veien»), og
- * `pitchEtter` er vinkelen kameraet vippes tilbake til når brukeren stopper.
+ * Starter «Fly rundt». `zoom` flytter kameraet til den zoomen først (etter «Fly veien»).
  */
-function startFly({ zoom = null, pitchEtter = null } = {}) {
+function startFly({ zoom = null } = {}) {
 	stoppVeiFly();
 	const knapp = $("#fly-rundt");
 	knapp.setAttribute("aria-pressed", "true");
 	const runde = ++flyRunde;
-	pitchFørFly = pitchEtter ?? kart.getPitch();
 	const neste = () => {
 		if (runde !== flyRunde) return;
 		const varighet = (FART[fart].rundeSek * 1000 * FLY_STEG_GRADER) / 360;
@@ -734,20 +731,22 @@ function startFly({ zoom = null, pitchEtter = null } = {}) {
 	};
 	// Lavere vinkel mens kameraet går rundt (færre kartbilder mot horisonten, mindre hakking),
 	// og vannet midt i bildet så kameraet går i ring rundt det
-	const pitch = Math.min(pitchFørFly, FLY_PITCH);
+	const pitch = Math.min(kart.getPitch(), FLY_PITCH);
 	kart.easeTo({ ...(valgt ? { center: [valgt.lng, valgt.lat] } : {}), ...(zoom === null ? {} : { zoom }), pitch, duration: zoom === null ? FLY_START_MS : FLY_TIL_MS });
 	kart.once("moveend", neste);
 	visPanel();
 }
 
-/** Stopper «Fly rundt». Med `tilbake` (brukeren trykket på knappen) vippes kameraet tilbake. */
-function stoppFly({ tilbake = false } = {}) {
+/**
+ * Stopper «Fly rundt». Kameraet blir stående med den vinkelen det har, så man kan se på vannet og
+ * terrenget derfra (eieren 2026-12-18; før vippet det tilbake til 72°). Vinkelen endres med to fingre
+ * eller kompasset.
+ */
+function stoppFly() {
 	if (!flyr()) return;
 	$("#fly-rundt").setAttribute("aria-pressed", "false");
 	flyRunde++;
 	kart.stop();
-	if (tilbake && pitchFørFly !== null) kart.easeTo({ pitch: pitchFørFly, duration: FLY_START_MS });
-	pitchFørFly = null;
 	visPanel();
 }
 
@@ -965,7 +964,7 @@ function koble() {
 		b.addEventListener("click", () => velgFart(fartRekke[(fartRekke.indexOf(fart) + 1) % fartRekke.length]));
 	}
 	$("#stopp-flyging").addEventListener("click", () => {
-		stoppFly({ tilbake: true });
+		stoppFly();
 		stoppVeiFly();
 	});
 	// ▾ folder panelet sammen til bare klokkeslett-raden; valget huskes
@@ -991,7 +990,7 @@ function koble() {
 	});
 	// Kildeteksten nederst i kartet skal stå over panelet, uansett hvor høyt panelet er
 	new ResizeObserver(([e]) => document.documentElement.style.setProperty("--panel-h", `${Math.ceil(e.target.offsetHeight)}px`)).observe($(".panel3d"));
-	$("#fly-rundt").addEventListener("click", () => (flyr() ? stoppFly({ tilbake: true }) : startFly({ pitchEtter: kart.getPitch() })));
+	$("#fly-rundt").addEventListener("click", () => (flyr() ? stoppFly() : startFly()));
 	$("#vei-knapp").addEventListener("click", () => {
 		const åpen = $("#vei-knapp").getAttribute("aria-expanded") === "true";
 		$("#vei-knapp").setAttribute("aria-expanded", String(!åpen));
