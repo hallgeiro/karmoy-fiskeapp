@@ -8,6 +8,15 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: fangst i håven
+
+**Gjort (gren `claude/fangst-haav`, v1.0.175):** når en ny fangst lagres, vises et lite kort over
+kartet der fisken svømmer inn i en håv som løftes opp (`visHåv` i `public/logg.js`, CSS under
+«Fangst i håven» i `public/style.css`, 2,6 s). Ikke ved redigering, ikke ved redusert bevegelse.
+**Testet:** `npx vitest run`, Playwright på iPhone-størrelse i lys og mørk modus (lagret ørret og
+gjedde, konsollen uten feil, elementet fjernes etterpå, ingen håv ved redusert bevegelse).
+**Venter på eieren:** godkjenning av videoen før sammenslåing. **Ikke testet på ekte telefon.**
+
 ## Oppsummering 2026-12-18: mer naturlige fisketegninger
 
 **Gjort (gren `claude/fiskearter-realistiske`, v1.0.173):** halvrealistiske tegninger av alle
@@ -39,7 +48,7 @@ erstattet med `opacity` og `transform` satt rett på elementene og bare ved endr
 måles her (SwiftShader tegner terrenget på prosessoren, ca. 400 ms per bilde med og uten regn).
 Regnrettingen er PR #62. Stopp i «Fly rundt» beholder nå vinkelen (eieren: «ønskelig å beholde den
 vinkelen»), PR for v1.0.161. Rutevalg A og B gjort (v1.0.165, ikke bekreftet av eieren; testet med ekte Esri fra Kopervik: Nedre
-Buadalsvatnet gir «fra vest» som forslag 2). Del C (gangvei rundt vann, `public/gangvei.js`) gjort i v1.0.176, ikke bekreftet av eieren. Plan
+Buadalsvatnet gir «fra vest» som forslag 2). Del C (gangvei rundt vann, `public/gangvei.js`) gjort i v1.0.179, ikke bekreftet av eieren. Plan
 [rutevalg](../plans/rutevalg.md): D venter: eieren fant feil side ved Nedre Buadalsvatnet
 (enklere fra vest) og gåstykke over Brekkevatnet til Tistreivatnet; venter på eierens valg. Haugesund venter (eieren). GitHub-budsjettene på 0 dollar skal stå: de stopper bare betalt bruk.
 

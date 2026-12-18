@@ -25,6 +25,39 @@ const MÅNEDER = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "
 const tall = (v) => (v === "" || v == null ? null : Number(String(v).replace(",", ".")));
 const datalist = (id, verdier) => `<datalist id="${id}">${verdier.map((v) => `<option value="${esc(v)}">`).join("")}</datalist>`;
 
+// ---------- Fangst i håven (animasjon) ----------
+// Når en ny fangst lagres, svømmer artens tegning inn i en håv som løftes opp av vannet
+// (eieren 2026-12-18). Bare pynt: ingen tekst, ikke klikkbar, og ingenting for dem som har slått
+// av bevegelse. Utformingen står i style.css under «Fangst i håven».
+
+/** Hvor lenge håven vises før elementet fjernes (må være minst like lang som CSS-animasjonen). */
+const HÅV_TID = 2800;
+
+/** Spill av håv-animasjonen for arten som nettopp ble lagret. */
+function visHåv(art) {
+	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+	document.querySelector(".haav-anim")?.remove();
+	const el = document.createElement("div");
+	el.className = "haav-anim";
+	el.setAttribute("aria-hidden", "true");
+	el.innerHTML = `
+		<svg class="haav-vann" viewBox="0 0 200 70"><path d="M0 4 Q12.5 0 25 4 T50 4 T75 4 T100 4 T125 4 T150 4 T175 4 T200 4 V70 H0 Z"/></svg>
+		<div class="haav-løft">
+			<svg class="haav-bak" viewBox="0 0 200 150">
+				<path class="haav-skaft" d="M96 92 L170 8"/>
+				<path class="haav-pose" d="M18 92 C22 122 42 144 58 146 C74 144 94 122 98 92 Z"/>
+			</svg>
+			<span class="haav-fisk">${artSvg(art, 64)}</span>
+			<svg class="haav-foran" viewBox="0 0 200 150">
+				<path class="haav-maske" d="M18 92 C22 122 42 144 58 146 C74 144 94 122 98 92 M30 92 C34 118 46 138 58 146 M44 92 C46 116 52 136 58 146 M58 92 L58 146 M72 92 C70 116 64 136 58 146 M86 92 C82 118 70 138 58 146 M21 106 Q58 112 95 106 M27 120 Q58 126 89 120 M38 134 Q58 139 78 134"/>
+				<ellipse class="haav-ring" cx="58" cy="92" rx="40" ry="6"/>
+			</svg>
+		</div>
+		<span class="haav-dråpe" style="--x:44px"></span><span class="haav-dråpe" style="--x:60px"></span><span class="haav-dråpe" style="--x:76px"></span>`;
+	document.body.append(el);
+	setTimeout(() => el.remove(), HÅV_TID);
+}
+
 // ---------- Backup-påminnelse ----------
 // meta.sist_endret settes ved hver endring i loggen, meta.sist_backup ved eksport.
 // Er det endret etter siste backup, vises et varselikon på «Min logg».
@@ -374,6 +407,7 @@ export function åpneFangstSkjema(vann, rad = null) {
 					verdier,
 				);
 				beOmVarigLagring();
+				visHåv(art);
 			}
 			await merkEndret();
 			await slettBilde(bildeInfo.slett).catch(() => {});

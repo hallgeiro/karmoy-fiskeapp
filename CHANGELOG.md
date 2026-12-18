@@ -4,12 +4,17 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.18** (v1.0.176):
+- **2026.12.18** (v1.0.179):
   «Vis veien hit»: gåstykket fra veien til vannet går ikke lenger tvers over et annet vann. Når den
   rette linja krysser vann, finner appen en gangvei rundt i Kartverkets kart, som foretrekker stier
   og veier og går over landstriper og demninger. Til Tistreivatnet går den nå over landet ved
   demningen mellom Nordre og Søre Brekkevatnet i stedet for over Søre Brekkevatnet. Det er et forslag
   ut fra kartet, ikke en merket sti. Finnes ingen vei rundt, står det «over vann – gå rundt».
+
+- **2026.12.18** (v1.0.175):
+  Når du lagrer en ny fangst, svømmer fisken inn i en håv som løftes opp av vannet med noen dråper
+  (2,6 sekunder, på et lite kort over kartet). Vises ikke når telefonen er satt til redusert
+  bevegelse, og ikke når du bare endrer en fangst.
 
 - **2026.12.18** (v1.0.173):
   Fiskeartene er tegnet mer naturlig, men fortsatt enkelt: fargeovergang fra mørk rygg til lys buk,
