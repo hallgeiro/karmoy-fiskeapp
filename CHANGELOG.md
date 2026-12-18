@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.18** (v1.0.260):
+- **2026.12.18** (v1.0.266):
   Rydding, steg 1 (ingen synlig endring): «Regler & kort», kjøpestedene og grunneierlagene er flyttet
   fra den store hovedfila til en egen fil, så koden blir lettere å vedlikeholde.
 
