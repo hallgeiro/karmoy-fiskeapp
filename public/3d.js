@@ -648,7 +648,8 @@ function planleggMåke3d(v, første = true) {
 	måkeTidtaker3d = setTimeout(
 		() => {
 			if (ringerFor3d !== v.id || ringerAv()) return;
-			if (!kart.isMoving()) måkeRetning3d = slippMåke(kart.getContainer(), kart.project([v.lng, v.lat]), måkeRetning3d);
+			// Også under «Fly veien» og «Fly rundt» (eieren): måken flyr over skjermen mens kameraet beveger seg
+			måkeRetning3d = slippMåke(kart.getContainer(), kart.project([v.lng, v.lat]), måkeRetning3d);
 			planleggMåke3d(v, false);
 		},
 		første ? FØRSTE_MÅKE_MS * (0.5 + Math.random()) : måkePause(),

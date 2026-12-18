@@ -20,6 +20,11 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   kjerkeveg og Kjerringtuva). Trykk på en sti for navn, lengde, gradering og hvem som vedlikeholder
   den, og lenker til kommunens turkart og turforslag på UT.no. Stiene vises også i 3D når tillegget
   er på, og «Se i 3D» viser hele ruta. Stiene lagres på telefonen og virker uten nett.
+- **2026.12.18** (v1.0.243):
+  Måkene varierer mer i størrelse, fra halvparten av den største og opp til den, aldri større. Noen
+  av dem seiler enda saktere, 20–25 sekunder over skjermen. I 3D kommer måkene nå også under
+  «Fly veien» og «Fly rundt» ved sjøfiskeplassene; er plassen utenfor bildet, flyr de over midten.
+  Fortsatt bare av og til.
 
 - **2026.12.18** (v1.0.240):
   Solglitteret i 3D ligger nå tett rundt sjøfiskeplassen i stedet for spredt langt utover, og det

@@ -8,6 +8,16 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: måker i ulik størrelse, også under flyging i 3D
+
+**Gjort (gren `claude/maaker-storrelse`, v1.0.243):** `--maake-skala` 0,5–1 per måke, 35 % av måkene
+20–25 s over skjermen (`MÅKE_SEIN_*`), og `planleggMåke3d` slipper måker også mens kameraet beveger
+seg («Fly veien», «Fly rundt»); `slippMåke` bruker midten av skjermen når plassen er utenfor bildet.
+Roligere glitter og tydeligere bobler (PR #89) er live i v1.0.242.
+**Testet:** `npx vitest run` (126), `npx playwright test` (28); Playwright: fem måker under «Fly
+rundt» i 3D (skala 0,51–0,99), jevn bevegelse målt (0,82 px per bilde hvert bilde for en måke på
+24,5 s). **Ikke testet på telefon.**
+
 ## Oppsummering 2026-12-18: roligere solglitter
 
 **Gjort (gren `claude/glitter`, v1.0.240):** eieren: glimtene var spredt langt fra sjøplassen og kunne
