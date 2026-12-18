@@ -37,6 +37,18 @@ iPhone-størrelse (Aksnesvatnet: vak etter 12, 20, 25, 30 s; Blikshavn og Mortho
 langs land, måke, skummet borte når infoboksen lukkes; 3D Blikshavn: 9 glimt, måke). Konsollen uten
 feil. **Ikke testet på ekte telefon.**
 
+## Oppsummering 2026-12-18: turstier (turplan del A)
+
+**Gjort (gren `claude/turstier`, v1.0.VERSJON):** `npm run tur:hent` henter Kartverkets merkede fotruter
+(Turrutebasen, CC BY 4.0) til `public/data/turer.json` (312 biter, 61 km, 12 navngitte ruter).
+Tillegget «Turstier» i tegnforklaringen (`public/turer.js`, `vis-turer`), infoboks per sti, `#tur-<nr>`,
+stiene i 3D og `3d.html?tur=<nr>`. Kodelista (gradering, rute følger) er lest i WFS-skjemaet.
+**Høydene i 3D:** sammenligning av ×1,8 (nå), ×1,4 og ×1,0 er sendt eieren; ikke endret, venter på svar.
+**Trim- og joggeløyper:** ingen åpen kilde med linjer (Strava, Komoot m.fl. bare lenker); notert i
+`plans/turer.md`. Overpass svarte ikke fra skyøkta (OSM ikke sjekket).
+**Testet:** vitest (129), Playwright (32), skjermbilder 390 px og bred, lys og mørk, konsollen uten feil.
+**Ikke testet på iPad eller telefon.**
+
 ## Oppsummering 2026-12-18: gåstykket til sjøplasser rundt vann, dempet vei i 3D
 
 **Gjort (gren `claude/sjo-gangvei`, v1.0.234):** eieren så at gåstykket til Stoknes gikk over en vik.

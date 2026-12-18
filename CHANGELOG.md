@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.VERSJON):
+  Turstier: et nytt tillegg i tegnforklaringen viser de merkede stiene fra Kartverkets turrutebase
+  som oransje linjer, om lag 60 km på Karmøy (for eksempel Fotvatnet rundt, Rossavatnet, Gamle
+  kjerkeveg og Kjerringtuva). Trykk på en sti for navn, lengde, gradering og hvem som vedlikeholder
+  den, og lenker til kommunens turkart og turforslag på UT.no. Stiene vises også i 3D når tillegget
+  er på, og «Se i 3D» viser hele ruta. Stiene lagres på telefonen og virker uten nett.
+
 - **2026.12.18** (v1.0.234):
   Gåstykket til en sjøfiskeplass går nå rundt viker og vann i stedet for rett over dem, på samme måte
   som til fiskevannene (etter Kartverkets kart, ikke merket sti). Eieren fant det ved Stoknes, der

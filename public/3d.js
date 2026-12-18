@@ -11,6 +11,7 @@ import {
 } from "/rute.js";
 import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
+import { TUR_FARGE, TUR_KANT, lastTurer, punkterFor, turNavn, turerSomGeojson, visTurerValgt } from "/turer.js";
 import { lagTerrengFlis } from "/terreng.js";
 import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, glitterSkala, måkePause, slippMåke } from "/sjopynt.js";
@@ -1008,6 +1009,7 @@ function lagStil(vann) {
 			},
 			vann: { type: "geojson", data: vannSomGeojson(vann) },
 			rute: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Rute: Esri" },
+			turer: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Turstier: © Kartverket (Turrutebasen)" },
 		},
 		layers: [
 			{ id: "flyfoto", type: "raster", source: "flyfoto", paint: { "raster-fade-duration": 200 } },
@@ -1024,6 +1026,9 @@ function lagStil(vann) {
 				},
 			},
 			{ id: "nattlys", type: "raster", source: "nattlys", paint: { "raster-opacity": 0, "raster-fade-duration": 0 } },
+			// Turstiene (tillegg, slås på i kartet): under veien, så veien alltid synes
+			{ id: "tur-kant", type: "line", source: "turer", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": TUR_KANT, "line-opacity": 0.7, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.5, 15, 5.5] } },
+			{ id: "tur", type: "line", source: "turer", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": TUR_FARGE, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 15, 3] } },
 			// Veien: hvit kant og klar farge; det siste stykket i terrenget stiplet
 			{ id: "rute-kant", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_KANT, "line-opacity": RUTE_KANT_3D_OPASITET, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3, 15, 6.5] } },
 			{ id: "rute", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_FARGE_3D, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.8, 15, 4] } },
@@ -1087,6 +1092,7 @@ function lagKart(vann, start) {
 		kart.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
 		visValgt(start);
 		oppdaterSol();
+		visTurer3d();
 		// Fra ruteboksen i kartet: vis samme rutevalg, og fly veien med en gang når det er bedt om
 		if (start && startRute) visVeien(startRute.fra, startRute.nr).then((vist) => vist && startRute.fly && startVeiFly());
 	});
@@ -1104,8 +1110,13 @@ function lagKart(vann, start) {
 			return visVeien(sted);
 		}
 		const { x, y } = e.point;
-		const treff = kart.queryRenderedFeatures([[x - TREFF_PX, y - TREFF_PX], [x + TREFF_PX, y + TREFF_PX]], { layers: ["vann-ring"] });
-		if (!treff.length) return;
+		const boks = [[x - TREFF_PX, y - TREFF_PX], [x + TREFF_PX, y + TREFF_PX]];
+		const treff = kart.queryRenderedFeatures(boks, { layers: ["vann-ring"] });
+		if (!treff.length) {
+			const sti = kart.queryRenderedFeatures(boks, { layers: ["tur"] })[0];
+			if (sti) visMelding(`${sti.properties.navn} – merket sti (Kartverket)`, MELDING_MS);
+			return;
+		}
 		// Nærmeste sirkel til trykket, hvis flere er innenfor
 		const nærmest = treff
 			.map((f) => ({ id: f.properties.id, p: kart.project(f.geometry.coordinates) }))
@@ -1120,8 +1131,10 @@ function lagKart(vann, start) {
 	const skalerGlitter = () => kart.getContainer().style.setProperty("--glitter-skala", glitterSkala(kart.getZoom()).toFixed(2));
 	kart.on("zoom", skalerGlitter);
 	kart.once("load", skalerGlitter);
-	kart.on("mouseenter", "vann-ring", () => (kart.getCanvas().style.cursor = "pointer"));
-	kart.on("mouseleave", "vann-ring", () => (kart.getCanvas().style.cursor = ""));
+	for (const lag of ["vann-ring", "tur"]) {
+		kart.on("mouseenter", lag, () => (kart.getCanvas().style.cursor = "pointer"));
+		kart.on("mouseleave", lag, () => (kart.getCanvas().style.cursor = ""));
+	}
 	// Stopp «Fly rundt» og «Fly veien» når brukeren tar på kartet selv (kameraets egne easeTo-steg
 	// har ingen originalEvent)
 	for (const hendelse of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) {
@@ -1209,6 +1222,34 @@ function koble() {
 	});
 }
 
+// ---------- Turstier (tillegg, se turer.js) ----------
+/** Stibiten fra kartet (?tur=<nr>, «Se i 3D» i infoboksen for en tursti), eller null. */
+let startTur = null;
+
+/**
+ * Tegner turstiene når tillegget er slått på i kartet (valget deles via localStorage), eller når 3D
+ * er åpnet for en tursti. Da vises navnet øverst, og kameraet viser hele ruta.
+ */
+async function visTurer3d() {
+	if (!visTurerValgt() && startTur === null) return;
+	const data = await lastTurer();
+	if (!data) return visMelding("Fant ikke turstiene. Sjekk nettet og prøv igjen.", MELDING_MS);
+	kart.getSource("turer").setData(turerSomGeojson(data));
+	if (startTur === null || !data.deler[startTur] || valgt) return;
+	$("#vann-navn").textContent = turNavn(data, startTur);
+	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${TUR_FARGE}"></span>Merket sti · Kartverket`;
+	$("#tilbake").href = `/#tur-${startTur}`;
+	document.title = `${turNavn(data, startTur)} i 3D – Karmøy Fiskevann`;
+	const punkter = punkterFor(data, startTur);
+	const lng = punkter.map((p) => p[0]);
+	const lat = punkter.map((p) => p[1]);
+	kart.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
+		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
+		pitch: FLY_PITCH,
+		duration: FLY_TIL_MS,
+	});
+}
+
 async function start() {
 	koble();
 	settNå();
@@ -1223,10 +1264,12 @@ async function start() {
 	const søk = new URLSearchParams(location.search);
 	const id = søk.get("vann");
 	startRute = ruteFraAdressen(søk);
+	const tur = Number.parseInt(søk.get("tur") ?? "", 10);
+	startTur = Number.isInteger(tur) && tur >= 0 ? tur : null;
 	if (id?.startsWith("sjo-")) sjøPlasser = await lastSjøplasser();
 	const startVann = alleVann.find((v) => v.id === id) ?? sjøPlasser.find((v) => v.id === id) ?? null;
 	if (id && !startVann && alleVann.length) visMelding("Fant ikke vannet. Trykk på et vann i kartet.");
-	if (!id && alleVann.length) visMelding("Trykk på et vann for å se det nærmere.");
+	if (!id && startTur === null && alleVann.length) visMelding("Trykk på et vann for å se det nærmere.");
 	valgt = startVann;
 	try {
 		lagKart(alleVann, startVann);

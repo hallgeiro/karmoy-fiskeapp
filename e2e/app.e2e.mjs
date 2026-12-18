@@ -44,6 +44,23 @@ test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ p
 	await expect(boks).toBeHidden();
 });
 
+test("turstier fra Kartverket er et tillegg med egen infoboks", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator("path.tur-treff")).toHaveCount(0);
+	await page.click("#nav-legend");
+	await page.click("[data-tur]");
+	await expect(page.locator("[data-tur]")).toHaveAttribute("aria-pressed", "true");
+	expect(await page.locator("path.tur-treff").count()).toBeGreaterThan(100);
+	// Fra 3D («tilbake») åpnes stien direkte
+	await page.goto("/#tur-0");
+	await page.reload();
+	await expect(page.locator("#sheet-content h2")).toHaveText("Fotvatnet rundt");
+	await expect(page.locator("#sheet-content .badge-tur")).toContainText("Kartverket");
+	await expect(page.locator("#sheet-content .tur-ruter")).toContainText("Friluftsrådet vest");
+	await expect(page.locator("#sheet-content a[href='/3d.html?tur=0']")).toBeVisible();
+});
+
 test("sjøfiske fra land er et tillegg som slås på i tegnforklaringen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
