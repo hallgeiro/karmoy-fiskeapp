@@ -17,6 +17,7 @@ import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
+import { TOPP_MIN_ZOOM, lagreVisTopper, lastTopper, toppInfoHtml, toppTekst, visTopperValgt } from "/topper.js";
 import { KOMMUNE_TURKART_WMS, TUR_KANT, TUR_MIN_ZOOM, lagreVisTurer, lastTurer, punkterFor, turFarge, turInfoHtml, turLenkerHtml, turNavn, visTurerValgt } from "/turer.js";
 import {
 	antallFor, erfaringerHtml, fangsterHtml, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
@@ -203,7 +204,10 @@ function initMap() {
 
 	// Mens du velger startsted for veien, er et trykk i kartet startstedet (ellers lukkes paneler)
 	map.on("click", (e) => vei.trykk(e.latlng) || gåturTrykk(e.latlng) || lukkAlt());
-	map.on("zoomend", () => visTurerEtterZoom());
+	map.on("zoomend", () => {
+		visTurerEtterZoom();
+		visTopperEtterZoom();
+	});
 }
 
 // ---------- Brukerens egne sonemerkinger ----------
@@ -325,7 +329,7 @@ function visTegnforklaring(vann) {
 	const antall = {};
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
 	const rader = statusRader(egne.size > 0);
-	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visSjø, antallSjø: sjøPlasser.length, visTurer });
+	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visSjø, antallSjø: sjøPlasser.length, visTurer, visTopper, antallTopper: topper.length });
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
 	$("#art-liste").innerHTML = artListeHtml(artTelling(vann), valgteArter);
 	$("#art-sammendrag").textContent = artSammendrag(valgteArter);
@@ -339,6 +343,7 @@ function visTegnforklaring(vann) {
 $("#legend").addEventListener("click", (e) => {
 	if (e.target.closest("[data-sjo]")) return veksleSjø();
 	if (e.target.closest("[data-tur]")) return veksleTurer();
+	if (e.target.closest("[data-topp]")) return veksleTopper();
 	const rad = e.target.closest("[data-filter]");
 	const art = e.target.closest("[data-art]");
 	if (rad) skjulte.has(rad.dataset.filter) ? skjulte.delete(rad.dataset.filter) : skjulte.add(rad.dataset.filter);
@@ -549,6 +554,7 @@ async function veksleTurer() {
 
 /** Infoboksen for en tursti: rutene den hører til (Kartverket), lenker og «Se i 3D». */
 function åpneTur(i) {
+	avvelgTopp();
 	åpentVann = null;
 	arkBilder.frigi();
 	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend"]) lukkPanel(panel);
@@ -730,6 +736,7 @@ document.addEventListener("click", (e) => {
 
 function åpneSjø(p, fane = "info") {
 	avvelgTur();
+	avvelgTopp();
 	åpentVann = p;
 	arkBilder.frigi();
 	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend"]) lukkPanel(panel);
@@ -764,6 +771,163 @@ function åpneSjø(p, fane = "info") {
 	history.replaceState(null, "", `#${p.id}`);
 }
 
+// ---------- Topper og topptelling (tillegg, se topper.js) ----------
+let visTopper = visTopperValgt();
+let topper = [];
+let toppLag = null;
+/** Besøkene dine (tabellen toppbesok), per topp. */
+let toppbesøk = new Map();
+let åpenTopp = null;
+
+async function lastToppbesøk() {
+	const rader = await query("SELECT * FROM toppbesok ORDER BY dato DESC, id DESC").catch(() => []);
+	toppbesøk = new Map();
+	for (const r of rader) toppbesøk.set(r.topp_id, [...(toppbesøk.get(r.topp_id) ?? []), r]);
+}
+
+const toppIkon = (t) =>
+	L.divIcon({ className: `topp-marker${toppbesøk.has(t.id) ? " besokt" : ""}${åpenTopp?.id === t.id ? " selected" : ""}`, html: "<span></span>", iconSize: [18, 16], iconAnchor: [9, 12] });
+
+/** Toppene i kartet etter `visTopper`; de du har vært på, er gull. */
+async function tegnTopper() {
+	toppLag?.remove();
+	toppLag = null;
+	if (!visTopper) return;
+	if (!topper.length) topper = (await lastTopper())?.topper ?? [];
+	if (!topper.length) return toast("Toppene hentes fra nettet. Prøv igjen når du har dekning.");
+	toppLag = L.layerGroup(
+		topper.map((t) =>
+			L.marker([t.lat, t.lng], { icon: toppIkon(t), title: toppTekst(t), keyboard: true, zIndexOffset: -800 }).on("click", (e) => {
+				L.DomEvent.stopPropagation(e);
+				if (gåtur.aktiv) return leggTilGåtur({ lng: t.lng, lat: t.lat, navn: t.navn });
+				åpneTopp(t);
+			}),
+		),
+	);
+	visTopperEtterZoom();
+}
+
+/** Toppene vises først når du zoomer inn (eller når en topp er åpen). */
+function visTopperEtterZoom() {
+	if (!toppLag) return;
+	const vis = map.getZoom() >= TOPP_MIN_ZOOM || åpenTopp !== null;
+	if (vis && !map.hasLayer(toppLag)) toppLag.addTo(map);
+	if (!vis && map.hasLayer(toppLag)) toppLag.remove();
+}
+
+async function veksleTopper() {
+	visTopper = !visTopper;
+	lagreVisTopper(visTopper);
+	await tegnTopper();
+	visTegnforklaring(alleVann);
+	if (visTopper && map.getZoom() < TOPP_MIN_ZOOM) toast("Zoom inn for å se toppene.");
+}
+
+/** Åpner toppen med id-en (fra Min logg eller adressen); slår på tillegget om det er av. */
+async function åpneToppId(id) {
+	if (!topper.length) topper = (await lastTopper())?.topper ?? [];
+	const t = topper.find((x) => x.id === id);
+	if (!t) return toast("Fant ikke toppen. Den kan ha fått nytt navn hos Kartverket.");
+	if (!visTopper) {
+		visTopper = true;
+		lagreVisTopper(true);
+		visTegnforklaring(alleVann);
+	}
+	åpneTopp(t);
+}
+
+/** Infoboksen for en topp: høyden, besøkene dine, «Jeg har vært her» og 3D. */
+function åpneTopp(t) {
+	avvelgTur();
+	åpentVann = null;
+	arkBilder.frigi();
+	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend"]) lukkPanel(panel);
+	const forrige = valgtId;
+	valgtId = null;
+	oppfrisk(forrige);
+	åpenTopp = t;
+	tegnTopper();
+	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${t.lat}&lon=${t.lng}`;
+	$("#sheet-content").innerHTML = `
+		<h2><span class="prikk-topp${toppbesøk.has(t.id) ? " besokt" : ""}" aria-hidden="true"></span>${esc(t.navn)}</h2>
+		${toppInfoHtml(t, toppbesøk.get(t.id) ?? [])}
+		<div class="actions">
+			<button type="button" data-toppbesok>✓ Jeg har vært her</button>
+			<a href="/3d.html?topp=${esc(t.id)}&amp;fly=1" data-se-3d>Fly rundt i 3D</a>
+			<a href="/3d.html?topp=${esc(t.id)}" class="secondary" data-se-3d>Se i 3D</a>
+			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
+			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
+		</div>`;
+	const sheet = $("#sheet");
+	sheet.hidden = false;
+	sheet.scrollTop = 0;
+	const zoom = Math.max(map.getZoom(), 14);
+	const bred = matchMedia("(min-width: 720px)").matches;
+	const offset = bred ? L.point(-200, 0) : L.point(0, sheet.offsetHeight / 2);
+	map.flyTo(map.unproject(map.project([t.lat, t.lng], zoom).add(offset), zoom), zoom, { duration: 0.6 });
+	history.replaceState(null, "", `#topp-${t.id}`);
+}
+
+/** Lukker toppen uten å røre resten av infoboksen (kalles når noe annet åpnes eller boksen lukkes). */
+function avvelgTopp() {
+	if (!åpenTopp) return;
+	åpenTopp = null;
+	tegnTopper();
+}
+
+/** Skjemaet «Jeg har vært her»: dato (i dag) og et valgfritt notat. */
+function åpneToppbesøkSkjema(t) {
+	const iDag = new Date().toLocaleDateString("sv");
+	$("#skjema-innhold").innerHTML = `<form class="skjema" novalidate>
+		<h2>Jeg har vært på ${esc(t.navn)}</h2>
+		<label class="felt">Dato
+			<input type="date" name="dato" value="${iDag}" max="${iDag}" required>
+		</label>
+		<label class="felt">Notat (valgfritt)
+			<input name="notat" maxlength="200" placeholder="f.eks. Med hunden, fin utsikt">
+		</label>
+		<p class="skjema-feil" role="alert" hidden></p>
+		<div class="skjema-knapper"><button type="button" data-avbryt class="sekundær">Avbryt</button><button type="submit">Lagre</button></div>
+	</form>`;
+	$("#skjema").showModal();
+	const form = $("#skjema form");
+	$("[data-avbryt]", form).addEventListener("click", () => $("#skjema").close());
+	form.addEventListener("submit", async (e) => {
+		e.preventDefault();
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(form.dato.value)) {
+			$(".skjema-feil", form).textContent = "Velg en dato.";
+			$(".skjema-feil", form).hidden = false;
+			return;
+		}
+		const første = !toppbesøk.has(t.id);
+		await run("INSERT INTO toppbesok (topp_id, topp_navn, dato, notat) VALUES (?, ?, ?, ?)", [t.id, t.navn, form.dato.value, form.notat.value.trim() || null]);
+		await merkEndret();
+		$("#skjema").close();
+		await toppbesøkEndret(t);
+		const antall = new Set([...toppbesøk.keys()].filter((id) => topper.some((x) => x.id === id))).size;
+		toast(første ? `${t.navn} er med i topptellingen din: ${antall} av ${topper.length} topper.` : `Nytt besøk på ${t.navn} er lagret.`);
+	});
+}
+
+async function toppbesøkEndret(t) {
+	await lastToppbesøk();
+	if (åpenTopp?.id === t.id) åpneTopp(t);
+	else tegnTopper();
+	if (!$("#logg").hidden) await visMinLogg();
+}
+
+document.addEventListener("click", async (e) => {
+	if (e.target.closest("#sheet-content [data-toppbesok]") && åpenTopp) return åpneToppbesøkSkjema(åpenTopp);
+	const slett = e.target.closest("#sheet-content [data-slett-toppbesok]");
+	if (slett && åpenTopp) {
+		if (!confirm(`Fjerne besøket på ${åpenTopp.navn}?`)) return;
+		await run("DELETE FROM toppbesok WHERE id = ?", [Number(slett.dataset.slettToppbesok)]);
+		await merkEndret();
+		await toppbesøkEndret(åpenTopp);
+		toast("Besøket er fjernet.");
+	}
+});
+
 // ---------- Infoboks for ett vann ----------
 function oppfrisk(id) {
 	const l = lag.get(id);
@@ -795,6 +959,7 @@ async function visFane(fane) {
 
 function åpneVann(v, fane = "info") {
 	avvelgTur();
+	avvelgTopp();
 	åpentVann = v;
 	arkBilder.frigi();
 	lukkPanel("#logg");
@@ -834,6 +999,7 @@ function lukkVann() {
 	valgtId = null;
 	oppfrisk(forrige);
 	avvelgTur();
+	avvelgTopp();
 	history.replaceState(null, "", location.pathname);
 }
 
@@ -982,6 +1148,9 @@ async function påEndring({ fane } = {}) {
 	}
 	if (!$("#logg").hidden) await visMinLogg();
 	await tegnFangstpunkt();
+	// Toppbesøk kan ha kommet fra en backup
+	await lastToppbesøk();
+	if (visTopper) tegnTopper();
 }
 document.querySelectorAll("[data-lukk]").forEach((b) => b.addEventListener("click", lukkAlt));
 document.addEventListener("keydown", (e) => e.key === "Escape" && !$("#skjema").open && lukkAlt());
@@ -1074,7 +1243,7 @@ async function init() {
 	// Sjøplassene er med i loggen (navn, «gå til») også når tillegget er av i kartet
 	sjøPlasser = await lastSjøplasser();
 	const åpne = (v, fane) => (v.sjø ? åpneSjø(v, fane) : åpneVann(v, fane));
-	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, toast, lagring: info.lagring, påEndring, visSjø: () => visSjø });
+	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, åpneTopp: (id) => åpneToppId(id), toast, lagring: info.lagring, påEndring, visSjø: () => visSjø });
 	oppdaterBackupVarsel();
 
 	await tegnSjø();
@@ -1086,6 +1255,15 @@ async function init() {
 	}
 	await tegnTurer();
 	if (tur && turData?.deler[Number(tur[1])]) åpneTur(Number(tur[1]));
+	// Fra 3D eller Min logg: vis toppene og åpne toppen
+	const topp = location.hash.match(/^#topp-(t\d+)$/);
+	if (topp && !visTopper) {
+		visTopper = true;
+		lagreVisTopper(true);
+	}
+	await lastToppbesøk();
+	await tegnTopper();
+	if (topp) åpneToppId(topp[1]);
 	visTegnforklaring(vann);
 	const m = location.hash.match(/^#vann-([a-z0-9-]+)$/);
 	if (m && lag.has(m[1])) åpneVann(lag.get(m[1]).vann);

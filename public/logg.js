@@ -6,6 +6,7 @@ import { bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { beregnMerker, målFremdrift, statistikk, årMedData, årsoppsummering } from "/merker.js";
 import { SJØ_ARTER, underMinstemål } from "/sjofiske.js";
+import { lastTopper, toppTelling } from "/topper.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
 
@@ -13,7 +14,9 @@ const ARTER = ["Ørret", "Røye", "Gjedde", "Abbor", "Sjøørret", "Laks", "Ål"
 const REDSKAP = ["Sluk", "Spinner", "Wobbler", "Mark", "Mark og dupp", "Flue", "Jig", "Mais/deig"];
 const VINDRETNING = ["Nord", "Nordøst", "Øst", "Sørøst", "Sør", "Sørvest", "Vest", "Nordvest", "Vindstille"];
 
-let ctx; // { map, vann: Map<id, vann>, åpneVann, toast, lagring, påEndring, visSjø }
+let ctx; // { map, vann: Map<id, vann>, åpneVann, åpneTopp, toast, lagring, påEndring, visSjø }
+/** Så mange av de sist besøkte toppene står i Min logg. */
+const TOPPER_I_LOGGEN = 8;
 let fangstLag = null;
 
 // ---------- Små hjelpere ----------
@@ -216,6 +219,11 @@ export function kobleListe(el) {
 		if (målKnapp) return åpneMålSkjema(Number(målKnapp.dataset.settMaal));
 		const oppsummering = e.target.closest("[data-aarsoppsummering]");
 		if (oppsummering) return åpneÅrsoppsummering(Number(oppsummering.dataset.aarsoppsummering));
+		const topp = e.target.closest("[data-gaa-til-topp]");
+		if (topp) {
+			e.preventDefault();
+			return ctx.åpneTopp?.(topp.dataset.gaaTilTopp);
+		}
 		const gå = e.target.closest("[data-gaa-til]");
 		if (gå) {
 			e.preventDefault();
@@ -667,12 +675,30 @@ function erNyRekord(f, { nye, før }) {
 	return [...før].some((x) => x.startsWith(prefiks) && Number(x.slice(prefiks.length)) < f.id);
 }
 
+/** Topptellingen i Min logg: antall av alle, fremdrift og de sist besøkte toppene. */
+function topptellingHtml({ besøkt, totalt, liste }) {
+	const siste = liste.slice(0, TOPPER_I_LOGGEN);
+	return `<h3>Topper du har vært på</h3>
+		<p class="vann-samling"><b>${besøkt}</b> av ${totalt} topper <span class="muted">· gull trekant på kartet når «Topper» er på</span></p>
+		<div class="fremdrift fremdrift-topp" aria-hidden="true"><span style="width:${Math.round((besøkt / Math.max(1, totalt)) * 100)}%"></span></div>
+		${
+			siste.length
+				? `<ol class="beste-vann topp-liste">${siste
+						.map((x) => `<li>${x.topp ? `<a href="#topp-${esc(x.id)}" data-gaa-til-topp="${esc(x.id)}">${esc(x.navn)}</a>` : esc(x.navn ?? "Ukjent topp")} <span class="muted">${esc(visDato(x.sist))}${x.ganger > 1 ? ` · ${x.ganger} ganger` : ""}</span></li>`)
+						.join("")}</ol>`
+				: `<p class="muted">Slå på «Topper og topptelling» i tegnforklaringen, trykk på en topp og velg «Jeg har vært her».</p>`
+		}`;
+}
+
 export async function visMinLogg() {
 	const el = $("#logg-content");
-	const [fangster, erfaringer] = await Promise.all([
+	const [fangster, erfaringer, toppbesøk, toppData] = await Promise.all([
 		query("SELECT * FROM fangster ORDER BY dato DESC"),
 		query("SELECT * FROM erfaringer ORDER BY dato DESC, id DESC"),
+		query("SELECT topp_id, topp_navn, dato FROM toppbesok").catch(() => []),
+		lastTopper(),
 	]);
+	const topptelling = toppData ? toppTelling(toppData.topper, toppbesøk) : null;
 
 	// Største fisk per art: vekt først, ellers lengde
 	const største = new Map();
@@ -752,6 +778,7 @@ export async function visMinLogg() {
 		<h3>Vann du har fisket i</h3>
 		<p class="vann-samling"><b>${stat.fiskedeVann}</b> av ${stat.antallVann} vann <span class="muted">· vises med lilla ring på kartet</span></p>
 		<div class="fremdrift" aria-hidden="true"><span style="width:${Math.round((stat.fiskedeVann / Math.max(1, stat.antallVann)) * 100)}%"></span></div>
+		${topptelling ? topptellingHtml(topptelling) : ""}
 		<h3>Merker <span class="muted">${antallMerker} av ${merker.length}</span></h3>
 		<ul class="merker">${merker
 			.map((m) => [m, feiring(m.id)])

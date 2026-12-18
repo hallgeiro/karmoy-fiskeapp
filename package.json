@@ -11,6 +11,7 @@
 		"vann:hent": "NODE_USE_ENV_PROXY=1 node scripts/hent-vann.mjs",
 		"sjo:hent": "python3 -I scripts/hent-sjofiske.py",
 		"tur:hent": "NODE_USE_ENV_PROXY=1 node scripts/hent-turer.mjs",
+		"topp:hent": "NODE_USE_ENV_PROXY=1 node scripts/hent-topper.mjs",
 		"vendor:sqlite": "node scripts/vendor-sqlite.mjs",
 		"versjon": "node scripts/versjon.mjs",
 		"vendor:maplibre": "node scripts/vendor-maplibre.mjs"

@@ -73,8 +73,18 @@ CREATE TABLE IF NOT EXISTS egne_soner (
 	sone      TEXT NOT NULL CHECK (sone IN ('Vest-Karmøy', 'Øst-Karmøy', 'Avaldsnes', 'Fastlandet/Fosen')),
 	kilde     TEXT,              -- hvor brukeren har det fra, f.eks. «Avklart med grunneierlaget»
 	opprettet TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);`;
-const BRUKERTABELLER = /\b(fangster|erfaringer|egne_soner|meta)\b/i;
+);
+-- Topptellingen: topper brukeren har vært på (public/topper.js). topp_id er id-en i data/topper.json.
+CREATE TABLE IF NOT EXISTS toppbesok (
+	id        INTEGER PRIMARY KEY AUTOINCREMENT,
+	topp_id   TEXT NOT NULL,
+	topp_navn TEXT,              -- navnet da besøket ble lagret, så det kan vises uansett
+	dato      TEXT NOT NULL,     -- 'YYYY-MM-DD'
+	notat     TEXT,
+	opprettet TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_toppbesok_topp ON toppbesok (topp_id, dato DESC);`;
+const BRUKERTABELLER = /\b(fangster|erfaringer|egne_soner|toppbesok|meta)\b/i;
 
 // Feil i SQLites hjelpe-workere håndteres av SQLite selv (den faller tilbake til
 // annen lagring). Ikke la dem boble opp til siden som «databasen feilet».

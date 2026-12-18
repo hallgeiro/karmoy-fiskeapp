@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.287):
+  Topper og topptelling: nytt tillegg «Topper og topptelling» i tegnforklaringen viser 334 navngitte
+  topper i Karmøy fra Kartverkets stedsnavn (fjell, høyder, åser, heier, berg, varder og hauger) som
+  brune trekanter når du zoomer inn. Trykk på en topp for høyden (ca. moh., beregnet fra Kartverkets
+  terrengmodell) og «Jeg har vært her» med dato og notat. Toppene du har vært på blir gull, og Min
+  logg teller dem («1 av 334 topper»). Besøkene lagres bare på telefonen og er med i backupen.
+  Toppene vises også i 3D, med «Fly rundt i 3D», og kan legges til i en gåtur.
+
 - **2026.12.18** (v1.0.285):
   Turstier over hele Karmøy: tillegget «Turstier» viser nå også stiene fra kommunens turkart, i brunt,
   også i vest og sør der Kartverket nesten ikke har registrerte ruter. Kartverkets navngitte ruter
