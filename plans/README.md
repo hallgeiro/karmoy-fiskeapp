@@ -20,5 +20,5 @@ Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen
 | [Lys fra bebyggelse om natta i 3D](3d-nattlys.md) | Ferdig (v1.0.89), simulerte lysprikker |
 | [Fly veien i 3D](3d-fly-veien.md) | Ferdig (v1.0.94), veien vises også i vanlig kart |
 | [Mer lagret for bruk uten nett](uten-nett.md) | Forslag |
-| [Bedre rute: flere rutevalg, gåstykke uten vann](rutevalg.md) | Pågår: A og B ferdig (v1.0.165) |
+| [Bedre rute: flere rutevalg, gåstykke uten vann](rutevalg.md) | Pågår: A, B og C ferdig (v1.0.165, v1.0.179), D venter |
 | Flere kommuner på Haugalandet | Flyttet til eget repo, [haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp) |

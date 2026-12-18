@@ -183,6 +183,30 @@ describe("rute", () => {
 			expect(avstandM({ lng: kant[0], lat: kant[1] }, BUADAL)).toBeGreaterThan(290);
 		});
 
+		it("bytter et gåstykke over et annet vann med gangveien rundt, og sier fra når den ikke finnes", async () => {
+			// Et annet vann som et belte 500–700 m nord for BUADAL; målvannet har radius 300 m
+			const beltet = ([lng, lat]) => {
+				const nord = avstandM({ lng: BUADAL.lng, lat }, BUADAL) * Math.sign(lat - BUADAL.lat);
+				return nord > 500 && nord < 700;
+			};
+			const erVann = async (p) => (await rundtVann(p)) || beltet(p);
+			const hent = async () => ({ routes: { features: [esriRute([BUADAL.lng, 59.2512], 7)] } }); // ca. 1 km nord
+			const rundt = { linje: [[BUADAL.lng, 59.2512], [BUADAL.lng + 0.01, 59.247], [BUADAL.lng, 59.2444]], km: 1.4 };
+			const [medVei] = await hentRutevalg(KOPERVIK, BUADAL, "n", { hent, erVann, gangvei: async () => rundt });
+			expect(medVei.siste.linje).toEqual(rundt.linje);
+			expect(medVei.siste.km).toBe(1.4);
+			expect(ruteTekst(medVei)).toContain("utenom vann");
+			expect(heleLinja(medVei).slice(-3)).toEqual(rundt.linje);
+			const [utenVei] = await hentRutevalg(KOPERVIK, BUADAL, "n", { hent, erVann, gangvei: async () => null });
+			expect(utenVei.siste.overVann).toBe(true);
+			expect(ruteTekst(utenVei)).toContain("over vann – gå rundt");
+			// Uten vann i veien: rett linje som før, gangveien regnes ikke ut
+			let regnet = false;
+			const [rett] = await hentRutevalg(KOPERVIK, BUADAL, "n", { hent, erVann: rundtVann, gangvei: async () => ((regnet = true), rundt) });
+			expect(regnet).toBe(false);
+			expect(ruteTekst(rett)).toContain("rett linje, ikke sti");
+		});
+
 		it("melder fra når Esri ikke finner noen rute", async () => {
 			await expect(hentRutevalg(KOPERVIK, BUADAL, "nøkkel", { hent: async () => ({ routes: { features: [] } }), erVann: rundtVann })).rejects.toThrow("fant ingen rute");
 		});
