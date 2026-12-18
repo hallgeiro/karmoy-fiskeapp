@@ -1,0 +1,53 @@
+# Bedre rute til vannet: flere rutevalg og gåstykke som ikke går over vann
+
+> **Status: FORSLAG – 2026-12-18.** Eieren testet «Veien» og fant tre ting (under). Eieren
+> bestemmer hvilke deler som gjøres, og i hvilken rekkefølge.
+
+## Hva eieren fant (2026-12-18)
+
+1. **Feil side av vannet.** Ved Nedre Buadalsvatnet er det enklere å komme direkte fra vest, men
+   ruta går en annen vei. Årsak: ruta sikter mot midtpunktet i vannet, og Esri velger veien som
+   ligger nærmest det punktet, ikke den som gir kortest gange.
+2. **Gåstykket går over vann og fjell.** Til Tistreivatnet går den stiplede linja rett over
+   Brekkevatnet og åsen i stedet for over demningen. Årsak: gåstykket er en rett linje fra der veien
+   slutter til vannkanten (`lesEsriRute` og `sluttVedStrandkanten` i `public/rute.js`).
+3. **Gangtiden er vanskelig å finne.** Den står bare i meldingen som vises i 9 sekunder etter
+   «Veien» (kartet: `toast` i `public/app.js`; 3D: `visMelding` i `public/3d.js`).
+
+## Forslag, i den rekkefølgen jeg ville gjort dem
+
+### A. Ruta og gangtiden i en fast boks (liten)
+Teksten fra `ruteTekst` blir stående i en liten boks over menyen til ruta skjules, i kartet og i
+3D. Ingen nye data.
+
+### B. Flere rutevalg til ulike sider av vannet
+- Finn vannkanten i åtte retninger fra midtpunktet med Kartverkets kart (samme vannsjekk som
+  strandkanten bruker i dag, `erVannVed`).
+- Hent en Esri-rute til hvert punkt, og slå sammen ruter som ender ved samme vei (innen ca. 150 m).
+- Sorter etter samlet tid: kjøring pluss gange (3,5 km/t). Et gåstykke som krysser et annet vann,
+  får et tydelig tillegg eller sorteres sist (se C).
+- Vis den beste, med knappen «Annen rute» som blar gjennom inntil tre forslag. Teksten sier hvilken
+  side ruta kommer fra («fra vest»).
+- Koster inntil åtte rutekall hos Esri per trykk i stedet for ett. Det må sjekkes mot gratiskvoten
+  for rute-nøkkelen før dette tas i bruk.
+
+### C. Gåstykket skal ikke gå over vann
+- Sjekk langs den rette linja (Kartverkets kart, punkter med 8 m mellomrom) om den krysser vann.
+- Krysser den vann: prøv Esris gangmodus («Walking Time») for gåstykket. Den følger gangveier og
+  stier som Esri kjenner. Det må testes om Esri kjenner stiene og demningene ved Tistreivatnet og
+  Buadal; gjør den ikke det, vises gåstykket som før, men med teksten «krysser vann – gå rundt».
+- Ikke gjett stier: en sti vises bare når den kommer fra en kilde (Esri eller Kartverket).
+
+### D. Velg innsteg selv (huskes på enheten)
+«Velg hvor du går inn»: trykk i kartet ved vannet, så går ruta dit. Valget huskes per vann på
+enheten (som startstedet i dag) og vises som ditt eget valg, ikke som en kommunal opplysning. Dette
+dekker lokalkunnskap som «enklere fra vest» uten at appen må gjette.
+
+## Testtilfeller
+- Nedre Buadalsvatnet (`s607048`): forslag fra vest skal finnes.
+- Tistreivatnet (`s306901`): gåstykket skal ikke gå over Brekkevatnet. Det skal gå over demningen
+  eller ha tydelig advarsel.
+
+## Ukjent før start
+- Gratiskvoten for Esri-ruting med dagens nøkkel (B).
+- Om Esris gangmodus kjenner stier på Karmøy (C).
