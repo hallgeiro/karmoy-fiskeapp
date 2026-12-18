@@ -4,7 +4,7 @@
 
 - **Små animasjoner (eieren sa ja til alle 2026-12-18, gjøres i denne rekkefølgen, kort video
   til eieren før sammenslåing; av ved redusert bevegelse):**
-  1. Fangst i håven: artens tegning svømmer inn i en håv og løftes opp når en fangst lagres.
+  1. ~~Fangst i håven~~ – FERDIG (v1.0.175, `visHåv` i `public/logg.js`).
   2. Nytt merke / sesongmål nådd: merket spretter inn med et lite glimt.
   3. Ny rekord i «Min logg»: liten bølge eller krone som vipper på plass.
   4. Ringer i vannet fra markøren når man trykker på et vann.
