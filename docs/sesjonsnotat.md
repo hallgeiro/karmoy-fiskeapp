@@ -8,6 +8,14 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: roligere solglitter
+
+**Gjort (gren `claude/glitter`, v1.0.240):** eieren: glimtene var spredt langt fra sjøplassen og kunne
+blinke saktere. `GLITTER_VALG` 22–75 px (før 30–170), 7 glimt, 5–9 s per glimt (`GLITTER_TID_*`),
+roligere `sjo-glitter`-animasjon. Måkene (PR #87) er live i v1.0.239.
+**Testet:** `npx vitest run`, `npx playwright test`, Playwright-video i 3D ved Blikshavn og
+Mortholmen (7 glimt like ved plassen), konsollen uten feil. **Ikke testet på telefon.**
+
 ## Oppsummering 2026-12-18: flere måkesilhuetter
 
 **Gjort (gren `claude/maaker`, v1.0.236):** eieren: «måkeanimasjonen er bra», men ønsket ulike
