@@ -118,13 +118,14 @@ export function ruteTekst(rute) {
 		: rute.siste?.overVann
 			? "(rett linje over vann – gå rundt)"
 			: "(rett linje, ikke sti)";
+	const MÅL = rute.tilPlass ? "fiskeplassen" : "vannkanten";
 	if (!rute.vei.length) {
-		return rute.siste ? `Ingen vei å kjøre herfra: ca. ${tall(rute.siste.km, 1)} km i terrenget til vannkanten ${RETT}, ${gangtidTekst(rute.siste.km)}.` : "Du er framme.";
+		return rute.siste ? `Ingen vei å kjøre herfra: ca. ${tall(rute.siste.km, 1)} km i terrenget til ${MÅL} ${RETT}, ${gangtidTekst(rute.siste.km)}.` : "Du er framme.";
 	}
 	const deler = [];
 	if (rute.første) deler.push(`ca. ${tall(rute.første.km, 1)} km til veien (${gangtidTekst(rute.første.km)})`);
 	deler.push(`kjøring ca. ${Math.max(1, Math.round(rute.minutter))} min (${tall(rute.km, 1)} km)`);
-	if (rute.siste) deler.push(`så ca. ${tall(rute.siste.km, 1)} km i terrenget til vannkanten ${RETT}, ${gangtidTekst(rute.siste.km)}`);
+	if (rute.siste) deler.push(`så ca. ${tall(rute.siste.km, 1)} km i terrenget til ${MÅL} ${RETT}, ${gangtidTekst(rute.siste.km)}`);
 	const tekst = deler.join(", ");
 	return `${tekst[0].toUpperCase()}${tekst.slice(1)}.`;
 }
@@ -303,7 +304,8 @@ export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann
 		const slutt = veiSlutt(r);
 		return { ...r, side: slutt ? sideFor(retning(midt, slutt)) : undefined };
 	};
-	if (sjø) return velgRutevalg(ruter.map(medSide));
+	// Én rute rett til plassen; siden («fra nord») sier lite når det ikke er noe å velge mellom
+	if (sjø) return velgRutevalg(ruter.map((r) => ({ ...r, tilPlass: true })));
 	const kandidater = velgRutevalg(await Promise.all(ruter.map(async (r) => medSide(await sluttVedStrandkanten(r, erVann)))), MAKS_KANDIDATER);
 	const utenomVann = [];
 	for (const r of kandidater) utenomVann.push(await gåUtenomVann(r, midt, erVann, gangvei));

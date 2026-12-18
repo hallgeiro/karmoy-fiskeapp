@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.196):
+  «Se i 3D» for sjøfiskeplassene: infoboksen har knappen, og 3D viser plassen med «Veien»
+  (rute rett til plassen), «Fly veien» og «Fly rundt». Lappene rundt er de nærmeste sjøplassene,
+  og tilbake-knappen går til samme plass i kartet. Teksten for veien sier «til fiskeplassen».
+
 - **2026.12.18** (v1.0.193):
   Når du trykker på et vann i kartet, brer ujevne ringer seg ut i vannet, som når et sluk eller en
   fisk treffer vannflaten: ved markøren og ved et par andre steder i vannet, litt etter hverandre.
