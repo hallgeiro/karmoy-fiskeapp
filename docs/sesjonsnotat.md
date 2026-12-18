@@ -17,7 +17,10 @@ være lyst, så tekst i sjøen ikke regnes som land), solglitter i 3D når sola 
 `sol-oppe` på kartet) og små måker sett ovenfra som seiler over (`slippMåke`). De rullende bølgene
 (eieren: ikke realistiske nok) er fjernet. Etter eierens tilbakemelding: måken hakket (skyggefilteret er fjernet,
 egen grafikk-lag med `will-change`/`translate3d`), og skum ved tjern inne på land (stranden må nå ha
-vann 40 m utover, `STRAND_SJØ_DYBDE`). `sjopynt.js` er i `SHELL_FILES` og kildetabellen i DESIGN.md.
+vann 40 m utover, `STRAND_SJØ_DYBDE`). Skumdottene ble så byttet ut med brenning (eieren: «ser ut som noe
+annet enn bølger», «mye saktere»): `lagBrenning` regner avstand til land for sjøen rundt plassen
+(største sammenhengende vannflate, avfasings-avstand) og tegner bølgelinjer som følger kysten i et
+lerret, 15 bilder i sekundet, ny linje hvert 6. s. Eieren: måken ser bra ut. `sjopynt.js` er i `SHELL_FILES` og kildetabellen i DESIGN.md.
 **Ringer i 3D (PR #76)** er live i v1.0.211. Eieren så ikke fiskevak på Tistreivannet: det var ikke
 publisert ennå.
 **Testet:** `npx vitest run` (125), `npx playwright test` (26), egne Playwright-kjøringer på

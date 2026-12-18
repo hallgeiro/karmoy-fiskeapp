@@ -6,7 +6,7 @@ import { artSvg } from "/arter.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
-import { finnStrand, meterPerPiksel, måkePause, skumAvstander, SKUM_HTML, slippMåke } from "/sjopynt.js";
+import { BRENNING_ZOOM, lagBrenning, måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
@@ -529,6 +529,8 @@ function ringerVed(lat, lng, vent = 0, slag = { klasse: "vann-ringer", html: RIN
 let vakTidtaker = null;
 let måkeTidtaker = null;
 let sjøVakt = null;
+/** Opprydding for brenningen (stopper tegningen og fjerner laget). */
+let stoppBrenning = null;
 /** Hvor ofte (ms) det sjekkes om sjøplassen fortsatt står åpen, så skummet fjernes når den lukkes. */
 const SJØ_VAKT_MS = 1500;
 
@@ -537,6 +539,8 @@ function nyeRinger(id) {
 	clearTimeout(vakTidtaker);
 	clearTimeout(måkeTidtaker);
 	clearInterval(sjøVakt);
+	stoppBrenning?.();
+	stoppBrenning = null;
 	for (const r of ringer) r.remove();
 	for (const m of $("#map").querySelectorAll(".maake")) m.remove();
 	ringer = [];
@@ -571,22 +575,37 @@ function planleggVak(v) {
 const stårÅpen = (id) => ringerFor === id && åpentVann?.id === id && !$("#sheet").hidden && !ringerAv();
 
 /**
- * Liv ved en sjøfiskeplass (sjopynt.js): skumkant som skyller inn langs stranden rundt plassen så lenge
- * den står åpen, og måker som av og til seiler over. Ikke fiskevak her (eieren 2026-12-18).
+ * Liv ved en sjøfiskeplass (sjopynt.js): brenning langs stranden rundt plassen så lenge den står
+ * åpen, og måker som av og til seiler over. Ikke fiskevak her (eieren 2026-12-18).
  */
 async function visSjøpynt(p) {
 	if (ringerAv()) return;
 	nyeRinger(p.id);
 	sjøVakt = setInterval(() => stårÅpen(p.id) || nyeRinger(null), SJØ_VAKT_MS);
 	planleggMåke(p);
-	const zoom = vannZoom();
-	const steder = await finnStrand([p.lng, p.lat], skumAvstander(meterPerPiksel(zoom, p.lat)));
-	if (!stårÅpen(p.id)) return;
-	for (const { sted, vinkel } of steder) {
-		const el = ringerVed(sted[1], sted[0], 0, { klasse: "sjo-skum", html: SKUM_HTML, tid: 0 }).getElement();
-		el?.style.setProperty("--retning", `${vinkel}deg`);
-		el?.style.setProperty("--skum-vent", `${(-Math.random() * 3.4).toFixed(2)}s`);
-	}
+	const brenning = await lagBrenning([p.lng, p.lat]);
+	if (!brenning || !stårÅpen(p.id)) return;
+	// Lerretet har én piksel per kartpiksel på BRENNING_ZOOM: skaler det etter zoomen i kartet
+	const lag = L.marker([brenning.nv[1], brenning.nv[0]], {
+		icon: L.divIcon({ className: "sjo-brenning", iconSize: [0, 0], iconAnchor: [0, 0] }),
+		interactive: false,
+		keyboard: false,
+		zIndexOffset: -2000,
+	}).addTo(map);
+	lag.getElement()?.append(brenning.lerret);
+	const skaler = () => {
+		const side = `${brenning.lerret.width * 2 ** (map.getZoom() - BRENNING_ZOOM)}px`;
+		brenning.lerret.style.width = side;
+		brenning.lerret.style.height = side;
+	};
+	skaler();
+	map.on("zoomend", skaler);
+	brenning.start();
+	stoppBrenning = () => {
+		brenning.stopp();
+		map.off("zoomend", skaler);
+		lag.remove();
+	};
 }
 
 /** Måker over sjøfiskeplassen `p` med ujevne mellomrom, så lenge den står åpen. */

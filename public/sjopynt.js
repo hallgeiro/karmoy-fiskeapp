@@ -1,4 +1,4 @@
-// Liv ved sjøfiskeplassene: skumkant langs stranden (kartet), solglitter på sjøen (3D) og måker som
+// Liv ved sjøfiskeplassene: brenning langs stranden (kartet), solglitter på sjøen (3D) og måker som
 // av og til seiler over (begge), eieren 2026-12-18. Felles for app.js (Leaflet) og 3d.js (MapLibre);
 // her ligger utvalget av steder og innholdet, mens kartene legger elementene ut og fjerner dem.
 // Stranden og sjøen finnes i Kartverkets topografiske kart (vannkart.js), som for ringene i vannet.
@@ -10,28 +10,33 @@ import { erVannPiksel, hentKartPiksler } from "/vannkart.js";
 
 // ---------- Konstanter ----------
 const FLIS_PX = 256;
-/** Zoom for strandsøket: fin nok til at stranden ligger riktig (om lag 1,2 m per piksel her). */
-const STRAND_ZOOM = 16;
-/** Avstand (piksler på STRAND_ZOOM) mellom punktene som prøves, og til naboene som avgjør strand. */
-const STRAND_STEG = 3;
-const STRAND_NABO = 4;
+/** Zoom for brenningen: fin nok til at kysten ligger riktig (om lag 1,2 m per piksel her). */
+export const BRENNING_ZOOM = 16;
+/** Område rundt plassen (piksler på BRENNING_ZOOM, om lag 160 m hver vei). */
+const BRENNING_RADIUS = 130;
 /**
- * Land må fortsette så langt innover (piksler), ellers er det tekst eller en strek i sjøen. Land er
- * dessuten lyst (grønt, gult, beige eller hvitt i Kartverkets kart), mens navn og tall i sjøen er
- * mørke: summen av RGB må være over LAND_LYSHET.
+ * Land er lyst i Kartverkets kart (grønt, gult, beige eller hvitt), mens navn og tall i sjøen er
+ * mørke: summen av RGB må være over LAND_LYSHET for at en piksel skal regnes som land.
  */
 const LAND_LYSHET = 450;
-/** Utover fra stranden må det være vann så langt (piksler, om lag 40 m), så tjern og bekker på land ikke får skum. */
-const STRAND_SJØ_DYBDE = [8, 16, 24, 32];
-const STRAND_LAND_DYBDE = [6, 10, 14];
-const NABOER = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-
-/** Skumkant: så mange skumdotter langs stranden, og avstand fra plassen og mellom dottene (skjermpiksler). */
-const SKUM_ANTALL = 24;
-const SKUM_RADIUS_PX = 100;
-const SKUM_MELLOM_PX = 9;
-/** Én skumdott: en myk, lys stripe som skyller inn mot land og trekker seg tilbake (CSS). */
-export const SKUM_HTML = '<div class="skum-vei"><span></span></div>';
+/** Bølgelinjene starter så langt ute (piksler fra land, om lag 40 m) og ruller inn til stranden. */
+const BØLGE_UTE = 34;
+/**
+ * Så mange bølgelinjer er underveis samtidig, og hvor lang tid (ms) én bruker inn til land. Rolig:
+ * en ny linje hvert 6. sekund (eieren 2026-12-18: «mye saktere»).
+ */
+const BØLGER_SAMTIDIG = 2;
+const BØLGE_PERIODE = 12000;
+/** Bredden på en bølgelinje og på skummet ved stranden (piksler). */
+const BØLGE_BREDDE = 1.6;
+const SKUM_BREDDE = 4;
+/** Dønningen bak hver bølgekam: mørkere blå, så linjene synes også der sjøen er nesten hvit i kartet. */
+const DØNNING_AVSTAND = 3.2;
+const DØNNING_BREDDE = 2.4;
+const DØNNING_FARGE = [30, 100, 150];
+/** Høyst så mange bilder i sekundet (sparer batteri; brenningen er rolig). */
+const BRENNING_FPS = 15;
+const NABOER = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 /** Solglitter i 3D: så mange glimt, og bare når sola står over denne høyden (grader). */
 export const GLITTER_ANTALL = 9;
@@ -75,80 +80,150 @@ function fraPiksel(x, y, z) {
 }
 
 /**
- * Finn steder langs stranden rundt en sjøfiskeplass for skumkanten. `radiusM` og `mellomM` er
- * søkeradius og minste avstand mellom stedene i meter. Strand er en vannpiksel med land like ved, der
- * landet fortsetter innover (så tekst og streker i sjøen ikke regnes som land). Gir steder med
- * [lng, lat] og `vinkel` (grader, som CSS rotate med nord opp) som peker inn mot land, eller [] når
- * kartet ikke kan hentes.
+ * Avstand til land for hver sjøpiksel rundt `senter`, lest fra Kartverkets kart på BRENNING_ZOOM.
+ * Bare den største sammenhengende vannflaten i området regnes med (sjøen), så tjern og bekker på land
+ * ikke får brenning. Gir { bredde, avstand (Float32Array, Infinity for land), nv ([lng, lat] for
+ * øvre venstre hjørne) } eller null når kartet ikke kan hentes.
  */
-export async function finnStrand(senter, { radiusM, mellomM, antall = SKUM_ANTALL }) {
-	const z = STRAND_ZOOM;
-	const mpp = meterPerPiksel(z, senter[1]);
-	const r = Math.round(radiusM / mpp);
+async function avstandTilLand(senter) {
+	const z = BRENNING_ZOOM;
 	const midt = tilPiksel(senter, z);
-	const kant = r + STRAND_NABO + Math.max(STRAND_LAND_DYBDE.at(-1), STRAND_SJØ_DYBDE.at(-1));
-	const ruter = new Map();
-	for (let ty = Math.floor((midt.y - kant) / FLIS_PX); ty <= Math.floor((midt.y + kant) / FLIS_PX); ty++)
-		for (let tx = Math.floor((midt.x - kant) / FLIS_PX); tx <= Math.floor((midt.x + kant) / FLIS_PX); tx++) ruter.set(`${tx}/${ty}`, hentKartPiksler(z, tx, ty));
+	const x0 = Math.round(midt.x) - BRENNING_RADIUS;
+	const y0 = Math.round(midt.y) - BRENNING_RADIUS;
+	const bredde = 2 * BRENNING_RADIUS + 1;
+	const ruter = [];
+	for (let ty = Math.floor(y0 / FLIS_PX); ty <= Math.floor((y0 + bredde) / FLIS_PX); ty++)
+		for (let tx = Math.floor(x0 / FLIS_PX); tx <= Math.floor((x0 + bredde) / FLIS_PX); tx++) ruter.push({ tx, ty, løfte: hentKartPiksler(z, tx, ty) });
 	const data = new Map();
-	for (const [nøkkel, løfte] of ruter) {
-		const d = await løfte;
-		if (!d) return [];
-		data.set(nøkkel, d);
-	}
-	/** Farge i kartet ved global piksel (x, y), eller null utenfor rutene. */
-	const farge = (x, y) => {
-		const tx = Math.floor(x / FLIS_PX);
-		const ty = Math.floor(y / FLIS_PX);
-		const d = data.get(`${tx}/${ty}`);
+	for (const r of ruter) {
+		const d = await r.løfte;
 		if (!d) return null;
-		const i = ((y - ty * FLIS_PX) * FLIS_PX + (x - tx * FLIS_PX)) * 4;
-		return [d[i], d[i + 1], d[i + 2]];
-	};
-	const erVann = (x, y) => {
-		const f = farge(x, y);
-		return !f || erVannPiksel(...f, false);
-	};
-	const erLand = (x, y) => {
-		const f = farge(x, y);
-		return !!f && !erVannPiksel(...f, false) && f[0] + f[1] + f[2] > LAND_LYSHET;
-	};
-	const strand = [];
-	for (let dy = -r; dy <= r; dy += STRAND_STEG)
-		for (let dx = -r; dx <= r; dx += STRAND_STEG) {
-			if (dx * dx + dy * dy > r * r) continue;
-			const x = Math.round(midt.x + dx);
-			const y = Math.round(midt.y + dy);
-			if (!erVann(x, y)) continue;
-			let nx = 0;
-			let ny = 0;
-			for (const [ax, ay] of NABOER) {
-				if (!erLand(x + ax * STRAND_NABO, y + ay * STRAND_NABO)) continue;
-				nx += ax;
-				ny += ay;
-			}
-			if (!nx && !ny) continue;
-			const l = Math.hypot(nx, ny);
-			const landInnover = STRAND_LAND_DYBDE.every((d) => erLand(Math.round(x + (nx / l) * d), Math.round(y + (ny / l) * d)));
-			const sjøUtover = STRAND_SJØ_DYBDE.every((d) => erVann(Math.round(x - (nx / l) * d), Math.round(y - (ny / l) * d)));
-			if (landInnover && sjøUtover) strand.push({ x, y, vinkel: (Math.atan2(ny, nx) * 180) / Math.PI });
+		data.set(`${r.tx}/${r.ty}`, d);
+	}
+	// 1 = vann, 0 = land (lyst), 2 = annet (tekst, streker): regnes som vann, men ikke som strand
+	const type = new Uint8Array(bredde * bredde);
+	for (let y = 0; y < bredde; y++)
+		for (let x = 0; x < bredde; x++) {
+			const gx = x0 + x;
+			const gy = y0 + y;
+			const tx = Math.floor(gx / FLIS_PX);
+			const ty = Math.floor(gy / FLIS_PX);
+			const d = data.get(`${tx}/${ty}`);
+			const i = ((gy - ty * FLIS_PX) * FLIS_PX + (gx - tx * FLIS_PX)) * 4;
+			const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+			type[y * bredde + x] = erVannPiksel(r, g, b, false) ? 1 : r + g + b > LAND_LYSHET ? 0 : 2;
 		}
-	// Spred dottene: tilfeldig rekkefølge, og hopp over steder for nær et som alt er valgt
-	const mellom = mellomM / mpp;
-	const valgt = [];
-	for (let i = strand.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1));
-		[strand[i], strand[j]] = [strand[j], strand[i]];
+	// Største sammenhengende vannflate (vann og tekst i sjøen)
+	const del = new Int32Array(bredde * bredde).fill(-1);
+	let størst = -1;
+	let størstAntall = 0;
+	for (let start = 0, nr = 0; start < type.length; start++) {
+		if (!type[start] || del[start] >= 0) continue;
+		const kø = [start];
+		del[start] = nr;
+		for (let k = 0; k < kø.length; k++) {
+			const i = kø[k];
+			const x = i % bredde;
+			const y = (i - x) / bredde;
+			for (const [dx, dy] of NABOER) {
+				const nx = x + dx;
+				const ny = y + dy;
+				if (nx < 0 || ny < 0 || nx >= bredde || ny >= bredde) continue;
+				const j = ny * bredde + nx;
+				if (!type[j] || del[j] >= 0) continue;
+				del[j] = nr;
+				kø.push(j);
+			}
+		}
+		if (kø.length > størstAntall) {
+			størstAntall = kø.length;
+			størst = nr;
+		}
+		nr++;
 	}
-	for (const s of strand) {
-		if (valgt.length >= antall) break;
-		if (valgt.every((v) => Math.hypot(v.x - s.x, v.y - s.y) >= mellom)) valgt.push(s);
-	}
-	return valgt.map((s) => ({ sted: fraPiksel(s.x, s.y, z), vinkel: s.vinkel }));
+	// Avstand til land med to gjennomganger (avfasing, rett 1 og skrått √2), så bølgelinjene blir runde
+	// og ikke kantete; alt utenom sjøen er «land»
+	const avstand = new Float32Array(bredde * bredde).fill(Infinity);
+	for (let i = 0; i < type.length; i++) if (del[i] !== størst) avstand[i] = 0;
+	const forover = [[-1, 0, 1], [-1, -1, Math.SQRT2], [0, -1, 1], [1, -1, Math.SQRT2]];
+	const bakover = [[1, 0, 1], [1, 1, Math.SQRT2], [0, 1, 1], [-1, 1, Math.SQRT2]];
+	const gå = (naboer, y, x) => {
+		const i = y * bredde + x;
+		for (const [dx, dy, kost] of naboer) {
+			const nx = x + dx;
+			const ny = y + dy;
+			if (nx < 0 || ny < 0 || nx >= bredde || ny >= bredde) continue;
+			const d = avstand[ny * bredde + nx] + kost;
+			if (d < avstand[i]) avstand[i] = d;
+		}
+	};
+	for (let y = 0; y < bredde; y++) for (let x = 0; x < bredde; x++) gå(forover, y, x);
+	for (let y = bredde - 1; y >= 0; y--) for (let x = bredde - 1; x >= 0; x--) gå(bakover, y, x);
+	for (let i = 0; i < type.length; i++) if (del[i] !== størst) avstand[i] = Infinity;
+	return { bredde, avstand, nv: fraPiksel(x0, y0, z) };
 }
 
-/** Søkeradius og avstand mellom skumdottene i meter for en målestokk (meter per skjermpiksel). */
-export const skumAvstander = (meterPerPx) => ({ radiusM: SKUM_RADIUS_PX * meterPerPx, mellomM: SKUM_MELLOM_PX * meterPerPx });
+/**
+ * Brenning ved en sjøfiskeplass: bølgelinjer som følger kysten, ruller inn mot land én etter én og
+ * blir til en lys skumkant der de når stranden. Tegnes i et lerret (canvas) med én piksel per
+ * kartpiksel på BRENNING_ZOOM; kartet viser det skalert. Gir { lerret, nv, start, stopp } eller null
+ * (uten nett, eller ingen sjø i nærheten).
+ */
+export async function lagBrenning(senter) {
+	const felt = await avstandTilLand(senter);
+	if (!felt) return null;
+	const { bredde, avstand, nv } = felt;
+	// Bare pikslene nær land tegnes
+	const nær = [];
+	for (let i = 0; i < avstand.length; i++) if (avstand[i] > 0 && avstand[i] <= BØLGE_UTE) nær.push(i);
+	if (!nær.length) return null;
+	const lerret = document.createElement("canvas");
+	lerret.width = lerret.height = bredde;
+	const ctx = lerret.getContext("2d");
+	const bilde = ctx.createImageData(bredde, bredde);
+	const px = bilde.data;
+	let ramme = null;
+	let sist = 0;
+	const tegn = (t) => {
+		ramme = requestAnimationFrame(tegn);
+		if (t - sist < 1000 / BRENNING_FPS) return;
+		sist = t;
+		const fase = (t % BØLGE_PERIODE) / BØLGE_PERIODE;
+		// Bølgelinjene: avstanden fra land der hver linje er nå (fra BØLGE_UTE inn mot 0)
+		const linjer = Array.from({ length: BØLGER_SAMTIDIG }, (_, k) => BØLGE_UTE * (1 - ((fase + k / BØLGER_SAMTIDIG) % 1)));
+		// Skummet blusser opp når en linje når land, og legger seg igjen
+		const nærmeste = Math.min(...linjer);
+		const skum = 0.35 + 0.6 * Math.max(0, 1 - nærmeste / 6);
+		for (const i of nær) {
+			const d = avstand[i];
+			let hvit = d <= SKUM_BREDDE ? skum * (1 - (d - 1) / (SKUM_BREDDE + 1)) : 0;
+			let mørk = 0;
+			for (const c of linjer) {
+				// Linjene blir tydeligere jo nærmere land de kommer
+				const styrke = 0.3 + 0.6 * (1 - c / BØLGE_UTE);
+				const kam = (d - c) / BØLGE_BREDDE;
+				const dønning = (d - c - DØNNING_AVSTAND) / DØNNING_BREDDE;
+				hvit = Math.max(hvit, Math.exp(-kam * kam) * styrke);
+				mørk = Math.max(mørk, Math.exp(-dønning * dønning) * styrke * 0.45);
+			}
+			const [r, g, b] = hvit >= mørk ? [255, 255, 255] : DØNNING_FARGE;
+			px[i * 4] = r;
+			px[i * 4 + 1] = g;
+			px[i * 4 + 2] = b;
+			px[i * 4 + 3] = Math.round(Math.max(hvit, mørk) * 245);
+		}
+		ctx.putImageData(bilde, 0, 0);
+	};
+	return {
+		lerret,
+		nv,
+		start: () => (ramme ??= requestAnimationFrame(tegn)),
+		stopp: () => {
+			cancelAnimationFrame(ramme);
+			ramme = null;
+		},
+	};
+}
 
 /** Steder for solglitter på sjøen rundt `senter`, se finnRingSteder (tilLngLat som der). */
 export const finnGlitter = (senter, tilLngLat) => finnRingSteder(senter, tilLngLat, GLITTER_VALG);
