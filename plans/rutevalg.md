@@ -1,7 +1,7 @@
 # Bedre rute til vannet: flere rutevalg og gåstykke som ikke går over vann
 
-> **Status: FORSLAG – 2026-12-18.** Eieren testet «Veien» og fant tre ting (under). Eieren
-> bestemmer hvilke deler som gjøres, og i hvilken rekkefølge.
+> **Status: PÅGÅR – 2026-12-18.** A og B er gjort (v1.0.165, eieren: «Start med A og B»). C og D
+> venter på eieren.
 
 ## Hva eieren fant (2026-12-18)
 
@@ -16,11 +16,24 @@
 
 ## Forslag, i den rekkefølgen jeg ville gjort dem
 
-### A. Ruta og gangtiden i en fast boks (liten)
+### A. Ruta og gangtiden i en fast boks (liten) – GJORT (v1.0.165)
 Teksten fra `ruteTekst` blir stående i en liten boks over menyen til ruta skjules, i kartet og i
 3D. Ingen nye data.
 
-### B. Flere rutevalg til ulike sider av vannet
+### B. Flere rutevalg til ulike sider av vannet – GJORT (v1.0.165)
+Slik det ble (`hentRutevalg` i `public/rute.js`):
+- Første forsøk, mål ved vannkanten i åtte retninger, ga bare nord og sør for Nedre Buadalsvatnet:
+  Esri flytter hvert mål til nærmeste vei, og for vestsiden var det samme vei som for nord.
+- Nå: mål midt i vannet og i åtte retninger 600 m og 1,5 km ut (17 ruter), i **ett** kall til Esri
+  (`RouteName` per rute, POST). Gåstykket går fra veiens ende mot midten og kortes av ved vannkanten.
+- Siden («fra vest») er retningen fra vannet til der veien slutter. Bare én rute per side og per
+  veislutt (150 m), høyst tre, raskeste først (kjøring pluss gange med 3,5 km/t).
+- Esri teller ruter: 17 per trykk; 20 000 ruter i måneden er gratis (location.arcgis.com/pricing,
+  lest 2026-12-18), så om lag 1 150 trykk i måneden, deretter 0,5 dollar per 1 000 ruter.
+- Resultat med ekte data fra Kopervik: Nedre Buadalsvatnet: nordøst 50 min, **vest 50 min** (kortest
+  gange, 1,8 km), nord 55 min. Tistreivatnet: nordøst, nord og nordvest, 20–25 min.
+
+Det opprinnelige forslaget:
 - Finn vannkanten i åtte retninger fra midtpunktet med Kartverkets kart (samme vannsjekk som
   strandkanten bruker i dag, `erVannVed`).
 - Hent en Esri-rute til hvert punkt, og slå sammen ruter som ender ved samme vei (innen ca. 150 m).

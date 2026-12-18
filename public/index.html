@@ -87,7 +87,7 @@
 			<dt>Nattlys (3D)</dt>
 			<dd><a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a>: VIIRS Night Lights 2016 (Suomi NPP). Lysprikkene er simulert ut fra NASA-lyset og viser ikke enkelthus; vann (fra Kartverkets kart) holdes fri for prikker. Vises bare med nett.</dd>
 			<dt>Veien til vannet</dt>
-			<dd>Kjørerute fra <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> (ArcGIS routing). Startstedet ditt sendes til Esri for å regne ut veien; veien lagres ikke. Det stiplede stykket i terrenget er en rett linje, ikke en sti, og slutter ved vannkanten i Kartverkets kart. Gangtiden er regnet med 3,5 km/t, som er <a href="https://www.dnt.no/en/Trips/Tips-and-tricks/articles/calculate-walking-time-on-a-mountain-hike/" target="_blank" rel="noopener">DNTs tommelfingerregel</a> for sti, uten pauser og stigning. Uten sti tar det ofte lengre. Vises bare med nett.</dd>
+			<dd>Kjørerute fra <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> (ArcGIS routing). Startstedet ditt sendes til Esri for å regne ut veien; veien lagres ikke. Appen henter ruter til flere sider av vannet og viser den raskeste med kjøring og gange regnet sammen; «Annen rute» viser de andre. Det stiplede stykket i terrenget er en rett linje, ikke en sti, og slutter ved vannkanten i Kartverkets kart. Gangtiden er regnet med 3,5 km/t, som er <a href="https://www.dnt.no/en/Trips/Tips-and-tricks/articles/calculate-walking-time-on-a-mountain-hike/" target="_blank" rel="noopener">DNTs tommelfingerregel</a> for sti, uten pauser og stigning. Uten sti tar det ofte lengre. Vises bare med nett.</dd>
 			<dt>Vann og tjern</dt>
 			<dd><a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister (SSR)</a> (CC BY 4.0). Omriss fra
 				<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bidragsytere</a> (ODbL) når de er tilgjengelige.</dd>
@@ -141,6 +141,9 @@
 			<span>Regler &amp; kort</span>
 		</button>
 	</nav>
+
+	<!-- Veien til vannet: side, samlet tid og gangtid til veien skjules -->
+	<section id="rute-boks" class="rute-boks" aria-label="Veien til vannet" aria-live="polite" hidden></section>
 
 	<div id="toast" class="toast" role="status" hidden></div>
 

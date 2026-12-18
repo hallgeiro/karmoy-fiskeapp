@@ -4,13 +4,20 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.18** (v1.0.170):
+- **2026.12.18** (v1.0.173):
   Fiskeartene er tegnet mer naturlig, men fortsatt enkelt: fargeovergang fra mørk rygg til lys buk,
   øye med pupill, gjellelokk og sidelinje, og artstrekk som ørretens røde prikker, laksens kløftede
   hale, røyas oransje buk og hvite finnekanter, gjeddas andenebb-snute, abborens striper og
   oransje finner, ålens finnekant og karpens skjell og skjeggtråder. Finner og haler er avrundet.
   Stingsild har fått egen tegning med de tre ryggpiggene, bukpigg, beinplater langs sida og
   olivenbrun, flekkete rygg over sølvblanke sider.
+
+- **2026.12.18** (v1.0.165):
+  «Vis veien hit» (kartet og 3D) gir nå inntil tre rutevalg fra ulike sider av vannet, raskeste først
+  med kjøring og gange regnet sammen. «Annen rute» blar mellom dem. Før gikk ruta alltid til veien
+  nærmest midten av vannet, og kunne komme fra feil side (Nedre Buadalsvatnet er enklere fra vest).
+  Ruta, siden og gangtiden står nå i en fast boks (i 3D i panelet) til du skjuler veien, i stedet for
+  i en melding som forsvant etter noen sekunder.
 
 - **2026.12.18** (v1.0.161):
   3D: når du stopper «Fly rundt», blir kameravinkelen stående, så du kan se på vannet og terrenget
