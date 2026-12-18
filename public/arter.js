@@ -38,7 +38,7 @@ const prikker = (liste, farge, r, opasitet = 0.75) => liste.map(([x, y]) => `<ci
 const laksefiskKropp = (gaffel) =>
 	`M4 26 C6 20 14 14.5 28 13 C44 11.5 62 12.5 78 16 C86 18 92 20 97 21.5 C102 19 107 ${14 - gaffel} 110.5 ${11 - gaffel} Q113.5 ${8.5 - gaffel} 113.2 ${11.5 - gaffel} Q${110.5 - gaffel} 18 ${107 - gaffel} 25 Q${110.5 - gaffel} 32 113.2 ${38.5 + gaffel} Q113.5 ${41.5 + gaffel} 110.5 ${39 + gaffel} C107 ${34 + gaffel} 102 31 97 28.5 C90 31 80 35 66 37 C50 39 30 38 18 35 C10 33 5 30 4 26 Z`;
 
-const laksefisk = (id, farger, { gaffel = 0, finnefarge, flekker = "", bukfinner }) => `${overgang(id, farger)}
+const laksefisk = (id, farger, { gaffel = 0, finnefarge, flekker = "", bukfinner, øyeR = 2.4 }) => `${overgang(id, farger)}
 	${finne("M46 13.5 C48 7.5 53 3.5 57.5 3.5 Q61 3.6 61.8 7 L64 13 Z", finnefarge, [[50, 12, 52, 6], [54, 12, 56, 4.5], [58, 12.5, 60, 4.5]])}
 	${finne("M82 16.8 Q84.5 13 86.5 14.5 Q87.8 15.8 88.5 18 Z", finnefarge)}
 	${finne(`M98 22 L111 ${11.5 - gaffel} L${108 - gaffel} 25 L111 ${38.5 + gaffel} L98 28 Z`, finnefarge, [[100, 23, 111, 13 - gaffel], [102, 25, 108, 25], [100, 27, 111, 37 + gaffel]], 0.5)}
@@ -49,7 +49,7 @@ const laksefisk = (id, farger, { gaffel = 0, finnefarge, flekker = "", bukfinner
 	${flekker}
 	${finne("M22 30 Q29 32 33.5 36.5 Q34.5 38.2 32 37.6 Q26.5 36.3 21.5 32.5 Z", bukfinner ?? finnefarge, [[24, 31.5, 31, 36]])}
 	${hode("M18 16.5 Q23 25 18.5 33.5", "M4.5 26.5 L12 27.5")}
-	${øye(13, 22.5)}`;
+	${øye(13, 22.5, øyeR)}`;
 
 // ---------- Tegningene ----------
 // Hver tegning er en funksjon av gradient-id-en, så hver svg får sin egen.
@@ -76,6 +76,7 @@ const SILHUETT = {
 	laks: (id) =>
 		laksefisk(id, FARGER.laks, {
 			gaffel: 3,
+			øyeR: 1.7, // laksen tegnes størst, så øyet må være mindre i viewBox
 			finnefarge: "#56697a",
 			flekker: [[36, 16.5], [46, 15.5], [55, 17.5], [64, 16.5], [72, 19]]
 				.map(([x, y]) => `<path d="M${x - 0.8} ${y - 0.8} L${x + 0.8} ${y + 0.8} M${x + 0.8} ${y - 0.8} L${x - 0.8} ${y + 0.8}" stroke="#1d2833" stroke-opacity=".75" stroke-width=".7" stroke-linecap="round"/>`)
@@ -101,7 +102,7 @@ const SILHUETT = {
 			.join("")}
 		${finne("M22 28.5 Q28 31 31 34.2 Q32 35.8 29.6 35.2 Q24.6 33.6 21.5 30.5 Z", "#6c8638")}
 		${hode("M21 20.5 Q25 25 21 29.5", "M2 25.6 L15 26.4")}
-		${øye(15.5, 22.2, 2.1)}`,
+		${øye(15.5, 22.2, 1.6)}`,
 	abbor: (id) => `${overgang(id, FARGER.abbor)}
 		${finne("M27.9 11 Q27 11 27.2 10.1 L28.8 2.9 Q29 2 29.4 2.8 L31.6 7.2 Q32 8 32.4 7.2 L34.6 1.8 Q35 1 35.4 1.8 L37.6 6.2 Q38 7 38.4 6.2 L40.6 1.3 Q41 0.5 41.4 1.3 L43.6 5.7 Q44 6.5 44.4 5.7 L46.6 1.8 Q47 1 47.4 1.8 L49.6 6.2 Q50 7 50.5 6.3 L52.5 3.2 Q53 2.5 53.4 3.3 L55.6 8.7 Q56 9.5 55.1 9.5 Z", "#5d6a33", [[29, 2, 30, 10], [35, 1, 35.5, 9], [41, 0.5, 41, 8.5], [47, 1, 47, 8.5], [53, 2.5, 53, 9]])}
 		<circle cx="51" cy="6.5" r="2.3" fill="#1b2010" fill-opacity=".85"/>
