@@ -12,7 +12,8 @@ oppdatert.
 
 **Gjort (gren `claude/glitter`, v1.0.240):** eieren: glimtene var spredt langt fra sjøplassen og kunne
 blinke saktere. `GLITTER_VALG` 22–75 px (før 30–170), 7 glimt, 5–9 s per glimt (`GLITTER_TID_*`),
-roligere `sjo-glitter`-animasjon. Måkene (PR #87) er live i v1.0.239.
+roligere `sjo-glitter`-animasjon. Måkene (PR #87) er live i v1.0.239. Også: boblene ved fiskene litt tydeligere
+(`BOBLEFARGE` #2f75ad i `arter.js`, lysere #6fb3e6 i mørkt tema i `style.css`).
 **Testet:** `npx vitest run`, `npx playwright test`, Playwright-video i 3D ved Blikshavn og
 Mortholmen (7 glimt like ved plassen), konsollen uten feil. **Ikke testet på telefon.**
 
