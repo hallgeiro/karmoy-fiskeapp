@@ -10,7 +10,7 @@ oppdatert.
 
 ## Oppsummering 2026-12-18: ringer i vannet
 
-**Gjort (gren `claude/ringer-i-vannet`, v1.0.190):** når et vann åpnes, brer ujevne ringer seg ut ved
+**Gjort (gren `claude/ringer-i-vannet`, v1.0.193):** når et vann åpnes, brer ujevne ringer seg ut ved
 markøren og ved opptil to andre steder i vannet (`visRinger` i `public/app.js`, CSS etter
 `.vann-marker.selected` i `public/style.css`). Vannene har ingen flate i dataene, så stedene velges
 blant 30 tilfeldige punkter 22–70 px fra markøren (regnet på zoomen kartet flyr til, `vannZoom`),
@@ -91,6 +91,8 @@ Buadalsvatnet gir «fra vest» som forslag 2). Del C (gangvei rundt vann, `publi
 Sjøfiske fra land som tillegg gjort i v1.0.187 (ikke bekreftet av eieren): 96 plasser fra kommunens kart,
 av/på i Tegnforklaringen. Plan [sjøfiske](../plans/sjofiske.md) (del 3 logg og 4 tidevann venter).
 Varaneset (dobbelt nr. 65 i tabellen) er utelatt.
+Logg på sjøplasser gjort i v1.0.189 (ikke bekreftet av eieren). Neste: tegninger og animasjoner for
+sjøartene (eieren ba om det).
 
 **Bekreftet av eieren i kveld:** den stiplede streken over sjøen sør for Kopervik er borte (PR #59).
 

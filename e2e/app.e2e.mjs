@@ -58,6 +58,22 @@ test("sjøfiske fra land er et tillegg som slås på i tegnforklaringen", async 
 	await expect(page.locator(".sjo-regler")).toContainText("Torsk 40 cm");
 });
 
+test("fangst kan logges på en sjøplass, med varsel under minstemålet", async ({ page }) => {
+	await page.goto("/#sjo-27");
+	await page.reload();
+	await expect(page.locator("#sheet-content h2")).toHaveText("Hemnesmoloen");
+	await page.click("#sheet-content [data-ny='fangst']");
+	const form = page.locator("#skjema form");
+	await expect(form.locator("select[name=vann_id]")).toHaveValue("sjo-27");
+	await expect(form.locator("input[name=art]")).toHaveAttribute("list", "arter-sjo");
+	await form.locator("input[name=art]").fill("Torsk");
+	await form.locator("input[name=lengde_cm]").fill("35");
+	await expect(form.locator(".minstemaal")).toContainText("Under minstemålet for torsk (40 cm)");
+	await form.locator("button[type=submit]").click();
+	await expect(page.locator("#skjema")).not.toBeVisible();
+	await expect(page.locator("#sheet-content [data-antall='fangster']")).toHaveText("(1)");
+});
+
 test("infoboksen viser status, arter, årstiden og gode tider", async ({ page }) => {
 	await page.goto(`/#vann-${AKSNES}`);
 	await expect(page.locator(".ft-kort")).toContainText(/Gode tider (i dag|i morgen)/);
