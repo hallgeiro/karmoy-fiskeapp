@@ -58,7 +58,7 @@ feil. **Ikke testet på ekte telefon.**
 
 ## Oppsummering 2026-12-18: turstier (turplan del A)
 
-**Gjort (gren `claude/turstier`, v1.0.VERSJON):** `npm run tur:hent` henter Kartverkets merkede fotruter
+**Gjort (gren `claude/turstier`, v1.0.245):** `npm run tur:hent` henter Kartverkets merkede fotruter
 (Turrutebasen, CC BY 4.0) til `public/data/turer.json` (312 biter, 61 km, 12 navngitte ruter).
 Tillegget «Turstier» i tegnforklaringen (`public/turer.js`, `vis-turer`), infoboks per sti, `#tur-<nr>`,
 stiene i 3D og `3d.html?tur=<nr>`. Kodelista (gradering, rute følger) er lest i WFS-skjemaet.
