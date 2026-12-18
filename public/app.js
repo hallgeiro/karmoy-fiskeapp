@@ -578,6 +578,14 @@ async function veksleSjø() {
 }
 
 /** Infoboksen for en sjøfiskeplass: kommunens tekst, reglene i sjøen og veien dit. */
+/** Flo og fjære for sjøplassen som er åpen (byttes mellom i dag og i morgen uten ny henting). */
+let tidevann = null;
+document.addEventListener("click", (e) => {
+	const knapp = e.target.closest("#sheet-content [data-tidevann-dag]");
+	if (!knapp || !tidevann) return;
+	$("#sheet-content [data-tidevann]").innerHTML = tidevannHtml(tidevann, Date.now(), Number(knapp.dataset.tidevannDag));
+});
+
 function åpneSjø(p, fane = "info") {
 	åpentVann = p;
 	arkBilder.frigi();
@@ -613,9 +621,12 @@ function åpneSjø(p, fane = "info") {
 		<div class="fane-innhold" role="tabpanel" data-panel="fangster" hidden></div>`;
 	visFane(fane);
 	oppdaterAntall(p);
+	tidevann = null;
 	hentTidevann(p).then((data) => {
 		const el = $("#sheet-content [data-tidevann]");
-		if (el && åpentVann === p) el.innerHTML = tidevannHtml(data);
+		if (!el || åpentVann !== p) return;
+		tidevann = data;
+		el.innerHTML = tidevannHtml(data);
 	});
 	const sheet = $("#sheet");
 	sheet.hidden = false;

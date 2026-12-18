@@ -90,6 +90,8 @@ fjære for hvilken som helst posisjon (justert fra Stavanger for Karmøy). `publ
 neste fire i infoboksen for en sjøplass, lagret per plass i localStorage for bruk uten nett.
 Mortholmen 18.12.2026: flo 94 cm, fjære 66 cm (om lag 28 cm). Ikke i Fisketider-panelet (det gjelder
 hele Karmøy); ikke i 3D.
+Fra v1.0.214: bare i dag, med knappen «I morgen» (eieren: «Bruk bare i dag, men med valg for å se i
+morgen»). Svaret hentes én gang per dag (døgnet før til to døgn etter) og lagres.
 
 ### 4 (opprinnelig). Senere
 Tidevann i Fisketider for sjøplassene (Kartverket), hvis vilkår og CORS tillater det.
