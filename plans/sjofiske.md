@@ -1,0 +1,44 @@
+# Sjøfiske fra land: valg mellom ferskvann og sjø
+
+> **Status: FORSLAG – 2026-12-18.** Eieren spurte om det finnes gode opplysninger om fiske i sjøen
+> fra land på Karmøy, så man kan velge i starten hva man vil se på. Kildene er sjekket (under).
+> Eieren bestemmer om og i hvilken rekkefølge.
+
+## Kilder (sjekket 2026-12-18)
+
+| Kilde | Hva den gir | Bruk |
+|---|---|---|
+| [Tur- og fiskekart for Karmøy kommune](https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf) (PDF, samme som for ferskvann) | Tabell med **96 sjøfiskeplasser**: nummer, navn, parkering og adkomst, og ofte fisken («Lyr, sei og torsk», «Bra for leppefisk», «Mulighet for sjøørret»), noen ganger advarsler («Tidvis meget sterk strøm», «Parkering må avtales med grunneier», «Adkomst med båt»). Plassene står som nummer på kartet (side 2). | Hovedkilde. Teksten brukes som den står. Posisjonene må tas fra kartet (se under). |
+| [Kommunens side om fritidsfiske](https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/) | Fiske i sjøen fra land eller båt med stang eller håndsnøre er gratis. Laks, sjøørret og sjørøye: minst 100 m fra grensa mellom elv og sjø, fra båt bare stang eller håndsnøre, faststående redskap registreres hos Statsforvalteren. | Regeltekst i appen, med lenke. |
+| [Fiskeridirektoratet: fritidsfiske](https://www.fiskeridir.no/fritidsfiske) og [minstemål](https://www.fiskeridir.no/fritidsfiske/minstemaal) | Minstemål (f.eks. torsk sør for 62° N 40 cm, sjøaure 35 cm, krabbe 11 cm til og med Rogaland, ikke minstemål på makrell, sei og lyr), fredede arter, leppefisk, laks i sjø. | Regler og minstemål i appen, med lenke og dato. Fredede arter og forbudsområder er ikke lest ennå. |
+| Kartverkets havnivådata (tidevann) | Flo og fjære for steder langs kysten. | Ikke sjekket ennå. Nyttig for sjøfiske; må sjekkes for vilkår og om nettleseren kan hente det (CORS). |
+
+## Forslag
+
+### 1. Hente sjøfiskeplassene (importskriptet)
+- Les tabellen fra PDF-en (nummer, navn, adkomst, fisk). Testet: alle 96 rader kommer ut med
+  `pdftotext -layout`.
+- Posisjon: nummeret står som tekst på kartet med koordinater i PDF-en. Kartet er dreid, så
+  posisjonen regnes om med en transformasjon tilpasset kjente punkter (ferskvannene vi allerede har
+  koordinater for). Kontrolleres mot Kartverkets stedsnavn der navnet finnes (holmer, nes, viker).
+  I appen står det «posisjon ≈ fra kommunens kart».
+- Ny tabell `sjofiske` i `seed.sql` (vanndata, ikke brukerdata).
+
+### 2. Velg ferskvann eller sjø
+- Et valg øverst i kartet (eller første gang appen åpnes): «Ferskvann» / «Sjø». Valget huskes.
+- Sjøfiskeplassene får egne markører (annen form og farge enn vannene, så de ikke forveksles med
+  kommunens status for ferskvann).
+- Infoboksen for en sjøplass: kommunens tekst om adkomst og fisk, «gratis fra land med stang»,
+  regler og minstemål med lenker, «Vis veien hit», «Se i 3D», Fisketider og loggen.
+
+### 3. Logg og arter for sjø
+Fangstlista får sjøarter (torsk, lyr, sei, makrell, flyndre, leppefisk, sjøørret). Minstemålet vises
+der det finnes.
+
+### 4. Senere
+Tidevann i Fisketider for sjøplassene (Kartverket), hvis vilkår og CORS tillater det.
+
+## Ukjent før start
+- Hvor nøyaktig posisjonene blir fra kartet (målet er innen 100 m).
+- Om noen plasser er på privat grunn uten allmenn adgang (teksten sier «avtales med grunneier» for
+  noen; det vises som det står).
