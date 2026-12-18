@@ -223,14 +223,20 @@
  * Regn: tre lag med dråper (nær, midt og fjern) med ulik størrelse, styrke og fart, så det ikke ser
  * jevnt ut. Mønstrene lages i 3d.js (tettere ved kraftig regn). .regn-skrå heller regnet med vinden,
  * .regn-byge lar styrken variere sakte som byger. Bare transform og opacity animeres (billig å tegne).
+ * Styrke og helling settes rett på elementene fra 3d.js, ikke som CSS-variabler over dråpelagene:
+ * en endret variabel der fikk nettleseren til å regne ut animasjonene på nytt i hvert bilde under
+ * «Fly rundt» (hakk på iPad, eieren 2026-12-18).
  */
 .regn3d {
 	position: absolute;
 	inset: 0;
 	overflow: hidden;
 	pointer-events: none;
-	opacity: calc(0.45 + 0.55 * var(--regn, 0));
+	transition: opacity 1.5s;
 }
+/* Opphold under «Spill av dagen»: lagene blir stående (usynlige og stille), så de ikke lages på nytt */
+.regn3d.opphold { opacity: 0 !important; }
+.regn3d.opphold .regn-skrå > i, .regn3d.opphold .regn-byge { animation-play-state: paused; }
 /* Ujevn tetthet: tettere i noen felt og glissent i andre, som når regnet driver i byger */
 .regn-byge {
 	position: absolute;
@@ -239,7 +245,9 @@
 	-webkit-mask-image: radial-gradient(ellipse 55% 40% at 25% 70%, #000 20%, transparent 100%), radial-gradient(ellipse 50% 45% at 80% 35%, #000 15%, transparent 100%), linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45));
 	mask-image: radial-gradient(ellipse 55% 40% at 25% 70%, #000 20%, transparent 100%), radial-gradient(ellipse 50% 45% at 80% 35%, #000 15%, transparent 100%), linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45));
 }
-.regn-skrå { position: absolute; inset: 0 -100%; transform: skewX(var(--skrå, 0deg)); transition: transform 0.6s; }
+/* Bredt nok til hellingen (høyst 35°: tan 35° · halve høyden ≈ 0,35 · høyden på hver side). Var tre
+   skjermbredder, som ga om lag 180 MB bildeminne på iPad. */
+.regn-skrå { position: absolute; inset: 0 -38vh; transition: transform 0.6s; }
 .regn-skrå > i {
 	position: absolute;
 	inset: calc(-1 * var(--h, 128px)) 0 0;

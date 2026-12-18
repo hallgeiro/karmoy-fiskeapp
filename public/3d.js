@@ -116,6 +116,9 @@ const REGN_MAKS_SKRÅ = 35;
 const REGN_FULL_VIND_MS = 12;
 /** Regnstyrken rundes til så store steg før dråpene tegnes på nytt. */
 const REGN_STEG = 0.25;
+/** Gjennomsiktighet for regnlaget: svakt regn REGN_SVAKEST, kraftig 1, i steg på REGN_SYN_STEG. */
+const REGN_SVAKEST = 0.45;
+const REGN_SYN_STEG = 0.05;
 /** Skydekke (%) for ikonene: delvis skyet fra første, overskyet fra andre (som i Fisketider). */
 const SKY_DELVIS_PST = 25;
 const SKY_OVERSKYET_PST = 75;
@@ -286,7 +289,10 @@ function snuVindpil() {
 	// Regnet heller dit vinden blåser, sett fra kameraet (bare sidelengs del av vinden)
 	const styrke = Math.min(1, (vær.vind ?? 0) / REGN_FULL_VIND_MS);
 	const skrå = REGN_MAKS_SKRÅ * styrke * Math.sin((retning * Math.PI) / 180);
-	kart.getContainer().querySelector(".regn3d")?.style.setProperty("--skrå", `${skrå.toFixed(1)}deg`);
+	// Hele grader, og bare når den endres: dette kjøres for hvert bilde mens kartet dreier
+	const skråEl = kart.getContainer().querySelector(".regn-skrå");
+	const transform = `skewX(${Math.round(skrå)}deg)`;
+	if (skråEl && skråEl.style.transform !== transform) skråEl.style.transform = transform;
 }
 
 /** Tilfeldige tall som blir like hver gang (samme dråpemønster), fra et frø. */
@@ -336,15 +342,29 @@ function tegnRegn(regnlag, regn) {
 	});
 }
 
-function visVær(solHøyde) {
+/**
+ * Viser regnet for en regnstyrke 0–1. Under «Spill av dagen» lages ikke lagene og mønstrene på nytt
+ * når regnet starter, stopper eller skifter styrke: det tegner store flater på nytt og ga hakk på iPad.
+ * Da endres bare gjennomsiktigheten, og mønsteret oppdateres når avspillingen stopper.
+ */
+function visRegn(regnlag, regn, avspilling) {
+	const tørt = regn === 0;
+	regnlag.classList.toggle("opphold", tørt);
+	if (tørt) {
+		if (!avspilling) regnlag.hidden = true;
+		return;
+	}
+	regnlag.hidden = false;
+	const synlig = avrund(REGN_SVAKEST + (1 - REGN_SVAKEST) * regn, REGN_SYN_STEG).toFixed(2);
+	if (regnlag.style.opacity !== synlig) regnlag.style.opacity = synlig;
+	if (!avspilling || regnTegnet === null) tegnRegn(regnlag, regn);
+}
+
+function visVær(solHøyde, avspilling = false) {
 	const knapp = $("#vaer3d");
 	const { regn } = værStyrke();
 	const regnlag = kart?.getContainer().querySelector(".regn3d");
-	if (regnlag) {
-		regnlag.hidden = !regn;
-		regnlag.style.setProperty("--regn", String(regn));
-		if (regn) tegnRegn(regnlag, regn);
-	}
+	if (regnlag) visRegn(regnlag, regn, avspilling);
 	knapp.hidden = !vær;
 	if (!vær) return;
 	knapp.querySelector(".vaer-ikon").textContent = værIkon(vær, solHøyde);
@@ -369,7 +389,7 @@ function oppdaterSol({ avspilling = false } = {}) {
 	$("#sol-tekst").textContent = solTekst(sol.høyde, sol.azimut) + oppNed;
 
 	if (!stilKlar) return;
-	visVær(sol.høyde);
+	visVær(sol.høyde, avspilling);
 	const himmel = gråere(lys.himmel, SKY_GRÅ * sky);
 	const horisont = gråere(lys.horisont, SKY_GRÅ * sky);
 	kart.setSky({

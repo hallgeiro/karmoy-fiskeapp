@@ -20,6 +20,14 @@ vil gjøre.
 NINA), Haugalandet-repoet med Bokn (PR #55/#56 her, PR #1–#6 der) og stripene i 3D (PR #59).
 Detaljer i avsnittene «Senere samme dag» og «Bekreftet av eieren» under.
 
+**2026-12-18, ikke bekreftet av eieren:** regnet hakket på iPad med «Spill av dagen» og «Fly rundt»
+samtidig (eieren). Målt i Chromium med iPad-størrelse (1180×820, ×2): regnet la til tre lag på
+3540×~1000 CSS-px (om lag 180 MB), nå 1804 bred (om lag halvparten). I tillegg: ingen ny tegning av
+regnmønsteret under avspilling (klassen `opphold` i stedet for `hidden`), og `--regn`/`--skrå` er
+erstattet med `opacity` og `transform` satt rett på elementene og bare ved endring. Bildetid kan ikke
+måles her (SwiftShader tegner terrenget på prosessoren, ca. 400 ms per bilde med og uten regn).
+Haugesund venter (eieren). GitHub-budsjettene på 0 dollar skal stå: de stopper bare betalt bruk.
+
 **Bekreftet av eieren i kveld:** den stiplede streken over sjøen sør for Kopervik er borte (PR #59).
 
 **Ikke bekreftet av eieren:** PR #53, #54 og #57 (sett bare i Playwright), regnet etter PR #49.
