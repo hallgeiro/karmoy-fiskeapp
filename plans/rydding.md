@@ -1,6 +1,6 @@
 # Rydding: dele de store filene og samle veien ett sted
 
-> **Status: PÅGÅR – 2026-12-18.** Eieren: «bare sett i gang». Steg 1–3 er gjort (v1.0.266, v1.0.270, v1.0.272).
+> **Status: PÅGÅR – 2026-12-18.** Eieren: «bare sett i gang». Steg 1–4 er gjort (v1.0.266, v1.0.270, v1.0.272, v1.0.274).
 
 ## Hvorfor (eieren 2026-12-18: «Begynner koden å bli så stor og avansert at den trenger en ryddejobb?»)
 
@@ -44,8 +44,10 @@ tegningen og meldingene. Enhetstester i `test/veivalg.spec.mjs` (falsk Esri, pos
 fanene (`åpneVann`, `åpneSjø`, `visFane`). Sjekket: HTML-en i fem infobokser (fiskekort, forbud, ukjent,
 to sjøplasser) er lik før og etter. `app.js` 1 167 → 1 059 linjer.
 
-### 4. Tegnforklaring og filter: `public/tegnforklaring.js` (liten)
-`visTegnforklaring`, filtrene og tilleggene (sjøfiske, turstier) med valgene som huskes.
+### 4. Tegnforklaring og filter: `public/tegnforklaring.js` – GJORT (v1.0.274)
+`statusRader`, `tegnforklaringHtml`, `artTelling`, `artListeHtml`, `artSammendrag`, `filterStatusHtml`
+og `lesSett`/`lagreSett`. Filtrene og kartet blir i `app.js`. Sjekket: HTML-en er lik main med og uten
+filtre og tillegg. Enhetstester i `test/tegnforklaring.spec.mjs`. `app.js` 1 059 → 1 011 linjer.
 
 ### 5. 3D i deler (middels)
 - `public/3d-sol.js`: sol, himmel, skygger og lys etter solhøyden (ca. 270 linjer). Mest rene
