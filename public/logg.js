@@ -602,6 +602,30 @@ async function åpneÅrsoppsummering(år) {
 	if (!$("#skjema").open) $("#skjema").showModal();
 }
 
+// ---------- Nye merker og nådde mål (animasjon) ----------
+// Et merke eller sesongmål som er nytt siden sist «Min logg» ble vist, spretter inn med et glimt
+// (eieren 2026-12-18). Hva som allerede er feiret, huskes i nettleseren (localStorage): det er
+// bare pynt, ikke brukerdata, og tas derfor ikke med i backup. Første gang huskes alt som er
+// oppnådd uten å feires, så ingen får en regn av gamle merker etter oppdateringen.
+
+const FEIRET_NØKKEL = "feirede-merker";
+
+/**
+ * Hvilke av `oppnådd` (id-er for merker og nådde mål) som ikke er feiret før. Lagrer samtidig
+ * alle som feiret. Gir tomt sett når lagringen ikke virker.
+ */
+function nyeÅFeire(oppnådd) {
+	try {
+		const lagret = localStorage.getItem(FEIRET_NØKKEL);
+		const feiret = new Set(lagret ? JSON.parse(lagret) : oppnådd);
+		const nye = new Set(oppnådd.filter((id) => !feiret.has(id)));
+		localStorage.setItem(FEIRET_NØKKEL, JSON.stringify([...new Set([...feiret, ...oppnådd])]));
+		return nye;
+	} catch {
+		return new Set();
+	}
+}
+
 export async function visMinLogg() {
 	const el = $("#logg-content");
 	const [fangster, erfaringer] = await Promise.all([
@@ -628,10 +652,19 @@ export async function visMinLogg() {
 	const flestTurer = Math.max(1, ...stat.turerPerMåned);
 	const mål = await hentMål(år);
 	const fremdrift = målFremdrift(mål, { turer: stat.turerIÅr, fisk: stat.fiskIÅr });
-	const målLinje = (navn, d) =>
-		d
-			? `<div class="mål-linje${d.nådd ? " nådd" : ""}"><span>${navn}: <b>${d.verdi}</b> av ${d.mål}${d.nådd ? " 🎉 Nådd!" : ""}</span><div class="fremdrift" aria-hidden="true"><span style="width:${d.prosent}%"></span></div></div>`
-			: "";
+	const målId = (navn) => `mål-${år}-${navn}`;
+	const nye = nyeÅFeire([
+		...merker.filter((m) => m.oppnådd).map((m) => m.id),
+		...[["Fisketurer", fremdrift.turer], ["Fisk", fremdrift.fisk]].filter(([, d]) => d?.nådd).map(([navn]) => målId(navn)),
+	]);
+	let nyNr = 0;
+	/** Klasse og rekkefølge (for forsinkelsen) for et merke eller mål som skal feires nå. */
+	const feiring = (id) => (nye.has(id) ? { klasse: " nytt", stil: ` style="--nytt-nr:${nyNr++}"` } : { klasse: "", stil: "" });
+	const målLinje = (navn, d) => {
+		if (!d) return "";
+		const f = feiring(målId(navn));
+		return `<div class="mål-linje${d.nådd ? " nådd" : ""}${f.klasse}"${f.stil}><span>${navn}: <b>${d.verdi}</b> av ${d.mål}${d.nådd ? " 🎉 Nådd!" : ""}</span><div class="fremdrift" aria-hidden="true"><span style="width:${d.prosent}%"></span></div></div>`;
+	};
 	const årene = årMedData(fangster, erfaringer);
 	// I desember og januar vises oppsummeringen tydelig; i januar for året som nettopp er slutt
 	const måned = new Date().getMonth();
@@ -678,8 +711,9 @@ export async function visMinLogg() {
 		<div class="fremdrift" aria-hidden="true"><span style="width:${Math.round((stat.fiskedeVann / Math.max(1, stat.antallVann)) * 100)}%"></span></div>
 		<h3>Merker <span class="muted">${antallMerker} av ${merker.length}</span></h3>
 		<ul class="merker">${merker
+			.map((m) => [m, feiring(m.id)])
 			.map(
-				(m) => `<li class="merke${m.oppnådd ? " oppnådd" : ""}" title="${esc(m.tekst)}">
+				([m, f]) => `<li class="merke${m.oppnådd ? " oppnådd" : ""}${f.klasse}"${f.stil} title="${esc(m.tekst)}">
 					<span class="merke-ikon" aria-hidden="true">${m.ikon}</span>
 					<strong>${esc(m.navn)}</strong>
 					<small>${m.oppnådd ? esc(visDato(m.dato)) : `${esc(m.tekst)} · ${m.verdi}/${m.mål}`}</small>

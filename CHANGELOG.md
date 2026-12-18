@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.181):
+  Nye merker og nådde sesongmål feires i «Min logg»: merket spretter inn med et lysglimt, en ring og
+  en liten stjerne, og målstreken fylles opp. Det skjer én gang, neste gang du åpner loggen etter at
+  du tok merket. Merker du hadde fra før, feires ikke. Ikke ved redusert bevegelse.
+
 - **2026.12.18** (v1.0.179):
   «Vis veien hit»: gåstykket fra veien til vannet går ikke lenger tvers over et annet vann. Når den
   rette linja krysser vann, finner appen en gangvei rundt i Kartverkets kart, som foretrekker stier
