@@ -6,7 +6,7 @@ import { artSvg } from "/arter.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
-import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted, ruteOverskrift, ruteTekst } from "/rute.js";
+import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
 import {
@@ -169,7 +169,7 @@ function tegnRute() {
 	// Rette stykker i terrenget (til veien og fra veien til vannet): stiplet
 	for (const stykke of [rute.første, rute.siste]) {
 		if (!stykke) continue;
-		const strek = [tilLatLng(stykke.fra), tilLatLng(stykke.til)];
+		const strek = stykkeLinje(stykke).map(tilLatLng);
 		deler.push(L.polyline(strek, { color: RUTE_KANT, weight: 6, opacity: 0.8, dashArray: "1 12", lineCap: "round", interactive: false }));
 		deler.push(L.polyline(strek, { color: RUTE_FARGE, weight: 4, dashArray: "1 12", lineCap: "round", interactive: false }));
 	}

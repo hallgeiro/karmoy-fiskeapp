@@ -1,7 +1,7 @@
 # Bedre rute til vannet: flere rutevalg og gåstykke som ikke går over vann
 
-> **Status: PÅGÅR – 2026-12-18.** A og B er gjort (v1.0.165, eieren: «Start med A og B»). C og D
-> venter på eieren.
+> **Status: PÅGÅR – 2026-12-18.** A og B er gjort (v1.0.165), C (v1.0.167, eieren: «Ta del C»).
+> D venter på eieren.
 
 ## Hva eieren fant (2026-12-18)
 
@@ -44,7 +44,22 @@ Det opprinnelige forslaget:
 - Koster inntil åtte rutekall hos Esri per trykk i stedet for ett. Det må sjekkes mot gratiskvoten
   for rute-nøkkelen før dette tas i bruk.
 
-### C. Gåstykket skal ikke gå over vann
+### C. Gåstykket skal ikke gå over vann – GJORT (v1.0.167)
+Slik det ble (`public/gangvei.js`):
+- Esris gangmodus («Walking Time») ble testet 2026-12-18: den kjenner bare veier. Gangruta til
+  Tistreivatnet stoppet ved veien 1 km nord for vannet. Den brukes derfor ikke.
+- Er den rette linja vann et sted (sjekket med 8 m mellomrom, Kartverkets kart), regnes korteste vei
+  (Dijkstra) i kartbildet på zoom 15 (zoom 14 for store områder) fra veiens ende til land ved
+  målvannet. Vann er stengt, og smale streker over vann (kraftledning, tekst) regnes som vann. Sti
+  (rød, ca. 200,40,40) og vei (grå, ca. 110,110,110) koster 1, terreng 1,6 og myr 2,2.
+- Bare de fem raskeste rutene sjekkes, og de tre beste velges etterpå med ny gangtid.
+- Finnes ingen vei rundt: rett linje med teksten «over vann – gå rundt».
+- Ekte data fra Kopervik: Tistreivatnet går over landstripa ved demningen (ca. 0,8 km). Nedre
+  Buadalsvatnet: «fra vest» (rett linje uten vann) kommer først, og nord og nordøst går rundt.
+  Fra trykk til svar ca. 4–5 s i Chromium.
+- Ikke med: høydeforskjeller og bratte skrenter (kartet viser dem ikke tydelig nok).
+
+Det opprinnelige forslaget:
 - Sjekk langs den rette linja (Kartverkets kart, punkter med 8 m mellomrom) om den krysser vann.
 - Krysser den vann: prøv Esris gangmodus («Walking Time») for gåstykket. Den følger gangveier og
   stier som Esri kjenner. Det må testes om Esri kjenner stiene og demningene ved Tistreivatnet og

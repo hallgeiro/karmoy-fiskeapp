@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.167):
+  «Vis veien hit»: gåstykket fra veien til vannet går ikke lenger tvers over et annet vann. Når den
+  rette linja krysser vann, finner appen en gangvei rundt i Kartverkets kart, som foretrekker stier
+  og veier og går over landstriper og demninger. Til Tistreivatnet går den nå over landet ved
+  demningen mellom Nordre og Søre Brekkevatnet i stedet for over Søre Brekkevatnet. Det er et forslag
+  ut fra kartet, ikke en merket sti. Finnes ingen vei rundt, står det «over vann – gå rundt».
+
 - **2026.12.18** (v1.0.165):
   «Vis veien hit» (kartet og 3D) gir nå inntil tre rutevalg fra ulike sider av vannet, raskeste først
   med kjøring og gange regnet sammen. «Annen rute» blar mellom dem. Før gikk ruta alltid til veien

@@ -1,5 +1,6 @@
 // Veien til vannet: kjørerute fra Esri routing, felles for det vanlige kartet og 3D.
 import { KARMØY_OMRÅDE } from "./felles.js";
+import { gangveiTil } from "./gangvei.js";
 import { erVannVed } from "./vannkart.js";
 //
 // Esri sine ruter følger veinettet og slutter ved nærmeste vei, ofte 1–3 km fra vannet (Esri har
@@ -37,6 +38,8 @@ const RETNINGER = ["nord", "nordøst", "øst", "sørøst", "sør", "sørvest", "
 const MÅL_AVSTANDER_M = [600, 1500];
 /** Ruter som ender ved veien innenfor så mange meter fra hverandre, regnes som samme rute. */
 const SAMME_VEI_M = 150;
+/** Så mange av de raskeste rutene får sjekket gåstykket mot vann før de tre beste velges. */
+const MAKS_KANDIDATER = 5;
 /** Så mange rutevalg vises høyst. */
 export const MAKS_RUTEVALG = 3;
 
@@ -110,7 +113,11 @@ export function ruteOverskrift(rute) {
 
 /** Kort tekst om ruta, f.eks. «Kjøring ca. 7 min (4,6 km), så ca. 3,0 km i terrenget uten vei.» */
 export function ruteTekst(rute) {
-	const RETT = "(rett linje, ikke sti)";
+	const RETT = rute.siste?.linje
+		? "(utenom vann etter Kartverkets kart, ikke merket sti)"
+		: rute.siste?.overVann
+			? "(rett linje over vann – gå rundt)"
+			: "(rett linje, ikke sti)";
 	if (!rute.vei.length) {
 		return rute.siste ? `Ingen vei å kjøre herfra: ca. ${tall(rute.siste.km, 1)} km i terrenget til vannkanten ${RETT}, ${gangtidTekst(rute.siste.km)}.` : "Du er framme.";
 	}
@@ -194,10 +201,15 @@ export function rutemål(vann) {
 	return mål;
 }
 
+/** Punktene i et stykke i terrenget: gangveien rundt vann når den finnes, ellers rett linje. */
+export function stykkeLinje(stykke) {
+	return stykke.linje ?? [stykke.fra, stykke.til];
+}
+
 /** Hele strekningen som én linje av [lng, lat]: første stykke, veien og siste stykke. */
 export function heleLinja(rute) {
 	const linje = [...(rute.første ? [rute.første.fra] : []), ...rute.vei];
-	if (rute.siste) linje.push(...(linje.length ? [] : [rute.siste.fra]), rute.siste.til);
+	if (rute.siste) linje.push(...(linje.length ? [] : [rute.siste.fra]), ...stykkeLinje(rute.siste).slice(1));
 	return linje;
 }
 
@@ -206,7 +218,7 @@ export function ruteSomGeojson(rute) {
 	const linje = (coordinates, type) => ({ type: "Feature", properties: { type }, geometry: { type: "LineString", coordinates } });
 	const features = [];
 	if (rute.vei.length) features.push(linje(rute.vei, "vei"));
-	for (const stykke of [rute.første, rute.siste]) if (stykke) features.push(linje([stykke.fra, stykke.til], "terreng"));
+	for (const stykke of [rute.første, rute.siste]) if (stykke) features.push(linje(stykkeLinje(stykke), "terreng"));
 	return { type: "FeatureCollection", features };
 }
 
@@ -276,7 +288,7 @@ async function sluttVedStrandkanten(rute, erVann = (p) => erVannVed(p, STRAND_ZO
  * rute (20 000 gratis i måneden). Hver rute får `side`: retningen fra vannet til der veien slutter.
  * `hent` (Esri-kallet) og `erVann` kan byttes ut i testene.
  */
-export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann = (p) => erVannVed(p, STRAND_ZOOM) } = {}) {
+export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann = (p) => erVannVed(p, STRAND_ZOOM), gangvei = gangveiTil } = {}) {
 	const stopp = rutemål(vann).flatMap((mål, i) => [
 		{ geometry: { x: fra.lng, y: fra.lat }, attributes: { Name: "start", RouteName: String(i) } },
 		{ geometry: { x: mål[0], y: mål[1] }, attributes: { Name: "mål", RouteName: String(i) } },
@@ -288,7 +300,32 @@ export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann
 		const slutt = veiSlutt(r);
 		return { ...r, side: slutt ? sideFor(retning(midt, slutt)) : undefined };
 	};
-	return velgRutevalg(await Promise.all(ruter.map(async (r) => medSide(await sluttVedStrandkanten(r, erVann)))));
+	const kandidater = velgRutevalg(await Promise.all(ruter.map(async (r) => medSide(await sluttVedStrandkanten(r, erVann)))), MAKS_KANDIDATER);
+	const utenomVann = [];
+	for (const r of kandidater) utenomVann.push(await gåUtenomVann(r, midt, erVann, gangvei));
+	return velgRutevalg(utenomVann);
+}
+
+/**
+ * Går det rette gåstykket over et annet vann, byttes det med en gangvei rundt (gangvei.js, etter
+ * Kartverkets kart). Finnes ingen, beholdes den rette linja med `overVann`, så teksten sier fra.
+ */
+async function gåUtenomVann(rute, midt, erVann, gangvei) {
+	const stykke = rute.siste;
+	if (!stykke) return rute;
+	// Det siste punktet ligger ved målvannet; resten av linja skal være land
+	const punkter = jevnePunkter([stykke.fra, stykke.til], STRAND_STEG_M).slice(0, -2);
+	let over = false;
+	for (const p of punkter) {
+		if ((await erVann(p)) === true) {
+			over = true;
+			break;
+		}
+	}
+	if (!over) return rute;
+	const vei = await gangvei(stykke.fra, midt);
+	if (!vei) return { ...rute, siste: { ...stykke, overVann: true } };
+	return { ...rute, siste: { fra: stykke.fra, til: vei.linje[vei.linje.length - 1], km: vei.km, linje: vei.linje } };
 }
 
 /** Esri-kallet: `stopp` er stoppene som tekst (JSON eller «x,y;x,y»), svaret som objekt. */
