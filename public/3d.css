@@ -285,3 +285,12 @@
 	box-shadow: var(--shadow);
 	font-size: 0.92rem;
 }
+
+/* ---------- Ringer i vannet ----------
+   Mindre og saktere enn i kartet (style.css): i 3D ligger ringene flatt på vannet, og store ringer
+   gikk inn på land (eieren 2026-12-18). Største ring er om lag 46 px; stedene sjekkes for vann ut
+   til 24 px. Lengste ring varer 3,6 s (RINGER_3D_TID i 3d.js). */
+.maplibregl-marker.vann-ringer span { left: -8px; top: -8px; width: 16px; height: 16px; border-width: 1.5px; }
+.maplibregl-marker.vann-ringer span:nth-child(1) { --ring-stor: 2.2; --ring-tid: 2.6s; }
+.maplibregl-marker.vann-ringer span:nth-child(2) { --ring-stor: 2.9; --ring-tid: 3.3s; --ring-vent: 0.3s; border-width: 1.2px; }
+.maplibregl-marker.vann-ringer span:nth-child(3) { --ring-stor: 1.7; --ring-tid: 2.4s; --ring-vent: 1.2s; }

@@ -12,6 +12,7 @@ import {
 import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
 import { lagTerrengFlis } from "/terreng.js";
+import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv } from "/ringer.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
@@ -571,6 +572,68 @@ function visValgt(v) {
 	markør = new maplibregl.Marker({ element: lagMarkørElement(v), anchor: "bottom" }).setLngLat([v.lng, v.lat]).addTo(kart);
 }
 
+// ---------- Ringer i vannet (se ringer.js) ----------
+// Når kameraet har kommet fram til vannet, brer ringer seg ut ved vannet og et par steder til. I 3D
+// ligger ringene flatt på vannflaten (pitchAlignment «map»), så de følger perspektivet.
+/**
+ * I 3D er ringene mindre og saktere (3d.css), og stedene må ha vann helt ut til kanten av ringene.
+ * Strengere sjekk, så flere punkter prøves.
+ */
+const RINGER_3D_VALG = { kant: 24, minPx: 30, maksPx: 90, antall: 60 };
+/** Hvor lenge ringene på ett sted står i 3D (må være minst like lang som den lengste ringen i 3d.css). */
+const RINGER_3D_TID = 4000;
+let ringer3d = [];
+let ringerFor3d = null;
+
+/** Legg ringer på ett sted, med forsinkelse `vent` sekunder. */
+function ringerVed3d([lng, lat], vent = 0) {
+	const el = document.createElement("div");
+	el.className = "vann-ringer";
+	el.innerHTML = RINGER_HTML;
+	el.style.setProperty("--sted-vent", `${vent}s`);
+	const m = new maplibregl.Marker({ element: el, pitchAlignment: "map", rotationAlignment: "map" }).setLngLat([lng, lat]).addTo(kart);
+	ringer3d.push(m);
+	setTimeout(() => {
+		m.remove();
+		ringer3d = ringer3d.filter((r) => r !== m);
+	}, RINGER_3D_TID + vent * 1000);
+}
+
+/**
+ * Gjør om en forskyvning (dx, dy) i skjermpiksler til et punkt på bakken rundt `senter`, som om
+ * kameraet så rett ned: piksler blir meter etter målestokken midt i bildet, dreid etter kompasset.
+ * Uten dette strekker perspektivet avstandene oppover i bildet, og stedene havnet langt unna.
+ */
+function bakkePunkt([lng, lat]) {
+	const midt = kart.project([lng, lat]);
+	const meterPerPx = kart.unproject([midt.x + 50, midt.y]).distanceTo(kart.unproject([midt.x - 50, midt.y])) / 100;
+	const b = (kart.getBearing() * Math.PI) / 180;
+	const meterPerGrad = 111_320;
+	return (dx, dy) => {
+		const øst = (dx * Math.cos(b) - dy * Math.sin(b)) * meterPerPx;
+		const nord = (-dx * Math.sin(b) - dy * Math.cos(b)) * meterPerPx;
+		return [lng + øst / (meterPerGrad * Math.cos((lat * Math.PI) / 180)), lat + nord / meterPerGrad];
+	};
+}
+
+/** Ringer ved vannet `v` når kameraet står stille (etter flyturen dit). */
+function visRinger3d(v) {
+	// Bare ferskvann: bølger ved sjøfiskeplassene er en egen idé (plans/mindre.md)
+	if (!v || v.sjø || ringerAv()) return;
+	ringerFor3d = v.id;
+	const vis = async () => {
+		if (ringerFor3d !== v.id) return; // et annet vann er valgt i mellomtiden
+		for (const r of ringer3d) r.remove();
+		ringer3d = [];
+		ringerVed3d([v.lng, v.lat]);
+		const steder = await finnRingSteder([v.lng, v.lat], bakkePunkt([v.lng, v.lat]), RINGER_3D_VALG);
+		if (ringerFor3d !== v.id) return;
+		steder.forEach((p, i) => ringerVed3d(p, RINGER_VENT[i]));
+	};
+	if (kart.isMoving()) kart.once("moveend", vis);
+	else vis();
+}
+
 function velgVann(id) {
 	const v = alleVann.find((x) => x.id === id) ?? sjøPlasser.find((x) => x.id === id);
 	if (!v) return;
@@ -579,7 +642,11 @@ function velgVann(id) {
 	history.replaceState(null, "", `?vann=${encodeURIComponent(id)}`);
 	visValgt(v);
 	visMelding("");
+	// Ringene når kameraet har landet (flyTo er ikke i gang ennå før neste bilde, så isMoving() hjelper
+	// ikke her). ringerFor3d settes først, så en avbrutt flytur til et annet vann ikke gir ringer der.
+	ringerFor3d = v.id;
 	kart.flyTo({ center: [v.lng, v.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
+	kart.once("moveend", () => ringerFor3d === v.id && visRinger3d(v));
 	oppdaterSol();
 }
 
@@ -937,7 +1004,10 @@ function lagKart(vann, start) {
 		visValgt(start);
 		oppdaterSol();
 	});
-	kart.once("idle", () => performance.mark("3d-klar"));
+	kart.once("idle", () => {
+		performance.mark("3d-klar");
+		visRinger3d(valgt);
+	});
 
 	kart.on("click", (e) => {
 		// Etter «Velg i kartet» er trykket startstedet for veien
