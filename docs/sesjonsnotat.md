@@ -8,6 +8,16 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: flere måkesilhuetter
+
+**Gjort (gren `claude/maaker`, v1.0.230):** eieren: «måkeanimasjonen er bra», men ønsket ulike
+silhuetter, saktere flukt og ny vinkel når man står lenge i ro, fortsatt med ujevne mellomrom.
+`MÅKE_VINGER` i `sjopynt.js` (glid, albue, seil, slag; høyre vinge speiles), flytid 13–18 s
+(`--maake-tid`), og `slippMåke` tar forrige retning og velger en ny minst 70° unna (første fra siden).
+Brenningen er borte og mindre glitter langt unna er live i v1.0.229 (PR #85).
+**Testet:** `npx vitest run` (125), `npx playwright test` (28), Playwright med kort pause: sju måker
+fra ulike retninger, konsollen uten feil. **Ikke testet på telefon.**
+
 ## Oppsummering 2026-12-18: brenningen tatt bort
 
 **Gjort (gren `claude/fjern-brenning`, v1.0.226):** eieren likte ikke brenningen langs stranden
