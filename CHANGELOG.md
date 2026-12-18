@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.159):
+  3D: regnet hakker mindre når «Spill av dagen» og «Fly rundt» går samtidig, særlig på iPad.
+  Regnlagene var tre skjermbredder brede og brukte rundt 180 MB bildeminne på iPad; nå er de akkurat
+  brede nok til at regnet kan helle i vinden (om lag halvparten). Under avspillingen tegnes ikke
+  regnet på nytt når det starter, stopper eller skifter styrke: det tones inn og ut, og dråpene
+  oppdateres når avspillingen stopper. Hellingen og styrken settes bare når de endres, ikke i hvert
+  bilde mens kartet dreier.
+
 - **2026.12.17** (v1.0.153):
   3D: den stiplede streken over sjøen sør for Kopervik er borte. Den kom fra feil i høydedataene:
   enkeltpunkter på flere tusen meter under havet, på rette linjer gjennom Karmsundet og lenger sør.
