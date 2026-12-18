@@ -17,7 +17,7 @@ import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
-import { TUR_FARGE, TUR_KANT, lagreVisTurer, lastTurer, punkterFor, turInfoHtml, turLenkerHtml, turNavn, visTurerValgt } from "/turer.js";
+import { TUR_KANT, TUR_MIN_ZOOM, lagreVisTurer, lastTurer, punkterFor, turFarge, turInfoHtml, turLenkerHtml, turNavn, visTurerValgt } from "/turer.js";
 import {
 	antallFor, erfaringerHtml, fangsterHtml, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -203,6 +203,7 @@ function initMap() {
 
 	// Mens du velger startsted for veien, er et trykk i kartet startstedet (ellers lukkes paneler)
 	map.on("click", (e) => vei.trykk(e.latlng) || gåturTrykk(e.latlng) || lukkAlt());
+	map.on("zoomend", () => visTurerEtterZoom());
 }
 
 // ---------- Brukerens egne sonemerkinger ----------
@@ -493,13 +494,17 @@ async function tegnTurer() {
 	const valgte = new Set(valgtTur === null ? [] : turData.ruter.filter((r) => r.deler.includes(valgtTur) && (r.navn || r.deler.length === 1)).flatMap((r) => r.deler));
 	if (valgtTur !== null && !valgte.size) valgte.add(valgtTur);
 	const deler = [];
+	const navngitt = new Set(turData.ruter.filter((r) => r.navn).flatMap((r) => r.deler));
 	turData.deler.forEach((d, i) => {
 		const linje = d.linje.map(([lng, lat]) => [lat, lng]);
-		const bredde = valgte.has(i) ? TUR_VALGT_BREDDE : TUR_BREDDE;
-		deler.push(L.polyline(linje, { color: TUR_KANT, weight: bredde + 3, opacity: 0.85, interactive: false }));
-		deler.push(L.polyline(linje, { color: TUR_FARGE, weight: bredde, interactive: false }));
+		// Navngitte ruter i hver sin farge; stier uten navn tynnere. Med en rute valgt dempes resten.
+		const bredde = valgte.has(i) ? TUR_VALGT_BREDDE : navngitt.has(i) ? TUR_BREDDE : TUR_BREDDE - 1;
+		const dempet = valgte.size && !valgte.has(i) ? 0.45 : 1;
+		const farge = turFarge(turData, i);
+		deler.push(L.polyline(linje, { color: TUR_KANT, weight: bredde + 3, opacity: 0.85 * dempet, interactive: false }));
+		deler.push(L.polyline(linje, { color: farge, weight: bredde, opacity: dempet, interactive: false }));
 		deler.push(
-			L.polyline(linje, { color: TUR_FARGE, weight: TUR_TREFF_PX, opacity: 0, className: "tur-treff" })
+			L.polyline(linje, { color: farge, weight: TUR_TREFF_PX, opacity: 0, className: "tur-treff" })
 				.bindTooltip(turNavn(turData, i), { sticky: true })
 				.on("click", (e) => {
 					L.DomEvent.stopPropagation(e);
@@ -508,7 +513,16 @@ async function tegnTurer() {
 				}),
 		);
 	});
-	turLag = L.layerGroup(deler).addTo(map);
+	turLag = L.layerGroup(deler);
+	visTurerEtterZoom();
+}
+
+/** Turstiene vises først når du zoomer inn (eller når en sti er åpen), ellers er de bare rot. */
+function visTurerEtterZoom() {
+	if (!turLag) return;
+	const vis = map.getZoom() >= TUR_MIN_ZOOM || valgtTur !== null;
+	if (vis && !map.hasLayer(turLag)) turLag.addTo(map);
+	if (!vis && map.hasLayer(turLag)) turLag.remove();
 }
 
 /** Tegner turstiene uten utheving når en tursti ikke lenger er åpen. */
@@ -524,6 +538,7 @@ async function veksleTurer() {
 	if (!visTurer) valgtTur = null;
 	await tegnTurer();
 	visTegnforklaring(alleVann);
+	if (visTurer && map.getZoom() < TUR_MIN_ZOOM) toast("Zoom inn for å se turstiene.");
 }
 
 /** Infoboksen for en tursti: rutene den hører til (Kartverket), lenker og «Se i 3D». */
@@ -540,10 +555,11 @@ function åpneTur(i) {
 	const midt = punkter[Math.floor(punkter.length / 2)];
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${midt[1]}&lon=${midt[0]}`;
 	$("#sheet-content").innerHTML = `
-		<h2>${esc(turNavn(turData, i))}</h2>
+		<h2><span class="prikk-tur" style="background:${turFarge(turData, i)}"></span>${esc(turNavn(turData, i))}</h2>
 		${turInfoHtml(turData, i)}
 		<div class="actions">
-			<a href="/3d.html?tur=${i}" data-se-3d>Se i 3D</a>
+			<a href="/3d.html?tur=${i}&amp;fly=1" data-se-3d>Fly stien i 3D</a>
+			<a href="/3d.html?tur=${i}" class="secondary" data-se-3d>Se i 3D</a>
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			${turLenkerHtml()}
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>

@@ -74,6 +74,14 @@ Det opprinnelige forslaget:
   tydelig hvilke deler som er merket sti, og hvilke som er «etter kartet, ikke merket sti».
 - Turer du lager, kan lagres på enheten (ny brukertabell, med i backup).
 
+### A2. Ryddigere turstier og «Fly stien» – GJORT (v1.0.282)
+Eieren 2026-12-18: «rutene lenger nord og øst vises alle på en gang, det er rotete», farger for å
+skille dem, og «Fly rute». Turstiene vises fra zoom 12 (`TUR_MIN_ZOOM`), navngitte ruter får hver sin
+farge (`TUR_FARGER`, `turFarge`), stier uten navn er tynnere. `ruteLinje` setter bitene i en rute
+sammen til én linje (nærmeste ledige bit fra enden); «Fly stien i 3D» (`?tur=<nr>&fly=1`). Rossavatnet
+har et hull på ca. 800 m i Turrutebasen; flyturen går rett over det.
+Vest og sør: Turrutebasen har nesten ingen stier der. OpenStreetMap er neste kilde å prøve.
+
 ### C. Turen i 3D og «Fly turen» – GJORT (v1.0.280)
 `/3d.html?gatur=<punkter>&fly=1` (vann og sjøplasser som id, andre som «lng,lat», skilt med «~»).
 3D regner turen på nytt med samme kode, viser punktene øverst og lengden i panelet, og «Fly veien»
