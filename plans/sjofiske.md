@@ -36,6 +36,17 @@ Det opprinnelige forslaget:
   I appen står det «posisjon ≈ fra kommunens kart».
 - Ny tabell `sjofiske` i `seed.sql` (vanndata, ikke brukerdata).
 
+### 1b. Lokal retting av posisjonene – GJORT (v1.0.200)
+Eieren 2026-12-18: «Sjøfiskeplassene er noen ganger utenfor der som teksten viser til», med flyfoto
+av Mortholmen Ytre (lå i sjøen; i kommunens kart står prikken på sørvestspissen). Omregningen mot
+ferskvannene bommet jevnt (opptil om lag 120 m mot nord). Nå (`rett_lokalt` i
+`scripts/hent-sjofiske.py`): kommunekartet gjengis (pdftoppm, 150 dpi), havet der (lyseblått)
+sammenlignes med vannet i Kartverkets kart (zoom 15) i 1 × 1 km rundt hver plass, og forskyvningen
+med best samsvar (krysskorrelasjon, 4 m rutenett, høyst 160 m) brukes. Skiller en plass seg ut fra
+naboene innen 3 km med mer enn 30 m, brukes nabolagets median (10 plasser). Havner plassen i sjøen,
+flyttes den til nærmeste land innen 30 m (45 plasser, de fleste under 15 m). Snitt flyttet 67 m.
+Sjekket i flyfoto: Mortholmen Ytre, Hemnesmoloen, Husøybroen og Sandve molo.
+
 ### 2. Velg ferskvann eller sjø – GJORT (v1.0.187), som tillegg
 Eieren: ferskvann er hovedvisningen, sjøfiske et tillegg. Raden «Sjøfiske fra land» nederst i
 Tegnforklaringen slår plassene av og på (huskes, av som standard). Mørkeblå ruter som markører.

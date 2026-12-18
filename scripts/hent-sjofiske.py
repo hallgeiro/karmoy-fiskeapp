@@ -5,7 +5,8 @@ Kartet har en tabell med 96 sjøfiskeplasser (nummer, navn, parkering/adkomst, a
 tegnet som svarte fisk med nummer. En tynn strek går fra fisken til en rød prikk på land: prikken er
 plassen. Posisjonen regnes om fra PDF-koordinater til lengde- og breddegrad med en tilpasning
 (minste kvadrater) mot ferskvannene i kommunens kart, der vi har koordinater i scripts/hent-vann.mjs.
-Kontrollert mot Kartverkets stedsnavn 2026-12-18: Mortholmen 17 m, Raugholmen 61 m, Stoknes 68 m.
+Deretter rettes hver plass lokalt ved å legge kysten i kommunekartet over Kartverkets (se
+rett_lokalt).
 
 Eieren 2026-12-18: «Det er ferskvann som er hovedfokus, men sjøfiske kan være et tilleggsvalg».
 """
@@ -20,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 import pdfplumber
+from PIL import Image
 
 # ---------- Konstanter ----------
 PDF_URL = "https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf"
@@ -148,7 +150,134 @@ def tilpasning(side, fisker):
     def til_lat_lng(x, y):
         return (float(cy @ [x, y, 1]) / M_PER_GRAD, float(cx @ [x, y, 1]) / (cos0 * M_PER_GRAD))
 
-    return til_lat_lng
+    invers = np.linalg.inv(np.array([[cx[0], cx[1]], [cy[0], cy[1]]]))
+
+    def til_pt(lat, lng):
+        """Motsatt vei: (lat, lng) → PDF-punkter (x, y); virker på tabeller."""
+        e = lng * cos0 * M_PER_GRAD - cx[2]
+        n = lat * M_PER_GRAD - cy[2]
+        return invers[0, 0] * e + invers[0, 1] * n, invers[1, 0] * e + invers[1, 1] * n
+
+    return til_lat_lng, til_pt
+
+
+# ---------- Lokal retting mot Kartverkets kystlinje ----------
+# Omregningen over bommet jevnt, opptil om lag 120 m mot nord (eieren 2026-12-18: Mortholmen Ytre lå i
+# sjøen ved siden av holmen; i kommunens kart står prikken på sørvestspissen). Rundt hver plass legges
+# kommunekartets kyst (lyseblått hav, gjengitt fra PDF-en) over Kartverkets kyst (topografisk kart,
+# zoom 15), og forskyvningen der de passer best (krysskorrelasjon) flyttes plassen med. Skiller en
+# plass seg ut fra naboene (lite kyst å kjenne igjen), brukes nabolagets median.
+KART_DPI = 150
+KV_ZOOM = 15
+KV_URL = "https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png"
+KV_MAPPE = ROT / "node_modules" / ".cache" / "kartverket"
+VINDU_M = 500  # halv side i området rundt plassen
+RUTE_M = 4.0  # rutenett for sammenligningen
+MAKS_FLYTT_M = 160
+NABO_M = 3000
+MAKS_NABOAVVIK_M = 30
+# Havner en plass i sjøen etter rettingen, flyttes den til nærmeste land innen så mange meter
+# (plassene er fiske fra land: molo, nes, svaberg)
+TIL_LAND_M = 30
+
+
+def pdf_hav(bilde, px, py):
+    """Om punktene (piksler i PDF-gjengivelsen) er hav i kommunens kart (lyseblått, ca. 236,246,252)."""
+    h, w = bilde.shape[:2]
+    ok = (px >= 0) & (py >= 0) & (px < w) & (py < h)
+    ut = np.zeros(px.shape, bool)
+    p = bilde[py[ok], px[ok]]
+    ut[ok] = (p[:, 2] >= 240) & (p[:, 1] >= 232) & (p[:, 0] >= 215) & (p[:, 0] < p[:, 2])
+    return ut
+
+
+_fliser = {}
+
+
+def kv_flis(x, y):
+    nøkkel = (x, y)
+    if nøkkel not in _fliser:
+        fil = KV_MAPPE / f"{KV_ZOOM}-{x}-{y}.png"
+        if not fil.exists():
+            KV_MAPPE.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["curl", "-s", "-f", "-o", str(fil), KV_URL.format(z=KV_ZOOM, x=x, y=y)], check=True)
+        _fliser[nøkkel] = np.asarray(Image.open(fil).convert("RGB")).astype(np.int16)
+    return _fliser[nøkkel]
+
+
+def kv_vann(lat, lng):
+    """Om punktene er vann i Kartverkets kart (samme farger som erVannFarge i public/vannkart.js)."""
+    n = 2**KV_ZOOM
+    fx = (lng + 180) / 360 * n
+    fy = (1 - np.log(np.tan(np.radians(lat)) + 1 / np.cos(np.radians(lat))) / math.pi) / 2 * n
+    tx, ty = np.floor(fx).astype(int), np.floor(fy).astype(int)
+    px, py = ((fx - tx) * 256).astype(int), ((fy - ty) * 256).astype(int)
+    ut = np.zeros(lat.shape, bool)
+    for a, b in set(zip(tx.ravel().tolist(), ty.ravel().tolist())):
+        m = (tx == a) & (ty == b)
+        p = kv_flis(a, b)[py[m], px[m]]
+        r, g, bl = p[:, 0], p[:, 1], p[:, 2]
+        ut[m] = ((bl >= 245) & (g >= 220) & (bl - r >= 18) & (r <= 235)) | ((bl >= 235) & (abs(g - bl) <= 3) & (bl - r >= 15) & (r <= 230))
+    return ut
+
+
+def lokal_forskyvning(bilde, til_pt, lat, lng):
+    """(øst, nord) i meter som plassen skal flyttes for at kysten i kommunekartet passer Kartverkets."""
+    k = np.arange(-VINDU_M, VINDU_M + RUTE_M, RUTE_M)
+    øst, nord = np.meshgrid(k, -k)
+    cos0 = math.cos(math.radians(LAT0))
+    la, lo = lat + nord / M_PER_GRAD, lng + øst / (cos0 * M_PER_GRAD)
+    kv = kv_vann(la, lo)
+    x, y = til_pt(la, lo)
+    skala = KART_DPI / 72
+    pdf = pdf_hav(bilde, (x * skala).astype(int), (y * skala).astype(int))
+    a, b = kv - kv.mean(), pdf - pdf.mean()
+    kor = np.fft.fftshift(np.fft.ifft2(np.fft.fft2(a) * np.conj(np.fft.fft2(b))).real)
+    c, r = np.array(kor.shape) // 2, int(MAKS_FLYTT_M / RUTE_M)
+    vindu = kor[c[0] - r : c[0] + r + 1, c[1] - r : c[1] + r + 1]
+    i = np.unravel_index(np.argmax(vindu), vindu.shape)
+    # Rader øker mot sør: rad +1 betyr at kysten egentlig ligger lenger sør
+    return (i[1] - r) * RUTE_M, -(i[0] - r) * RUTE_M
+
+
+def til_land(lat, lng):
+    """Nærmeste punkt som ikke er vann i Kartverkets kart, innen TIL_LAND_M; ellers punktet selv."""
+    if not kv_vann(np.array([lat]), np.array([lng]))[0]:
+        return lat, lng
+    cos0 = math.cos(math.radians(LAT0))
+    k = np.arange(-TIL_LAND_M, TIL_LAND_M + 2, 2.0)
+    øst, nord = np.meshgrid(k, k)
+    avstand = np.hypot(øst, nord)
+    la, lo = lat + nord / M_PER_GRAD, lng + øst / (cos0 * M_PER_GRAD)
+    land = ~kv_vann(la, lo) & (avstand <= TIL_LAND_M)
+    if not land.any():
+        return lat, lng
+    i = np.unravel_index(np.argmin(np.where(land, avstand, np.inf)), avstand.shape)
+    return float(la[i]), float(lo[i])
+
+
+def rett_lokalt(pdf_fil, til_pt, plasser):
+    """Flytter plassene etter lokal_forskyvning; plasser som skiller seg ut fra naboene får medianen."""
+    png = KV_MAPPE.parent / f"fiskekart-{KART_DPI}"
+    subprocess.run(["pdftoppm", "-f", str(KART_SIDE + 1), "-l", str(KART_SIDE + 1), "-r", str(KART_DPI), "-singlefile", "-png", str(pdf_fil), str(png)], check=True)
+    bilde = np.asarray(Image.open(f"{png}.png").convert("RGB")).astype(np.int16)
+    flytt = {p["nr"]: lokal_forskyvning(bilde, til_pt, p["lat"], p["lng"]) for p in plasser}
+    cos0 = math.cos(math.radians(LAT0))
+    avstand = lambda p, q: math.hypot((p["lat"] - q["lat"]) * M_PER_GRAD, (p["lng"] - q["lng"]) * M_PER_GRAD * cos0)
+    nabo_median = 0
+    for p in plasser:
+        naboer = [flytt[q["nr"]] for q in plasser if q is not p and avstand(p, q) < NABO_M]
+        dx, dn = flytt[p["nr"]]
+        if naboer:
+            mx, mn = float(np.median([n[0] for n in naboer])), float(np.median([n[1] for n in naboer]))
+            if math.hypot(dx - mx, dn - mn) > MAKS_NABOAVVIK_M:
+                dx, dn = mx, mn
+                nabo_median += 1
+        lat, lng = p["lat"] + dn / M_PER_GRAD, p["lng"] + dx / (cos0 * M_PER_GRAD)
+        lat, lng = til_land(lat, lng)
+        p["lat"], p["lng"] = round(lat, 6), round(lng, 6)
+    snitt = np.mean([math.hypot(*v) for v in flytt.values()])
+    print(f"Lokal retting: flyttet i snitt {snitt:.0f} m; {nabo_median} plasser fikk nabolagets median", file=sys.stderr)
 
 
 def main():
@@ -160,7 +289,7 @@ def main():
     rader = les_tabell(pdf_fil)
     fisker = tall_på_fisk(side)
     prikker = sjø_prikker(side, fisker)
-    til_lat_lng = tilpasning(side, fisker)
+    til_lat_lng, til_pt = tilpasning(side, fisker)
     plasser, uten = [], []
     brukt = set()
     for r in rader:
@@ -170,6 +299,7 @@ def main():
         brukt.add(r["nr"])
         lat, lng = til_lat_lng(*prikker[r["nr"]])
         plasser.append({"id": f"sjo-{r['nr']}", "nr": r["nr"], "navn": r["navn"], "adkomst": r["adkomst"], "annet": r["annet"], "lat": round(lat, 6), "lng": round(lng, 6)})
+    rett_lokalt(pdf_fil, til_pt, plasser)
     UT.write_text(json.dumps({"kilde": PDF_URL, "plasser": plasser}, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
     print(f"{len(plasser)} sjøfiskeplasser til {UT.relative_to(ROT)}", file=sys.stderr)
     if uten:
