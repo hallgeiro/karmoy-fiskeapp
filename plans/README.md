@@ -24,4 +24,5 @@ Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen
 | [Rydding: dele store filer, veien ett sted](rydding.md) | Forslag – venter på eieren |
 | [Turer og topper: turstier, gåtur A–B, 3D](turer.md) | Pågår: del A (turstier) ferdig (v1.0.250), B–D venter |
 | [Sjøfiske fra land: velg ferskvann eller sjø](sjofiske.md) | Pågår: plassene og tillegget ferdig (v1.0.187) |
+| [Felles artsmeldinger: arter brukerne får, synlige for alle](felles-artsmeldinger.md) | Forslag – venter på eieren (krever server) |
 | Flere kommuner på Haugalandet | Flyttet til eget repo, [haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp) |
