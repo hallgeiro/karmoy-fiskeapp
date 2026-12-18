@@ -9,7 +9,8 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   øye med pupill, gjellelokk og sidelinje, og artstrekk som ørretens røde prikker, laksens kløftede
   hale, røyas oransje buk og hvite finnekanter, gjeddas andenebb-snute, abborens striper og
   oransje finner, ålens finnekant og karpens skjell og skjeggtråder. Finner og haler er avrundet.
-  Stingsild har fått egen tegning med de tre ryggpiggene, bukpigg og beinplater langs sida.
+  Stingsild har fått egen tegning med de tre ryggpiggene, bukpigg, beinplater langs sida og
+  olivenbrun, flekkete rygg over sølvblanke sider.
 
 - **2026.12.18** (v1.0.161):
   3D: når du stopper «Fly rundt», blir kameravinkelen stående, så du kan se på vannet og terrenget

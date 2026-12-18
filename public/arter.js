@@ -62,7 +62,7 @@ const FARGER = {
 	abbor: { rygg: "#3f5018", side: "#8b9e3c", buk: "#ebe6bd" },
 	ål: { rygg: "#332d1f", side: "#6d6143", buk: "#cdc192" },
 	karpe: { rygg: "#5e4614", side: "#b48a36", buk: "#efdc98" },
-	stingsild: { rygg: "#36503f", side: "#8ea596", buk: "#eef1ea" },
+	stingsild: { rygg: "#45431f", side: "#b2b192", buk: "#f4f3ec" },
 	fisk: { rygg: "#2f4c63", side: "#6d8da5", buk: "#e1e9ef" },
 };
 
@@ -144,19 +144,22 @@ const SILHUETT = {
 	// Trepigget stingsild: liten, spiss snute, tre frie pigger foran ryggfinnen, bukpigg,
 	// beinplater langs sida og en svært tynn halerot.
 	stingsild: (id) => `${overgang(id, FARGER.stingsild)}
-		${finne("M32.5 14.4 Q35 7 37.2 2.8 Q38 2.2 37.9 3.4 L37.4 14 Z", "#4f6656")}
-		${finne("M45 14 Q47.5 7.5 49.6 3.8 Q50.4 3.2 50.3 4.4 L49.8 14.4 Z", "#4f6656")}
-		${finne("M58 15.6 Q59.6 12.5 61 10.8 Q61.7 10.4 61.6 11.4 L61.6 16.4 Z", "#4f6656")}
-		${finne("M64 17 C68 12.8 75 12.6 80.5 17 Q82.6 18.8 83.8 21 Z", "#4f6656", [[68, 16.5, 69.5, 14], [73, 17.5, 74.5, 14], [78, 19, 79.5, 16.5]])}
-		${finne("M64 33 C68 37.4 75 37.6 80.5 33 Q82.6 31.2 83.8 29.5 Z", "#4f6656", [[68, 33.5, 69.5, 36], [73, 33, 74.5, 36.3]])}
-		${finne("M99.5 24.3 C103.5 21 107.5 18.6 111.6 17.6 Q114.6 17 114.3 20 L113.2 26 L114.3 32 Q114.6 35 111.6 34.4 C107.5 33.4 103.5 31 99.5 27.7 Z", "#5d7666", [[101.5, 25, 112, 19.5], [101.5, 26, 112.5, 26], [101.5, 27, 112, 32.5]], 0.85)}
+		${finne("M32.5 14.4 Q35 7 37.2 2.8 Q38 2.2 37.9 3.4 L37.4 14 Z", "#6b6740")}
+		${finne("M45 14 Q47.5 7.5 49.6 3.8 Q50.4 3.2 50.3 4.4 L49.8 14.4 Z", "#6b6740")}
+		${finne("M58 15.6 Q59.6 12.5 61 10.8 Q61.7 10.4 61.6 11.4 L61.6 16.4 Z", "#6b6740")}
+		${finne("M64 17 C68 12.8 75 12.6 80.5 17 Q82.6 18.8 83.8 21 Z", "#6b6740", [[68, 16.5, 69.5, 14], [73, 17.5, 74.5, 14], [78, 19, 79.5, 16.5]])}
+		${finne("M64 33 C68 37.4 75 37.6 80.5 33 Q82.6 31.2 83.8 29.5 Z", "#6b6740", [[68, 33.5, 69.5, 36], [73, 33, 74.5, 36.3]])}
+		${finne("M99.5 24.3 C103.5 21 107.5 18.6 111.6 17.6 Q114.6 17 114.3 20 L113.2 26 L114.3 32 Q114.6 35 111.6 34.4 C107.5 33.4 103.5 31 99.5 27.7 Z", "#7a7550", [[101.5, 25, 112, 19.5], [101.5, 26, 112.5, 26], [101.5, 27, 112, 32.5]], 0.85)}
 		${kropp(id, "M4 26 C8 19 18 15 32 14 C48 13 62 16 74 20 C82 22.5 90 24 100 24.3 L100 27.7 C90 28 82 29.5 74 31 C62 34 48 37 32 37 C18 36.5 8 32 4 26 Z", FARGER.stingsild.rygg)}
 		${[30, 35, 40, 45, 50, 55, 60]
 			.map((x, i) => `<path d="M${x} ${18 + i * 0.3} q1.4 ${7 - i * 0.5} 0 ${14 - i * 1.2}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".7"/>`)
 			.join("")}
+		${[[29, 17.2, 3, 1.6], [40, 16.4, 2.2, 1.3], [51, 16.8, 3.4, 1.8], [63, 18.6, 2.6, 1.4], [73, 21, 2.2, 1.1], [45, 20.2, 1.8, 1.2], [58, 21.4, 2, 1.1]]
+			.map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#2b2913" fill-opacity=".32"/>`)
+			.join("")}
 		${sidelinje("M20 24.5 C44 23.6 70 24.4 98 26")}
-		${finne("M37.5 35.6 Q42 38.6 46 42.2 Q47 43.2 45.6 43 Q41.6 40.6 36.6 37.2 Z", "#4f6656")}
-		${finne("M24 30 Q29.5 31.6 33.4 35 Q34.2 36.4 32.4 36 Q27.6 34.6 23.4 32.2 Z", "#8ea596", [[26, 31.4, 31.5, 34.6]])}
+		${finne("M37.5 35.6 Q42 38.6 46 42.2 Q47 43.2 45.6 43 Q41.6 40.6 36.6 37.2 Z", "#6b6740")}
+		${finne("M24 30 Q29.5 31.6 33.4 35 Q34.2 36.4 32.4 36 Q27.6 34.6 23.4 32.2 Z", "#b3ae86", [[26, 31.4, 31.5, 34.6]])}
 		${hode("M19 17.5 Q24 25.5 19.5 34", "M4.4 26.3 L10 27.3")}
 		${øye(12.5, 23, 2.6)}`,
 	fisk: (id) => `${overgang(id, FARGER.fisk)}
@@ -171,7 +174,7 @@ const SILHUETT = {
 };
 
 /** Hovedfarge per art (brukes som currentColor og i fallback) – mellomtoner som synes i lyst og mørkt tema. */
-const FARGE = { ørret: "#8a7340", røye: "#b0563a", laks: "#6d7f8f", gjedde: "#5f7d3a", abbor: "#6f7f2a", ål: "#8a7a5c", karpe: "#a07d2c", stingsild: "#5f7d6a", fisk: "#4f6f86" };
+const FARGE = { ørret: "#8a7340", røye: "#b0563a", laks: "#6d7f8f", gjedde: "#5f7d3a", abbor: "#6f7f2a", ål: "#8a7a5c", karpe: "#a07d2c", stingsild: "#7d7a52", fisk: "#4f6f86" };
 
 /** Relativ størrelse: gjedde og laks størst, karpe og stingsild minst, de andre i midten. */
 const STØRRELSE = { gjedde: 1, laks: 1, ørret: 0.6, røye: 0.6, abbor: 0.6, ål: 0.6, fisk: 0.6, karpe: 0.4, stingsild: 0.4 };
