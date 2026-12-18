@@ -109,7 +109,7 @@ Sjøfiske fra land som tillegg gjort i v1.0.187 (ikke bekreftet av eieren): 96 p
 av/på i Tegnforklaringen. Plan [sjøfiske](../plans/sjofiske.md) (del 3 logg og 4 tidevann venter).
 Varaneset (dobbelt nr. 65 i tabellen) er utelatt.
 Logg på sjøplasser gjort i v1.0.189 (ikke bekreftet av eieren). 3D for sjøplassene gjort i v1.0.196 (ikke bekreftet). Posisjonene rettet mot Kartverkets kyst i v1.0.200 (eieren fant
-Mortholmen Ytre i sjøen).
+Mortholmen Ytre i sjøen). Flo og fjære i infoboksen for sjøplassene i v1.0.212 (Kartverket).
 Neste: tegninger og animasjoner for sjøartene (eieren ba om det).
 
 **Bekreftet av eieren i kveld:** den stiplede streken over sjøen sør for Kopervik er borte (PR #59).

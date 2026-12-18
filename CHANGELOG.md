@@ -4,11 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.18** (v1.0.212):
+- **2026.12.18** (v1.0.NESTE):
   Fiskevak: så lenge et vann står åpent i kartet eller i 3D, dukker et enkelt ringsett opp et
   tilfeldig sted i vannet med ujevne mellomrom (noen sekunder til vel ti), som fisk som vaker.
   Stopper når infoboksen lukkes eller et annet vann velges. Ved sjøfiskeplassene (kart og 3D) ruller
   bølger inn mot land (utkast, utformingen er ikke bestemt ennå). Ikke ved redusert bevegelse.
+
+- **2026.12.18** (v1.0.212):
+  Flo og fjære for sjøfiskeplassene: infoboksen viser de neste fire flo- og fjæretidene med høyde for
+  akkurat den plassen, fra Kartverkets vannstandstjeneste (beregnet). Tidevannet er lite her (rundt
+  30 cm ved Mortholmen), og teksten sier det. Siste svar lagres, så tidene vises også uten nett.
 
 - **2026.12.18** (v1.0.206):
   Ringene i vannet kommer nå også i 3D: når kameraet har kommet fram til vannet, brer ujevne ringer

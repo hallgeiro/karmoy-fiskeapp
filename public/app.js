@@ -11,6 +11,7 @@ import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRutevalg, innenforOmrådet, la
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
 import { SJØ_KILDER, lastSjøplasser, sjøInfoHtml, sjøReglerHtml } from "/sjofiske.js";
+import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import {
 	antallFor, eksporterBackup, erfaringerHtml, fangsterHtml, importerBackup, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -644,6 +645,7 @@ function åpneSjø(p, fane = "info") {
 	const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${p.lat}&lon=${p.lng}&markerLat=${p.lat}&markerLon=${p.lng}`;
 	const info = `
+		<section class="sjo-tidevann" aria-label="Flo og fjære"><h3>Flo og fjære</h3><div data-tidevann><p class="muted">Henter fra Kartverket …</p></div></section>
 		${sjøInfoHtml(p)}
 		${veiValgHtml(p)}
 		<div class="actions">
@@ -668,6 +670,10 @@ function åpneSjø(p, fane = "info") {
 		<div class="fane-innhold" role="tabpanel" data-panel="fangster" hidden></div>`;
 	visFane(fane);
 	oppdaterAntall(p);
+	hentTidevann(p).then((data) => {
+		const el = $("#sheet-content [data-tidevann]");
+		if (el && åpentVann === p) el.innerHTML = tidevannHtml(data);
+	});
 	const sheet = $("#sheet");
 	sheet.hidden = false;
 	sheet.scrollTop = 0;
