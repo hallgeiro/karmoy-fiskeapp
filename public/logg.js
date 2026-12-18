@@ -1,8 +1,8 @@
 // Personlig fiskedagbok: fangster og erfaringer per vann, med bilder.
 // Alt lagres lokalt i nettleseren (SQLite + OPFS) og virker offline.
 import { esc, målAv, vekt, visDato } from "/felles.js";
-import { batch, eksporterDb, lagreBildefil, query, run } from "/db.js";
-import { alleBilder, bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
+import { query, run } from "/db.js";
+import { bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { beregnMerker, målFremdrift, statistikk, årMedData, årsoppsummering } from "/merker.js";
 import { SJØ_ARTER, underMinstemål } from "/sjofiske.js";
@@ -62,7 +62,7 @@ function visHåv(art) {
 // ---------- Backup-påminnelse ----------
 // meta.sist_endret settes ved hver endring i loggen, meta.sist_backup ved eksport.
 // Er det endret etter siste backup, vises et varselikon på «Min logg».
-const settMeta = (nøkkel, verdi) => run("INSERT OR REPLACE INTO meta (nokkel, verdi) VALUES (?, ?)", [nøkkel, verdi]);
+export const settMeta = (nøkkel, verdi) => run("INSERT OR REPLACE INTO meta (nokkel, verdi) VALUES (?, ?)", [nøkkel, verdi]);
 
 export async function backupStatus() {
 	const rader = await query("SELECT nokkel, verdi FROM meta WHERE nokkel IN ('sist_endret', 'sist_backup')");
@@ -91,7 +91,7 @@ const siden = (iso) => {
 };
 
 let bedtOmVarigLagring = false;
-async function beOmVarigLagring() {
+export async function beOmVarigLagring() {
 	// Ber nettleseren om ikke å slette dataene ved lite plass (særlig viktig på mobil)
 	if (bedtOmVarigLagring || !navigator.storage?.persist) return;
 	bedtOmVarigLagring = true;
@@ -847,124 +847,4 @@ async function visLagringsinfo(el) {
 		/* ikke støttet */
 	}
 	el.textContent = deler.join(" ");
-}
-
-// ---------- Backup (.zip) ----------
-let jszipLaster;
-function lastJSZip() {
-	if (window.JSZip) return Promise.resolve(window.JSZip);
-	jszipLaster ??= new Promise((løs, avvis) => {
-		const s = Object.assign(document.createElement("script"), { src: "/vendor/jszip/jszip.min.js" });
-		s.onload = () => løs(window.JSZip);
-		s.onerror = () => avvis(new Error("Klarte ikke laste zip-biblioteket"));
-		document.head.append(s);
-	});
-	return jszipLaster;
-}
-
-export async function eksporterBackup() {
-	const JSZip = await lastJSZip();
-	const [fangster, erfaringer, egneSoner, målRader, bilder, dbBytes] = await Promise.all([
-		query("SELECT * FROM fangster ORDER BY id"),
-		query("SELECT * FROM erfaringer ORDER BY id"),
-		query("SELECT * FROM egne_soner ORDER BY vann_id"),
-		query("SELECT nokkel, verdi FROM meta WHERE nokkel GLOB 'maal:*'"),
-		alleBilder(),
-		eksporterDb(),
-	]);
-	const zip = new JSZip();
-	const nå = new Date();
-	zip.file(
-		"fiskedagbok.json",
-		JSON.stringify(
-			{ app: "Karmøy Fiskevann", format: 2, eksportert: nå.toISOString(), fangster, erfaringer, egneSoner, mål: Object.fromEntries(målRader.map((r) => [r.nokkel.slice(5), r.verdi])) },
-			null,
-			2,
-		),
-	);
-	zip.file("karmoy.sqlite3", dbBytes);
-	const mappe = zip.folder("bilder");
-	for (const b of bilder) mappe.file(b.navn, b.fil);
-	zip.file(
-		"LES-MEG.txt",
-		[
-			"Backup av fiskedagboka fra Karmøy Fiskevann.",
-			"",
-			"fiskedagbok.json – fangster, erfaringer, egne sonemerkinger og sesongmål (brukes ved gjenoppretting i appen)",
-			"karmoy.sqlite3   – hele SQLite-databasen (kan åpnes med f.eks. DB Browser for SQLite)",
-			"bilder/          – bildene (JPEG)",
-			"",
-			"Gjenopprett: Min logg → «Gjenopprett fra backup» og velg denne zip-fila.",
-		].join("\n"),
-	);
-	const blob = await zip.generateAsync({ type: "blob", compression: "STORE" }); // JPEG er allerede komprimert
-	const navn = `karmoy-fiskedagbok-${nå.toISOString().slice(0, 10)}.zip`;
-	const fil = new File([blob], navn, { type: "application/zip" });
-	const url = URL.createObjectURL(fil);
-	Object.assign(document.createElement("a"), { href: url, download: navn }).click();
-	setTimeout(() => URL.revokeObjectURL(url), 60_000);
-	await settMeta("sist_backup", new Date().toISOString());
-	await oppdaterBackupVarsel();
-	if (!$("#logg").hidden) await visMinLogg();
-	ctx.toast(`Backup laget: ${fangster.length} fangster, ${erfaringer.length} erfaringer, ${egneSoner.length} egne sonemerkinger, ${bilder.length} bilder.`, 6000);
-}
-
-const FANGST_KOL = ["id", "vann_id", "vann_navn", "dato", "art", "vekt_gram", "lengde_cm", "redskap", "vaer_vind", "lat", "lng", "bilde_filnavn", "notat", "opprettet"];
-const EGEN_SONE_KOL = ["vann_id", "sone", "kilde", "opprettet"];
-const ERFARING_KOL = ["id", "vann_id", "vann_navn", "dato", "tittel", "tekst", "vindretning_tips", "bilde_filnavn", "opprettet"];
-const TRYGT_FILNAVN = /^[a-z0-9_-]+\.(jpe?g|png|webp)$/i;
-
-export async function importerBackup(fil) {
-	const JSZip = await lastJSZip();
-	const zip = await JSZip.loadAsync(fil);
-	const json = zip.file("fiskedagbok.json");
-	if (!json) throw new Error("Fila er ikke en backup fra denne appen (mangler fiskedagbok.json).");
-	const data = JSON.parse(await json.async("string"));
-	if (!Array.isArray(data.fangster) || !Array.isArray(data.erfaringer)) throw new Error("Ugyldig backup.");
-	// Backup fra før sonemerkinger fantes (format 1) har ikke egneSoner – da beholdes dagens merkinger
-	const egneSoner = Array.isArray(data.egneSoner) ? data.egneSoner : null;
-	// Sesongmål kom senere; eldre backuper har dem ikke, og da beholdes dagens mål
-	const mål = data.mål && typeof data.mål === "object" ? Object.entries(data.mål).filter(([år, v]) => /^\d{4}$/.test(år) && typeof v === "string") : null;
-	const [{ n }] = await query(
-		"SELECT (SELECT COUNT(*) FROM fangster) + (SELECT COUNT(*) FROM erfaringer)" + (egneSoner ? " + (SELECT COUNT(*) FROM egne_soner)" : "") + " AS n",
-	);
-	if (
-		!confirm(
-			`Gjenopprette ${data.fangster.length} fangster, ${data.erfaringer.length} erfaringer` +
-				(egneSoner ? ` og ${egneSoner.length} egne sonemerkinger` : "") +
-				` fra ${visDato(data.eksportert?.slice(0, 10))}?` +
-				(n ? `\n\nDette erstatter de ${n} oppføringene som ligger på denne enheten nå.` : ""),
-		)
-	)
-		return;
-
-	// Bildene først, så databasen (én transaksjon)
-	const iBackup = new Set();
-	for (const f of Object.values(zip.files)) {
-		const navn = f.name.replace(/^bilder\//, "");
-		if (f.dir || !f.name.startsWith("bilder/") || !TRYGT_FILNAVN.test(navn)) continue;
-		await lagreBildefil(navn, await f.async("blob"));
-		iBackup.add(navn);
-	}
-	const ins = (tabell, kol, r) => ({ sql: `INSERT INTO ${tabell} (${kol.join(", ")}) VALUES (${kol.map(() => "?").join(", ")})`, bind: kol.map((k) => r[k] ?? null) });
-	await batch([
-		{ sql: "DELETE FROM fangster" },
-		{ sql: "DELETE FROM erfaringer" },
-		...data.fangster.map((r) => ins("fangster", FANGST_KOL, r)),
-		...data.erfaringer.map((r) => ins("erfaringer", ERFARING_KOL, r)),
-		...(egneSoner ? [{ sql: "DELETE FROM egne_soner" }, ...egneSoner.map((r) => ins("egne_soner", EGEN_SONE_KOL, r))] : []),
-		...(mål ? [{ sql: "DELETE FROM meta WHERE nokkel GLOB 'maal:*'" }, ...mål.map(([år, v]) => ({ sql: "INSERT INTO meta (nokkel, verdi) VALUES (?, ?)", bind: [`maal:${år}`, v] }))] : []),
-	]);
-	// Rydd bort bilder som ikke hører til den gjenopprettede loggen
-	for (const b of await alleBilder()) if (!iBackup.has(b.navn)) await slettBilde(b.navn).catch(() => {});
-	beOmVarigLagring();
-	const nå = new Date().toISOString();
-	await settMeta("sist_endret", nå);
-	await settMeta("sist_backup", nå);
-	await oppdaterBackupVarsel();
-	ctx.toast(
-		`Gjenopprettet ${data.fangster.length} fangster, ${data.erfaringer.length} erfaringer` + (egneSoner ? ` og ${egneSoner.length} sonemerkinger.` : "."),
-		6000,
-	);
-	await ctx.påEndring();
 }

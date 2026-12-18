@@ -12,12 +12,13 @@ import { lagVeivalg } from "/veivalg.js";
 import { visFisketider } from "/fisketider.js";
 import { lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { reglerHtml } from "/regler.js";
+import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { TUR_FARGE, TUR_KANT, lagreVisTurer, lastTurer, punkterFor, turInfoHtml, turLenkerHtml, turNavn, visTurerValgt } from "/turer.js";
 import {
-	antallFor, eksporterBackup, erfaringerHtml, fangsterHtml, importerBackup, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
+	antallFor, erfaringerHtml, fangsterHtml, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
 } from "/logg.js";
 
@@ -781,14 +782,14 @@ document.addEventListener("click", (e) => {
 	if (e.target.closest("[data-eksporter]")) {
 		const knapp = e.target.closest("[data-eksporter]");
 		knapp.disabled = true;
-		eksporterBackup()
+		eksporterBackup({ toast })
 			.catch((err) => toast(`Backup feilet: ${err.message}`, 8000))
 			.finally(() => (knapp.disabled = false));
 	}
 });
 document.addEventListener("change", (e) => {
 	if (!e.target.matches("[data-importer]") || !e.target.files[0]) return;
-	importerBackup(e.target.files[0]).catch((err) => toast(`Gjenoppretting feilet: ${err.message}`, 8000));
+	importerBackup(e.target.files[0], { toast, påEndring }).catch((err) => toast(`Gjenoppretting feilet: ${err.message}`, 8000));
 	e.target.value = "";
 });
 
