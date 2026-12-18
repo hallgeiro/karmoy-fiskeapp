@@ -8,6 +8,14 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: plan for felles artsmeldinger
+
+Sjøfiskene (PR #93) er live i v1.0.257. Eieren vil at arter man får (f.eks. sei på en lyrplass) skal
+vises for alle, ikke bare i egen logg. Det krever en server for første gang, så det er skrevet som en
+plan: [plans/felles-artsmeldinger.md](../plans/felles-artsmeldinger.md) (anbefalt: valgfri deling av
+bare art, sted og dag til en liten Cloudflare Worker med D1, vist etter minst to meldinger, merket
+«Meldt av brukere»). **Venter på eieren:** svar på de fire spørsmålene nederst i planen.
+
 ## Oppsummering 2026-12-18: sjøfiskene får tegninger
 
 **Gjort (gren `claude/sjoarter`, v1.0.254):** sjekket først at sjøartene ikke var under arbeid i den
