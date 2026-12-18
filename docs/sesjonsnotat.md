@@ -40,6 +40,15 @@ sammenslåing). **Ikke testet på ekte telefon:** alt over.
   i sjøen må ikke regnes som land (sjekk lyshet, se `sjopynt.js`-historikk).
 - Animasjoner: bruk `translate3d`/`will-change` og unngå `filter` på ting som beveger seg (måken hakket).
 
+## Oppsummering 2026-12-18: Telltur og UT.no sjekket
+
+**Live:** topper og topptelling, v1.0.288 (PR #106). **Ikke bekreftet av eieren.**
+- Eieren spurte om Telltur-topper og UT.no. Funn i plans/turer.md («Telltur, StikkUT og UT.no»):
+  UT.no sitt åpne API har bare DNT-hytter; telltur.no har utgått sertifikat; kommunen viser til
+  StikkUT. Ingen Telltur-data i appen.
+- **Venter på eieren:** hvilken vei for Telltur-postene, og om de 244 haugene skal være med.
+- Skymiljøet «om-sorg» fikk telltur.no, www.telltur.no, api.ut.no og hjelp.ut.no (eieren godkjente).
+
 ## Oppsummering 2026-12-18: topper og topptelling (turplan del D)
 
 **Gren `claude/topper`, v1.0.287** (PR-nummer og om den er live: se CHANGELOG og GitHub).
