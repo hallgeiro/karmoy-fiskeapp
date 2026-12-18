@@ -62,6 +62,10 @@ Det opprinnelige forslaget:
 Fangstlista får sjøarter (torsk, lyr, sei, makrell, flyndre, leppefisk, sjøørret). Minstemålet vises
 der det finnes.
 
+Fra v1.0.198: sjøplassene (og dermed sjøartene) står bare i skjemaet når tillegget er slått på i
+kartet, eller når fangsten allerede hører til en sjøplass (eieren: «Sjøfiskeartene trenger bare vise
+dersom sjøfiske er valgt i kartfanen»).
+
 ### 3b. 3D for sjøplassene – GJORT (v1.0.196)
 `/3d.html?vann=sjo-<nr>` laster sjøplassene (`lastSjøplasser`), mørkeblå markør, status «Sjøfiskeplass
 nr. N – gratis fra land», nabolapper for de nærmeste sjøplassene, «Veien» med én rute rett til

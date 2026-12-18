@@ -13,7 +13,7 @@ const ARTER = ["Ørret", "Røye", "Gjedde", "Abbor", "Sjøørret", "Laks", "Ål"
 const REDSKAP = ["Sluk", "Spinner", "Wobbler", "Mark", "Mark og dupp", "Flue", "Jig", "Mais/deig"];
 const VINDRETNING = ["Nord", "Nordøst", "Øst", "Sørøst", "Sør", "Sørvest", "Vest", "Nordvest", "Vindstille"];
 
-let ctx; // { map, vann: Map<id, vann>, åpneVann, toast, lagring, påEndring }
+let ctx; // { map, vann: Map<id, vann>, åpneVann, toast, lagring, påEndring, visSjø }
 let fangstLag = null;
 
 // ---------- Små hjelpere ----------
@@ -235,12 +235,14 @@ function vannValg(valgtId, rad = null) {
 	const merke = (v) => (v.status.startsWith("forbud") ? " (forbud)" : v.status === "fiskekort" ? " (fiskekort)" : "");
 	const foreldreløs = rad?.vann_id && !ctx.vann.has(rad.vann_id);
 	const valg = (v) => `<option value="${esc(v.id)}"${v.id === valgtId ? " selected" : ""}>${esc(v.navn + (v.sjø ? "" : merke(v)))}</option>`;
-	const sjø = liste.filter((v) => v.sjø);
-	// Sjøfiskeplassene (tillegg) i egen gruppe etter ferskvannene
+	// Sjøfiskeplassene (tillegg) i egen gruppe etter ferskvannene, bare når sjøfiske er slått på i
+	// kartet (eieren 2026-12-18) – eller når fangsten allerede hører til en sjøplass
+	const medSjø = ctx.visSjø?.() || ctx.vann.get(valgtId)?.sjø || ctx.vann.get(rad?.vann_id)?.sjø;
+	const sjø = medSjø ? liste.filter((v) => v.sjø) : [];
 	return `<select name="vann_id">
 		<option value="">Annet / ikke på kartet</option>
 		${foreldreløs ? `<option value="${esc(rad.vann_id)}" selected>${esc(rad.vann_navn ?? "Ukjent vann")} (ikke på kartet lenger)</option>` : ""}
-		${sjø.length ? `<optgroup label="Ferskvann">${liste.filter((v) => !v.sjø).map(valg).join("")}</optgroup><optgroup label="Sjøfiske fra land">${sjø.map(valg).join("")}</optgroup>` : liste.map(valg).join("")}
+		${sjø.length ? `<optgroup label="Ferskvann">${liste.filter((v) => !v.sjø).map(valg).join("")}</optgroup><optgroup label="Sjøfiske fra land">${sjø.map(valg).join("")}</optgroup>` : liste.filter((v) => !v.sjø).map(valg).join("")}
 	</select>`;
 }
 

@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.198):
+  Sjøfiskeplassene og sjøartene står bare i loggskjemaet når «Sjøfiske fra land» er slått på i
+  Tegnforklaringen. Fangster du alt har logget på en sjøplass, kan fortsatt redigeres og vises.
+
 - **2026.12.18** (v1.0.196):
   «Se i 3D» for sjøfiskeplassene: infoboksen har knappen, og 3D viser plassen med «Veien»
   (rute rett til plassen), «Fly veien» og «Fly rundt». Lappene rundt er de nærmeste sjøplassene,
