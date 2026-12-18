@@ -9,6 +9,12 @@
 Når noen får en art på et sted (sjøplass eller vann), skal arten kunne vises for **alle** brukere der,
 ikke bare i egen logg. Eksempel: sei logget på en plass der kommunens tekst bare nevner lyr.
 
+Eieren igjen 2026-12-18: egne fangster skal på sikt inn i appens **felles data**, ikke bare som egen
+erfaring. Eksempler: en **laks i et ferskvann** der laks ikke er registrert før (verken i kommunens kart
+eller GBIF), eller en **sjøart på en sjøplass** der den ikke er nevnt. Altså både vannene og sjøplassene,
+og arten skal da vises i artslista for stedet for alle brukere, tydelig merket som meldt av brukere og
+ikke som kommunens eller GBIFs data. Krever server og database (forslaget under).
+
 ## Hvordan det er i dag
 
 - Appen er bare statiske filer på Cloudflare (`wrangler.jsonc`: «det finnes ingen server-API»).
