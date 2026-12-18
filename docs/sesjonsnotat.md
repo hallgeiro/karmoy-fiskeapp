@@ -37,8 +37,12 @@ infoboksen tar med ruta når den vises til det vannet. 3D leser `?fra=lng,lat&ru
 **Testet:** `npx vitest run` (125), `npx playwright test` (28, to nye sjekker), ekte Esri-ruter fra
 Kopervik til Røyningsvatnet: rute 2 av 3 («fra sørøst») i kartet ga samme rute og «Fly veien» i 3D,
 390 px og 1280 px, lys og mørk, konsollen uten feil. **Ikke testet på iPad eller telefon.**
-**Venter:** turplanen (se «Turer og topper» i `plans/mindre.md`): kildene sjekkes og planen vises
-eieren før noe bygges.
+**Live:** v1.0.217 (PR #83), sjekket med `versjon.json`. Ikke bekreftet av eieren.
+**Turplanen** står i `plans/turer.md` (PR #84) og venter på eieren. Kildene er sjekket: Kartverkets
+Turrutebasen har om lag 62 km merkede fotruter på Karmøy (CC BY 4.0, CORS `*`). UT.no, Stikk UT!
+og Peakbook kan bare lenkes til. Kommunens turkart er en WMS fra Norkart uten oppgitte vilkår.
+For å lese kildene ble overpass-api.de, wfs.geonorge.no, ut.no og kommunekart.com lagt til i
+miljøet «om-sorg» (eieren godkjente). Overpass svarte likevel ikke.
 
 ## Oppsummering 2026-12-18: ringer i vannet også i 3D
 

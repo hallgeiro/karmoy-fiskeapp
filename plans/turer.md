@@ -1,0 +1,73 @@
+# Turer og topper: turstier, gåtur fra A til B, og ruta i 3D
+
+> **Status: PLANLAGT – 2026-12-18.** Venter på eieren. Ingenting er bygget.
+
+## Hva eieren ønsker (2026-12-18)
+
+1. Et valg for **populære turer, toppturer og topptellinger**, som et tillegg slik sjøfiske er.
+2. En **gåtur fra A til B på stier**, for eksempel Åkrehamn–Kopervik, med de fjellene og vannene du
+   vil innom underveis.
+3. **To steder trykket rett i kartet**, for eksempel fra Stiklevatnet til Mjåvatnet (vest).
+4. Ruta skal kunne vises **i 3D og flys** som «Fly veien».
+
+Ferskvannsfiske er fortsatt hovedsaken. Turer blir et tillegg som slås på i tegnforklaringen.
+
+## Hva kildene har (sjekket 2026-12-18)
+
+| Kilde | Hva som finnes for Karmøy | Kan appen bruke det? |
+|---|---|---|
+| **Kartverket, Turrutebasen** (WFS `wfs.geonorge.no/skwms1/wfs.turogfriluftsruter`) | 411 deler fotrute i boksen rundt Karmøy, om lag **62 km i Karmøy**: Fotvatnet rundt (4,5 km), Rossavatnet (3,3), Gamle kjerkeveg (3,2), Kjerringtuva (2,7), Per Evan stien (2,0), Grodvatnet (1,4), Rambaskårfjellet (1,2), Til Revadalen, Sivstjernet, Sivet+omegatoppen og 41 km uten navn (mest rundt Kopervik og Stangeland). Felter: merking, gradering, vedlikeholdsansvarlig (f.eks. Kvalavåg turlag), rutetype. 9 infopunkter. Resten av boksen er Haugesund (Kvalarunden, Brakahaug, Varøy). | **Ja.** CC BY 4.0, CORS `*`, ingen nøkkel. Svaret er GML; hentes med et importskript og lagres som `public/data/turer.json`, så det virker uten nett. |
+| **Kartverket, stedsnavn (SSR)** (`ws.geonorge.no/stedsnavn`, brukes allerede) | Navn og punkt for høyder: 4 «Fjell» (Arareil, Spannavarden, Storesåt, Trånesveiv), 44 «Ås», 13 «Høyde», 6 «Hei», 3 «Varde» og 244 «Haug». **Ingen høyde i meter.** | **Ja**, CC BY 4.0. «Haug» kan også være gravhauger, så de tas ikke med uten videre. Høyden kan leses av høydedataene appen bruker i 3D og merkes «beregnet fra høydedata». |
+| **Karmøy kommune**, turkartet i Kommunekart (`kommunekart.com/klient/karmøy/turstier`) | Merkede stier som blå linjer. Kartet henter lagene fra Norkarts kartbildetjeneste `wms.gisline.no/wms-Karmoy`. | **Uavklart.** Bare kartbilder, ingen data, og ingen vilkår er oppgitt. Trolig samme stier som i Turrutebasen. Må spørre kommunen før vi viser lagene. Lenke til kartet er greit. |
+| **karmoy.kommune.no** («Jeg vil ut på tur») | Lenker til turkartet, Stikk UT!, UT.no og visitkarmoy.no. Ingen toppturkampanje funnet. | Bare lenker. |
+| **UT.no (DNT)** | Turforslag for Karmøy, blant annet Tronefjell og Spannavarden, og Burmavegen–Røyningsbu–Skudeneshavn. Siden bygges med JavaScript; `robots.txt` stenger GPX-sporene. Det åpne API-et (Nasjonal turbase) er lagt ned. | **Bare lenker.** Ingen åpen lisens. Turbeskrivelser og spor skal ikke kopieres. |
+| **Stikk UT!** og **Peakbook** | Turmål og topptellinger, brukerskapt innhold. Fant ingen API eller åpen lisens. | **Bare lenker.** Topptelling i appen blir dine egne merker. |
+| **OpenStreetMap** (stier, `natural=peak` med høyde) | **Ikke sjekket.** Overpass svarte ikke fra skyøkta i dag; importskriptet for vann bruker Overpass og har virket før. | Trolig ja (ODbL). Sjekkes før del C hvis kartbildet ikke holder. |
+
+## Forslag, i den rekkefølgen jeg ville gjort dem
+
+### A. Turstier som tillegg i kartet (liten–middels)
+- Ny rad i tegnforklaringen: «Turstier (Kartverket)», av som standard, huskes på enheten (som sjøfiske).
+- Kartverkets fotruter tegnes som linjer i en egen farge. Trykk på en sti: navn, lengde, merking,
+  gradering og hvem som vedlikeholder den, og «Kilde: Kartverket, Turrutebasen».
+- Strekninger uten navn vises som «Merket sti» uten navn. Ingenting gjettes.
+- Lenker i panelet: kommunens turkart, UT.no for Karmøy og Stikk UT!.
+- Nytt importskript `npm run tur:hent` → `public/data/turer.json` (i `SHELL_FILES`), «© Kilder»
+  og `DESIGN.md` oppdateres. Data oppdateres når eieren ber om det, som for vannene.
+
+### B. Gåtur fra A til B: trykk to steder, eller velg vann og topper (middels–stor)
+- «Ny tur» i kartet: trykk startsted og mål, eller velg dem i en liste over vann og topper.
+  «+ Innom» legger til steder underveis, i den rekkefølgen du velger.
+- Ruta regnes i appen, uten Esri og uten kostnad. Jeg vil bygge videre på gangveien fra rutevalg del
+  C (`public/gangvei.js`): korteste vei i Kartverkets kartbilde, der sti og vei er billigst, terreng
+  dyrere, myr enda dyrere og vann stengt. Kartverkets merkede fotruter (del A) legges inn som enda
+  billigere, så ruta følger dem når de finnes.
+- Regnestykke: zoom 14 gir ca. 4,9 m per piksel. Åkrehamn–Kopervik (om lag 10 km) blir et område
+  på ca. 2 000 × 2 000 piksler, om lag 64 kartfliser. Det skal gå i en Web Worker på noen sekunder;
+  det må måles på iPad før det lages ferdig. Holder det ikke, deles turen i etapper, eller vi bygger
+  et stinett fra OpenStreetMap og Turrutebasen ved import.
+- Turboksen viser lengde, gangtid (3,5 km/t på sti, DNT) og stigning fra høydedataene, og sier
+  tydelig hvilke deler som er merket sti, og hvilke som er «etter kartet, ikke merket sti».
+- Turer du lager, kan lagres på enheten (ny brukertabell, med i backup).
+
+### C. Turen i 3D og «Fly turen» (liten, når B finnes)
+- Samme løsning som rutevalget nå: 3D får punktene i adressen og regner turen på nytt, eller leser
+  en lagret tur. «Fly veien» følger turen og flyr rundt målet til slutt.
+
+### D. Topper og din egen topptelling (middels)
+- Topper fra SSR (fjell, ås, høyde, hei, varde) som et eget lag, med høyde fra høydedataene,
+  merket «beregnet».
+- «Jeg har vært her» med dato, lagret på enheten (ny brukertabell, med i backup). Dine topper
+  vises annerledes enn kildedataene, og telles i Min logg. Ingen kopi fra Stikk UT! eller Peakbook.
+
+## Ukjent før start
+- Vilkår for kommunens kartlag (`wms.gisline.no/wms-Karmoy`). Kan eieren spørre kommunen?
+- Kodene i «gradering» i Turrutebasen (G, B, I …) må leses i Kartverkets kodeliste før de vises.
+- Hvor godt OpenStreetMap dekker stiene på Karmøy (Overpass svarte ikke 2026-12-18).
+- Om kartbildeveien (B) er rask nok på iPad for 10 km.
+- Vilkårene på UT.no og Stikk UT! for lenking (lenker er vanligvis greit, men er ikke lest).
+
+## Testtilfeller
+- Stiklevatnet (`s366102`) → Mjåvatnet, Vest-Karmøy (`s62084`): ca. 3 km i luftlinje.
+- Åkrehamn → Kopervik, innom Spannavarden.
+- Fotvatnet rundt skal vises med navn og lengde (ca. 4,5 km) i del A.
