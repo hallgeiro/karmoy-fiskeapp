@@ -8,6 +8,19 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: sjøfiskene får tegninger
+
+**Gjort (gren `claude/sjoarter`, v1.0.254):** sjekket først at sjøartene ikke var under arbeid i den
+andre økta (ingen gren eller PR; spurte økta, eieren sa «sett i gang»). Tegninger i `arter.js` for
+torsk, lyr, sei, makrell, leppefisk (berggylt), flyndre (ovenfra, ny animasjon «grav»), steinbit og
+horngjel; sjøørret bruker laks. `arterVedPlassen` og `sjøArterHtml` i `sjofiske.js`: arter kommunens
+tekst nevner (61 av 96 plasser; kveite tatt ut etter eieren), pluss arter du har logget på plassen
+(«Din fangst», fylles inn i `[data-sjo-arter]` fra `åpneSjø`). Bare når «Sjøfiske fra land» er på
+(`medArter: visSjø`). Måker i ulik størrelse (PR #90) er live i v1.0.244.
+**Testet:** `npx vitest run` (126), `npx playwright test` (28); Playwright: sjøplass 10 (lyr,
+flyndre, sjøørret) i lys og mørk, animasjonene, ingen artsliste uten sjøfiske, logget hyse og lyr →
+«Hyse – Din fangst», lyr ikke dobbelt. Konsollen uten feil. **Ikke testet på telefon.**
+
 ## Oppsummering 2026-12-18: måker i ulik størrelse, også under flyging i 3D
 
 **Gjort (gren `claude/maaker-storrelse`, v1.0.243):** `--maake-skala` 0,5–1 per måke, 35 % av måkene

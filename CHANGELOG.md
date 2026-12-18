@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.254):
+  Sjøfiskene har fått tegninger og animasjoner i samme stil som ferskvannsfiskene: torsk (skjeggtråd,
+  flekker), lyr (underbitt, mørk sidelinje), sei, makrell (striper og småfinner), leppefisk
+  (berggylt), flyndre (sett ovenfra, graver seg ned i sanden), steinbit (tverrbånd og tenner) og
+  horngjel (nebb). Infoboksen for en sjøfiskeplass viser «Fisk som nevnes her» med fiskene kommunens
+  tekst nevner for plassen, og arter du selv har logget der, merket «Din fangst». Listen vises bare
+  når «Sjøfiske fra land» er slått på. Fangster av sjøfisk i loggen får også riktig tegning.
 - **2026.12.18** (v1.0.250):
   Høydene i 3D er mindre overdrevne: forsterket ×1,2 i stedet for ×1,8, så åser og knauser ser mer ut
   som i virkeligheten, men fortsatt synes på flate Karmøy.

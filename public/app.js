@@ -11,7 +11,7 @@ import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
-import { SJØ_KILDER, lastSjøplasser, sjøInfoHtml, sjøReglerHtml } from "/sjofiske.js";
+import { SJØ_KILDER, lastSjøplasser, sjøArterHtml, sjøInfoHtml, sjøReglerHtml } from "/sjofiske.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { TUR_FARGE, TUR_KANT, lagreVisTurer, lastTurer, punkterFor, turInfoHtml, turLenkerHtml, turNavn, visTurerValgt } from "/turer.js";
 import {
@@ -786,7 +786,7 @@ function åpneSjø(p, fane = "info") {
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${p.lat}&lon=${p.lng}&markerLat=${p.lat}&markerLon=${p.lng}`;
 	const info = `
 		<section class="sjo-tidevann" aria-label="Flo og fjære"><h3>Flo og fjære</h3><div data-tidevann><p class="muted">Henter fra Kartverket …</p></div></section>
-		${sjøInfoHtml(p)}
+		${sjøInfoHtml(p, { medArter: visSjø })}
 		${veiValgHtml(p)}
 		<div class="actions">
 			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
@@ -810,6 +810,13 @@ function åpneSjø(p, fane = "info") {
 		<div class="fane-innhold" role="tabpanel" data-panel="fangster" hidden></div>`;
 	visFane(fane);
 	oppdaterAntall(p);
+	// Arter du har logget her, med i fiskelisten (merket «Din fangst»)
+	if (visSjø)
+		query("SELECT DISTINCT art FROM fangster WHERE vann_id = ?", [p.id]).then((rader) => {
+			const el = $("#sheet-content [data-sjo-arter]");
+			if (!el || åpentVann !== p || !rader.length) return;
+			el.innerHTML = sjøArterHtml(p, rader.map((r) => r.art));
+		});
 	tidevann = null;
 	hentTidevann(p).then((data) => {
 		const el = $("#sheet-content [data-tidevann]");

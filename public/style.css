@@ -674,6 +674,8 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .arter-blokk h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 4px; }
 .art-boks { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
 .arter-kilde { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
+/* Arter du selv har logget ved en sjøplass: merket så de skilles fra kommunens opplysninger */
+.art-egen { font-size: 0.7rem; font-weight: 600; text-transform: none; color: var(--muted); border: 1px dashed var(--status-fiskekort); border-radius: 999px; padding: 0 7px; }
 /* Artene beveger seg kort når infoboksen åpnes, én etter én (forsinkelsen settes per art i
    --art-vent). Hver art har én fast animasjon, valgt i ANIMASJON i arter.js (eieren 2026-12-16):
    hopp (laks), flue (ørret, abbor), lur (gjedde), bobler (røye, karpe, ål) og svøm (ukjent art).
@@ -687,7 +689,7 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .arter-blokk .arter li:nth-child(4) { --art-vent: 0.72s; }
 .arter-blokk .arter li:nth-child(n + 5) { --art-vent: 0.96s; }
 .arter-blokk .arter .art-svg { overflow: visible; }
-.arter-blokk .arter .art-svg :is(.art-fisk, .art-plask, .art-dråpe, .art-flue, .art-boble) {
+.arter-blokk .arter .art-svg :is(.art-fisk, .art-plask, .art-dråpe, .art-flue, .art-boble, .art-sand) {
 	animation-duration: var(--art-tid); animation-delay: var(--art-vent); animation-fill-mode: both;
 }
 .arter-blokk .arter .art-fisk { transform-box: fill-box; transform-origin: 50% 50%; }
@@ -759,6 +761,23 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 	100% { transform: none; }
 }
 .arter-blokk .arter [data-anim="lur"] .art-fisk { animation-name: art-lur; }
+
+/* Grav (flyndre): synker ned mot bunnen, vrikker seg på plass og virvler opp litt sand */
+@keyframes art-grav {
+	0% { transform: translateY(-9px) rotate(-4deg); opacity: 0; }
+	18% { opacity: 1; }
+	45% { transform: translateY(1px) rotate(1.5deg); }
+	56% { transform: translateY(-1px) rotate(-1deg); }
+	66% { transform: translateY(0.5px) rotate(0.5deg); }
+	76%, 100% { transform: none; opacity: 1; }
+}
+@keyframes art-sand {
+	0%, 40% { opacity: 0; transform: none; }
+	52% { opacity: 0.9; }
+	100% { opacity: 0; transform: translateY(-3px) scale(1.5); }
+}
+.arter-blokk .arter [data-anim="grav"] .art-fisk { animation-name: art-grav; }
+.arter-blokk .arter [data-anim="grav"] .art-sand { animation-name: art-sand; transform-box: fill-box; transform-origin: 50% 50%; }
 
 /* Bobler: fisken står og vifter rolig med halen mens små bobler stiger opp fra munnen */
 @keyframes art-vift {
