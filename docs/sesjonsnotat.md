@@ -10,7 +10,7 @@ oppdatert.
 
 ## Oppsummering 2026-12-18: sjøfiskene får tegninger
 
-**Gjort (gren `claude/sjoarter`, v1.0.245):** sjekket først at sjøartene ikke var under arbeid i den
+**Gjort (gren `claude/sjoarter`, v1.0.254):** sjekket først at sjøartene ikke var under arbeid i den
 andre økta (ingen gren eller PR; spurte økta, eieren sa «sett i gang»). Tegninger i `arter.js` for
 torsk, lyr, sei, makrell, leppefisk (berggylt), flyndre (ovenfra, ny animasjon «grav»), steinbit og
 horngjel; sjøørret bruker laks. `arterVedPlassen` og `sjøArterHtml` i `sjofiske.js`: arter kommunens
