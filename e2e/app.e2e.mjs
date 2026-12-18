@@ -37,6 +37,9 @@ test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ p
 	await expect(boks).toContainText("å gå");
 	await boks.getByRole("button", { name: "Annen rute (1 av 2)" }).click();
 	await expect(boks).toContainText("Fra nord");
+	// 3D får med seg startstedet og rutevalget som vises (eieren 2026-12-18)
+	const lenke = new URL(await boks.getByRole("link", { name: "Fly veien i 3D" }).getAttribute("href"), "http://x");
+	expect(Object.fromEntries(lenke.searchParams)).toEqual({ vann: BUADAL, fra: "5.307,59.282", rute: "1", fly: "1" });
 	await boks.getByRole("button", { name: "Skjul veien" }).click();
 	await expect(boks).toBeHidden();
 });

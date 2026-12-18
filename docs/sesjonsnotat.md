@@ -10,7 +10,7 @@ oppdatert.
 
 ## Oppsummering 2026-12-18: fiskevak og liv ved sjøfiskeplassene
 
-**Gjort (gren `claude/sjo-bolger`, v1.0.219):** fiskevak (enkle ringsett med ujevne mellomrom mens et
+**Gjort (gren `claude/sjo-bolger`, v1.0.224):** fiskevak (enkle ringsett med ujevne mellomrom mens et
 vann står åpent, kart og 3D, `planleggVak`/`planleggVak3d`). Ved sjøplassene: skumkant langs stranden
 i kartet (`finnStrand` i ny `public/sjopynt.js` leser stranden i Kartverkets kart på zoom 16; land må
 være lyst, så tekst i sjøen ikke regnes som land), solglitter i 3D når sola er oppe (klassen
@@ -27,6 +27,18 @@ publisert ennå.
 iPhone-størrelse (Aksnesvatnet: vak etter 12, 20, 25, 30 s; Blikshavn og Mortholmen: 24 skumdotter
 langs land, måke, skummet borte når infoboksen lukkes; 3D Blikshavn: 9 glimt, måke). Konsollen uten
 feil. **Ikke testet på ekte telefon.**
+
+## Oppsummering 2026-12-18: valgt rute følger med til 3D
+
+**Gjort (gren `claude/rute-til-3d`, v1.0.216):** eieren fikk tre ruter til Røyningsvatnet i kartet, men
+3D viste alltid den første. Ruteboksen har nå «Fly veien i 3D» (`lenke3d` i `app.js`), og «Se i 3D» i
+infoboksen tar med ruta når den vises til det vannet. 3D leser `?fra=lng,lat&rute=n&fly=1`
+(`ruteFraAdressen` i `3d.js`), henter rutevalgene på nytt fra samme startsted og viser nr. `n`.
+**Testet:** `npx vitest run` (125), `npx playwright test` (28, to nye sjekker), ekte Esri-ruter fra
+Kopervik til Røyningsvatnet: rute 2 av 3 («fra sørøst») i kartet ga samme rute og «Fly veien» i 3D,
+390 px og 1280 px, lys og mørk, konsollen uten feil. **Ikke testet på iPad eller telefon.**
+**Venter:** turplanen (se «Turer og topper» i `plans/mindre.md`): kildene sjekkes og planen vises
+eieren før noe bygges.
 
 ## Oppsummering 2026-12-18: ringer i vannet også i 3D
 

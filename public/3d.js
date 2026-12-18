@@ -724,6 +724,8 @@ let rute = null;
 let ruteValg = [];
 let ruteNr = 0;
 let ruteFra = null;
+/** Startsted og rutevalg fra kartet (?fra=&rute=&fly=), vises når kartet er lastet. */
+let startRute = null;
 let velgerStart = false;
 let veiRunde = 0;
 const flyrVeien = () => $("#fly-veien").getAttribute("aria-pressed") === "true";
@@ -750,7 +752,11 @@ function skjulVeien() {
 	visVeiValg();
 }
 
-async function visVeien(fra) {
+/**
+ * Henter rutevalgene fra `fra` og viser valg nr. `nr` (fra kartet via ?rute=; 0 er raskeste).
+ * Gir true når ruta vises.
+ */
+async function visVeien(fra, nr = 0) {
 	if (!valgt) return visMelding("Velg et vann først.", MELDING_MS);
 	if (!innenforOmrådet(fra)) return visMelding("Startstedet er for langt fra Karmøy. Velg et sted i kartet i nærheten.", MELDING_MS);
 	visMelding("Henter veien …");
@@ -763,9 +769,19 @@ async function visVeien(fra) {
 		return visMelding(`Fant ikke veien: ${e.message}`, MELDING_MS);
 	}
 	visMelding("");
-	ruteNr = 0;
+	// Esri svarer likt på samme spørring, så nr. peker på samme rute som i kartet; finnes den ikke, vis den raskeste
+	ruteNr = nr < ruteValg.length ? nr : 0;
 	ruteFra = fra;
 	visRutevalg();
+	return true;
+}
+
+/** Leser ?fra=lng,lat&rute=n&fly=1 fra kartet. Gir null når det ikke er noe startsted. */
+function ruteFraAdressen(søk) {
+	const [lng, lat] = (søk.get("fra") ?? "").split(",").map(Number);
+	if (!Number.isFinite(lng) || !Number.isFinite(lat)) return null;
+	const nr = Number.parseInt(søk.get("rute") ?? "0", 10);
+	return { fra: { lng, lat }, nr: nr >= 0 ? nr : 0, fly: søk.get("fly") === "1" };
 }
 
 /** Tegner rutevalget `ruteNr` og flytter kameraet så hele ruta synes. */
@@ -1065,6 +1081,8 @@ function lagKart(vann, start) {
 		kart.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
 		visValgt(start);
 		oppdaterSol();
+		// Fra ruteboksen i kartet: vis samme rutevalg, og fly veien med en gang når det er bedt om
+		if (start && startRute) visVeien(startRute.fra, startRute.nr).then((vist) => vist && startRute.fly && startVeiFly());
 	});
 	kart.once("idle", () => {
 		performance.mark("3d-klar");
@@ -1192,7 +1210,9 @@ async function start() {
 	} catch {
 		visMelding("Fant ikke listen over vann. Sjekk nettet og prøv igjen.");
 	}
-	const id = new URLSearchParams(location.search).get("vann");
+	const søk = new URLSearchParams(location.search);
+	const id = søk.get("vann");
+	startRute = ruteFraAdressen(søk);
 	if (id?.startsWith("sjo-")) sjøPlasser = await lastSjøplasser();
 	const startVann = alleVann.find((v) => v.id === id) ?? sjøPlasser.find((v) => v.id === id) ?? null;
 	if (id && !startVann && alleVann.length) visMelding("Fant ikke vannet. Trykk på et vann i kartet.");

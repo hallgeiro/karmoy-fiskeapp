@@ -14,10 +14,10 @@
   i albuen, ikke en V-strek). Skal også gli over ved sjøfiskeplassene med ujevne mellomrom, ikke bare
   over infoboksen.
 - **Fiskevak (eieren 2026-12-18):** enkle ringer med ujevne mellomrom mens et vann står åpent –
-  FERDIG (v1.0.219, `planleggVak` / `planleggVak3d`). Ikke ved sjøplassene.
+  FERDIG (v1.0.224, `planleggVak` / `planleggVak3d`). Ikke ved sjøplassene.
 - **Liv ved sjøfiskeplassene (eieren 2026-12-18):** de rullende bølgene ble forkastet. I stedet
   brenning langs stranden (kart), solglitter (3D) og små måker som av og til seiler over (begge) –
-  FERDIG (v1.0.219, `public/sjopynt.js`).
+  FERDIG (v1.0.224, `public/sjopynt.js`).
 - **Strigvatn / Strigvatnet:** stedsnavnregisteret har to oppføringer ca. 300 m fra hverandre;
   markøren «Strigvatnet» ligger i det lange vannet ved Vaulen, mens kartets eget navn står ved
   det andre. Sjekk hvilken som er riktig, og om den andre skal fjernes eller få et `punkt`.
@@ -33,3 +33,10 @@
 - **Lyd i 3D (ikke nå, eieren 2026-12-18: «vi trenger ikke lyd nå»).** Idé fra Gizmo Labs-guiden
   om lydkart: regn når varselet har regn, vind etter vindstyrken og bølgeskvulp nær vann og sjø
   (Web Audio, lydfiler med fri lisens, av/på-knapp). Ta opp igjen bare hvis eieren ber om det.
+- **Turer og topper (eieren 2026-12-18, plan kommer).** Ønsker: (1) valg for populære turer,
+  toppturer og topptellinger ved siden av sjøfiske, (2) en gåtur fra A til B på stier, for eksempel
+  Åkrehamn–Kopervik, med fjell og vann du vil innom underveis, (3) to steder trykket rett i kartet,
+  for eksempel Stiklevatnet til Mjåvatnet vest, og (4) ruta i 3D med «Fly veien». Kilder som skal
+  sjekkes før noe bygges: Karmøy kommunes kart og nettsider, Den Norske Turistforening (UT.no) og
+  Kartverkets turrutebase, med lisens. Ikke gjett stier eller topper. Egen fil i `plans/` vises
+  eieren før arbeidet starter.

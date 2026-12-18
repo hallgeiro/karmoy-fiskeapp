@@ -50,3 +50,16 @@ test("3D åpner en sjøfiskeplass med nabolapper for andre sjøplasser", async (
 	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#sjo-27");
 	await expect(page.locator(".nabo3d").first()).toBeVisible();
 });
+
+test("3D viser rutevalget som er valgt i kartet og flyr veien", async ({ page }) => {
+	// Samme falske Esri-svar som i kartet: fra vest (raskest) og fra nord
+	const rute = (slutt, min) => ({ attributes: { Total_Kilometers: 5, Total_TravelTime: min }, geometry: { paths: [[[5.307, 59.282], slutt]] } });
+	await page.context().route(
+		(url) => url.hostname === "route-api.arcgis.com",
+		(r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ routes: { features: [rute([5.2622, 59.2682], 7.4), rute([5.2337, 59.2423], 19)] } }) }),
+	);
+	await page.goto(`/3d.html?vann=${BUADAL}&fra=5.307%2C59.282&rute=1&fly=1`);
+	await expect(page.locator("#rute3d")).toContainText("Fra nord", { timeout: 60000 });
+	await expect(page.locator("#annen-rute")).toHaveText("Annen rute (2/2)");
+	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
+});
