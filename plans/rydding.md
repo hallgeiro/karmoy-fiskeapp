@@ -1,6 +1,6 @@
 # Rydding: dele de store filene og samle veien ett sted
 
-> **Status: PÅGÅR – 2026-12-18.** Eieren: «bare sett i gang». Steg 1–4 er gjort (v1.0.266, v1.0.270, v1.0.272, v1.0.274); steg 5 delvis (v1.0.276).
+> **Status: FERDIG (v1.0.278) – 2026-12-18.** Steg 1–4 og 6 gjort, steg 5 delvis (3d-lys.js); resten av 3D og style.css er vurdert som ikke verdt risikoen nå.
 
 ## Hvorfor (eieren 2026-12-18: «Begynner koden å bli så stor og avansert at den trenger en ryddejobb?»)
 
@@ -59,8 +59,21 @@ Ikke gjort ennå, og det må vurderes om det er verdt det: kartstilen (`lagStil`
 flygingen. Begge bruker mye av tilstanden i `3d.js` (kartet, valgt vann, farten), så de gir mindre
 gevinst per linje og mer risiko.
 
-### 6. `logg.js` (liten)
-Skjemaet (`logg-skjema.js`) og animasjonen for merker og mål (`merker-animasjon.js`) i egne filer.
+### 6. `logg.js` – GJORT (v1.0.278)
+Backup og gjenoppretting til `public/backup.js` (`eksporterBackup({ toast })`,
+`importerBackup(fil, { toast, påEndring })`); `settMeta` og `beOmVarigLagring` eksporteres fra
+`logg.js`. Skjemaet og «Min logg» ble liggende: de deler mye tilstand med resten av `logg.js`.
+CLAUDE.md og arkitekturtreet i DESIGN.md er oppdatert. Prøvd i Chromium: backup lastes ned og kan
+gjenopprettes (med tom logg).
+
+## Resultat
+| Fil | Før | Etter |
+|---|---|---|
+| `public/app.js` | 1 309 | 1 012 |
+| `public/3d.js` | 1 296 | 1 141 |
+| `public/logg.js` | 970 | 850 |
+Nye filer: `regler.js`, `veivalg.js`, `infoboks.js`, `tegnforklaring.js`, `3d-lys.js`, `backup.js`,
+med 10 nye enhetstester.
 
 ### 7. `style.css` (kan vente)
 Dele i én fil per område (kart, infoboks, logg, rute). Gir lite så lenge filen har tydelige

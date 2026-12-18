@@ -71,7 +71,7 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
 - **Brukerdata skal aldri røres av vanndata.** `seed.sql` dropper og lager bare
   `ferskvann`. Lager du en ny brukertabell: legg den i `BRUKERSKJEMA` og
   `BRUKERTABELLER` i `public/db-worker.js`, og ta den med i backup og
-  gjenoppretting i `public/logg.js` (eldre backup uten tabellen skal ikke slette
+  gjenoppretting i `public/backup.js` (eldre backup uten tabellen skal ikke slette
   den). Ny endring i brukerdata skal kalle `merkEndret()` (backup-påminnelsen).
 
 - **Ny fil i appen → offline-lista.** En ny fil under `public/` som appen laster,

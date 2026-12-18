@@ -26,20 +26,38 @@ Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](pla
 ## 2. Arkitektur
 
 ```
-Nettleser
-├── index.html, app.js, style.css      Kart (Leaflet), infoboks, menyer
-├── logg.js                            Fangstlogg, erfaringer, Min logg, backup
-├── bilder.js                          Komprimering og lagring av bilder i OPFS
-├── arter.js                           Fiskesilhuetter (inline SVG)
+Nettleser – kartet (index.html)
+├── app.js                 Oppstart, Leaflet-kartet, lagene, panelene og hendelsene
+├── infoboks.js            HTML for infoboksen til et vann og en sjøplass
+├── tegnforklaring.js      Tegnforklaringen, filtrene og artsmenyen
+├── regler.js              «Regler & kort», kjøpesteder og grunneierlag
+├── veivalg.js             Veien hit: rutevalg, «Annen rute», startsted (også i 3D)
+├── rute.js, gangvei.js    Esri-ruter og gangvei utenom vann (Kartverkets kart)
+├── logg.js                Fangstlogg, erfaringer, Min logg, mål og merker
+├── backup.js              Backup og gjenoppretting (zip)
+├── merker.js, bilder.js   Statistikk og merker; bilder i OPFS
+├── fisketider.js          Fisketider (huggtabell.js, astro.js, varsel.js, sesong.js)
+├── sjofiske.js, tidevann.js, sjopynt.js   Sjøfiske fra land (tillegg)
+├── turer.js               Turstier fra Kartverket (tillegg, også i 3D)
+├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
+├── arter.js, felles.js, nokler.js
 ├── db.js  ──postMessage──▶ db-worker.js
 │                            └── SQLite WASM (OPFS)  ← /data/seed.sql (vann)
-├── sw.js                              Service worker (offline)
-└── versjon.json                       Versjon/dato, skrives ved publisering
+├── sw.js                  Service worker (offline); /data/sjofiske.json, /data/turer.json
+└── versjon.json           Versjon/dato, skrives ved publisering
 
-Byggeverktøy (Node, kjøres av utvikler)
-├── scripts/hent-vann.mjs   Henter vann + arter, kobler mot kommunens lister → public/data/seed.sql
-├── scripts/vendor-sqlite.mjs  Kopierer SQLite WASM til public/vendor
-└── scripts/versjon.mjs     Skriver public/versjon.json
+Nettleser – 3D (3d.html, krever nett)
+├── 3d.js                  MapLibre-kartet, valgt vann, veien, «Fly rundt» og «Fly veien»
+├── 3d-lys.js              Lys, skygger, sol- og værtekst og regn (rene beregninger)
+└── terreng.js, nattlys.js Rettede høydefliser og nattlys
+
+Byggeverktøy (kjøres av utvikler)
+├── scripts/hent-vann.mjs     Vann + arter, kobler mot kommunens lister → public/data/seed.sql
+├── scripts/hent-sjofiske.py  Sjøfiskeplassene fra kommunens kart (PDF) → public/data/sjofiske.json
+├── scripts/hent-turer.mjs    Turstier fra Kartverkets turrutebase → public/data/turer.json
+├── scripts/vendor-*.mjs      Kopierer SQLite WASM og MapLibre til public/vendor
+├── scripts/statisk-server.mjs  Lokal server for nettlesertestene
+└── scripts/versjon.mjs       Skriver public/versjon.json
 ```
 
 ### Hvorfor ingen server?
