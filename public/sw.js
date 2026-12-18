@@ -5,9 +5,10 @@
 // - Fiskevann-data ligger i SQLite/OPFS (db-worker.js), så /data/seed.sql går
 //   rett til nettet; uten nett bruker workeren det som allerede er lagret.
 // - Kartfliser fra Kartverket: lagres etter hvert som du ser på dem (maks MAX_TILES).
-const VERSION = "v18";
+const VERSION = "v19";
 const NETT_TIDSFRIST = 4000;
 const SJØ_DATA = "/data/sjofiske.json";
+const TUR_DATA = "/data/turer.json";
 /**
  * Svarer ikke nettet på siden innen så mange ms når appen åpnes, startes appen fra lagret kopi.
  * Før ventet hver fil for seg på nettet (opptil NETT_TIDSFRIST), etter hverandre, og med dårlig
@@ -41,8 +42,10 @@ const SHELL_FILES = [
 	"/terreng.js",
 	"/gangvei.js",
 	"/sjofiske.js",
+	"/turer.js",
 	"/tidevann.js",
 	"/data/sjofiske.json",
+	"/data/turer.json",
 	"/sesong.js",
 	"/vendor/jszip/jszip.min.js",
 	"/db-worker.js",
@@ -90,8 +93,8 @@ self.addEventListener("fetch", (e) => {
 	}
 	if (url.origin !== self.location.origin) return;
 
-	// Sjøfiskeplassene er en liten fil og lagres som appfilene (de er ikke i SQLite)
-	if (url.pathname.startsWith("/data/") && url.pathname !== SJØ_DATA) return;
+	// Sjøfiskeplassene og turstiene er små filer og lagres som appfilene (de er ikke i SQLite)
+	if (url.pathname.startsWith("/data/") && url.pathname !== SJØ_DATA && url.pathname !== TUR_DATA) return;
 
 	e.respondWith(nettFørst(req));
 });

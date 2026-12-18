@@ -11,6 +11,21 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   horngjel (nebb). Infoboksen for en sjøfiskeplass viser «Fisk som nevnes her» med fiskene kommunens
   tekst nevner for plassen, og arter du selv har logget der, merket «Din fangst». Listen vises bare
   når «Sjøfiske fra land» er slått på. Fangster av sjøfisk i loggen får også riktig tegning.
+- **2026.12.18** (v1.0.250):
+  Høydene i 3D er mindre overdrevne: forsterket ×1,2 i stedet for ×1,8, så åser og knauser ser mer ut
+  som i virkeligheten, men fortsatt synes på flate Karmøy.
+
+  «Fly rundt» zoomer litt inn først når kameraet står langt unna, så det går rundt vannet og ikke
+  rundt et lite punkt i det fjerne.
+
+  «Fly veien» snur kameraet bare ved de store retningsendringene (mer enn 30°), ikke ved hver lille
+  sving, og ser lenger fram langs veien. Det gir en roligere flytur.
+
+  Turstier: et nytt tillegg i tegnforklaringen viser de merkede stiene fra Kartverkets turrutebase
+  som oransje linjer, om lag 60 km på Karmøy (for eksempel Fotvatnet rundt, Rossavatnet, Gamle
+  kjerkeveg og Kjerringtuva). Trykk på en sti for navn, lengde, gradering og hvem som vedlikeholder
+  den, og lenker til kommunens turkart og turforslag på UT.no. Stiene vises også i 3D når tillegget
+  er på, og «Se i 3D» viser hele ruta. Stiene lagres på telefonen og virker uten nett.
 
 - **2026.12.18** (v1.0.243):
   Måkene varierer mer i størrelse, fra halvparten av den største og opp til den, aldri større. Noen
