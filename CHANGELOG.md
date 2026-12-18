@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.274):
+  Rydding, steg 4 (ingen synlig endring): tegnforklaringen og artsmenyen lages i en egen fil.
+  Sjekket mot forrige versjon med og uten filtre.
+
 - **2026.12.18** (v1.0.272):
   Rydding, steg 3 (ingen synlig endring): innholdet i infoboksene for vann og sjøfiskeplasser er
   flyttet til en egen fil. Infoboksene er sjekket tegn for tegn mot forrige versjon.
