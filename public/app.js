@@ -510,7 +510,7 @@ async function tegnSjø() {
 	sjøLag?.remove();
 	sjøLag = null;
 	if (!visSjø) return;
-	sjøPlasser = await lastSjøplasser();
+	if (!sjøPlasser.length) sjøPlasser = await lastSjøplasser();
 	if (!sjøPlasser.length) return toast("Sjøfiskeplassene hentes fra nettet. Prøv igjen når du har dekning.");
 	sjøLag = L.layerGroup(
 		sjøPlasser.map((p) =>
@@ -534,7 +534,7 @@ async function veksleSjø() {
 }
 
 /** Infoboksen for en sjøfiskeplass: kommunens tekst, reglene i sjøen og veien dit. */
-function åpneSjø(p) {
+function åpneSjø(p, fane = "info") {
 	åpentVann = p;
 	arkBilder.frigi();
 	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend"]) lukkPanel(panel);
@@ -543,9 +543,7 @@ function åpneSjø(p) {
 	oppfrisk(forrige);
 	const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${p.lat}&lon=${p.lng}&markerLat=${p.lat}&markerLon=${p.lng}`;
-	$("#sheet-content").innerHTML = `
-		<h2>${esc(p.navn)}</h2>
-		${fisketidKortHtml(p)}
+	const info = `
 		${sjøInfoHtml(p)}
 		${veiValgHtml(p)}
 		<div class="actions">
@@ -554,6 +552,21 @@ function åpneSjø(p) {
 			<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
 		</div>`;
+	// Samme faner og loggknapp som for vannene (eieren 2026-12-18: «Ta loggføring neste»)
+	$("#sheet-content").innerHTML = `
+		<h2>${esc(p.navn)}</h2>
+		${fisketidKortHtml(p)}
+		<button type="button" class="knapp-stor logg-hurtig" data-ny="fangst">+ Logg fangst</button>
+		<div class="faner" role="tablist" aria-label="Om plassen">
+			<button type="button" role="tab" data-fane="info">Info &amp; regler</button>
+			<button type="button" role="tab" data-fane="erfaringer">Erfaringer <span class="antall" data-antall="erfaringer"></span></button>
+			<button type="button" role="tab" data-fane="fangster">Fangster <span class="antall" data-antall="fangster"></span></button>
+		</div>
+		<div class="fane-innhold" role="tabpanel" data-panel="info">${info}</div>
+		<div class="fane-innhold" role="tabpanel" data-panel="erfaringer" hidden></div>
+		<div class="fane-innhold" role="tabpanel" data-panel="fangster" hidden></div>`;
+	visFane(fane);
+	oppdaterAntall(p);
 	const sheet = $("#sheet");
 	sheet.hidden = false;
 	sheet.scrollTop = 0;
@@ -597,7 +610,7 @@ async function visFane(fane) {
 	const panel = $(`#sheet-content [data-panel="${fane}"]`);
 	if (fane === "info") return;
 	arkBilder.frigi();
-	panel.innerHTML = fane === "fangster" ? await fangsterHtml(v, STATUS[v.status].forbud) : await erfaringerHtml(v);
+	panel.innerHTML = fane === "fangster" ? await fangsterHtml(v, !v.sjø && STATUS[v.status].forbud) : await erfaringerHtml(v);
 	arkBilder.fyll(panel);
 }
 
@@ -971,7 +984,10 @@ async function init() {
 	});
 	visTegnforklaring(vann);
 	visRegler(info);
-	initLogg({ map, vann: new Map(vann.map((v) => [v.id, v])), åpneVann, toast, lagring: info.lagring, påEndring });
+	// Sjøplassene er med i loggen (navn, «gå til») også når tillegget er av i kartet
+	sjøPlasser = await lastSjøplasser();
+	const åpne = (v, fane) => (v.sjø ? åpneSjø(v, fane) : åpneVann(v, fane));
+	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, toast, lagring: info.lagring, påEndring });
 	oppdaterBackupVarsel();
 
 	await tegnSjø();

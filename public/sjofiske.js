@@ -27,6 +27,24 @@ const MINSTEMÅL = [
 	["Kveite", "84 cm"],
 	["Krabbe", "11 cm"],
 ];
+/** Minstemål i cm for fisk du kan logge (krabbe måles på skallet og er ikke med). */
+export const MINSTEMÅL_CM = { Torsk: 40, Hyse: 32, Sjøørret: 35, Rødspette: 29, Kveite: 84 };
+
+/**
+ * Forslag til art når du logger fangst på en sjøplass: de 10 vanligste, etter hvor ofte kommunens
+ * tekst om plassene nevner dem (telt 2026-12-18: lyr 34, sei 18, leppefisk 18, flyndre 14, sjøørret
+ * 11, torsk 4, makrell 4, laks 2, steinbit 2, horngjel 1). Eieren: «begrense det til de 10
+ * vanligste» og «Kveite er ikke vanlig på Karmøy» (nevnt 3 ganger, men tatt ut). Feltet tar
+ * fortsatt fritekst.
+ */
+export const SJØ_ARTER = ["Lyr", "Sei", "Leppefisk", "Flyndre", "Sjøørret", "Torsk", "Makrell", "Laks", "Steinbit", "Horngjel"];
+
+/** Tekst når en fisk fra sjøen er under minstemålet, ellers tom. */
+export function underMinstemål(art, lengdeCm) {
+	const mål = MINSTEMÅL_CM[art?.trim()];
+	if (!mål || !(lengdeCm > 0) || lengdeCm >= mål) return "";
+	return `Under minstemålet for ${art.trim().toLowerCase()} (${mål} cm) – fisken skal settes ut igjen.`;
+}
 
 // ---------- Data ----------
 let lastet = null;
