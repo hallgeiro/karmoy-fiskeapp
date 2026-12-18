@@ -5,10 +5,11 @@
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 import { SOL_HORISONT, lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
 import { KARMØY_OMRÅDE, STATUS, esc, målAv, visDato } from "/felles.js";
-import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
+import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import {
-	RUTE_KANT, avstandM, heleLinja, hentPosisjon, hovedKurs, hentRutevalg, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
+	RUTE_KANT, avstandM, heleLinja, hovedKurs, jevnePunkter, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
 } from "/rute.js";
+import { lagVeivalg } from "/veivalg.js";
 import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
 import { TUR_FARGE, TUR_KANT, lastTurer, punkterFor, turNavn, turerSomGeojson, visTurerValgt } from "/turer.js";
@@ -709,7 +710,7 @@ function velgVann(id) {
 	const v = alleVann.find((x) => x.id === id) ?? sjøPlasser.find((x) => x.id === id);
 	if (!v) return;
 	stoppFly();
-	skjulVeien();
+	vei.skjul();
 	history.replaceState(null, "", `?vann=${encodeURIComponent(id)}`);
 	visValgt(v);
 	visMelding("");
@@ -736,61 +737,42 @@ const MELDING_MS = 9000;
  */
 const RUTE_FARGE_3D = "#e2559f";
 const RUTE_KANT_3D_OPASITET = 0.75;
-let rute = null;
-/** Rutevalgene til ulike sider av vannet (raskeste først), hvilket som vises, og startstedet. */
-let ruteValg = [];
-let ruteNr = 0;
-let ruteFra = null;
+/** Veien i 3D (flyten i veivalg.js): meldinger nederst, ruta som lag i kartet og teksten i panelet. */
+const vei = lagVeivalg({
+	melding: (tekst, ms) => visMelding(tekst, ms),
+	tegn: () => visRutevalg(),
+	skjul: () => {
+		stoppVeiFly();
+		if (stilKlar) kart.getSource("rute").setData({ type: "FeatureCollection", features: [] });
+		visVeiValg();
+	},
+});
 /** Startsted og rutevalg fra kartet (?fra=&rute=&fly=), vises når kartet er lastet. */
 let startRute = null;
-let velgerStart = false;
 let veiRunde = 0;
 const flyrVeien = () => $("#fly-veien").getAttribute("aria-pressed") === "true";
 
 /** Viser valgene for veien: startsted, og «Fly veien» / «Skjul veien» når veien vises. */
 function visVeiValg() {
 	$("#vei-fra-sist").hidden = !lesStartsted();
+	const { rute, valg, nr } = vei;
 	$("#fly-veien").hidden = !rute;
 	$("#skjul-veien").hidden = !rute;
-	$("#annen-rute").hidden = ruteValg.length < 2;
-	$("#annen-rute").textContent = `Annen rute (${ruteNr + 1}/${ruteValg.length})`;
+	$("#annen-rute").hidden = valg.length < 2;
+	$("#annen-rute").textContent = `Annen rute (${nr + 1}/${valg.length})`;
 	// Ruta og gangtiden står i panelet til veien skjules (eieren 2026-12-18)
 	const tekst = $("#rute3d");
 	tekst.hidden = !rute;
 	if (rute) tekst.innerHTML = `<strong>${esc(ruteOverskrift(rute))}</strong> ${esc(ruteTekst(rute))}`;
 }
 
-function skjulVeien() {
-	stoppVeiFly();
-	rute = null;
-	ruteValg = [];
-	velgerStart = false;
-	if (stilKlar) kart.getSource("rute").setData({ type: "FeatureCollection", features: [] });
-	visVeiValg();
-}
-
 /**
- * Henter rutevalgene fra `fra` og viser valg nr. `nr` (fra kartet via ?rute=; 0 er raskeste).
- * Gir true når ruta vises.
+ * Viser veien fra `fra` til vannet som er valgt, rutevalg nr. `nr` (fra kartet via ?rute=; 0 er
+ * raskeste). Gir true når ruta vises.
  */
 async function visVeien(fra, nr = 0) {
 	if (!valgt) return visMelding("Velg et vann først.", MELDING_MS);
-	if (!innenforOmrådet(fra)) return visMelding("Startstedet er for langt fra Karmøy. Velg et sted i kartet i nærheten.", MELDING_MS);
-	visMelding("Henter veien …");
-	try {
-		ruteValg = await hentRutevalg(fra, valgt, ESRI_RUTE_NØKKEL, { sjø: valgt.sjø });
-	} catch (e) {
-		rute = null;
-		ruteValg = [];
-		visVeiValg();
-		return visMelding(`Fant ikke veien: ${e.message}`, MELDING_MS);
-	}
-	visMelding("");
-	// Esri svarer likt på samme spørring, så nr. peker på samme rute som i kartet; finnes den ikke, vis den raskeste
-	ruteNr = nr < ruteValg.length ? nr : 0;
-	ruteFra = fra;
-	visRutevalg();
-	return true;
+	return vei.vis(fra, valgt, nr);
 }
 
 /** Leser ?fra=lng,lat&rute=n&fly=1 fra kartet. Gir null når det ikke er noe startsted. */
@@ -801,11 +783,10 @@ function ruteFraAdressen(søk) {
 	return { fra: { lng, lat }, nr: nr >= 0 ? nr : 0, fly: søk.get("fly") === "1" };
 }
 
-/** Tegner rutevalget `ruteNr` og flytter kameraet så hele ruta synes. */
+/** Tegner rutevalget som vises og flytter kameraet så hele ruta synes. */
 function visRutevalg() {
-	const fra = ruteFra;
+	const { rute, fra } = vei;
 	stoppVeiFly();
-	rute = ruteValg[ruteNr];
 	kart.getSource("rute").setData(ruteSomGeojson(rute));
 	visVeiValg();
 	const punkter = [[fra.lng, fra.lat], ...heleLinja(rute), [valgt.lng, valgt.lat]];
@@ -820,19 +801,9 @@ function visRutevalg() {
 	});
 }
 
-async function veiFra(kilde) {
-	if (!navigator.onLine) return visMelding("Veien hentes fra nettet. Prøv igjen når du har dekning.", MELDING_MS);
-	if (kilde === "sist") return visVeien(lesStartsted());
-	if (kilde === "kart") {
-		velgerStart = true;
-		return visMelding("Trykk i kartet der du starter.");
-	}
-	visMelding("Finner posisjonen din …");
-	try {
-		await visVeien(await hentPosisjon());
-	} catch (e) {
-		visMelding(e.message, MELDING_MS);
-	}
+function veiFra(kilde) {
+	if (!valgt) return visMelding("Velg et vann først.", MELDING_MS);
+	return vei.fraKilde(kilde, valgt);
 }
 
 /**
@@ -840,6 +811,7 @@ async function veiFra(kilde) {
  * så det siste stykket i terrenget og ender over vannet. Farten følger fartsvalget.
  */
 function startVeiFly() {
+	const { rute } = vei;
 	if (!rute) return;
 	stoppFly();
 	$("#fly-veien").setAttribute("aria-pressed", "true");
@@ -1116,12 +1088,7 @@ function lagKart(vann, start) {
 
 	kart.on("click", (e) => {
 		// Etter «Velg i kartet» er trykket startstedet for veien
-		if (velgerStart) {
-			velgerStart = false;
-			const sted = { lng: e.lngLat.lng, lat: e.lngLat.lat };
-			lagreStartsted(sted);
-			return visVeien(sted);
-		}
+		if (vei.trykk(e.lngLat)) return;
 		const { x, y } = e.point;
 		const boks = [[x - TREFF_PX, y - TREFF_PX], [x + TREFF_PX, y + TREFF_PX]];
 		const treff = kart.queryRenderedFeatures(boks, { layers: ["vann-ring"] });
@@ -1212,12 +1179,9 @@ function koble() {
 	});
 	for (const b of document.querySelectorAll("[data-vei-fra]")) b.addEventListener("click", () => veiFra(b.dataset.veiFra));
 	$("#fly-veien").addEventListener("click", () => (flyrVeien() ? stoppVeiFly() : startVeiFly()));
-	$("#annen-rute").addEventListener("click", () => {
-		ruteNr = (ruteNr + 1) % ruteValg.length;
-		visRutevalg();
-	});
+	$("#annen-rute").addEventListener("click", () => vei.annen());
 	$("#skjul-veien").addEventListener("click", () => {
-		skjulVeien();
+		vei.skjul();
 		visMelding("");
 	});
 	// Ikke bruk batteri på animasjoner når siden ikke vises
