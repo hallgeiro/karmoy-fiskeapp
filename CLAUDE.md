@@ -121,6 +121,11 @@ publiserer aldri med `npm run deploy`. Foreslå det heller ikke.
    rundt hurtigbufring. Byggestatus står i GitHub-sjekken «Workers Builds». Be eieren laste
    appen på nytt (PWA-en må lukkes helt på mobil).
 
+**Parallelle økter:** `.gitattributes` slår sammen `CHANGELOG.md` og `docs/sesjonsnotat.md` med
+`merge=union`, så `git merge origin/main` i grenen beholder begge oppføringene uten konflikt. GitHub
+kan likevel vise «merge conflicts» på pull requesten; slå da `origin/main` inn i grenen lokalt. Sjekk
+rekkefølgen, tomme linjer mellom oppføringene og versjonen i overskriften etterpå.
+
 **Før en ny push til en gren:** sjekk `gh api repos/hallgeiro/karmoy-fiskeapp/pulls/<n> --jq .merged`.
 Er pull requesten slått sammen, havner nye commits ikke på `main`: lag en ny gren fra
 `origin/main` og en ny pull request.

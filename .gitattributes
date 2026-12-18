@@ -1,0 +1,5 @@
+# Flere økter skriver øverst i disse filene samtidig. «union» beholder begge sidenes linjer når main
+# slås inn i en gren, i stedet for å stoppe med konflikt (eieren 2026-12-18). Les over resultatet:
+# rekkefølgen kan bli feil, en tom linje kan falle bort, og versjonen i overskriften må stemmes av.
+CHANGELOG.md merge=union
+docs/sesjonsnotat.md merge=union
