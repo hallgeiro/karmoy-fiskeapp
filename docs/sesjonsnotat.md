@@ -234,7 +234,7 @@ er uendret. **Bekreftet av eieren:** ba om publisering etter tre runder med rett
 animasjoner). **Ikke testet på ekte telefon.**
 **Neste:** de seks små animasjonene i [plans/mindre.md](../plans/mindre.md), i den rekkefølgen.
 
-## Start her neste sesjon: Oppsummering 2026-12-17 kveld (slutt på økta)
+## Tidligere: Oppsummering 2026-12-17 kveld (slutt på økta)
 
 **Claude: si dette til Hallgeir først, kort.** Vis gjøremålene som venter på ham, og spør hva han
 vil gjøre.
