@@ -1,6 +1,6 @@
 # Rydding: dele de store filene og samle veien ett sted
 
-> **Status: PÅGÅR – 2026-12-18.** Eieren: «bare sett i gang». Steg 1 er gjort (v1.0.266).
+> **Status: PÅGÅR – 2026-12-18.** Eieren: «bare sett i gang». Steg 1 og 2 er gjort (v1.0.266, v1.0.270).
 
 ## Hvorfor (eieren 2026-12-18: «Begynner koden å bli så stor og avansert at den trenger en ryddejobb?»)
 
@@ -32,11 +32,11 @@ Det virker, og koden har seksjoner og tester (130 enhetstester, 32 nettlesertest
 `salgHtml`, `BARN_INFO` og `reglerHtml(lagring)`. Selve regelteksten var bare ca. 40 linjer; resten av
 seksjonen er panelene og klikk-håndteringen, som blir i `app.js`. `app.js` 1 309 → 1 219 linjer.
 
-### 2. Veien ett sted: `public/veivalg.js` (middels)
-Felles tilstand og flyt for veien: rutevalg, valgt nummer, startsted, «Annen rute», «fra posisjon / sist
-/ velg i kartet» og meldingene. Kartet og 3D gir bare med det som er ulikt: hvordan ruta tegnes, og
-hvordan meldinger vises. Fjerner dobbeltkoden. Ca. −150 linjer i hver av `app.js` og `3d.js`.
-Enhetstester for flyten med falsk Esri (som i `test/rute.spec.mjs`).
+### 2. Veien ett sted: `public/veivalg.js` – GJORT (v1.0.270)
+`lagVeivalg({ melding, tegn, skjul, førStartvalg })` holder rutevalgene, nummeret, startstedet og
+«velg sted i kartet» (`vis`, `fraKilde`, `trykk`, `annen`, `skjul`). Kartet og 3D gir bare med
+tegningen og meldingene. Enhetstester i `test/veivalg.spec.mjs` (falsk Esri, posisjon og lagring).
+`app.js` 1 219 → 1 167, `3d.js` 1 296 → 1 260 linjer.
 
 ### 3. Infoboksene ut av `app.js`: `public/infoboks.js` (middels)
 `åpneVann`, `åpneSjø` og `åpneTur` og det de deler (faner, knapperad, «Se i 3D»). `app.js` beholder
