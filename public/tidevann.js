@@ -1,20 +1,21 @@
 // Flo og fjære for sjøfiskeplassene, fra Kartverkets vannstandstjeneste (CC BY 4.0).
 // Eieren 2026-12-18: «har fisketider noe å bety i sjø?» – i sjøen betyr tidevannet mye, så
-// infoboksen for en sjøplass viser de neste flo- og fjæretidene for akkurat den plassen.
-// Tidevannet er lite rundt Karmøy (om lag 30 cm mellom flo og fjære), og teksten sier det.
+// infoboksen for en sjøplass viser flo og fjære for akkurat den plassen: i dag, med valg for i
+// morgen («Bruk bare i dag, men med valg for å se i morgen for å gjøre informasjonen ryddigere»).
 
 import { esc } from "./felles.js";
 
 // ---------- Konstanter ----------
 export const TIDEVANN_KILDE = "https://vannstand.kartverket.no/tideapi_no.html";
 const API = "https://vannstand.kartverket.no/tideapi.php";
-/** Så mange timer fram hentes og vises. */
-const TIMER_FRAM = 30;
-/** Så mange flo/fjære vises. */
-const MAKS_TIDER = 4;
+const TIDSSONE = "Europe/Oslo";
 const LAGRET_NØKKEL = "tidevann-";
 const TIDSFRIST_MS = 8000;
 const TIME_MS = 3600 * 1000;
+const DØGN_MS = 24 * TIME_MS;
+/** Henter fra et døgn før til to døgn etter nå, så hele i dag og i morgen er med uansett klokkeslett. */
+const HENT_FØR_MS = DØGN_MS;
+const HENT_ETTER_MS = 2 * DØGN_MS;
 
 // ---------- Ren logikk (testes i test/tidevann.spec.mjs) ----------
 
@@ -32,39 +33,43 @@ export function lesTidevann(xml) {
 	return { tider, stasjon };
 }
 
-/** De neste tidene etter `nå`, høyst MAKS_TIDER. */
-export function nesteTider(tider, nå) {
-	return tider.filter((t) => t.tid >= nå).slice(0, MAKS_TIDER);
+/** Datoen (ÅÅÅÅ-MM-DD) i norsk tid. */
+const dato = (ms) => new Date(ms).toLocaleDateString("sv-SE", { timeZone: TIDSSONE });
+/** «16:36» i norsk tid. */
+const klokke = (ms) => new Date(ms).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit", timeZone: TIDSSONE });
+
+/** Flo og fjære i dag (`dag` = 0) eller i morgen (`dag` = 1), sett fra `nå`. */
+export function tiderForDag(tider, nå, dag = 0) {
+	const ønsket = dato(nå + dag * DØGN_MS);
+	return tider.filter((t) => dato(t.tid) === ønsket);
 }
 
-/** «kl. 16.36» i norsk tid. */
-const klokke = (ms) => new Date(ms).toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Oslo" });
-/** «i dag», «i morgen» eller ukedag. */
-function dag(ms, nå) {
-	const d = (x) => new Date(x).toLocaleDateString("nb-NO", { timeZone: "Europe/Oslo" });
-	if (d(ms) === d(nå)) return "i dag";
-	if (d(ms) === d(nå + 24 * TIME_MS)) return "i morgen";
-	return new Date(ms).toLocaleDateString("nb-NO", { weekday: "long", timeZone: "Europe/Oslo" });
-}
-
-/** HTML for flo og fjære, eller en kort tekst når data mangler. */
-export function tidevannHtml(data, nå = Date.now()) {
-	const neste = data ? nesteTider(data.tider, nå) : [];
-	if (!neste.length) return `<p class="muted">Flo og fjære hentes fra Kartverket når du har nett.</p>`;
+/**
+ * HTML for flo og fjære én dag, med knappene «I dag» og «I morgen» (data-tidevann-dag). Tider som
+ * er passert i dag, vises svakere. En kort tekst når data mangler.
+ */
+export function tidevannHtml(data, nå = Date.now(), dag = 0) {
+	const tider = data ? tiderForDag(data.tider, nå, dag) : [];
+	if (!data?.tider.length) return `<p class="muted">Flo og fjære hentes fra Kartverket når du har nett.</p>`;
+	const knapp = (d, tekst) => `<button type="button" data-tidevann-dag="${d}" aria-pressed="${d === dag}">${tekst}</button>`;
 	const cm = data.tider.map((t) => t.cm);
 	const forskjell = Math.round(Math.max(...cm) - Math.min(...cm));
-	return `<ul class="tidevann">${neste
-		.map((t) => `<li><strong>${t.flo ? "Flo" : "Fjære"}</strong> ${esc(dag(t.tid, nå))} kl. ${esc(klokke(t.tid))} <small>(${Math.round(t.cm)} cm)</small></li>`)
-		.join("")}</ul>
-		<p class="muted">Om lag ${forskjell} cm mellom flo og fjære her – lite tidevann.
-		Høyde over sjøkartnull. <a href="${TIDEVANN_KILDE}" target="_blank" rel="noopener">Kilde: Kartverket</a> (beregnet, ikke målt).</p>`;
+	const liste = tider.length
+		? `<ul class="tidevann">${tider
+				.map((t) => `<li${t.tid < nå ? ' class="forbi"' : ""}><strong>${t.flo ? "Flo" : "Fjære"}</strong> kl. ${esc(klokke(t.tid))} <small>(${Math.round(t.cm)} cm)</small></li>`)
+				.join("")}</ul>`
+		: `<p class="muted">Ingen tider for ${dag ? "i morgen" : "i dag"} ennå.</p>`;
+	return `<div class="tidevann-dager" role="group" aria-label="Velg dag">${knapp(0, "I dag")}${knapp(1, "I morgen")}</div>
+		${liste}
+		<p class="muted">Om lag ${forskjell} cm mellom flo og fjære her – lite tidevann. Høyde over sjøkartnull.
+		<a href="${TIDEVANN_KILDE}" target="_blank" rel="noopener">Kilde: Kartverket</a> (beregnet, ikke målt).</p>`;
 }
 
 // ---------- Nettleser ----------
 
 /**
- * Flo og fjære for en sjøplass de neste TIMER_FRAM timene. Lagres per plass, så det siste svaret
- * vises uten nett (så lenge tidene ikke er passert). null når ingenting finnes.
+ * Flo og fjære for en sjøplass i dag og i morgen. Lagres per plass, så svaret fra i dag vises uten
+ * nett. null når ingenting finnes.
  */
 export async function hentTidevann(p, nå = Date.now()) {
 	const nøkkel = LAGRET_NØKKEL + p.id;
@@ -74,7 +79,7 @@ export async function hentTidevann(p, nå = Date.now()) {
 	} catch {
 		/* privat modus */
 	}
-	if (lagret && nesteTider(lagret.tider, nå).length >= MAKS_TIDER) return lagret;
+	if (lagret?.hentet && dato(lagret.hentet) === dato(nå)) return lagret;
 	const tid = (ms) => new Date(ms).toISOString().slice(0, 16);
 	const q = new URLSearchParams({
 		tide_request: "locationdata",
@@ -83,14 +88,14 @@ export async function hentTidevann(p, nå = Date.now()) {
 		datatype: "TAB",
 		refcode: "CD",
 		lang: "nb",
-		fromtime: tid(nå - TIME_MS),
-		totime: tid(nå + TIMER_FRAM * TIME_MS),
+		fromtime: tid(nå - HENT_FØR_MS),
+		totime: tid(nå + HENT_ETTER_MS),
 		tzone: "0",
 	});
 	try {
 		const svar = await fetch(`${API}?${q}`, { signal: AbortSignal.timeout(TIDSFRIST_MS) });
 		if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
-		const data = lesTidevann(await svar.text());
+		const data = { ...lesTidevann(await svar.text()), hentet: nå };
 		if (!data.tider.length) return lagret;
 		try {
 			localStorage.setItem(nøkkel, JSON.stringify(data));

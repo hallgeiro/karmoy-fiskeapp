@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.214):
+  Flo og fjære viser bare i dag, med knappen «I morgen» for neste dag. Tider som er passert i dag,
+  er grå. Ryddigere enn de neste fire tidene på tvers av to dager.
+
 - **2026.12.18** (v1.0.212):
   Flo og fjære for sjøfiskeplassene: infoboksen viser de neste fire flo- og fjæretidene med høyde for
   akkurat den plassen, fra Kartverkets vannstandstjeneste (beregnet). Tidevannet er lite her (rundt
