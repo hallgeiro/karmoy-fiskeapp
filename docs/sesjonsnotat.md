@@ -10,7 +10,7 @@ oppdatert.
 
 ## Oppsummering 2026-12-18: ringer i vannet også i 3D
 
-**Gjort (gren `claude/ringer-3d`, v1.0.205):** valget av steder i vannet er flyttet til en felles modul
+**Gjort (gren `claude/ringer-3d`, v1.0.206):** valget av steder i vannet er flyttet til en felles modul
 `public/ringer.js` (`finnRingSteder`, også i `SHELL_FILES`). Kartet (`visRinger` i `app.js`) og 3D
 (`visRinger3d` i `3d.js`) bruker den. I 3D vises ringene når kameraet står stille (første `idle`, og
 `moveend` etter `velgVann`), som MapLibre-markører med `pitchAlignment: "map"`. Etter eierens

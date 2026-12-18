@@ -4,13 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.18** (v1.0.200):
+- **2026.12.18** (v1.0.206):
   Ringene i vannet kommer nå også i 3D: når kameraet har kommet fram til vannet, brer ujevne ringer
   seg ut ved vannet og et par steder til. I 3D ligger ringene flatt på vannflaten og følger
   perspektivet. De er mindre og roligere enn i kartet, og stedene velges bare der det er vann helt
   ut til kanten av ringene, så de ikke går inn på land. Ikke ved sjøfiskeplassene, og ikke ved
   redusert bevegelse.
 
+- **2026.12.18** (v1.0.200):
   Sjøfiskeplassene ligger nå der kommunens kart viser dem. Omregningen fra kommunens kart bommet
   jevnt, opptil rundt 120 m mot nord, så noen plasser lå ute i sjøen eller midt på en holme
   (Mortholmen Ytre lå i sjøen ved siden av holmen, ikke på sørvestspissen). Nå er hver plass rettet
