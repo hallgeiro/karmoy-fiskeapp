@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.185):
+  Slår du rekorden din i en art, feires det under «Største fisk per art» i «Min logg»: en krone
+  faller ned og vipper på plass over fisken, en bølge går under den, og «Ny rekord!» spretter inn.
+  Det skjer én gang, neste gang du åpner loggen. Den første fisken av en art er ikke en rekord, og
+  sletter du rekordfisken, feires ikke den som overtar. Ikke ved redusert bevegelse.
+
 - **2026.12.18** (v1.0.181):
   Nye merker og nådde sesongmål feires i «Min logg»: merket spretter inn med et lysglimt, en ring og
   en liten stjerne, og målstreken fylles opp. Det skjer én gang, neste gang du åpner loggen etter at

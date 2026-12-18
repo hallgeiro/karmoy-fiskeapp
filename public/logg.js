@@ -611,19 +611,39 @@ async function åpneÅrsoppsummering(år) {
 const FEIRET_NØKKEL = "feirede-merker";
 
 /**
- * Hvilke av `oppnådd` (id-er for merker og nådde mål) som ikke er feiret før. Lagrer samtidig
- * alle som feiret. Gir tomt sett når lagringen ikke virker.
+ * Hvilke av `oppnådd` (id-er for merker, nådde mål og rekorder) som ikke er feiret før, og hva som
+ * var feiret før denne gangen. Lagrer samtidig alle som feiret. Gir tomme sett når lagringen ikke
+ * virker.
  */
 function nyeÅFeire(oppnådd) {
 	try {
 		const lagret = localStorage.getItem(FEIRET_NØKKEL);
-		const feiret = new Set(lagret ? JSON.parse(lagret) : oppnådd);
-		const nye = new Set(oppnådd.filter((id) => !feiret.has(id)));
-		localStorage.setItem(FEIRET_NØKKEL, JSON.stringify([...new Set([...feiret, ...oppnådd])]));
-		return nye;
+		const før = new Set(lagret ? JSON.parse(lagret) : oppnådd);
+		const nye = new Set(oppnådd.filter((id) => !før.has(id)));
+		localStorage.setItem(FEIRET_NØKKEL, JSON.stringify([...new Set([...før, ...oppnådd])]));
+		return { nye, før };
 	} catch {
-		return new Set();
+		return { nye: new Set(), før: new Set() };
 	}
+}
+
+/** Krone og bølge rundt fisken som slo rekorden (utformingen i style.css under «Ny rekord»). */
+const REKORD_PYNT = `<svg class="rekord-krone" viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14 L3.5 4 L8.5 9 L12 2 L15.5 9 L20.5 4 L22 14 Z"/><circle cx="3.5" cy="3.5" r="1.6"/><circle cx="12" cy="1.8" r="1.6"/><circle cx="20.5" cy="3.5" r="1.6"/></svg>
+	<svg class="rekord-bølge" viewBox="0 0 80 10" aria-hidden="true"><path d="M0 5 Q5 1 10 5 T20 5 T30 5 T40 5 T50 5 T60 5 T70 5 T80 5"/></svg>`;
+
+/** Id for rekorden (største fisk) i en art: arten og fangstens rad-id. */
+const rekordId = (f) => `rekord:${f.art.trim().toLowerCase()}:${f.id}`;
+
+/**
+ * En rekord feires bare når den slår en rekord som var feiret før i samme art, og fangsten er
+ * nyere (høyere rad-id). Den første fisken av en art er ikke en rekord, og sletter man rekordfisken,
+ * feires ikke den som overtar.
+ */
+function erNyRekord(f, { nye, før }) {
+	const id = rekordId(f);
+	if (!nye.has(id)) return false;
+	const prefiks = id.slice(0, id.lastIndexOf(":") + 1);
+	return [...før].some((x) => x.startsWith(prefiks) && Number(x.slice(prefiks.length)) < f.id);
 }
 
 export async function visMinLogg() {
@@ -653,10 +673,12 @@ export async function visMinLogg() {
 	const mål = await hentMål(år);
 	const fremdrift = målFremdrift(mål, { turer: stat.turerIÅr, fisk: stat.fiskIÅr });
 	const målId = (navn) => `mål-${år}-${navn}`;
-	const nye = nyeÅFeire([
+	const feiret = nyeÅFeire([
 		...merker.filter((m) => m.oppnådd).map((m) => m.id),
 		...[["Fisketurer", fremdrift.turer], ["Fisk", fremdrift.fisk]].filter(([, d]) => d?.nådd).map(([navn]) => målId(navn)),
+		...[...største.values()].map(rekordId),
 	]);
+	const { nye } = feiret;
 	let nyNr = 0;
 	/** Klasse og rekkefølge (for forsinkelsen) for et merke eller mål som skal feires nå. */
 	const feiring = (id) => (nye.has(id) ? { klasse: " nytt", stil: ` style="--nytt-nr:${nyNr++}"` } : { klasse: "", stil: "" });
@@ -725,7 +747,10 @@ export async function visMinLogg() {
 			største.size
 				? `<h3>Største fisk per art</h3><ul class="rekorder">${[...største.values()]
 						.sort((a, b) => (b.vekt_gram ?? 0) - (a.vekt_gram ?? 0))
-						.map((f) => `<li class="rekord">${artSvg(f.art, 64)}<div><strong>${esc(f.art)}</strong> ${esc(målAv(f) || "–")}<small>${esc(visDato(f.dato))}${f.vann_navn ? ` · ${esc(f.vann_navn)}` : ""}</small></div></li>`)
+						.map((f) =>
+							erNyRekord(f, feiret)
+								? `<li class="rekord ny-rekord"><span class="rekord-fisk">${artSvg(f.art, 64)}${REKORD_PYNT}</span><div><strong>${esc(f.art)}</strong> ${esc(målAv(f) || "–")} <span class="rekord-merke">Ny rekord!</span><small>${esc(visDato(f.dato))}${f.vann_navn ? ` · ${esc(f.vann_navn)}` : ""}</small></div></li>`
+								: `<li class="rekord">${artSvg(f.art, 64)}<div><strong>${esc(f.art)}</strong> ${esc(målAv(f) || "–")}<small>${esc(visDato(f.dato))}${f.vann_navn ? ` · ${esc(f.vann_navn)}` : ""}</small></div></li>`)
 						.join("")}</ul>`
 				: ""
 		}
