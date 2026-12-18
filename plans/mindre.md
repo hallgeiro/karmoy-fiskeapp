@@ -24,3 +24,6 @@
 - **Kontaktinfo til grunneierlagene:** ikke oppgitt i kildene. Legg inn hvis eieren skaffer den.
 - **3D: små streker i horisonten.** Vann-sirklene langt unna blir tynne streker når de sees helt
   fra siden i 3D. Kan skjules over en viss avstand.
+- **Lyd i 3D (ikke nå, eieren 2026-12-18: «vi trenger ikke lyd nå»).** Idé fra Gizmo Labs-guiden
+  om lydkart: regn når varselet har regn, vind etter vindstyrken og bølgeskvulp nær vann og sjø
+  (Web Audio, lydfiler med fri lisens, av/på-knapp). Ta opp igjen bare hvis eieren ber om det.
