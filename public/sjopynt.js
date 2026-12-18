@@ -54,6 +54,13 @@ const MÅKE_PAUSE_MAKS = 26000;
 /** Hvor lenge en måke bruker over kartet (ms), satt som --maake-tid i CSS. Saktere enn før (eieren). */
 const MÅKE_TID_MIN = 13000;
 const MÅKE_TID_MAKS = 18000;
+/** Noen måker (andelen MÅKE_SEIN_ANDEL) seiler enda saktere, 20–25 s over skjermen (eieren). */
+const MÅKE_SEIN_ANDEL = 0.35;
+const MÅKE_SEIN_MIN = 20000;
+const MÅKE_SEIN_MAKS = 25000;
+/** Størrelse per måke: fra halvparten av full størrelse (28 px) og opp til full, aldri større (eieren). */
+const MÅKE_SKALA_MIN = 0.5;
+const MÅKE_SKALA_MAKS = 1;
 /** Ny retning skal skille seg minst så mye (grader) fra forrige måke. */
 const MÅKE_NY_RETNING = 70;
 
@@ -82,13 +89,16 @@ const MÅKE_UTENFOR_PX = 40;
 const MÅKE_FORBI_PX = 70;
 
 /**
- * Send en måke over kartet i `beholder` (kartets element), forbi `punkt` (skjermpiksler, plassen).
+ * Send en måke over kartet i `beholder` (kartets element), forbi `plass` (skjermpiksler).
  * Første måke kommer fra siden; senere kommer hver måke fra en ny, tilfeldig retning (minst
  * MÅKE_NY_RETNING grader fra `forrigeRetning`), med en tilfeldig silhuett og fart. Måken vender
  * hodet i flyretningen og fjernes når den er over. Gir retningen (grader), til neste gang.
  */
-export function slippMåke(beholder, punkt, forrigeRetning = null) {
+export function slippMåke(beholder, plass, forrigeRetning = null) {
 	const { clientWidth: bredde, clientHeight: høyde } = beholder;
+	// Er plassen utenfor bildet (f.eks. under «Fly veien»), flyr måken over midten av skjermen
+	const synlig = plass.x >= 0 && plass.y >= 0 && plass.x <= bredde && plass.y <= høyde;
+	const punkt = synlig ? plass : { x: bredde / 2, y: høyde / 2 };
 	let retning;
 	if (forrigeRetning == null) retning = Math.random() < 0.5 ? 0 : 180;
 	else retning = (forrigeRetning + MÅKE_NY_RETNING + Math.random() * (360 - 2 * MÅKE_NY_RETNING)) % 360;
@@ -100,7 +110,9 @@ export function slippMåke(beholder, punkt, forrigeRetning = null) {
 	const lengde = Math.hypot(bredde, høyde) / 2 + MÅKE_UTENFOR_PX + Math.hypot(midt.x - bredde / 2, midt.y - høyde / 2);
 	const fra = { x: midt.x - ux * lengde, y: midt.y - uy * lengde };
 	const til = { x: midt.x + ux * lengde, y: midt.y + uy * lengde };
-	const tid = MÅKE_TID_MIN + Math.random() * (MÅKE_TID_MAKS - MÅKE_TID_MIN);
+	// Flyturen er én lineær flytting på grafikkbrikken (translate3d), så en sein måke hakker ikke mer enn en rask
+	const sein = Math.random() < MÅKE_SEIN_ANDEL;
+	const tid = sein ? MÅKE_SEIN_MIN + Math.random() * (MÅKE_SEIN_MAKS - MÅKE_SEIN_MIN) : MÅKE_TID_MIN + Math.random() * (MÅKE_TID_MAKS - MÅKE_TID_MIN);
 	const el = document.createElement("div");
 	el.className = "maake";
 	el.setAttribute("aria-hidden", "true");
@@ -110,6 +122,7 @@ export function slippMåke(beholder, punkt, forrigeRetning = null) {
 	el.style.setProperty("--til-x", `${til.x}px`);
 	el.style.setProperty("--til-y", `${til.y}px`);
 	el.style.setProperty("--maake-tid", `${Math.round(tid)}ms`);
+	el.style.setProperty("--maake-skala", (MÅKE_SKALA_MIN + Math.random() * (MÅKE_SKALA_MAKS - MÅKE_SKALA_MIN)).toFixed(2));
 	// Tegningen har hodet opp; drei den så hodet peker i flyretningen
 	el.style.setProperty("--maake-vinkel", `${retning + 90}deg`);
 	el.style.setProperty("--slag-vent", `${(-Math.random() * 2).toFixed(2)}s`);
