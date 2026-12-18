@@ -1,6 +1,6 @@
 # Turer og topper: turstier, gåtur fra A til B, og ruta i 3D
 
-> **Status: PÅGÅR – 2026-12-18.** Del A er gjort (v1.0.250). B, C og D venter på eieren.
+> **Status: PÅGÅR – 2026-12-18.** Del A (v1.0.250), B og C (v1.0.280) er gjort. D venter.
 
 ## Hva eieren ønsker (2026-12-18)
 
@@ -46,7 +46,20 @@ Det opprinnelige forslaget:
 - Nytt importskript `npm run tur:hent` → `public/data/turer.json` (i `SHELL_FILES`), «© Kilder»
   og `DESIGN.md` oppdateres. Data oppdateres når eieren ber om det, som for vannene.
 
-### B. Gåtur fra A til B: trykk to steder, eller velg vann og topper (middels–stor)
+### B. Gåtur fra A til B – GJORT (v1.0.280)
+Slik det ble (`public/gatur.js`, `gangveiMellom` i `public/gangvei.js`):
+- Knappen «Gåtur» (turgåer) i kartet. Trykk i kartet, på et vann eller en sjøplass for hvert punkt;
+  «Angre», «Ferdig», «Legg til», «Fjern turen» og «Fly turen i 3D» i turboksen.
+- Gangveien mellom hvert punkt regnes i Kartverkets kart som for rutevalget, men med egne kostnader
+  (`KOST_GÅTUR`): tynne røde streker (stier) 0,8, brede røde (riksvei) og grå veier 1,2, terreng
+  2,6, myr 3,6, og Kartverkets merkede turstier (`turer.json`, tegnet inn i kartbildet) 0,6.
+  Er målet et vann, går turen til vannkanten, og neste etappe starter der. Små vann som ikke
+  synes i kartet: til selve punktet. Lange etapper regnes på zoom 13.
+- Målt i Chromium: Åkrehamn–Kopervik (8,5 km) ca. 0,5 s (1,5 s første gang med nedlasting),
+  Stiklevatnet–Mjåvatnet 3,8 km ca. 0,4 s. Ingen Web Worker trengs foreløpig. Ikke målt på iPad.
+- Ikke med ennå: stigning, lagring av turer, og topper som punkter (del D).
+
+Det opprinnelige forslaget:
 - «Ny tur» i kartet: trykk startsted og mål, eller velg dem i en liste over vann og topper.
   «+ Innom» legger til steder underveis, i den rekkefølgen du velger.
 - Ruta regnes i appen, uten Esri og uten kostnad. Jeg vil bygge videre på gangveien fra rutevalg del
@@ -61,7 +74,12 @@ Det opprinnelige forslaget:
   tydelig hvilke deler som er merket sti, og hvilke som er «etter kartet, ikke merket sti».
 - Turer du lager, kan lagres på enheten (ny brukertabell, med i backup).
 
-### C. Turen i 3D og «Fly turen» (liten, når B finnes)
+### C. Turen i 3D og «Fly turen» – GJORT (v1.0.280)
+`/3d.html?gatur=<punkter>&fly=1` (vann og sjøplasser som id, andre som «lng,lat», skilt med «~»).
+3D regner turen på nytt med samme kode, viser punktene øverst og lengden i panelet, og «Fly veien»
+flyr den (`gåturRute` i `3d.js`).
+
+Det opprinnelige forslaget:
 - Samme løsning som rutevalget nå: 3D får punktene i adressen og regner turen på nytt, eller leser
   en lagret tur. «Fly veien» følger turen og flyr rundt målet til slutt.
 

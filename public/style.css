@@ -1118,3 +1118,13 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .tur-ruter li { padding: 6px 0; border-bottom: 1px solid var(--border); }
 .tur-ruter li:last-child { border-bottom: 0; }
 .leaflet-interactive.tur-treff { cursor: pointer; }
+
+/* ---------- Gåtur (gatur.js) ---------- */
+/* Turboksen ligger over ruteboksen når begge vises */
+.gatur-boks { z-index: 551; }
+.gatur-punkt span {
+	display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+	background: #e2559f; color: #fff; border: 2px solid #fff; font: 700 13px/1 system-ui, sans-serif;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+#gatur-knapp[aria-pressed="true"] { background: var(--accent); color: var(--surface); }

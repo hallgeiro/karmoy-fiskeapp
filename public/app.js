@@ -9,6 +9,7 @@ import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { RUTE_FARGE, RUTE_KANT, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { lagVeivalg } from "/veivalg.js";
+import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { visFisketider } from "/fisketider.js";
 import { lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { reglerHtml } from "/regler.js";
@@ -201,7 +202,7 @@ function initMap() {
 	});
 
 	// Mens du velger startsted for veien, er et trykk i kartet startstedet (ellers lukkes paneler)
-	map.on("click", (e) => vei.trykk(e.latlng) || lukkAlt());
+	map.on("click", (e) => vei.trykk(e.latlng) || gåturTrykk(e.latlng) || lukkAlt());
 }
 
 // ---------- Brukerens egne sonemerkinger ----------
@@ -266,6 +267,8 @@ function leggTilVann(vann) {
 		const s = STATUS[v.status];
 		const åpne = (e) => {
 			L.DomEvent.stopPropagation(e);
+			// Under en gåtur er et trykk på vannet et sted å gå innom
+			if (gåtur.aktiv) return leggTilGåtur({ lng: v.lng, lat: v.lat, navn: v.navn, id: v.id, vann: true });
 			åpneVann(v);
 		};
 		const flate = v.geometri ? L.geoJSON(v.geometri, { style: () => flateStil(v) }).on("click", åpne).addTo(map) : null;
@@ -500,6 +503,7 @@ async function tegnTurer() {
 				.bindTooltip(turNavn(turData, i), { sticky: true })
 				.on("click", (e) => {
 					L.DomEvent.stopPropagation(e);
+					if (gåturTrykk(e.latlng)) return;
 					åpneTur(i);
 				}),
 		);
@@ -556,6 +560,102 @@ function åpneTur(i) {
 	history.replaceState(null, "", `#tur-${i}`);
 }
 
+// ---------- Gåtur fra A til B (flyten i gatur.js, gangveien i gangvei.js) ----------
+let gåturLag = null;
+const gåtur = lagGåtur({
+	tegn: tegnGåtur,
+	// Kartverkets merkede turstier foretrekkes, også når tillegget «Turstier» er av
+	stier: async () => (turData ??= await lastTurer())?.deler.map((d) => d.linje) ?? null,
+});
+
+/** Et trykk i kartet under en gåtur: neste punkt. Gir true når trykket ble brukt. */
+function gåturTrykk({ lng, lat }) {
+	if (!gåtur.aktiv) return false;
+	leggTilGåtur({ lng, lat, navn: `Punkt ${gåtur.punkter.length + 1}` });
+	return true;
+}
+
+/** Legger til et punkt og viser hele turen når gangveien er regnet ut. */
+async function leggTilGåtur(punkt) {
+	await gåtur.leggTil(punkt);
+	if (gåtur.punkter.length < 2 || gåtur.regner) return;
+	const bred = matchMedia("(min-width: 720px)").matches;
+	const boks = $("#gatur-boks").offsetHeight;
+	map.flyToBounds(
+		L.latLngBounds(gåtur.linje.map(([lng, lat]) => [lat, lng])),
+		// Turboksen ligger nederst; la turen synes over den
+		{ paddingTopLeft: bred ? [60, 80] : [30, 80], paddingBottomRight: bred ? [80, boks + 100] : [70, boks + 100], maxZoom: 16, duration: 0.6 },
+	);
+}
+
+/** Tegner punktene og gangveien, og teksten og knappene i turboksen. */
+function tegnGåtur() {
+	gåturLag?.remove();
+	gåturLag = null;
+	const finnes = gåtur.aktiv || gåtur.punkter.length > 0;
+	$("#gatur-knapp").setAttribute("aria-pressed", String(finnes));
+	const boks = $("#gatur-boks");
+	if (!finnes) {
+		boks.hidden = true;
+		return;
+	}
+	const tilLatLng = ([lng, lat]) => [lat, lng];
+	const deler = [];
+	gåtur.punkter.forEach((p, i) => {
+		const e = i > 0 ? gåtur.etapper[i - 1] : undefined;
+		if (e) {
+			const linje = e.linje.map(tilLatLng);
+			deler.push(L.polyline(linje, { color: RUTE_KANT, weight: 8, opacity: 0.9, interactive: false }));
+			deler.push(L.polyline(linje, { color: RUTE_FARGE, weight: 4, interactive: false }));
+		} else if (e === null) {
+			// Ingen gangvei funnet: rett strek, stiplet, så det synes at den ikke er en vei
+			const forrige = gåtur.punkter[i - 1];
+			deler.push(L.polyline([[forrige.lat, forrige.lng], [p.lat, p.lng]], { color: RUTE_FARGE, weight: 3, dashArray: "2 10", interactive: false }));
+		}
+		deler.push(L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "gatur-punkt", html: `<span>${i + 1}</span>`, iconSize: [26, 26] }), interactive: false, keyboard: false, zIndexOffset: 3000 }));
+	});
+	gåturLag = L.layerGroup(deler).addTo(map);
+
+	const n = gåtur.punkter.length;
+	const navn = gåtur.punkter.map((p) => esc(p.navn)).join(" → ");
+	const hjelp = !n
+		? "Trykk i kartet der du starter, eller på et vann eller en sjøplass."
+		: n === 1
+			? "Trykk der du vil gå. Flere trykk legger til steder å gå innom."
+			: gåtur.regner
+				? "Regner ut gangveien …"
+				: gåturTekst(gåtur) ?? "Fant ingen gangvei.";
+	const uten = gåtur.etapper.some((e) => e === null) ? `<p class="rute-detalj">Fant ingen gangvei for en del av turen (stiplet). Vann og sjø kan være i veien; prøv et punkt til.</p>` : "";
+	const knapper = [
+		n ? `<button type="button" data-gatur-angre>Angre</button>` : "",
+		n > 1 && !gåtur.regner ? `<a href="/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(gåtur.punkter))}&fly=1" data-se-3d>Fly turen i 3D</a>` : "",
+		gåtur.aktiv ? `<button type="button" data-gatur-ferdig>Ferdig</button>` : `<button type="button" data-gatur-fortsett>Legg til</button>`,
+		`<button type="button" data-gatur-avslutt>Fjern turen</button>`,
+	].join("");
+	boks.innerHTML = `<p class="rute-tittel"><strong>Gåtur</strong>${n ? ` · ${navn}` : ""}</p>
+		<p class="rute-detalj">${esc(hjelp)}</p>${uten}
+		${n > 1 ? `<p class="rute-detalj">Etter Kartverkets kart: stier og merkede turstier foretrekkes, vann og sjø går den utenom. Et forslag, ikke en merket rute; stigning er ikke med.</p>` : ""}
+		<div class="vei-knapper">${knapper}</div>`;
+	boks.hidden = false;
+}
+
+$("#gatur-knapp").addEventListener("click", () => {
+	if (gåtur.aktiv || gåtur.punkter.length) return gåtur.avslutt();
+	lukkAlt();
+	vei.skjul();
+	gåtur.start();
+});
+document.addEventListener("click", (e) => {
+	if (!e.target.closest("#gatur-boks")) return;
+	if (e.target.closest("[data-gatur-angre]")) gåtur.angre();
+	if (e.target.closest("[data-gatur-ferdig]")) gåtur.ferdig();
+	if (e.target.closest("[data-gatur-fortsett]")) {
+		gåtur.aktiv = true;
+		tegnGåtur();
+	}
+	if (e.target.closest("[data-gatur-avslutt]")) gåtur.avslutt();
+});
+
 // ---------- Sjøfiske fra land (tillegg, se sjofiske.js) ----------
 const SJØ_NØKKEL = "vis-sjofiske";
 let visSjø = false;
@@ -579,6 +679,7 @@ async function tegnSjø() {
 		sjøPlasser.map((p) =>
 			L.marker([p.lat, p.lng], { icon: SJØ_IKON(), title: p.navn, keyboard: true, zIndexOffset: -500 }).on("click", (e) => {
 				L.DomEvent.stopPropagation(e);
+				if (gåtur.aktiv) return leggTilGåtur({ lng: p.lng, lat: p.lat, navn: p.navn, id: p.id });
 				åpneSjø(p);
 			}),
 		),

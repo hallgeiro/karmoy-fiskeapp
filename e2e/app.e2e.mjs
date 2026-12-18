@@ -61,6 +61,25 @@ test("turstier fra Kartverket er et tillegg med egen infoboks", async ({ page })
 	await expect(page.locator("#sheet-content a[href='/3d.html?tur=0']")).toBeVisible();
 });
 
+test("gåtur: et vann og et trykk i kartet gir gangvei, lengde og «Fly turen i 3D»", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#gatur-knapp");
+	await expect(page.locator("#gatur-boks")).toContainText("Trykk i kartet der du starter");
+	await page.locator('.leaflet-marker-icon[title="Aksnesvatnet"]').first().dispatchEvent("click");
+	await expect(page.locator(".gatur-punkt")).toHaveCount(1);
+	// Infoboksen åpnes ikke av trykk på vann under en gåtur
+	await expect(page.locator("#sheet")).toBeHidden();
+	await page.mouse.click(200, 300);
+	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+	await expect(page.locator("#gatur-boks")).toContainText("Aksnesvatnet → Punkt 2");
+	await expect(page.locator("#gatur-boks a[data-se-3d]")).toHaveAttribute("href", new RegExp(`^/3d\\.html\\?gatur=${AKSNES}~[\\d.]+%2C[\\d.]+&fly=1$`));
+	await page.click("[data-gatur-angre]");
+	await expect(page.locator(".gatur-punkt")).toHaveCount(1);
+	await page.click("[data-gatur-avslutt]");
+	await expect(page.locator("#gatur-boks")).toBeHidden();
+});
+
 test("sjøfiske fra land er et tillegg som slås på i tegnforklaringen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);

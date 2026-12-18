@@ -40,6 +40,17 @@ sammenslåing). **Ikke testet på ekte telefon:** alt over.
   i sjøen må ikke regnes som land (sjekk lyshet, se `sjopynt.js`-historikk).
 - Animasjoner: bruk `translate3d`/`will-change` og unngå `filter` på ting som beveger seg (måken hakket).
 
+## Oppsummering 2026-12-18: rydding ferdig, gåtur fra A til B
+
+**Rydding (PR #96, #98, #99, #100, #101, #102, live v1.0.279):** `regler.js`, `veivalg.js`, `infoboks.js`,
+`tegnforklaring.js`, `3d-lys.js`, `backup.js`; HTML sammenlignet med main før/etter. Se `plans/rydding.md`.
+**Oversiktsside** (privat artifact) med diagram og avansert bruk: https://claude.ai/artifact/8qo9y1Vw1WcecTLntKyTpv
+**Gåtur (gren `claude/gatur`, v1.0.280):** turplan del B og C. Knappen «Gåtur», punkter i kartet/på vann/
+sjøplasser, gangvei med `KOST_GÅTUR` og Kartverkets merkede stier, «Fly turen i 3D» (`?gatur=`).
+**Testet:** vitest (143), Playwright (36), Chromium 390 px og bred, lys og mørk. **Ikke testet på iPad**
+(også ikke målt hvor lang tid utregningen tar der).
+**Neste:** turplan del D (topper), eller lagring av turer og stigning hvis eieren vil.
+
 ## Oppsummering 2026-12-18: plan for felles artsmeldinger
 
 Sjøfiskene (PR #93) er live i v1.0.257. Eieren vil at arter man får (f.eks. sei på en lyrplass) skal

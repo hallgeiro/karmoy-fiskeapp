@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { gåturFraAdresse, gåturTekst, gåturTilAdresse, lagGåtur } from "../public/gatur.js";
+
+const A = { lng: 5.27, lat: 59.22, navn: "Punkt 1" };
+const VANN = { lng: 5.25, lat: 59.2, navn: "Mjåvatnet", id: "s62084", vann: true };
+const C = { lng: 5.23, lat: 59.19, navn: "Punkt 3" };
+
+/** Falsk gangvei: rett linje med 2 km per etappe; den siste koordinaten er «vannkanten» for vann. */
+function lag(over = {}) {
+	const kall = [];
+	const tur = lagGåtur({
+		tegn: () => {},
+		beregn: async (fra, til, valg) => {
+			kall.push({ fra, til, valg });
+			const slutt = valg.tilVann ? [til[0] + 0.001, til[1] + 0.001] : til;
+			return { linje: [fra, slutt], km: 2 };
+		},
+		...over,
+	});
+	return { tur, kall };
+}
+
+describe("gåtur fra A til B", () => {
+	it("regner en etappe per punkt, til vannkanten for vann og videre derfra", async () => {
+		const { tur, kall } = lag();
+		expect(await tur.leggTil(A)).toBe(false); // ikke startet
+		tur.start();
+		await tur.leggTil(A);
+		await tur.leggTil(VANN);
+		await tur.leggTil(C);
+		expect(kall).toHaveLength(2);
+		expect(kall[0].valg.tilVann).toBe(true);
+		expect(kall[0].valg.kostnader.sti).toBeLessThan(kall[0].valg.kostnader.terreng);
+		// Neste etappe starter ved vannkanten der forrige sluttet, ikke midt i vannet
+		expect(kall[1].fra).toEqual([5.251, 59.201]);
+		expect(tur.km).toBe(4);
+		expect(gåturTekst(tur)).toBe("Ca. 4 km, ca. 1 t 10 min å gå");
+		expect(tur.linje).toHaveLength(5);
+	});
+
+	it("angrer siste punkt og tåler at gangveien ikke finnes", async () => {
+		const { tur } = lag({ beregn: async () => null });
+		tur.start();
+		await tur.leggTil(A);
+		expect(gåturTekst(tur)).toBeNull();
+		await tur.leggTil(C);
+		expect(tur.etapper).toEqual([null]);
+		expect(tur.linje).toEqual([[A.lng, A.lat], [C.lng, C.lat]]);
+		tur.angre();
+		expect(tur.punkter).toEqual([A]);
+		expect(tur.etapper).toEqual([]);
+	});
+
+	it("lagrer punktene i adressen til 3D og leser dem tilbake", () => {
+		const tekst = gåturTilAdresse([A, VANN, { ...C, id: "sjo-27" }]);
+		expect(tekst).toBe("5.27000,59.22000~s62084~sjo-27");
+		const finn = (id) => ({ s62084: { id, navn: "Mjåvatnet", lng: 5.24, lat: 59.19 }, "sjo-27": { id, navn: "Hemnesmoloen", lng: 5.1, lat: 59.3, sjø: true } })[id];
+		const p = gåturFraAdresse(tekst + "~ukjent", finn);
+		expect(p.map((x) => x.navn)).toEqual(["Punkt", "Mjåvatnet", "Hemnesmoloen"]);
+		expect(p[1].vann).toBe(true);
+		expect(p[2].vann).toBe(false);
+	});
+});

@@ -70,3 +70,10 @@ test("3D viser en tursti fra kartet med navn og hele ruta", async ({ page }) => 
 	await expect(page.locator("#vann-navn")).toHaveText("Fotvatnet rundt");
 	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#tur-0");
 });
+
+test("3D viser en gåtur fra kartet med punktene øverst", async ({ page }) => {
+	await page.goto(`/3d.html?gatur=${BUADAL}~5.30000,59.28000`);
+	await expect(page.locator("#vann-navn")).toHaveText("Gåtur", { timeout: 60000 });
+	await expect(page.locator("#vann-status")).toContainText("Nedre Buadalsvatnet → Punkt");
+	await expect(page.locator("#rute3d")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+});

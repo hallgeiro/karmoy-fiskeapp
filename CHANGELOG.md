@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.280):
+  Gåtur fra A til B: trykk på den nye knappen «Gåtur» i kartet, og trykk så der du starter, der du
+  vil innom, og der du skal, eller på et vann eller en sjøplass. Appen finner en gangvei langs stier
+  og veier i Kartverkets kart, foretrekker Kartverkets merkede turstier og går utenom vann og sjø.
+  Turboksen viser lengde og gangtid, og «Fly turen i 3D» viser turen i 3D og flyr den. Det er et
+  forslag ut fra kartet, ikke en merket rute, og stigning er ikke regnet med ennå.
+
 - **2026.12.18** (v1.0.278):
   Rydding, steg 6 (ingen synlig endring): backup og gjenoppretting ligger nå i en egen fil.
   Ryddingen er ferdig: ingen av filene er lenger over om lag 1 150 linjer, og veien til vannet er skrevet
