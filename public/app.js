@@ -5,7 +5,8 @@ import { bildeGruppe } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
-import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv } from "/ringer.js";
+import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
+import { BRENNING_ZOOM, lagBrenning, måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
@@ -519,27 +520,127 @@ const vannZoom = () => Math.max(map.getZoom(), VANN_ZOOM);
 let ringer = [];
 let ringerFor = null;
 
-/** Legg ringer på ett sted, med forsinkelse `vent` sekunder. */
-function ringerVed(lat, lng, vent = 0) {
+/**
+ * Legg ringer (eller skum, med `slag`) på ett sted, med forsinkelse `vent` sekunder. Uten `slag.tid`
+ * blir laget stående til nyeRinger fjerner det (skummet går så lenge plassen står åpen).
+ */
+function ringerVed(lat, lng, vent = 0, slag = { klasse: "vann-ringer", html: RINGER_HTML, tid: RINGER_TID }) {
 	const lag = L.marker([lat, lng], {
-		icon: L.divIcon({ className: "vann-ringer", html: RINGER_HTML, iconSize: [0, 0] }),
+		icon: L.divIcon({ className: slag.klasse, html: slag.html, iconSize: [0, 0] }),
 		interactive: false,
 		keyboard: false,
 		zIndexOffset: -1000,
 	}).addTo(map);
 	lag.getElement()?.style.setProperty("--sted-vent", `${vent}s`);
 	ringer.push(lag);
+	if (!slag.tid) return lag;
 	setTimeout(() => {
 		lag.remove();
 		ringer = ringer.filter((r) => r !== lag);
-	}, RINGER_TID + vent * 1000);
+	}, slag.tid + vent * 1000);
+	return lag;
 }
+
+let vakTidtaker = null;
+let måkeTidtaker = null;
+let sjøVakt = null;
+/** Opprydding for brenningen (stopper tegningen og fjerner laget). */
+let stoppBrenning = null;
+/** Hvor ofte (ms) det sjekkes om sjøplassen fortsatt står åpen, så skummet fjernes når den lukkes. */
+const SJØ_VAKT_MS = 1500;
+
+/** Fjern ringer, skum og måker som står igjen, og husk hvilket vann eller hvilken plass som gjelder nå. */
+function nyeRinger(id) {
+	clearTimeout(vakTidtaker);
+	clearTimeout(måkeTidtaker);
+	clearInterval(sjøVakt);
+	stoppBrenning?.();
+	stoppBrenning = null;
+	for (const r of ringer) r.remove();
+	for (const m of $("#map").querySelectorAll(".maake")) m.remove();
+	ringer = [];
+	ringerFor = id;
+}
+
+/**
+ * Fiskevak: så lenge vannet `v` står åpent, kommer et enkelt ringsett et tilfeldig sted i vannet med
+ * ujevne mellomrom (vakPause). Stopper når infoboksen lukkes eller et annet vann åpnes.
+ */
+function planleggVak(v) {
+	clearTimeout(vakTidtaker);
+	vakTidtaker = setTimeout(async () => {
+		const åpent = () => stårÅpen(v.id);
+		if (!åpent()) return;
+		const midt = map.latLngToLayerPoint([v.lat, v.lng]);
+		const [sted] = await finnRingSteder(
+			[v.lng, v.lat],
+			(dx, dy) => {
+				const q = map.layerPointToLatLng(midt.add([dx, dy]));
+				return [q.lng, q.lat];
+			},
+			VAK_VALG,
+		);
+		if (!åpent()) return;
+		if (sted) ringerVed(sted[1], sted[0]);
+		planleggVak(v);
+	}, vakPause());
+}
+
+/** Står plassen eller vannet `id` fortsatt åpent i infoboksen? */
+const stårÅpen = (id) => ringerFor === id && åpentVann?.id === id && !$("#sheet").hidden && !ringerAv();
+
+/**
+ * Liv ved en sjøfiskeplass (sjopynt.js): brenning langs stranden rundt plassen så lenge den står
+ * åpen, og måker som av og til seiler over. Ikke fiskevak her (eieren 2026-12-18).
+ */
+async function visSjøpynt(p) {
+	if (ringerAv()) return;
+	nyeRinger(p.id);
+	sjøVakt = setInterval(() => stårÅpen(p.id) || nyeRinger(null), SJØ_VAKT_MS);
+	planleggMåke(p);
+	const brenning = await lagBrenning([p.lng, p.lat]);
+	if (!brenning || !stårÅpen(p.id)) return;
+	// Lerretet har én piksel per kartpiksel på BRENNING_ZOOM: skaler det etter zoomen i kartet
+	const lag = L.marker([brenning.nv[1], brenning.nv[0]], {
+		icon: L.divIcon({ className: "sjo-brenning", iconSize: [0, 0], iconAnchor: [0, 0] }),
+		interactive: false,
+		keyboard: false,
+		zIndexOffset: -2000,
+	}).addTo(map);
+	lag.getElement()?.append(brenning.lerret);
+	const skaler = () => {
+		const side = `${brenning.lerret.width * 2 ** (map.getZoom() - BRENNING_ZOOM)}px`;
+		brenning.lerret.style.width = side;
+		brenning.lerret.style.height = side;
+	};
+	skaler();
+	map.on("zoomend", skaler);
+	brenning.start();
+	stoppBrenning = () => {
+		brenning.stopp();
+		map.off("zoomend", skaler);
+		lag.remove();
+	};
+}
+
+/** Måker over sjøfiskeplassen `p` med ujevne mellomrom, så lenge den står åpen. */
+function planleggMåke(p, første = true) {
+	clearTimeout(måkeTidtaker);
+	måkeTidtaker = setTimeout(
+		() => {
+			if (!stårÅpen(p.id)) return;
+			if (!map.isMoving?.()) slippMåke($("#map"), map.latLngToContainerPoint([p.lat, p.lng]));
+			planleggMåke(p, false);
+		},
+		første ? FØRSTE_MÅKE_MS * (0.5 + Math.random()) : måkePause(),
+	);
+}
+/** Første måke kommer litt etter at plassen er åpnet (om lag 1–4 s). */
+const FØRSTE_MÅKE_MS = 2500;
 
 async function visRinger(v) {
 	if (ringerAv()) return;
-	for (const r of ringer) r.remove();
-	ringer = [];
-	ringerFor = v.id;
+	nyeRinger(v.id);
 	ringerVed(v.lat, v.lng);
 	// Pikslene regnes på zoomen kartet flyr til (åpneVann), ikke den det står på nå.
 	const zoom = vannZoom();
@@ -550,6 +651,7 @@ async function visRinger(v) {
 	});
 	if (ringerFor !== v.id) return; // et annet vann er åpnet i mellomtiden
 	steder.forEach(([lng, lat], i) => ringerVed(lat, lng, RINGER_VENT[i]));
+	planleggVak(v);
 }
 
 // ---------- Sjøfiske fra land (tillegg, se sjofiske.js) ----------
@@ -646,7 +748,8 @@ function åpneSjø(p, fane = "info") {
 	const sheet = $("#sheet");
 	sheet.hidden = false;
 	sheet.scrollTop = 0;
-	const zoom = Math.max(map.getZoom(), 14);
+	visSjøpynt(p);
+	const zoom = vannZoom();
 	const bred = matchMedia("(min-width: 720px)").matches;
 	const offset = bred ? L.point(-200, 0) : L.point(0, sheet.offsetHeight / 2);
 	map.flyTo(map.unproject(map.project([p.lat, p.lng], zoom).add(offset), zoom), zoom, { duration: 0.6 });

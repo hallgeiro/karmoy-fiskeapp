@@ -12,7 +12,8 @@ import {
 import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
 import { lagTerrengFlis } from "/terreng.js";
-import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv } from "/ringer.js";
+import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
+import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
@@ -386,6 +387,8 @@ function oppdaterSol({ avspilling = false } = {}) {
 	const [lat, lng] = lysPunkt();
 	const sol = solPosisjon(tid, lat, lng);
 	const lys = lysFor(sol.høyde);
+	// Solglitteret ved sjøplassene vises bare når sola er oppe (style.css)
+	kart?.getContainer().classList.toggle("sol-oppe", sol.høyde > GLITTER_MIN_SOLHØYDE);
 	vær = værVed(varsel3d, tid.getTime());
 	const { sky, regn } = værStyrke();
 	$("#klokke-tekst").textContent = klokke(tid);
@@ -585,18 +588,23 @@ const RINGER_3D_TID = 4000;
 let ringer3d = [];
 let ringerFor3d = null;
 
-/** Legg ringer på ett sted, med forsinkelse `vent` sekunder. */
-function ringerVed3d([lng, lat], vent = 0) {
+/**
+ * Legg ringer (eller glitter, med `slag`) på ett sted, med forsinkelse `vent` sekunder. Uten
+ * `slag.tid` blir markøren stående til et annet vann velges. Glitteret står rett mot kameraet.
+ */
+function ringerVed3d([lng, lat], vent = 0, slag = { klasse: "vann-ringer", html: RINGER_HTML, tid: RINGER_3D_TID, flat: true }) {
 	const el = document.createElement("div");
-	el.className = "vann-ringer";
-	el.innerHTML = RINGER_HTML;
+	el.className = slag.klasse;
+	el.innerHTML = slag.html;
 	el.style.setProperty("--sted-vent", `${vent}s`);
-	const m = new maplibregl.Marker({ element: el, pitchAlignment: "map", rotationAlignment: "map" }).setLngLat([lng, lat]).addTo(kart);
+	const m = new maplibregl.Marker({ element: el, ...(slag.flat ? { pitchAlignment: "map", rotationAlignment: "map" } : {}) }).setLngLat([lng, lat]).addTo(kart);
 	ringer3d.push(m);
+	if (!slag.tid) return el;
 	setTimeout(() => {
 		m.remove();
 		ringer3d = ringer3d.filter((r) => r !== m);
-	}, RINGER_3D_TID + vent * 1000);
+	}, slag.tid + vent * 1000);
+	return el;
 }
 
 /**
@@ -604,9 +612,14 @@ function ringerVed3d([lng, lat], vent = 0) {
  * kameraet så rett ned: piksler blir meter etter målestokken midt i bildet, dreid etter kompasset.
  * Uten dette strekker perspektivet avstandene oppover i bildet, og stedene havnet langt unna.
  */
-function bakkePunkt([lng, lat]) {
+/** Meter per skjermpiksel på tvers midt i bildet ved [lng, lat]. */
+function meterPerPx3d([lng, lat]) {
 	const midt = kart.project([lng, lat]);
-	const meterPerPx = kart.unproject([midt.x + 50, midt.y]).distanceTo(kart.unproject([midt.x - 50, midt.y])) / 100;
+	return kart.unproject([midt.x + 50, midt.y]).distanceTo(kart.unproject([midt.x - 50, midt.y])) / 100;
+}
+
+function bakkePunkt([lng, lat]) {
+	const meterPerPx = meterPerPx3d([lng, lat]);
 	const b = (kart.getBearing() * Math.PI) / 180;
 	const meterPerGrad = 111_320;
 	return (dx, dy) => {
@@ -616,19 +629,68 @@ function bakkePunkt([lng, lat]) {
 	};
 }
 
+let vakTidtaker3d = null;
+let måkeTidtaker3d = null;
+/** Første måke kommer litt etter at kameraet har landet (om lag 1–4 s). */
+const FØRSTE_MÅKE_MS = 2500;
+
+/** Måker over sjøfiskeplassen `v` med ujevne mellomrom, så lenge den er valgt. */
+function planleggMåke3d(v, første = true) {
+	clearTimeout(måkeTidtaker3d);
+	måkeTidtaker3d = setTimeout(
+		() => {
+			if (ringerFor3d !== v.id || ringerAv()) return;
+			if (!kart.isMoving()) slippMåke(kart.getContainer(), kart.project([v.lng, v.lat]));
+			planleggMåke3d(v, false);
+		},
+		første ? FØRSTE_MÅKE_MS * (0.5 + Math.random()) : måkePause(),
+	);
+}
+
+/**
+ * Fiskevak i 3D: så lenge vannet `v` er valgt, kommer et enkelt ringsett et tilfeldig sted i vannet
+ * med ujevne mellomrom. Hopper over mens kameraet beveger seg («Fly rundt», «Fly veien»), og stopper
+ * når et annet vann velges.
+ */
+function planleggVak3d(v) {
+	clearTimeout(vakTidtaker3d);
+	vakTidtaker3d = setTimeout(async () => {
+		if (ringerFor3d !== v.id || ringerAv()) return;
+		if (!kart.isMoving()) {
+			const [sted] = await finnRingSteder([v.lng, v.lat], bakkePunkt([v.lng, v.lat]), { ...RINGER_3D_VALG, ...VAK_VALG, maksPx: RINGER_3D_VALG.maksPx * 1.4 });
+			if (ringerFor3d !== v.id) return;
+			if (sted && !kart.isMoving()) ringerVed3d(sted);
+		}
+		planleggVak3d(v);
+	}, vakPause());
+}
+
 /** Ringer ved vannet `v` når kameraet står stille (etter flyturen dit). */
 function visRinger3d(v) {
-	// Bare ferskvann: bølger ved sjøfiskeplassene er en egen idé (plans/mindre.md)
-	if (!v || v.sjø || ringerAv()) return;
+	if (!v || ringerAv()) return;
 	ringerFor3d = v.id;
 	const vis = async () => {
 		if (ringerFor3d !== v.id) return; // et annet vann er valgt i mellomtiden
 		for (const r of ringer3d) r.remove();
 		ringer3d = [];
+		for (const m of kart.getContainer().querySelectorAll(".maake")) m.remove();
+		// Sjøfiskeplassene ligger på land: solglitter på sjøen og måker, ingen ringer eller fiskevak
+		if (v.sjø) {
+			planleggMåke3d(v);
+			const steder = await finnGlitter([v.lng, v.lat], bakkePunkt([v.lng, v.lat]));
+			if (ringerFor3d !== v.id) return;
+			for (const p of steder) {
+				const el = ringerVed3d(p, 0, { klasse: "sjo-glitter", html: GLITTER_HTML, tid: 0 });
+				el.style.setProperty("--glitter-vent", `${(Math.random() * 4).toFixed(2)}s`);
+				el.style.setProperty("--glitter-tid", `${(2.2 + Math.random() * 2.4).toFixed(2)}s`);
+			}
+			return;
+		}
 		ringerVed3d([v.lng, v.lat]);
 		const steder = await finnRingSteder([v.lng, v.lat], bakkePunkt([v.lng, v.lat]), RINGER_3D_VALG);
 		if (ringerFor3d !== v.id) return;
 		steder.forEach((p, i) => ringerVed3d(p, RINGER_VENT[i]));
+		planleggVak3d(v);
 	};
 	if (kart.isMoving()) kart.once("moveend", vis);
 	else vis();

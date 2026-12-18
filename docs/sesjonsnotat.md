@@ -8,6 +8,26 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: fiskevak og liv ved sjøfiskeplassene
+
+**Gjort (gren `claude/sjo-bolger`, v1.0.224):** fiskevak (enkle ringsett med ujevne mellomrom mens et
+vann står åpent, kart og 3D, `planleggVak`/`planleggVak3d`). Ved sjøplassene: skumkant langs stranden
+i kartet (`finnStrand` i ny `public/sjopynt.js` leser stranden i Kartverkets kart på zoom 16; land må
+være lyst, så tekst i sjøen ikke regnes som land), solglitter i 3D når sola er oppe (klassen
+`sol-oppe` på kartet) og små måker sett ovenfra som seiler over (`slippMåke`). De rullende bølgene
+(eieren: ikke realistiske nok) er fjernet. Etter eierens tilbakemelding: måken hakket (skyggefilteret er fjernet,
+egen grafikk-lag med `will-change`/`translate3d`), og skum ved tjern inne på land (stranden må nå ha
+vann 40 m utover, `STRAND_SJØ_DYBDE`). Skumdottene ble så byttet ut med brenning (eieren: «ser ut som noe
+annet enn bølger», «mye saktere»): `lagBrenning` regner avstand til land for sjøen rundt plassen
+(største sammenhengende vannflate, avfasings-avstand) og tegner bølgelinjer som følger kysten i et
+lerret, 15 bilder i sekundet, ny linje hvert 6. s. Eieren: måken ser bra ut. `sjopynt.js` er i `SHELL_FILES` og kildetabellen i DESIGN.md.
+**Ringer i 3D (PR #76)** er live i v1.0.211. Eieren så ikke fiskevak på Tistreivannet: det var ikke
+publisert ennå.
+**Testet:** `npx vitest run` (125), `npx playwright test` (26), egne Playwright-kjøringer på
+iPhone-størrelse (Aksnesvatnet: vak etter 12, 20, 25, 30 s; Blikshavn og Mortholmen: 24 skumdotter
+langs land, måke, skummet borte når infoboksen lukkes; 3D Blikshavn: 9 glimt, måke). Konsollen uten
+feil. **Ikke testet på ekte telefon.**
+
 ## Oppsummering 2026-12-18: valgt rute følger med til 3D
 
 **Gjort (gren `claude/rute-til-3d`, v1.0.216):** eieren fikk tre ruter til Røyningsvatnet i kartet, men

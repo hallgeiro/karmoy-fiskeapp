@@ -4,6 +4,7 @@
 // bare et midtpunkt, så de andre stedene velges blant tilfeldige punkter rundt midtpunktet der både
 // punktet og veien dit er vann i Kartverkets kart (erVannVed, samme sjekk som «Vis veien»). Uten
 // nett blir det bare ringer ved markøren. Utformingen står i style.css under «Ringer i vannet».
+// Ved sjøfiskeplassene er det skumkant, solglitter og måker i stedet (sjopynt.js).
 
 import { erVannVed } from "/vannkart.js";
 
@@ -22,7 +23,19 @@ const RINGER_AVSTAND_MAKS_PX = 70;
 /** Zoom for vannsjekken i Kartverkets kart. */
 const RINGER_SJEKK_ZOOM = 15;
 
+/**
+ * Fiskevak: så lenge et vann står åpent, dukker et enkelt ringsett opp et tilfeldig sted i vannet med
+ * ujevne mellomrom (eieren 2026-12-18). Pause i millisekunder mellom vakene.
+ */
+const VAK_PAUSE_MIN = 3500;
+const VAK_PAUSE_MAKS = 11000;
+/** Valg for å finne ett sted for et fiskevak (mer spredt enn ringene når vannet åpnes). */
+export const VAK_VALG = { minPx: 18, maksPx: 110, antall: 16, steder: 1 };
+
 // ---------- Hjelpere ----------
+/** Tilfeldig pause før neste fiskevak. */
+export const vakPause = () => VAK_PAUSE_MIN + Math.random() * (VAK_PAUSE_MAKS - VAK_PAUSE_MIN);
+
 /** Ringene er av for dem som har slått av bevegelse. */
 export const ringerAv = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -32,9 +45,14 @@ export const ringerAv = () => matchMedia("(prefers-reduced-motion: reduce)").mat
  * slik det står (eller skal stå) når ringene vises. Både stedet og punktet midt mellom det og
  * senteret må være vann, så ringene ikke havner i sjøen eller i et nabovann like ved. Med `kant`
  * (piksler) må også fire punkter så langt ut fra stedet være vann, så ringene ikke brer seg inn på
- * land (brukes i 3D). Gir [] når kartet ikke kan hentes (uten nett).
+ * land (brukes i 3D). Uten `medMidt` sjekkes ikke punktet mot senteret (sjøplassene ligger på land).
+ * `steder` er hvor mange steder som trengs. Gir [] når kartet ikke kan hentes (uten nett).
  */
-export async function finnRingSteder(senter, tilLngLat, { kant = 0, minPx = RINGER_AVSTAND_MIN_PX, maksPx = RINGER_AVSTAND_MAKS_PX, antall = RINGER_KANDIDATER } = {}) {
+export async function finnRingSteder(
+	senter,
+	tilLngLat,
+	{ kant = 0, minPx = RINGER_AVSTAND_MIN_PX, maksPx = RINGER_AVSTAND_MAKS_PX, antall = RINGER_KANDIDATER, medMidt = true, steder = RINGER_VENT.length } = {},
+) {
 	const kandidater = Array.from({ length: antall }, () => {
 		const vinkel = Math.random() * 2 * Math.PI;
 		const px = minPx + Math.random() * (maksPx - minPx);
@@ -46,10 +64,10 @@ export async function finnRingSteder(senter, tilLngLat, { kant = 0, minPx = RING
 	const vannVed = (p) => erVannVed(p, RINGER_SJEKK_ZOOM).catch(() => null);
 	const alleVann = async (punkter) => (await Promise.all(punkter.map(vannVed))).every(Boolean);
 	const erVann = await Promise.all(
-		kandidater.map(({ sted: [lng, lat], kanter }) => alleVann([[lng, lat], [(lng + senter[0]) / 2, (lat + senter[1]) / 2], ...kanter])),
+		kandidater.map(({ sted: [lng, lat], kanter }) => alleVann([[lng, lat], ...(medMidt ? [[(lng + senter[0]) / 2, (lat + senter[1]) / 2]] : []), ...kanter])),
 	);
 	return kandidater
 		.filter((_, i) => erVann[i])
 		.map((k) => k.sted)
-		.slice(0, RINGER_VENT.length);
+		.slice(0, steder);
 }
