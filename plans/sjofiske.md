@@ -2,7 +2,7 @@
 
 > **Status: PÅGÅR – 2026-12-18.** Del 1, 2 og 3 er gjort (v1.0.187 og v1.0.189, eieren: «Start med sjøfiske» og
 > «Det er ferskvann som er hovedfokus, men sjøfiske kan være et tilleggsvalg»). 3D for sjøplassene
-> (v1.0.196, eieren: «veivisning i 3D også og fly rundt»). Neste: tegninger og animasjoner for sjøartene (eieren: «jeg tenker på artslisten og animasjonene også»). Del 4 venter.
+> (v1.0.196, eieren: «veivisning i 3D også og fly rundt»). Tegninger og animasjoner for sjøartene er gjort (v1.0.245, animasjonsøkta: `arter.js`, «Fisk som nevnes her» i `sjofiske.js`). Del 4 venter.
 
 ## Kilder (sjekket 2026-12-18)
 

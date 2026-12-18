@@ -4,6 +4,7 @@
 // scripts/hent-sjofiske.py (public/data/sjofiske.json); teksten er kommunens, posisjonen er lest
 // av kartet og rettet mot Kartverkets kystlinje.
 
+import { artSvg, silhuettNøkkel } from "./arter.js";
 import { esc } from "./felles.js";
 
 // ---------- Kilder ----------
@@ -73,9 +74,60 @@ export function sjøReglerHtml() {
 		<a href="${SJØ_KILDER.fritidsfiske}" target="_blank" rel="noopener">Regler for fritidsfiske</a></p>`;
 }
 
-/** Infoteksten for en sjøfiskeplass (uten veivalg og knapper, som legges til i app.js). */
-export function sjøInfoHtml(p) {
+/**
+ * Artene vi har tegning av, med ordene kommunens tekst bruker om dem. Artene vises bare når teksten
+ * om plassen nevner dem (ikke gjett). Kveite er nevnt to steder, men er ikke vanlig på Karmøy og er
+ * tatt ut (eieren 2026-12-18).
+ */
+const ARTER_I_TEKST = [
+	["Lyr", /\blyr/i],
+	["Sei", /\bsei(?:fiske)?\b/i],
+	["Torsk", /\btorsk/i],
+	["Makrell", /\bmakrell/i],
+	["Leppefisk", /leppefisk|berggylt|grønngylt/i],
+	["Flyndre", /flyndre|rødspette|skrubbe/i],
+	["Sjøørret", /sjøørret|sjøaure/i],
+	["Laks", /\blaks/i],
+	["Steinbit", /steinbit/i],
+	["Horngjel", /horngjel/i],
+];
+
+/** Artene kommunens tekst nevner for plassen, i rekkefølgen over. */
+export function arterVedPlassen(p) {
+	const tekst = `${p.annet ?? ""} ${p.adkomst ?? ""}`;
+	return ARTER_I_TEKST.filter(([, mønster]) => mønster.test(tekst)).map(([navn]) => navn);
+}
+
+/**
+ * Tegninger med animasjon av fisken ved plassen (samme stil som «Arter i vannet»): artene kommunens
+ * tekst nevner, og arter du selv har logget her (`egne`, fra loggen), merket «Din fangst» så de
+ * skilles fra kommunens opplysninger (eieren 2026-12-18). Tom når det ikke er noe å vise.
+ */
+export function sjøArterHtml(p, egne = []) {
+	const kommunens = arterVedPlassen(p);
+	const samme = (a, b) => a.toLowerCase() === b.toLowerCase() || (silhuettNøkkel(a) !== "fisk" && silhuettNøkkel(a) === silhuettNøkkel(b));
+	const dine = [];
+	for (const a of egne.map((x) => String(x ?? "").trim()).filter(Boolean))
+		if (!kommunens.some((k) => samme(k, a)) && !dine.some((d) => samme(d, a))) dine.push(a);
+	if (!kommunens.length && !dine.length) return "";
+	const tittel = kommunens.length ? "Fisk som nevnes her" : "Fisk du har fått her";
+	const kilde = [kommunens.length ? "Fra kommunens tekst om plassen." : "", dine.length ? "«Din fangst» er fra loggen din." : ""].filter(Boolean).join(" ");
+	return `<section class="arter-blokk" aria-label="${tittel}"><h3>${tittel}</h3>
+		<ul class="arter">${[
+			...kommunens.map((a) => `<li>${artSvg(a, 112)}<span>${esc(a)}</span></li>`),
+			...dine.map((a) => `<li>${artSvg(a, 112)}<span>${esc(a)}</span><small class="art-egen">Din fangst</small></li>`),
+		].join("")}</ul>
+		<p class="arter-kilde">${kilde}</p></section>`;
+}
+
+/**
+ * Infoteksten for en sjøfiskeplass (uten veivalg og knapper, som legges til i app.js). Fiskene vises
+ * bare med `medArter`, dvs. når «Sjøfiske fra land» er slått på (eieren 2026-12-18); dine egne arter
+ * fylles inn etterpå i [data-sjo-arter] (app.js, fra loggen).
+ */
+export function sjøInfoHtml(p, { medArter = false } = {}) {
 	return `<div class="badge badge-sjo">≈ Sjøfiskeplass nr. ${esc(p.nr)} i kommunens tur- og fiskekart</div>
+		${medArter ? `<div data-sjo-arter>${sjøArterHtml(p)}</div>` : ""}
 		${p.annet ? `<p class="sjo-annet">${esc(p.annet)}</p>` : ""}
 		<dl>
 			${p.adkomst ? `<dt>Parkering og adkomst</dt><dd>${esc(p.adkomst)}</dd>` : ""}
