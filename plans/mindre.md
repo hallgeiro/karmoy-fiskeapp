@@ -27,10 +27,4 @@
 - **Lyd i 3D (ikke nå, eieren 2026-12-18: «vi trenger ikke lyd nå»).** Idé fra Gizmo Labs-guiden
   om lydkart: regn når varselet har regn, vind etter vindstyrken og bølgeskvulp nær vann og sjø
   (Web Audio, lydfiler med fri lisens, av/på-knapp). Ta opp igjen bare hvis eieren ber om det.
-- **Turer og topper (eieren 2026-12-18, plan kommer).** Ønsker: (1) valg for populære turer,
-  toppturer og topptellinger ved siden av sjøfiske, (2) en gåtur fra A til B på stier, for eksempel
-  Åkrehamn–Kopervik, med fjell og vann du vil innom underveis, (3) to steder trykket rett i kartet,
-  for eksempel Stiklevatnet til Mjåvatnet vest, og (4) ruta i 3D med «Fly veien». Kilder som skal
-  sjekkes før noe bygges: Karmøy kommunes kart og nettsider, Den Norske Turistforening (UT.no) og
-  Kartverkets turrutebase, med lisens. Ikke gjett stier eller topper. Egen fil i `plans/` vises
-  eieren før arbeidet starter.
+- **Turer og topper:** flyttet til egen plan, [turer.md](turer.md).
