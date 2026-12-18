@@ -1,6 +1,6 @@
 # Rydding: dele de store filene og samle veien ett sted
 
-> **Status: FORSLAG – 2026-12-18.** Venter på eieren. Ingenting er flyttet.
+> **Status: PÅGÅR – 2026-12-18.** Eieren: «bare sett i gang». Steg 1 er gjort (v1.0.260).
 
 ## Hvorfor (eieren 2026-12-18: «Begynner koden å bli så stor og avansert at den trenger en ryddejobb?»)
 
@@ -27,9 +27,10 @@ Det virker, og koden har seksjoner og tester (130 enhetstester, 32 nettlesertest
 
 ## Steg, i den rekkefølgen jeg ville gjort dem
 
-### 1. Regler & fiskekort ut av `app.js` (liten, lav risiko)
-`visRegler` er nesten bare HTML. Flyttes til `public/regler.js` med `reglerHtml(info)`; `app.js` kaller
-den. Ca. −190 linjer.
+### 1. Regler & fiskekort ut av `app.js` – GJORT (v1.0.260)
+`public/regler.js`: `KILDER`, kjøpestedene, `GRUNNEIERLAG`, `grunneierlagHtml`, `kjøpestedHtml`,
+`salgHtml`, `BARN_INFO` og `reglerHtml(lagring)`. Selve regelteksten var bare ca. 40 linjer; resten av
+seksjonen er panelene og klikk-håndteringen, som blir i `app.js`. `app.js` 1 309 → 1 219 linjer.
 
 ### 2. Veien ett sted: `public/veivalg.js` (middels)
 Felles tilstand og flyt for veien: rutevalg, valgt nummer, startsted, «Annen rute», «fra posisjon / sist

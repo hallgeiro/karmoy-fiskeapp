@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.260):
+  Rydding, steg 1 (ingen synlig endring): «Regler & kort», kjøpestedene og grunneierlagene er flyttet
+  fra den store hovedfila til en egen fil, så koden blir lettere å vedlikeholde.
+
 - **2026.12.18** (v1.0.254):
   Sjøfiskene har fått tegninger og animasjoner i samme stil som ferskvannsfiskene: torsk (skjeggtråd,
   flekker), lyr (underbitt, mørk sidelinje), sei, makrell (striper og småfinner), leppefisk
