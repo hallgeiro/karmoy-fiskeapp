@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.187):
+  Sjøfiske fra land som tillegg: under Tegnforklaring kan du slå på «Sjøfiske fra land». Da vises
+  kommunens 96 sjøfiskeplasser fra tur- og fiskekartet som mørkeblå markører. Infoboksen viser
+  kommunens tekst om parkering, adkomst og fisk, reglene for fiske i sjøen (gratis fra land med
+  stang, egne regler for laks og sjøørret), minstemål fra Fiskeridirektoratet, gode tider og
+  «Vis veien hit». Plassene er lest av kommunens kart og kan ligge om lag 100 m feil. Ferskvann er
+  fortsatt hovedvisningen; valget er av til du slår det på.
+
 - **2026.12.18** (v1.0.185):
   Slår du rekorden din i en art, feires det under «Største fisk per art» i «Min logg»: en krone
   faller ned og vipper på plass over fisken, en bølge går under den, og «Ny rekord!» spretter inn.

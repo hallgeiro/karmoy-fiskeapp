@@ -41,6 +41,23 @@ test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ p
 	await expect(boks).toBeHidden();
 });
 
+test("sjøfiske fra land er et tillegg som slås på i tegnforklaringen", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator(".sjo-marker")).toHaveCount(0);
+	await page.click("#nav-legend");
+	await page.click("[data-sjo]");
+	await expect(page.locator(".sjo-marker")).toHaveCount(96);
+	await expect(page.locator("[data-sjo]")).toHaveAttribute("aria-pressed", "true");
+	// Valget huskes, og en sjøplass kan åpnes direkte
+	await page.goto("/#sjo-27");
+	await page.reload();
+	await expect(page.locator(".sjo-marker")).toHaveCount(96);
+	await expect(page.locator("#sheet-content h2")).toHaveText("Hemnesmoloen");
+	await expect(page.locator(".badge-sjo")).toContainText("nr. 27");
+	await expect(page.locator(".sjo-regler")).toContainText("Torsk 40 cm");
+});
+
 test("infoboksen viser status, arter, årstiden og gode tider", async ({ page }) => {
 	await page.goto(`/#vann-${AKSNES}`);
 	await expect(page.locator(".ft-kort")).toContainText(/Gode tider (i dag|i morgen)/);

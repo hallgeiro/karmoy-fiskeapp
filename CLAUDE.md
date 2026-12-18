@@ -22,6 +22,7 @@ npm run dev            # lokal server på http://localhost:8787 (skriver versjon
 npm test               # vitest – tester for logikken (importskript, huggtabell, vann, rute …)
 npm run test:nettleser # Playwright – appen og 3D i Chromium, mobil og bred skjerm (e2e/)
 npm run vann:hent      # hent vann (Overpass → SSR) og arter (GBIF) → public/data/seed.sql
+npm run sjo:hent       # sjøfiskeplassene fra kommunens fiskekart (Python, pdfplumber) → public/data/sjofiske.json
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)
 npm run vendor:sqlite  # kopier SQLite WASM fra node_modules til public/vendor/sqlite
 npm run vendor:maplibre # kopier MapLibre (3D-prototypen) til public/vendor/maplibre
