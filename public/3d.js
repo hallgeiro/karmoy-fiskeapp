@@ -12,7 +12,8 @@ import {
 import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
 import { lagTerrengFlis } from "/terreng.js";
-import { BØLGER_HTML, BØLGER_TID, BØLGER_VALG, BØLGER_VENT, bølgeVei, finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
+import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
+import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
@@ -386,6 +387,8 @@ function oppdaterSol({ avspilling = false } = {}) {
 	const [lat, lng] = lysPunkt();
 	const sol = solPosisjon(tid, lat, lng);
 	const lys = lysFor(sol.høyde);
+	// Solglitteret ved sjøplassene vises bare når sola er oppe (style.css)
+	kart?.getContainer().classList.toggle("sol-oppe", sol.høyde > GLITTER_MIN_SOLHØYDE);
 	vær = værVed(varsel3d, tid.getTime());
 	const { sky, regn } = værStyrke();
 	$("#klokke-tekst").textContent = klokke(tid);
@@ -585,14 +588,18 @@ const RINGER_3D_TID = 4000;
 let ringer3d = [];
 let ringerFor3d = null;
 
-/** Legg ringer (eller bølger, med `slag`) på ett sted, med forsinkelse `vent` sekunder. */
-function ringerVed3d([lng, lat], vent = 0, slag = { klasse: "vann-ringer", html: RINGER_HTML, tid: RINGER_3D_TID }) {
+/**
+ * Legg ringer (eller glitter, med `slag`) på ett sted, med forsinkelse `vent` sekunder. Uten
+ * `slag.tid` blir markøren stående til et annet vann velges. Glitteret står rett mot kameraet.
+ */
+function ringerVed3d([lng, lat], vent = 0, slag = { klasse: "vann-ringer", html: RINGER_HTML, tid: RINGER_3D_TID, flat: true }) {
 	const el = document.createElement("div");
 	el.className = slag.klasse;
 	el.innerHTML = slag.html;
 	el.style.setProperty("--sted-vent", `${vent}s`);
-	const m = new maplibregl.Marker({ element: el, pitchAlignment: "map", rotationAlignment: "map" }).setLngLat([lng, lat]).addTo(kart);
+	const m = new maplibregl.Marker({ element: el, ...(slag.flat ? { pitchAlignment: "map", rotationAlignment: "map" } : {}) }).setLngLat([lng, lat]).addTo(kart);
 	ringer3d.push(m);
+	if (!slag.tid) return el;
 	setTimeout(() => {
 		m.remove();
 		ringer3d = ringer3d.filter((r) => r !== m);
@@ -623,6 +630,22 @@ function bakkePunkt([lng, lat]) {
 }
 
 let vakTidtaker3d = null;
+let måkeTidtaker3d = null;
+/** Første måke kommer litt etter at kameraet har landet (om lag 1–4 s). */
+const FØRSTE_MÅKE_MS = 2500;
+
+/** Måker over sjøfiskeplassen `v` med ujevne mellomrom, så lenge den er valgt. */
+function planleggMåke3d(v, første = true) {
+	clearTimeout(måkeTidtaker3d);
+	måkeTidtaker3d = setTimeout(
+		() => {
+			if (ringerFor3d !== v.id || ringerAv()) return;
+			if (!kart.isMoving()) slippMåke(kart.getContainer(), kart.project([v.lng, v.lat]));
+			planleggMåke3d(v, false);
+		},
+		første ? FØRSTE_MÅKE_MS * (0.5 + Math.random()) : måkePause(),
+	);
+}
 
 /**
  * Fiskevak i 3D: så lenge vannet `v` er valgt, kommer et enkelt ringsett et tilfeldig sted i vannet
@@ -650,16 +673,17 @@ function visRinger3d(v) {
 		if (ringerFor3d !== v.id) return; // et annet vann er valgt i mellomtiden
 		for (const r of ringer3d) r.remove();
 		ringer3d = [];
-		// Sjøfiskeplassene ligger på land: bølger i sjøen utenfor, ingen ringer ved markøren
+		for (const m of kart.getContainer().querySelectorAll(".maake")) m.remove();
+		// Sjøfiskeplassene ligger på land: solglitter på sjøen og måker, ingen ringer eller fiskevak
 		if (v.sjø) {
-			const steder = await finnRingSteder([v.lng, v.lat], bakkePunkt([v.lng, v.lat]), BØLGER_VALG);
-			const veier = await Promise.all(steder.map((sted) => bølgeVei(sted, [v.lng, v.lat], meterPerPx3d([v.lng, v.lat]))));
+			planleggMåke3d(v);
+			const steder = await finnGlitter([v.lng, v.lat], bakkePunkt([v.lng, v.lat]));
 			if (ringerFor3d !== v.id) return;
-			steder.forEach((p, i) => {
-				const el = ringerVed3d(p, BØLGER_VENT[i], { klasse: "sjo-bolger", html: BØLGER_HTML, tid: BØLGER_TID });
-				el.style.setProperty("--retning", `${veier[i].vinkel}deg`);
-				el.style.setProperty("--lengde", `${veier[i].lengde}px`);
-			});
+			for (const p of steder) {
+				const el = ringerVed3d(p, 0, { klasse: "sjo-glitter", html: GLITTER_HTML, tid: 0 });
+				el.style.setProperty("--glitter-vent", `${(Math.random() * 4).toFixed(2)}s`);
+				el.style.setProperty("--glitter-tid", `${(2.2 + Math.random() * 2.4).toFixed(2)}s`);
+			}
 			return;
 		}
 		ringerVed3d([v.lng, v.lat]);

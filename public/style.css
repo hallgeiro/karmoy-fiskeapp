@@ -192,30 +192,59 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	0% { transform: scale(0.4); opacity: 0.95; }
 	100% { transform: scale(var(--ring-stor, 3)); opacity: 0; }
 }
-/* Bølger i sjøen utenfor en sjøfiskeplass (visBølger i app.js og 3d.js, BØLGER_HTML og bølgeVei i
-   ringer.js): tre bølgekammer ruller etter hverandre inn mot land (--retning), med mørkere dønning
-   bak en lys skumkant, og brytes og blir borte der stranden er (--lengde). */
-.sjo-bolger { pointer-events: none; }
-.bolge-vei { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: rotate(var(--retning, 0deg)); }
-.bolge-vei span {
-	position: absolute; left: -9px; top: -24px; width: 9px; height: 48px; opacity: 0;
-	border-right: 2.5px solid rgba(255, 255, 255, 0.95); border-radius: 0 100% 100% 0 / 0 50% 50% 0;
-	background: linear-gradient(to right, transparent, rgba(25, 85, 135, 0.3));
-	filter: drop-shadow(0 0 1px rgba(25, 85, 135, 0.6));
-	/* Endene av kammen toner ut, så bølgen ikke ser ut som en klump */
-	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent);
-	mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent);
-	animation: sjo-bolge 2.8s cubic-bezier(0.4, 0.1, 0.7, 1) calc(var(--sted-vent, 0s) + var(--bolge-vent, 0s)) both;
+/* ---------- Liv ved sjøfiskeplassene (sjopynt.js) ----------
+   Skumkant: myke, lyse striper langs stranden som skyller inn mot land (--retning peker mot land) og
+   trekker seg tilbake, hver i sin takt. Solglitter (3D): små stjerner som blinker på sjøen når sola
+   er oppe. Måker: små måker sett ovenfra som seiler over kartet og slår med vingene av og til. */
+.sjo-skum, .sjo-glitter { pointer-events: none; }
+.skum-vei { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: rotate(var(--retning, 0deg)); }
+.skum-vei span {
+	position: absolute; left: -3px; top: -11px; width: 5px; height: 22px; border-radius: 50%; opacity: 0;
+	background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0.85) 55%, rgba(255, 255, 255, 0));
+	box-shadow: 1px 0 0 rgba(25, 85, 135, 0.25);
+	filter: drop-shadow(0 0 1.5px rgba(25, 85, 135, 0.6));
+	animation: sjo-skum 3.4s ease-in-out var(--skum-vent, 0s) infinite;
 }
-.bolge-vei span:nth-child(2) { --bolge-vent: 0.9s; }
-.bolge-vei span:nth-child(3) { --bolge-vent: 1.8s; }
-@keyframes sjo-bolge {
-	0% { opacity: 0; transform: translateX(0) scaleY(0.5); }
-	20% { opacity: 0.9; }
-	80% { opacity: 0.9; transform: translateX(calc(var(--lengde, 40px) * 0.9)) scaleY(1); border-right-width: 2.5px; }
-	100% { opacity: 0; transform: translateX(var(--lengde, 40px)) scaleY(1.3); border-right-width: 6px; }
+@keyframes sjo-skum {
+	0% { opacity: 0; transform: translateX(-11px) scaleY(0.6); }
+	45% { opacity: 1; transform: translateX(-2px) scaleY(1.1); }
+	60% { opacity: 0.9; transform: translateX(0) scaleY(1.3); }
+	100% { opacity: 0; transform: translateX(-8px) scaleY(0.9); }
 }
-@media (prefers-reduced-motion: reduce) { .vann-ringer, .sjo-bolger { display: none; } }
+.sjo-glitter svg {
+	position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; fill: #fffbe8; opacity: 0;
+	filter: drop-shadow(0 0 3px rgba(255, 240, 190, 0.9));
+	animation: sjo-glitter var(--glitter-tid, 3s) ease-in-out var(--glitter-vent, 0s) infinite;
+}
+.maplibregl-map:not(.sol-oppe) .sjo-glitter { display: none; }
+@keyframes sjo-glitter {
+	0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+	12% { opacity: 1; transform: scale(1) rotate(20deg); }
+	30% { opacity: 0; transform: scale(0.3) rotate(45deg); }
+}
+.maake {
+	position: absolute; left: 0; top: 0; width: 28px; height: 10px; margin: -5px 0 0 -14px; z-index: 650; pointer-events: none;
+	animation: maake-fly 9s linear both;
+}
+.maake svg {
+	display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(var(--maake-vinkel, 0deg));
+	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+}
+.maake-vinge path, .maake-kropp { fill: #eef0f1; stroke: #7d848a; stroke-width: 0.6; stroke-linejoin: round; }
+.maake-vinge .maake-spiss { fill: #25282b; stroke: none; }
+.maake-vinge { transform-box: view-box; transform-origin: 28px 9px; animation: maake-slag 2.6s ease-in-out var(--slag-vent, 0s) infinite; }
+@keyframes maake-fly {
+	0% { transform: translate(var(--fra-x), var(--fra-y)); opacity: 0; }
+	6%, 94% { opacity: 1; }
+	100% { transform: translate(var(--til-x), var(--til-y)); opacity: 0; }
+}
+/* Tre rolige vingeslag, så glideflukt */
+@keyframes maake-slag {
+	0%, 45%, 100% { transform: none; }
+	8%, 23%, 38% { transform: scaleX(0.8) translateY(0.8px); }
+	15%, 30% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .vann-ringer, .sjo-skum, .sjo-glitter, .maake { display: none; } }
 /* Vann brukeren har fisket i: lilla ring rundt markøren */
 .vann-marker.fisket::after { content: ""; position: absolute; inset: -5px; border: 3px solid var(--fisket); border-radius: 50%; pointer-events: none; }
 .fisket-tegn { display: inline-block; width: 14px; height: 14px; border: 3px solid var(--fisket); border-radius: 50%; vertical-align: -3px; }

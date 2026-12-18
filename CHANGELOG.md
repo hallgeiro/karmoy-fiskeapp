@@ -4,11 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.18** (v1.0.NESTE):
+- **2026.12.18** (v1.0.219):
   Fiskevak: så lenge et vann står åpent i kartet eller i 3D, dukker et enkelt ringsett opp et
   tilfeldig sted i vannet med ujevne mellomrom (noen sekunder til vel ti), som fisk som vaker.
-  Stopper når infoboksen lukkes eller et annet vann velges. Ved sjøfiskeplassene (kart og 3D) ruller
-  bølger inn mot land (utkast, utformingen er ikke bestemt ennå). Ikke ved redusert bevegelse.
+  Stopper når infoboksen lukkes eller et annet vann velges.
+
+  Liv ved sjøfiskeplassene: i kartet skyller en lys skumkant inn langs stranden og rundt holmene ved
+  plassen så lenge infoboksen er åpen. I 3D blinker solglitter på sjøen når sola er oppe. Både i
+  kartet og i 3D seiler en liten måke over av og til, med ujevne mellomrom. Stranden og sjøen finnes
+  i Kartverkets kart. Ikke fiskevak ved sjøplassene, og ingenting av dette ved redusert bevegelse.
 
 - **2026.12.18** (v1.0.214):
   Flo og fjære viser bare i dag, med knappen «I morgen» for neste dag. Tider som er passert i dag,

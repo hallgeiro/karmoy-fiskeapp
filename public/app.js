@@ -5,7 +5,8 @@ import { bildeGruppe } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
-import { BØLGER_HTML, BØLGER_TID, BØLGER_VALG, BØLGER_VENT, bølgeVei, finnRingSteder, meterPerPiksel, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
+import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
+import { finnStrand, meterPerPiksel, måkePause, skumAvstander, SKUM_HTML, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
@@ -504,7 +505,10 @@ const vannZoom = () => Math.max(map.getZoom(), VANN_ZOOM);
 let ringer = [];
 let ringerFor = null;
 
-/** Legg ringer (eller bølger, med `slag`) på ett sted, med forsinkelse `vent` sekunder. */
+/**
+ * Legg ringer (eller skum, med `slag`) på ett sted, med forsinkelse `vent` sekunder. Uten `slag.tid`
+ * blir laget stående til nyeRinger fjerner det (skummet går så lenge plassen står åpen).
+ */
 function ringerVed(lat, lng, vent = 0, slag = { klasse: "vann-ringer", html: RINGER_HTML, tid: RINGER_TID }) {
 	const lag = L.marker([lat, lng], {
 		icon: L.divIcon({ className: slag.klasse, html: slag.html, iconSize: [0, 0] }),
@@ -514,6 +518,7 @@ function ringerVed(lat, lng, vent = 0, slag = { klasse: "vann-ringer", html: RIN
 	}).addTo(map);
 	lag.getElement()?.style.setProperty("--sted-vent", `${vent}s`);
 	ringer.push(lag);
+	if (!slag.tid) return lag;
 	setTimeout(() => {
 		lag.remove();
 		ringer = ringer.filter((r) => r !== lag);
@@ -522,11 +527,18 @@ function ringerVed(lat, lng, vent = 0, slag = { klasse: "vann-ringer", html: RIN
 }
 
 let vakTidtaker = null;
+let måkeTidtaker = null;
+let sjøVakt = null;
+/** Hvor ofte (ms) det sjekkes om sjøplassen fortsatt står åpen, så skummet fjernes når den lukkes. */
+const SJØ_VAKT_MS = 1500;
 
-/** Fjern ringer og bølger som står igjen, og husk hvilket vann eller hvilken plass som gjelder nå. */
+/** Fjern ringer, skum og måker som står igjen, og husk hvilket vann eller hvilken plass som gjelder nå. */
 function nyeRinger(id) {
 	clearTimeout(vakTidtaker);
+	clearTimeout(måkeTidtaker);
+	clearInterval(sjøVakt);
 	for (const r of ringer) r.remove();
+	for (const m of $("#map").querySelectorAll(".maake")) m.remove();
 	ringer = [];
 	ringerFor = id;
 }
@@ -538,7 +550,7 @@ function nyeRinger(id) {
 function planleggVak(v) {
 	clearTimeout(vakTidtaker);
 	vakTidtaker = setTimeout(async () => {
-		const åpent = () => ringerFor === v.id && åpentVann?.id === v.id && !$("#sheet").hidden && !ringerAv();
+		const åpent = () => stårÅpen(v.id);
 		if (!åpent()) return;
 		const midt = map.latLngToLayerPoint([v.lat, v.lng]);
 		const [sted] = await finnRingSteder(
@@ -555,28 +567,42 @@ function planleggVak(v) {
 	}, vakPause());
 }
 
-/** Bølger i sjøen utenfor en sjøfiskeplass (plassene ligger på land, så ingen ved markøren). */
-async function visBølger(p) {
+/** Står plassen eller vannet `id` fortsatt åpent i infoboksen? */
+const stårÅpen = (id) => ringerFor === id && åpentVann?.id === id && !$("#sheet").hidden && !ringerAv();
+
+/**
+ * Liv ved en sjøfiskeplass (sjopynt.js): skumkant som skyller inn langs stranden rundt plassen så lenge
+ * den står åpen, og måker som av og til seiler over. Ikke fiskevak her (eieren 2026-12-18).
+ */
+async function visSjøpynt(p) {
 	if (ringerAv()) return;
 	nyeRinger(p.id);
+	sjøVakt = setInterval(() => stårÅpen(p.id) || nyeRinger(null), SJØ_VAKT_MS);
+	planleggMåke(p);
 	const zoom = vannZoom();
-	const midt = map.project([p.lat, p.lng], zoom);
-	const steder = await finnRingSteder(
-		[p.lng, p.lat],
-		(dx, dy) => {
-			const q = map.unproject(midt.add([dx, dy]), zoom);
-			return [q.lng, q.lat];
-		},
-		BØLGER_VALG,
-	);
-	const veier = await Promise.all(steder.map((sted) => bølgeVei(sted, [p.lng, p.lat], meterPerPiksel(zoom, p.lat))));
-	if (ringerFor !== p.id) return;
-	steder.forEach(([lng, lat], i) => {
-		const el = ringerVed(lat, lng, BØLGER_VENT[i], { klasse: "sjo-bolger", html: BØLGER_HTML, tid: BØLGER_TID }).getElement();
-		el?.style.setProperty("--retning", `${veier[i].vinkel}deg`);
-		el?.style.setProperty("--lengde", `${veier[i].lengde}px`);
-	});
+	const steder = await finnStrand([p.lng, p.lat], skumAvstander(meterPerPiksel(zoom, p.lat)));
+	if (!stårÅpen(p.id)) return;
+	for (const { sted, vinkel } of steder) {
+		const el = ringerVed(sted[1], sted[0], 0, { klasse: "sjo-skum", html: SKUM_HTML, tid: 0 }).getElement();
+		el?.style.setProperty("--retning", `${vinkel}deg`);
+		el?.style.setProperty("--skum-vent", `${(-Math.random() * 3.4).toFixed(2)}s`);
+	}
 }
+
+/** Måker over sjøfiskeplassen `p` med ujevne mellomrom, så lenge den står åpen. */
+function planleggMåke(p, første = true) {
+	clearTimeout(måkeTidtaker);
+	måkeTidtaker = setTimeout(
+		() => {
+			if (!stårÅpen(p.id)) return;
+			if (!map.isMoving?.()) slippMåke($("#map"), map.latLngToContainerPoint([p.lat, p.lng]));
+			planleggMåke(p, false);
+		},
+		første ? FØRSTE_MÅKE_MS * (0.5 + Math.random()) : måkePause(),
+	);
+}
+/** Første måke kommer litt etter at plassen er åpnet (om lag 1–4 s). */
+const FØRSTE_MÅKE_MS = 2500;
 
 async function visRinger(v) {
 	if (ringerAv()) return;
@@ -688,7 +714,7 @@ function åpneSjø(p, fane = "info") {
 	const sheet = $("#sheet");
 	sheet.hidden = false;
 	sheet.scrollTop = 0;
-	visBølger(p);
+	visSjøpynt(p);
 	const zoom = vannZoom();
 	const bred = matchMedia("(min-width: 720px)").matches;
 	const offset = bred ? L.point(-200, 0) : L.point(0, sheet.offsetHeight / 2);

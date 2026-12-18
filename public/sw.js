@@ -28,6 +28,7 @@ const SHELL_FILES = [
 	"/rute.js",
 	"/vannkart.js",
 	"/ringer.js",
+	"/sjopynt.js",
 	"/db.js",
 	"/bilder.js",
 	"/logg.js",
