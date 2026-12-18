@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.272):
+  Rydding, steg 3 (ingen synlig endring): innholdet i infoboksene for vann og sjøfiskeplasser er
+  flyttet til en egen fil. Infoboksene er sjekket tegn for tegn mot forrige versjon.
+
 - **2026.12.18** (v1.0.270):
   Rydding, steg 2 (ingen synlig endring): «Vis veien hit» i kartet og «Veien» i 3D bruker nå samme
   kode for å hente rutevalgene, bla mellom dem og velge startsted. Før sto den to steder.

@@ -1,6 +1,6 @@
 # Rydding: dele de store filene og samle veien ett sted
 
-> **Status: PÅGÅR – 2026-12-18.** Eieren: «bare sett i gang». Steg 1 og 2 er gjort (v1.0.266, v1.0.270).
+> **Status: PÅGÅR – 2026-12-18.** Eieren: «bare sett i gang». Steg 1–3 er gjort (v1.0.266, v1.0.270, v1.0.272).
 
 ## Hvorfor (eieren 2026-12-18: «Begynner koden å bli så stor og avansert at den trenger en ryddejobb?»)
 
@@ -38,9 +38,11 @@ seksjonen er panelene og klikk-håndteringen, som blir i `app.js`. `app.js` 1 30
 tegningen og meldingene. Enhetstester i `test/veivalg.spec.mjs` (falsk Esri, posisjon og lagring).
 `app.js` 1 219 → 1 167, `3d.js` 1 296 → 1 260 linjer.
 
-### 3. Infoboksene ut av `app.js`: `public/infoboks.js` (middels)
-`åpneVann`, `åpneSjø` og `åpneTur` og det de deler (faner, knapperad, «Se i 3D»). `app.js` beholder
-kartet, lagene og oppstarten. Ca. −300 linjer.
+### 3. Infoboksene ut av `app.js`: `public/infoboks.js` – GJORT (v1.0.272)
+`vannArkHtml(v, { egen, veiValg, se3d })`, `sjøArkHtml(p, { medArter, veiValg, se3d })`, fanene
+(`fanerHtml`), `artFunn`, `artKilde` og `soneNavn`. `app.js` beholder åpning av arket, kartflytting og
+fanene (`åpneVann`, `åpneSjø`, `visFane`). Sjekket: HTML-en i fem infobokser (fiskekort, forbud, ukjent,
+to sjøplasser) er lik før og etter. `app.js` 1 167 → 1 059 linjer.
 
 ### 4. Tegnforklaring og filter: `public/tegnforklaring.js` (liten)
 `visTegnforklaring`, filtrene og tilleggene (sjøfiske, turstier) med valgene som huskes.

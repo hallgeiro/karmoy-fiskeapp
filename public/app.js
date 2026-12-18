@@ -10,10 +10,10 @@ import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { RUTE_FARGE, RUTE_KANT, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { lagVeivalg } from "/veivalg.js";
-import { fisketidKortHtml, visFisketider } from "/fisketider.js";
-import { MÅNEDER, sesongListeHtml } from "/sesong.js";
-import { SJØ_KILDER, lastSjøplasser, sjøArterHtml, sjøInfoHtml } from "/sjofiske.js";
-import { BARN_INFO, KILDER, reglerHtml, salgHtml } from "/regler.js";
+import { visFisketider } from "/fisketider.js";
+import { lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
+import { reglerHtml } from "/regler.js";
+import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { TUR_FARGE, TUR_KANT, lagreVisTurer, lastTurer, punkterFor, turInfoHtml, turLenkerHtml, turNavn, visTurerValgt } from "/turer.js";
 import {
@@ -203,31 +203,12 @@ function initMap() {
 	map.on("click", (e) => vei.trykk(e.latlng) || lukkAlt());
 }
 
-const ARTER_KILDE = {
-	fiskekart: `<a href="${KILDER.fiskekart}" target="_blank" rel="noopener">kommunens fiskekart</a>`,
-	gbif: `fiskefunn i <a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF</a> (NINA, Vannmiljø, Artsobservasjoner m.fl.)`,
-};
-/** «GBIF 2024» (nyeste funn) under arter med funn i GBIF, ellers «Fiskekartet». */
-function artFunn(v, art) {
-	const g = v.arter_gbif?.[art];
-	if (!g) return `<small class="art-funn">${String(v.arter_kilde ?? "").includes("fiskekart") ? "Fiskekartet" : ""}</small>`;
-	const [fra, til, n] = g;
-	// Bare nyeste år vises; hele spennet og antall funn ligger i verktøytipset
-	return `<small class="art-funn" title="${n} funn i GBIF${fra != null ? `, ${fra === til ? fra : `${fra}–${til}`}` : ""}">GBIF ${til ?? "år ukjent"}</small>`;
-}
-
-const artKilde = (k) => {
-	const deler = String(k ?? "").split(",").map((x) => ARTER_KILDE[x]).filter(Boolean);
-	return deler.length ? `Kilde: ${deler.join(" og ")}.` : "";
-};
-
 // ---------- Brukerens egne sonemerkinger ----------
 // Lagret lokalt i tabellen egne_soner. Gjelder bare vann uten status fra kommunen
 // (ukjent_grunneier), og vises tydelig som «din egen merking».
 let egne = new Map(); // vann_id → { sone, kilde, opprettet }
 let alleVann = [];
 const SONER = ["Vest-Karmøy", "Øst-Karmøy", "Avaldsnes", "Fastlandet/Fosen"];
-const soneNavn = (sone) => (sone === "Fastlandet/Fosen" ? "Fastlandssiden og Fosen" : sone);
 const egenSone = (v) => (v.status === "ukjent_grunneier" ? egne.get(v.id) : undefined);
 
 async function lastEgneSoner() {
@@ -679,32 +660,7 @@ function åpneSjø(p, fane = "info") {
 	const forrige = valgtId;
 	valgtId = p.id;
 	oppfrisk(forrige);
-	const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
-	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${p.lat}&lon=${p.lng}&markerLat=${p.lat}&markerLon=${p.lng}`;
-	const info = `
-		<section class="sjo-tidevann" aria-label="Flo og fjære"><h3>Flo og fjære</h3><div data-tidevann><p class="muted">Henter fra Kartverket …</p></div></section>
-		${sjøInfoHtml(p, { medArter: visSjø })}
-		${veiValgHtml(p)}
-		<div class="actions">
-			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
-			<a href="${esc(lenke3d(p))}" class="secondary" data-se-3d>Se i 3D</a>
-			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
-			<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
-			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
-		</div>`;
-	// Samme faner og loggknapp som for vannene (eieren 2026-12-18: «Ta loggføring neste»)
-	$("#sheet-content").innerHTML = `
-		<h2>${esc(p.navn)}</h2>
-		${fisketidKortHtml(p)}
-		<button type="button" class="knapp-stor logg-hurtig" data-ny="fangst">+ Logg fangst</button>
-		<div class="faner" role="tablist" aria-label="Om plassen">
-			<button type="button" role="tab" data-fane="info">Info &amp; regler</button>
-			<button type="button" role="tab" data-fane="erfaringer">Erfaringer <span class="antall" data-antall="erfaringer"></span></button>
-			<button type="button" role="tab" data-fane="fangster">Fangster <span class="antall" data-antall="fangster"></span></button>
-		</div>
-		<div class="fane-innhold" role="tabpanel" data-panel="info">${info}</div>
-		<div class="fane-innhold" role="tabpanel" data-panel="erfaringer" hidden></div>
-		<div class="fane-innhold" role="tabpanel" data-panel="fangster" hidden></div>`;
+	$("#sheet-content").innerHTML = sjøArkHtml(p, { medArter: visSjø, veiValg: veiValgHtml(p), se3d: lenke3d(p) });
 	visFane(fane);
 	oppdaterAntall(p);
 	// Arter du har logget her, med i fiskelisten (merket «Din fangst»)
@@ -776,71 +732,7 @@ function åpneVann(v, fane = "info") {
 	lukkPanel("#fisketider");
 	lukkPanel("#legend");
 
-	const s = STATUS[v.status];
-	const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`;
-	const se3d = lenke3d(v);
-	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=14&lat=${v.lat}&lon=${v.lng}&markerLat=${v.lat}&markerLon=${v.lng}`;
-	const areal = v.areal_m2 ? (v.areal_m2 >= 100_000 ? `${(v.areal_m2 / 1e6).toLocaleString("nb", { maximumFractionDigits: 2 })} km²` : `${(v.areal_m2 / 1000).toLocaleString("nb", { maximumFractionDigits: 1 })} daa`) : null;
-
-	let status;
-	if (s.forbud)
-		status = `<div class="alert alert-danger" role="alert"><span class="icon" aria-hidden="true">⛔</span><div><strong>${esc(s.forklaring)}</strong>${esc(v.advarsel)}</div></div>`;
-	else if (v.status === "fiskekort")
-		status = `<div class="badge badge-fiskekort">✓ Godkjent fiskevann · Sone ${esc(v.sone)}${v.kartnr ? ` · Nr. ${esc(v.kartnr)} i fiskekartet` : ""}</div>${salgHtml(v)}`;
-	else if (egenSone(v)) {
-		const e = egenSone(v);
-		status = `<div class="egen-merking">
-				<div class="badge badge-egen">✎ Din egen merking – ikke bekreftet av kommunen</div>
-				<p>Du har merket vannet som del av <strong>${esc(soneNavn(e.sone))}</strong>.${e.kilde ? ` Kilde: «${esc(e.kilde)}».` : ""}
-				Vannet er ikke med i kommunens fiskekart – er du usikker, spør grunneier.</p>
-				<button type="button" class="lenkeknapp" data-fjern-sone>Fjern merkingen</button>
-			</div>
-			${salgHtml({ salg: null, sone: e.sone })}`;
-	} else
-		status = `<div class="alert alert-ukjent"><span class="icon" aria-hidden="true">?</span><div><strong>Ukjent fiskerett – kontakt grunneier</strong>
-			Vannet er ikke med i kommunens fiskekart. Fiskeretten tilhører grunneier, så spør om lov før du fisker.</div></div>
-			<button type="button" class="knapp-stor sekundær" data-merk-sone>Merk som del av fiskekortsone …</button>
-			<div class="alert alert-info"><span class="icon" aria-hidden="true">ℹ</span><div>${BARN_INFO}</div></div>`;
-
-	const måned = new Date().getMonth() + 1;
-	const sesong = sesongListeHtml(v.arter, måned);
-	const arter = `<section class="arter-blokk" aria-label="Arter i vannet"><h3>Arter i vannet</h3>${
-		v.arter.length
-			? `<ul class="arter">${v.arter.map((a) => `<li>${artSvg(a, 112)}<span>${esc(a)}</span>${artFunn(v, a)}</li>`).join("")}</ul>${
-					s.forbud ? `<p class="muted">Artene finnes i vannet, men det er ikke lov å fiske her.</p>` : ""
-				}<p class="arter-kilde">${artKilde(v.arter_kilde)}</p>${sesong ? `<div class="sesong"><h4>Nå i ${MÅNEDER[måned - 1]}</h4>${sesong}</div>` : ""}`
-			: `<p class="muted arter-ukjent">Arter ikke registrert – verken kommunens fiskekart eller fiskefunn i GBIF har opplysninger om dette vannet.</p>`
-	}</section>`;
-	const info = `
-		${arter}
-		${s.forbud ? "" : status}
-		${v.beskrivelse ? `<p>${esc(v.beskrivelse)}</p>` : ""}
-		<dl>
-			${v.adkomst ? `<dt>Parkering og adkomst</dt><dd>${esc(v.adkomst)}<br><small class="muted">Fra kommunens fiskekart – kan være utdatert.</small></dd>` : ""}
-			${areal ? `<dt>Areal</dt><dd>${areal}</dd>` : ""}
-		</dl>
-		${veiValgHtml(v)}
-		<div class="actions">
-			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
-			<a href="${esc(se3d)}" class="secondary" data-se-3d>Se i 3D</a>
-			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
-			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
-			<a href="${KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
-		</div>`;
-
-	$("#sheet-content").innerHTML = `
-		${s.forbud ? status : ""}
-		<h2>${esc(v.navn)}</h2>
-		${s.forbud ? "" : fisketidKortHtml(v)}
-		${s.forbud ? "" : `<button type="button" class="knapp-stor logg-hurtig" data-ny="fangst">+ Logg fangst</button>`}
-		<div class="faner" role="tablist" aria-label="Om vannet">
-			<button type="button" role="tab" data-fane="info">Info &amp; fiskekort</button>
-			<button type="button" role="tab" data-fane="erfaringer">Erfaringer <span class="antall" data-antall="erfaringer"></span></button>
-			<button type="button" role="tab" data-fane="fangster">Fangster <span class="antall" data-antall="fangster"></span></button>
-		</div>
-		<div class="fane-innhold" role="tabpanel" data-panel="info">${info}</div>
-		<div class="fane-innhold" role="tabpanel" data-panel="erfaringer" hidden></div>
-		<div class="fane-innhold" role="tabpanel" data-panel="fangster" hidden></div>`;
+	$("#sheet-content").innerHTML = vannArkHtml(v, { egen: egenSone(v), veiValg: veiValgHtml(v), se3d: lenke3d(v) });
 	visFane(fane);
 	oppdaterAntall(v);
 
