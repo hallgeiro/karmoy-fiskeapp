@@ -330,8 +330,10 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .vei-valg { margin-top: 14px; }
 .vei-valg h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 6px; }
 .vei-knapper { display: flex; flex-wrap: wrap; gap: 8px; }
-.vei-knapper button {
-	flex: 1 1 120px; padding: 9px 10px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer;
+.vei-knapper button,
+.vei-knapper a {
+	flex: 1 1 120px; text-align: center; text-decoration: none; white-space: nowrap;
+	display: flex; align-items: center; justify-content: center; padding: 9px 10px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer;
 	background: transparent; color: var(--accent); border: 1px solid var(--border);
 }
 .vei-valg .muted { font-size: 0.8rem; }
@@ -365,7 +367,9 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 }
 .rute-boks p { margin: 0 0 6px; }
 .rute-boks .rute-detalj { color: var(--muted); font-size: 0.84rem; }
-.rute-boks .vei-knapper button { padding: 7px 10px; }
+.rute-boks .vei-knapper :is(button, a) { padding: 7px 10px; }
+/* «Fly veien i 3D» er hovedvalget i ruteboksen */
+.rute-boks .vei-knapper a { background: var(--accent); color: var(--surface); border-color: var(--accent); }
 /* Meldinger legger seg øverst mens ruteboksen står nederst */
 body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(--safe-top)); }
 
