@@ -5,7 +5,8 @@ import { bildeGruppe } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
-import { erVannVed, KARTVERKET_TOPO_URL } from "/vannkart.js";
+import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv } from "/ringer.js";
+import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
@@ -493,36 +494,19 @@ $("#legend").addEventListener("click", (e) => {
 	visTegnforklaring(alleVann);
 });
 
-// ---------- Ringer i vannet ----------
-// Når et vann åpnes, brer ujevne ringer seg ut fra markøren og fra et par andre steder i vannet,
-// som når sluk og fisk treffer vannflaten (eieren 2026-12-18). Vannene har ingen flate i dataene,
-// bare et midtpunkt, så de andre stedene velges blant tilfeldige punkter rundt midtpunktet der både
-// punktet og veien dit er vann i Kartverkets kart (erVannVed, samme sjekk som «Vis veien»). Uten nett blir det bare ringer
-// ved markøren. Eget, ikke-klikkbart lag under markøren; fjernes når ringene er borte. Ingenting
-// for dem som har slått av bevegelse. Utformingen står i style.css under «Ringer i vannet».
+// ---------- Ringer i vannet (se ringer.js) ----------
+// Eget, ikke-klikkbart lag under markøren for hvert sted; fjernes når ringene er borte.
 
 /** Minste zoom kartet flyr til når et vann åpnes. */
 const VANN_ZOOM = 14;
 const vannZoom = () => Math.max(map.getZoom(), VANN_ZOOM);
-
-/** Hvor lenge ringene på ett sted står i kartet (må være minst like lang som CSS-animasjonen). */
-const RINGER_TID = 2600;
-/** Så mange steder i tillegg til markøren, og så mange tilfeldige punkter som prøves. */
-const RINGER_EKSTRA = 2;
-const RINGER_KANDIDATER = 30;
-/** Avstand fra markøren i skjermpiksler, så stedene ikke dekker hverandre uansett zoom. */
-const RINGER_AVSTAND_MIN_PX = 22;
-const RINGER_AVSTAND_MAKS_PX = 70;
-/** Zoom for vannsjekken i kartet, og forsinkelse (s) for de ekstra stedene. */
-const RINGER_SJEKK_ZOOM = 15;
-const RINGER_VENT = [0.55, 1.15];
 let ringer = [];
 let ringerFor = null;
 
 /** Legg ringer på ett sted, med forsinkelse `vent` sekunder. */
 function ringerVed(lat, lng, vent = 0) {
 	const lag = L.marker([lat, lng], {
-		icon: L.divIcon({ className: "vann-ringer", html: "<span></span><span></span><span></span>", iconSize: [0, 0] }),
+		icon: L.divIcon({ className: "vann-ringer", html: RINGER_HTML, iconSize: [0, 0] }),
 		interactive: false,
 		keyboard: false,
 		zIndexOffset: -1000,
@@ -536,7 +520,7 @@ function ringerVed(lat, lng, vent = 0) {
 }
 
 async function visRinger(v) {
-	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+	if (ringerAv()) return;
 	for (const r of ringer) r.remove();
 	ringer = [];
 	ringerFor = v.id;
@@ -544,23 +528,12 @@ async function visRinger(v) {
 	// Pikslene regnes på zoomen kartet flyr til (åpneVann), ikke den det står på nå.
 	const zoom = vannZoom();
 	const midt = map.project([v.lat, v.lng], zoom);
-	const kandidater = Array.from({ length: RINGER_KANDIDATER }, () => {
-		const vinkel = Math.random() * 2 * Math.PI;
-		const px = RINGER_AVSTAND_MIN_PX + Math.random() * (RINGER_AVSTAND_MAKS_PX - RINGER_AVSTAND_MIN_PX);
-		const p = map.unproject(midt.add([Math.cos(vinkel) * px, Math.sin(vinkel) * px]), zoom);
+	const steder = await finnRingSteder([v.lng, v.lat], (dx, dy) => {
+		const p = map.unproject(midt.add([dx, dy]), zoom);
 		return [p.lng, p.lat];
 	});
-	// Både stedet og punktet midt mellom det og markøren må være vann, så ringene ikke havner i sjøen
-	// eller i et nabovann like ved.
-	const vannVed = (p) => erVannVed(p, RINGER_SJEKK_ZOOM).catch(() => null);
-	const erVann = await Promise.all(
-		kandidater.map(async ([lng, lat]) => (await vannVed([lng, lat])) && (await vannVed([(lng + v.lng) / 2, (lat + v.lat) / 2]))),
-	);
 	if (ringerFor !== v.id) return; // et annet vann er åpnet i mellomtiden
-	kandidater
-		.filter((_, i) => erVann[i])
-		.slice(0, RINGER_EKSTRA)
-		.forEach(([lng, lat], i) => ringerVed(lat, lng, RINGER_VENT[i]));
+	steder.forEach(([lng, lat], i) => ringerVed(lat, lng, RINGER_VENT[i]));
 }
 
 // ---------- Sjøfiske fra land (tillegg, se sjofiske.js) ----------

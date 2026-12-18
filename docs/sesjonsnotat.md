@@ -8,6 +8,18 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: ringer i vannet også i 3D
+
+**Gjort (gren `claude/ringer-3d`, v1.0.195):** valget av steder i vannet er flyttet til en felles modul
+`public/ringer.js` (`finnRingSteder`, også i `SHELL_FILES`). Kartet (`visRinger` i `app.js`) og 3D
+(`visRinger3d` i `3d.js`) bruker den. I 3D vises ringene når kameraet står stille (første `idle`, og
+`moveend` etter `velgVann`), som MapLibre-markører med `pitchAlignment: "map"`.
+**Ringer i kartet (PR #73)** er live i v1.0.194, ikke bekreftet av eieren ennå.
+**Testet:** `npx vitest run` (122), `npx playwright test` (22), egne Playwright-kjøringer på
+iPhone-størrelse i lys og mørk modus for kartet og 3D (tre steder i Aksnesvatnet, konsollen uten
+feil). **Ikke testet på ekte telefon.**
+**Lærdom:** `npx playwright test` stopper `wrangler dev` på port 8787; start den på nytt etterpå.
+
 ## Oppsummering 2026-12-18: ringer i vannet
 
 **Gjort (gren `claude/ringer-i-vannet`, v1.0.193):** når et vann åpnes, brer ujevne ringer seg ut ved

@@ -11,6 +11,7 @@ import {
 } from "/rute.js";
 import { lagNattlysFlis } from "/nattlys.js";
 import { lagTerrengFlis } from "/terreng.js";
+import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv } from "/ringer.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
@@ -566,6 +567,44 @@ function visValgt(v) {
 	markør = new maplibregl.Marker({ element: lagMarkørElement(v), anchor: "bottom" }).setLngLat([v.lng, v.lat]).addTo(kart);
 }
 
+// ---------- Ringer i vannet (se ringer.js) ----------
+// Når kameraet har kommet fram til vannet, brer ringer seg ut ved vannet og et par steder til. I 3D
+// ligger ringene flatt på vannflaten (pitchAlignment «map»), så de følger perspektivet.
+let ringer3d = [];
+let ringerFor3d = null;
+
+/** Legg ringer på ett sted, med forsinkelse `vent` sekunder. */
+function ringerVed3d([lng, lat], vent = 0) {
+	const el = document.createElement("div");
+	el.className = "vann-ringer";
+	el.innerHTML = RINGER_HTML;
+	el.style.setProperty("--sted-vent", `${vent}s`);
+	const m = new maplibregl.Marker({ element: el, pitchAlignment: "map", rotationAlignment: "map" }).setLngLat([lng, lat]).addTo(kart);
+	ringer3d.push(m);
+	setTimeout(() => {
+		m.remove();
+		ringer3d = ringer3d.filter((r) => r !== m);
+	}, RINGER_TID + vent * 1000);
+}
+
+/** Ringer ved vannet `v` når kameraet står stille (etter flyturen dit). */
+function visRinger3d(v) {
+	if (!v || ringerAv()) return;
+	ringerFor3d = v.id;
+	const vis = async () => {
+		if (ringerFor3d !== v.id) return; // et annet vann er valgt i mellomtiden
+		for (const r of ringer3d) r.remove();
+		ringer3d = [];
+		ringerVed3d([v.lng, v.lat]);
+		const midt = kart.project([v.lng, v.lat]);
+		const steder = await finnRingSteder([v.lng, v.lat], (dx, dy) => kart.unproject([midt.x + dx, midt.y + dy]).toArray());
+		if (ringerFor3d !== v.id) return;
+		steder.forEach((p, i) => ringerVed3d(p, RINGER_VENT[i]));
+	};
+	if (kart.isMoving()) kart.once("moveend", vis);
+	else vis();
+}
+
 function velgVann(id) {
 	const v = alleVann.find((x) => x.id === id);
 	if (!v) return;
@@ -575,6 +614,7 @@ function velgVann(id) {
 	visValgt(v);
 	visMelding("");
 	kart.flyTo({ center: [v.lng, v.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
+	visRinger3d(v);
 	oppdaterSol();
 }
 
@@ -932,7 +972,10 @@ function lagKart(vann, start) {
 		visValgt(start);
 		oppdaterSol();
 	});
-	kart.once("idle", () => performance.mark("3d-klar"));
+	kart.once("idle", () => {
+		performance.mark("3d-klar");
+		visRinger3d(valgt);
+	});
 
 	kart.on("click", (e) => {
 		// Etter «Velg i kartet» er trykket startstedet for veien
