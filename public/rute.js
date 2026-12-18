@@ -28,6 +28,17 @@ const STRAND_ZOOM = 15;
 export const GANGFART_KMT = 3.5;
 /** Gangtiden rundes opp til nærmeste så mange minutter; den er et grovt anslag. */
 const GANGTID_STEG_MIN = 5;
+/**
+ * Flere rutevalg (eieren 2026-12-18: ruta kom fra feil side av Nedre Buadalsvatnet). Esri flytter et
+ * mål til nærmeste vei; mål midt i vannet gir derfor bare veien nærmest midten. Vi ber i tillegg om
+ * ruter til punkter i åtte retninger, så langt ut fra midten, og lar gåstykket gå derfra til vannet.
+ */
+const RETNINGER = ["nord", "nordøst", "øst", "sørøst", "sør", "sørvest", "vest", "nordvest"];
+const MÅL_AVSTANDER_M = [600, 1500];
+/** Ruter som ender ved veien innenfor så mange meter fra hverandre, regnes som samme rute. */
+const SAMME_VEI_M = 150;
+/** Så mange rutevalg vises høyst. */
+export const MAKS_RUTEVALG = 3;
 
 // ---------- Ren logikk (testes i test/rute.spec.mjs) ----------
 
@@ -59,6 +70,19 @@ export function lesEsriRute(svar, fra, til) {
 	if (svar?.error) throw new Error(svar.error.message || `Esri-feil ${svar.error.code}`);
 	const rute = svar?.routes?.features?.[0];
 	if (!rute) throw new Error("Esri fant ingen rute");
+	return lesEnRute(rute, fra, til);
+}
+
+/**
+ * Leser et svar med flere ruter (én per `RouteName`, se hentRutevalg). Alle får gåstykket fra veiens
+ * ende mot `til` (midten av vannet); det kortes av ved vannkanten etterpå. Tom liste uten ruter.
+ */
+export function lesEsriRuter(svar, fra, til) {
+	if (svar?.error) throw new Error(svar.error.message || `Esri-feil ${svar.error.code}`);
+	return (svar?.routes?.features ?? []).map((rute) => lesEnRute(rute, fra, til));
+}
+
+function lesEnRute(rute, fra, til) {
 	const start = [fra.lng, fra.lat];
 	const mål = [til.lng, til.lat];
 	const vei = (rute.geometry?.paths ?? []).flat();
@@ -73,6 +97,16 @@ export function lesEsriRute(svar, fra, til) {
 }
 
 const tall = (x, desimaler) => x.toLocaleString("nb", { maximumFractionDigits: desimaler, minimumFractionDigits: desimaler });
+
+/**
+ * Overskrift for et rutevalg, f.eks. «Fra vest: ca. 25 min i alt». Uten `side` (rute mot midten av
+ * vannet) bare tiden. Tiden rundes til hele 5 minutter, som gangtiden.
+ */
+export function ruteOverskrift(rute) {
+	const min = Math.max(GANGTID_STEG_MIN, Math.round(samletMinutter(rute) / GANGTID_STEG_MIN) * GANGTID_STEG_MIN);
+	const tid = min < 60 ? `${min} min` : `${Math.floor(min / 60)} t${min % 60 ? ` ${min % 60} min` : ""}`;
+	return rute.side ? `Fra ${rute.side}: ca. ${tid} i alt` : `Ca. ${tid} i alt`;
+}
 
 /** Kort tekst om ruta, f.eks. «Kjøring ca. 7 min (4,6 km), så ca. 3,0 km i terrenget uten vei.» */
 export function ruteTekst(rute) {
@@ -100,6 +134,64 @@ function gangtidTekst(km) {
 	if (min < 60) return `ca. ${min} min å gå`;
 	const rest = min % 60;
 	return `ca. ${Math.floor(min / 60)} t${rest ? ` ${rest} min` : ""} å gå`;
+}
+
+/** Samlet tid i minutter: kjøring pluss gange i terrenget (ikke rundet, til sortering). */
+export function samletMinutter(rute) {
+	const gange = (rute.første?.km ?? 0) + (rute.siste?.km ?? 0);
+	return rute.minutter + (gange / GANGFART_KMT) * 60;
+}
+
+/** Punktet der veien slutter (eller startstedet når det ikke er noen vei), som [lng, lat]. */
+function veiSlutt(rute) {
+	return rute.vei.length ? rute.vei[rute.vei.length - 1] : rute.siste?.fra ?? null;
+}
+
+/**
+ * Velger rutevalgene som vises: raskeste først (kjøring pluss gange), og bare én rute per side av
+ * vannet og per sted der veien slutter (innen SAMME_VEI_M), høyst `maks`. Slik blir forslagene ulike
+ * («fra vest», «fra nord») i stedet for tre varianter fra samme kant.
+ */
+export function velgRutevalg(ruter, maks = MAKS_RUTEVALG) {
+	const valgt = [];
+	for (const rute of [...ruter].sort((a, b) => samletMinutter(a) - samletMinutter(b))) {
+		const slutt = veiSlutt(rute);
+		const sammeSom = (r) => {
+			if (r.side && r.side === rute.side) return true;
+			const s = veiSlutt(r);
+			return s && slutt && avstandM({ lng: s[0], lat: s[1] }, { lng: slutt[0], lat: slutt[1] }) < SAMME_VEI_M;
+		};
+		if (valgt.some(sammeSom)) continue;
+		valgt.push(rute);
+		if (valgt.length === maks) break;
+	}
+	return valgt;
+}
+
+/** Punktet `meter` fra `fra` ([lng, lat]) i kompassretningen `grader`. */
+function punktIRetning([lng, lat], grader, meter) {
+	const r = (grader * Math.PI) / 180;
+	const dLat = (meter * Math.cos(r)) / MERIDIAN_M_PER_GRAD;
+	const dLng = (meter * Math.sin(r)) / (MERIDIAN_M_PER_GRAD * Math.cos((lat * Math.PI) / 180));
+	return [lng + dLng, lat + dLat];
+}
+
+/** «nord», «sørvest» osv. for en kompassretning i grader. */
+export function sideFor(grader) {
+	return RETNINGER[Math.round((((grader % 360) + 360) % 360) / (360 / RETNINGER.length)) % RETNINGER.length];
+}
+
+/**
+ * Målene som sendes til Esri for `vann` ({ lng, lat }): midten og punkter i alle retninger
+ * (MÅL_AVSTANDER_M ut), som [lng, lat].
+ */
+export function rutemål(vann) {
+	const midt = [vann.lng, vann.lat];
+	const mål = [midt];
+	for (let i = 0; i < RETNINGER.length; i++) {
+		for (const m of MÅL_AVSTANDER_M) mål.push(punktIRetning(midt, (i * 360) / RETNINGER.length, m));
+	}
+	return mål;
 }
 
 /** Hele strekningen som én linje av [lng, lat]: første stykke, veien og siste stykke. */
@@ -169,27 +261,42 @@ export async function finnStrandkant(fra, til, erVann, stegM = STRAND_STEG_M) {
 }
 
 /** Lar det siste stykket i terrenget slutte ved strandkanten (Kartverkets kart), og regner om lengden. */
-async function sluttVedStrandkanten(rute) {
+async function sluttVedStrandkanten(rute, erVann = (p) => erVannVed(p, STRAND_ZOOM)) {
 	if (!rute.siste) return rute;
-	const kant = await finnStrandkant(rute.siste.fra, rute.siste.til, (p) => erVannVed(p, STRAND_ZOOM));
+	const kant = await finnStrandkant(rute.siste.fra, rute.siste.til, erVann);
 	const m = avstandM({ lng: rute.siste.fra[0], lat: rute.siste.fra[1] }, { lng: kant[0], lat: kant[1] });
 	return { ...rute, siste: m >= SISTE_STYKKE_MIN_M ? { fra: rute.siste.fra, til: kant, km: m / 1000 } : null };
 }
 
 // ---------- Nettleser ----------
 
-/** Henter kjøreruta fra `fra` til `til` ({ lng, lat }) hos Esri. */
-export async function hentRute(fra, til, nøkkel) {
-	const q = new URLSearchParams({
-		f: "json",
-		outSR: "4326",
-		returnDirections: "false",
-		stops: `${fra.lng},${fra.lat};${til.lng},${til.lat}`,
-		token: nøkkel,
-	});
-	const svar = await fetch(`${RUTE_URL}?${q}`);
+/**
+ * Inntil MAKS_RUTEVALG ruter fra `fra` til vannet `vann` ({ lng, lat }), raskeste først (kjøring pluss
+ * gange). Alle målene i rutemål() går i ett kall til Esri (`RouteName` per rute); Esri teller hver
+ * rute (20 000 gratis i måneden). Hver rute får `side`: retningen fra vannet til der veien slutter.
+ * `hent` (Esri-kallet) og `erVann` kan byttes ut i testene.
+ */
+export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann = (p) => erVannVed(p, STRAND_ZOOM) } = {}) {
+	const stopp = rutemål(vann).flatMap((mål, i) => [
+		{ geometry: { x: fra.lng, y: fra.lat }, attributes: { Name: "start", RouteName: String(i) } },
+		{ geometry: { x: mål[0], y: mål[1] }, attributes: { Name: "mål", RouteName: String(i) } },
+	]);
+	const ruter = lesEsriRuter(await hent(JSON.stringify({ features: stopp }), nøkkel), fra, vann);
+	if (!ruter.length) throw new Error("Esri fant ingen rute");
+	const midt = [vann.lng, vann.lat];
+	const medSide = (r) => {
+		const slutt = veiSlutt(r);
+		return { ...r, side: slutt ? sideFor(retning(midt, slutt)) : undefined };
+	};
+	return velgRutevalg(await Promise.all(ruter.map(async (r) => medSide(await sluttVedStrandkanten(r, erVann)))));
+}
+
+/** Esri-kallet: `stopp` er stoppene som tekst (JSON eller «x,y;x,y»), svaret som objekt. */
+async function hentEsri(stopp, nøkkel) {
+	const q = new URLSearchParams({ f: "json", outSR: "4326", returnDirections: "false", stops: stopp, token: nøkkel });
+	const svar = await fetch(RUTE_URL, { method: "POST", body: q });
 	if (!svar.ok) throw new Error(`Esri svarte ${svar.status}`);
-	return sluttVedStrandkanten(lesEsriRute(await svar.json(), fra, til));
+	return svar.json();
 }
 
 /** Posisjonen din som { lng, lat }; avviser med en norsk melding hvis den ikke kan hentes. */

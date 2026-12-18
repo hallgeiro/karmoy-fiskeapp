@@ -106,6 +106,9 @@
 
 /* Valg for veien: startsted, «Fly veien» og «Skjul» */
 .vei-valg3d { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rute3d { margin: 8px 0 0; font-size: 0.8rem; color: var(--muted); }
+.rute3d strong { display: block; color: var(--text); font-size: 0.86rem; }
+.rute3d[hidden] { display: none; }
 .vei-valg3d[hidden] { display: none; }
 .vei-valg3d .fart-knapp { flex: 1 1 auto; padding: 0 10px; }
 .vei-valg3d .fart-knapp[hidden] { display: none; }

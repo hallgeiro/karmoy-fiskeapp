@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avstandM, finnStrandkant, gangMinutter, heleLinja, innenforOmrådet, jevnePunkter, lesEsriRute, retning, ruteSomGeojson, ruteTekst } from "../public/rute.js";
+import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg } from "../public/rute.js";
 
 // Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
 const SVAR = {
@@ -112,5 +112,84 @@ describe("rute", () => {
 		const mål = [5.27, 59.235];
 		expect(await finnStrandkant([5.27, 59.25], mål, async () => false)).toEqual(mål);
 		expect(await finnStrandkant([5.27, 59.25], mål, async () => null)).toEqual(mål);
+	});
+
+	describe("rutevalg til ulike sider av vannet", () => {
+		// Et rundt vann med radius 300 m rundt BUADAL
+		const rundtVann = async ([lng, lat]) => avstandM({ lng, lat }, BUADAL) < 300;
+		/** Rute med vei som slutter i `slutt` ([lng, lat]), `min` minutter kjøring og `gangKm` til vannet. */
+		const rute = (slutt, min, gangKm, side) => ({ vei: [[5.3, 59.28], slutt], km: 5, minutter: min, første: null, siste: { fra: slutt, til: slutt, km: gangKm }, side });
+		/** Esri-rute (f=json) som ender i `slutt`. */
+		const esriRute = (slutt, min) => ({ attributes: { Total_Kilometers: 5, Total_TravelTime: min }, geometry: { paths: [[[KOPERVIK.lng, KOPERVIK.lat], slutt]] } });
+
+		it("sender midten og punkter i åtte retninger, 600 m og 1,5 km ut", () => {
+			const mål = rutemål(BUADAL);
+			expect(mål).toHaveLength(17);
+			expect(mål[0]).toEqual([BUADAL.lng, BUADAL.lat]);
+			const avstander = mål.slice(1).map(([lng, lat]) => Math.round(avstandM({ lng, lat }, BUADAL)));
+			expect(new Set(avstander)).toEqual(new Set([600, 1500]));
+			// Vest (retning 270°) kommer som nr. 13 og 14 (nord, nordøst, … vest)
+			expect(mål[14][0]).toBeLessThan(BUADAL.lng);
+		});
+
+		it("gir sider etter kompassretning", () => {
+			expect(sideFor(0)).toBe("nord");
+			expect(sideFor(359)).toBe("nord");
+			expect(sideFor(91)).toBe("øst");
+			expect(sideFor(265)).toBe("vest");
+			expect(sideFor(-45)).toBe("nordvest");
+		});
+
+		it("leser alle rutene i et svar med flere ruter", () => {
+			const svar = { routes: { features: [esriRute([5.26, 59.26], 7), esriRute([5.23, 59.24], 19)] } };
+			const ruter = lesEsriRuter(svar, KOPERVIK, BUADAL);
+			expect(ruter).toHaveLength(2);
+			expect(ruter[1].siste.fra).toEqual([5.23, 59.24]);
+			expect(ruter[1].siste.til).toEqual([BUADAL.lng, BUADAL.lat]);
+			expect(() => lesEsriRuter({ error: { code: 498, message: "Invalid token" } })).toThrow("Invalid token");
+		});
+
+		it("sorterer etter kjøring pluss gange og slår sammen ruter som ender samme sted", () => {
+			const a = rute([5.26, 59.24], 10, 1.75, "øst"); // 10 + 30 = 40 min
+			const b = rute([5.2601, 59.2401], 12, 0.35, "nordøst"); // samme veislutt som a, 12 + 6 = 18 min
+			const c = rute([5.25, 59.24], 8, 0.7, "vest"); // 8 + 12 = 20 min
+			const d = rute([5.28, 59.25], 5, 3.5, "sør"); // 5 + 60 = 65 min
+			expect(samletMinutter(c)).toBeCloseTo(20, 5);
+			expect(velgRutevalg([a, b, c, d]).map((r) => r.side)).toEqual(["nordøst", "vest", "sør"]);
+			expect(velgRutevalg([a, b, c, d], 2)).toHaveLength(2);
+		});
+
+		it("viser bare én rute per side av vannet", () => {
+			const n1 = rute([5.26, 59.26], 7, 2.5, "nordøst");
+			const n2 = rute([5.29, 59.25], 7, 2.5, "nordøst"); // annen vei, samme side
+			const v = rute([5.23, 59.24], 19, 1.8, "vest");
+			expect(velgRutevalg([n1, n2, v]).map((r) => r.side)).toEqual(["nordøst", "vest"]);
+		});
+
+		it("henter alle målene i ett kall og viser den raskeste først, med side", async () => {
+			const kall = [];
+			// Nord: kort kjøring, lang gange. Vest: lengre kjøring, kort gange (som Nedre Buadalsvatnet)
+			const hent = async (stopp) => {
+				kall.push(JSON.parse(stopp));
+				return { routes: { features: [esriRute([5.2622, 59.2682], 7.4), esriRute([5.2622, 59.2682], 7.4), esriRute([5.2337, 59.2423], 19)] } };
+			};
+			const valg = await hentRutevalg(KOPERVIK, BUADAL, "nøkkel", { hent, erVann: rundtVann });
+			expect(kall).toHaveLength(1);
+			expect(kall[0].features).toHaveLength(34);
+			expect(new Set(kall[0].features.map((f) => f.attributes.RouteName)).size).toBe(17);
+			expect(valg.map((r) => r.side)).toEqual(["vest", "nord"]);
+			// Gåstykket slutter ved vannkanten (300 m fra midten), ikke midt i vannet
+			const kant = valg[0].siste.til;
+			expect(avstandM({ lng: kant[0], lat: kant[1] }, BUADAL)).toBeGreaterThan(290);
+		});
+
+		it("melder fra når Esri ikke finner noen rute", async () => {
+			await expect(hentRutevalg(KOPERVIK, BUADAL, "nøkkel", { hent: async () => ({ routes: { features: [] } }), erVann: rundtVann })).rejects.toThrow("fant ingen rute");
+		});
+
+		it("overskriften sier hvilken side og samlet tid", () => {
+			expect(ruteOverskrift(rute([5.25, 59.24], 8, 0.7, "vest"))).toBe("Fra vest: ca. 20 min i alt");
+			expect(ruteOverskrift(rute([5.25, 59.24], 50, 1.75))).toBe("Ca. 1 t 20 min i alt");
+		});
 	});
 });

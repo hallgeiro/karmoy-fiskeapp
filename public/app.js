@@ -6,7 +6,7 @@ import { artSvg } from "/arter.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
-import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRute, innenforOmrådet, lagreStartsted, lesStartsted, ruteTekst } from "/rute.js";
+import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted, ruteOverskrift, ruteTekst } from "/rute.js";
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
 import {
@@ -81,6 +81,14 @@ const lag = new Map(); // id → { vann, marker, flate }
 let valgtId = null;
 let userMarker = null;
 
+/** «Henter veien …» står til svaret kommer (flere rutekall kan ta noen sekunder). */
+const HENTER_VEI_MS = 20000;
+
+function skjulToast() {
+	clearTimeout(toast.t);
+	$("#toast").hidden = true;
+}
+
 function toast(msg, ms = 3500) {
 	const el = $("#toast");
 	el.textContent = msg;
@@ -92,6 +100,11 @@ function toast(msg, ms = 3500) {
 // ---------- Veien til vannet (Esri routing, se rute.js) ----------
 let ruteLag = null;
 let ruteVannId = null;
+/** Rutevalgene til ulike sider av vannet (raskeste først), hvilket som vises, og hvor og hvor til. */
+let ruteValg = [];
+let ruteNr = 0;
+let ruteFra = null;
+let ruteVann = null;
 /** Vannet du velger startsted for (etter «Velg sted i kartet»), ellers null. */
 let startValgFor = null;
 
@@ -114,19 +127,38 @@ function skjulVeien() {
 	ruteLag?.remove();
 	ruteLag = null;
 	ruteVannId = null;
+	ruteValg = [];
+	$("#rute-boks").hidden = true;
 }
 
-/** Henter og tegner veien fra `fra` ({ lng, lat }) til vannet `v`, og lukker infoboksen så veien synes. */
+/**
+ * Henter rutevalgene fra `fra` ({ lng, lat }) til vannet `v` og tegner det raskeste. Infoboksen lukkes
+ * så veien synes; ruta og gangtiden står i en fast boks til veien skjules (eieren 2026-12-18).
+ */
 async function visVeien(fra, v) {
 	if (!innenforOmrådet(fra)) return toast("Startstedet er for langt fra Karmøy. Velg et sted i kartet i nærheten.", 6000);
-	toast("Henter veien …");
-	let rute;
+	toast("Henter veien …", HENTER_VEI_MS);
+	let valg;
 	try {
-		rute = await hentRute(fra, v, ESRI_RUTE_NØKKEL);
+		valg = await hentRutevalg(fra, v, ESRI_RUTE_NØKKEL);
 	} catch (e) {
 		return toast(`Fant ikke veien: ${e.message}`, 6000);
 	}
+	skjulToast();
 	skjulVeien();
+	ruteValg = valg;
+	ruteNr = 0;
+	ruteFra = fra;
+	ruteVann = v;
+	tegnRute();
+}
+
+/** Tegner rutevalget `ruteNr` i kartet og viser teksten i ruteboksen. */
+function tegnRute() {
+	const rute = ruteValg[ruteNr];
+	const fra = ruteFra;
+	const v = ruteVann;
+	ruteLag?.remove();
 	const tilLatLng = ([lng, lat]) => [lat, lng];
 	const linje = rute.vei.map(tilLatLng);
 	const deler = [];
@@ -146,8 +178,19 @@ async function visVeien(fra, v) {
 	ruteVannId = v.id;
 	lukkVann();
 	// Plass til tittelen øverst og meldingen og menyen nederst
-	map.fitBounds(L.latLngBounds([[fra.lat, fra.lng], ...linje, [v.lat, v.lng]]), { paddingTopLeft: [40, 90], paddingBottomRight: [40, 200] });
-	toast(`${v.navn}: ${ruteTekst(rute)}`, 9000);
+	map.fitBounds(L.latLngBounds([[fra.lat, fra.lng], ...linje, [v.lat, v.lng]]), { paddingTopLeft: [40, 90], paddingBottomRight: [40, 260] });
+	visRuteBoks();
+}
+
+/** Ruteboksen: side og samlet tid, detaljene med gangtid, «Annen rute» når det finnes flere, og «Skjul». */
+function visRuteBoks() {
+	const rute = ruteValg[ruteNr];
+	const boks = $("#rute-boks");
+	const annen = ruteValg.length > 1 ? `<button type="button" data-rute-annen>Annen rute (${ruteNr + 1} av ${ruteValg.length})</button>` : "";
+	boks.innerHTML = `<p class="rute-tittel"><strong>${esc(ruteVann.navn)}</strong> · ${esc(ruteOverskrift(rute))}</p>
+		<p class="rute-detalj">${esc(ruteTekst(rute))}</p>
+		<div class="vei-knapper">${annen}<button type="button" data-rute-skjul>Skjul veien</button></div>`;
+	boks.hidden = false;
 }
 
 async function veiFra(kilde, v) {
@@ -181,6 +224,11 @@ document.addEventListener("click", (e) => {
 		skjulVeien();
 		if (åpentVann) åpneVann(åpentVann);
 	}
+	if (e.target.closest("#rute-boks [data-rute-annen]")) {
+		ruteNr = (ruteNr + 1) % ruteValg.length;
+		tegnRute();
+	}
+	if (e.target.closest("#rute-boks [data-rute-skjul]")) skjulVeien();
 });
 
 // ---------- Kart ----------

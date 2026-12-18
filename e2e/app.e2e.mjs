@@ -5,6 +5,8 @@ import { falskeTjenester, samleFeil, ventPåVann } from "./hjelp.mjs";
 /** Aksnesvatnet: godkjent fiskevann med ørret og gjedde. Grodvatnet har ål (fredet). */
 const AKSNES = "s123643";
 const GROD = "s730565";
+/** Nedre Buadalsvatnet: eieren fant at ruta kom fra feil side (vest er enklere). */
+const BUADAL = "s607048";
 
 let feil;
 test.beforeEach(async ({ page }) => {
@@ -17,6 +19,26 @@ test("kartet viser vannene og versjonen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
 	await expect(page.locator("#versjon")).toContainText(/v1\.0\.\d+/);
+});
+
+test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ page }) => {
+	// Startsted Kopervik; Esri svarer med tre ruter: to fra nord (samme vei) og én fra vest
+	await page.addInitScript(() => localStorage.setItem("rute-startsted", JSON.stringify({ lng: 5.307, lat: 59.282 })));
+	const rute = (slutt, min) => ({ attributes: { Total_Kilometers: 5, Total_TravelTime: min }, geometry: { paths: [[[5.307, 59.282], slutt]] } });
+	await page.context().route(
+		(url) => url.hostname === "route-api.arcgis.com",
+		(r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ routes: { features: [rute([5.2622, 59.2682], 7.4), rute([5.2622, 59.2682], 7.4), rute([5.2337, 59.2423], 19)] } }) }),
+	);
+	await page.goto(`/#vann-${BUADAL}`);
+	await page.click("[data-vei-fra='sist']");
+	const boks = page.locator("#rute-boks");
+	await expect(boks).toBeVisible();
+	await expect(boks).toContainText("Fra vest");
+	await expect(boks).toContainText("å gå");
+	await boks.getByRole("button", { name: "Annen rute (1 av 2)" }).click();
+	await expect(boks).toContainText("Fra nord");
+	await boks.getByRole("button", { name: "Skjul veien" }).click();
+	await expect(boks).toBeHidden();
 });
 
 test("infoboksen viser status, arter, årstiden og gode tider", async ({ page }) => {
