@@ -21,6 +21,8 @@ const STRAND_NABO = 4;
  * mørke: summen av RGB må være over LAND_LYSHET.
  */
 const LAND_LYSHET = 450;
+/** Utover fra stranden må det være vann så langt (piksler, om lag 40 m), så tjern og bekker på land ikke får skum. */
+const STRAND_SJØ_DYBDE = [8, 16, 24, 32];
 const STRAND_LAND_DYBDE = [6, 10, 14];
 const NABOER = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
@@ -84,7 +86,7 @@ export async function finnStrand(senter, { radiusM, mellomM, antall = SKUM_ANTAL
 	const mpp = meterPerPiksel(z, senter[1]);
 	const r = Math.round(radiusM / mpp);
 	const midt = tilPiksel(senter, z);
-	const kant = r + STRAND_NABO + STRAND_LAND_DYBDE.at(-1);
+	const kant = r + STRAND_NABO + Math.max(STRAND_LAND_DYBDE.at(-1), STRAND_SJØ_DYBDE.at(-1));
 	const ruter = new Map();
 	for (let ty = Math.floor((midt.y - kant) / FLIS_PX); ty <= Math.floor((midt.y + kant) / FLIS_PX); ty++)
 		for (let tx = Math.floor((midt.x - kant) / FLIS_PX); tx <= Math.floor((midt.x + kant) / FLIS_PX); tx++) ruter.set(`${tx}/${ty}`, hentKartPiksler(z, tx, ty));
@@ -128,7 +130,8 @@ export async function finnStrand(senter, { radiusM, mellomM, antall = SKUM_ANTAL
 			if (!nx && !ny) continue;
 			const l = Math.hypot(nx, ny);
 			const landInnover = STRAND_LAND_DYBDE.every((d) => erLand(Math.round(x + (nx / l) * d), Math.round(y + (ny / l) * d)));
-			if (landInnover) strand.push({ x, y, vinkel: (Math.atan2(ny, nx) * 180) / Math.PI });
+			const sjøUtover = STRAND_SJØ_DYBDE.every((d) => erVann(Math.round(x - (nx / l) * d), Math.round(y - (ny / l) * d)));
+			if (landInnover && sjøUtover) strand.push({ x, y, vinkel: (Math.atan2(ny, nx) * 180) / Math.PI });
 		}
 	// Spred dottene: tilfeldig rekkefølge, og hopp over steder for nær et som alt er valgt
 	const mellom = mellomM / mpp;

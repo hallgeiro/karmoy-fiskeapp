@@ -224,19 +224,20 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 }
 .maake {
 	position: absolute; left: 0; top: 0; width: 28px; height: 10px; margin: -5px 0 0 -14px; z-index: 650; pointer-events: none;
+	/* Eget lag på grafikkbrikken, så flyturen går jevnt (eieren: måken hakket) */
+	will-change: transform, opacity; backface-visibility: hidden;
 	animation: maake-fly 9s linear both;
 }
 .maake svg {
 	display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(var(--maake-vinkel, 0deg));
-	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
 }
-.maake-vinge path, .maake-kropp { fill: #eef0f1; stroke: #7d848a; stroke-width: 0.6; stroke-linejoin: round; }
+.maake-vinge path, .maake-kropp { fill: #eef0f1; stroke: #6f767c; stroke-width: 0.8; stroke-linejoin: round; }
 .maake-vinge .maake-spiss { fill: #25282b; stroke: none; }
 .maake-vinge { transform-box: view-box; transform-origin: 28px 9px; animation: maake-slag 2.6s ease-in-out var(--slag-vent, 0s) infinite; }
 @keyframes maake-fly {
-	0% { transform: translate(var(--fra-x), var(--fra-y)); opacity: 0; }
+	0% { transform: translate3d(var(--fra-x), var(--fra-y), 0); opacity: 0; }
 	6%, 94% { opacity: 1; }
-	100% { transform: translate(var(--til-x), var(--til-y)); opacity: 0; }
+	100% { transform: translate3d(var(--til-x), var(--til-y), 0); opacity: 0; }
 }
 /* Tre rolige vingeslag, så glideflukt */
 @keyframes maake-slag {

@@ -15,7 +15,9 @@ vann står åpent, kart og 3D, `planleggVak`/`planleggVak3d`). Ved sjøplassene:
 i kartet (`finnStrand` i ny `public/sjopynt.js` leser stranden i Kartverkets kart på zoom 16; land må
 være lyst, så tekst i sjøen ikke regnes som land), solglitter i 3D når sola er oppe (klassen
 `sol-oppe` på kartet) og små måker sett ovenfra som seiler over (`slippMåke`). De rullende bølgene
-(eieren: ikke realistiske nok) er fjernet. `sjopynt.js` er i `SHELL_FILES` og kildetabellen i DESIGN.md.
+(eieren: ikke realistiske nok) er fjernet. Etter eierens tilbakemelding: måken hakket (skyggefilteret er fjernet,
+egen grafikk-lag med `will-change`/`translate3d`), og skum ved tjern inne på land (stranden må nå ha
+vann 40 m utover, `STRAND_SJØ_DYBDE`). `sjopynt.js` er i `SHELL_FILES` og kildetabellen i DESIGN.md.
 **Ringer i 3D (PR #76)** er live i v1.0.211. Eieren så ikke fiskevak på Tistreivannet: det var ikke
 publisert ennå.
 **Testet:** `npx vitest run` (125), `npx playwright test` (26), egne Playwright-kjøringer på
