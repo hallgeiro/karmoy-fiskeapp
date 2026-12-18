@@ -68,11 +68,11 @@ feil. **Ikke testet på ekte telefon.**
 
 ## Oppsummering 2026-12-18: turstier (turplan del A)
 
-**Gjort (gren `claude/turstier`, v1.0.245):** `npm run tur:hent` henter Kartverkets merkede fotruter
+**Gjort (gren `claude/turstier`, v1.0.250):** `npm run tur:hent` henter Kartverkets merkede fotruter
 (Turrutebasen, CC BY 4.0) til `public/data/turer.json` (312 biter, 61 km, 12 navngitte ruter).
 Tillegget «Turstier» i tegnforklaringen (`public/turer.js`, `vis-turer`), infoboks per sti, `#tur-<nr>`,
 stiene i 3D og `3d.html?tur=<nr>`. Kodelista (gradering, rute følger) er lest i WFS-skjemaet.
-**Høydene i 3D:** eieren så ×1,8, ×1,4 og ×1,0 og valgte ×1,2 (`TERRENG_FORSTERKNING`, v1.0.246).
+**Høydene i 3D:** eieren så ×1,8, ×1,4 og ×1,0 og valgte ×1,2 (`TERRENG_FORSTERKNING`, v1.0.250).
 «Fly rundt» zoomer inn til minst 13 først (`FLY_MIN_ZOOM`). «Fly veien» snur bare ved store
 retningsendringer (`hovedKurs` i `rute.js`, 30°, ser 5 steg à 150 m fram).
 **Trim- og joggeløyper:** ingen åpen kilde med linjer (Strava, Komoot m.fl. bare lenker); notert i

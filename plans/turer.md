@@ -1,6 +1,6 @@
 # Turer og topper: turstier, gåtur fra A til B, og ruta i 3D
 
-> **Status: PÅGÅR – 2026-12-18.** Del A er gjort (v1.0.245). B, C og D venter på eieren.
+> **Status: PÅGÅR – 2026-12-18.** Del A er gjort (v1.0.250). B, C og D venter på eieren.
 
 ## Hva eieren ønsker (2026-12-18)
 
@@ -26,7 +26,7 @@ Ferskvannsfiske er fortsatt hovedsaken. Turer blir et tillegg som slås på i te
 
 ## Forslag, i den rekkefølgen jeg ville gjort dem
 
-### A. Turstier som tillegg i kartet og i 3D – GJORT (v1.0.245)
+### A. Turstier som tillegg i kartet og i 3D – GJORT (v1.0.250)
 Slik det ble: `npm run tur:hent` (`scripts/hent-turer.mjs`) henter `app:Fotrute` fra Turrutebasen,
 filtrerer på kommunegrensa (Kartverkets kommuneinfo) og skriver `public/data/turer.json`: 312 stibiter
 (61 km) og 13 ruter (12 med navn). Ruter med samme navn og ulike rutenummer slås sammen. «Turstier»
