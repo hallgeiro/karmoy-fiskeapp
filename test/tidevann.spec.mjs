@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lesTidevann, nesteTider, tidevannHtml } from "../public/tidevann.js";
+import { lesTidevann, tiderForDag, tidevannHtml } from "../public/tidevann.js";
 
 // Svar fra Kartverket for Mortholmen 18.12.2026 (forkortet)
 const XML = `<tide><locationdata>
@@ -24,14 +24,21 @@ describe("tidevann", () => {
 		expect(lesTidevann("<tide></tide>").tider).toEqual([]);
 	});
 
-	it("viser de neste tidene etter nå", () => {
+	it("viser bare i dag, og i morgen når det velges", () => {
 		const nå = Date.parse("2026-12-18T12:00:00+01:00");
-		const neste = nesteTider(data.tider, nå);
-		expect(neste.map((t) => t.cm)).toEqual([94.3, 65.9, 88.3, 71.2]);
-		const html = tidevannHtml(data, nå);
-		expect(html).toContain("Flo</strong> i dag kl. 16:36");
-		expect(html).toContain("Fjære</strong> i morgen kl. 11:06");
-		expect(html).toContain("Om lag 28 cm");
+		expect(tiderForDag(data.tider, nå).map((t) => t.cm)).toEqual([88.7, 70.8, 94.3, 65.9]);
+		expect(tiderForDag(data.tider, nå, 1).map((t) => t.cm)).toEqual([88.3, 71.2]);
+		const iDag = tidevannHtml(data, nå);
+		expect(iDag).toContain("Flo</strong> kl. 16:36");
+		expect(iDag).not.toContain("11:06");
+		// Passert i dag vises svakere
+		expect(iDag).toContain('<li class="forbi"><strong>Flo</strong> kl. 04:24');
+		expect(iDag).toContain('data-tidevann-dag="0" aria-pressed="true"');
+		const iMorgen = tidevannHtml(data, nå, 1);
+		expect(iMorgen).toContain("Fjære</strong> kl. 11:06");
+		expect(iMorgen).not.toContain("16:36");
+		expect(iMorgen).toContain('data-tidevann-dag="1" aria-pressed="true"');
+		expect(iDag).toContain("Om lag 28 cm");
 	});
 
 	it("sier fra når data mangler", () => {

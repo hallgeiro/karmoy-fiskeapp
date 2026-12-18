@@ -1049,4 +1049,11 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .sjo-tidevann h3 { margin: 6px 0 4px; font-size: 1rem; }
 .tidevann { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 2px; font-size: 0.92rem; }
 .tidevann small { color: var(--muted); }
+.tidevann .forbi { color: var(--muted); }
+.tidevann-dager { display: flex; gap: 6px; margin: 2px 0 8px; }
+.tidevann-dager button {
+	padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent;
+	color: var(--accent); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+}
+.tidevann-dager button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 .sjo-tidevann .muted { font-size: 0.82rem; }

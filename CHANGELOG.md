@@ -10,6 +10,10 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Stopper når infoboksen lukkes eller et annet vann velges. Ved sjøfiskeplassene (kart og 3D) ruller
   bølger inn mot land (utkast, utformingen er ikke bestemt ennå). Ikke ved redusert bevegelse.
 
+- **2026.12.18** (v1.0.214):
+  Flo og fjære viser bare i dag, med knappen «I morgen» for neste dag. Tider som er passert i dag,
+  er grå. Ryddigere enn de neste fire tidene på tvers av to dager.
+
 - **2026.12.18** (v1.0.212):
   Flo og fjære for sjøfiskeplassene: infoboksen viser de neste fire flo- og fjæretidene med høyde for
   akkurat den plassen, fra Kartverkets vannstandstjeneste (beregnet). Tidevannet er lite her (rundt
