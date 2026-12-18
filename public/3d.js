@@ -13,7 +13,7 @@ import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
 import { lagTerrengFlis } from "/terreng.js";
 import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
-import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, måkePause, slippMåke } from "/sjopynt.js";
+import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, glitterSkala, måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
@@ -1110,6 +1110,10 @@ function lagKart(vann, start) {
 	const visNabolapper = () => kart.getContainer().classList.toggle("nabo-skjult", kart.getZoom() < NABO_MIN_ZOOM);
 	kart.on("zoom", visNabolapper);
 	kart.once("load", visNabolapper);
+	// Solglitteret blir mindre jo lenger ut det zoomes (eieren: for stort langt unna)
+	const skalerGlitter = () => kart.getContainer().style.setProperty("--glitter-skala", glitterSkala(kart.getZoom()).toFixed(2));
+	kart.on("zoom", skalerGlitter);
+	kart.once("load", skalerGlitter);
 	kart.on("mouseenter", "vann-ring", () => (kart.getCanvas().style.cursor = "pointer"));
 	kart.on("mouseleave", "vann-ring", () => (kart.getCanvas().style.cursor = ""));
 	// Stopp «Fly rundt» og «Fly veien» når brukeren tar på kartet selv (kameraets egne easeTo-steg
