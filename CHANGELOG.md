@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.189):
+  Du kan logge fangster og erfaringer på sjøfiskeplassene, som på vannene: «+ Logg fangst» og fanene
+  Erfaringer og Fangster i infoboksen. I skjemaet står sjøplassene i en egen gruppe, og forslagene til
+  art er de 10 vanligste i kommunens tekst (lyr, sei, leppefisk, flyndre, sjøørret, torsk, makrell,
+  laks, steinbit og horngjel). Er fisken under minstemålet (f.eks. torsk under 40 cm), sier skjemaet
+  fra at den skal settes ut igjen.
+
 - **2026.12.18** (v1.0.187):
   Sjøfiske fra land som tillegg: under Tegnforklaring kan du slå på «Sjøfiske fra land». Da vises
   kommunens 96 sjøfiskeplasser fra tur- og fiskekartet som mørkeblå markører. Infoboksen viser

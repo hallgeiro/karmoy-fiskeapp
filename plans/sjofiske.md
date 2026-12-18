@@ -1,7 +1,8 @@
 # Sjøfiske fra land: valg mellom ferskvann og sjø
 
-> **Status: PÅGÅR – 2026-12-18.** Del 1 og 2 er gjort (v1.0.187, eieren: «Start med sjøfiske» og
-> «Det er ferskvann som er hovedfokus, men sjøfiske kan være et tilleggsvalg»). Del 3 og 4 venter.
+> **Status: PÅGÅR – 2026-12-18.** Del 1, 2 og 3 er gjort (v1.0.187 og v1.0.189, eieren: «Start med sjøfiske» og
+> «Det er ferskvann som er hovedfokus, men sjøfiske kan være et tilleggsvalg»). Neste: tegninger
+> og animasjoner for sjøartene (eieren: «jeg tenker på artslisten og animasjonene også»). Del 4 venter.
 
 ## Kilder (sjekket 2026-12-18)
 
@@ -49,7 +50,15 @@ Det opprinnelige forslaget:
 - Infoboksen for en sjøplass: kommunens tekst om adkomst og fisk, «gratis fra land med stang»,
   regler og minstemål med lenker, «Vis veien hit», «Se i 3D», Fisketider og loggen.
 
-### 3. Logg og arter for sjø
+### 3. Logg og arter for sjø – GJORT (v1.0.189)
+Slik det ble: sjøplassene er med i loggen (`ctx.vann` i `logg.js`, id `sjo-<nr>`, ingen ny tabell).
+Infoboksen har «+ Logg fangst» og fanene Erfaringer og Fangster. Skjemaet har sjøplassene i en egen
+gruppe, forslag til art fra `SJØ_ARTER` (de 10 kommunens tekst nevner oftest; eieren: «begrense det
+til de 10 vanligste», «Kveite er ikke vanlig på Karmøy») og varsel under minstemålet
+(`underMinstemål`). Gjenstår: egne tegninger og animasjoner for sjøartene i `arter.js` (nå generell
+fisk, unntatt sjøørret og laks som har tegning).
+
+Det opprinnelige forslaget:
 Fangstlista får sjøarter (torsk, lyr, sei, makrell, flyndre, leppefisk, sjøørret). Minstemålet vises
 der det finnes.
 

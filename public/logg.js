@@ -5,6 +5,7 @@ import { batch, eksporterDb, lagreBildefil, query, run } from "/db.js";
 import { alleBilder, bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { beregnMerker, målFremdrift, statistikk, årMedData, årsoppsummering } from "/merker.js";
+import { SJØ_ARTER, underMinstemål } from "/sjofiske.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
 
@@ -233,10 +234,13 @@ function vannValg(valgtId, rad = null) {
 	const liste = [...ctx.vann.values()].sort((a, b) => a.navn.localeCompare(b.navn, "nb"));
 	const merke = (v) => (v.status.startsWith("forbud") ? " (forbud)" : v.status === "fiskekort" ? " (fiskekort)" : "");
 	const foreldreløs = rad?.vann_id && !ctx.vann.has(rad.vann_id);
+	const valg = (v) => `<option value="${esc(v.id)}"${v.id === valgtId ? " selected" : ""}>${esc(v.navn + (v.sjø ? "" : merke(v)))}</option>`;
+	const sjø = liste.filter((v) => v.sjø);
+	// Sjøfiskeplassene (tillegg) i egen gruppe etter ferskvannene
 	return `<select name="vann_id">
 		<option value="">Annet / ikke på kartet</option>
 		${foreldreløs ? `<option value="${esc(rad.vann_id)}" selected>${esc(rad.vann_navn ?? "Ukjent vann")} (ikke på kartet lenger)</option>` : ""}
-		${liste.map((v) => `<option value="${esc(v.id)}"${v.id === valgtId ? " selected" : ""}>${esc(v.navn + merke(v))}</option>`).join("")}
+		${sjø.length ? `<optgroup label="Ferskvann">${liste.filter((v) => !v.sjø).map(valg).join("")}</optgroup><optgroup label="Sjøfiske fra land">${sjø.map(valg).join("")}</optgroup>` : liste.map(valg).join("")}
 	</select>`;
 }
 
@@ -315,11 +319,12 @@ export function åpneFangstSkjema(vann, rad = null) {
 		<label class="felt">Vann ${vannValg(vann?.id, rad)}</label>
 		<label class="felt">Tidspunkt <input type="datetime-local" name="dato" value="${redigerer ? verdi("dato") : lokalNå()}" required></label>
 		<label class="felt">Art <input name="art" list="arter" required autocomplete="off" placeholder="f.eks. Ørret" value="${verdi("art")}"></label>
-		${datalist("arter", ARTER)}
+		${datalist("arter", ARTER)}${datalist("arter-sjo", SJØ_ARTER)}
 		<div class="to-felt">
 			<label class="felt">Vekt (gram) <input type="number" name="vekt_gram" inputmode="numeric" min="1" step="1" placeholder="450" value="${verdi("vekt_gram")}"></label>
 			<label class="felt">Lengde (cm) <input type="number" name="lengde_cm" inputmode="decimal" min="1" step="0.5" placeholder="32" value="${verdi("lengde_cm")}"></label>
 		</div>
+		<p class="minstemaal" role="status" hidden></p>
 		<label class="felt">Redskap <input name="redskap" list="redskap" autocomplete="off" placeholder="f.eks. Sluk" value="${verdi("redskap")}"></label>
 		${datalist("redskap", REDSKAP)}
 		<label class="felt">Vær og vind <input name="vaer_vind" placeholder="f.eks. Overskyet, svak vind fra sørvest" value="${verdi("vaer_vind")}"></label>
@@ -336,6 +341,20 @@ export function åpneFangstSkjema(vann, rad = null) {
 		<div class="skjema-knapper"><button type="button" data-avbryt class="sekundær">Avbryt</button><button type="submit">${redigerer ? "Lagre endringer" : "Lagre fangst"}</button></div>
 	</form>`);
 	kobleBildeForhåndsvisning(form);
+
+	// Sjøplass: forslag til sjøfisk, og varsel når fisken er under minstemålet (Fiskeridirektoratet)
+	const minstemål = $(".minstemaal", form);
+	const oppdaterSjø = () => {
+		const sjø = !!ctx.vann.get(form.vann_id.value)?.sjø;
+		form.art.setAttribute("list", sjø ? "arter-sjo" : "arter");
+		form.art.placeholder = sjø ? "f.eks. Torsk" : "f.eks. Ørret";
+		const tekst = sjø ? underMinstemål(form.art.value, Number(form.lengde_cm.value)) : "";
+		minstemål.textContent = tekst;
+		minstemål.hidden = !tekst;
+	};
+	for (const felt of [form.vann_id, form.art, form.lengde_cm]) felt.addEventListener("input", oppdaterSjø);
+	form.vann_id.addEventListener("change", oppdaterSjø);
+	oppdaterSjø();
 
 	const status = $(".gps-status", form);
 	/** Vis lagret posisjon med «Fjern»-knapp. nøyaktighet (meter) kjennes bare for en ny GPS-måling. */
