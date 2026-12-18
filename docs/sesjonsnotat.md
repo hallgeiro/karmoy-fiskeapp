@@ -26,7 +26,8 @@ samtidig (eieren). Målt i Chromium med iPad-størrelse (1180×820, ×2): regnet
 regnmønsteret under avspilling (klassen `opphold` i stedet for `hidden`), og `--regn`/`--skrå` er
 erstattet med `opacity` og `transform` satt rett på elementene og bare ved endring. Bildetid kan ikke
 måles her (SwiftShader tegner terrenget på prosessoren, ca. 400 ms per bilde med og uten regn).
-Haugesund venter (eieren). GitHub-budsjettene på 0 dollar skal stå: de stopper bare betalt bruk.
+Regnrettingen er PR #62. Stopp i «Fly rundt» beholder nå vinkelen (eieren: «ønskelig å beholde den
+vinkelen»), PR for v1.0.161. Haugesund venter (eieren). GitHub-budsjettene på 0 dollar skal stå: de stopper bare betalt bruk.
 
 **Bekreftet av eieren i kveld:** den stiplede streken over sjøen sør for Kopervik er borte (PR #59).
 
