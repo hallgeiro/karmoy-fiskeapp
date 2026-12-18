@@ -75,6 +75,9 @@ stiene i 3D og `3d.html?tur=<nr>`. Kodelista (gradering, rute følger) er lest i
 **Høydene i 3D:** eieren så ×1,8, ×1,4 og ×1,0 og valgte ×1,2 (`TERRENG_FORSTERKNING`, v1.0.250).
 «Fly rundt» zoomer inn til minst 13 først (`FLY_MIN_ZOOM`). «Fly veien» snur bare ved store
 retningsendringer (`hovedKurs` i `rute.js`, 30°, ser 5 steg à 150 m fram).
+**Live:** v1.0.251 (PR #91: turstier, høyder ×1,2, zoom før «Fly rundt», roligere «Fly veien»).
+**Tegninger og animasjoner for sjøartene** gjøres i en annen tråd (eieren 2026-12-18). Ikke rør
+`public/arter.js` eller sjøartene her, så trådene ikke endrer de samme filene.
 **Trim- og joggeløyper:** ingen åpen kilde med linjer (Strava, Komoot m.fl. bare lenker); notert i
 `plans/turer.md`. Overpass svarte ikke fra skyøkta (OSM ikke sjekket).
 **Testet:** vitest (129), Playwright (32), skjermbilder 390 px og bred, lys og mørk, konsollen uten feil.
