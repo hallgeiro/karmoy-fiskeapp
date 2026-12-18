@@ -118,6 +118,22 @@ Det opprinnelige forslaget:
 - «Jeg har vært her» med dato, lagret på enheten (ny brukertabell, med i backup). Dine topper
   vises annerledes enn kildedataene, og telles i Min logg. Ingen kopi fra Stikk UT! eller Peakbook.
 
+## Telltur, StikkUT og UT.no (sjekket 2026-12-18, eieren spurte)
+Eieren: «Toppturer telltur er en egen ting der noen av toppene er en del av det. Tror ut.no har oversikten.»
+- **Appen bruker ikke data fra UT.no**, bare en lenke («Turforslag på UT.no») i infoboksen for turstier.
+- **UT.no sitt åpne API** (hjelp.ut.no, «Tilgang til data fra UT/DNT» og «Vilkår for bruk av data fra
+  UT/DNT»): CC BY 4.0, krever API-nøkkel, men har i første versjon **bare DNTs hytter**. Lister,
+  turforslag og turmål er ikke med. API-et nettsiden selv bruker (`api.ut.no/v1/graphql`) svarer
+  «Forbidden» på lister og søk uten innlogging; det er ikke prøvd å komme rundt.
+- **Telltur (telltur.no):** sertifikatet gikk ut 28. april 2026, så siden kunne ikke leses trygt.
+  Hvilke Karmøy-topper som er Telltur-poster, er derfor ikke kjent.
+- **Karmøy kommune** («Jeg vil ut på tur») viser til **StikkUT** for å registrere turer, og til UT.no
+  og Opplev Karmøy for turforslag. Telltur nevnes ikke der.
+- **Mulige veier videre** (eieren velger): (1) be den som driver Telltur eller StikkUT på Karmøy om
+  lista over poster og lov til å bruke den, så toppene kan merkes «Telltur-post» med kilde;
+  (2) søke UT/DNT om API-nøkkel og vente til lister er med i det åpne API-et; (3) eieren sender en
+  liste fra en kilde vi kan oppgi. Ingen gjetting av hvilke topper som er poster.
+
 ## Trim- og joggeløyper (sjekket 2026-12-18, eieren spurte)
 - **Strava, Komoot, Garmin, AllTrails, Wikiloc, Outdooractive:** ingen åpen lisens; Stravas API-regler
   forbyr å vise andres data. Komoot har en løpeguide for Karmøy (ca. 40 turer, mest asfalt). Bare lenker.
