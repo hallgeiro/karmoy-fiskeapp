@@ -83,6 +83,10 @@ nr. N – gratis fra land», nabolapper for de nærmeste sjøplassene, «Veien»
 plassen (`hentRutevalg(..., { sjø: true })`, teksten sier «til fiskeplassen»), «Fly veien» og
 «Fly rundt» som for vannene.
 
+- Gåstykket fra veien til plassen går rundt viker og vann (v1.0.226, eieren fant det ved Stoknes):
+  `gåUtenomVann` i `rute.js` med `tilPunkt`, og `finnGangvei` i `gangvei.js` går da til nærmeste land
+  ved selve plassen i stedet for til kanten av et vann.
+
 ### 4. Tidevann – GJORT (v1.0.212)
 Eieren: «har fisketider noe å bety i sjø?» og «Ta det». Kartverkets vannstandstjeneste
 (`vannstand.kartverket.no/tideapi.php`, CC BY 4.0, CORS `*`, sjekket 2026-12-18) gir beregnet flo og

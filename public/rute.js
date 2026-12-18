@@ -304,8 +304,12 @@ export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann
 		const slutt = veiSlutt(r);
 		return { ...r, side: slutt ? sideFor(retning(midt, slutt)) : undefined };
 	};
-	// Én rute rett til plassen; siden («fra nord») sier lite når det ikke er noe å velge mellom
-	if (sjø) return velgRutevalg(ruter.map((r) => ({ ...r, tilPlass: true })));
+	// Én rute til plassen; siden («fra nord») sier lite når det ikke er noe å velge mellom. Gåstykket
+	// går rundt viker og vann som ligger mellom veien og plassen (eieren 2026-12-18, Stoknes).
+	if (sjø) {
+		const tilPlass = await Promise.all(ruter.map((r) => gåUtenomVann({ ...r, tilPlass: true }, midt, erVann, gangvei, { tilPunkt: true })));
+		return velgRutevalg(tilPlass);
+	}
 	const kandidater = velgRutevalg(await Promise.all(ruter.map(async (r) => medSide(await sluttVedStrandkanten(r, erVann)))), MAKS_KANDIDATER);
 	const utenomVann = [];
 	for (const r of kandidater) utenomVann.push(await gåUtenomVann(r, midt, erVann, gangvei));
@@ -315,8 +319,9 @@ export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann
 /**
  * Går det rette gåstykket over et annet vann, byttes det med en gangvei rundt (gangvei.js, etter
  * Kartverkets kart). Finnes ingen, beholdes den rette linja med `overVann`, så teksten sier fra.
+ * Med `tilPunkt` er målet selve punktet (en sjøfiskeplass på land), ikke vannet det ligger i.
  */
-async function gåUtenomVann(rute, midt, erVann, gangvei) {
+async function gåUtenomVann(rute, midt, erVann, gangvei, { tilPunkt = false } = {}) {
 	const stykke = rute.siste;
 	if (!stykke) return rute;
 	// Det siste punktet ligger ved målvannet; resten av linja skal være land
@@ -329,7 +334,7 @@ async function gåUtenomVann(rute, midt, erVann, gangvei) {
 		}
 	}
 	if (!over) return rute;
-	const vei = await gangvei(stykke.fra, midt);
+	const vei = await gangvei(stykke.fra, midt, { tilPunkt });
 	if (!vei) return { ...rute, siste: { ...stykke, overVann: true } };
 	return { ...rute, siste: { fra: stykke.fra, til: vei.linje[vei.linje.length - 1], km: vei.km, linje: vei.linje } };
 }

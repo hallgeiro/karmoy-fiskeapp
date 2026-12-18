@@ -207,20 +207,28 @@ describe("rute", () => {
 			expect(ruteTekst(rett)).toContain("rett linje, ikke sti");
 		});
 
-		it("går til selve sjøfiskeplassen med ett mål og rett gåstykke", async () => {
+		it("går til selve sjøfiskeplassen med ett mål, og rundt viker som ligger mellom", async () => {
 			const kall = [];
 			const hent = async (stopp) => {
 				kall.push(JSON.parse(stopp));
 				return { routes: { features: [esriRute([5.17, 59.21], 12)] } };
 			};
-			let gangvei = false;
 			const plass = { lng: 5.1655, lat: 59.2091 };
-			const [r] = await hentRutevalg(KOPERVIK, plass, "n", { hent, erVann: async () => true, gangvei: async () => ((gangvei = true), null), sjø: true });
+			// Ikke vann mellom veien og plassen: rett linje, gangveien regnes ikke ut
+			let gangvei = null;
+			const [r] = await hentRutevalg(KOPERVIK, plass, "n", { hent, erVann: async () => false, gangvei: async (...a) => ((gangvei = a), null), sjø: true });
 			expect(kall[0].features).toHaveLength(2);
 			expect(r.siste.til).toEqual([plass.lng, plass.lat]);
-			expect(gangvei).toBe(false);
+			expect(gangvei).toBeNull();
 			expect(r.side).toBeUndefined();
-			expect(ruteTekst(r)).toContain("til fiskeplassen");
+			expect(ruteTekst(r)).toContain("til fiskeplassen (rett linje");
+			// En vik i veien (eieren 2026-12-18, Stoknes): gangvei til selve plassen
+			const rundt = { linje: [[5.17, 59.21], [5.1675, 59.2085], [plass.lng, plass.lat]], km: 0.6 };
+			const [vik] = await hentRutevalg(KOPERVIK, plass, "n", { hent, erVann: async () => true, gangvei: async (...a) => ((gangvei = a), rundt), sjø: true });
+			expect(gangvei[1]).toEqual([plass.lng, plass.lat]);
+			expect(gangvei[2]).toEqual({ tilPunkt: true });
+			expect(vik.siste.linje).toEqual(rundt.linje);
+			expect(ruteTekst(vik)).toContain("til fiskeplassen (utenom vann");
 		});
 
 		it("melder fra når Esri ikke finner noen rute", async () => {

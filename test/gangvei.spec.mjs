@@ -74,6 +74,18 @@ describe("gangvei utenom vann", () => {
 		expect(finnGangvei(stengt, B, H, { x: 40, y: 5 }, { x: 40, y: 52 })).toBeNull();
 	});
 
+	it("går til et punkt på land rundt en vik (sjøfiskeplass)", () => {
+		// Sjø til høyre (x ≥ 60) med en vik inn til x 30 for y 25–35; plassen ligger på land ved sjøen
+		// nedenfor viken, starten ovenfor. Rett linje går over viken.
+		const sjø = (x, y) => x >= 60 || (x >= 30 && y >= 25 && y <= 35);
+		const rgba = kartbilde(B, H, (x, y) => (sjø(x, y) ? VANN : LAND));
+		const vei = finnGangvei(rgba, B, H, { x: 50, y: 10 }, { x: 58, y: 50 }, { tilPunkt: true });
+		expect(vei).not.toBeNull();
+		expect(vei.some((p) => sjø(p.x, p.y))).toBe(false);
+		expect(vei[vei.length - 1]).toEqual({ x: 58, y: 50 });
+		expect(Math.min(...vei.map((p) => p.x))).toBeLessThan(30);
+	});
+
 	it("forenkler en rett linje til to punkter", () => {
 		const linje = Array.from({ length: 20 }, (_, i) => ({ x: i, y: i * 2 }));
 		expect(forenkle(linje)).toEqual([linje[0], linje[19]]);
