@@ -8,6 +8,19 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: ringer i vannet
+
+**Gjort (gren `claude/ringer-i-vannet`, v1.0.193):** når et vann åpnes, brer ujevne ringer seg ut ved
+markøren og ved opptil to andre steder i vannet (`visRinger` i `public/app.js`, CSS etter
+`.vann-marker.selected` i `public/style.css`). Vannene har ingen flate i dataene, så stedene velges
+blant 30 tilfeldige punkter 22–70 px fra markøren (regnet på zoomen kartet flyr til, `vannZoom`),
+der både punktet og midten mellom det og markøren er vann (`erVannVed` fra `vannkart.js`).
+**Rekord (PR #71)** er live i v1.0.186, ikke bekreftet av eieren ennå.
+**Testet:** `npx vitest run` (119), `npx playwright test` (18), egen Playwright-kjøring på
+iPhone-størrelse i lys og mørk modus (Aksnesvatnet: tre steder, alle i vannet; konsollen uten feil;
+ingen ringer ved redusert bevegelse). **Ikke testet på ekte telefon.**
+**Idé fra eieren:** bølger ved sjøfiskeplasser når sjøfiske (annen økt) er ferdig – i plans/mindre.md.
+
 ## Oppsummering 2026-12-18: ny rekord feires
 
 **Gjort (gren `claude/rekord-krone`, v1.0.185):** ny rekord i en art feires i «Største fisk per art»
@@ -78,7 +91,7 @@ Buadalsvatnet gir «fra vest» som forslag 2). Del C (gangvei rundt vann, `publi
 Sjøfiske fra land som tillegg gjort i v1.0.187 (ikke bekreftet av eieren): 96 plasser fra kommunens kart,
 av/på i Tegnforklaringen. Plan [sjøfiske](../plans/sjofiske.md) (del 3 logg og 4 tidevann venter).
 Varaneset (dobbelt nr. 65 i tabellen) er utelatt.
-Logg på sjøplasser gjort i v1.0.189 (ikke bekreftet av eieren). 3D for sjøplassene gjort i v1.0.191 (ikke bekreftet).
+Logg på sjøplasser gjort i v1.0.189 (ikke bekreftet av eieren). 3D for sjøplassene gjort i v1.0.196 (ikke bekreftet).
 Neste: tegninger og animasjoner for sjøartene (eieren ba om det).
 
 **Bekreftet av eieren i kveld:** den stiplede streken over sjøen sør for Kopervik er borte (PR #59).

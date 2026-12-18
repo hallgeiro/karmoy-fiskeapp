@@ -7,9 +7,11 @@
   1. ~~Fangst i håven~~ – FERDIG (v1.0.175, `visHåv` i `public/logg.js`).
   2. ~~Nytt merke / sesongmål nådd~~ – FERDIG (v1.0.181, `nyeÅFeire` i `public/logg.js`).
   3. ~~Ny rekord i «Min logg»~~ – FERDIG (v1.0.185, `erNyRekord` i `public/logg.js`).
-  4. Ringer i vannet fra markøren når man trykker på et vann.
+  4. ~~Ringer i vannet~~ – FERDIG (v1.0.193, `visRinger` i `public/app.js`).
   5. Dupp i «Fisketider» som vipper i de beste timene.
   6. Måke som av og til glir over infoboksen (påskeegg).
+- **Bølger ved sjøfiskeplasser (eieren 2026-12-18):** en rolig bølgeanimasjon ved sjøfiskeplassene,
+  i samme stil som ringene i vannet. **Venter** til sjøfiske er ferdig (arbeides med i en annen økt).
 - **Strigvatn / Strigvatnet:** stedsnavnregisteret har to oppføringer ca. 300 m fra hverandre;
   markøren «Strigvatnet» ligger i det lange vannet ved Vaulen, mens kartets eget navn står ved
   det andre. Sjekk hvilken som er riktig, og om den andre skal fjernes eller få et `punkt`.
