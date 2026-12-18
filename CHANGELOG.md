@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.234):
+  Gåstykket til en sjøfiskeplass går nå rundt viker og vann i stedet for rett over dem, på samme måte
+  som til fiskevannene (etter Kartverkets kart, ikke merket sti). Eieren fant det ved Stoknes, der
+  linja gikk over en vik.
+
+  Veien i 3D er tynnere og i en mer dempet rosa, så flyfotoet synes bedre rundt den. I det vanlige
+  kartet er den som før.
+
 - **2026.12.18** (v1.0.226):
   Brenningen langs stranden ved sjøfiskeplassene er tatt bort igjen; den så ikke bra nok ut. Måkene
   er som før. Solglitteret i 3D blir mindre jo lenger ut du zoomer, så det ikke er for stort langt
