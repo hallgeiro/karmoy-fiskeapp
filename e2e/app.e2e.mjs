@@ -79,7 +79,7 @@ test("topper: tillegg, infoboks med høyde og «Jeg har vært her» i topptellin
 	await page.reload();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Dyrafjellet");
 	await expect(page.locator("#sheet-content")).toContainText("ca. 171 moh.");
-	expect(await page.locator(".topp-marker").count()).toBeGreaterThan(300);
+	expect(await page.locator(".topp-marker").count()).toBeGreaterThan(100);
 	await expect(page.locator("#sheet-content a[href='/3d.html?topp=t547660&fly=1']")).toHaveText("Fly rundt i 3D");
 	await page.click("#sheet-content [data-toppbesok]");
 	await page.click("#skjema button[type=submit]");

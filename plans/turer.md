@@ -104,13 +104,14 @@ Det opprinnelige forslaget:
 `npm run topp:hent` (`scripts/hent-topper.mjs`) henter navn fra SSR (bokstavsøk med `knr=1149`; SSR
 filtrerer ikke på kommune uten søkestreng) og høyde fra høydedata-API-et (`ws.geonorge.no/hoydedata`,
 dtm1): høyeste punkt i et rutenett ±40 m rundt navnet, og toppen flyttes dit. 334 topper i
-`public/data/topper.json` (Fjell 4, Høyde 13, Ås 44, Hei 6, Berg 20, Varde 3, Haug 244). Høyest:
+`public/data/topper.json` (Fjell 4, Høyde 13, Ås 44, Hei 6, Berg 20, Varde 3, Haug 244; fra v1.0.293
+bare de 50 høyeste haugene, 72–138 moh., så 140 topper i alt – eieren: «Ta de 50 høyeste blant de 244»). Høyest:
 Dyrafjellet 171, Tronefjellet 150, Spannavarden 145 moh. Tillegget «Topper og topptelling» i kartet
 (fra zoom 12) og i 3D (`3d.html?topp=<id>`, `&fly=1` flyr rundt), `#topp-<id>` åpner en topp.
 Brukertabellen `toppbesok` (med i backup, format 3; eldre backuper beholder besøkene). Besøkte topper
 er gull, og Min logg teller dem. Toppene kan legges til i en gåtur.
 Avvik fra forslaget: «Berg» og «Haug» er tatt med. SSR skiller ikke gravhauger fra andre hauger, så
-infoboksen sier det for alle hauger; eieren avgjør om haugene skal ut (se sesjonsnotatet).
+infoboksen sier det for alle hauger. Eieren valgte de 50 høyeste (`HAUG_MAKS` i hent-topper.mjs).
 
 Det opprinnelige forslaget:
 - Topper fra SSR (fjell, ås, høyde, hei, varde) som et eget lag, med høyde fra høydedataene,
