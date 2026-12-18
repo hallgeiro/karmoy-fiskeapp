@@ -213,7 +213,11 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	40% { opacity: 0; transform: scale(0.3) rotate(40deg); }
 }
 .maake {
-	position: absolute; left: 0; top: 0; width: 28px; height: 10px; margin: -5px 0 0 -14px; z-index: 650; pointer-events: none;
+	/* --maake-skala (sjopynt.js): hver måke er mellom halv og full størrelse */
+	--maake-b: calc(28px * var(--maake-skala, 1));
+	--maake-h: calc(10px * var(--maake-skala, 1));
+	position: absolute; left: 0; top: 0; width: var(--maake-b); height: var(--maake-h);
+	margin: calc(var(--maake-h) / -2) 0 0 calc(var(--maake-b) / -2); z-index: 650; pointer-events: none;
 	/* Eget lag på grafikkbrikken, så flyturen går jevnt (eieren: måken hakket) */
 	will-change: transform, opacity; backface-visibility: hidden;
 	animation: maake-fly var(--maake-tid, 15s) linear both;

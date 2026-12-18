@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.243):
+  Måkene varierer mer i størrelse, fra halvparten av den største og opp til den, aldri større. Noen
+  av dem seiler enda saktere, 20–25 sekunder over skjermen. I 3D kommer måkene nå også under
+  «Fly veien» og «Fly rundt» ved sjøfiskeplassene; er plassen utenfor bildet, flyr de over midten.
+  Fortsatt bare av og til.
+
 - **2026.12.18** (v1.0.240):
   Solglitteret i 3D ligger nå tett rundt sjøfiskeplassen i stedet for spredt langt utover, og det
   blinker roligere: hvert glimt tones inn og ut over noen sekunder, med lengre pauser.
