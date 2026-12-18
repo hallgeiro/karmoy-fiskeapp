@@ -8,6 +8,17 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: ny rekord feires
+
+**Gjort (gren `claude/rekord-krone`, v1.0.185):** ny rekord i en art feires i «Største fisk per art»
+med krone, bølge og «Ny rekord!» (`erNyRekord` og `REKORD_PYNT` i `public/logg.js`, CSS under
+«Ny rekord» i `public/style.css`). Bygger på samme `localStorage`-liste som merkene
+(`rekord:<art>:<rad-id>`); feires bare når en tidligere feiret rekord i samme art har lavere rad-id.
+**Merker (PR #69)** er live i v1.0.182, ikke bekreftet av eieren ennå.
+**Testet:** `npx vitest run` (119), `npx playwright test` (18), egen Playwright-kjøring på
+iPhone-størrelse i lys og mørk modus (abbor 300 g, 200 g, 500 g: bare 500 g feires, én gang;
+konsollen uten feil). **Ikke testet på ekte telefon.**
+
 ## Oppsummering 2026-12-18: nye merker feires
 
 **Gjort (gren `claude/merke-glimt`, v1.0.181):** merker og nådde sesongmål som er nye siden sist
