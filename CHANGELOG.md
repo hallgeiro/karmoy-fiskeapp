@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.175):
+  Når du lagrer en ny fangst, svømmer fisken inn i en håv som løftes opp av vannet med noen dråper
+  (2,6 sekunder, på et lite kort over kartet). Vises ikke når telefonen er satt til redusert
+  bevegelse, og ikke når du bare endrer en fangst.
+
 - **2026.12.18** (v1.0.173):
   Fiskeartene er tegnet mer naturlig, men fortsatt enkelt: fargeovergang fra mørk rygg til lys buk,
   øye med pupill, gjellelokk og sidelinje, og artstrekk som ørretens røde prikker, laksens kløftede

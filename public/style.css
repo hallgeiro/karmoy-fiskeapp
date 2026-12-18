@@ -632,6 +632,55 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 }
 .arter-kilde a { color: inherit; }
 
+/* ---------- Fangst i håven ----------
+   Vises kort når en ny fangst lagres (visHåv i logg.js): artens tegning svømmer fra høyre inn i
+   håven, håven løftes opp av vannet med noen dråper, og alt tones ut. 2,6 s. Ligger over kartet
+   og skjemaet, men tar ikke imot trykk. Av ved redusert bevegelse (elementet lages da ikke). */
+.haav-anim {
+	position: fixed; left: 50%; bottom: calc(var(--nav-h) + 92px + var(--safe-bottom));
+	width: 200px; height: 160px; margin-left: -100px; z-index: 690; pointer-events: none;
+	background: var(--surface); border-radius: 24px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); overflow: hidden;
+	animation: haav-ut 2.6s ease-in both;
+}
+.haav-anim svg { position: absolute; overflow: visible; }
+.haav-vann { left: 0; top: 90px; width: 200px; height: 70px; fill: #4a90c2; fill-opacity: 0.3; }
+.haav-løft { position: absolute; inset: 0; animation: haav-løft 2.6s both; }
+.haav-bak, .haav-foran { inset: 0; width: 200px; height: 150px; }
+.haav-skaft { stroke: #8a6a3a; stroke-width: 4; stroke-linecap: round; fill: none; }
+.haav-pose { fill: var(--text); fill-opacity: 0.08; }
+.haav-maske { fill: none; stroke: var(--text); stroke-opacity: 0.45; stroke-width: 1; }
+.haav-ring { fill: none; stroke: #6b5a3a; stroke-width: 3; }
+.haav-fisk { position: absolute; left: 26px; top: 100px; display: block; animation: haav-fisk 2.6s both; }
+.haav-fisk .art-boks { display: flex; }
+.haav-dråpe {
+	position: absolute; left: var(--x); top: 80px; width: 4px; height: 6px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+	background: #4a90c2; opacity: 0; animation: haav-dråpe 2.6s ease-in both;
+}
+.haav-dråpe:nth-of-type(2) { animation-delay: 0.12s; }
+.haav-dråpe:nth-of-type(3) { animation-delay: 0.24s; }
+@keyframes haav-fisk {
+	0% { transform: translateX(120px) rotate(3deg); opacity: 0; animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1); }
+	10% { opacity: 1; }
+	38% { transform: translateX(0) rotate(-4deg); }
+	46% { transform: translateX(4px) rotate(2deg); }
+	54%, 100% { transform: rotate(0); opacity: 1; }
+}
+@keyframes haav-løft {
+	0%, 54% { transform: none; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1); }
+	80%, 100% { transform: translate(6px, -58px) rotate(-6deg); }
+}
+@keyframes haav-dråpe {
+	0%, 70% { opacity: 0; transform: none; }
+	74% { opacity: 0.9; }
+	100% { opacity: 0; transform: translateY(16px); }
+}
+@keyframes haav-ut {
+	0% { opacity: 0; }
+	8%, 82% { opacity: 1; }
+	100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .haav-anim { display: none; } }
+
 /* ---------- Backup-påminnelse og varig lagring ---------- */
 .bottom-nav button { position: relative; }
 .bottom-nav button.har-varsel::after {

@@ -8,6 +8,15 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Oppsummering 2026-12-18: fangst i håven
+
+**Gjort (gren `claude/fangst-haav`, v1.0.175):** når en ny fangst lagres, vises et lite kort over
+kartet der fisken svømmer inn i en håv som løftes opp (`visHåv` i `public/logg.js`, CSS under
+«Fangst i håven» i `public/style.css`, 2,6 s). Ikke ved redigering, ikke ved redusert bevegelse.
+**Testet:** `npx vitest run`, Playwright på iPhone-størrelse i lys og mørk modus (lagret ørret og
+gjedde, konsollen uten feil, elementet fjernes etterpå, ingen håv ved redusert bevegelse).
+**Venter på eieren:** godkjenning av videoen før sammenslåing. **Ikke testet på ekte telefon.**
+
 ## Oppsummering 2026-12-18: mer naturlige fisketegninger
 
 **Gjort (gren `claude/fiskearter-realistiske`, v1.0.173):** halvrealistiske tegninger av alle
