@@ -30,7 +30,7 @@ feil. **Ikke testet på ekte telefon.**
 
 ## Oppsummering 2026-12-18: gåstykket til sjøplasser rundt vann, dempet vei i 3D
 
-**Gjort (gren `claude/sjo-gangvei`, v1.0.226):** eieren så at gåstykket til Stoknes gikk over en vik.
+**Gjort (gren `claude/sjo-gangvei`, v1.0.230):** eieren så at gåstykket til Stoknes gikk over en vik.
 Sjøplassene hoppet over sjekken som finner en vei rundt vann; nå brukes den, med mål i selve plassen
 (`tilPunkt` i `finnGangvei`/`gangveiTil`). Ekte data fra Kopervik: Stoknes 0,3 km rundt viken
 (tegnet på Kartverkets kart). Veien i 3D er tynnere og dempet rosa (`RUTE_FARGE_3D` i `3d.js`),

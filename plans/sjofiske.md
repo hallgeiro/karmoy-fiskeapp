@@ -83,7 +83,7 @@ nr. N – gratis fra land», nabolapper for de nærmeste sjøplassene, «Veien»
 plassen (`hentRutevalg(..., { sjø: true })`, teksten sier «til fiskeplassen»), «Fly veien» og
 «Fly rundt» som for vannene.
 
-- Gåstykket fra veien til plassen går rundt viker og vann (v1.0.226, eieren fant det ved Stoknes):
+- Gåstykket fra veien til plassen går rundt viker og vann (v1.0.230, eieren fant det ved Stoknes):
   `gåUtenomVann` i `rute.js` med `tilPunkt`, og `finnGangvei` i `gangvei.js` går da til nærmeste land
   ved selve plassen i stedet for til kanten av et vann.
 
