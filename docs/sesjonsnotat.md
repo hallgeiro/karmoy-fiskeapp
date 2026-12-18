@@ -10,7 +10,7 @@ oppdatert.
 
 ## Oppsummering 2026-12-18: flere måkesilhuetter
 
-**Gjort (gren `claude/maaker`, v1.0.230):** eieren: «måkeanimasjonen er bra», men ønsket ulike
+**Gjort (gren `claude/maaker`, v1.0.236):** eieren: «måkeanimasjonen er bra», men ønsket ulike
 silhuetter, saktere flukt og ny vinkel når man står lenge i ro, fortsatt med ujevne mellomrom.
 `MÅKE_VINGER` i `sjopynt.js` (glid, albue, seil, slag; høyre vinge speiles), flytid 13–18 s
 (`--maake-tid`), og `slippMåke` tar forrige retning og velger en ny minst 70° unna (første fra siden).
@@ -46,6 +46,15 @@ publisert ennå.
 iPhone-størrelse (Aksnesvatnet: vak etter 12, 20, 25, 30 s; Blikshavn og Mortholmen: 24 skumdotter
 langs land, måke, skummet borte når infoboksen lukkes; 3D Blikshavn: 9 glimt, måke). Konsollen uten
 feil. **Ikke testet på ekte telefon.**
+
+## Oppsummering 2026-12-18: gåstykket til sjøplasser rundt vann, dempet vei i 3D
+
+**Gjort (gren `claude/sjo-gangvei`, v1.0.234):** eieren så at gåstykket til Stoknes gikk over en vik.
+Sjøplassene hoppet over sjekken som finner en vei rundt vann; nå brukes den, med mål i selve plassen
+(`tilPunkt` i `finnGangvei`/`gangveiTil`). Ekte data fra Kopervik: Stoknes 0,3 km rundt viken
+(tegnet på Kartverkets kart). Veien i 3D er tynnere og dempet rosa (`RUTE_FARGE_3D` i `3d.js`),
+eieren ønsket det; kartet er uendret. **Testet:** vitest, Playwright, skjermbilder før og etter.
+**Ikke testet på iPad.**
 
 ## Oppsummering 2026-12-18: valgt rute følger med til 3D
 

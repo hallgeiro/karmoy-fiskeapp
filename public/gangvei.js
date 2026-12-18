@@ -183,22 +183,26 @@ class Haug {
 
 /**
  * Korteste gangvei (Dijkstra, åtte retninger uten å skjære hjørner mot vann) i et kartbilde fra
- * `start` til land ved vannet som `mål` ligger i, begge { x, y } i piksler. Gir pikslene langs veien
- * fra start til vannkanten, eller null når vannet ikke kan nås (eller start er i vann).
+ * `start` til land ved vannet som `mål` ligger i, begge { x, y } i piksler. Med `tilPunkt` er målet
+ * selve punktet `mål` (nærmeste land), som for en sjøfiskeplass på land ved sjøen. Gir pikslene langs
+ * veien fra start til målet, eller null når det ikke kan nås (eller start er i vann).
  */
-export function finnGangvei(rgba, bredde, høyde, start, mål) {
+export function finnGangvei(rgba, bredde, høyde, start, mål, { tilPunkt = false } = {}) {
 	const { hindring, kost } = lagKostkart(rgba, bredde, høyde);
 	// Veien slutter ofte på en demning eller langs vannet; start da på nærmeste land
 	const s = nærmesteLand(hindring, bredde, høyde, start.x, start.y);
 	if (s < 0) return null;
-	const vannet = målvann(hindring, bredde, høyde, mål.x, mål.y);
-	if (!vannet) return null;
+	const punkt = tilPunkt ? nærmesteLand(hindring, bredde, høyde, mål.x, mål.y) : -1;
+	if (tilPunkt && punkt < 0) return null;
+	const vannet = tilPunkt ? null : målvann(hindring, bredde, høyde, mål.x, mål.y);
+	if (!tilPunkt && !vannet) return null;
 	const avstand = new Float64Array(bredde * høyde).fill(Infinity);
 	const forrige = new Int32Array(bredde * høyde).fill(-1);
 	const haug = new Haug();
 	avstand[s] = 0;
 	haug.legg(0, s);
 	const ved = (p) => {
+		if (tilPunkt) return p === punkt;
 		const x = p % bredde;
 		return (x > 0 && vannet[p - 1]) || (x < bredde - 1 && vannet[p + 1]) || vannet[p - bredde] || vannet[p + bredde];
 	};
@@ -275,9 +279,10 @@ function meterPerPx(z, lat) {
 /**
  * Gangvei fra `fra` (der veien slutter) til vannet som `vann` ligger i, begge [lng, lat]. Gir
  * { linje, km } (linja som [lng, lat] fra `fra` til vannkanten), eller null når kartet mangler eller
- * vannet ikke kan nås. Henter kartrutene i området fra Kartverket (de samme som kartet viser).
+ * vannet ikke kan nås. Med `tilPunkt` går veien til selve punktet `vann` (en sjøfiskeplass på land).
+ * Henter kartrutene i området fra Kartverket (de samme som kartet viser).
  */
-export async function gangveiTil(fra, vann) {
+export async function gangveiTil(fra, vann, { tilPunkt = false } = {}) {
 	const lat = (fra[1] + vann[1]) / 2;
 	let z = GANG_ZOOM;
 	const side = (zz) => {
@@ -304,10 +309,11 @@ export async function gangveiTil(fra, vann) {
 		for (let r = 0; r < FLIS_PX; r++) rgba.set(data[i].subarray(r * FLIS_PX * 4, (r + 1) * FLIS_PX * 4), ((oy + r) * bredde + ox) * 4);
 	});
 	const lokal = (p) => ({ x: Math.round(p.x - x0 * FLIS_PX), y: Math.round(p.y - y0 * FLIS_PX) });
-	const vei = finnGangvei(rgba, bredde, høyde, lokal(a), lokal(b));
+	const vei = finnGangvei(rgba, bredde, høyde, lokal(a), lokal(b), { tilPunkt });
 	if (!vei) return null;
 	const linje = forenkle(vei).map((p) => lengdeBredde({ x: p.x + x0 * FLIS_PX, y: p.y + y0 * FLIS_PX }, z));
 	linje[0] = fra;
+	if (tilPunkt) linje[linje.length - 1] = vann;
 	let piksler = 0;
 	for (let i = 1; i < vei.length; i++) piksler += Math.hypot(vei[i].x - vei[i - 1].x, vei[i].y - vei[i - 1].y);
 	return { linje, km: (piksler * meterPerPx(z, lat)) / 1000 };

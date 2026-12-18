@@ -7,7 +7,7 @@ import { SOL_HORISONT, lokalDagStart, lokalDato, solHendelser, solPosisjon } fro
 import { KARMØY_OMRÅDE, STATUS, esc, målAv, visDato } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import {
-	RUTE_FARGE, RUTE_KANT, avstandM, heleLinja, hentPosisjon, hentRutevalg, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
+	RUTE_KANT, avstandM, heleLinja, hentPosisjon, hentRutevalg, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
 } from "/rute.js";
 import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
@@ -723,6 +723,12 @@ const VEI_STEG_M = 150;
 const VEI_SE_FRAM = 3;
 const VEI_ZOOM = 15.2;
 const MELDING_MS = 9000;
+/**
+ * Veien i 3D: dempet rosa og tynnere enn i kartet, så flyfotoet synes rundt den (eieren 2026-12-18).
+ * Kartet beholder den sterke RUTE_FARGE, som må synes over de mange fargene der.
+ */
+const RUTE_FARGE_3D = "#e2559f";
+const RUTE_KANT_3D_OPASITET = 0.75;
 let rute = null;
 /** Rutevalgene til ulike sider av vannet (raskeste først), hvilket som vises, og startstedet. */
 let ruteValg = [];
@@ -1023,9 +1029,9 @@ function lagStil(vann) {
 			},
 			{ id: "nattlys", type: "raster", source: "nattlys", paint: { "raster-opacity": 0, "raster-fade-duration": 0 } },
 			// Veien: hvit kant og klar farge; det siste stykket i terrenget stiplet
-			{ id: "rute-kant", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_KANT, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 10] } },
-			{ id: "rute", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_FARGE, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.5, 15, 6] } },
-			{ id: "rute-terreng", type: "line", source: "rute", filter: ["==", ["get", "type"], "terreng"], layout: { "line-cap": "round" }, paint: { "line-color": RUTE_FARGE, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2, 15, 5], "line-dasharray": [0.5, 2.5] } },
+			{ id: "rute-kant", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_KANT, "line-opacity": RUTE_KANT_3D_OPASITET, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3, 15, 6.5] } },
+			{ id: "rute", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_FARGE_3D, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.8, 15, 4] } },
+			{ id: "rute-terreng", type: "line", source: "rute", filter: ["==", ["get", "type"], "terreng"], layout: { "line-cap": "round" }, paint: { "line-color": RUTE_FARGE_3D, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.5, 15, 3.5], "line-dasharray": [0.5, 2.5] } },
 			{
 				id: "vann-ring",
 				type: "circle",
