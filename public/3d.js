@@ -15,6 +15,7 @@ import { gåturFraAdresse, gåturTekst, lagGåtur } from "/gatur.js";
 import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
 import { KOMMUNE_TURKART_FLISMAL, TUR_KANT, TUR_MIN_ZOOM, lastTurer, punkterFor, ruteLinje, turFarge, turNavn, turerSomGeojson, visTurerValgt } from "/turer.js";
+import { TOPP_BESØKT_FARGE, TOPP_FARGE, TOPP_MIN_ZOOM, lastTopper, toppTekst, topperSomGeojson, visTopperValgt } from "/topper.js";
 import { lagTerrengFlis } from "/terreng.js";
 import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, GLITTER_TID_MAKS, GLITTER_TID_MIN, GLITTER_VENT_MAKS, glitterSkala, måkePause, slippMåke } from "/sjopynt.js";
@@ -880,6 +881,7 @@ function lagStil(vann) {
 			vann: { type: "geojson", data: vannSomGeojson(vann) },
 			rute: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Rute: Esri" },
 			turer: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Turstier: © Kartverket (Turrutebasen)" },
+			topper: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Topper: © Kartverket (stedsnavn, høydedata)" },
 			kommuneTurer: { type: "raster", tiles: [KOMMUNE_TURKART_FLISMAL], tileSize: 256, minzoom: 10, attribution: "Turstier: Karmøy kommune (Norkart)" },
 		},
 		layers: [
@@ -907,6 +909,19 @@ function lagStil(vann) {
 			{ id: "rute-kant", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_KANT, "line-opacity": RUTE_KANT_3D_OPASITET, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3, 15, 6.5] } },
 			{ id: "rute", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_FARGE_3D, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.8, 15, 4] } },
 			{ id: "rute-terreng", type: "line", source: "rute", filter: ["==", ["get", "type"], "terreng"], layout: { "line-cap": "round" }, paint: { "line-color": RUTE_FARGE_3D, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.5, 15, 3.5], "line-dasharray": [0.5, 2.5] } },
+			// Toppene (tillegg, slås på i kartet): brune prikker, gull der du har vært
+			{
+				id: "topp",
+				type: "circle",
+				source: "topper",
+				minzoom: TOPP_MIN_ZOOM - 1,
+				paint: {
+					"circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 3, 15, 6],
+					"circle-color": ["case", ["get", "besøkt"], TOPP_BESØKT_FARGE, TOPP_FARGE],
+					"circle-stroke-color": "#ffffff",
+					"circle-stroke-width": 1.5,
+				},
+			},
 			{
 				id: "vann-ring",
 				type: "circle",
@@ -967,6 +982,7 @@ function lagKart(vann, start) {
 		visValgt(start);
 		oppdaterSol();
 		visTurer3d();
+		visTopper3d();
 		if (startGåtur?.punkter.length > 1) visGåtur3d(startGåtur.punkter, startGåtur.fly);
 		// Fra ruteboksen i kartet: vis samme rutevalg, og fly veien med en gang når det er bedt om
 		if (start && startRute) visVeien(startRute.fra, startRute.nr).then((vist) => vist && startRute.fly && startVeiFly());
@@ -983,6 +999,8 @@ function lagKart(vann, start) {
 		const boks = [[x - TREFF_PX, y - TREFF_PX], [x + TREFF_PX, y + TREFF_PX]];
 		const treff = kart.queryRenderedFeatures(boks, { layers: ["vann-ring"] });
 		if (!treff.length) {
+			const topp = kart.queryRenderedFeatures(boks, { layers: ["topp"] })[0];
+			if (topp) return visMelding(`▲ ${toppTekst(topp.properties)}${topp.properties.besøkt ? " · du har vært her" : ""}`, MELDING_MS);
 			const sti = kart.queryRenderedFeatures(boks, { layers: ["tur"] })[0];
 			if (sti) visMelding(`${sti.properties.navn} – merket sti (Kartverket)`, MELDING_MS);
 			return;
@@ -1001,7 +1019,7 @@ function lagKart(vann, start) {
 	const skalerGlitter = () => kart.getContainer().style.setProperty("--glitter-skala", glitterSkala(kart.getZoom()).toFixed(2));
 	kart.on("zoom", skalerGlitter);
 	kart.once("load", skalerGlitter);
-	for (const lag of ["vann-ring", "tur"]) {
+	for (const lag of ["vann-ring", "tur", "topp"]) {
 		kart.on("mouseenter", lag, () => (kart.getCanvas().style.cursor = "pointer"));
 		kart.on("mouseleave", lag, () => (kart.getCanvas().style.cursor = ""));
 	}
@@ -1159,6 +1177,47 @@ async function visTurer3d() {
 	if (startTurFly) kart.once("moveend", () => startVeiFly());
 }
 
+// ---------- Topper (tillegg, se topper.js) ----------
+/** Toppen fra kartet (?topp=<id>, «Se i 3D» i infoboksen for en topp), eller null. */
+let startTopp = null;
+/** «Fly rundt i 3D» (?topp=<id>&fly=1): gå i ring rundt toppen når kameraet er der. */
+let startToppFly = false;
+
+/** Toppene du har vært på (tabellen toppbesok), eller ingen når databasen ikke kan åpnes. */
+async function besøkteTopper() {
+	try {
+		const { query } = await import("/db.js");
+		return new Set((await query("SELECT DISTINCT topp_id FROM toppbesok")).map((r) => r.topp_id));
+	} catch {
+		return new Set();
+	}
+}
+
+/**
+ * Tegner toppene når tillegget er slått på i kartet (valget deles via localStorage), eller når 3D er
+ * åpnet for en topp. Da vises navnet og høyden øverst, og kameraet flyr til toppen.
+ */
+async function visTopper3d() {
+	if (!visTopperValgt() && startTopp === null) return;
+	const data = await lastTopper();
+	if (!data) return visMelding("Fant ikke toppene. Sjekk nettet og prøv igjen.", MELDING_MS);
+	const besøkte = await besøkteTopper();
+	kart.getSource("topper").setData(topperSomGeojson(data.topper, besøkte));
+	const t = data.topper.find((x) => x.id === startTopp);
+	if (!t || valgt) return;
+	$("#vann-navn").textContent = t.navn;
+	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${besøkte.has(t.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>${esc(t.type)}${t.moh == null ? "" : ` · ca. ${t.moh} moh.`}${besøkte.has(t.id) ? " · du har vært her" : ""}`;
+	$("#tilbake").href = `/#topp-${encodeURIComponent(t.id)}`;
+	document.title = `${t.navn} i 3D – Karmøy Fiskevann`;
+	const el = document.createElement("div");
+	el.className = "markør3d toppmerke3d";
+	el.innerHTML = `<span class="navn">▲ ${esc(toppTekst(t))}</span><span class="stang"></span><span class="fot" style="background:${besøkte.has(t.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>`;
+	markør?.remove();
+	markør = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([t.lng, t.lat]).addTo(kart);
+	kart.easeTo({ center: [t.lng, t.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
+	if (startToppFly) kart.once("moveend", () => startFly());
+}
+
 async function start() {
 	koble();
 	settNå();
@@ -1179,10 +1238,12 @@ async function start() {
 	startTur = Number.isInteger(tur) && tur >= 0 ? tur : null;
 	startTurFly = startTur !== null && søk.get("fly") === "1";
 	if (id?.startsWith("sjo-")) sjøPlasser = await lastSjøplasser();
+	startTopp = søk.get("topp");
+	startToppFly = startTopp !== null && søk.get("fly") === "1";
 	const startVann = alleVann.find((v) => v.id === id) ?? sjøPlasser.find((v) => v.id === id) ?? null;
 	if (id && !startVann && alleVann.length) visMelding("Fant ikke vannet. Trykk på et vann i kartet.");
 	if (gatur) startGåtur = { punkter: gåturFraAdresse(gatur, (x) => alleVann.find((v) => v.id === x) ?? sjøPlasser.find((v) => v.id === x)), fly: søk.get("fly") === "1" };
-	if (!id && startTur === null && !gatur && alleVann.length) visMelding("Trykk på et vann for å se det nærmere.");
+	if (!id && startTur === null && startTopp === null && !gatur && alleVann.length) visMelding("Trykk på et vann for å se det nærmere.");
 	valgt = startVann;
 	try {
 		lagKart(alleVann, startVann);

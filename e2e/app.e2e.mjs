@@ -66,6 +66,31 @@ test("turstier fra Kartverket er et tillegg med egen infoboks", async ({ page })
 	await expect(page.locator("#sheet-content a[href='/3d.html?tur=0&fly=1']")).toHaveText("Fly stien i 3D");
 });
 
+test("topper: tillegg, infoboks med høyde og «Jeg har vært her» i topptellingen", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator(".topp-marker")).toHaveCount(0);
+	await page.click("#nav-legend");
+	await page.click("[data-topp]");
+	await expect(page.locator("[data-topp]")).toHaveAttribute("aria-pressed", "true");
+	await expect(page.locator("#toast")).toContainText("Zoom inn for å se toppene");
+	// Fra 3D («tilbake») eller Min logg åpnes toppen direkte
+	await page.goto("/#topp-t547660");
+	await page.reload();
+	await expect(page.locator("#sheet-content h2")).toHaveText("Dyrafjellet");
+	await expect(page.locator("#sheet-content")).toContainText("ca. 171 moh.");
+	expect(await page.locator(".topp-marker").count()).toBeGreaterThan(300);
+	await expect(page.locator("#sheet-content a[href='/3d.html?topp=t547660&fly=1']")).toHaveText("Fly rundt i 3D");
+	await page.click("#sheet-content [data-toppbesok]");
+	await page.click("#skjema button[type=submit]");
+	await expect(page.locator("#toast")).toContainText(/Dyrafjellet er med i topptellingen din: 1 av \d+ topper/);
+	await expect(page.locator("#sheet-content .topp-besok li")).toHaveCount(1);
+	await expect(page.locator(".topp-marker.besokt")).toHaveCount(1);
+	await page.click("#nav-logg");
+	await expect(page.locator("#logg-content")).toContainText(/1 av \d+ topper/);
+	await expect(page.locator("#logg-content [data-gaa-til-topp='t547660']")).toHaveText("Dyrafjellet");
+});
+
 test("gåtur: et vann og et trykk i kartet gir gangvei, lengde og «Fly turen i 3D»", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);

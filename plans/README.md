@@ -22,7 +22,7 @@ Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen
 | [Mer lagret for bruk uten nett](uten-nett.md) | Forslag |
 | [Bedre rute: flere rutevalg, gåstykke uten vann](rutevalg.md) | Pågår: A, B og C ferdig (v1.0.165, v1.0.179), D venter |
 | [Rydding: dele store filer, veien ett sted](rydding.md) | Ferdig (v1.0.278) |
-| [Turer og topper: turstier, gåtur A–B, 3D](turer.md) | Pågår: A (turstier), B (gåtur) og C (3D) ferdig (v1.0.280), D (topper) venter |
+| [Turer og topper: turstier, gåtur A–B, 3D](turer.md) | FERDIG (v1.0.287): A turstier, B gåtur, C 3D, D topper og topptelling |
 | [Sjøfiske fra land: velg ferskvann eller sjø](sjofiske.md) | Pågår: plassene og tillegget ferdig (v1.0.187) |
 | [Felles artsmeldinger: arter brukerne får, synlige for alle](felles-artsmeldinger.md) | Forslag – venter på eieren (krever server) |
 | Flere kommuner på Haugalandet | Flyttet til eget repo, [haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp) |

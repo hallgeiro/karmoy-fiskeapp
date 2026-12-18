@@ -40,6 +40,17 @@ sammenslåing). **Ikke testet på ekte telefon:** alt over.
   i sjøen må ikke regnes som land (sjekk lyshet, se `sjopynt.js`-historikk).
 - Animasjoner: bruk `translate3d`/`will-change` og unngå `filter` på ting som beveger seg (måken hakket).
 
+## Oppsummering 2026-12-18: topper og topptelling (turplan del D)
+
+**Gren `claude/topper`, v1.0.287** (PR-nummer og om den er live: se CHANGELOG og GitHub).
+- 334 topper fra SSR med høyde fra Kartverkets høydedata (`npm run topp:hent`), tillegg i kartet og
+  3D, «Jeg har vært her» (ny brukertabell `toppbesok`, med i backup format 3), gull for besøkte,
+  telling i Min logg, `3d.html?topp=<id>&fly=1`, toppene kan legges i en gåtur.
+- **Venter på eieren:** skal de 244 «hauger» være med? SSR skiller ikke gravhauger fra andre hauger;
+  infoboksen sier det. Uten haugene blir det 90 topper.
+- **Ikke testet:** iPad og telefon. Testet i Chromium (390 px lys og bred mørk), vitest og Playwright.
+- Turplanen (plans/turer.md) er nå FERDIG. Igjen som ideer: stigning, lagre turer, OSM når Overpass virker.
+
 ## Oppsummering 2026-12-18: turstier ryddigere, kommunens turkart
 
 **Live:** v1.0.284 (PR #104): turstier vises fra zoom 12, egne farger per navngitt rute, «Fly stien i 3D».
@@ -527,5 +538,6 @@ Lim inn dette i en ny økt:
 > live, hva som venter på meg og hva du foreslår som neste steg. Følg arbeidsmåten i `CLAUDE.md`.
 > Animasjoner og fisketegninger: `public/arter.js` (tegninger og `ANIMASJON`), `public/ringer.js`
 > (ringer og fiskevak), `public/sjopynt.js` (måker og solglitter), `public/logg.js` (håv, merker,
-> rekord) og fiske-delen av `public/style.css`. Planer som venter: `plans/felles-artsmeldinger.md`
-> og nr. 5–6 i `plans/mindre.md`.
+> rekord) og fiske-delen av `public/style.css`. Turer og topper: `public/turer.js`, `public/gatur.js`,
+> `public/gangvei.js`, `public/topper.js` (plans/turer.md er ferdig). Planer som venter:
+> `plans/felles-artsmeldinger.md` og nr. 5–6 i `plans/mindre.md`.
