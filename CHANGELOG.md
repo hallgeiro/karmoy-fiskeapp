@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.216):
+  Ruta du har valgt i kartet, følger med til 3D. Ruteboksen har fått knappen «Fly veien i 3D», som
+  åpner 3D med samme rute (for eksempel nr. 2 av 3) og starter «Fly veien» med en gang. Knappen er
+  fylt, de andre er omrisset. «Se i 3D» i
+  infoboksen viser også samme rute når en rute vises til det vannet. Før hentet 3D ruta på nytt og
+  viste alltid det første forslaget.
+
 - **2026.12.18** (v1.0.214):
   Flo og fjære viser bare i dag, med knappen «I morgen» for neste dag. Tider som er passert i dag,
   er grå. Ryddigere enn de neste fire tidene på tvers av to dager.

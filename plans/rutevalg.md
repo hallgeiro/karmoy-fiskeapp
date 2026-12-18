@@ -66,6 +66,14 @@ Det opprinnelige forslaget:
   Buadal; gjør den ikke det, vises gåstykket som før, men med teksten «krysser vann – gå rundt».
 - Ikke gjett stier: en sti vises bare når den kommer fra en kilde (Esri eller Kartverket).
 
+### E. Samme rutevalg i 3D – GJORT (v1.0.216)
+Eieren 2026-12-18: tre ruter til Røyningsvatnet i kartet, men 3D viste alltid den første. Nå har
+ruteboksen «Fly veien i 3D», og «Se i 3D» i infoboksen tar med ruta når den vises til det vannet:
+`/3d.html?vann=<id>&fra=<lng>,<lat>&rute=<nr>[&fly=1]` (`lenke3d` i `app.js`, `ruteFraAdressen` i
+`3d.js`). Ruta lagres ikke (Esri tillater det ikke); 3D henter rutevalgene på nytt fra samme
+startsted og viser nr. `rute`. Esri svarer likt på samme spørring; finnes ikke nummeret, vises den
+raskeste. Koster 17 nye ruter hos Esri per åpning, som før.
+
 ### D. Velg innsteg selv (huskes på enheten)
 «Velg hvor du går inn»: trykk i kartet ved vannet, så går ruta dit. Valget huskes per vann på
 enheten (som startstedet i dag) og vises som ditt eget valg, ikke som en kommunal opplysning. Dette

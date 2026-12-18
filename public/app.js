@@ -185,14 +185,29 @@ function tegnRute() {
 	visRuteBoks();
 }
 
-/** Ruteboksen: side og samlet tid, detaljene med gangtid, «Annen rute» når det finnes flere, og «Skjul». */
+/**
+ * Lenke til 3D for vannet `v`. Vises en rute dit, får 3D med seg startstedet og hvilket rutevalg som
+ * er valgt, så 3D viser samme rute (eieren 2026-12-18). Selve ruta lagres ikke (Esri tillater det
+ * ikke); 3D henter den på nytt med samme startsted. `fly` starter «Fly veien» med en gang.
+ */
+function lenke3d(v, { fly = false } = {}) {
+	const søk = new URLSearchParams({ vann: v.id });
+	if (ruteVannId === v.id && ruteFra) {
+		søk.set("fra", `${ruteFra.lng},${ruteFra.lat}`);
+		søk.set("rute", String(ruteNr));
+		if (fly) søk.set("fly", "1");
+	}
+	return `/3d.html?${søk}`;
+}
+
+/** Ruteboksen: side og samlet tid, detaljene med gangtid, «Annen rute» når det finnes flere, «Fly veien i 3D» og «Skjul». */
 function visRuteBoks() {
 	const rute = ruteValg[ruteNr];
 	const boks = $("#rute-boks");
 	const annen = ruteValg.length > 1 ? `<button type="button" data-rute-annen>Annen rute (${ruteNr + 1} av ${ruteValg.length})</button>` : "";
 	boks.innerHTML = `<p class="rute-tittel"><strong>${esc(ruteVann.navn)}</strong> · ${esc(ruteOverskrift(rute))}</p>
 		<p class="rute-detalj">${esc(ruteTekst(rute))}</p>
-		<div class="vei-knapper">${annen}<button type="button" data-rute-skjul>Skjul veien</button></div>`;
+		<div class="vei-knapper">${annen}<a href="${esc(lenke3d(ruteVann, { fly: true }))}" data-se-3d data-rute-3d>Fly veien i 3D</a><button type="button" data-rute-skjul>Skjul veien</button></div>`;
 	boks.hidden = false;
 }
 
@@ -601,7 +616,7 @@ function åpneSjø(p, fane = "info") {
 		${veiValgHtml(p)}
 		<div class="actions">
 			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
-			<a href="/3d.html?vann=${encodeURIComponent(p.id)}" class="secondary" data-se-3d>Se i 3D</a>
+			<a href="${esc(lenke3d(p))}" class="secondary" data-se-3d>Se i 3D</a>
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
@@ -691,7 +706,7 @@ function åpneVann(v, fane = "info") {
 
 	const s = STATUS[v.status];
 	const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`;
-	const se3d = `/3d.html?vann=${encodeURIComponent(v.id)}`;
+	const se3d = lenke3d(v);
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=14&lat=${v.lat}&lon=${v.lng}&markerLat=${v.lat}&markerLon=${v.lng}`;
 	const areal = v.areal_m2 ? (v.areal_m2 >= 100_000 ? `${(v.areal_m2 / 1e6).toLocaleString("nb", { maximumFractionDigits: 2 })} km²` : `${(v.areal_m2 / 1000).toLocaleString("nb", { maximumFractionDigits: 1 })} daa`) : null;
 
