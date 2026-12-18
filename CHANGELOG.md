@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.276):
+  Rydding, steg 5 (ingen synlig endring): beregningene for lys, skygger, sol- og værtekst og regn i
+  3D ligger nå i en egen fil med egne tester. Sjekket mot forrige versjon på samme klokkeslett.
+
 - **2026.12.18** (v1.0.274):
   Rydding, steg 4 (ingen synlig endring): tegnforklaringen og artsmenyen lages i en egen fil.
   Sjekket mot forrige versjon med og uten filtre.

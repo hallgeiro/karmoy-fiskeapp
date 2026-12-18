@@ -1,6 +1,6 @@
 # Rydding: dele de store filene og samle veien ett sted
 
-> **Status: PÅGÅR – 2026-12-18.** Eieren: «bare sett i gang». Steg 1–4 er gjort (v1.0.266, v1.0.270, v1.0.272, v1.0.274).
+> **Status: PÅGÅR – 2026-12-18.** Eieren: «bare sett i gang». Steg 1–4 er gjort (v1.0.266, v1.0.270, v1.0.272, v1.0.274); steg 5 delvis (v1.0.276).
 
 ## Hvorfor (eieren 2026-12-18: «Begynner koden å bli så stor og avansert at den trenger en ryddejobb?»)
 
@@ -49,13 +49,15 @@ to sjøplasser) er lik før og etter. `app.js` 1 167 → 1 059 linjer.
 og `lesSett`/`lagreSett`. Filtrene og kartet blir i `app.js`. Sjekket: HTML-en er lik main med og uten
 filtre og tillegg. Enhetstester i `test/tegnforklaring.spec.mjs`. `app.js` 1 059 → 1 011 linjer.
 
-### 5. 3D i deler (middels)
-- `public/3d-sol.js`: sol, himmel, skygger og lys etter solhøyden (ca. 270 linjer). Mest rene
-  beregninger; noen kan få enhetstester.
-- `public/3d-stil.js`: kartstilen (`lagStil`) og lagene.
-- `public/3d-fly.js`: «Fly rundt», «Fly veien» og «Spill av dagen».
-3D-filene deler `kart`, `valgt` og noen få verdier gjennom én liten tilstandsmodul, så hver fil vet
-hva den bruker.
+### 5. 3D i deler – DELVIS GJORT (v1.0.276)
+Gjort: `public/3d-lys.js` med de rene beregningene (`lysFor`, `gråere`, `skyggeStyrke`,
+`nattlysStyrke`, `solTekst`, `værIkon`, `værTekst`, `regnFlis`, `kompass`, `klokke`) og enhetstester
+(`test/3d-lys.spec.mjs`). Sjekket mot main på samme klokkeslett: soltekst, værtekst og fargefilter like.
+`3d.js` 1 260 → 1 141 linjer. Filen er ikke i `SHELL_FILES`, som resten av 3D (krever nett).
+
+Ikke gjort ennå, og det må vurderes om det er verdt det: kartstilen (`lagStil`, ca. 160 linjer) og
+flygingen. Begge bruker mye av tilstanden i `3d.js` (kartet, valgt vann, farten), så de gir mindre
+gevinst per linje og mer risiko.
 
 ### 6. `logg.js` (liten)
 Skjemaet (`logg-skjema.js`) og animasjonen for merker og mål (`merker-animasjon.js`) i egne filer.
