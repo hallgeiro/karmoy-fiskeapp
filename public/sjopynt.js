@@ -9,12 +9,16 @@ import { finnRingSteder } from "/ringer.js";
 
 // ---------- Konstanter ----------
 /** Solglitter i 3D: så mange glimt, og bare når sola står over denne høyden (grader). */
-export const GLITTER_ANTALL = 9;
+export const GLITTER_ANTALL = 7;
 export const GLITTER_MIN_SOLHØYDE = 1;
 /** Ett glimt: en liten firtakket stjerne som blinker (CSS). */
 export const GLITTER_HTML = '<svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0 -6 L1 -1 L6 0 L1 1 L0 6 L-1 1 L-6 0 L-1 -1 Z"/></svg>';
-/** Valg for å finne steder i sjøen for glitteret (finnRingSteder): ikke inntil land. */
-export const GLITTER_VALG = { kant: 8, minPx: 30, maksPx: 170, antall: 50, medMidt: false, steder: GLITTER_ANTALL };
+/** Valg for å finne steder i sjøen for glitteret (finnRingSteder): ikke inntil land, og tett rundt plassen (eieren). */
+export const GLITTER_VALG = { kant: 8, minPx: 22, maksPx: 75, antall: 60, medMidt: false, steder: GLITTER_ANTALL };
+/** Hvor lenge ett glimt varer (s, tilfeldig mellom), og største forsinkelse før første glimt. Rolig (eieren). */
+export const GLITTER_TID_MIN = 5;
+export const GLITTER_TID_MAKS = 9;
+export const GLITTER_VENT_MAKS = 6;
 
 // ---------- Måker ----------
 /**

@@ -203,6 +203,8 @@ const ANIMASJON = { laks: "hopp", ørret: "flue", abbor: "flue", gjedde: "lur", 
 const MUNN = { ørret: [4, 26], røye: [4, 26], laks: [4, 26], gjedde: [2, 25], abbor: [6, 28], ål: [2, 25], karpe: [8, 28], stingsild: [4, 26], fisk: [6, 26] };
 
 const VANNFARGE = "#4a90c2";
+/** Boblene er en anelse mørkere blå enn vannet ellers, så de synes tydelig (eieren 2026-12-18). */
+const BOBLEFARGE = "#2f75ad";
 
 /** Ekstra SVG-figurer for animasjonen, tegnet i samme koordinater som silhuetten. */
 function animasjonsFigurer(k) {
@@ -221,7 +223,7 @@ function animasjonsFigurer(k) {
 			<circle class="art-flue-kropp" cx="${mx}" cy="${my - 2}" r="2.8"/></g>`;
 	if (anim === "bobler")
 		return [0, 1, 2]
-			.map((i) => `<circle class="art-boble" cx="${mx + i * 3}" cy="${my - 3 - i}" r="${3.4 - i * 0.6}" fill="none" stroke="${VANNFARGE}" stroke-width="1.2" opacity="0"/>`)
+			.map((i) => `<circle class="art-boble" cx="${mx + i * 3}" cy="${my - 3 - i}" r="${3.4 - i * 0.6}" fill="none" stroke="${BOBLEFARGE}" stroke-width="1.3" opacity="0"/>`)
 			.join("");
 	return "";
 }
@@ -229,7 +231,7 @@ function animasjonsFigurer(k) {
 /** Rolige bobler som alle artene slipper av og til så lenge infoboksen er åpen (eieren 2026-12-16). */
 function roBobler(k) {
 	const [mx, my] = MUNN[k];
-	return `<g class="art-ro" fill="none" stroke="${VANNFARGE}" stroke-width="1.2">${[0, 1]
+	return `<g class="art-ro" fill="none" stroke="${BOBLEFARGE}" stroke-width="1.3">${[0, 1]
 		.map((i) => `<circle cx="${mx + i * 3}" cy="${my - 3 - i}" r="${3 - i * 0.7}" opacity="0"/>`)
 		.join("")}</g>`;
 }

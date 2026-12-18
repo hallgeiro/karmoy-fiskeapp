@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.240):
+  Solglitteret i 3D ligger nå tett rundt sjøfiskeplassen i stedet for spredt langt utover, og det
+  blinker roligere: hvert glimt tones inn og ut over noen sekunder, med lengre pauser.
+
+  Boblene ved fiskene i «Arter i vannet» er litt tydeligere: en anelse mørkere blå i lyst tema og
+  lysere blå i mørkt tema.
+
 - **2026.12.18** (v1.0.236):
   Måkene ved sjøfiskeplassene har fått fire ulike silhuetter (glideflukt, knekk i albuen, brede
   seilende vinger og midt i et vingeslag), og de flyr saktere over skjermen (13–18 sekunder). Den

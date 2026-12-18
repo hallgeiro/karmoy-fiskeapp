@@ -205,10 +205,12 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	animation: sjo-glitter var(--glitter-tid, 3s) ease-in-out var(--glitter-vent, 0s) infinite;
 }
 .maplibregl-map:not(.sol-oppe) .sjo-glitter { display: none; }
+/* Rolig glimt: tones inn, står litt og tones ut, så lang pause til neste (eieren: blinke saktere) */
 @keyframes sjo-glitter {
 	0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
-	12% { opacity: 1; transform: scale(1) rotate(20deg); }
-	30% { opacity: 0; transform: scale(0.3) rotate(45deg); }
+	14% { opacity: 1; transform: scale(1) rotate(15deg); }
+	24% { opacity: 0.9; transform: scale(0.9) rotate(25deg); }
+	40% { opacity: 0; transform: scale(0.3) rotate(40deg); }
 }
 .maake {
 	position: absolute; left: 0; top: 0; width: 28px; height: 10px; margin: -5px 0 0 -14px; z-index: 650; pointer-events: none;
@@ -784,6 +786,8 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 	animation: art-ro-boble var(--ro-tid) ease-out calc(var(--art-vent) + var(--art-tid) + var(--ro-vent)) infinite both;
 }
 .arter-blokk .arter .art-ro circle:last-child { animation-delay: calc(var(--art-vent) + var(--art-tid) + var(--ro-vent) + 0.7s); }
+/* Boblene er mørkere blå i lyst tema (BOBLEFARGE i arter.js); i mørkt tema lysere, så de synes like godt */
+@media (prefers-color-scheme: dark) { .arter-blokk .arter :is(.art-boble, .art-ro circle) { stroke: #6fb3e6; } }
 
 @media (prefers-reduced-motion: reduce) {
 	.arter-blokk .arter .art-svg, .arter-blokk .arter .art-svg * { animation: none !important; }

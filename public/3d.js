@@ -13,7 +13,7 @@ import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
 import { lagTerrengFlis } from "/terreng.js";
 import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
-import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, glitterSkala, måkePause, slippMåke } from "/sjopynt.js";
+import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, GLITTER_TID_MAKS, GLITTER_TID_MIN, GLITTER_VENT_MAKS, glitterSkala, måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
@@ -685,8 +685,8 @@ function visRinger3d(v) {
 			if (ringerFor3d !== v.id) return;
 			for (const p of steder) {
 				const el = ringerVed3d(p, 0, { klasse: "sjo-glitter", html: GLITTER_HTML, tid: 0 });
-				el.style.setProperty("--glitter-vent", `${(Math.random() * 4).toFixed(2)}s`);
-				el.style.setProperty("--glitter-tid", `${(2.2 + Math.random() * 2.4).toFixed(2)}s`);
+				el.style.setProperty("--glitter-vent", `${(Math.random() * GLITTER_VENT_MAKS).toFixed(2)}s`);
+				el.style.setProperty("--glitter-tid", `${(GLITTER_TID_MIN + Math.random() * (GLITTER_TID_MAKS - GLITTER_TID_MIN)).toFixed(2)}s`);
 			}
 			return;
 		}
