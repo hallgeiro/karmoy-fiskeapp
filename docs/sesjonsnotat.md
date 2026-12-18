@@ -40,6 +40,12 @@ sammenslåing). **Ikke testet på ekte telefon:** alt over.
   i sjøen må ikke regnes som land (sjekk lyshet, se `sjopynt.js`-historikk).
 - Animasjoner: bruk `translate3d`/`will-change` og unngå `filter` på ting som beveger seg (måken hakket).
 
+## Oppsummering 2026-12-18: bare de 50 høyeste haugene
+
+Eieren: «Ta de 50 høyeste blant de 244». `HAUG_MAKS = 50` og `begrensHauger` i
+`scripts/hent-topper.mjs`; importen kjørt på nytt: 140 topper (hauger 72–138 moh.). Gren `claude/hauger`,
+v1.0.293. Ikke testet på iPad eller telefon. Ingen spørsmål venter på eieren for toppene nå.
+
 ## Oppsummering 2026-12-18: Telltur og UT.no sjekket
 
 **Live:** topper og topptelling, v1.0.288 (PR #106). **Ikke bekreftet av eieren.**

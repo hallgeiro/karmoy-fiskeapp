@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { høyeste, rutenett, velgTopper } from "../scripts/hent-topper.mjs";
+import { begrensHauger, høyeste, rutenett, velgTopper } from "../scripts/hent-topper.mjs";
 
 const ssr = (nr, navn, type, kommune = "1149", status = "hovednavn") => ({
 	stedsnummer: nr,
@@ -22,5 +22,16 @@ describe("topper fra Kartverkets stedsnavn og terrengmodell", () => {
 		expect(nett).toHaveLength(25);
 		expect(høyeste([{ x: 1, y: 1, z: 10 }, { x: 2, y: 2, z: null }, { x: 3, y: 3, z: 42.5 }])).toEqual({ x: 3, y: 3, z: 42.5 });
 		expect(høyeste([{ z: null }])).toBeNull();
+	});
+
+	it("tar bare med de høyeste haugene, alle andre typer beholdes", () => {
+		const t = [
+			{ id: "a", type: "Haug", moh: 20 },
+			{ id: "b", type: "Ås", moh: 10 },
+			{ id: "c", type: "Haug", moh: 60 },
+			{ id: "d", type: "Haug", moh: null },
+			{ id: "e", type: "Haug", moh: 40 },
+		];
+		expect(begrensHauger(t, 2).map((x) => x.id)).toEqual(["b", "c", "e"]);
 	});
 });
