@@ -27,7 +27,8 @@ regnmønsteret under avspilling (klassen `opphold` i stedet for `hidden`), og `-
 erstattet med `opacity` og `transform` satt rett på elementene og bare ved endring. Bildetid kan ikke
 måles her (SwiftShader tegner terrenget på prosessoren, ca. 400 ms per bilde med og uten regn).
 Regnrettingen er PR #62. Stopp i «Fly rundt» beholder nå vinkelen (eieren: «ønskelig å beholde den
-vinkelen»), PR for v1.0.161. Ny plan [rutevalg](../plans/rutevalg.md) (forslag): eieren fant feil side ved Nedre Buadalsvatnet
+vinkelen»), PR for v1.0.161. Rutevalg A og B gjort (v1.0.165, ikke bekreftet av eieren; testet med ekte Esri fra Kopervik: Nedre
+Buadalsvatnet gir «fra vest» som forslag 2). Plan [rutevalg](../plans/rutevalg.md) (C og D venter): eieren fant feil side ved Nedre Buadalsvatnet
 (enklere fra vest) og gåstykke over Brekkevatnet til Tistreivatnet; venter på eierens valg. Haugesund venter (eieren). GitHub-budsjettene på 0 dollar skal stå: de stopper bare betalt bruk.
 
 **Bekreftet av eieren i kveld:** den stiplede streken over sjøen sør for Kopervik er borte (PR #59).

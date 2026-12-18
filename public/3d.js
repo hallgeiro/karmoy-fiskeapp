@@ -7,7 +7,7 @@ import { SOL_HORISONT, lokalDagStart, lokalDato, solHendelser, solPosisjon } fro
 import { KARMØY_OMRÅDE, STATUS, esc, målAv, visDato } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import {
-	RUTE_FARGE, RUTE_KANT, avstandM, heleLinja, hentPosisjon, hentRute, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteSomGeojson, ruteTekst,
+	RUTE_FARGE, RUTE_KANT, avstandM, heleLinja, hentPosisjon, hentRutevalg, innenforOmrådet, jevnePunkter, lagreStartsted, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
 } from "/rute.js";
 import { lagNattlysFlis } from "/nattlys.js";
 import { lagTerrengFlis } from "/terreng.js";
@@ -586,6 +586,10 @@ const VEI_SE_FRAM = 3;
 const VEI_ZOOM = 15.2;
 const MELDING_MS = 9000;
 let rute = null;
+/** Rutevalgene til ulike sider av vannet (raskeste først), hvilket som vises, og startstedet. */
+let ruteValg = [];
+let ruteNr = 0;
+let ruteFra = null;
 let velgerStart = false;
 let veiRunde = 0;
 const flyrVeien = () => $("#fly-veien").getAttribute("aria-pressed") === "true";
@@ -595,11 +599,18 @@ function visVeiValg() {
 	$("#vei-fra-sist").hidden = !lesStartsted();
 	$("#fly-veien").hidden = !rute;
 	$("#skjul-veien").hidden = !rute;
+	$("#annen-rute").hidden = ruteValg.length < 2;
+	$("#annen-rute").textContent = `Annen rute (${ruteNr + 1}/${ruteValg.length})`;
+	// Ruta og gangtiden står i panelet til veien skjules (eieren 2026-12-18)
+	const tekst = $("#rute3d");
+	tekst.hidden = !rute;
+	if (rute) tekst.innerHTML = `<strong>${esc(ruteOverskrift(rute))}</strong> ${esc(ruteTekst(rute))}`;
 }
 
 function skjulVeien() {
 	stoppVeiFly();
 	rute = null;
+	ruteValg = [];
 	velgerStart = false;
 	if (stilKlar) kart.getSource("rute").setData({ type: "FeatureCollection", features: [] });
 	visVeiValg();
@@ -610,12 +621,24 @@ async function visVeien(fra) {
 	if (!innenforOmrådet(fra)) return visMelding("Startstedet er for langt fra Karmøy. Velg et sted i kartet i nærheten.", MELDING_MS);
 	visMelding("Henter veien …");
 	try {
-		rute = await hentRute(fra, valgt, ESRI_RUTE_NØKKEL);
+		ruteValg = await hentRutevalg(fra, valgt, ESRI_RUTE_NØKKEL);
 	} catch (e) {
 		rute = null;
+		ruteValg = [];
 		visVeiValg();
 		return visMelding(`Fant ikke veien: ${e.message}`, MELDING_MS);
 	}
+	visMelding("");
+	ruteNr = 0;
+	ruteFra = fra;
+	visRutevalg();
+}
+
+/** Tegner rutevalget `ruteNr` og flytter kameraet så hele ruta synes. */
+function visRutevalg() {
+	const fra = ruteFra;
+	stoppVeiFly();
+	rute = ruteValg[ruteNr];
 	kart.getSource("rute").setData(ruteSomGeojson(rute));
 	visVeiValg();
 	const punkter = [[fra.lng, fra.lat], ...heleLinja(rute), [valgt.lng, valgt.lat]];
@@ -628,7 +651,6 @@ async function visVeien(fra) {
 		bearing: retning([fra.lng, fra.lat], [valgt.lng, valgt.lat]),
 		duration: FLY_TIL_MS,
 	});
-	visMelding(`${valgt.navn}: ${ruteTekst(rute)}`, MELDING_MS);
 }
 
 async function veiFra(kilde) {
@@ -999,6 +1021,10 @@ function koble() {
 	});
 	for (const b of document.querySelectorAll("[data-vei-fra]")) b.addEventListener("click", () => veiFra(b.dataset.veiFra));
 	$("#fly-veien").addEventListener("click", () => (flyrVeien() ? stoppVeiFly() : startVeiFly()));
+	$("#annen-rute").addEventListener("click", () => {
+		ruteNr = (ruteNr + 1) % ruteValg.length;
+		visRutevalg();
+	});
 	$("#skjul-veien").addEventListener("click", () => {
 		skjulVeien();
 		visMelding("");
