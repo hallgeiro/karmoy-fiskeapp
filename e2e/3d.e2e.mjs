@@ -42,3 +42,11 @@ test("«Fly rundt» folder sammen panelet, og Stopp gir det tilbake", async ({ p
 	await page.click("#stopp-flyging");
 	await expect(page.locator(".panel3d")).not.toHaveClass(/flyr/);
 });
+
+test("3D åpner en sjøfiskeplass med nabolapper for andre sjøplasser", async ({ page }) => {
+	await page.goto("/3d.html?vann=sjo-27");
+	await expect(page.locator("#vann-status")).toContainText("Sjøfiskeplass nr. 27", { timeout: 60000 });
+	await expect(page.locator("#vann-navn")).toHaveText("Hemnesmoloen");
+	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#sjo-27");
+	await expect(page.locator(".nabo3d").first()).toBeVisible();
+});

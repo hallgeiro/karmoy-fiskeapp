@@ -548,6 +548,7 @@ function åpneSjø(p, fane = "info") {
 		${veiValgHtml(p)}
 		<div class="actions">
 			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
+			<a href="/3d.html?vann=${encodeURIComponent(p.id)}" class="secondary" data-se-3d>Se i 3D</a>
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>

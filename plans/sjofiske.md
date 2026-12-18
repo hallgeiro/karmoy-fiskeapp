@@ -1,8 +1,8 @@
 # Sjøfiske fra land: valg mellom ferskvann og sjø
 
 > **Status: PÅGÅR – 2026-12-18.** Del 1, 2 og 3 er gjort (v1.0.187 og v1.0.189, eieren: «Start med sjøfiske» og
-> «Det er ferskvann som er hovedfokus, men sjøfiske kan være et tilleggsvalg»). Neste: tegninger
-> og animasjoner for sjøartene (eieren: «jeg tenker på artslisten og animasjonene også»). Del 4 venter.
+> «Det er ferskvann som er hovedfokus, men sjøfiske kan være et tilleggsvalg»). 3D for sjøplassene
+> (v1.0.191, eieren: «veivisning i 3D også og fly rundt»). Neste: tegninger og animasjoner for sjøartene (eieren: «jeg tenker på artslisten og animasjonene også»). Del 4 venter.
 
 ## Kilder (sjekket 2026-12-18)
 
@@ -61,6 +61,12 @@ fisk, unntatt sjøørret og laks som har tegning).
 Det opprinnelige forslaget:
 Fangstlista får sjøarter (torsk, lyr, sei, makrell, flyndre, leppefisk, sjøørret). Minstemålet vises
 der det finnes.
+
+### 3b. 3D for sjøplassene – GJORT (v1.0.191)
+`/3d.html?vann=sjo-<nr>` laster sjøplassene (`lastSjøplasser`), mørkeblå markør, status «Sjøfiskeplass
+nr. N – gratis fra land», nabolapper for de nærmeste sjøplassene, «Veien» med én rute rett til
+plassen (`hentRutevalg(..., { sjø: true })`, teksten sier «til fiskeplassen»), «Fly veien» og
+«Fly rundt» som for vannene.
 
 ### 4. Senere
 Tidevann i Fisketider for sjøplassene (Kartverket), hvis vilkår og CORS tillater det.

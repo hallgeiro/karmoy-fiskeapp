@@ -219,6 +219,8 @@ describe("rute", () => {
 			expect(kall[0].features).toHaveLength(2);
 			expect(r.siste.til).toEqual([plass.lng, plass.lat]);
 			expect(gangvei).toBe(false);
+			expect(r.side).toBeUndefined();
+			expect(ruteTekst(r)).toContain("til fiskeplassen");
 		});
 
 		it("melder fra når Esri ikke finner noen rute", async () => {
