@@ -46,7 +46,8 @@ sammenslåing). **Ikke testet på ekte telefon:** alt over.
 - Eieren spurte om Telltur-topper og UT.no. Funn i plans/turer.md («Telltur, StikkUT og UT.no»):
   UT.no sitt åpne API har bare DNT-hytter; telltur.no har utgått sertifikat; kommunen viser til
   StikkUT. Ingen Telltur-data i appen.
-- **Venter på eieren:** hvilken vei for Telltur-postene, og om de 244 haugene skal være med.
+- Eieren: «Ikke skriv mail» – ingen forespørsel om Telltur-postene. **Venter på eieren:** om de 244
+  haugene skal være med blant toppene.
 - Skymiljøet «om-sorg» fikk telltur.no, www.telltur.no, api.ut.no og hjelp.ut.no (eieren godkjente).
 
 ## Oppsummering 2026-12-18: topper og topptelling (turplan del D)

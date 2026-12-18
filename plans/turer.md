@@ -133,6 +133,7 @@ Eieren: «Toppturer telltur er en egen ting der noen av toppene er en del av det
   lista over poster og lov til å bruke den, så toppene kan merkes «Telltur-post» med kilde;
   (2) søke UT/DNT om API-nøkkel og vente til lister er med i det åpne API-et; (3) eieren sender en
   liste fra en kilde vi kan oppgi. Ingen gjetting av hvilke topper som er poster.
+- **Eieren 2026-12-18: «Ikke skriv mail».** Ingen forespørsel sendes; Telltur-poster venter.
 
 ## Trim- og joggeløyper (sjekket 2026-12-18, eieren spurte)
 - **Strava, Komoot, Garmin, AllTrails, Wikiloc, Outdooractive:** ingen åpen lisens; Stravas API-regler
