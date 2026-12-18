@@ -10,8 +10,14 @@
   4. ~~Ringer i vannet~~ – FERDIG (v1.0.193, `visRinger` i `public/app.js`).
   5. Dupp i «Fisketider» som vipper i de beste timene.
   6. Måke som av og til glir over infoboksen (påskeegg).
+- **Måker (eieren 2026-12-18, del av nr. 6):** riktig måkesilhuett (lange, smale vinger, svakt bøyd
+  i albuen, ikke en V-strek). Skal også gli over ved sjøfiskeplassene med ujevne mellomrom, ikke bare
+  over infoboksen.
+- **Fiskevak (eieren 2026-12-18):** enkle ringer med ujevne mellomrom mens et vann står åpent –
+  gjort på grenen `claude/sjo-bolger` (`planleggVak` / `planleggVak3d`).
 - **Bølger ved sjøfiskeplasser (eieren 2026-12-18):** en rolig bølgeanimasjon ved sjøfiskeplassene,
-  i samme stil som ringene i vannet. **Venter** til sjøfiske er ferdig (arbeides med i en annen økt).
+  i samme stil som ringene i vannet. Utkast på grenen `claude/sjo-bolger` (bølger som ruller inn mot
+  land og brytes ved stranden); eieren liker dem ikke ennå, og forslag til annen utforming er sendt.
 - **Strigvatn / Strigvatnet:** stedsnavnregisteret har to oppføringer ca. 300 m fra hverandre;
   markøren «Strigvatnet» ligger i det lange vannet ved Vaulen, mens kartets eget navn står ved
   det andre. Sjekk hvilken som er riktig, og om den andre skal fjernes eller få et `punkt`.

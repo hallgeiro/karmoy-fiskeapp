@@ -192,7 +192,30 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	0% { transform: scale(0.4); opacity: 0.95; }
 	100% { transform: scale(var(--ring-stor, 3)); opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .vann-ringer { display: none; } }
+/* Bølger i sjøen utenfor en sjøfiskeplass (visBølger i app.js og 3d.js, BØLGER_HTML og bølgeVei i
+   ringer.js): tre bølgekammer ruller etter hverandre inn mot land (--retning), med mørkere dønning
+   bak en lys skumkant, og brytes og blir borte der stranden er (--lengde). */
+.sjo-bolger { pointer-events: none; }
+.bolge-vei { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: rotate(var(--retning, 0deg)); }
+.bolge-vei span {
+	position: absolute; left: -9px; top: -24px; width: 9px; height: 48px; opacity: 0;
+	border-right: 2.5px solid rgba(255, 255, 255, 0.95); border-radius: 0 100% 100% 0 / 0 50% 50% 0;
+	background: linear-gradient(to right, transparent, rgba(25, 85, 135, 0.3));
+	filter: drop-shadow(0 0 1px rgba(25, 85, 135, 0.6));
+	/* Endene av kammen toner ut, så bølgen ikke ser ut som en klump */
+	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent);
+	mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent);
+	animation: sjo-bolge 2.8s cubic-bezier(0.4, 0.1, 0.7, 1) calc(var(--sted-vent, 0s) + var(--bolge-vent, 0s)) both;
+}
+.bolge-vei span:nth-child(2) { --bolge-vent: 0.9s; }
+.bolge-vei span:nth-child(3) { --bolge-vent: 1.8s; }
+@keyframes sjo-bolge {
+	0% { opacity: 0; transform: translateX(0) scaleY(0.5); }
+	20% { opacity: 0.9; }
+	80% { opacity: 0.9; transform: translateX(calc(var(--lengde, 40px) * 0.9)) scaleY(1); border-right-width: 2.5px; }
+	100% { opacity: 0; transform: translateX(var(--lengde, 40px)) scaleY(1.3); border-right-width: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .vann-ringer, .sjo-bolger { display: none; } }
 /* Vann brukeren har fisket i: lilla ring rundt markøren */
 .vann-marker.fisket::after { content: ""; position: absolute; inset: -5px; border: 3px solid var(--fisket); border-radius: 50%; pointer-events: none; }
 .fisket-tegn { display: inline-block; width: 14px; height: 14px; border: 3px solid var(--fisket); border-radius: 50%; vertical-align: -3px; }

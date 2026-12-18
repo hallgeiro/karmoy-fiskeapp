@@ -12,7 +12,7 @@ import {
 import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
 import { lagTerrengFlis } from "/terreng.js";
-import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv } from "/ringer.js";
+import { BØLGER_HTML, BØLGER_TID, BØLGER_VALG, BØLGER_VENT, bølgeVei, finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
@@ -585,18 +585,19 @@ const RINGER_3D_TID = 4000;
 let ringer3d = [];
 let ringerFor3d = null;
 
-/** Legg ringer på ett sted, med forsinkelse `vent` sekunder. */
-function ringerVed3d([lng, lat], vent = 0) {
+/** Legg ringer (eller bølger, med `slag`) på ett sted, med forsinkelse `vent` sekunder. */
+function ringerVed3d([lng, lat], vent = 0, slag = { klasse: "vann-ringer", html: RINGER_HTML, tid: RINGER_3D_TID }) {
 	const el = document.createElement("div");
-	el.className = "vann-ringer";
-	el.innerHTML = RINGER_HTML;
+	el.className = slag.klasse;
+	el.innerHTML = slag.html;
 	el.style.setProperty("--sted-vent", `${vent}s`);
 	const m = new maplibregl.Marker({ element: el, pitchAlignment: "map", rotationAlignment: "map" }).setLngLat([lng, lat]).addTo(kart);
 	ringer3d.push(m);
 	setTimeout(() => {
 		m.remove();
 		ringer3d = ringer3d.filter((r) => r !== m);
-	}, RINGER_3D_TID + vent * 1000);
+	}, slag.tid + vent * 1000);
+	return el;
 }
 
 /**
@@ -604,9 +605,14 @@ function ringerVed3d([lng, lat], vent = 0) {
  * kameraet så rett ned: piksler blir meter etter målestokken midt i bildet, dreid etter kompasset.
  * Uten dette strekker perspektivet avstandene oppover i bildet, og stedene havnet langt unna.
  */
-function bakkePunkt([lng, lat]) {
+/** Meter per skjermpiksel på tvers midt i bildet ved [lng, lat]. */
+function meterPerPx3d([lng, lat]) {
 	const midt = kart.project([lng, lat]);
-	const meterPerPx = kart.unproject([midt.x + 50, midt.y]).distanceTo(kart.unproject([midt.x - 50, midt.y])) / 100;
+	return kart.unproject([midt.x + 50, midt.y]).distanceTo(kart.unproject([midt.x - 50, midt.y])) / 100;
+}
+
+function bakkePunkt([lng, lat]) {
+	const meterPerPx = meterPerPx3d([lng, lat]);
 	const b = (kart.getBearing() * Math.PI) / 180;
 	const meterPerGrad = 111_320;
 	return (dx, dy) => {
@@ -616,19 +622,51 @@ function bakkePunkt([lng, lat]) {
 	};
 }
 
+let vakTidtaker3d = null;
+
+/**
+ * Fiskevak i 3D: så lenge vannet `v` er valgt, kommer et enkelt ringsett et tilfeldig sted i vannet
+ * med ujevne mellomrom. Hopper over mens kameraet beveger seg («Fly rundt», «Fly veien»), og stopper
+ * når et annet vann velges.
+ */
+function planleggVak3d(v) {
+	clearTimeout(vakTidtaker3d);
+	vakTidtaker3d = setTimeout(async () => {
+		if (ringerFor3d !== v.id || ringerAv()) return;
+		if (!kart.isMoving()) {
+			const [sted] = await finnRingSteder([v.lng, v.lat], bakkePunkt([v.lng, v.lat]), { ...RINGER_3D_VALG, ...VAK_VALG, maksPx: RINGER_3D_VALG.maksPx * 1.4 });
+			if (ringerFor3d !== v.id) return;
+			if (sted && !kart.isMoving()) ringerVed3d(sted);
+		}
+		planleggVak3d(v);
+	}, vakPause());
+}
+
 /** Ringer ved vannet `v` når kameraet står stille (etter flyturen dit). */
 function visRinger3d(v) {
-	// Bare ferskvann: bølger ved sjøfiskeplassene er en egen idé (plans/mindre.md)
-	if (!v || v.sjø || ringerAv()) return;
+	if (!v || ringerAv()) return;
 	ringerFor3d = v.id;
 	const vis = async () => {
 		if (ringerFor3d !== v.id) return; // et annet vann er valgt i mellomtiden
 		for (const r of ringer3d) r.remove();
 		ringer3d = [];
+		// Sjøfiskeplassene ligger på land: bølger i sjøen utenfor, ingen ringer ved markøren
+		if (v.sjø) {
+			const steder = await finnRingSteder([v.lng, v.lat], bakkePunkt([v.lng, v.lat]), BØLGER_VALG);
+			const veier = await Promise.all(steder.map((sted) => bølgeVei(sted, [v.lng, v.lat], meterPerPx3d([v.lng, v.lat]))));
+			if (ringerFor3d !== v.id) return;
+			steder.forEach((p, i) => {
+				const el = ringerVed3d(p, BØLGER_VENT[i], { klasse: "sjo-bolger", html: BØLGER_HTML, tid: BØLGER_TID });
+				el.style.setProperty("--retning", `${veier[i].vinkel}deg`);
+				el.style.setProperty("--lengde", `${veier[i].lengde}px`);
+			});
+			return;
+		}
 		ringerVed3d([v.lng, v.lat]);
 		const steder = await finnRingSteder([v.lng, v.lat], bakkePunkt([v.lng, v.lat]), RINGER_3D_VALG);
 		if (ringerFor3d !== v.id) return;
 		steder.forEach((p, i) => ringerVed3d(p, RINGER_VENT[i]));
+		planleggVak3d(v);
 	};
 	if (kart.isMoving()) kart.once("moveend", vis);
 	else vis();

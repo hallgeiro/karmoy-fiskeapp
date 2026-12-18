@@ -5,7 +5,7 @@ import { bildeGruppe } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
-import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv } from "/ringer.js";
+import { BØLGER_HTML, BØLGER_TID, BØLGER_VALG, BØLGER_VENT, bølgeVei, finnRingSteder, meterPerPiksel, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
@@ -503,10 +503,10 @@ const vannZoom = () => Math.max(map.getZoom(), VANN_ZOOM);
 let ringer = [];
 let ringerFor = null;
 
-/** Legg ringer på ett sted, med forsinkelse `vent` sekunder. */
-function ringerVed(lat, lng, vent = 0) {
+/** Legg ringer (eller bølger, med `slag`) på ett sted, med forsinkelse `vent` sekunder. */
+function ringerVed(lat, lng, vent = 0, slag = { klasse: "vann-ringer", html: RINGER_HTML, tid: RINGER_TID }) {
 	const lag = L.marker([lat, lng], {
-		icon: L.divIcon({ className: "vann-ringer", html: RINGER_HTML, iconSize: [0, 0] }),
+		icon: L.divIcon({ className: slag.klasse, html: slag.html, iconSize: [0, 0] }),
 		interactive: false,
 		keyboard: false,
 		zIndexOffset: -1000,
@@ -516,14 +516,70 @@ function ringerVed(lat, lng, vent = 0) {
 	setTimeout(() => {
 		lag.remove();
 		ringer = ringer.filter((r) => r !== lag);
-	}, RINGER_TID + vent * 1000);
+	}, slag.tid + vent * 1000);
+	return lag;
+}
+
+let vakTidtaker = null;
+
+/** Fjern ringer og bølger som står igjen, og husk hvilket vann eller hvilken plass som gjelder nå. */
+function nyeRinger(id) {
+	clearTimeout(vakTidtaker);
+	for (const r of ringer) r.remove();
+	ringer = [];
+	ringerFor = id;
+}
+
+/**
+ * Fiskevak: så lenge vannet `v` står åpent, kommer et enkelt ringsett et tilfeldig sted i vannet med
+ * ujevne mellomrom (vakPause). Stopper når infoboksen lukkes eller et annet vann åpnes.
+ */
+function planleggVak(v) {
+	clearTimeout(vakTidtaker);
+	vakTidtaker = setTimeout(async () => {
+		const åpent = () => ringerFor === v.id && åpentVann?.id === v.id && !$("#sheet").hidden && !ringerAv();
+		if (!åpent()) return;
+		const midt = map.latLngToLayerPoint([v.lat, v.lng]);
+		const [sted] = await finnRingSteder(
+			[v.lng, v.lat],
+			(dx, dy) => {
+				const q = map.layerPointToLatLng(midt.add([dx, dy]));
+				return [q.lng, q.lat];
+			},
+			VAK_VALG,
+		);
+		if (!åpent()) return;
+		if (sted) ringerVed(sted[1], sted[0]);
+		planleggVak(v);
+	}, vakPause());
+}
+
+/** Bølger i sjøen utenfor en sjøfiskeplass (plassene ligger på land, så ingen ved markøren). */
+async function visBølger(p) {
+	if (ringerAv()) return;
+	nyeRinger(p.id);
+	const zoom = vannZoom();
+	const midt = map.project([p.lat, p.lng], zoom);
+	const steder = await finnRingSteder(
+		[p.lng, p.lat],
+		(dx, dy) => {
+			const q = map.unproject(midt.add([dx, dy]), zoom);
+			return [q.lng, q.lat];
+		},
+		BØLGER_VALG,
+	);
+	const veier = await Promise.all(steder.map((sted) => bølgeVei(sted, [p.lng, p.lat], meterPerPiksel(zoom, p.lat))));
+	if (ringerFor !== p.id) return;
+	steder.forEach(([lng, lat], i) => {
+		const el = ringerVed(lat, lng, BØLGER_VENT[i], { klasse: "sjo-bolger", html: BØLGER_HTML, tid: BØLGER_TID }).getElement();
+		el?.style.setProperty("--retning", `${veier[i].vinkel}deg`);
+		el?.style.setProperty("--lengde", `${veier[i].lengde}px`);
+	});
 }
 
 async function visRinger(v) {
 	if (ringerAv()) return;
-	for (const r of ringer) r.remove();
-	ringer = [];
-	ringerFor = v.id;
+	nyeRinger(v.id);
 	ringerVed(v.lat, v.lng);
 	// Pikslene regnes på zoomen kartet flyr til (åpneVann), ikke den det står på nå.
 	const zoom = vannZoom();
@@ -534,6 +590,7 @@ async function visRinger(v) {
 	});
 	if (ringerFor !== v.id) return; // et annet vann er åpnet i mellomtiden
 	steder.forEach(([lng, lat], i) => ringerVed(lat, lng, RINGER_VENT[i]));
+	planleggVak(v);
 }
 
 // ---------- Sjøfiske fra land (tillegg, se sjofiske.js) ----------
@@ -614,7 +671,8 @@ function åpneSjø(p, fane = "info") {
 	const sheet = $("#sheet");
 	sheet.hidden = false;
 	sheet.scrollTop = 0;
-	const zoom = Math.max(map.getZoom(), 14);
+	visBølger(p);
+	const zoom = vannZoom();
 	const bred = matchMedia("(min-width: 720px)").matches;
 	const offset = bred ? L.point(-200, 0) : L.point(0, sheet.offsetHeight / 2);
 	map.flyTo(map.unproject(map.project([p.lat, p.lng], zoom).add(offset), zoom), zoom, { duration: 0.6 });
