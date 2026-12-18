@@ -51,14 +51,19 @@ test("turstier fra Kartverket er et tillegg med egen infoboks", async ({ page })
 	await page.click("#nav-legend");
 	await page.click("[data-tur]");
 	await expect(page.locator("[data-tur]")).toHaveAttribute("aria-pressed", "true");
-	expect(await page.locator("path.tur-treff").count()).toBeGreaterThan(100);
+	// På oversiktskartet vises de ikke (rot); de kommer når du zoomer inn
+	await expect(page.locator("#toast")).toContainText("Zoom inn for å se turstiene");
+	await expect(page.locator("path.tur-treff")).toHaveCount(0);
 	// Fra 3D («tilbake») åpnes stien direkte
 	await page.goto("/#tur-0");
 	await page.reload();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Fotvatnet rundt");
 	await expect(page.locator("#sheet-content .badge-tur")).toContainText("Kartverket");
 	await expect(page.locator("#sheet-content .tur-ruter")).toContainText("Friluftsrådet vest");
+	// En åpen sti vises, også de andre stiene rundt
+	expect(await page.locator("path.tur-treff").count()).toBeGreaterThan(100);
 	await expect(page.locator("#sheet-content a[href='/3d.html?tur=0']")).toBeVisible();
+	await expect(page.locator("#sheet-content a[href='/3d.html?tur=0&fly=1']")).toHaveText("Fly stien i 3D");
 });
 
 test("gåtur: et vann og et trykk i kartet gir gangvei, lengde og «Fly turen i 3D»", async ({ page }) => {

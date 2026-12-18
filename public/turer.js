@@ -2,7 +2,7 @@
 // `npm run tur:hent` til /data/turer.json. Et tillegg i kartet og i 3D, av som standard
 // (plans/turer.md, del A). Brukes av app.js (Leaflet) og 3d.js (MapLibre).
 
-import { esc } from "/felles.js";
+import { esc } from "./felles.js";
 
 // ---------- Konstanter ----------
 
@@ -11,6 +11,15 @@ export const TUR_NØKKEL = "vis-turer";
 /** Fargen på turstiene: oransje, ulik vannstatusene, sjøplassene og veien (rosa). */
 export const TUR_FARGE = "#d9620b";
 export const TUR_KANT = "#ffffff";
+/**
+ * Farger for de navngitte rutene, så de skilles fra hverandre (eieren 2026-12-18). Unngår rødt
+ * (stier og forbud i kartet), grønt (fiskekort), blått (vann og sjøplasser) og rosa (veien).
+ */
+export const TUR_FARGER = ["#d9620b", "#7b4fd6", "#00897b", "#8d5524", "#b8860b", "#3949ab", "#c2185b", "#5d7a1f"];
+/** Stier uten navn: dempet, så de navngitte rutene synes best. */
+export const TUR_UTEN_NAVN_FARGE = "#8a6a4f";
+/** Turstiene vises fra denne zoomen; på oversiktskartet blir de bare rot (eieren 2026-12-18). */
+export const TUR_MIN_ZOOM = 12;
 
 export const TUR_KILDER = {
 	turrutebasen: "https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63",
@@ -100,12 +109,62 @@ export function punkterFor(data, i) {
 	return deler.flatMap((d) => data.deler[d].linje);
 }
 
-/** Turstiene som GeoJSON for MapLibre, med `i` (nummeret på biten) og `navn` som egenskaper. */
+/** Fargen til stibit nr. `i`: den første navngitte ruta den hører til, ellers dempet. */
+export function turFarge(data, i) {
+	const navngitte = data.ruter.filter((r) => r.navn);
+	const nr = navngitte.findIndex((r) => r.deler.includes(i));
+	return nr < 0 ? TUR_UTEN_NAVN_FARGE : TUR_FARGER[nr % TUR_FARGER.length];
+}
+
+/** Turstiene som GeoJSON for MapLibre, med `i` (nummeret på biten), `navn` og `farge` som egenskaper. */
 export function turerSomGeojson(data) {
 	return {
 		type: "FeatureCollection",
-		features: data.deler.map((d, i) => ({ type: "Feature", properties: { i, navn: turNavn(data, i) }, geometry: { type: "LineString", coordinates: d.linje } })),
+		features: data.deler.map((d, i) => ({ type: "Feature", properties: { i, navn: turNavn(data, i), farge: turFarge(data, i), navngitt: ruterFor(data, i).some((r) => r.navn) }, geometry: { type: "LineString", coordinates: d.linje } })),
 	};
+}
+
+const avstand2 = (a, b) => (a[0] - b[0]) ** 2 + ((a[1] - b[1]) * 2) ** 2; // grovt; bredde teller dobbelt på 59° N
+
+/**
+ * Ruta som stibit nr. `i` hører til, som én sammenhengende linje [lng, lat] å fly langs. Bitene i
+ * Turrutebasen ligger ikke i rekkefølge og kan peke begge veier; her settes de sammen ved å ta
+ * nærmeste ledige bit fra enden hver gang (snudd når det passer). Starter i en ende av ruta når den
+ * har ender, ellers i den første biten. Hull mellom bitene blir rette streker.
+ */
+export function ruteLinje(data, i) {
+	const rute = ruterFor(data, i).find((r) => r.navn);
+	const deler = (rute ? rute.deler : [i]).map((d) => data.deler[d].linje);
+	if (deler.length === 1) return deler[0];
+	// En ende er et endepunkt som ingen andre biter starter eller slutter ved
+	const ender = deler.flatMap((l) => [l[0], l.at(-1)]);
+	const nærmeste = (p) => Math.min(...ender.filter((q) => q !== p).map((q) => avstand2(p, q)));
+	let start = 0;
+	let snu = false;
+	let lengst = -1;
+	deler.forEach((l, k) => {
+		for (const [p, r] of [[l[0], false], [l.at(-1), true]]) {
+			const d = nærmeste(p);
+			if (d > lengst) [lengst, start, snu] = [d, k, r];
+		}
+	});
+	const brukt = new Set([start]);
+	const ut = snu ? [...deler[start]].reverse() : [...deler[start]];
+	while (brukt.size < deler.length) {
+		const ende = ut.at(-1);
+		let best = null;
+		deler.forEach((l, k) => {
+			if (brukt.has(k)) return;
+			for (const [p, r] of [[l[0], false], [l.at(-1), true]]) {
+				const d = avstand2(ende, p);
+				if (!best || d < best.d) best = { d, k, r };
+			}
+		});
+		brukt.add(best.k);
+		const neste = best.r ? [...deler[best.k]].reverse() : deler[best.k];
+		ut.push(...(best.d === 0 ? neste.slice(1) : neste));
+	}
+	return ut;
 }
 
 // ---------- Tekst ----------

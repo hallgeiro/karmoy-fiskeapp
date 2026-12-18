@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.282):
+  Turstiene er ryddigere: de vises først når du zoomer inn, og hver navngitt rute har sin egen farge
+  (i kartet og i 3D). Stier uten navn er tynnere og brune. Er en rute åpen, dempes de andre.
+  «Fly stien i 3D» i infoboksen til en tursti flyr langs hele ruta.
+
 - **2026.12.18** (v1.0.280):
   Gåtur fra A til B: trykk på den nye knappen «Gåtur» i kartet, og trykk så der du starter, der du
   vil innom, og der du skal, eller på et vann eller en sjøplass. Appen finner en gangvei langs stier
