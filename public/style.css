@@ -13,6 +13,8 @@
 
 	/* Status for vann. Rød (--danger) er reservert for forbud. */
 	--status-fiskekort: #1f8a4c;
+	--sjo: #1d4e89;
+	--sjo-bg: #e3edf8;
 	--status-ukjent: #b59a2e;
 	--fisket: #7c3aed;
 	--ok-bg: #e7f5ec;
@@ -37,6 +39,8 @@
 		--warn-bg: #3a2c0c;
 		--warn-text: #ffd98a;
 		--status-fiskekort: #3fbf75;
+		--sjo: #6aa6e8;
+		--sjo-bg: #16263a;
 		--fisket: #b794f6;
 		--status-ukjent: #cdb45a;
 		--ok-bg: #12301f;
@@ -128,11 +132,11 @@ body {
 .legend h2 { font-size: 0.85rem; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .legend ul { list-style: none; margin: 0; padding: 0; }
 .legend li { margin: 2px 0; font-size: 0.95rem; font-weight: 600; }
-.legend li button[data-filter], .art-liste button[data-art] {
+.legend li button[data-filter], .legend li button[data-sjo], .art-liste button[data-art] {
 	display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 6px;
 	border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-.legend li button[data-filter]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.legend li button[data-filter]:hover, .legend li button[data-sjo]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .legend li button[aria-pressed="false"] { opacity: 0.5; }
 .legend li button[aria-pressed="false"] > span:nth-child(2) { text-decoration: line-through; }
 .legend li .pin { width: 22px; height: 22px; }
@@ -252,6 +256,18 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 
 .badge { display: inline-block; padding: 4px 10px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
 .badge-fiskekort { background: var(--ok-bg); color: var(--status-fiskekort); }
+/* Sjøfiske fra land (tillegg): mørkeblå, firkantet med runde hjørner, så den ikke forveksles med vannene */
+.pin-sjo { background: var(--sjo); border-radius: 5px; transform: rotate(45deg); }
+.vann-marker .pin-sjo { width: 14px; height: 14px; border-width: 2px; }
+.legend li .pin-sjo { width: 15px; height: 15px; border-width: 2px; margin: 0 3.5px; }
+/* Sjøfiske er et tillegg som er av til du slår det på: ikke gjennomstreket som et skjult filter */
+.legend li button[data-sjo][aria-pressed="false"] { opacity: 1; }
+.legend li button[data-sjo][aria-pressed="false"] > span:nth-child(2) { text-decoration: none; }
+.badge-sjo { background: var(--sjo-bg); color: var(--sjo); }
+.sjo-annet { font-weight: 600; }
+.sjo-regler h3 { margin: 14px 0 4px; font-size: 1rem; }
+.sjo-regler p { margin: 0 0 8px; font-size: 0.9rem; }
+.legend .legend-sjo { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
 .sheet h3 { font-size: 1rem; margin: 14px 0 6px; }
 .muted { color: var(--muted); font-size: 0.92rem; margin: 4px 0; }
 .salg-liste { list-style: none; margin: 0; padding: 0; }

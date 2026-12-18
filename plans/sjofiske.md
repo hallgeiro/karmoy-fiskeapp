@@ -1,8 +1,7 @@
 # Sjøfiske fra land: valg mellom ferskvann og sjø
 
-> **Status: FORSLAG – 2026-12-18.** Eieren spurte om det finnes gode opplysninger om fiske i sjøen
-> fra land på Karmøy, så man kan velge i starten hva man vil se på. Kildene er sjekket (under).
-> Eieren bestemmer om og i hvilken rekkefølge.
+> **Status: PÅGÅR – 2026-12-18.** Del 1 og 2 er gjort (v1.0.187, eieren: «Start med sjøfiske» og
+> «Det er ferskvann som er hovedfokus, men sjøfiske kan være et tilleggsvalg»). Del 3 og 4 venter.
 
 ## Kilder (sjekket 2026-12-18)
 
@@ -15,7 +14,19 @@
 
 ## Forslag
 
-### 1. Hente sjøfiskeplassene (importskriptet)
+### 1. Hente sjøfiskeplassene (importskriptet) – GJORT (v1.0.187)
+Slik det ble: `scripts/hent-sjofiske.py` (`npm run sjo:hent`, Python med pdfplumber og numpy) skriver
+`public/data/sjofiske.json` (ikke `seed.sql`: en liten fil som lagres som appfilene).
+- Tabellen leses med `pdftotext -layout` fra et utsnitt av side 2 (pdfplumber delte opp rader med
+  sperret skrift). 97 rader: nummer 65 står to ganger (Galten og Varaneset), kartet har én prikk.
+  Galten beholdes; **Varaneset er utelatt** fordi den ikke kan plasseres.
+- Hver svart fisk har en tynn strek til en rød prikk (2,8 pt) på land: prikken er plassen. Alle 96
+  er koblet (nr. 11 Geitungen sto som «1» «1»).
+- Omregning med minste kvadrater mot 28 av kommunens ferskvann (median avvik 74 m, 14,29 m per pt,
+  målestokken 1:40 000 gir 14,11). Sjekket mot Kartverkets stedsnavn: Mortholmen 17 m, Raugholmen
+  61 m, Stoknes 68 m, Norheimsholmen 145 m.
+
+Det opprinnelige forslaget:
 - Les tabellen fra PDF-en (nummer, navn, adkomst, fisk). Testet: alle 96 rader kommer ut med
   `pdftotext -layout`.
 - Posisjon: nummeret står som tekst på kartet med koordinater i PDF-en. Kartet er dreid, så
@@ -24,7 +35,14 @@
   I appen står det «posisjon ≈ fra kommunens kart».
 - Ny tabell `sjofiske` i `seed.sql` (vanndata, ikke brukerdata).
 
-### 2. Velg ferskvann eller sjø
+### 2. Velg ferskvann eller sjø – GJORT (v1.0.187), som tillegg
+Eieren: ferskvann er hovedvisningen, sjøfiske et tillegg. Raden «Sjøfiske fra land» nederst i
+Tegnforklaringen slår plassene av og på (huskes, av som standard). Mørkeblå ruter som markører.
+Infoboksen (`public/sjofiske.js`): kommunens tekst, regler, minstemål, gode tider, «Vis veien hit»
+(én rute rett til plassen, ingen gangvei rundt vann), Veibeskrivelse og Norgeskart. Direktelenke
+`#sjo-<nr>`. Ikke med ennå: «Se i 3D» og loggføring av fangst på sjøplasser (del 3).
+
+Det opprinnelige forslaget:
 - Et valg øverst i kartet (eller første gang appen åpnes): «Ferskvann» / «Sjø». Valget huskes.
 - Sjøfiskeplassene får egne markører (annen form og farge enn vannene, så de ikke forveksles med
   kommunens status for ferskvann).
