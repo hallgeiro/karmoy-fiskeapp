@@ -1119,6 +1119,8 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .tur-ruter li { padding: 6px 0; border-bottom: 1px solid var(--border); }
 .tur-ruter li:last-child { border-bottom: 0; }
 .leaflet-interactive.tur-treff { cursor: pointer; }
+/* Kommunens turkart er blått; snudd til brunt så stiene ikke ligner vann og bekker */
+.kommune-turkart { filter: hue-rotate(180deg) saturate(0.75) brightness(0.85); opacity: 0.9; }
 
 /* ---------- Gåtur (gatur.js) ---------- */
 /* Turboksen ligger over ruteboksen når begge vises */

@@ -5,6 +5,7 @@
 
 import { KOST_GÅTUR, gangveiMellom } from "./gangvei.js";
 import { gangtidTekst } from "./rute.js";
+import { kommuneTurkartFlis } from "./turer.js";
 
 /** Skilletegn mellom punktene i adressen til 3D (?gatur=…). */
 const SKILLE = "~";
@@ -94,7 +95,8 @@ export function lagGåtur({ tegn, stier = async () => null, beregn = gangveiMell
 		const fraPunkt = tur.punkter[i - 1];
 		const fra = fraPunkt.vann && forrige ? forrige.linje.at(-1) : [fraPunkt.lng, fraPunkt.lat];
 		try {
-			const valg = { kostnader: KOST_GÅTUR, stier: await stier() };
+			// Kartverkets merkede turstier og kommunens turkart foretrekkes
+			const valg = { kostnader: KOST_GÅTUR, stier: (await stier()) ?? [], stiFliser: kommuneTurkartFlis };
 			const vei = await beregn(fra, [til.lng, til.lat], { ...valg, tilVann: !!til.vann });
 			// Små vann synes ikke alltid som vann i kartet; gå da til selve punktet
 			return vei ?? (til.vann ? await beregn(fra, [til.lng, til.lat], { ...valg, tilVann: false }) : null);

@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.285):
+  Turstier over hele Karmøy: tillegget «Turstier» viser nå også stiene fra kommunens turkart, i brunt,
+  også i vest og sør der Kartverket nesten ikke har registrerte ruter. Kartverkets navngitte ruter
+  ligger oppå i hver sin farge og kan trykkes på. Stiene vises også i 3D, og gåturen bruker dem når
+  den finner gangveien. Kommunens stier har ikke navn og vises bare med nett.
+
 - **2026.12.18** (v1.0.282):
   Turstiene er ryddigere: de vises først når du zoomer inn, og hver navngitt rute har sin egen farge
   (i kartet og i 3D). Stier uten navn er tynnere og brune. Er en rute åpen, dempes de andre.

@@ -17,7 +17,7 @@ import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
-import { TUR_KANT, TUR_MIN_ZOOM, lagreVisTurer, lastTurer, punkterFor, turFarge, turInfoHtml, turLenkerHtml, turNavn, visTurerValgt } from "/turer.js";
+import { KOMMUNE_TURKART_WMS, TUR_KANT, TUR_MIN_ZOOM, lagreVisTurer, lastTurer, punkterFor, turFarge, turInfoHtml, turLenkerHtml, turNavn, visTurerValgt } from "/turer.js";
 import {
 	antallFor, erfaringerHtml, fangsterHtml, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -493,7 +493,10 @@ async function tegnTurer() {
 	if (!turData) return toast("Turstiene hentes fra nettet. Prøv igjen når du har dekning.");
 	const valgte = new Set(valgtTur === null ? [] : turData.ruter.filter((r) => r.deler.includes(valgtTur) && (r.navn || r.deler.length === 1)).flatMap((r) => r.deler));
 	if (valgtTur !== null && !valgte.size) valgte.add(valgtTur);
-	const deler = [];
+	// Kommunens turkart (bilder, hele Karmøy) under Kartverkets navngitte ruter
+	const deler = [
+		L.tileLayer.wms(KOMMUNE_TURKART_WMS, { layers: "Turstier", format: "image/png", transparent: true, version: "1.1.1", crossOrigin: true, className: "kommune-turkart", maxZoom: 19 }),
+	];
 	const navngitt = new Set(turData.ruter.filter((r) => r.navn).flatMap((r) => r.deler));
 	turData.deler.forEach((d, i) => {
 		const linje = d.linje.map(([lng, lat]) => [lat, lng]);
@@ -501,8 +504,11 @@ async function tegnTurer() {
 		const bredde = valgte.has(i) ? TUR_VALGT_BREDDE : navngitt.has(i) ? TUR_BREDDE : TUR_BREDDE - 1;
 		const dempet = valgte.size && !valgte.has(i) ? 0.45 : 1;
 		const farge = turFarge(turData, i);
-		deler.push(L.polyline(linje, { color: TUR_KANT, weight: bredde + 3, opacity: 0.85 * dempet, interactive: false }));
-		deler.push(L.polyline(linje, { color: farge, weight: bredde, opacity: dempet, interactive: false }));
+		// Stier uten navn står allerede i kommunens turkart; bare de navngitte rutene tegnes oppå
+		if (navngitt.has(i) || valgte.has(i)) {
+			deler.push(L.polyline(linje, { color: TUR_KANT, weight: bredde + 3, opacity: 0.85 * dempet, interactive: false }));
+			deler.push(L.polyline(linje, { color: farge, weight: bredde, opacity: dempet, interactive: false }));
+		}
 		deler.push(
 			L.polyline(linje, { color: farge, weight: TUR_TREFF_PX, opacity: 0, className: "tur-treff" })
 				.bindTooltip(turNavn(turData, i), { sticky: true })

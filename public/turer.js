@@ -21,6 +21,29 @@ export const TUR_UTEN_NAVN_FARGE = "#8a6a4f";
 /** Turstiene vises fra denne zoomen; på oversiktskartet blir de bare rot (eieren 2026-12-18). */
 export const TUR_MIN_ZOOM = 12;
 
+/**
+ * Kommunens turkart: laget «Turstier» i Karmøy kommunes kartbildetjeneste (Norkart GISLINE WMS),
+ * samme stier som i kommunekart.com. Eieren 2026-12-18: «Kommunens turkart kan brukes». Bare bilder
+ * (ingen navn), men det dekker hele Karmøy, også vest og sør der Turrutebasen nesten ikke har stier.
+ * Tjenesten sender CORS (*), så bildene kan brukes med COEP og leses i gangveien.
+ */
+export const KOMMUNE_TURKART_WMS = "https://wms.gisline.no/wms-Karmoy";
+const KOMMUNE_TURKART_LAG = "Turstier";
+const WEB_MERCATOR_HALV = 20037508.342789244;
+const FLIS = 256;
+const wmsAdresse = (bbox) =>
+	`${KOMMUNE_TURKART_WMS}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${KOMMUNE_TURKART_LAG}&STYLES=&SRS=EPSG:3857&BBOX=${bbox}&WIDTH=${FLIS}&HEIGHT=${FLIS}&FORMAT=image/png&TRANSPARENT=true`;
+/** Flismal for MapLibre (3D). */
+export const KOMMUNE_TURKART_FLISMAL = wmsAdresse("{bbox-epsg-3857}");
+
+/** Adressen til kommunens turkart for kartflis z/x/y (Web Mercator, som Kartverkets fliser). */
+export function kommuneTurkartFlis(z, x, y) {
+	const størrelse = (2 * WEB_MERCATOR_HALV) / 2 ** z;
+	const vest = -WEB_MERCATOR_HALV + x * størrelse;
+	const nord = WEB_MERCATOR_HALV - y * størrelse;
+	return wmsAdresse(`${vest},${nord - størrelse},${vest + størrelse},${nord}`);
+}
+
 export const TUR_KILDER = {
 	turrutebasen: "https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63",
 	merkehandboka: "https://www.merkehandboka.no/",
@@ -194,7 +217,7 @@ export function turInfoHtml(data, i) {
 		<p class="badge badge-tur">Merket sti · Kartverket</p>
 		${navngitte.length ? `<ul class="tur-ruter">${navngitte.map(ruteHtml).join("")}</ul>` : `<p>Merket sti uten navn i Kartverkets turrutebase.${uten?.vedlikehold ? ` Vedlikeholdes av ${esc(uten.vedlikehold)}.` : ""}</p>`}
 		${følger ? `<p class="muted">Denne delen går på ${følger}.</p>` : ""}
-		<p class="muted">Fra <a href="${TUR_KILDER.turrutebasen}" target="_blank" rel="noopener">Kartverkets turrutebase</a> (hentet ${esc(data.hentet)}). Stiene meldes inn av lag og foreninger, og ikke alle stier på Karmøy er med. Gradering etter <a href="${TUR_KILDER.merkehandboka}" target="_blank" rel="noopener">Merkehåndboka</a>.</p>
+		<p class="muted">Fra <a href="${TUR_KILDER.turrutebasen}" target="_blank" rel="noopener">Kartverkets turrutebase</a> (hentet ${esc(data.hentet)}). De brune stiene uten navn er fra kommunens turkart. Gradering etter <a href="${TUR_KILDER.merkehandboka}" target="_blank" rel="noopener">Merkehåndboka</a>.</p>
 		<h3>Flere turer</h3>
 		<p>Turforslag og turmål står hos andre; appen lenker bare dit.</p>`;
 }
