@@ -14,7 +14,7 @@ import { lastSjøplasser } from "/sjofiske.js";
 import { TUR_FARGE, TUR_KANT, lastTurer, punkterFor, turNavn, turerSomGeojson, visTurerValgt } from "/turer.js";
 import { lagTerrengFlis } from "/terreng.js";
 import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
-import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, glitterSkala, måkePause, slippMåke } from "/sjopynt.js";
+import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, GLITTER_TID_MAKS, GLITTER_TID_MIN, GLITTER_VENT_MAKS, glitterSkala, måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
@@ -635,13 +635,17 @@ let måkeTidtaker3d = null;
 /** Første måke kommer litt etter at kameraet har landet (om lag 1–4 s). */
 const FØRSTE_MÅKE_MS = 2500;
 
+/** Retningen til forrige måke, så neste kommer fra en annen kant (null = første ved denne plassen). */
+let måkeRetning3d = null;
+
 /** Måker over sjøfiskeplassen `v` med ujevne mellomrom, så lenge den er valgt. */
 function planleggMåke3d(v, første = true) {
+	if (første) måkeRetning3d = null;
 	clearTimeout(måkeTidtaker3d);
 	måkeTidtaker3d = setTimeout(
 		() => {
 			if (ringerFor3d !== v.id || ringerAv()) return;
-			if (!kart.isMoving()) slippMåke(kart.getContainer(), kart.project([v.lng, v.lat]));
+			if (!kart.isMoving()) måkeRetning3d = slippMåke(kart.getContainer(), kart.project([v.lng, v.lat]), måkeRetning3d);
 			planleggMåke3d(v, false);
 		},
 		første ? FØRSTE_MÅKE_MS * (0.5 + Math.random()) : måkePause(),
@@ -682,8 +686,8 @@ function visRinger3d(v) {
 			if (ringerFor3d !== v.id) return;
 			for (const p of steder) {
 				const el = ringerVed3d(p, 0, { klasse: "sjo-glitter", html: GLITTER_HTML, tid: 0 });
-				el.style.setProperty("--glitter-vent", `${(Math.random() * 4).toFixed(2)}s`);
-				el.style.setProperty("--glitter-tid", `${(2.2 + Math.random() * 2.4).toFixed(2)}s`);
+				el.style.setProperty("--glitter-vent", `${(Math.random() * GLITTER_VENT_MAKS).toFixed(2)}s`);
+				el.style.setProperty("--glitter-tid", `${(GLITTER_TID_MIN + Math.random() * (GLITTER_TID_MAKS - GLITTER_TID_MIN)).toFixed(2)}s`);
 			}
 			return;
 		}

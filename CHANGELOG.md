@@ -10,6 +10,18 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   kjerkeveg og Kjerringtuva). Trykk på en sti for navn, lengde, gradering og hvem som vedlikeholder
   den, og lenker til kommunens turkart og turforslag på UT.no. Stiene vises også i 3D når tillegget
   er på, og «Se i 3D» viser hele ruta. Stiene lagres på telefonen og virker uten nett.
+- **2026.12.18** (v1.0.240):
+  Solglitteret i 3D ligger nå tett rundt sjøfiskeplassen i stedet for spredt langt utover, og det
+  blinker roligere: hvert glimt tones inn og ut over noen sekunder, med lengre pauser.
+
+  Boblene ved fiskene i «Arter i vannet» er litt tydeligere: en anelse mørkere blå i lyst tema og
+  lysere blå i mørkt tema.
+
+- **2026.12.18** (v1.0.236):
+  Måkene ved sjøfiskeplassene har fått fire ulike silhuetter (glideflukt, knekk i albuen, brede
+  seilende vinger og midt i et vingeslag), og de flyr saktere over skjermen (13–18 sekunder). Den
+  første kommer fra siden; står du lenge i ro, kommer hver ny måke fra en annen retning. De kommer
+  fortsatt bare av og til, med ujevne mellomrom.
 
 - **2026.12.18** (v1.0.234):
   Gåstykket til en sjøfiskeplass går nå rundt viker og vann i stedet for rett over dem, på samme måte

@@ -9,27 +9,53 @@ import { finnRingSteder } from "/ringer.js";
 
 // ---------- Konstanter ----------
 /** Solglitter i 3D: så mange glimt, og bare når sola står over denne høyden (grader). */
-export const GLITTER_ANTALL = 9;
+export const GLITTER_ANTALL = 7;
 export const GLITTER_MIN_SOLHØYDE = 1;
 /** Ett glimt: en liten firtakket stjerne som blinker (CSS). */
 export const GLITTER_HTML = '<svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0 -6 L1 -1 L6 0 L1 1 L0 6 L-1 1 L-6 0 L-1 -1 Z"/></svg>';
-/** Valg for å finne steder i sjøen for glitteret (finnRingSteder): ikke inntil land. */
-export const GLITTER_VALG = { kant: 8, minPx: 30, maksPx: 170, antall: 50, medMidt: false, steder: GLITTER_ANTALL };
+/** Valg for å finne steder i sjøen for glitteret (finnRingSteder): ikke inntil land, og tett rundt plassen (eieren). */
+export const GLITTER_VALG = { kant: 8, minPx: 22, maksPx: 75, antall: 60, medMidt: false, steder: GLITTER_ANTALL };
+/** Hvor lenge ett glimt varer (s, tilfeldig mellom), og største forsinkelse før første glimt. Rolig (eieren). */
+export const GLITTER_TID_MIN = 5;
+export const GLITTER_TID_MAKS = 9;
+export const GLITTER_VENT_MAKS = 6;
 
+// ---------- Måker ----------
 /**
- * Måke sett nedenfra: lange, smale vinger som er svakt bøyd i albuen, mørke vingespisser og en kort
- * kropp med hale. Vingene slår sakte (CSS). Liten: om lag 28 px bred.
+ * Venstre vinge og vingespiss for hver måkesilhuett (sett ovenfra, hodet opp, kroppen midt på x = 28).
+ * Høyre vinge er speilbildet. Eieren 2026-12-18: flere ulike silhuetter.
+ * - glid: lange, smale vinger svakt bøyd i albuen (glideflukt)
+ * - albue: tydelig knekk i albuen og spissene trukket bakover (som når den svinger eller bremser)
+ * - seil: brede, nesten rette vinger (seiler på oppvinden)
+ * - slag: kortere vinger på vei ned i et vingeslag
  */
-export const MÅKE_HTML = `<svg viewBox="0 0 56 20" aria-hidden="true">
-	<g class="maake-vinge maake-venstre"><path d="M27 9 C22 6.2 17 5.4 12 6.4 C8 7.2 4 7.6 0.5 6.6 C4 9.6 9 10.4 14 9.8 C18.5 9.3 23 10.4 26.5 12 Z"/><path class="maake-spiss" d="M0.5 6.6 C2.6 7.6 5 7.8 7.4 7.4 L6.6 9.6 C4.2 9.4 2.2 8.4 0.5 6.6 Z"/></g>
-	<g class="maake-vinge maake-hoyre"><path d="M29 9 C34 6.2 39 5.4 44 6.4 C48 7.2 52 7.6 55.5 6.6 C52 9.6 47 10.4 42 9.8 C37.5 9.3 33 10.4 29.5 12 Z"/><path class="maake-spiss" d="M55.5 6.6 C53.4 7.6 51 7.8 48.6 7.4 L49.4 9.6 C51.8 9.4 53.8 8.4 55.5 6.6 Z"/></g>
+const MÅKE_VINGER = {
+	glid: ["M27 9 C22 6.2 17 5.4 12 6.4 C8 7.2 4 7.6 0.5 6.6 C4 9.6 9 10.4 14 9.8 C18.5 9.3 23 10.4 26.5 12 Z", "M0.5 6.6 C2.6 7.6 5 7.8 7.4 7.4 L6.6 9.6 C4.2 9.4 2.2 8.4 0.5 6.6 Z"],
+	albue: ["M27 9 C23.5 5.5 19 3.6 14.5 4.2 C10.5 4.8 6 8 2 11.6 C6.5 11.4 10.5 9.6 14.5 8.6 C19 7.8 23 10 26.5 12 Z", "M2 11.6 C3.8 10.2 5.8 8.8 7.8 7.8 L8.8 9.8 C6.8 10.6 4.4 11.4 2 11.6 Z"],
+	seil: ["M27 8.6 C21 7.4 12 7 0.5 8.6 C2 9.6 3.4 10 5 10.1 C12 10.2 19.5 10.4 26.5 12 Z", "M0.5 8.6 C3 8.1 5.6 7.8 8 7.7 L8 10.1 C6.8 10.1 5.8 10.1 5 10.1 C3.4 10 2 9.6 0.5 8.6 Z"],
+	slag: ["M27 9 C23 7.4 19 7 15 7.8 C12 8.4 9 9.6 6.5 11.6 C10 12 13.5 11 16.5 10.6 C20 10.2 23.5 10.8 26.5 12 Z", "M6.5 11.6 C7.8 10.4 9.2 9.4 10.8 8.8 L11.6 10.9 C10 11.4 8.2 11.7 6.5 11.6 Z"],
+};
+const MÅKE_SLAG = Object.keys(MÅKE_VINGER);
+
+/** SVG for en måke av slaget `slag` (se MÅKE_VINGER). Liten: om lag 28 px bred. */
+function måkeSvg(slag) {
+	const [vinge, spiss] = MÅKE_VINGER[slag];
+	const halv = `<path d="${vinge}"/><path class="maake-spiss" d="${spiss}"/>`;
+	return `<svg viewBox="0 0 56 20" aria-hidden="true">
+	<g class="maake-vinge maake-venstre">${halv}</g>
+	<g class="maake-vinge maake-hoyre"><g transform="matrix(-1 0 0 1 56 0)">${halv}</g></g>
 	<path class="maake-kropp" d="M28 5.6 C29.6 5.6 30.4 7.4 30.4 9.4 C30.4 12 29.6 14 28 16.6 C26.4 14 25.6 12 25.6 9.4 C25.6 7.4 26.4 5.6 28 5.6 Z"/>
 </svg>`;
+}
+
 /** Pause mellom måkene (ms): ujevn, så de bare dukker opp av og til. */
 const MÅKE_PAUSE_MIN = 9000;
 const MÅKE_PAUSE_MAKS = 26000;
-/** Hvor lenge en måke bruker over kartet (ms); må være lik animasjonen i CSS. */
-export const MÅKE_TID = 9000;
+/** Hvor lenge en måke bruker over kartet (ms), satt som --maake-tid i CSS. Saktere enn før (eieren). */
+const MÅKE_TID_MIN = 13000;
+const MÅKE_TID_MAKS = 18000;
+/** Ny retning skal skille seg minst så mye (grader) fra forrige måke. */
+const MÅKE_NY_RETNING = 70;
 
 // ---------- Hjelpere ----------
 /** Tilfeldig pause før neste måke. */
@@ -52,30 +78,42 @@ export const finnGlitter = (senter, tilLngLat) => finnRingSteder(senter, tilLngL
 
 /** Utenfor kanten av kartet (piksler) der måken starter og slutter. */
 const MÅKE_UTENFOR_PX = 40;
+/** Hvor langt fra plassen (piksler) banen kan gå forbi. */
+const MÅKE_FORBI_PX = 70;
 
 /**
- * Send en måke over kartet i `beholder` (kartets element), forbi `punkt` (skjermpiksler, plassen),
- * fra en tilfeldig side og litt på skrå. Måken vender hodet i flyretningen og fjernes når den er over.
+ * Send en måke over kartet i `beholder` (kartets element), forbi `punkt` (skjermpiksler, plassen).
+ * Første måke kommer fra siden; senere kommer hver måke fra en ny, tilfeldig retning (minst
+ * MÅKE_NY_RETNING grader fra `forrigeRetning`), med en tilfeldig silhuett og fart. Måken vender
+ * hodet i flyretningen og fjernes når den er over. Gir retningen (grader), til neste gang.
  */
-export function slippMåke(beholder, punkt) {
+export function slippMåke(beholder, punkt, forrigeRetning = null) {
 	const { clientWidth: bredde, clientHeight: høyde } = beholder;
-	const motVenstre = Math.random() < 0.5;
-	const y = Math.max(MÅKE_UTENFOR_PX, Math.min(høyde - MÅKE_UTENFOR_PX, punkt.y - 30 - Math.random() * 70));
-	const skrå = (Math.random() - 0.5) * 90;
-	const fra = { x: motVenstre ? bredde + MÅKE_UTENFOR_PX : -MÅKE_UTENFOR_PX, y: y - skrå / 2 };
-	const til = { x: motVenstre ? -MÅKE_UTENFOR_PX : bredde + MÅKE_UTENFOR_PX, y: y + skrå / 2 };
+	let retning;
+	if (forrigeRetning == null) retning = Math.random() < 0.5 ? 0 : 180;
+	else retning = (forrigeRetning + MÅKE_NY_RETNING + Math.random() * (360 - 2 * MÅKE_NY_RETNING)) % 360;
+	const r = (retning * Math.PI) / 180;
+	const [ux, uy] = [Math.cos(r), Math.sin(r)];
+	// Forbi plassen litt til siden, og langt nok ut til at start og slutt er utenfor kartet
+	const side = (Math.random() - 0.5) * 2 * MÅKE_FORBI_PX;
+	const midt = { x: punkt.x - uy * side, y: punkt.y + ux * side };
+	const lengde = Math.hypot(bredde, høyde) / 2 + MÅKE_UTENFOR_PX + Math.hypot(midt.x - bredde / 2, midt.y - høyde / 2);
+	const fra = { x: midt.x - ux * lengde, y: midt.y - uy * lengde };
+	const til = { x: midt.x + ux * lengde, y: midt.y + uy * lengde };
+	const tid = MÅKE_TID_MIN + Math.random() * (MÅKE_TID_MAKS - MÅKE_TID_MIN);
 	const el = document.createElement("div");
 	el.className = "maake";
 	el.setAttribute("aria-hidden", "true");
-	el.innerHTML = MÅKE_HTML;
+	el.innerHTML = måkeSvg(MÅKE_SLAG[Math.floor(Math.random() * MÅKE_SLAG.length)]);
 	el.style.setProperty("--fra-x", `${fra.x}px`);
 	el.style.setProperty("--fra-y", `${fra.y}px`);
 	el.style.setProperty("--til-x", `${til.x}px`);
 	el.style.setProperty("--til-y", `${til.y}px`);
+	el.style.setProperty("--maake-tid", `${Math.round(tid)}ms`);
 	// Tegningen har hodet opp; drei den så hodet peker i flyretningen
-	el.style.setProperty("--maake-vinkel", `${(Math.atan2(til.y - fra.y, til.x - fra.x) * 180) / Math.PI + 90}deg`);
+	el.style.setProperty("--maake-vinkel", `${retning + 90}deg`);
 	el.style.setProperty("--slag-vent", `${(-Math.random() * 2).toFixed(2)}s`);
 	beholder.append(el);
-	setTimeout(() => el.remove(), MÅKE_TID);
-	return el;
+	setTimeout(() => el.remove(), tid);
+	return retning;
 }

@@ -602,13 +602,17 @@ function visSjøpynt(p) {
 	planleggMåke(p);
 }
 
+/** Retningen til forrige måke, så neste kommer fra en annen kant (null = første ved denne plassen). */
+let måkeRetning = null;
+
 /** Måker over sjøfiskeplassen `p` med ujevne mellomrom, så lenge den står åpen. */
 function planleggMåke(p, første = true) {
+	if (første) måkeRetning = null;
 	clearTimeout(måkeTidtaker);
 	måkeTidtaker = setTimeout(
 		() => {
 			if (!stårÅpen(p.id)) return;
-			if (!map.isMoving?.()) slippMåke($("#map"), map.latLngToContainerPoint([p.lat, p.lng]));
+			if (!map.isMoving?.()) måkeRetning = slippMåke($("#map"), map.latLngToContainerPoint([p.lat, p.lng]), måkeRetning);
 			planleggMåke(p, false);
 		},
 		første ? FØRSTE_MÅKE_MS * (0.5 + Math.random()) : måkePause(),
