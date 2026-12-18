@@ -40,6 +40,16 @@ sammenslåing). **Ikke testet på ekte telefon:** alt over.
   i sjøen må ikke regnes som land (sjekk lyshet, se `sjopynt.js`-historikk).
 - Animasjoner: bruk `translate3d`/`will-change` og unngå `filter` på ting som beveger seg (måken hakket).
 
+## Oppsummering 2026-12-18: turstier ryddigere, kommunens turkart
+
+**Live:** v1.0.284 (PR #104): turstier vises fra zoom 12, egne farger per navngitt rute, «Fly stien i 3D».
+**Kommunens turkart (gren `claude/kommunens-turkart`, v1.0.285):** eieren: «Kommunens turkart kan brukes».
+WMS `wms.gisline.no/wms-Karmoy` (laget `Turstier`) i kartet, 3D og gåturen. Ingen navn i tjenesten.
+**OpenStreetMap:** ingen av tre Overpass-speil virket 2026-12-18; ikke tatt i bruk.
+**Skymiljøet «om-sorg»** fikk i dag (eieren godkjente): overpass-api.de, wfs.geonorge.no, ut.no,
+kommunekart.com, register.geonorge.no, overpass.private.coffee, overpass.kumi.systems, wms.gisline.no.
+**Ikke testet på iPad.**
+
 ## Oppsummering 2026-12-18: rydding ferdig, gåtur fra A til B
 
 **Rydding (PR #96, #98, #99, #100, #101, #102, live v1.0.279):** `regler.js`, `veivalg.js`, `infoboks.js`,

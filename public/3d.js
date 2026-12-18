@@ -14,7 +14,7 @@ import { lagVeivalg } from "/veivalg.js";
 import { gåturFraAdresse, gåturTekst, lagGåtur } from "/gatur.js";
 import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
-import { TUR_KANT, TUR_MIN_ZOOM, lastTurer, punkterFor, ruteLinje, turFarge, turNavn, turerSomGeojson, visTurerValgt } from "/turer.js";
+import { KOMMUNE_TURKART_FLISMAL, TUR_KANT, TUR_MIN_ZOOM, lastTurer, punkterFor, ruteLinje, turFarge, turNavn, turerSomGeojson, visTurerValgt } from "/turer.js";
 import { lagTerrengFlis } from "/terreng.js";
 import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, GLITTER_TID_MAKS, GLITTER_TID_MIN, GLITTER_VENT_MAKS, glitterSkala, måkePause, slippMåke } from "/sjopynt.js";
@@ -880,6 +880,7 @@ function lagStil(vann) {
 			vann: { type: "geojson", data: vannSomGeojson(vann) },
 			rute: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Rute: Esri" },
 			turer: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Turstier: © Kartverket (Turrutebasen)" },
+			kommuneTurer: { type: "raster", tiles: [KOMMUNE_TURKART_FLISMAL], tileSize: 256, minzoom: 10, attribution: "Turstier: Karmøy kommune (Norkart)" },
 		},
 		layers: [
 			{ id: "flyfoto", type: "raster", source: "flyfoto", paint: { "raster-fade-duration": 200 } },
@@ -897,9 +898,11 @@ function lagStil(vann) {
 			},
 			{ id: "nattlys", type: "raster", source: "nattlys", paint: { "raster-opacity": 0, "raster-fade-duration": 0 } },
 			// Turstiene (tillegg, slås på i kartet): under veien, så veien alltid synes
+			// Kommunens turkart under rutene, snudd fra blått til brunt (som i kartet); slås på i visTurer3d
+			{ id: "kommune-turer", type: "raster", source: "kommuneTurer", minzoom: TUR_MIN_ZOOM - 1, layout: { visibility: "none" }, paint: { "raster-hue-rotate": 180, "raster-saturation": -0.25, "raster-brightness-max": 0.85, "raster-fade-duration": 0 } },
 			// Hver navngitt rute i sin farge (turFarge), stier uten navn tynnere; først når man er nær
-			{ id: "tur-kant", type: "line", source: "turer", minzoom: TUR_MIN_ZOOM - 1, layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": TUR_KANT, "line-opacity": 0.7, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2.5, 15, 5.5] } },
-			{ id: "tur", type: "line", source: "turer", minzoom: TUR_MIN_ZOOM - 1, layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": ["get", "farge"], "line-width": ["interpolate", ["linear"], ["zoom"], 11, ["case", ["get", "navngitt"], 1.4, 0.9], 15, ["case", ["get", "navngitt"], 3.2, 2]] } },
+			{ id: "tur-kant", type: "line", source: "turer", minzoom: TUR_MIN_ZOOM - 1, filter: ["get", "navngitt"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": TUR_KANT, "line-opacity": 0.7, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 2.5, 15, 5.5] } },
+			{ id: "tur", type: "line", source: "turer", minzoom: TUR_MIN_ZOOM - 1, filter: ["get", "navngitt"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": ["get", "farge"], "line-width": ["interpolate", ["linear"], ["zoom"], 11, ["case", ["get", "navngitt"], 1.4, 0.9], 15, ["case", ["get", "navngitt"], 3.2, 2]] } },
 			// Veien: hvit kant og klar farge; det siste stykket i terrenget stiplet
 			{ id: "rute-kant", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_KANT, "line-opacity": RUTE_KANT_3D_OPASITET, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 3, 15, 6.5] } },
 			{ id: "rute", type: "line", source: "rute", filter: ["==", ["get", "type"], "vei"], layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": RUTE_FARGE_3D, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.8, 15, 4] } },
@@ -1136,6 +1139,7 @@ async function visTurer3d() {
 	const data = await lastTurer();
 	if (!data) return visMelding("Fant ikke turstiene. Sjekk nettet og prøv igjen.", MELDING_MS);
 	kart.getSource("turer").setData(turerSomGeojson(data));
+	kart.setLayoutProperty("kommune-turer", "visibility", "visible");
 	if (startTur === null || !data.deler[startTur] || valgt) return;
 	$("#vann-navn").textContent = turNavn(data, startTur);
 	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${turFarge(data, startTur)}"></span>Merket sti · Kartverket`;

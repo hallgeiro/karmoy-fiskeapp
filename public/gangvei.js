@@ -25,6 +25,8 @@ const KANT_M = 300;
  */
 export const KOST_RUTE = { sti: 1, vei: 1, terreng: 1.6, myr: 2.2, merket: 1 };
 export const KOST_GÅTUR = { sti: 0.8, vei: 1.2, terreng: 2.6, myr: 3.6, merket: 0.6 };
+/** Piksler i et stikart (kommunens turkart) med mer dekning enn dette regnes som sti. */
+const STI_ALFA_MIN = 40;
 /** Røde piksler med minst så mange røde naboer (av 8) er bred vei (riksvei), ellers sti. */
 const BRED_VEI_NABOER = 6;
 /** Tynne streker over vann (kraftledninger, tekst) er stengt: vann på begge sider innen så mange piksler. */
@@ -348,7 +350,7 @@ export function gangveiTil(fra, vann, { tilPunkt = false } = {}) {
  * veien ut på land mot målet. Lange strekninger regnes på et grovere zoomnivå. Gir { linje, km }
  * eller null.
  */
-export async function gangveiMellom(fra, til, { tilVann = false, kostnader = KOST_RUTE, stier = null } = {}) {
+export async function gangveiMellom(fra, til, { tilVann = false, kostnader = KOST_RUTE, stier = null, stiFliser = null } = {}) {
 	const vann = til;
 	const tilPunkt = !tilVann;
 	const lat = (fra[1] + vann[1]) / 2;
@@ -379,6 +381,17 @@ export async function gangveiMellom(fra, til, { tilVann = false, kostnader = KOS
 	});
 	const lokal = (p) => ({ x: Math.round(p.x - x0 * FLIS_PX), y: Math.round(p.y - y0 * FLIS_PX) });
 	const merket = stier ? tegnStier(stier, bredde, høyde, (p) => lokal(verdenPx(p, z))) : null;
+	// Stier fra et kartlag med bare stiene (kommunens turkart): alle synlige piksler er sti
+	if (merket && stiFliser) {
+		const stiData = await Promise.all(ruter.map(({ tx, ty }) => hentKartPiksler(z, tx, ty, stiFliser)));
+		ruter.forEach(({ tx, ty }, i) => {
+			const d = stiData[i];
+			if (!d) return; // uten kommunens kart: bare Kartverkets kart og turstier
+			const ox = (tx - x0) * FLIS_PX;
+			const oy = (ty - y0) * FLIS_PX;
+			for (let p = 0; p < FLIS_PX * FLIS_PX; p++) if (d[p * 4 + 3] > STI_ALFA_MIN) merket[(oy + Math.floor(p / FLIS_PX)) * bredde + ox + (p % FLIS_PX)] = 1;
+		});
+	}
 	const vei = finnGangvei(rgba, bredde, høyde, lokal(a), lokal(b), { tilPunkt, kostnader, merket });
 	if (!vei) return null;
 	const linje = forenkle(vei).map((p) => lengdeBredde({ x: p.x + x0 * FLIS_PX, y: p.y + y0 * FLIS_PX }, z));

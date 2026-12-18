@@ -58,7 +58,7 @@ export function tegnforklaringHtml({ rader, antall, skjulte, visSjø, antallSjø
 		status +
 		`<li class="legend-hint">Trykk på en rad for å skjule eller vise den på kartet.</li>` +
 		tilleggRad("legend-sjo", "data-sjo", visSjø, "pin-sjo", "Sjøfiske fra land", `Tillegg: kommunens sjøfiskeplasser${antallSjø ? ` (${antallSjø})` : ""}`) +
-		tilleggRad("legend-tur", "data-tur", visTurer, "pin-tur", "Turstier", "Tillegg: merkede stier fra Kartverket (vises når du zoomer inn)")
+		tilleggRad("legend-tur", "data-tur", visTurer, "pin-tur", "Turstier", "Tillegg: kommunens turkart og Kartverkets ruter (vises når du zoomer inn)")
 	);
 }
 

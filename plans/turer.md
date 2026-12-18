@@ -80,7 +80,16 @@ skille dem, og «Fly rute». Turstiene vises fra zoom 12 (`TUR_MIN_ZOOM`), navng
 farge (`TUR_FARGER`, `turFarge`), stier uten navn er tynnere. `ruteLinje` setter bitene i en rute
 sammen til én linje (nærmeste ledige bit fra enden); «Fly stien i 3D» (`?tur=<nr>&fly=1`). Rossavatnet
 har et hull på ca. 800 m i Turrutebasen; flyturen går rett over det.
-Vest og sør: Turrutebasen har nesten ingen stier der. OpenStreetMap er neste kilde å prøve.
+Vest og sør: Turrutebasen har nesten ingen stier der. OpenStreetMap svarte ikke 2026-12-18 (alle
+tre Overpass-speil ga «osm3s_osm_base»-feil). Eieren: «Kommunens turkart kan brukes».
+
+### A3. Kommunens turkart – GJORT (v1.0.285)
+WMS `wms.gisline.no/wms-Karmoy`, laget `Turstier` (Norkart, samme som kommunekart.com), dekker hele
+Karmøy. Bare bilder: GetFeatureInfo svarer tomt, så ingen navn. Vises i tillegget «Turstier» i brunt
+(fargen snus fra blått så stiene ikke ligner bekker), under Kartverkets navngitte ruter; Kartverkets
+stier uten navn tegnes ikke lenger (de står i kommunens kart), men kan fortsatt trykkes på. I 3D som
+rasterlag. Gåturen leser kommunens piksler som sti (`stiFliser`); i testområdene i vest og sør ble
+ruta lik med og uten, fordi stiene også står som røde prikker i Kartverkets kart.
 
 ### C. Turen i 3D og «Fly turen» – GJORT (v1.0.280)
 `/3d.html?gatur=<punkter>&fly=1` (vann og sjøplasser som id, andre som «lng,lat», skilt med «~»).

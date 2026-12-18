@@ -148,9 +148,10 @@ async function hentPiksler(url) {
  */
 const kartRuter = new Map();
 export function hentKartPiksler(z, x, y, urlMal = KARTVERKET_TOPO_URL) {
-	const nøkkel = `${z}/${x}/${y}`;
+	// `urlMal` er en mal med {z}/{x}/{y}, eller en funksjon (z, x, y) → adresse (WMS med bbox)
+	const nøkkel = `${typeof urlMal === "string" ? urlMal : urlMal.name}|${z}/${x}/${y}`;
 	if (!kartRuter.has(nøkkel)) {
-		const url = urlMal.replace("{z}", z).replace("{x}", x).replace("{y}", y);
+		const url = typeof urlMal === "string" ? urlMal.replace("{z}", z).replace("{x}", x).replace("{y}", y) : urlMal(z, x, y);
 		const løfte = iKø(async () => {
 			try {
 				return await hentPiksler(url);
