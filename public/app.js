@@ -9,6 +9,7 @@ import { erVannVed, KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { RUTE_FARGE, RUTE_KANT, hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { fisketidKortHtml, visFisketider } from "/fisketider.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
+import { SJØ_KILDER, lastSjøplasser, sjøInfoHtml, sjøReglerHtml } from "/sjofiske.js";
 import {
 	antallFor, eksporterBackup, erfaringerHtml, fangsterHtml, importerBackup, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -140,7 +141,7 @@ async function visVeien(fra, v) {
 	toast("Henter veien …", HENTER_VEI_MS);
 	let valg;
 	try {
-		valg = await hentRutevalg(fra, v, ESRI_RUTE_NØKKEL);
+		valg = await hentRutevalg(fra, v, ESRI_RUTE_NØKKEL, { sjø: v.sjø });
 	} catch (e) {
 		return toast(`Fant ikke veien: ${e.message}`, 6000);
 	}
@@ -441,6 +442,11 @@ function visTegnforklaring(vann) {
 		{ id: "egen", pin: "pin-egen", tekst: "", navn: "Din egen merking", info: "Ikke bekreftet av kommunen", finnes: egne.size > 0 },
 		{ id: "ukjent", pin: "pin-ukjent", tekst: "", navn: "Ukjent fiskerett", info: "Kontakt grunneier" },
 	].filter((r) => r.finnes ?? true);
+	// Sjøfiske er et tillegg (av som standard), ikke et filter på vannene
+	const sjøRad = `<li class="legend-sjo"><button type="button" data-sjo aria-pressed="${visSjø}">
+		<span class="pin pin-sjo"></span>
+		<span>Sjøfiske fra land<small>Tillegg: kommunens sjøfiskeplasser${sjøPlasser.length ? ` (${sjøPlasser.length})` : ""}</small></span>
+		<span class="filter-tegn" aria-hidden="true"></span></button></li>`;
 	$("#legend-list").innerHTML =
 		rader
 			.map(
@@ -449,7 +455,7 @@ function visTegnforklaring(vann) {
 					<span>${r.navn}<small>${r.info} (${antall[r.id] ?? 0})</small></span>
 					<span class="filter-tegn" aria-hidden="true"></span></button></li>`,
 			)
-			.join("") + `<li class="legend-hint">Trykk på en rad for å skjule eller vise den på kartet.</li>`;
+			.join("") + `<li class="legend-hint">Trykk på en rad for å skjule eller vise den på kartet.</li>` + sjøRad;
 
 	// Arter som finnes i dataene, flest vann først. Vann uten kjente arter har ingen art å velge.
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt.
@@ -473,6 +479,7 @@ function visTegnforklaring(vann) {
 }
 
 $("#legend").addEventListener("click", (e) => {
+	if (e.target.closest("[data-sjo]")) return veksleSjø();
 	const rad = e.target.closest("[data-filter]");
 	const art = e.target.closest("[data-art]");
 	if (rad) skjulte.has(rad.dataset.filter) ? skjulte.delete(rad.dataset.filter) : skjulte.add(rad.dataset.filter);
@@ -554,6 +561,77 @@ async function visRinger(v) {
 		.filter((_, i) => erVann[i])
 		.slice(0, RINGER_EKSTRA)
 		.forEach(([lng, lat], i) => ringerVed(lat, lng, RINGER_VENT[i]));
+}
+
+// ---------- Sjøfiske fra land (tillegg, se sjofiske.js) ----------
+const SJØ_NØKKEL = "vis-sjofiske";
+let visSjø = false;
+try {
+	visSjø = localStorage.getItem(SJØ_NØKKEL) === "1";
+} catch {
+	/* privat modus */
+}
+let sjøPlasser = [];
+let sjøLag = null;
+const SJØ_IKON = () => L.divIcon({ className: "vann-marker sjo-marker", html: '<span class="pin pin-sjo"></span>', iconSize: [20, 20], iconAnchor: [10, 10] });
+
+/** Viser eller skjuler sjøfiskeplassene i kartet etter `visSjø`. */
+async function tegnSjø() {
+	sjøLag?.remove();
+	sjøLag = null;
+	if (!visSjø) return;
+	sjøPlasser = await lastSjøplasser();
+	if (!sjøPlasser.length) return toast("Sjøfiskeplassene hentes fra nettet. Prøv igjen når du har dekning.");
+	sjøLag = L.layerGroup(
+		sjøPlasser.map((p) =>
+			L.marker([p.lat, p.lng], { icon: SJØ_IKON(), title: p.navn, keyboard: true, zIndexOffset: -500 }).on("click", (e) => {
+				L.DomEvent.stopPropagation(e);
+				åpneSjø(p);
+			}),
+		),
+	).addTo(map);
+}
+
+async function veksleSjø() {
+	visSjø = !visSjø;
+	try {
+		localStorage.setItem(SJØ_NØKKEL, visSjø ? "1" : "0");
+	} catch {
+		/* privat modus */
+	}
+	await tegnSjø();
+	visTegnforklaring(alleVann);
+}
+
+/** Infoboksen for en sjøfiskeplass: kommunens tekst, reglene i sjøen og veien dit. */
+function åpneSjø(p) {
+	åpentVann = p;
+	arkBilder.frigi();
+	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend"]) lukkPanel(panel);
+	const forrige = valgtId;
+	valgtId = p.id;
+	oppfrisk(forrige);
+	const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${p.lat}&lon=${p.lng}&markerLat=${p.lat}&markerLon=${p.lng}`;
+	$("#sheet-content").innerHTML = `
+		<h2>${esc(p.navn)}</h2>
+		${fisketidKortHtml(p)}
+		${sjøInfoHtml(p)}
+		${veiValgHtml(p)}
+		<div class="actions">
+			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
+			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
+			<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
+			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
+		</div>`;
+	const sheet = $("#sheet");
+	sheet.hidden = false;
+	sheet.scrollTop = 0;
+	const zoom = Math.max(map.getZoom(), 14);
+	const bred = matchMedia("(min-width: 720px)").matches;
+	const offset = bred ? L.point(-200, 0) : L.point(0, sheet.offsetHeight / 2);
+	map.flyTo(map.unproject(map.project([p.lat, p.lng], zoom).add(offset), zoom), zoom, { duration: 0.6 });
+	history.replaceState(null, "", `#${p.id}`);
 }
 
 // ---------- Infoboks for ett vann ----------
@@ -722,6 +800,9 @@ function visRegler(info) {
 				og fisk <strong>aldri</strong> i vann merket med rødt forbud.
 				<a href="${KILDER.fiskekart}" target="_blank" rel="noopener">Kilde: Tur- og fiskekart for Karmøy (PDF)</a></p>
 				<p class="pins-forklaring"><span class="pin pin-forbud">!</span> Røde vann har fiskeforbud.</p></li>
+			<li><h3>🌊 Sjøfiske fra land</h3>
+				${sjøReglerHtml()}
+				<p class="pins-forklaring"><span class="pin pin-sjo"></span> Kommunens sjøfiskeplasser slås på under Tegnforklaring («Sjøfiske fra land»).</p></li>
 			<li><h3>🐟 Laks og sjøørret</h3>
 				<p>Fiske etter anadrom fisk i elver/vassdrag krever statlig fiskeravgift (for personer over 18 år) i tillegg til eget fiskekort.</p></li>
 			<li><h3>🏡 Andre vann</h3>
@@ -964,8 +1045,15 @@ async function init() {
 	initLogg({ map, vann: new Map(vann.map((v) => [v.id, v])), åpneVann, toast, lagring: info.lagring, påEndring });
 	oppdaterBackupVarsel();
 
+	await tegnSjø();
+	visTegnforklaring(vann);
 	const m = location.hash.match(/^#vann-([a-z0-9-]+)$/);
 	if (m && lag.has(m[1])) åpneVann(lag.get(m[1]).vann);
+	const sjø = location.hash.match(/^#(sjo-\d+)$/);
+	if (sjø) {
+		const p = (await lastSjøplasser()).find((x) => x.id === sjø[1]);
+		if (p) åpneSjø(p);
+	}
 }
 
 init();

@@ -1,0 +1,869 @@
+{
+	"kilde": "https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf",
+	"plasser": [
+		{
+			"id": "sjo-1",
+			"nr": 1,
+			"navn": "Blikshavn Leirplass",
+			"adkomst": "Parkering og adkomst tilrettelagt for funksjonshemmede.",
+			"annet": "Fiskebrygge tilrettelagt for funksjonshemmede.",
+			"lat": 59.200302,
+			"lng": 5.317817
+		},
+		{
+			"id": "sjo-2",
+			"nr": 2,
+			"navn": "Hestvik",
+			"adkomst": "Parkering ved Blikshavn leirplass. Følg bekken til sjøen, gå sørover ca 15min.",
+			"annet": "",
+			"lat": 59.194438,
+			"lng": 5.314632
+		},
+		{
+			"id": "sjo-3",
+			"nr": 3,
+			"navn": "Børevik Nord",
+			"adkomst": "",
+			"annet": "Dypt fra land",
+			"lat": 59.189235,
+			"lng": 5.315557
+		},
+		{
+			"id": "sjo-4",
+			"nr": 4,
+			"navn": "Børevik Sør",
+			"adkomst": "",
+			"annet": "Dypt fra land",
+			"lat": 59.187835,
+			"lng": 5.314786
+		},
+		{
+			"id": "sjo-5",
+			"nr": 5,
+			"navn": "Dalsneset Nord",
+			"adkomst": "",
+			"annet": "Dypt fra land",
+			"lat": 59.18616,
+			"lng": 5.31571
+		},
+		{
+			"id": "sjo-6",
+			"nr": 6,
+			"navn": "Dalsneset Sør",
+			"adkomst": "",
+			"annet": "Dypt fra land",
+			"lat": 59.182501,
+			"lng": 5.314589
+		},
+		{
+			"id": "sjo-7",
+			"nr": 7,
+			"navn": "Bekkavik",
+			"adkomst": "Parkering i enden av veien.",
+			"annet": "Mulighet for sjøørret.",
+			"lat": 59.171775,
+			"lng": 5.312255
+		},
+		{
+			"id": "sjo-8",
+			"nr": 8,
+			"navn": "Skitnadal",
+			"adkomst": "Parkering ved Fredtun (Lundehyttene).",
+			"annet": "",
+			"lat": 59.159137,
+			"lng": 5.303275
+		},
+		{
+			"id": "sjo-9",
+			"nr": 9,
+			"navn": "Austholmen Falnes",
+			"adkomst": "Mulig å parkere ved vegen.",
+			"annet": "Bra til f.eks. kasteslukfiske fra land.",
+			"lat": 59.145648,
+			"lng": 5.299065
+		},
+		{
+			"id": "sjo-10",
+			"nr": 10,
+			"navn": "Moloen i Vik (Vigevåjen)",
+			"adkomst": "God parkering ved molo/havn.",
+			"annet": "Flyndrer, lyr og noe sjøørret.",
+			"lat": 59.150537,
+			"lng": 5.27617
+		},
+		{
+			"id": "sjo-11",
+			"nr": 11,
+			"navn": "Geitungen",
+			"adkomst": "Adkomst med båt.",
+			"annet": "Overnatting på fyret kan leies av Haugesund Turistforening. Meget bra fiske.",
+			"lat": 59.129034,
+			"lng": 5.244467
+		},
+		{
+			"id": "sjo-12",
+			"nr": 12,
+			"navn": "Sandholmen",
+			"adkomst": "Parkering ved småbåthavna. Følg sti langs sjøen.",
+			"annet": "Mulighet for sjøørret.",
+			"lat": 59.148756,
+			"lng": 5.230512
+		},
+		{
+			"id": "sjo-13",
+			"nr": 13,
+			"navn": "Raugholmen",
+			"adkomst": "God parkering ved moloen.",
+			"annet": "Mulighet for mange fiskeslag.",
+			"lat": 59.146903,
+			"lng": 5.224136
+		},
+		{
+			"id": "sjo-14",
+			"nr": 14,
+			"navn": "Vindbalsvigå",
+			"adkomst": "Må avtales med grunneier.",
+			"annet": "Bra for leppefisk.",
+			"lat": 59.143165,
+			"lng": 5.201019
+		},
+		{
+			"id": "sjo-15",
+			"nr": 15,
+			"navn": "Alleskjer",
+			"adkomst": "Må avtales med grunneier.",
+			"annet": "Bra for leppefisk.",
+			"lat": 59.145549,
+			"lng": 5.193969
+		},
+		{
+			"id": "sjo-16",
+			"nr": 16,
+			"navn": "Røyrvig",
+			"adkomst": "Parkering ved veien. Følg sjøkanten.",
+			"annet": "Bra for leppefisk.",
+			"lat": 59.156004,
+			"lng": 5.194401
+		},
+		{
+			"id": "sjo-17",
+			"nr": 17,
+			"navn": "Kvalvigå",
+			"adkomst": "Parkering ved veien. Følg sjøkanten.",
+			"annet": "Bra for leppefisk.",
+			"lat": 59.158822,
+			"lng": 5.195494
+		},
+		{
+			"id": "sjo-18",
+			"nr": 18,
+			"navn": "Rompanes",
+			"adkomst": "Parkering ved Sandvesanden, gå langs sjøen.",
+			"annet": "Flatfisk plass.",
+			"lat": 59.167721,
+			"lng": 5.192099
+		},
+		{
+			"id": "sjo-19",
+			"nr": 19,
+			"navn": "Sandklubben",
+			"adkomst": "Parkering ved Sandvesanden, gå langs sjøen.",
+			"annet": "Flatfisk, makrell og horngjel.",
+			"lat": 59.170972,
+			"lng": 5.191191
+		},
+		{
+			"id": "sjo-20",
+			"nr": 20,
+			"navn": "Sandve molo",
+			"adkomst": "Parkering ved moloen.",
+			"annet": "Lyr og leppefisk er vanlige her.",
+			"lat": 59.174459,
+			"lng": 5.184386
+		},
+		{
+			"id": "sjo-21",
+			"nr": 21,
+			"navn": "Ivarsneset",
+			"adkomst": "Parkering ved Sandve moloen, gå langs sjøen.",
+			"annet": "Lyr og leppefisk er vanlige her.",
+			"lat": 59.178389,
+			"lng": 5.173825
+		},
+		{
+			"id": "sjo-22",
+			"nr": 22,
+			"navn": "Tømmersnes",
+			"adkomst": "Avkjørsel ved Sandhålandsanden. Følg sjøkanten, ca 30min.",
+			"annet": "Fin lyrplass.",
+			"lat": 59.190941,
+			"lng": 5.174353
+		},
+		{
+			"id": "sjo-23",
+			"nr": 23,
+			"navn": "Hestklubben",
+			"adkomst": "Avkjørsel ved Sandhålandsanden. Følg sjøkanten, ca 25min.",
+			"annet": "",
+			"lat": 59.194157,
+			"lng": 5.177203
+		},
+		{
+			"id": "sjo-24",
+			"nr": 24,
+			"navn": "Niblå",
+			"adkomst": "Avkjørsel ved Sandhålandsanden. Følg sjøkanten, ca 15min.",
+			"annet": "Leppefisk.",
+			"lat": 59.19639,
+			"lng": 5.181616
+		},
+		{
+			"id": "sjo-25",
+			"nr": 25,
+			"navn": "Laksodden",
+			"adkomst": "Avkjørsel ved Sandhålandsanden. Følg sjøkanten, ca 15min.",
+			"annet": "Flyndre, lyr og leppefisk.",
+			"lat": 59.197423,
+			"lng": 5.179591
+		},
+		{
+			"id": "sjo-26",
+			"nr": 26,
+			"navn": "Fernes",
+			"adkomst": "Parkering ved Hemnes moloen.",
+			"annet": "Variert fiske.",
+			"lat": 59.199082,
+			"lng": 5.177242
+		},
+		{
+			"id": "sjo-27",
+			"nr": 27,
+			"navn": "Hemnesmoloen",
+			"adkomst": "Parkering ved Hemnes moloen.",
+			"annet": "Lyr, sei og torsk.",
+			"lat": 59.199003,
+			"lng": 5.1736
+		},
+		{
+			"id": "sjo-28",
+			"nr": 28,
+			"navn": "Børa",
+			"adkomst": "Parkering ved Hemnes moloen. Følg sjøkanten.",
+			"annet": "Lyr og leppefisk er vanlige her.",
+			"lat": 59.200245,
+			"lng": 5.167823
+		},
+		{
+			"id": "sjo-29",
+			"nr": 29,
+			"navn": "Seiavik Sør",
+			"adkomst": "Parkering ved Kvilhaug havn. Følg sjøkanten, ca 45min.",
+			"annet": "Bra for lyr.",
+			"lat": 59.203875,
+			"lng": 5.166353
+		},
+		{
+			"id": "sjo-30",
+			"nr": 30,
+			"navn": "Kammerneset",
+			"adkomst": "Parkering ved Kvilhaug havn. Følg sjøkanten, ca 45min.",
+			"annet": "Bra for leppefisk.",
+			"lat": 59.204968,
+			"lng": 5.165352
+		},
+		{
+			"id": "sjo-31",
+			"nr": 31,
+			"navn": "Seiavik Nord",
+			"adkomst": "Parkering ved Kvilhaug havn. Følg sjøkanten, ca 35min.",
+			"annet": "Bra for lyr og leppefisk",
+			"lat": 59.205902,
+			"lng": 5.168134
+		},
+		{
+			"id": "sjo-32",
+			"nr": 32,
+			"navn": "Svelgen",
+			"adkomst": "Parkering ved Kvilhaug havn. Følg sjøkanten, ca 15min.",
+			"annet": "",
+			"lat": 59.209517,
+			"lng": 5.167894
+		},
+		{
+			"id": "sjo-33",
+			"nr": 33,
+			"navn": "Taravika",
+			"adkomst": "Parkering avtales med grunneier.",
+			"annet": "Mulighet for sjøaure.",
+			"lat": 59.217178,
+			"lng": 5.177371
+		},
+		{
+			"id": "sjo-34",
+			"nr": 34,
+			"navn": "Ferkingstadneset",
+			"adkomst": "Parkering ved Ferkingstad moloen. Ca 20 min gåtid.",
+			"annet": "",
+			"lat": 59.227474,
+			"lng": 5.168172
+		},
+		{
+			"id": "sjo-35",
+			"nr": 35,
+			"navn": "Ferkingstad moloen",
+			"adkomst": "Parkering ved Ferkingstad moloen.",
+			"annet": "",
+			"lat": 59.233778,
+			"lng": 5.176071
+		},
+		{
+			"id": "sjo-36",
+			"nr": 36,
+			"navn": "Stavasanden Sør",
+			"adkomst": "Parkering ved stranden, ved idrettsanlegget.",
+			"annet": "Flyndre, sjøaure.",
+			"lat": 59.232684,
+			"lng": 5.180686
+		},
+		{
+			"id": "sjo-37",
+			"nr": 37,
+			"navn": "Stavasanden Nord",
+			"adkomst": "Parkering ved stranden, ved idrettsanlegget.",
+			"annet": "Flyndre, sjøaure.",
+			"lat": 59.233522,
+			"lng": 5.184983
+		},
+		{
+			"id": "sjo-38",
+			"nr": 38,
+			"navn": "Farlandshammaren",
+			"adkomst": "Parkering ved Røde-Kors huset, skiltet Åkrasanden. Følg sjøkanten.",
+			"annet": "Flyndrer.",
+			"lat": 59.247641,
+			"lng": 5.194963
+		},
+		{
+			"id": "sjo-39",
+			"nr": 39,
+			"navn": "Hedleklubben",
+			"adkomst": "Parkering ved Røde-Kors huset, skiltet Åkrasanden. Følg sjøkanten",
+			"annet": "Flyndrer.",
+			"lat": 59.251085,
+			"lng": 5.192319
+		},
+		{
+			"id": "sjo-40",
+			"nr": 40,
+			"navn": "Andersklubben",
+			"adkomst": "Parkering ved Røde-Kors huset, skiltet Åkrasanden. Følg sjøkanten",
+			"annet": "Flyndrer.",
+			"lat": 59.251617,
+			"lng": 5.190317
+		},
+		{
+			"id": "sjo-41",
+			"nr": 41,
+			"navn": "Mortholmen, Indre",
+			"adkomst": "Parkering ved moloen.",
+			"annet": "Sei og lyr.",
+			"lat": 59.255057,
+			"lng": 5.174703
+		},
+		{
+			"id": "sjo-42",
+			"nr": 42,
+			"navn": "Mortholmen, Ytre",
+			"adkomst": "Parkering ved moloen.",
+			"annet": "Kan være værhardt, og skummelt for barn. Lyr og sei.",
+			"lat": 59.254575,
+			"lng": 5.172801
+		},
+		{
+			"id": "sjo-43",
+			"nr": 43,
+			"navn": "Åkrehamn, havnebassenget",
+			"adkomst": "Parkering ved moloen.",
+			"annet": "Sei, lyr og leppefisk av alle slag.",
+			"lat": 59.2575,
+			"lng": 5.176482
+		},
+		{
+			"id": "sjo-44",
+			"nr": 44,
+			"navn": "Årabrot",
+			"adkomst": "Adkomst via Tjøsvoll vest. Parkering må avtales med grunneier.",
+			"annet": "Lyr.",
+			"lat": 59.268522,
+			"lng": 5.18403
+		},
+		{
+			"id": "sjo-45",
+			"nr": 45,
+			"navn": "Stoknes",
+			"adkomst": "Parkering må avtales med grunneier. Noe kronglete adkomst.",
+			"annet": "Sei og lyr.",
+			"lat": 59.275479,
+			"lng": 5.184786
+		},
+		{
+			"id": "sjo-46",
+			"nr": 46,
+			"navn": "Store Gongholmen",
+			"adkomst": "Parkering ved eldre sjøhus, må avtales med grunneier.",
+			"annet": "Sei og lyr.",
+			"lat": 59.287076,
+			"lng": 5.205712
+		},
+		{
+			"id": "sjo-47",
+			"nr": 47,
+			"navn": "Taraviko, Salvøy",
+			"adkomst": "Parkering må avtales med grunneier.",
+			"annet": "Lyr og sei.",
+			"lat": 59.296705,
+			"lng": 5.194792
+		},
+		{
+			"id": "sjo-48",
+			"nr": 48,
+			"navn": "Salvøy, Ytre",
+			"adkomst": "Parkering må avtales med grunneier.",
+			"annet": "Lyr og sei, makrell. Bra berggylte plass.",
+			"lat": 59.296662,
+			"lng": 5.189531
+		},
+		{
+			"id": "sjo-49",
+			"nr": 49,
+			"navn": "Salvøy Nordre",
+			"adkomst": "Parkering må avtales med grunneier.",
+			"annet": "Lyr og sei og berggylte.",
+			"lat": 59.300958,
+			"lng": 5.200028
+		},
+		{
+			"id": "sjo-50",
+			"nr": 50,
+			"navn": "Veamoloen",
+			"adkomst": "Parkering på moloen. Vær obs på båter og annen trafikk.",
+			"annet": "Lyr og sei.",
+			"lat": 59.299281,
+			"lng": 5.227257
+		},
+		{
+			"id": "sjo-51",
+			"nr": 51,
+			"navn": "Skarvaberg",
+			"adkomst": "Parkering rett før bilopphugger. Noe kronglet adkomst over en haug.",
+			"annet": "Godt fiske etter sei og lyr.",
+			"lat": 59.321729,
+			"lng": 5.199543
+		},
+		{
+			"id": "sjo-52",
+			"nr": 52,
+			"navn": "Kalstø",
+			"adkomst": "Parkering på stikkvei etter gassmottaksanlegget.",
+			"annet": "Bra med lyr og sei, makrell på sensommeren.",
+			"lat": 59.338127,
+			"lng": 5.187782
+		},
+		{
+			"id": "sjo-53",
+			"nr": 53,
+			"navn": "Fiskadammen, Visnes",
+			"adkomst": "Parkering ved Gruvemuseet. Adkomst på vei og sti",
+			"annet": "",
+			"lat": 59.351317,
+			"lng": 5.211146
+		},
+		{
+			"id": "sjo-54",
+			"nr": 54,
+			"navn": "Sykehusbukta",
+			"adkomst": "Parkering ved Gruvemuseet. Adkomst via stien ut til smeltehytta",
+			"annet": "Fin lyrplass.",
+			"lat": 59.357972,
+			"lng": 5.214451
+		},
+		{
+			"id": "sjo-55",
+			"nr": 55,
+			"navn": "Steinvika",
+			"adkomst": "Parkering ved Gruvemuseet. Adkomst via ridestiene I Fransahagen",
+			"annet": "",
+			"lat": 59.359609,
+			"lng": 5.214297
+		},
+		{
+			"id": "sjo-56",
+			"nr": 56,
+			"navn": "Litla Straumsund",
+			"adkomst": "Parkering ved Gruvemuseet. Ca 30 minutts gange i kupert terreng.",
+			"annet": "Sund med til tider veldig sterk strøm, ikke egnet for barn.",
+			"lat": 59.364048,
+			"lng": 5.21172
+		},
+		{
+			"id": "sjo-57",
+			"nr": 57,
+			"navn": "Visnessjøen",
+			"adkomst": "Parkering ved avkjøringen til Visnesgarden. God adkomst med vei og sti",
+			"annet": "",
+			"lat": 59.361063,
+			"lng": 5.22996
+		},
+		{
+			"id": "sjo-58",
+			"nr": 58,
+			"navn": "Haugavågen",
+			"adkomst": "Parkering ved Vikshålandsveien, avtales med grunneier. Sti ned til vågen.",
+			"annet": "Grunn våg med mye flyndre, også mulighet for sjøørret",
+			"lat": 59.366919,
+			"lng": 5.256409
+		},
+		{
+			"id": "sjo-59",
+			"nr": 59,
+			"navn": "Kveitevik",
+			"adkomst": "God parkering ved kaianlegget. Kveitevikveien, avkjøring ved Torvastad Kirke",
+			"annet": "",
+			"lat": 59.377844,
+			"lng": 5.223516
+		},
+		{
+			"id": "sjo-60",
+			"nr": 60,
+			"navn": "Osnes, Trettesholmen, sør",
+			"adkomst": "Parkering ved og rundt Osneshavn. Adkomst via brygger langs bergveggen.",
+			"annet": "Fin plass for bl.a. leppefisk",
+			"lat": 59.407061,
+			"lng": 5.234284
+		},
+		{
+			"id": "sjo-61",
+			"nr": 61,
+			"navn": "Osnes, Trettesholmen, nord",
+			"adkomst": "Parkering ved og rundt Osneshavn.",
+			"annet": "Sund med bl.a. Torsk",
+			"lat": 59.407776,
+			"lng": 5.23278
+		},
+		{
+			"id": "sjo-62",
+			"nr": 62,
+			"navn": "Osneshavn",
+			"adkomst": "Parkering ved og rundt Osneshavn.",
+			"annet": "Her finnes mange artige fisker, så som ulke, gressgylt, sandflyndre og rødspette",
+			"lat": 59.407787,
+			"lng": 5.234267
+		},
+		{
+			"id": "sjo-63",
+			"nr": 63,
+			"navn": "Vadholmen",
+			"adkomst": "Parkering ved og rundt Osneshavn. Meget kronglete adkomst, ingen sti",
+			"annet": "",
+			"lat": 59.410043,
+			"lng": 5.231499
+		},
+		{
+			"id": "sjo-64",
+			"nr": 64,
+			"navn": "Gavlen",
+			"adkomst": "Parkering i enden av Kvednavikveien. God sti ut.",
+			"annet": "Til dels sterk strøm til tider. Mye fin lyr",
+			"lat": 59.413462,
+			"lng": 5.238971
+		},
+		{
+			"id": "sjo-65",
+			"nr": 65,
+			"navn": "Galten",
+			"adkomst": "Parkering i Vikjå. God vei og sti, adkomst via Galtavikveien.",
+			"annet": "Til dels sterk strøm til tider. Mye fin lyr",
+			"lat": 59.411414,
+			"lng": 5.243091
+		},
+		{
+			"id": "sjo-66",
+			"nr": 66,
+			"navn": "Vikjå",
+			"adkomst": "God adkomst og parkering. Betongbrygge.",
+			"annet": "Til dels sterk strøm til tider",
+			"lat": 59.408351,
+			"lng": 5.249172
+		},
+		{
+			"id": "sjo-67",
+			"nr": 67,
+			"navn": "Storesund",
+			"adkomst": "Parkering ved småbåthavna. God adkomst ut på moloen.",
+			"annet": "Noe strøm til tider. Lyr, sei og torsk",
+			"lat": 59.391738,
+			"lng": 5.277289
+		},
+		{
+			"id": "sjo-68",
+			"nr": 68,
+			"navn": "Salhus, Karmøy",
+			"adkomst": "Adkomst via Bøveien. God parkering. Tidvis meget sterk strøm.",
+			"annet": "Her finnes både kveite og steinbit.",
+			"lat": 59.375692,
+			"lng": 5.294377
+		},
+		{
+			"id": "sjo-69",
+			"nr": 69,
+			"navn": "Bukkøy",
+			"adkomst": "Parkering ved Avaldsnes Kirke. Merket og opptråkket sti frem til Vikinggården.",
+			"annet": "Noe ulendt frem til fiskestedene",
+			"lat": 59.354777,
+			"lng": 5.309749
+		},
+		{
+			"id": "sjo-70",
+			"nr": 70,
+			"navn": "Bukkøy",
+			"adkomst": "Parkering ved Avaldsnes Kirke. Merket og opptråkket sti frem til Vikinggården.",
+			"annet": "Noe ulendt frem til fiskestedene",
+			"lat": 59.353786,
+			"lng": 5.310063
+		},
+		{
+			"id": "sjo-71",
+			"nr": 71,
+			"navn": "Stutøy",
+			"adkomst": "Parkering må ikke hindre sikt eller ferdsel på veg til industriområde.",
+			"annet": "Vik med mulighet for flyndre og sei/lyr.",
+			"lat": 59.34448,
+			"lng": 5.307195
+		},
+		{
+			"id": "sjo-72",
+			"nr": 72,
+			"navn": "Husøybroen",
+			"adkomst": "Parkering før og etter broen.",
+			"annet": "Sund med til dels sterk strøm, Seiplass",
+			"lat": 59.344239,
+			"lng": 5.289168
+		},
+		{
+			"id": "sjo-73",
+			"nr": 73,
+			"navn": "Møllekaien, Avaldsnes",
+			"adkomst": "Parkering forbi møllen mot riksveien. God vei frem til kaien.",
+			"annet": "",
+			"lat": 59.337397,
+			"lng": 5.280672
+		},
+		{
+			"id": "sjo-74",
+			"nr": 74,
+			"navn": "Matland",
+			"adkomst": "Odde med tilhørende vik. Noe kronglete adkomst.",
+			"annet": "God sjøørretplass",
+			"lat": 59.336362,
+			"lng": 5.283865
+		},
+		{
+			"id": "sjo-75",
+			"nr": 75,
+			"navn": "Bekkevika",
+			"adkomst": "Parkering avtales med grunneier.",
+			"annet": "Mulighet for laks og sjøaure.",
+			"lat": 59.268869,
+			"lng": 5.329472
+		},
+		{
+			"id": "sjo-76",
+			"nr": 76,
+			"navn": "Kvisthaugen",
+			"adkomst": "Parker ved bedehus. Følg veien og så sti ned til sjøen.",
+			"annet": "Bra plass med variert fiske.",
+			"lat": 59.253125,
+			"lng": 5.327965
+		},
+		{
+			"id": "sjo-77",
+			"nr": 77,
+			"navn": "Laberg",
+			"adkomst": "Parkering må avtales med grunneier. Vanskelig atkomst.",
+			"annet": "Variert fiske.",
+			"lat": 59.223283,
+			"lng": 5.325796
+		},
+		{
+			"id": "sjo-78",
+			"nr": 78,
+			"navn": "Tømmervik",
+			"adkomst": "Parker sør for bekken. Gå sør for vika, over haugen.",
+			"annet": "Variert fiske, mulighet for laks.",
+			"lat": 59.217864,
+			"lng": 5.324675
+		},
+		{
+			"id": "sjo-79",
+			"nr": 79,
+			"navn": "Aksnesstranden",
+			"adkomst": "God parkering rett ved sjøen. Badeplass om sommeren.",
+			"annet": "Mulighet for sjøørret.",
+			"lat": 59.37815,
+			"lng": 5.365329
+		},
+		{
+			"id": "sjo-80",
+			"nr": 80,
+			"navn": "Mykjøvik",
+			"adkomst": "Parkering avtales med grunneier.",
+			"annet": "Mulighet for sjøørret.",
+			"lat": 59.360516,
+			"lng": 5.367479
+		},
+		{
+			"id": "sjo-81",
+			"nr": 81,
+			"navn": "Røyksund",
+			"adkomst": "Parkering ved båthavn eller på kaien. Svabergsområde mellom båthavn og kan",
+			"annet": "Variert fiske, bl.a. lyr og makrell.",
+			"lat": 59.333892,
+			"lng": 5.361763
+		},
+		{
+			"id": "sjo-82",
+			"nr": 82,
+			"navn": "Lindøytåno",
+			"adkomst": "Godt skiltet parkering til friområdet. Gode stier i friområdet.",
+			"annet": "Sei og lyr.",
+			"lat": 59.334619,
+			"lng": 5.377964
+		},
+		{
+			"id": "sjo-83",
+			"nr": 83,
+			"navn": "Storenes",
+			"adkomst": "Godt skiltet parkering til friområdet. Gode stier i friområdet.",
+			"annet": "Sei, lyr og leppefisk av alle slag.",
+			"lat": 59.329323,
+			"lng": 5.37684
+		},
+		{
+			"id": "sjo-84",
+			"nr": 84,
+			"navn": "Storevik",
+			"adkomst": "Godt skiltet parkering til friområdet. Gode stier i friområdet.",
+			"annet": "Mulighet for flyndrer.",
+			"lat": 59.330559,
+			"lng": 5.371658
+		},
+		{
+			"id": "sjo-85",
+			"nr": 85,
+			"navn": "Hellevik",
+			"adkomst": "Parkering på fylling ved vei.",
+			"annet": "Lett fiske etter lyr, sei og leppefisk.",
+			"lat": 59.325685,
+			"lng": 5.371447
+		},
+		{
+			"id": "sjo-86",
+			"nr": 86,
+			"navn": "Jekteviksør",
+			"adkomst": "Parkering ved skole, kronglete adkomst.",
+			"annet": "Variert fiske.",
+			"lat": 59.306219,
+			"lng": 5.373631
+		},
+		{
+			"id": "sjo-87",
+			"nr": 87,
+			"navn": "Søre Vågavågen",
+			"adkomst": "Parkering på kai, vær obs på buss-snuplass.",
+			"annet": "Lett fiske fra kaien, mulighet for å vandre utover på sidene.",
+			"lat": 59.283249,
+			"lng": 5.366037
+		},
+		{
+			"id": "sjo-88",
+			"nr": 88,
+			"navn": "Bratthelgeland",
+			"adkomst": "Parkering i enden av veien. Bratt terreng.",
+			"annet": "Variert fiske, bla mulighet for stor lyr.",
+			"lat": 59.306477,
+			"lng": 5.337298
+		},
+		{
+			"id": "sjo-89",
+			"nr": 89,
+			"navn": "Snikholmen",
+			"adkomst": "Adkomst med båt. Vær obs på strøm i sundet.",
+			"annet": "Mulighet for storfisk, særlig lyr.",
+			"lat": 59.343936,
+			"lng": 5.31812
+		},
+		{
+			"id": "sjo-90",
+			"nr": 90,
+			"navn": "Salhus, fastland",
+			"adkomst": "God parkering under bro, adkomst jomfruveien. Tidvis meget sterk strøm.",
+			"annet": "Her finnes både kveite og steinbit.",
+			"lat": 59.3764,
+			"lng": 5.297317
+		},
+		{
+			"id": "sjo-91",
+			"nr": 91,
+			"navn": "Norheimsholmen",
+			"adkomst": "God parkering i småbåthavna.",
+			"annet": "Tidvis sterk strøm i sundet. Lyr og torsk",
+			"lat": 59.380383,
+			"lng": 5.296872
+		},
+		{
+			"id": "sjo-92",
+			"nr": 92,
+			"navn": "Redjung-Holmen",
+			"adkomst": "Rutebåt fra Haugesund. Egen båt til holmen, evt. båt fra Karmøy.",
+			"annet": "Meget bra. Noe tare langs land, avhengig av rolige vindforhold.",
+			"lat": 59.387355,
+			"lng": 5.194434
+		},
+		{
+			"id": "sjo-93",
+			"nr": 93,
+			"navn": "Gitterøysundet",
+			"adkomst": "Rutebåt fra Haugesund. Gangavstand på vei/sti på Føynå.",
+			"annet": "God plass for lyr, uryddig farvann.",
+			"lat": 59.38181,
+			"lng": 5.177457
+		},
+		{
+			"id": "sjo-94",
+			"nr": 94,
+			"navn": "Sauøysundet",
+			"adkomst": "Rutebåt fra Haugesund. Gangavstand på vei/sti på Føynå.",
+			"annet": "",
+			"lat": 59.374613,
+			"lng": 5.14889
+		},
+		{
+			"id": "sjo-95",
+			"nr": 95,
+			"navn": "Langevåg (ytterst)",
+			"adkomst": "Rutebåt fra Haugesund. Gangavstand på vei/sti på Føynå.",
+			"annet": "Grunt, godt med fisk.",
+			"lat": 59.37059,
+			"lng": 5.152614
+		},
+		{
+			"id": "sjo-96",
+			"nr": 96,
+			"navn": "Strekningen Skjerpe - Tanglevik",
+			"adkomst": "Rutebåt fra Haugesund. Gangavstand på vei/sti på Føynå.",
+			"annet": "Her fås variert med fisk, men det er værhardt.",
+			"lat": 59.385161,
+			"lng": 5.145254
+		}
+	]
+}

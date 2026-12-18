@@ -207,6 +207,20 @@ describe("rute", () => {
 			expect(ruteTekst(rett)).toContain("rett linje, ikke sti");
 		});
 
+		it("går til selve sjøfiskeplassen med ett mål og rett gåstykke", async () => {
+			const kall = [];
+			const hent = async (stopp) => {
+				kall.push(JSON.parse(stopp));
+				return { routes: { features: [esriRute([5.17, 59.21], 12)] } };
+			};
+			let gangvei = false;
+			const plass = { lng: 5.1655, lat: 59.2091 };
+			const [r] = await hentRutevalg(KOPERVIK, plass, "n", { hent, erVann: async () => true, gangvei: async () => ((gangvei = true), null), sjø: true });
+			expect(kall[0].features).toHaveLength(2);
+			expect(r.siste.til).toEqual([plass.lng, plass.lat]);
+			expect(gangvei).toBe(false);
+		});
+
 		it("melder fra når Esri ikke finner noen rute", async () => {
 			await expect(hentRutevalg(KOPERVIK, BUADAL, "nøkkel", { hent: async () => ({ routes: { features: [] } }), erVann: rundtVann })).rejects.toThrow("fant ingen rute");
 		});

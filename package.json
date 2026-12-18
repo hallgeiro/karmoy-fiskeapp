@@ -9,6 +9,7 @@
 		"test": "vitest",
 		"test:nettleser": "playwright test",
 		"vann:hent": "NODE_USE_ENV_PROXY=1 node scripts/hent-vann.mjs",
+		"sjo:hent": "python3 -I scripts/hent-sjofiske.py",
 		"vendor:sqlite": "node scripts/vendor-sqlite.mjs",
 		"versjon": "node scripts/versjon.mjs",
 		"vendor:maplibre": "node scripts/vendor-maplibre.mjs"

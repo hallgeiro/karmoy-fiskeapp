@@ -10,7 +10,7 @@ oppdatert.
 
 ## Oppsummering 2026-12-18: ringer i vannet
 
-**Gjort (gren `claude/ringer-i-vannet`, v1.0.187):** når et vann åpnes, brer ujevne ringer seg ut ved
+**Gjort (gren `claude/ringer-i-vannet`, v1.0.190):** når et vann åpnes, brer ujevne ringer seg ut ved
 markøren og ved opptil to andre steder i vannet (`visRinger` i `public/app.js`, CSS etter
 `.vann-marker.selected` i `public/style.css`). Vannene har ingen flate i dataene, så stedene velges
 blant 30 tilfeldige punkter 22–70 px fra markøren (regnet på zoomen kartet flyr til, `vannZoom`),
@@ -88,8 +88,9 @@ Buadalsvatnet gir «fra vest» som forslag 2). Del C (gangvei rundt vann, `publi
 [rutevalg](../plans/rutevalg.md): D venter: eieren fant feil side ved Nedre Buadalsvatnet
 (enklere fra vest) og gåstykke over Brekkevatnet til Tistreivatnet; venter på eierens valg. Haugesund venter (eieren). GitHub-budsjettene på 0 dollar skal stå: de stopper bare betalt bruk.
 
-Ny plan [sjøfiske](../plans/sjofiske.md) (forslag, 2026-12-18): kommunens tur- og fiskekart har 96
-sjøfiskeplasser med adkomst og fisk; minstemål fra Fiskeridirektoratet. Venter på eierens valg.
+Sjøfiske fra land som tillegg gjort i v1.0.187 (ikke bekreftet av eieren): 96 plasser fra kommunens kart,
+av/på i Tegnforklaringen. Plan [sjøfiske](../plans/sjofiske.md) (del 3 logg og 4 tidevann venter).
+Varaneset (dobbelt nr. 65 i tabellen) er utelatt.
 
 **Bekreftet av eieren i kveld:** den stiplede streken over sjøen sør for Kopervik er borte (PR #59).
 

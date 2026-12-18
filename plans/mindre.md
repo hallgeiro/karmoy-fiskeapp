@@ -7,7 +7,7 @@
   1. ~~Fangst i håven~~ – FERDIG (v1.0.175, `visHåv` i `public/logg.js`).
   2. ~~Nytt merke / sesongmål nådd~~ – FERDIG (v1.0.181, `nyeÅFeire` i `public/logg.js`).
   3. ~~Ny rekord i «Min logg»~~ – FERDIG (v1.0.185, `erNyRekord` i `public/logg.js`).
-  4. ~~Ringer i vannet~~ – FERDIG (v1.0.187, `visRinger` i `public/app.js`).
+  4. ~~Ringer i vannet~~ – FERDIG (v1.0.190, `visRinger` i `public/app.js`).
   5. Dupp i «Fisketider» som vipper i de beste timene.
   6. Måke som av og til glir over infoboksen (påskeegg).
 - **Bølger ved sjøfiskeplasser (eieren 2026-12-18):** en rolig bølgeanimasjon ved sjøfiskeplassene,

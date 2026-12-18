@@ -284,12 +284,15 @@ async function sluttVedStrandkanten(rute, erVann = (p) => erVannVed(p, STRAND_ZO
 
 /**
  * Inntil MAKS_RUTEVALG ruter fra `fra` til vannet `vann` ({ lng, lat }), raskeste først (kjøring pluss
- * gange). Alle målene i rutemål() går i ett kall til Esri (`RouteName` per rute); Esri teller hver
+ * gange). Med `sjø` er `vann` en sjøfiskeplass: én rute til selve plassen. Ellers går alle målene
+ * i rutemål() i ett kall til Esri (`RouteName` per rute); Esri teller hver
  * rute (20 000 gratis i måneden). Hver rute får `side`: retningen fra vannet til der veien slutter.
  * `hent` (Esri-kallet) og `erVann` kan byttes ut i testene.
  */
-export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann = (p) => erVannVed(p, STRAND_ZOOM), gangvei = gangveiTil } = {}) {
-	const stopp = rutemål(vann).flatMap((mål, i) => [
+export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann = (p) => erVannVed(p, STRAND_ZOOM), gangvei = gangveiTil, sjø = false } = {}) {
+	// En sjøfiskeplass ligger på land ved sjøen: ett mål (selve plassen), og gåstykket går rett dit
+	const mål = sjø ? [[vann.lng, vann.lat]] : rutemål(vann);
+	const stopp = mål.flatMap((mål, i) => [
 		{ geometry: { x: fra.lng, y: fra.lat }, attributes: { Name: "start", RouteName: String(i) } },
 		{ geometry: { x: mål[0], y: mål[1] }, attributes: { Name: "mål", RouteName: String(i) } },
 	]);
@@ -300,6 +303,7 @@ export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann
 		const slutt = veiSlutt(r);
 		return { ...r, side: slutt ? sideFor(retning(midt, slutt)) : undefined };
 	};
+	if (sjø) return velgRutevalg(ruter.map(medSide));
 	const kandidater = velgRutevalg(await Promise.all(ruter.map(async (r) => medSide(await sluttVedStrandkanten(r, erVann)))), MAKS_KANDIDATER);
 	const utenomVann = [];
 	for (const r of kandidater) utenomVann.push(await gåUtenomVann(r, midt, erVann, gangvei));
