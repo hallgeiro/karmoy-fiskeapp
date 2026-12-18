@@ -2,6 +2,14 @@
 
 > **Status: SAMLELISTE – 2026-11-20.** Små ting som er sett, men ikke prioritert.
 
+- **Små animasjoner (eieren sa ja til alle 2026-12-18, gjøres i denne rekkefølgen, kort video
+  til eieren før sammenslåing; av ved redusert bevegelse):**
+  1. Fangst i håven: artens tegning svømmer inn i en håv og løftes opp når en fangst lagres.
+  2. Nytt merke / sesongmål nådd: merket spretter inn med et lite glimt.
+  3. Ny rekord i «Min logg»: liten bølge eller krone som vipper på plass.
+  4. Ringer i vannet fra markøren når man trykker på et vann.
+  5. Dupp i «Fisketider» som vipper i de beste timene.
+  6. Måke som av og til glir over infoboksen (påskeegg).
 - **Strigvatn / Strigvatnet:** stedsnavnregisteret har to oppføringer ca. 300 m fra hverandre;
   markøren «Strigvatnet» ligger i det lange vannet ved Vaulen, mens kartets eget navn står ved
   det andre. Sjekk hvilken som er riktig, og om den andre skal fjernes eller få et `punkt`.

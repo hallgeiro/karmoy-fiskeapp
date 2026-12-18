@@ -1,6 +1,6 @@
 # Bedre rute til vannet: flere rutevalg og gåstykke som ikke går over vann
 
-> **Status: PÅGÅR – 2026-12-18.** A og B er gjort (v1.0.165), C (v1.0.167, eieren: «Ta del C»).
+> **Status: PÅGÅR – 2026-12-18.** A og B er gjort (v1.0.165), C (v1.0.176, eieren: «Ta del C»).
 > D venter på eieren.
 
 ## Hva eieren fant (2026-12-18)
@@ -44,7 +44,7 @@ Det opprinnelige forslaget:
 - Koster inntil åtte rutekall hos Esri per trykk i stedet for ett. Det må sjekkes mot gratiskvoten
   for rute-nøkkelen før dette tas i bruk.
 
-### C. Gåstykket skal ikke gå over vann – GJORT (v1.0.167)
+### C. Gåstykket skal ikke gå over vann – GJORT (v1.0.176)
 Slik det ble (`public/gangvei.js`):
 - Esris gangmodus («Walking Time») ble testet 2026-12-18: den kjenner bare veier. Gangruta til
   Tistreivatnet stoppet ved veien 1 km nord for vannet. Den brukes derfor ikke.
