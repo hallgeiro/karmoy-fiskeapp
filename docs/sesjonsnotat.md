@@ -8,6 +8,38 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Start her neste sesjon: Oppsummering 2026-12-18 (slutt på animasjonsøkta)
+
+**Claude: si dette til Hallgeir først, kort.** Denne økta laget animasjoner, fisketegninger og sjøliv.
+En annen økt rydder nå i koden; les dens oppsummering også, hvis den står over denne.
+
+**Live (alt 2026-12-18, se CHANGELOG for detaljer):**
+- Halvrealistiske fisketegninger for ferskvann (PR #66, v1.0.174) og sjøfisk (PR #93, v1.0.257),
+  med fast animasjon per art i «Arter i vannet» og «Fisk som nevnes her» ved sjøplassene
+  (`ANIMASJON` i `public/arter.js`; ny animasjon «grav» for flyndre). Bobler litt tydeligere (PR #89).
+- Fangst i håven (PR #68), nye merker og nådde mål feires (PR #69), ny rekord med krone (PR #71).
+- Ringer i vannet når et vann åpnes, i kart (PR #73) og 3D (PR #76); fiskevak med ujevne mellomrom
+  så lenge et vann står åpent (PR #82). Felles kode i `public/ringer.js`.
+- Ved sjøplassene: solglitter i 3D (roligere og tett ved plassen, PR #85/#89) og måker med fire
+  silhuetter, ulik størrelse og fart, nye retninger, også under «Fly veien»/«Fly rundt» (PR #87/#90).
+  Kode i `public/sjopynt.js`. Bølger og brenning ble prøvd og tatt bort (eieren: ser ikke bra ut).
+- Arter du logger på en sjøplass vises der som «Din fangst» (bare på egen enhet).
+**Bekreftet av eieren:** fiskeanimasjonene, boblene, måkene («bra»), sjøfisk-tegningene (ba om
+sammenslåing). **Ikke testet på ekte telefon:** alt over.
+
+**Venter på eieren:**
+- [Felles artsmeldinger](../plans/felles-artsmeldinger.md): de fire spørsmålene nederst (krever server).
+- Duppen i Fisketider og måke over infoboksen (nr. 5 og 6 i plans/mindre.md) er ikke laget.
+
+**Lærdom fra økta:**
+- `.gitattributes` har `merge=union` for CHANGELOG og dette notatet: sjekk at hver oppføring har egen
+  overskrift og riktig versjon etter sammenslåing med main (to økter fikk samme versjonsnummer flere
+  ganger).
+- `npx playwright test` stopper `wrangler dev` på port 8787; start den igjen før egne Playwright-skript.
+- Vannsjekk mot Kartverkets kart (`erVannVed`) gir pålitelige steder i vann/sjø; navn som står skrevet
+  i sjøen må ikke regnes som land (sjekk lyshet, se `sjopynt.js`-historikk).
+- Animasjoner: bruk `translate3d`/`will-change` og unngå `filter` på ting som beveger seg (måken hakket).
+
 ## Oppsummering 2026-12-18: plan for felles artsmeldinger
 
 Sjøfiskene (PR #93) er live i v1.0.257. Eieren vil at arter man får (f.eks. sei på en lyrplass) skal
@@ -472,3 +504,7 @@ Lim inn dette i en ny økt:
 
 > Les `CLAUDE.md` og `docs/sesjonsnotat.md` i `hallgeiro/karmoy-fiskeapp`, og si kort hva som er
 > live, hva som venter på meg og hva du foreslår som neste steg. Følg arbeidsmåten i `CLAUDE.md`.
+> Animasjoner og fisketegninger: `public/arter.js` (tegninger og `ANIMASJON`), `public/ringer.js`
+> (ringer og fiskevak), `public/sjopynt.js` (måker og solglitter), `public/logg.js` (håv, merker,
+> rekord) og fiske-delen av `public/style.css`. Planer som venter: `plans/felles-artsmeldinger.md`
+> og nr. 5–6 i `plans/mindre.md`.
