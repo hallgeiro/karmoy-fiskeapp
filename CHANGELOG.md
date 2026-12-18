@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.236):
+  Måkene ved sjøfiskeplassene har fått fire ulike silhuetter (glideflukt, knekk i albuen, brede
+  seilende vinger og midt i et vingeslag), og de flyr saktere over skjermen (13–18 sekunder). Den
+  første kommer fra siden; står du lenge i ro, kommer hver ny måke fra en annen retning. De kommer
+  fortsatt bare av og til, med ujevne mellomrom.
+
 - **2026.12.18** (v1.0.234):
   Gåstykket til en sjøfiskeplass går nå rundt viker og vann i stedet for rett over dem, på samme måte
   som til fiskevannene (etter Kartverkets kart, ikke merket sti). Eieren fant det ved Stoknes, der

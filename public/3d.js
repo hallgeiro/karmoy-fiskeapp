@@ -634,13 +634,17 @@ let måkeTidtaker3d = null;
 /** Første måke kommer litt etter at kameraet har landet (om lag 1–4 s). */
 const FØRSTE_MÅKE_MS = 2500;
 
+/** Retningen til forrige måke, så neste kommer fra en annen kant (null = første ved denne plassen). */
+let måkeRetning3d = null;
+
 /** Måker over sjøfiskeplassen `v` med ujevne mellomrom, så lenge den er valgt. */
 function planleggMåke3d(v, første = true) {
+	if (første) måkeRetning3d = null;
 	clearTimeout(måkeTidtaker3d);
 	måkeTidtaker3d = setTimeout(
 		() => {
 			if (ringerFor3d !== v.id || ringerAv()) return;
-			if (!kart.isMoving()) slippMåke(kart.getContainer(), kart.project([v.lng, v.lat]));
+			if (!kart.isMoving()) måkeRetning3d = slippMåke(kart.getContainer(), kart.project([v.lng, v.lat]), måkeRetning3d);
 			planleggMåke3d(v, false);
 		},
 		første ? FØRSTE_MÅKE_MS * (0.5 + Math.random()) : måkePause(),
