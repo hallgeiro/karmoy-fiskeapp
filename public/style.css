@@ -172,6 +172,23 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 }
 @media (prefers-reduced-motion: reduce) { .vann-marker .pin-forbud { animation: none; } }
 .vann-marker.selected .pin { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Ringer i vannet (visRinger i app.js): ujevne ringer brer seg ut fra markøren og et par andre
+   steder i vannet når et vann åpnes. --sted-vent forsinker hvert sted. */
+.vann-ringer { pointer-events: none; }
+.vann-ringer span {
+	position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%;
+	border: 2px solid rgba(255, 255, 255, 0.95); box-shadow: 0 0 0 1px rgba(25, 85, 135, 0.55), inset 0 0 0 1px rgba(25, 85, 135, 0.35);
+	opacity: 0; animation: vann-ring var(--ring-tid, 1.5s) cubic-bezier(0.2, 0.6, 0.4, 1) calc(var(--sted-vent, 0s) + var(--ring-vent, 0s)) both;
+}
+/* Ujevne ringer som fra et ekte sluk: ulik størrelse, fart og forsinkelse (eieren 2026-12-18) */
+.vann-ringer span:nth-child(1) { --ring-stor: 2.6; --ring-tid: 1.5s; }
+.vann-ringer span:nth-child(2) { --ring-stor: 3.7; --ring-tid: 2.1s; --ring-vent: 0.22s; border-width: 1.5px; }
+.vann-ringer span:nth-child(3) { --ring-stor: 2; --ring-tid: 1.3s; --ring-vent: 0.7s; }
+@keyframes vann-ring {
+	0% { transform: scale(0.4); opacity: 0.95; }
+	100% { transform: scale(var(--ring-stor, 3)); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .vann-ringer { display: none; } }
 /* Vann brukeren har fisket i: lilla ring rundt markøren */
 .vann-marker.fisket::after { content: ""; position: absolute; inset: -5px; border: 3px solid var(--fisket); border-radius: 50%; pointer-events: none; }
 .fisket-tegn { display: inline-block; width: 14px; height: 14px; border: 3px solid var(--fisket); border-radius: 50%; vertical-align: -3px; }

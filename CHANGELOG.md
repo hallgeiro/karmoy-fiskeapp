@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.18** (v1.0.187):
+  Når du trykker på et vann i kartet, brer ujevne ringer seg ut i vannet, som når et sluk eller en
+  fisk treffer vannflaten: ved markøren og ved et par andre steder i vannet, litt etter hverandre.
+  Stedene velges der Kartverkets kart viser vann, så ringene ikke kommer på land. Uten nett blir
+  det bare ringer ved markøren. Ikke ved redusert bevegelse.
+
 - **2026.12.18** (v1.0.185):
   Slår du rekorden din i en art, feires det under «Største fisk per art» i «Min logg»: en krone
   faller ned og vipper på plass over fisken, en bølge går under den, og «Ny rekord!» spretter inn.
