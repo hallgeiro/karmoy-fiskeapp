@@ -8,7 +8,27 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-18 (slutt på animasjonsøkta)
+## Start her neste sesjon: Oppsummering 2026-12-18 kveld (slutt på tur- og toppøkta)
+
+**Claude: si dette til Hallgeir først, kort.** Økta laget turstier, gåtur, 3D-flyging av turer og
+topper med topptelling. Eieren avsluttet for kvelden. Ingenting venter på svar fra eieren nå.
+
+**Live 2026-12-18 (alt ikke bekreftet av eieren, ikke testet på iPad eller telefon):**
+- Valgt rute følger med til 3D (#83), gåvei til sjøplasser rundt vann og dempet rosa vei i 3D (#86).
+- Turstier: Kartverkets ruter (#91), farger og «Fly stien i 3D» (#104), kommunens turkart (#105).
+- Rydding av koden (#96–#102): regler.js, veivalg.js, infoboks.js, tegnforklaring.js, 3d-lys.js, backup.js.
+- Gåtur fra A til B langs stier, også i 3D (#103).
+- Topper og topptelling (#106, v1.0.288); bare de 50 høyeste haugene, 140 topper (#109, v1.0.294).
+- Telltur/UT.no undersøkt (#107, #108): ingen data å bruke; eieren: «Ikke skriv mail».
+
+**Neste steg (forslag, eieren velger):** test topper, gåtur og turstier på iPad og telefon; stigning
+i gåturen; lagre turer; OpenStreetMap-stier når Overpass virker; felles artsmeldinger (plan venter).
+
+**Lærdom:** SSR-søk med `knr` krever en søkestreng (bokstavsøk); `navneobjekttype` ignoreres.
+UT.no sitt åpne API har bare DNT-hytter; api.ut.no ellers krever innlogging. telltur.no har utgått
+sertifikat (april 2026). Klassenavnet `topp3d` var allerede brukt i 3d.html – sjekk før nye klasser.
+
+## Tidligere: Oppsummering 2026-12-18 (slutt på animasjonsøkta)
 
 **Claude: si dette til Hallgeir først, kort.** Denne økta laget animasjoner, fisketegninger og sjøliv.
 En annen økt rydder nå i koden; les dens oppsummering også, hvis den står over denne.
