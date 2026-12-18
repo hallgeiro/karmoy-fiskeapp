@@ -65,7 +65,7 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
   grunneierlag eller kjøpesteder i konfigurasjonen øverst i
   `scripts/hent-vann.mjs`, kjør `npm run vann:hent` og commit
   `public/data/seed.sql` sammen med endringen. Rediger aldri `seed.sql` for hånd.
-  Grunneierlag og kjøpesteder finnes også i `public/app.js` (`GRUNNEIERLAG`,
+  Grunneierlag og kjøpesteder finnes også i `public/regler.js` (`GRUNNEIERLAG`,
   `KJØPESTEDER`) – hold dem like.
 
 - **Brukerdata skal aldri røres av vanndata.** `seed.sql` dropper og lager bare
