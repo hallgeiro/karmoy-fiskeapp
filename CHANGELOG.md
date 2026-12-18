@@ -8,7 +8,8 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Fiskeartene er tegnet mer naturlig, men fortsatt enkelt: fargeovergang fra mørk rygg til lys buk,
   øye med pupill, gjellelokk og sidelinje, og artstrekk som ørretens røde prikker, laksens kløftede
   hale, røyas oransje buk og hvite finnekanter, gjeddas andenebb-snute, abborens striper og
-  oransje finner, ålens finnekant og karpens skjell og skjeggtråder.
+  oransje finner, ålens finnekant og karpens skjell og skjeggtråder. Finner og haler er avrundet.
+  Stingsild har fått egen tegning med de tre ryggpiggene, bukpigg og beinplater langs sida.
 
 - **2026.12.18** (v1.0.161):
   3D: når du stopper «Fly rundt», blir kameravinkelen stående, så du kan se på vannet og terrenget

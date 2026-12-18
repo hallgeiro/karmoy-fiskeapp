@@ -62,6 +62,7 @@ const FARGER = {
 	abbor: { rygg: "#3f5018", side: "#8b9e3c", buk: "#ebe6bd" },
 	ål: { rygg: "#332d1f", side: "#6d6143", buk: "#cdc192" },
 	karpe: { rygg: "#5e4614", side: "#b48a36", buk: "#efdc98" },
+	stingsild: { rygg: "#36503f", side: "#8ea596", buk: "#eef1ea" },
 	fisk: { rygg: "#2f4c63", side: "#6d8da5", buk: "#e1e9ef" },
 };
 
@@ -140,6 +141,24 @@ const SILHUETT = {
 		<path d="M9.5 30.5 q-3.5 2 -5.5 6.5 M11 31.5 q-1.5 2.5 -2 5" fill="none" stroke="${FARGER.karpe.rygg}" stroke-width="1.1" stroke-linecap="round"/>
 		${hode("M23 13 Q29 25 23.5 40", "M8.3 28.5 L13 29.5")}
 		${øye(17.5, 23.5, 2.5)}`,
+	// Trepigget stingsild: liten, spiss snute, tre frie pigger foran ryggfinnen, bukpigg,
+	// beinplater langs sida og en svært tynn halerot.
+	stingsild: (id) => `${overgang(id, FARGER.stingsild)}
+		${finne("M32.5 14.4 Q35 7 37.2 2.8 Q38 2.2 37.9 3.4 L37.4 14 Z", "#4f6656")}
+		${finne("M45 14 Q47.5 7.5 49.6 3.8 Q50.4 3.2 50.3 4.4 L49.8 14.4 Z", "#4f6656")}
+		${finne("M58 15.6 Q59.6 12.5 61 10.8 Q61.7 10.4 61.6 11.4 L61.6 16.4 Z", "#4f6656")}
+		${finne("M64 17 C68 12.8 75 12.6 80.5 17 Q82.6 18.8 83.8 21 Z", "#4f6656", [[68, 16.5, 69.5, 14], [73, 17.5, 74.5, 14], [78, 19, 79.5, 16.5]])}
+		${finne("M64 33 C68 37.4 75 37.6 80.5 33 Q82.6 31.2 83.8 29.5 Z", "#4f6656", [[68, 33.5, 69.5, 36], [73, 33, 74.5, 36.3]])}
+		${finne("M99.5 24.3 C103.5 21 107.5 18.6 111.6 17.6 Q114.6 17 114.3 20 L113.2 26 L114.3 32 Q114.6 35 111.6 34.4 C107.5 33.4 103.5 31 99.5 27.7 Z", "#5d7666", [[101.5, 25, 112, 19.5], [101.5, 26, 112.5, 26], [101.5, 27, 112, 32.5]], 0.85)}
+		${kropp(id, "M4 26 C8 19 18 15 32 14 C48 13 62 16 74 20 C82 22.5 90 24 100 24.3 L100 27.7 C90 28 82 29.5 74 31 C62 34 48 37 32 37 C18 36.5 8 32 4 26 Z", FARGER.stingsild.rygg)}
+		${[30, 35, 40, 45, 50, 55, 60]
+			.map((x, i) => `<path d="M${x} ${18 + i * 0.3} q1.4 ${7 - i * 0.5} 0 ${14 - i * 1.2}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".7"/>`)
+			.join("")}
+		${sidelinje("M20 24.5 C44 23.6 70 24.4 98 26")}
+		${finne("M37.5 35.6 Q42 38.6 46 42.2 Q47 43.2 45.6 43 Q41.6 40.6 36.6 37.2 Z", "#4f6656")}
+		${finne("M24 30 Q29.5 31.6 33.4 35 Q34.2 36.4 32.4 36 Q27.6 34.6 23.4 32.2 Z", "#8ea596", [[26, 31.4, 31.5, 34.6]])}
+		${hode("M19 17.5 Q24 25.5 19.5 34", "M4.4 26.3 L10 27.3")}
+		${øye(12.5, 23, 2.6)}`,
 	fisk: (id) => `${overgang(id, FARGER.fisk)}
 		${finne("M46 12.5 C48 7.5 53 4.3 57.5 4.4 Q61 4.6 62 7.8 L65 13 Z", "#4a6880", [[51, 12, 53, 6], [56, 12, 58, 5.5]])}
 		${finne("M99 23 C103 19 107 14.5 110 12.8 Q112.6 11.6 112 14.4 L108.5 25 L112 35.6 Q112.6 38.4 110 37.2 C107 35.5 103 31 99 28 Z", "#4a6880", [[101, 24, 110.5, 15], [101, 25.5, 108, 25.5], [101, 27, 110.5, 35]], 0.6)}
@@ -152,12 +171,12 @@ const SILHUETT = {
 };
 
 /** Hovedfarge per art (brukes som currentColor og i fallback) – mellomtoner som synes i lyst og mørkt tema. */
-const FARGE = { ørret: "#8a7340", røye: "#b0563a", laks: "#6d7f8f", gjedde: "#5f7d3a", abbor: "#6f7f2a", ål: "#8a7a5c", karpe: "#a07d2c", fisk: "#4f6f86" };
+const FARGE = { ørret: "#8a7340", røye: "#b0563a", laks: "#6d7f8f", gjedde: "#5f7d3a", abbor: "#6f7f2a", ål: "#8a7a5c", karpe: "#a07d2c", stingsild: "#5f7d6a", fisk: "#4f6f86" };
 
-/** Relativ størrelse: gjedde og laks størst, karpe minst, de andre i midten. */
-const STØRRELSE = { gjedde: 1, laks: 1, ørret: 0.6, røye: 0.6, abbor: 0.6, ål: 0.6, fisk: 0.6, karpe: 0.4 };
+/** Relativ størrelse: gjedde og laks størst, karpe og stingsild minst, de andre i midten. */
+const STØRRELSE = { gjedde: 1, laks: 1, ørret: 0.6, røye: 0.6, abbor: 0.6, ål: 0.6, fisk: 0.6, karpe: 0.4, stingsild: 0.4 };
 
-const ALIAS = { aure: "ørret", "sjøørret": "laks", "sjøaure": "laks", "regnbueørret": "ørret", "røyr": "røye", "ål": "ål", "al": "ål" };
+const ALIAS = { "trepigget stingsild": "stingsild", "nipigget stingsild": "stingsild", aure: "ørret", "sjøørret": "laks", "sjøaure": "laks", "regnbueørret": "ørret", "røyr": "røye", "ål": "ål", "al": "ål" };
 
 /** Hvilken silhuett passer arten? Ukjente arter får en generell fisk. */
 export function silhuettNøkkel(art) {
@@ -175,10 +194,10 @@ export function silhuettNøkkel(art) {
 // dem, så de synes aldri i lister uten animasjon.
 
 /** Animasjon per silhuett: hopp, flue (snapper etter flue), lur (gjedde), bobler eller svøm. */
-const ANIMASJON = { laks: "hopp", ørret: "flue", abbor: "flue", gjedde: "lur", røye: "bobler", karpe: "bobler", ål: "bobler", fisk: "svøm" };
+const ANIMASJON = { laks: "hopp", ørret: "flue", abbor: "flue", gjedde: "lur", røye: "bobler", karpe: "bobler", ål: "bobler", stingsild: "svøm", fisk: "svøm" };
 
 /** Munnen (x, y i viewBox) per silhuett: der fluen forsvinner og boblene starter. */
-const MUNN = { ørret: [4, 26], røye: [4, 26], laks: [4, 26], gjedde: [2, 25], abbor: [6, 28], ål: [2, 25], karpe: [8, 28], fisk: [6, 26] };
+const MUNN = { ørret: [4, 26], røye: [4, 26], laks: [4, 26], gjedde: [2, 25], abbor: [6, 28], ål: [2, 25], karpe: [8, 28], stingsild: [4, 26], fisk: [6, 26] };
 
 const VANNFARGE = "#4a90c2";
 
