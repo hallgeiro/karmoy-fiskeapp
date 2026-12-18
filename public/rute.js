@@ -137,7 +137,7 @@ export function gangMinutter(km) {
 }
 
 /** «ca. 50 min å gå» eller «ca. 1 t 25 min å gå». */
-function gangtidTekst(km) {
+export function gangtidTekst(km) {
 	const min = gangMinutter(km);
 	if (min < 60) return `ca. ${min} min å gå`;
 	const rest = min % 60;

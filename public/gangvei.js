@@ -13,12 +13,20 @@ const GANG_ZOOM = 15;
 const GANG_ZOOM_GROV = 14;
 /** Større område (piksler på lengste side) enn dette på GANG_ZOOM gir GANG_ZOOM_GROV. */
 const MAKS_SIDE_PX = 900;
+/** Gåturer (gatur.js) kan være lange: større enn dette på GANG_ZOOM_GROV gir GANG_ZOOM_GROVEST. */
+const MAKS_SIDE_GROV_PX = 2400;
+const GANG_ZOOM_GROVEST = 13;
 /** Kant rundt start og mål (meter), så veien kan gå litt utenom. */
 const KANT_M = 300;
-/** Kostnad per piksel: sti og vei 1, terreng uten sti litt tyngre, myr tyngst. */
-const KOST_STI = 1;
-const KOST_TERRENG = 1.6;
-const KOST_MYR = 2.2;
+/**
+ * Kostnad per piksel. Veien til vannet (rutevalg): sti og vei 1, terreng litt tyngre, myr tyngst.
+ * Gåturer (eieren 2026-12-18: «på stier»): stier billigere enn vei, terreng og myr mye tyngre, og
+ * Kartverkets merkede turstier (turer.json) billigst, så turen følger dem der de finnes.
+ */
+export const KOST_RUTE = { sti: 1, vei: 1, terreng: 1.6, myr: 2.2, merket: 1 };
+export const KOST_GÅTUR = { sti: 0.8, vei: 1.2, terreng: 2.6, myr: 3.6, merket: 0.6 };
+/** Røde piksler med minst så mange røde naboer (av 8) er bred vei (riksvei), ellers sti. */
+const BRED_VEI_NABOER = 6;
 /** Tynne streker over vann (kraftledninger, tekst) er stengt: vann på begge sider innen så mange piksler. */
 const TYNN_PX = 2;
 /** Leter så langt (piksler) etter vann når midtpunktet av vannet ikke er vann i kartet. */
@@ -51,14 +59,24 @@ function erMyrPiksel(r, g, b) {
  * med vann på begge sider (kraftledning over vannet, bokstaver) regnes som vann, så veien ikke går
  * over vannet langs dem. Stier gjøres én piksel bredere, for de er stiplet.
  */
-export function lagKostkart(rgba, bredde, høyde) {
+export function lagKostkart(rgba, bredde, høyde, k = KOST_RUTE) {
 	const n = bredde * høyde;
 	const vann = new Uint8Array(n);
 	const kost = new Float32Array(n);
+	const rød = Uint8Array.from({ length: n }, (_, p) => (erStiPiksel(rgba[p * 4], rgba[p * 4 + 1], rgba[p * 4 + 2]) ? 1 : 0));
 	for (let p = 0; p < n; p++) {
 		const [r, g, b] = [rgba[p * 4], rgba[p * 4 + 1], rgba[p * 4 + 2]];
 		vann[p] = erVannPiksel(r, g, b, false) ? 1 : 0;
-		kost[p] = erStiPiksel(r, g, b) || erVeiPiksel(r, g, b) ? KOST_STI : erMyrPiksel(r, g, b) ? KOST_MYR : KOST_TERRENG;
+		if (rød[p]) {
+			// Riksveier er brede røde bånd; stiene er tynne, stiplede streker
+			const x = p % bredde;
+			let naboer = 0;
+			for (const d of [-bredde - 1, -bredde, -bredde + 1, -1, 1, bredde - 1, bredde, bredde + 1]) {
+				const q = p + d;
+				if (q >= 0 && q < n && Math.abs((q % bredde) - x) <= 1 && rød[q]) naboer++;
+			}
+			kost[p] = naboer >= BRED_VEI_NABOER ? k.vei : k.sti;
+		} else kost[p] = erVeiPiksel(r, g, b) ? k.vei : erMyrPiksel(r, g, b) ? k.myr : k.terreng;
 	}
 	const hindring = Uint8Array.from(vann);
 	const erVann = (x, y) => x >= 0 && y >= 0 && x < bredde && y < høyde && vann[y * bredde + x] === 1;
@@ -77,11 +95,11 @@ export function lagKostkart(rgba, bredde, høyde) {
 		}
 	}
 	// Stiplede stier: naboene til en sti-piksel er også sti
-	const sti = Uint8Array.from({ length: n }, (_, p) => (erStiPiksel(rgba[p * 4], rgba[p * 4 + 1], rgba[p * 4 + 2]) ? 1 : 0));
+	const sti = rød;
 	for (let y = 0; y < høyde; y++) {
 		for (let x = 0; x < bredde; x++) {
 			const p = y * bredde + x;
-			if (sti[p] || (x > 0 && sti[p - 1]) || (x < bredde - 1 && sti[p + 1]) || (y > 0 && sti[p - bredde]) || (y < høyde - 1 && sti[p + bredde])) kost[p] = Math.min(kost[p], KOST_STI);
+			if (sti[p] || (x > 0 && sti[p - 1]) || (x < bredde - 1 && sti[p + 1]) || (y > 0 && sti[p - bredde]) || (y < høyde - 1 && sti[p + bredde])) kost[p] = Math.min(kost[p], k.sti);
 		}
 	}
 	return { hindring, kost };
@@ -130,6 +148,17 @@ function nærmesteLand(hindring, bredde, høyde, x, y) {
 				if (nx >= 0 && ny >= 0 && nx < bredde && ny < høyde && !hindring[ny * bredde + nx]) return ny * bredde + nx;
 			}
 		}
+	}
+	return -1;
+}
+
+/** Første piksel på land langs linja fra `fra` mot `mot` ({ x, y }); -1 når det ikke finnes. */
+function landMot(hindring, bredde, høyde, fra, mot) {
+	const steg = Math.ceil(Math.hypot(mot.x - fra.x, mot.y - fra.y));
+	for (let i = 0; i <= steg; i++) {
+		const x = Math.round(fra.x + ((mot.x - fra.x) * i) / (steg || 1));
+		const y = Math.round(fra.y + ((mot.y - fra.y) * i) / (steg || 1));
+		if (x >= 0 && y >= 0 && x < bredde && y < høyde && !hindring[y * bredde + x]) return y * bredde + x;
 	}
 	return -1;
 }
@@ -187,10 +216,13 @@ class Haug {
  * selve punktet `mål` (nærmeste land), som for en sjøfiskeplass på land ved sjøen. Gir pikslene langs
  * veien fra start til målet, eller null når det ikke kan nås (eller start er i vann).
  */
-export function finnGangvei(rgba, bredde, høyde, start, mål, { tilPunkt = false } = {}) {
-	const { hindring, kost } = lagKostkart(rgba, bredde, høyde);
+export function finnGangvei(rgba, bredde, høyde, start, mål, { tilPunkt = false, kostnader = KOST_RUTE, merket = null } = {}) {
+	const { hindring, kost } = lagKostkart(rgba, bredde, høyde, kostnader);
+	// Merkede turstier (piksler fra turer.json) er billigst, men aldri over vann
+	if (merket) for (let p = 0; p < merket.length; p++) if (merket[p] && !hindring[p]) kost[p] = Math.min(kost[p], kostnader.merket);
 	// Veien slutter ofte på en demning eller langs vannet; start da på nærmeste land
-	const s = nærmesteLand(hindring, bredde, høyde, start.x, start.y);
+	// Starter du i et vann (et vann du har vært innom), går veien ut på land i retning målet
+	const s = nærmesteLand(hindring, bredde, høyde, start.x, start.y) >= 0 ? nærmesteLand(hindring, bredde, høyde, start.x, start.y) : landMot(hindring, bredde, høyde, start, mål);
 	if (s < 0) return null;
 	const punkt = tilPunkt ? nærmesteLand(hindring, bredde, høyde, mål.x, mål.y) : -1;
 	if (tilPunkt && punkt < 0) return null;
@@ -256,6 +288,30 @@ export function forenkle(punkter, tol = FORENKLE_PX) {
 	return [...forenkle(punkter.slice(0, i + 1), tol).slice(0, -1), ...forenkle(punkter.slice(i), tol)];
 }
 
+/**
+ * Maske over kartbildet der linjene `stier` ([[lng, lat], …]) går, tre piksler brede. `tilPx` gjør et
+ * punkt om til { x, y } i bildet.
+ */
+function tegnStier(stier, bredde, høyde, tilPx) {
+	const maske = new Uint8Array(bredde * høyde);
+	const sett = (x, y) => {
+		for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+			const [xx, yy] = [x + dx, y + dy];
+			if (xx >= 0 && yy >= 0 && xx < bredde && yy < høyde) maske[yy * bredde + xx] = 1;
+		}
+	};
+	for (const linje of stier) {
+		for (let i = 1; i < linje.length; i++) {
+			const a = tilPx(linje[i - 1]);
+			const b = tilPx(linje[i]);
+			const steg = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)));
+			if ((a.x < -steg && b.x < -steg) || (a.y < -steg && b.y < -steg) || (a.x > bredde + steg && b.x > bredde + steg) || (a.y > høyde + steg && b.y > høyde + steg)) continue;
+			for (let s = 0; s <= steg; s++) sett(Math.round(a.x + ((b.x - a.x) * s) / steg), Math.round(a.y + ((b.y - a.y) * s) / steg));
+		}
+	}
+	return maske;
+}
+
 /** Verdenspiksel (flate Web Mercator-koordinater) for [lng, lat] på zoom z. */
 function verdenPx([lng, lat], z) {
 	const n = 2 ** z * FLIS_PX;
@@ -282,15 +338,28 @@ function meterPerPx(z, lat) {
  * vannet ikke kan nås. Med `tilPunkt` går veien til selve punktet `vann` (en sjøfiskeplass på land).
  * Henter kartrutene i området fra Kartverket (de samme som kartet viser).
  */
-export async function gangveiTil(fra, vann, { tilPunkt = false } = {}) {
+export function gangveiTil(fra, vann, { tilPunkt = false } = {}) {
+	return gangveiMellom(fra, vann, { tilVann: !tilPunkt });
+}
+
+/**
+ * Gangvei mellom to punkter [lng, lat] i Kartverkets kart (også for gåturer, gatur.js). Med `tilVann`
+ * er målet land ved vannet som `til` ligger i; ellers selve punktet. Ligger `fra` i et vann, går
+ * veien ut på land mot målet. Lange strekninger regnes på et grovere zoomnivå. Gir { linje, km }
+ * eller null.
+ */
+export async function gangveiMellom(fra, til, { tilVann = false, kostnader = KOST_RUTE, stier = null } = {}) {
+	const vann = til;
+	const tilPunkt = !tilVann;
 	const lat = (fra[1] + vann[1]) / 2;
-	let z = GANG_ZOOM;
 	const side = (zz) => {
 		const a = verdenPx(fra, zz);
 		const b = verdenPx(vann, zz);
 		return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) + (2 * KANT_M) / meterPerPx(zz, lat);
 	};
+	let z = GANG_ZOOM;
 	if (side(z) > MAKS_SIDE_PX) z = GANG_ZOOM_GROV;
+	if (side(z) > MAKS_SIDE_GROV_PX) z = GANG_ZOOM_GROVEST;
 	const a = verdenPx(fra, z);
 	const b = verdenPx(vann, z);
 	const kant = KANT_M / meterPerPx(z, lat);
@@ -309,10 +378,13 @@ export async function gangveiTil(fra, vann, { tilPunkt = false } = {}) {
 		for (let r = 0; r < FLIS_PX; r++) rgba.set(data[i].subarray(r * FLIS_PX * 4, (r + 1) * FLIS_PX * 4), ((oy + r) * bredde + ox) * 4);
 	});
 	const lokal = (p) => ({ x: Math.round(p.x - x0 * FLIS_PX), y: Math.round(p.y - y0 * FLIS_PX) });
-	const vei = finnGangvei(rgba, bredde, høyde, lokal(a), lokal(b), { tilPunkt });
+	const merket = stier ? tegnStier(stier, bredde, høyde, (p) => lokal(verdenPx(p, z))) : null;
+	const vei = finnGangvei(rgba, bredde, høyde, lokal(a), lokal(b), { tilPunkt, kostnader, merket });
 	if (!vei) return null;
 	const linje = forenkle(vei).map((p) => lengdeBredde({ x: p.x + x0 * FLIS_PX, y: p.y + y0 * FLIS_PX }, z));
-	linje[0] = fra;
+	// Startpunktet selv, når veien begynner like ved (ikke midt i et vann man har vært innom)
+	const start = lokal(a);
+	if (Math.hypot(vei[0].x - start.x, vei[0].y - start.y) <= START_SØK_PX) linje[0] = fra;
 	if (tilPunkt) linje[linje.length - 1] = vann;
 	let piksler = 0;
 	for (let i = 1; i < vei.length; i++) piksler += Math.hypot(vei[i].x - vei[i - 1].x, vei[i].y - vei[i - 1].y);

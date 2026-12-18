@@ -33,6 +33,9 @@
 			<svg class="ikon-flyfoto" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 16l5-5 4 4 3-3 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.8" fill="currentColor"/></svg>
 			<svg class="ikon-kart" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" hidden><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
 		</button>
+		<button id="gatur-knapp" class="round-btn" aria-label="Lag en gåtur" title="Gåtur" aria-pressed="false">
+			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="13" cy="4" r="2" fill="currentColor"/><path d="M10 21l2-6 3 3v3 M12 15l-1-5 3-2 2 3 3 1 M11 10l-3 2-1 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+		</button>
 	</div>
 
 	<section id="legend" class="legend" hidden aria-labelledby="legend-title">
@@ -92,6 +95,8 @@
 			<dd><a href="https://vannstand.kartverket.no/tideapi_no.html" target="_blank" rel="noopener">Kartverkets vannstandstjeneste</a> (CC BY 4.0): beregnet tidevann for hver sjøplass. Koordinatene til plassen sendes til Kartverket. Siste svar lagres på telefonen.</dd>
 			<dt>Turstier (tillegg)</dt>
 			<dd>Merkede fotruter fra <a href="https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63" target="_blank" rel="noopener">Kartverkets turrutebase</a> (© Kartverket, CC BY 4.0): navn, lengde, gradering og hvem som vedlikeholder stien. Stiene meldes inn av lag og foreninger, og ikke alle stier på Karmøy er med. Lagres på telefonen. Turforslag fra UT.no og kommunens turkart vises ikke i appen, bare som lenker.</dd>
+			<dt>Gåtur</dt>
+			<dd>Gangveien regnes i telefonen ut fra fargene i Kartverkets topografiske kart (stier, veier, myr og vann) og Kartverkets merkede turstier (CC BY 4.0). Ingenting sendes til noen tjeneste. Det er et forslag ut fra kartet, ikke en merket rute; høydeforskjeller er ikke med. Gangtiden er regnet med 3,5 km/t.</dd>
 			<dt>Veien til vannet</dt>
 			<dd>Kjørerute fra <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> (ArcGIS routing). Startstedet ditt sendes til Esri for å regne ut veien; veien lagres ikke. Appen henter ruter til flere sider av vannet og viser den raskeste med kjøring og gange regnet sammen; «Annen rute» viser de andre, og «Fly veien i 3D» viser ruta du har valgt i 3D. Det stiplede stykket i terrenget er en rett linje når den ikke krysser vann. Går den over et annet vann, finner appen en gangvei rundt i Kartverkets kart (stier og veier foretrekkes, myr unngås); det er et forslag ut fra kartet, ikke en merket sti, og høydeforskjeller er ikke med. Stykket slutter ved vannkanten i Kartverkets kart. Gangtiden er regnet med 3,5 km/t, som er <a href="https://www.dnt.no/en/Trips/Tips-and-tricks/articles/calculate-walking-time-on-a-mountain-hike/" target="_blank" rel="noopener">DNTs tommelfingerregel</a> for sti, uten pauser og stigning. Uten sti tar det ofte lengre. Vises bare med nett.</dd>
 			<dt>Vann og tjern</dt>
@@ -150,6 +155,7 @@
 
 	<!-- Veien til vannet: side, samlet tid og gangtid til veien skjules -->
 	<section id="rute-boks" class="rute-boks" aria-label="Veien til vannet" aria-live="polite" hidden></section>
+	<section id="gatur-boks" class="rute-boks gatur-boks" aria-label="Gåtur" aria-live="polite" hidden></section>
 
 	<div id="toast" class="toast" role="status" hidden></div>
 
