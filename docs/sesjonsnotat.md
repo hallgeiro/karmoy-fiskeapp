@@ -13,7 +13,10 @@ oppdatert.
 **Gjort (gren `claude/ringer-3d`, v1.0.195):** valget av steder i vannet er flyttet til en felles modul
 `public/ringer.js` (`finnRingSteder`, også i `SHELL_FILES`). Kartet (`visRinger` i `app.js`) og 3D
 (`visRinger3d` i `3d.js`) bruker den. I 3D vises ringene når kameraet står stille (første `idle`, og
-`moveend` etter `velgVann`), som MapLibre-markører med `pitchAlignment: "map"`.
+`moveend` etter `velgVann`), som MapLibre-markører med `pitchAlignment: "map"`. Etter eierens
+tilbakemelding (for store, gikk inn på land, kunne være saktere): mindre og saktere ringer i
+`3d.css` (`RINGER_3D_TID` 4 s), steder regnet langs bakken (`bakkePunkt`) og sjekket for vann ut
+til ringens kant (`kant` i `finnRingSteder`).
 **Ringer i kartet (PR #73)** er live i v1.0.194, ikke bekreftet av eieren ennå.
 **Testet:** `npx vitest run` (122), `npx playwright test` (22), egne Playwright-kjøringer på
 iPhone-størrelse i lys og mørk modus for kartet og 3D (tre steder i Aksnesvatnet, konsollen uten

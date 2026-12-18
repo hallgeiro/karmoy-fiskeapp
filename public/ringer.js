@@ -30,18 +30,26 @@ export const ringerAv = () => matchMedia("(prefers-reduced-motion: reduce)").mat
  * Finn opptil RINGER_VENT.length steder i samme vann som `senter` ([lng, lat]) for flere ringer.
  * `tilLngLat(dx, dy)` gjør om en forskyvning i skjermpiksler fra senteret til [lng, lat] i kartet
  * slik det står (eller skal stå) når ringene vises. Både stedet og punktet midt mellom det og
- * senteret må være vann, så ringene ikke havner i sjøen eller i et nabovann like ved. Gir [] når
- * kartet ikke kan hentes (uten nett).
+ * senteret må være vann, så ringene ikke havner i sjøen eller i et nabovann like ved. Med `kant`
+ * (piksler) må også fire punkter så langt ut fra stedet være vann, så ringene ikke brer seg inn på
+ * land (brukes i 3D). Gir [] når kartet ikke kan hentes (uten nett).
  */
-export async function finnRingSteder(senter, tilLngLat) {
-	const kandidater = Array.from({ length: RINGER_KANDIDATER }, () => {
+export async function finnRingSteder(senter, tilLngLat, { kant = 0, minPx = RINGER_AVSTAND_MIN_PX, maksPx = RINGER_AVSTAND_MAKS_PX, antall = RINGER_KANDIDATER } = {}) {
+	const kandidater = Array.from({ length: antall }, () => {
 		const vinkel = Math.random() * 2 * Math.PI;
-		const px = RINGER_AVSTAND_MIN_PX + Math.random() * (RINGER_AVSTAND_MAKS_PX - RINGER_AVSTAND_MIN_PX);
-		return tilLngLat(Math.cos(vinkel) * px, Math.sin(vinkel) * px);
+		const px = minPx + Math.random() * (maksPx - minPx);
+		const dx = Math.cos(vinkel) * px;
+		const dy = Math.sin(vinkel) * px;
+		const kanter = kant ? [[kant, 0], [-kant, 0], [0, kant], [0, -kant]].map(([kx, ky]) => tilLngLat(dx + kx, dy + ky)) : [];
+		return { sted: tilLngLat(dx, dy), kanter };
 	});
 	const vannVed = (p) => erVannVed(p, RINGER_SJEKK_ZOOM).catch(() => null);
+	const alleVann = async (punkter) => (await Promise.all(punkter.map(vannVed))).every(Boolean);
 	const erVann = await Promise.all(
-		kandidater.map(async ([lng, lat]) => (await vannVed([lng, lat])) && (await vannVed([(lng + senter[0]) / 2, (lat + senter[1]) / 2]))),
+		kandidater.map(({ sted: [lng, lat], kanter }) => alleVann([[lng, lat], [(lng + senter[0]) / 2, (lat + senter[1]) / 2], ...kanter])),
 	);
-	return kandidater.filter((_, i) => erVann[i]).slice(0, RINGER_VENT.length);
+	return kandidater
+		.filter((_, i) => erVann[i])
+		.map((k) => k.sted)
+		.slice(0, RINGER_VENT.length);
 }
