@@ -230,6 +230,23 @@ export function retning(a, b) {
 }
 
 /**
+ * Kameraretningen ved hvert punkt for «Fly veien»: retningen mot punktet `seFram` steg fram, men
+ * kameraet snur bare når den har endret seg mer enn `terskel` grader siden forrige sving. Da følger
+ * det hovedretningen og ikke hver lille sving i veien (eieren 2026-12-18).
+ */
+export function hovedKurs(punkter, seFram, terskel) {
+	const sist = punkter.length - 1;
+	let kurs = null;
+	return punkter.map((p, i) => {
+		const mål = retning(p, punkter[Math.min(i + seFram, sist)]);
+		if (i === sist && kurs !== null) return kurs;
+		const forskjell = kurs === null ? Infinity : Math.abs(((mål - kurs + 540) % 360) - 180);
+		if (forskjell > terskel) kurs = mål;
+		return kurs;
+	});
+}
+
+/**
  * Punkter med jevn avstand (`stegM` meter) langs en linje av [lng, lat], med første og siste
  * punkt. Brukes til «Fly veien», så kameraet beveger seg like fort langs hele veien.
  */

@@ -13,6 +13,7 @@ import { fisketidKortHtml, visFisketider } from "/fisketider.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
 import { SJØ_KILDER, lastSjøplasser, sjøInfoHtml, sjøReglerHtml } from "/sjofiske.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
+import { TUR_FARGE, TUR_KANT, lagreVisTurer, lastTurer, punkterFor, turInfoHtml, turLenkerHtml, turNavn, visTurerValgt } from "/turer.js";
 import {
 	antallFor, eksporterBackup, erfaringerHtml, fangsterHtml, importerBackup, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -465,6 +466,10 @@ function visTegnforklaring(vann) {
 		<span class="pin pin-sjo"></span>
 		<span>Sjøfiske fra land<small>Tillegg: kommunens sjøfiskeplasser${sjøPlasser.length ? ` (${sjøPlasser.length})` : ""}</small></span>
 		<span class="filter-tegn" aria-hidden="true"></span></button></li>`;
+	const turRad = `<li class="legend-tur"><button type="button" data-tur aria-pressed="${visTurer}">
+		<span class="pin pin-tur"></span>
+		<span>Turstier<small>Tillegg: merkede stier fra Kartverket</small></span>
+		<span class="filter-tegn" aria-hidden="true"></span></button></li>`;
 	$("#legend-list").innerHTML =
 		rader
 			.map(
@@ -473,7 +478,7 @@ function visTegnforklaring(vann) {
 					<span>${r.navn}<small>${r.info} (${antall[r.id] ?? 0})</small></span>
 					<span class="filter-tegn" aria-hidden="true"></span></button></li>`,
 			)
-			.join("") + `<li class="legend-hint">Trykk på en rad for å skjule eller vise den på kartet.</li>` + sjøRad;
+			.join("") + `<li class="legend-hint">Trykk på en rad for å skjule eller vise den på kartet.</li>` + sjøRad + turRad;
 
 	// Arter som finnes i dataene, flest vann først. Vann uten kjente arter har ingen art å velge.
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt.
@@ -498,6 +503,7 @@ function visTegnforklaring(vann) {
 
 $("#legend").addEventListener("click", (e) => {
 	if (e.target.closest("[data-sjo]")) return veksleSjø();
+	if (e.target.closest("[data-tur]")) return veksleTurer();
 	const rad = e.target.closest("[data-filter]");
 	const art = e.target.closest("[data-art]");
 	if (rad) skjulte.has(rad.dataset.filter) ? skjulte.delete(rad.dataset.filter) : skjulte.add(rad.dataset.filter);
@@ -631,6 +637,94 @@ async function visRinger(v) {
 	planleggVak(v);
 }
 
+// ---------- Turstier (tillegg, se turer.js) ----------
+let visTurer = visTurerValgt();
+let turData = null;
+let turLag = null;
+let valgtTur = null;
+/** Usynlig bred strek over hver sti, så den er lett å treffe med fingeren. */
+const TUR_TREFF_PX = 18;
+const TUR_BREDDE = 3;
+const TUR_VALGT_BREDDE = 5;
+/** Korte stier zoomes ikke lenger inn enn dette (Kartverkets kart blir uskarpt over zoom 17). */
+const TUR_MAKS_ZOOM = 16;
+
+/** Tegner turstiene i kartet etter `visTurer`; den valgte ruta (`valgtTur`) tegnes tykkere. */
+async function tegnTurer() {
+	turLag?.remove();
+	turLag = null;
+	if (!visTurer) return;
+	turData ??= await lastTurer();
+	if (!turData) return toast("Turstiene hentes fra nettet. Prøv igjen når du har dekning.");
+	const valgte = new Set(valgtTur === null ? [] : turData.ruter.filter((r) => r.deler.includes(valgtTur) && (r.navn || r.deler.length === 1)).flatMap((r) => r.deler));
+	if (valgtTur !== null && !valgte.size) valgte.add(valgtTur);
+	const deler = [];
+	turData.deler.forEach((d, i) => {
+		const linje = d.linje.map(([lng, lat]) => [lat, lng]);
+		const bredde = valgte.has(i) ? TUR_VALGT_BREDDE : TUR_BREDDE;
+		deler.push(L.polyline(linje, { color: TUR_KANT, weight: bredde + 3, opacity: 0.85, interactive: false }));
+		deler.push(L.polyline(linje, { color: TUR_FARGE, weight: bredde, interactive: false }));
+		deler.push(
+			L.polyline(linje, { color: TUR_FARGE, weight: TUR_TREFF_PX, opacity: 0, className: "tur-treff" })
+				.bindTooltip(turNavn(turData, i), { sticky: true })
+				.on("click", (e) => {
+					L.DomEvent.stopPropagation(e);
+					åpneTur(i);
+				}),
+		);
+	});
+	turLag = L.layerGroup(deler).addTo(map);
+}
+
+/** Tegner turstiene uten utheving når en tursti ikke lenger er åpen. */
+function avvelgTur() {
+	if (valgtTur === null) return;
+	valgtTur = null;
+	tegnTurer();
+}
+
+async function veksleTurer() {
+	visTurer = !visTurer;
+	lagreVisTurer(visTurer);
+	if (!visTurer) valgtTur = null;
+	await tegnTurer();
+	visTegnforklaring(alleVann);
+}
+
+/** Infoboksen for en tursti: rutene den hører til (Kartverket), lenker og «Se i 3D». */
+function åpneTur(i) {
+	åpentVann = null;
+	arkBilder.frigi();
+	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend"]) lukkPanel(panel);
+	const forrige = valgtId;
+	valgtId = null;
+	oppfrisk(forrige);
+	valgtTur = i;
+	tegnTurer();
+	const punkter = punkterFor(turData, i);
+	const midt = punkter[Math.floor(punkter.length / 2)];
+	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${midt[1]}&lon=${midt[0]}`;
+	$("#sheet-content").innerHTML = `
+		<h2>${esc(turNavn(turData, i))}</h2>
+		${turInfoHtml(turData, i)}
+		<div class="actions">
+			<a href="/3d.html?tur=${i}" data-se-3d>Se i 3D</a>
+			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
+			${turLenkerHtml()}
+			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
+		</div>`;
+	const sheet = $("#sheet");
+	sheet.hidden = false;
+	sheet.scrollTop = 0;
+	const bred = matchMedia("(min-width: 720px)").matches;
+	map.flyToBounds(
+		L.latLngBounds(punkter.map(([lng, lat]) => [lat, lng])),
+		// Infoboksen ligger til venstre på bred skjerm og nederst på mobil
+		bred ? { paddingTopLeft: [460, 60], paddingBottomRight: [60, 60], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 } : { paddingTopLeft: [30, 70], paddingBottomRight: [30, sheet.offsetHeight + 30], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 },
+	);
+	history.replaceState(null, "", `#tur-${i}`);
+}
+
 // ---------- Sjøfiske fra land (tillegg, se sjofiske.js) ----------
 const SJØ_NØKKEL = "vis-sjofiske";
 let visSjø = false;
@@ -681,6 +775,7 @@ document.addEventListener("click", (e) => {
 });
 
 function åpneSjø(p, fane = "info") {
+	avvelgTur();
 	åpentVann = p;
 	arkBilder.frigi();
 	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend"]) lukkPanel(panel);
@@ -771,6 +866,7 @@ async function visFane(fane) {
 }
 
 function åpneVann(v, fane = "info") {
+	avvelgTur();
 	åpentVann = v;
 	arkBilder.frigi();
 	lukkPanel("#logg");
@@ -873,6 +969,7 @@ function lukkVann() {
 	const forrige = valgtId;
 	valgtId = null;
 	oppfrisk(forrige);
+	avvelgTur();
 	history.replaceState(null, "", location.pathname);
 }
 
@@ -1148,6 +1245,14 @@ async function init() {
 	oppdaterBackupVarsel();
 
 	await tegnSjø();
+	// Fra 3D («tilbake» fra en tursti): vis turstiene og åpne stien
+	const tur = location.hash.match(/^#tur-(\d+)$/);
+	if (tur && !visTurer) {
+		visTurer = true;
+		lagreVisTurer(true);
+	}
+	await tegnTurer();
+	if (tur && turData?.deler[Number(tur[1])]) åpneTur(Number(tur[1]));
 	visTegnforklaring(vann);
 	const m = location.hash.match(/^#vann-([a-z0-9-]+)$/);
 	if (m && lag.has(m[1])) åpneVann(lag.get(m[1]).vann);

@@ -1,6 +1,6 @@
 # Turer og topper: turstier, gåtur fra A til B, og ruta i 3D
 
-> **Status: PLANLAGT – 2026-12-18.** Venter på eieren. Ingenting er bygget.
+> **Status: PÅGÅR – 2026-12-18.** Del A er gjort (v1.0.250). B, C og D venter på eieren.
 
 ## Hva eieren ønsker (2026-12-18)
 
@@ -26,7 +26,18 @@ Ferskvannsfiske er fortsatt hovedsaken. Turer blir et tillegg som slås på i te
 
 ## Forslag, i den rekkefølgen jeg ville gjort dem
 
-### A. Turstier som tillegg i kartet (liten–middels)
+### A. Turstier som tillegg i kartet og i 3D – GJORT (v1.0.250)
+Slik det ble: `npm run tur:hent` (`scripts/hent-turer.mjs`) henter `app:Fotrute` fra Turrutebasen,
+filtrerer på kommunegrensa (Kartverkets kommuneinfo) og skriver `public/data/turer.json`: 312 stibiter
+(61 km) og 13 ruter (12 med navn). Ruter med samme navn og ulike rutenummer slås sammen. «Turstier»
+i tegnforklaringen (`vis-turer`, huskes), oransje linjer, infoboks med navn, lengde, gradering,
+vedlikehold og hva stien går på, og lenker til kommunens turkart, UT.no og kommunens turside.
+`#tur-<nr>` åpner en sti. 3D viser stiene når tillegget er på, og `3d.html?tur=<nr>` viser hele ruta
+med navnet øverst. Kodene er lest i WFS-skjemaet (DescribeFeatureType): G grønn/enkel, B blå/middels,
+R rød/krevende; S og I står uten forklaring og vises som «ikke oppgitt». Ingen sti på Karmøy er
+merket som trimløype i Turrutebasen.
+
+Det opprinnelige forslaget:
 - Ny rad i tegnforklaringen: «Turstier (Kartverket)», av som standard, huskes på enheten (som sjøfiske).
 - Kartverkets fotruter tegnes som linjer i en egen farge. Trykk på en sti: navn, lengde, merking,
   gradering og hvem som vedlikeholder den, og «Kilde: Kartverket, Turrutebasen».
@@ -59,6 +70,15 @@ Ferskvannsfiske er fortsatt hovedsaken. Turer blir et tillegg som slås på i te
   merket «beregnet».
 - «Jeg har vært her» med dato, lagret på enheten (ny brukertabell, med i backup). Dine topper
   vises annerledes enn kildedataene, og telles i Min logg. Ingen kopi fra Stikk UT! eller Peakbook.
+
+## Trim- og joggeløyper (sjekket 2026-12-18, eieren spurte)
+- **Strava, Komoot, Garmin, AllTrails, Wikiloc, Outdooractive:** ingen åpen lisens; Stravas API-regler
+  forbyr å vise andres data. Komoot har en løpeguide for Karmøy (ca. 40 turer, mest asfalt). Bare lenker.
+- **Lysløyper** nevnes i tekst for Bjørgene (Torvastad, 3,6 km) og Liarlund/Stangelandsmarka, men ingen
+  kilde med åpen lisens har linjene. Kommunens nettsted har ingen treff på «lysløype».
+- **OpenStreetMap** (`lit=yes`, `route=running`/`fitness_trail`) er ikke sjekket: Overpass svarte ikke
+  fra skyøkta. Kan vises (ODbL) hvis det finnes.
+- Ikke kall noe trimløype eller lysløype uten at kilden sier det.
 
 ## Ukjent før start
 - Vilkår for kommunens kartlag (`wms.gisline.no/wms-Karmoy`). Kan eieren spørre kommunen?
