@@ -11,6 +11,16 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   ut til kanten av ringene, så de ikke går inn på land. Ikke ved sjøfiskeplassene, og ikke ved
   redusert bevegelse.
 
+  Sjøfiskeplassene ligger nå der kommunens kart viser dem. Omregningen fra kommunens kart bommet
+  jevnt, opptil rundt 120 m mot nord, så noen plasser lå ute i sjøen eller midt på en holme
+  (Mortholmen Ytre lå i sjøen ved siden av holmen, ikke på sørvestspissen). Nå er hver plass rettet
+  ved å legge kysten i kommunens kart over Kartverkets kyst rundt plassen, og plasser som havnet like
+  utenfor land, er flyttet inn til land.
+
+- **2026.12.18** (v1.0.198):
+  Sjøfiskeplassene og sjøartene står bare i loggskjemaet når «Sjøfiske fra land» er slått på i
+  Tegnforklaringen. Fangster du alt har logget på en sjøplass, kan fortsatt redigeres og vises.
+
 - **2026.12.18** (v1.0.196):
   «Se i 3D» for sjøfiskeplassene: infoboksen har knappen, og 3D viser plassen med «Veien»
   (rute rett til plassen), «Fly veien» og «Fly rundt». Lappene rundt er de nærmeste sjøplassene,

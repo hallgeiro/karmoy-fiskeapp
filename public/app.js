@@ -1032,7 +1032,7 @@ async function init() {
 	// Sjøplassene er med i loggen (navn, «gå til») også når tillegget er av i kartet
 	sjøPlasser = await lastSjøplasser();
 	const åpne = (v, fane) => (v.sjø ? åpneSjø(v, fane) : åpneVann(v, fane));
-	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, toast, lagring: info.lagring, påEndring });
+	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, toast, lagring: info.lagring, påEndring, visSjø: () => visSjø });
 	oppdaterBackupVarsel();
 
 	await tegnSjø();

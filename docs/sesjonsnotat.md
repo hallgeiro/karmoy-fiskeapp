@@ -10,7 +10,7 @@ oppdatert.
 
 ## Oppsummering 2026-12-18: ringer i vannet også i 3D
 
-**Gjort (gren `claude/ringer-3d`, v1.0.200):** valget av steder i vannet er flyttet til en felles modul
+**Gjort (gren `claude/ringer-3d`, v1.0.205):** valget av steder i vannet er flyttet til en felles modul
 `public/ringer.js` (`finnRingSteder`, også i `SHELL_FILES`). Kartet (`visRinger` i `app.js`) og 3D
 (`visRinger3d` i `3d.js`) bruker den. I 3D vises ringene når kameraet står stille (første `idle`, og
 `moveend` etter `velgVann`), som MapLibre-markører med `pitchAlignment: "map"`. Etter eierens
@@ -106,7 +106,8 @@ Buadalsvatnet gir «fra vest» som forslag 2). Del C (gangvei rundt vann, `publi
 Sjøfiske fra land som tillegg gjort i v1.0.187 (ikke bekreftet av eieren): 96 plasser fra kommunens kart,
 av/på i Tegnforklaringen. Plan [sjøfiske](../plans/sjofiske.md) (del 3 logg og 4 tidevann venter).
 Varaneset (dobbelt nr. 65 i tabellen) er utelatt.
-Logg på sjøplasser gjort i v1.0.189 (ikke bekreftet av eieren). 3D for sjøplassene gjort i v1.0.196 (ikke bekreftet).
+Logg på sjøplasser gjort i v1.0.189 (ikke bekreftet av eieren). 3D for sjøplassene gjort i v1.0.196 (ikke bekreftet). Posisjonene rettet mot Kartverkets kyst i v1.0.200 (eieren fant
+Mortholmen Ytre i sjøen).
 Neste: tegninger og animasjoner for sjøartene (eieren ba om det).
 
 **Bekreftet av eieren i kveld:** den stiplede streken over sjøen sør for Kopervik er borte (PR #59).

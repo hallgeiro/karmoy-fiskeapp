@@ -58,6 +58,21 @@ test("sjøfiske fra land er et tillegg som slås på i tegnforklaringen", async 
 	await expect(page.locator(".sjo-regler")).toContainText("Torsk 40 cm");
 });
 
+test("sjøplassene er med i loggskjemaet bare når sjøfiske er slått på", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#nav-logg");
+	await page.click("#logg [data-ny='fangst']");
+	await expect(page.locator("#skjema select[name=vann_id] optgroup")).toHaveCount(0);
+	await expect(page.locator("#skjema select[name=vann_id] option[value='sjo-27']")).toHaveCount(0);
+	await page.click("#skjema [data-avbryt]");
+	await page.click("#nav-legend");
+	await page.click("[data-sjo]");
+	await page.click("#nav-logg");
+	await page.click("#logg [data-ny='fangst']");
+	await expect(page.locator("#skjema select[name=vann_id] option[value='sjo-27']")).toHaveCount(1);
+});
+
 test("fangst kan logges på en sjøplass, med varsel under minstemålet", async ({ page }) => {
 	await page.goto("/#sjo-27");
 	await page.reload();
