@@ -16,8 +16,8 @@ til `docs/arkiv/` (uendret, nyeste øverst).
 Eieren 2026-12-22: alle kommunene på Haugalandet skal kunne velges i appen, og bare dataene for den
 valgte kommunen skal lastes («Bruk erfaringene fra karmøy»). Kommunene er Karmøy, Haugesund,
 Tysvær, Bokn, Vindafjord, Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen. Eieren har registrert
-`turogfisk.no` og `turogfisk.com` hos Domeneshop, så appen blir «Tur og Fisk» (skrivemåten er ikke
-bekreftet; navnet må stå ett sted). Å koble domenet til Cloudflare er et steg i oppgaven.
+`turogfisk.no` og `turogfisk.com` hos Domeneshop, så appen heter «Tur og Fisk» (skrivemåten er
+bekreftet av eieren; navnet skal stå ett sted i koden). Å koble domenet til Cloudflare er et steg i oppgaven.
 Appen blir på Cloudflare, men eieren kan ønske å bytte vertskap senere: domenene blir hos Domeneshop,
 og koden skal ikke bindes mer til Cloudflare enn nødvendig. Kildene
 til fiskekort i de andre kommunene er ikke avklart.

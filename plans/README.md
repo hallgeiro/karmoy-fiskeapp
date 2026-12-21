@@ -28,8 +28,8 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       eieren 2026-12-22 («Ja til 1 og 2»): kommunene er Karmøy, Haugesund, Tysvær, Bokn, Vindafjord,
       Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen; Haugalandet-kopien legges på hylla.
       Appen får nytt, felles navn: eieren har registrert domenene `turogfisk.no` og `turogfisk.com`
-      hos Domeneshop (2026-12-22). Navnet blir etter det «Tur og Fisk»; skrivemåten er ikke bekreftet
-      av eieren, så navnet skal stå ett sted og være lett å endre. Å koble domenet til Cloudflare er
+      hos Domeneshop (2026-12-22). Appen heter «Tur og Fisk» (skrivemåten bekreftet av eieren
+      2026-12-22). Navnet skal likevel stå ett sted i koden. Å koble domenet til Cloudflare er
       et steg i oppgaven (eieren må gjøre sin del hos Domeneshop).
       Appen skal fortsatt ligge på Cloudflare, men eieren kan ønske å bytte vertskap senere
       (2026-12-22): domenene blir stående registrert hos Domeneshop, og den felles koden skal ikke
