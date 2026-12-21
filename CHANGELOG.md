@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.327):
+- **2026.12.21** (v1.0.338):
   Kyststien Åkrasanden–Stavasanden går nå slik Hallgeir har tegnet den: fra Boden på stien rett sør
   langs jordene til Stavavegen (ikke om Søre Liknesveg og hovedveien), og rett over sanddynene ned til
   Stavasanden (ikke ned til veien og opp igjen). Turen er 3,3 km.
@@ -16,6 +16,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   ikke lenger som oppgitt lengde) og Dueglåp 2,6 km rundtur.
 
   Lukker du en tur (× eller Esc), kommer du tilbake til turlista i stedet for helt ut til kartet.
+
 - **2026.12.21** (v1.0.329):
   Fangstrapporter og varsler om forhold. Avkrysningen i loggskjemaet heter nå «Del fangsten med andre»
   og gjelder alle arter i lista: bare art, sted og dag sendes, og infoboksen viser «Fått her siste 7
