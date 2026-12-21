@@ -94,7 +94,7 @@ export function reglerHtml(lagring) {
 				<p class="pins-forklaring"><span class="pin pin-forbud">!</span> Røde vann har fiskeforbud.</p></li>
 			<li><h3>🌊 Sjøfiske fra land</h3>
 				${sjøReglerHtml()}
-				<p class="pins-forklaring"><span class="pin pin-sjo"></span> Trykk på fiskeikonet oppe til høyre i kartet og velg «Ferskvannsfiske», «Sjøfiske fra land» eller begge. «Fiskearter» viser artene for det du har valgt, og kartet viser stedene der arten er kjent.</p></li>
+				<p class="pins-forklaring"><span class="pin pin-sjo"></span> Trykk på fiskeikonet oppe til høyre i kartet og velg «Ferskvannsfiske», «Sjøfiske fra land» eller begge. Artsmenyen under («Arter ferskvann», «Arter sjø» eller «Alle arter») viser artene for det du har valgt, og kartet viser stedene der arten er kjent.</p></li>
 			<li><h3>🐟 Laks og sjøørret</h3>
 				<p>Fiske etter anadrom fisk i elver/vassdrag krever statlig fiskeravgift (for personer over 18 år) i tillegg til eget fiskekort.</p></li>
 			<li><h3>🏡 Andre vann</h3>

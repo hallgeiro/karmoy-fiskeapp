@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, statusRader, tegnforklaringHtml, toppValgHtml } from "../public/tegnforklaring.js";
+import { artListeHtml, artMenyTittel, artSammendrag, artTelling, filterStatusHtml, statusRader, tegnforklaringHtml, toppValgHtml } from "../public/tegnforklaring.js";
 
 describe("tegnforklaringen", () => {
 	it("teller arter, flest vann først, og lager teksten på artsmenyen", () => {
 		const vann = [{ arter: ["ørret", "abbor"] }, { arter: ["ørret"] }, { arter: [] }];
 		expect(artTelling(vann)).toEqual([["ørret", 2], ["abbor", 1]]);
-		expect(artSammendrag(new Set())).toBe("Alle");
+		expect(artSammendrag(new Set())).toBe("");
+		expect(artMenyTittel(true, false)).toBe("Arter ferskvann");
+		expect(artMenyTittel(false, true)).toBe("Arter sjø");
+		expect(artMenyTittel(true, true)).toBe("Alle arter");
 		expect(artSammendrag(new Set(["ørret", "abbor"]))).toBe("ørret, abbor");
 		expect(artSammendrag(new Set(["ørret", "abbor", "gjedde"]))).toBe("3 valgt");
 	});
