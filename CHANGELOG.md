@@ -4,11 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.512):
+- **2026.12.21** (v1.0.517):
   Bare utviklingsverktøy, ingenting i appen er endret: `wrangler` er oppdatert fra 4.165 til 4.176,
   og dermed er de tre alvorlige sårbarhetene `npm audit` meldte (i `ws`, brukt av `miniflare`), borte.
   `typescript` er fjernet fra `package.json` fordi ingenting bruker det. `vite` står igjen: vitest
   krever at den er installert (uten den starter ikke testene).
+
 - **2026.12.21** (v1.0.510):
   Raskere oppstart: databasen i appen (den største delen, ca. 1,5 MB) hentes nå samtidig med resten
   av appen. Før startet den først når alle de andre filene var hentet. I en måling med etterlignet
