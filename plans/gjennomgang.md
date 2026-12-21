@@ -1,8 +1,8 @@
 # Gjennomgang av hele appen: det som gjenstår
 
 > **Status: PÅGÅR – 2026-12-21.** Eieren ba om en gjennomgang av frontend, backend og struktur og
-> valgte de tre første rådene («Ta de tre oppgavene du foreslår først»). Resten venter på at eieren
-> velger.
+> valgte de tre første rådene («Ta de tre oppgavene du foreslår først»), og samme kveld B1, F1,
+> B4+F3, F2 og F5. Resten venter på at eieren velger.
 
 Hele gjennomgangen med begrunnelser står i dokumentet «Gjennomgang av Karmøy Fiskevann: hva bør
 forbedres» (<https://claude.ai/artifact/BKSXTbQ66HiH6NyAmAwpoW>, eierens konto). Denne fila er
@@ -16,12 +16,12 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
       (v1.0.471, PR 147, `e2e/backup.e2e.mjs`). Ingen feil funnet i appen.
 - [x] **S1. `app.js` delt** (v1.0.473): `turkart.js`, `egentur.js`, `toppkart.js`, `flytt.js`.
       1 985 → 1 105 linjer. Se [rydding.md](rydding.md), runde 2.
+- [x] **B1. Opplastingen til «Flytt til ny telefon» går som en strøm rett til R2** (v1.0.475).
+      Grensen står på 95 MB (Workers tar ikke imot mer), appen stopper en for stor logg før den
+      sendes, og tidsfristen vokser med størrelsen. Prøvd med 90 MB mot Miniflare.
 
 ## Gjenstår, i anbefalt rekkefølge
 
-- [ ] **B1. Opplasting til «Flytt til ny telefon» leses helt inn i minnet** (`worker/overforing.js`,
-      opptil 95 MB i en Worker med 128 MB). Send strømmen rett til R2 og sett en lavere grense. Må
-      prøves mot ekte R2 eller Miniflare.
 - [ ] **F1. `trim()` i `public/sw.js` lister alle lagrede kartbilder for hvert nytt bilde.** Rydd
       høyst en gang i minuttet. Mål om det hjelper på 3D og «Fly veien».
 - [ ] **B3. Godkjenningssiden:** fartsgrense på feil nøkkel, Content-Security-Policy og

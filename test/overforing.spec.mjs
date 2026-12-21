@@ -12,7 +12,12 @@ function lagBøtte() {
 		lager,
 		head: async (k) => lager.get(k) ?? null,
 		get: async (k) => (lager.has(k) ? { ...lager.get(k), body: lager.get(k).bytes } : null),
-		put: async (k, bytes) => void lager.set(k, { key: k, bytes, size: bytes.byteLength, uploaded: lagBøtte.nå }),
+		put: async (k, kropp) => {
+			const bytes = new Uint8Array(await new Response(kropp).arrayBuffer());
+			const objekt = { key: k, bytes, somStrøm: kropp instanceof ReadableStream, size: bytes.byteLength, uploaded: lagBøtte.nå };
+			lager.set(k, objekt);
+			return objekt;
+		},
 		delete: async (k) => void [k].flat().forEach((x) => lager.delete(x)),
 		list: async () => ({ objects: [...lager.values()] }),
 	};
@@ -45,6 +50,19 @@ describe("overføring til ny telefon", () => {
 		expect(new Uint8Array(await ned.arrayBuffer())).toEqual(BYTES);
 		expect((await kall(env, "DELETE")).status).toBe(200);
 		expect((await kall(env, "GET")).status).toBe(404);
+	});
+
+	it("sender innholdet som en strøm til lageret, uten å lese det inn i minnet først", async () => {
+		const env = { OVERFORING: lagBøtte() };
+		await kall(env, "PUT", ID, { kropp: BYTES });
+		expect(env.OVERFORING.lager.get(ID).somStrøm).toBe(true);
+	});
+
+	it("sletter en opplasting som viser seg å være større enn Content-Length påsto", async () => {
+		const env = { OVERFORING: lagBøtte() };
+		const forStor = new Uint8Array(MAKS_BYTE + 1);
+		expect((await kall(env, "PUT", ID, { kropp: forStor, lengde: 10 })).status).toBe(413);
+		expect(env.OVERFORING.lager.size).toBe(0);
 	});
 
 	it("en id kan ikke overskrives, og en utløpt overføring slettes", async () => {

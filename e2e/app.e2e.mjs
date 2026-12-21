@@ -234,6 +234,9 @@ test("lag egen tur: et punkt kan få eget navn, og en ny tur fra samme sted får
 	await page.click("[data-gatur-navngi='0']");
 	await expect(page.locator("#gatur-boks")).toContainText("Navn på punkt 1");
 	await page.fill("#punkt-navn", "Parkeringsplassen");
+	// Gangveien blir ferdig regnet ut mens navnet står i feltet: det du har skrevet, skal stå
+	await expect(page.locator('.leaflet-overlay-pane path[stroke="#ff2bd6"]')).not.toHaveCount(0, { timeout: 30000 });
+	await expect(page.locator("#punkt-navn")).toHaveValue("Parkeringsplassen");
 	await page.click("[data-gatur-navn-skjema] button[type=submit]");
 	await expect(page.locator("#gatur-boks .rute-tittel")).toContainText(/Parkeringsplassen → [^→]+$/);
 	await expect(page.locator(".eget-sted")).toHaveText("Parkeringsplassen");
