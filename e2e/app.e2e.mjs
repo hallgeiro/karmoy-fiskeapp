@@ -280,6 +280,8 @@ test("fangst kan logges på en sjøplass, med varsel under minstemålet", async 
 	await page.goto("/#sjo-27");
 	await page.reload();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Hemnesmoloen");
+	// Fiskene vises med figurer også når «Sjøfiske fra land» er av (eieren 2026-12-21)
+	await expect(page.locator("#sheet-content [data-sjo-arter] .arter li svg")).toHaveCount(3);
 	await page.click("#sheet-content [data-ny='fangst']");
 	const form = page.locator("#skjema form");
 	await expect(form.locator("select[name=vann_id]")).toHaveValue("sjo-27");

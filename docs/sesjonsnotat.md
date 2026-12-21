@@ -15,7 +15,8 @@ sjekket): «Vis veien hit» rett under stedsnavnet, Google som liten lenke, «Go
 i Info-fanen (eieren valgte det til slutt). Etterpå ba eieren om «alle knappene på en linje» (lest som
 knappene under «Vis veien hit»; tekstene er derfor korte: «Fra meg», «Fra sist», «Velg i kart», «Skjul»,
 full tekst i `aria-label`) og en liten 3D-knapp ved stedsnavnet (`knapp3dHtml` i `public/infoboks.js`;
-«Se i 3D» nederst er fjernet). PR-nummer og om den er live: se GitHub.
+«Se i 3D» nederst er fjernet). Eieren så at sjøfiskeplassen i bildet manglet fiskefigurer: de ble bare
+vist når «Sjøfiske fra land» var på (`medArter`); nå vises de alltid. PR #138; om den er live: se GitHub.
 
 **Testet:** vitest og Playwright grønne, Chromium 320, 390 og 1400 px lys uten konsollfeil; fire knapper
 får plass på én linje på 320 px. **Ikke testet:** telefon og iPad. **Ikke bekreftet av eieren.**

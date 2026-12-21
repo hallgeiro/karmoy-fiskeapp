@@ -1094,17 +1094,16 @@ function åpneSjø(p, fane = "info") {
 	const forrige = valgtId;
 	valgtId = p.id;
 	oppfrisk(forrige);
-	$("#sheet-content").innerHTML = sjøArkHtml(p, { medArter: visSjø, veiValg: veiValgHtml(p), se3d: lenke3d(p) });
+	$("#sheet-content").innerHTML = sjøArkHtml(p, { veiValg: veiValgHtml(p), se3d: lenke3d(p) });
 	visFane(fane);
 	oppdaterAntall(p);
 	hentNå().then((ny) => ny && åpentVann === p && oppdaterFellesNå());
 	// Arter du har logget her, med i fiskelisten (merket «Din fangst»)
-	if (visSjø)
-		query("SELECT DISTINCT art FROM fangster WHERE vann_id = ?", [p.id]).then((rader) => {
-			const el = $("#sheet-content [data-sjo-arter]");
-			if (!el || åpentVann !== p || !rader.length) return;
-			el.innerHTML = sjøArterHtml(p, rader.map((r) => r.art));
-		});
+	query("SELECT DISTINCT art FROM fangster WHERE vann_id = ?", [p.id]).then((rader) => {
+		const el = $("#sheet-content [data-sjo-arter]");
+		if (!el || åpentVann !== p || !rader.length) return;
+		el.innerHTML = sjøArterHtml(p, rader.map((r) => r.art));
+	});
 	tidevann = null;
 	hentTidevann(p).then((data) => {
 		const el = $("#sheet-content [data-tidevann]");
