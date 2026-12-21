@@ -32,14 +32,17 @@ export function sonerFor(soner, forhold) {
  * rektangel i kameraets retning: flisnivå `z` trengs fra `fra` til `til` meter foran punktet
  * (negativt er bak, mot kameraet) og `side` meter til hver side. De fineste nivåene ligger nær
  * kameraet, de grovere mot horisonten. Hver flis kommer én gang, merket med `steg`: nummeret til det
- * første punktet som trenger den; innen samme steg kommer de groveste først.
+ * første punktet som trenger den; innen samme steg kommer de groveste først. Med `fraSteg` regnes
+ * bare flisene fra og med det punktet: da begynner kameraet der («Fortsett»), og flisene for veien
+ * bak det skal ikke hentes.
  */
-export function fliserLangs(punkter, kurs, soner) {
+export function fliserLangs(punkter, kurs, soner, fraSteg = 0) {
 	const sett = new Set();
 	const ut = [];
 	const sortert = [...soner].sort((a, b) => a.z - b.z);
 	const mPerGradLat = JORDA_OMKRETS_M / 360;
-	punkter.forEach(([lng, lat], steg) => {
+	for (let steg = Math.max(0, fraSteg); steg < punkter.length; steg++) {
+		const [lng, lat] = punkter[steg];
 		const mPerGradLng = mPerGradLat * Math.cos(lat * GRADER);
 		const [sin, cos] = [Math.sin(kurs[steg] * GRADER), Math.cos(kurs[steg] * GRADER)];
 		for (const { z, fra, til, side } of sortert) {
@@ -58,7 +61,7 @@ export function fliserLangs(punkter, kurs, soner) {
 				}
 			}
 		}
-	});
+	}
 	return ut;
 }
 
@@ -93,17 +96,22 @@ export function lagFlisminne(last, maks) {
 // ---------- Henting ----------
 /**
  * Henter flisene fra `fliserLangs` i rekkefølge med `hent(flis)` (gir et løfte), høyst `samtidige`
- * om gangen, og aldri lenger fram enn steget satt med `fram(steg)`. Da brukes ikke nett på stykker
- * kameraet kanskje aldri kommer til. Feil hoppes over; kartet henter flisa selv og melder fra.
+ * om gangen, og aldri lenger fram enn steget satt med `fram(steg, ved)`. Da brukes ikke nett på
+ * stykker kameraet kanskje aldri kommer til. Høyst `maksForan` fliser hentes foran steget kameraet
+ * er ved, så minnet (lagFlisminne) rekker å holde på dem til kartet ber om dem: på bred skjerm og i
+ * høy fart ble de ellers glemt før kameraet kom fram og hentet på nytt. Feil hoppes over; kartet
+ * henter flisa selv og melder fra.
  */
-export function lagFlisKø(fliser, hent, samtidige) {
+export function lagFlisKø(fliser, hent, samtidige, maksForan = Infinity) {
 	let neste = 0;
 	let grense = -1;
+	/** Så mange av flisene (fra starten av lista) hører til steg kameraet alt har kommet til. */
+	let passert = 0;
 	let stoppet = false;
 	/** Flisene som hentes nå, så `klarTil` vet hvor langt alt er ferdig. */
 	const igang = new Set();
 	const pump = () => {
-		while (!stoppet && igang.size < samtidige && neste < fliser.length && fliser[neste].steg <= grense) {
+		while (!stoppet && igang.size < samtidige && neste < fliser.length && fliser[neste].steg <= grense && neste - passert < maksForan) {
 			const flis = fliser[neste++];
 			igang.add(flis);
 			Promise.resolve()
@@ -116,9 +124,10 @@ export function lagFlisKø(fliser, hent, samtidige) {
 		}
 	};
 	return {
-		/** Tillater henting av flisene fram til og med `steg`. */
-		fram(steg) {
+		/** Tillater henting av flisene fram til og med `steg`; kameraet er kommet til steget `ved`. */
+		fram(steg, ved = -Infinity) {
 			grense = Math.max(grense, steg);
+			while (passert < fliser.length && fliser[passert].steg <= ved) passert++;
 			pump();
 		},
 		/** Flisene for alle steg til og med dette er ferdig hentet (eller har feilet). */

@@ -53,6 +53,19 @@ describe("fliserLangs", () => {
 		expect(fliser.find((f) => f.z === 16 && f.x === sist.x && f.y === sist.y).steg).toBeGreaterThan(10);
 	});
 
+	it("tar bare med veien fra og med steget kameraet begynner på («Fortsett»)", () => {
+		const hele = fliserLangs(punkter, kurs, SONER);
+		const resten = fliserLangs(punkter, kurs, SONER, 12);
+		expect(resten.length).toBeLessThan(hele.length);
+		expect(Math.min(...resten.map((f) => f.steg))).toBe(12);
+		// Flisa under første punkt ligger 1,8 km bak kameraet og hentes ikke
+		const første = flisFor(...punkter[0], 16);
+		expect(nøkler(resten)).not.toContain(`16/${første.x}/${første.y}`);
+		// Flisa under punktet kameraet står ved, er med, selv om et tidligere steg trengte den først
+		const her = flisFor(...punkter[12], 16);
+		expect(resten.find((f) => f.z === 16 && f.x === her.x && f.y === her.y).steg).toBe(12);
+	});
+
 	it("følger kameraets retning: mot øst ligger flisene foran i øst", () => {
 		const østover = fliserLangs([[5.3, 59.28]], [90], [{ z: 16, fra: 0, til: 900, side: 50 }]);
 		const start = flisFor(5.3, 59.28, 16);
@@ -123,6 +136,20 @@ describe("lagFlisKø", () => {
 		løs[1]();
 		await vent();
 		expect(kø.klarTil()).toBe(0); // flisa for steg 1 hentes ennå
+	});
+
+	it("henter høyst så mange fliser foran kameraet som minnet rekker å holde på", async () => {
+		const hentet = [];
+		const kø = lagFlisKø(fliser, async (f) => hentet.push(f.x), 4, 3);
+		kø.fram(9, -1);
+		await vent();
+		await vent();
+		expect(hentet).toEqual([0, 1, 2]);
+		// Kameraet er kommet til steg 1: de tre første flisene er brukt, og tre nye kan hentes
+		kø.fram(9, 1);
+		await vent();
+		await vent();
+		expect(hentet).toEqual([0, 1, 2, 3, 4, 5]);
 	});
 
 	it("går videre etter en feil og stopper når den blir bedt om det", async () => {

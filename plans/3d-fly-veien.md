@@ -106,6 +106,31 @@ kartbilder og 600 ms forsinkelse per bilde:
 - **Ikke testet på telefon.** Testmaskinen tegner 3D uten skjermkort (4 bilder i sekundet), så
   jevnheten kan bare eieren bedømme.
 
+## Lange ruter: «Fortsett» og minnet (v1.0.467)
+Eieren 2026-12-21, etter v1.0.453: «Testet til Kalstø, hastigheten går fra bra til veldig sakte, stopper
+nesten opp», først på PC og så på mobil, «det kan se ut som om det skjer når veien/ruten er lang».
+Målt på den publiserte siden (v1.0.466) i Claudes nettleser på eierens maskin (1024 × 768, 60 bilder
+i sekundet, Esri svarte på ca. 80 ms), Skudeneshavn–Kalstø, 30,7 km, «Sakte», om kvelden:
+- **Uten stopp:** jevn fart (ca. 120 m/s) i 20 km. Krypingen ble ikke sett der.
+- **Årsak 1, «Fortsett»:** `startVeiFly` laget køene for hele veien fra punkt 0, og `fram()` slapp
+  løs alt bak kameraet. Etter 20 km ble 2179 flyfoto og 384 høydefliser hentet på nytt, eldst først.
+  `klarTil()` lå da langt bak kameraet, så `fartFor` ga minstefarten (10 %), og de 2179 bildene
+  skjøv bildene ved kameraet ut av minnet (600). Flyturen stopper selv når du tar i kartet eller
+  bytter app, så «Fortsett» brukes ofte. I Chromium med falske kartbilder, «Fortsett» ved 21 km:
+  før 10 % fart og køen 85 steg bak etter 55 s; etter 100 % fart og 22 steg foran.
+  **Rettet:** `fliserLangs(…, fraSteg)` regner bare veien fra der kameraet begynner.
+- **Årsak 2, minnet:** `lagFlisminne` glemmer det som har ligget lengst urørt, og det er bildene som
+  ble hentet 30 s i forveien og ikke er brukt ennå. På bred skjerm ble 420 av 1871 bilder hentet to
+  ganger. **Rettet:** køen henter høyst `VEI_FLYFOTO_FORAN` (500) og `VEI_TERRENG_FORAN` (150) fliser
+  foran steget kameraet er ved (`lagFlisKø(…, maksForan)`), og minnene er større (`FLYFOTO_HUSK` 1200,
+  `HUSK_FLISER` 400).
+- **Også rettet:** `fetch` av flyfoto og høyder har tidsfrist (`FLIS_TIDSFRIST_MS`, 15 s); en
+  forespørsel som hang, holdt plassen i køen og løftet i minnet for alltid. `kartRuter` i
+  `vannkart.js` vokste uten grense om natta (573 kartruter, ca. 150 MB etter 20 km); nå 150.
+- **Ikke bekreftet:** om eieren hadde stoppet og trykket «Fortsett» da det ble tregt. Hvis ikke, er
+  hovedårsaken hos ham kanskje en annen (treg maskin om natta med nattlys, eller tregt nett). Ikke
+  testet på telefon eller på jobb-PC-en.
+
 ## Stopp ved vannkanten (v1.0.105)
 Eieren: «veien bør stanse ved vannet, ikke midt i». `finnStrandkant` i `rute.js` går fra vannets punkt
 mot veiens ende i steg på 8 m og gir første punkt som ikke er vann i Kartverkets kart (zoom 15, uten
