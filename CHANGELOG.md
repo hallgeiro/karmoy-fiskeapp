@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.399):
+- **2026.12.21** (v1.0.426):
   Alt som er laget for Karmøy, er samlet i én konfigurasjonsfil, `public/kommune.js`: navn,
   kommunenummer, kartområde, værpunkt, fiskekortsoner, kjøpesteder, grunneierlag, kommunens lenker og
   stikartet. Appen, serverdelen og skriptene som henter vann, turer og topper leser derfra, så

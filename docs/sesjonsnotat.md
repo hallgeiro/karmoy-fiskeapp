@@ -10,7 +10,7 @@ oppdatert.
 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (konfigurasjonsfil og veiledning for ny kommune)
 
-**Gren `claude/project-thread-97pw6q`, v1.0.399, PR #135** (om den er slått sammen: se GitHub). Eieren
+**Gren `claude/project-thread-97pw6q`, v1.0.426, PR #135** (om den er slått sammen: se GitHub). Eieren
 2026-12-21: «Håper at alt dette blir dokumentert skikkelig slik at det kan gjenbrukes i en eventuell
 annen kommune», og så: «Slå sammen i en konfigurasjonsfil, dokumenter alt godt».
 - **`public/kommune.js` (ny):** navn, kommunenummer, kartområde, startutsnitt, værpunkt, områdene i
@@ -24,7 +24,7 @@ annen kommune», og så: «Slå sammen i en konfigurasjonsfil, dokumenter alt go
 - **Ny fil [ny-kommune.md](ny-kommune.md):** kilder og lisenser, skriptene bak hver datafil,
   tabell over `kommune.js`, det som fortsatt står andre steder, Cloudflare (Worker, D1,
   hurtigbuffer, `ADMIN_NOKKEL`, Esri-nøklene), godkjenningssiden og erfaringene fra haugalandet-fiskeapp.
-- **Testet:** vitest 215 (6 nye i `test/kommune.spec.mjs`), Playwright 70, Chromium 390 px og 1400 px
+- **Testet:** vitest 230 (6 nye i `test/kommune.spec.mjs`), Playwright 76, Chromium 390 px og 1400 px
   i lyst tema med «Regler & kort» åpen, ingen konsollfeil. Verdiene skriptene og Workeren bruker, er
   sammenlignet før og etter og er like (boksen skrives nå `5` i stedet for `5.0`, samme tall).
 - **Ikke testet:** dataskriptene er ikke kjørt mot nett etter endringen, og `seed.sql` er ikke laget
