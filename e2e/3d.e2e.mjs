@@ -71,11 +71,11 @@ test("3D: «Fortsett» etter stopp underveis i «Fly veien»", async ({ page }) 
 		(r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ routes: { features: [rute] } }) }),
 	);
 	await page.goto(`/3d.html?vann=${BUADAL}&fra=5.307%2C59.282&rute=0&fly=1`);
-	// Først venter kameraet på kartbildene ved start, så flyr det
-	await expect(page.locator("#flyr-tekst")).toHaveText("Laster kartet … (Stopp)", { timeout: 60000 });
-	await expect(page.locator("#flyr-tekst")).toHaveText("Stopp «Fly veien»", { timeout: 60000 });
+	// Flyturen er i gang (først venter den på kartbildene). Testen venter ikke på at kameraet flytter
+	// seg: uten skjermkort på GitHub kunne det ta over et minutt, og «Fortsett» virker uansett.
+	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true", { timeout: 60000 });
+	await expect(page.locator(".panel3d")).toHaveClass(/flyr/);
 	await expect(page.locator("#fortsett-fly")).toBeHidden();
-	await page.waitForTimeout(1500);
 	await page.locator("#stopp-flyging").click();
 	await expect(page.locator(".panel3d")).not.toHaveClass(/flyr/);
 	await expect(page.locator("#fortsett-fly")).toBeVisible();

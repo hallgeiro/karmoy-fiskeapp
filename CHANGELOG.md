@@ -8,6 +8,19 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Bare dokumentasjon: sesjonsnotatet oppsummerer hele økta 2026-12-21 (turdelen, serverdelen,
   sjøarter, «Fly veien», mellomlagring, fiskeknappen, infoboksen, `kommune.js`, Bokn og Google 3D),
   hva som gjenstår, og at neste økt starter med en gjennomgang av hele appen. Appen er ikke endret.
+- **2026.12.21** (v1.0.457):
+  Ingen endring i appen. Nettlesertesten for «Fortsett» i «Fly veien» venter ikke lenger på at
+  kameraet har begynt å fly: uten skjermkort på GitHubs maskiner kunne det ta over et minutt, og
+  testen feilet første gang.
+
+- **2026.12.21** (v1.0.454):
+  «Fortsett» i «Fly veien» står nå også i panelet når du stopper før kameraet har begynt å fly
+  (mens kartet lastes); da begynner den fra starten.
+
+  Nettlesertesten for «Fortsett» kunne feile på GitHubs maskiner fordi «Laster kartet …» varte kortere
+  enn testen rakk å se; nå huskes teksten fra start. Testene på GitHub får 30 minutter i stedet for
+  20, fordi 3D-testene uten skjermkort tok nesten hele tiden.
+
 - **2026.12.21** (v1.0.452):
   «Fly veien» i 3D henter nå kartbildene langs veien foran kameraet, så bakken er skarp når kameraet
   kommer dit. Før ba kartet om hvert bilde først i det det skulle vises, og i fart kom det for sent:
