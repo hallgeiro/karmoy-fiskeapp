@@ -8,6 +8,19 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Start her neste sesjon: Oppsummering 2026-12-21 (fiske som eget ikon, uten fanen Kart)
+
+**Claude: si dette til Hallgeir først, kort.** Fiske har eget ikon (fylt fisk; eieren ville ha fisk, ikke krok) oppe til høyre, nest øverst. Panelet
+(`#legend`, `public/tegnforklaring.js`) har «Ferskvannsfiske» (på som standard, `vis-ferskvann`) med
+fiskekort, forbud og ukjent fiskerett under, og «Sjøfiske fra land». Artsmenyen viser bare artene for
+valgene som er på. Fanen «Kart» er fjernet (eieren valgte «Fjern fanen Kart» 2026-12-21), og «Topper og
+topptelling» ligger øverst i turlista (`#turliste-valg`). v1.0.371; PR-nummer og om den er live: se GitHub.
+
+**Testet:** vitest og Playwright grønne, Chromium 390 px og 1400 px lys uten konsollfeil (med testenes
+falske kartbilder). **Ikke testet:** telefon og iPad, mørkt tema bare gjennom Playwright-testene.
+**Ikke bekreftet av eieren.** Hintet om flyfoto som sto nederst i tegnforklaringen, er fjernet (knappen
+har tittelen «Flyfoto»). Loggskjemaet viser fortsatt ferskvannene når ferskvannsfiske er av.
+
 ## Start her neste sesjon: Oppsummering 2026-12-21 (sletting av eierens delte turer)
 
 **Live:** PR #120 (v1.0.351): rettinger, statistikk og eierens turer for alle. **Bekreftet:** eieren la

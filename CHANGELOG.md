@@ -4,6 +4,18 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.371):
+  Fiske har fått eget ikon (en fisk) oppe til høyre i kartet, nest øverst. Der velger du
+  «Ferskvannsfiske» og «Sjøfiske fra land» hver for seg. Fiskekort, fiskeforbud og ukjent fiskerett
+  ligger som valg under ferskvannsfiske. «Fiskearter» viser bare artene for det du har valgt: bare
+  sjøarter når bare sjøfiske er på, bare ferskvannsarter når bare ferskvannsfiske er på, og begge
+  når begge er på. Slår du av ferskvannsfiske, skjules vannene i kartet; åpner du et vann fra loggen
+  eller en lenke, slås det på igjen.
+
+  Fanen «Kart» i bunnmenyen er fjernet, siden fiskevalgene nå ligger under fiskeikonet. «Topper og
+  topptelling» er flyttet øverst i turlista (turikonet). Den blå prikken som viser at et filter er
+  på, står nå på fiskeikonet.
+
 - **2026.12.21** (v1.0.366):
   Når appens eier sletter en av sine egne turer, forsvinner den delte kopien hos andre også (med en
   gang, eller når telefonen får nett igjen). Før ble en slettet eller rettet tur stående to ganger i
