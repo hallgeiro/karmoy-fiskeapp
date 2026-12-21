@@ -21,6 +21,7 @@
  *   POST /api/admin/vurder – godkjenn eller avvis (krever nøkkelen)
  *   GET  /api/vaer         – værvarselet for Karmøy fra Open-Meteo, mellomlagret 15 min (worker/vaer.js)
  *   GET  /api/tidevann     – flo og fjære fra Kartverket for ?lat=…&lon=…, mellomlagret 6 timer (worker/vaer.js)
+ *   PUT/GET/DELETE /api/overforing/<id> – kryptert backup på vei til ny telefon, høyst 24 timer i R2 (worker/overforing.js)
  *   GET  /fliser/<kilde>/<z>/<x>/<y>.png – kartbilder, mellomlagret i Cloudflare (worker/fliser.js)
  *
  * Personvern: ingen kontoer, navn eller IP-adresser lagres. Fartsgrensen teller per dag på en
@@ -32,6 +33,7 @@
  */
 
 import { svarFlis } from "./fliser.js";
+import { svarOverføring } from "./overforing.js";
 import { svarVær } from "./vaer.js";
 import { SERVER_TUR_OMRÅDE } from "../public/kommune.js";
 
@@ -55,7 +57,7 @@ const MAKS_LINJEPUNKTER = 8000;
 const MAKS_KM = 100;
 const MAKS_KROPP_BYTE = 400_000;
 /** Meldinger per IP-adresse per døgn. */
-const FARTSGRENSE = { art: 30, tur: 5, varsel: 10, retting: 5, telling: 300, toppliste: 30 };
+const FARTSGRENSE = { art: 30, tur: 5, varsel: 10, retting: 5, telling: 300, toppliste: 30, overforing: 5 };
 /** Hva som telles (eieren 2026-12-21: statistikk uten å spore personer). */
 export const TELLETYPER = ["start", "vann", "sjo", "tur", "3d"];
 /** Tellingene beholdes så mange dager. */
@@ -694,12 +696,21 @@ export async function håndter(request, env, nå = new Date()) {
 	}
 }
 
+/** Fartsgrensen for opplasting av overføringer (worker/overforing.js) teller i samme tabell som resten. */
+async function overføringTillatt(request, env) {
+	if (!env.DB) return true;
+	await sikreSkjema(env.DB);
+	return innenforFartsgrense(env.DB, request, env, "overforing", new Date());
+}
+
 export default {
 	fetch(request, env, ctx) {
 		if (new URL(request.url).pathname.startsWith("/fliser/")) {
 			return svarFlis(request, { cache: caches.default, ventPå: (p) => ctx.waitUntil(p) });
 		}
 		const lager = { cache: caches.default, ventPå: (p) => ctx.waitUntil(p) };
-		return svarVær(request, lager).then((svar) => svar ?? håndter(request, env));
+		return svarVær(request, lager)
+			.then((svar) => svar ?? svarOverføring(request, env, { innenforFartsgrense: () => overføringTillatt(request, env) }))
+			.then((svar) => svar ?? håndter(request, env));
 	},
 };

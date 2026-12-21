@@ -35,7 +35,21 @@ annen kommune», og så: «Slå sammen i en konfigurasjonsfil, dokumenter alt go
 - **Lærdom:** nye Karmøy-spesifikke verdier skal i `kommune.js` (regel øverst i CLAUDE.md).
   `kommune.js` må være uten importer, ellers kan ikke Node og Workeren lese den.
 
-## Tidligere 2026-12-21: egen tur til topp, «Fly turen», zoom
+## Start her neste sesjon: Oppsummering 2026-12-21 (stedsnavn på punktene i egne turer)
+
+**Claude: si dette til Hallgeir først, kort.** Punktene i «Lag egen tur» får navn fra Kartverkets
+stedsnavn (`public/stedsnavn.js`, v1.0.400; om den er live: se GitHub), og 3D viser turens navn og
+stedsnavnene i stedet for «Gåtur» og «Punkt → Punkt». PR #127 (v1.0.388) er live: toppforslag, «Forleng
+eller endre turen», «Fly turen», knip-zoom, avstikker og «Fra meg» til en tur i 3D.
+
+**Testet:** vitest og Playwright (390 px lys og bred mørk), og ekte svar fra Kartverket i Chromium.
+**Ikke testet:** iPhone. **Ikke bekreftet av eieren:** stedsnavnene, knip-zoomen på iPhone og «Fra meg»
+til en tur med ekte rutesvar (Esri svarte 429 fra skyøkta).
+
+**Lærdom:** `meterFraPunkt` fra SSR er avstanden til stedet, mens retningen regnes fra navnets punkt;
+for store vann kan «sør for» derfor bli omtrentlig. Eieren ønsket også ord som «Start parkeringsplass»;
+det finnes ikke i SSR, så egne navn på punktene er neste steg hvis han vil ha det.
+
 ## Start her neste sesjon: Oppsummering 2026-12-21 (Google som liten kjørelenke)
 
 **Claude: si dette til Hallgeir først, kort.** Eieren spurte om vi trenger Googles veibeskrivelse når
@@ -77,12 +91,26 @@ fiskekort, forbud og ukjent fiskerett under, og «Sjøfiske fra land». Artsmeny
 valgene som er på. Fanen «Kart» er fjernet (eieren valgte «Fjern fanen Kart» 2026-12-21), og «Topper og
 topptelling» ligger øverst i turlista (`#turliste-valg`). v1.0.371; PR-nummer og om den er live: se GitHub.
 
+**Tillegg:** PR #128 er slått sammen og live som v1.0.372 (ikonet ble en fisk, eieren). Artsmenyen heter
+«Arter sjø», «Arter ferskvann» eller «Alle arter» etter valget (`artMenyTittel`, v1.0.420, eieren).
+
 **Testet:** vitest og Playwright grønne, Chromium 390 px og 1400 px lys uten konsollfeil (med testenes
 falske kartbilder). **Ikke testet:** telefon og iPad, mørkt tema bare gjennom Playwright-testene.
 **Ikke bekreftet av eieren.** Hintet om flyfoto som sto nederst i tegnforklaringen, er fjernet (knappen
 har tittelen «Flyfoto»). Loggskjemaet viser fortsatt ferskvannene når ferskvannsfiske er av.
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (vær og flo via serveren)
+## Start her neste sesjon: Oppsummering 2026-12-21 (flytt til ny telefon; serverdelen ferdig)
+
+**Live:** PR #133 (v1.0.376): vær og flo via serveren; sjekket mot live at `/api/vaer` og
+`/api/tidevann` svarer 200 (Open-Meteo svarer Cloudflare). **F droppet** av eieren (valgkort).
+**Denne grenen (v1.0.401):** H «Flytt til ny telefon» (`public/overforing.js`, `worker/overforing.js`,
+R2-bøtta `karmoy-fiskeapp-overforing` laget via Cloudflare-MCP, bindingen `OVERFORING` i
+`wrangler.jsonc`). Testet: vitest, Playwright, og hele flyten i Chromium 390 px mot `wrangler dev` med
+lokal R2. **Ikke testet på telefon, og ikke mellom to ekte enheter.** Planen
+`plans/serverdel-videre.md` er dermed ferdig. Mulig videre: varsler som markører i kartet, QR-kode
+for overføringskoden, R2-livssyklusregel som ekstra opprydding.
+
+## Tidligere 2026-12-21: vær og flo via serveren
 
 **Live:** PR #130 (v1.0.374): felles toppliste. Ikke bekreftet av eieren. **Denne grenen (v1.0.375):** G vær
 og flo via serveren (`worker/vaer.js`, `/api/vaer`, `/api/tidevann`; appen faller tilbake til kilden).

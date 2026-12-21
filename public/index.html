@@ -45,7 +45,7 @@
 		<h2 id="legend-title">Fiske</h2>
 		<ul id="legend-list"></ul>
 		<details id="art-meny" class="art-meny">
-			<summary><span class="art-meny-tittel">Fiskearter</span> <span id="art-sammendrag">Alle</span></summary>
+			<summary><span id="art-meny-tittel" class="art-meny-tittel">Arter ferskvann</span> <span id="art-sammendrag"></span></summary>
 			<div id="art-liste" class="art-liste" role="group" aria-label="Filtrer på fiskeart"></div>
 		</details>
 		<p id="filter-status" class="legend-hint" aria-live="polite"></p>
@@ -111,7 +111,7 @@
 			<dt>Topper (tillegg)</dt>
 			<dd>Navn og plassering fra <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister (SSR)</a> (CC BY 4.0): navn av typene fjell, høyde, ås, hei, berg, varde og haug i Karmøy (bare de 50 høyeste haugene). Høyden er beregnet fra Kartverkets terrengmodell (høydedata, CC BY 4.0) som det høyeste punktet innen 40 m fra navnet, og er omtrentlig. Lagres på telefonen. Hvilke topper du har vært på, lagres bare på denne enheten.</dd>
 			<dt>Lag egen tur (gangvei)</dt>
-			<dd>Gangveien regnes i telefonen ut fra fargene i Kartverkets topografiske kart (stier, veier, myr og vann) og Kartverkets merkede turstier (CC BY 4.0). Ingenting sendes til noen tjeneste. Det er et forslag ut fra kartet, ikke en merket rute; høydeforskjeller er ikke med. Gangtiden er regnet med 3,5 km/t.</dd>
+			<dd>Gangveien regnes i telefonen ut fra fargene i Kartverkets topografiske kart (stier, veier, myr og vann) og Kartverkets merkede turstier (CC BY 4.0). Punktene du trykker i kartet får navn etter nærmeste stedsnavn (f.eks. «sør for Strigvatnet»): posisjonen til punktet sendes til <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister (SSR)</a> (CC BY 4.0) for å finne navnet. Ellers sendes ingenting til noen tjeneste. Det er et forslag ut fra kartet, ikke en merket rute; høydeforskjeller er ikke med. Gangtiden er regnet med 3,5 km/t.</dd>
 			<dt>Veien til vannet</dt>
 			<dd>Kjørerute fra <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> (ArcGIS routing). Startstedet ditt sendes til Esri for å regne ut veien; veien lagres ikke. Appen henter ruter til flere sider av vannet og viser den raskeste med kjøring og gange regnet sammen; «Annen rute» viser de andre, og «Fly veien i 3D» viser ruta du har valgt i 3D. Det stiplede stykket i terrenget er en rett linje når den ikke krysser vann. Går den over et annet vann, finner appen en gangvei rundt i Kartverkets kart (stier og veier foretrekkes, myr unngås); det er et forslag ut fra kartet, ikke en merket sti, og høydeforskjeller er ikke med. Stykket slutter ved vannkanten i Kartverkets kart. Gangtiden er regnet med 3,5 km/t, som er <a href="https://www.dnt.no/en/Trips/Tips-and-tricks/articles/calculate-walking-time-on-a-mountain-hike/" target="_blank" rel="noopener">DNTs tommelfingerregel</a> for sti, uten pauser og stigning. Uten sti tar det ofte lengre. Vises bare med nett.</dd>
 			<dt>Vann og tjern</dt>
@@ -133,6 +133,8 @@
 				Appen teller også hvor ofte den startes og hvilke vann, sjøplasser, turer og 3D-visninger som åpnes, uten noe som kan knyttes til deg; ingenting telles når nettleseren din ber om å ikke bli sporet. Bare appens eier ser tellingen.</dd>
 			<dt>Regler</dt>
 			<dd><a href="https://www.njff.no/fiske/fiskeregler" target="_blank" rel="noopener">NJFF – fiskeregler</a> og Karmøy kommune.</dd>
+			<dt>Flytt til ny telefon</dt>
+			<dd>Bare når du selv velger det: loggen og bildene krypteres på telefonen med en kode som bare vises på skjermen, og ligger hos Cloudflare (R2) til den nye telefonen har hentet dem, høyst 24 timer. Serveren får verken koden eller innholdet i lesbar form.</dd>
 			<dt>Programvare</dt>
 			<dd><a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> (BSD-2), <a href="https://sqlite.org/wasm" target="_blank" rel="noopener">SQLite WASM</a> (Apache-2.0),
 				<a href="https://stuk.github.io/jszip/" target="_blank" rel="noopener">JSZip</a> (MIT), <a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a> (BSD-3, 3D).</dd>

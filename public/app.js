@@ -6,6 +6,7 @@ import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc, visDato } from "/felles.js";
 import { KART_STARTUTSNITT, SONER } from "/kommune.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
+import { hentOverføring, lesKode, sendOverføring, slettOverføring } from "/overforing.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
@@ -16,10 +17,11 @@ import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, oppdaterToppliste, rettingerHtml, slettDeltTur, startDeling, tell, topplisteMeg } from "/deling.js";
 import { reglerHtml } from "/regler.js";
-import { eksporterBackup, importerBackup } from "/backup.js";
-import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
+import { eksporterBackup, importerBackup, lagBackup } from "/backup.js";
+import { artListeHtml, artMenyTittel, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
+import { stedVed } from "/stedsnavn.js";
 import { TOPP_MIN_ZOOM, lagreVisTopper, lastTopper, toppInfoHtml, toppTekst, visTopperValgt } from "/topper.js";
 import { TUR_FARGE, TUR_KANT, forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn } from "/turer.js";
 import {
@@ -373,6 +375,7 @@ function visTegnforklaring(vann) {
 	const iMenyen = new Set([...ferskArter, ...sjøArter].map(([a]) => a));
 	aktiveArter = new Set([...valgteArter].filter((a) => iMenyen.has(a)));
 	$("#art-liste").innerHTML = artListeHtml(ferskArter, aktiveArter, sjøArter);
+	$("#art-meny-tittel").textContent = artMenyTittel(visFersk, visSjø);
 	$("#art-sammendrag").textContent = artSammendrag(aktiveArter);
 
 	// Statusradene teller bare som filter når ferskvannsfiske er på (ellers vises de ikke)
@@ -566,8 +569,22 @@ const TUR_MAKS_ZOOM = 16;
 /** Infoboksen for en tur er lav på mobil, så turen synes over den (se .sheet-tur i style.css). */
 const SHEET_TUR = "sheet-tur";
 
-/** Tegner linjene ([lng, lat]) til den valgte turen; uten linjer er kartet fritt for turer. */
-function tegnTur(linjer) {
+/**
+ * Stedsnavnene punktene i en egen tur er oppkalt etter («sør for Strigvatnet»), som etiketter der
+ * stedene ligger. Kartet viser ikke alle navnene selv (eieren 2026-12-21). Hvert navn vises én gang.
+ */
+function stedEtiketter(punkter) {
+	const steder = new Map(punkter.filter((p) => p.sted).map((p) => [p.sted.navn, p.sted]));
+	return [...steder.values()].map((s) =>
+		L.marker([s.lat, s.lng], { icon: L.divIcon({ className: "sted-etikett", html: `<span>${esc(s.navn)}</span>`, iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: 2900 }),
+	);
+}
+
+/**
+ * Tegner linjene ([lng, lat]) til den valgte turen; uten linjer er kartet fritt for turer. Med
+ * `punkter` (en egen tur) vises også stedsnavnene punktene er oppkalt etter.
+ */
+function tegnTur(linjer, punkter = []) {
 	turLag?.remove();
 	turLag = null;
 	if (!linjer?.length) return;
@@ -576,6 +593,7 @@ function tegnTur(linjer) {
 	turLag = L.layerGroup([
 		...ll.map((l) => L.polyline(l, { color: TUR_KANT, weight: TUR_BREDDE + 4, opacity: 0.9, interactive: false })),
 		...ll.map((l) => L.polyline(l, { color: TUR_FARGE, weight: TUR_BREDDE, interactive: false })),
+		...stedEtiketter(punkter),
 	]).addTo(map);
 }
 
@@ -694,8 +712,8 @@ function åpneEgenTur(id) {
 	if (!t) return;
 	tømInfoboks();
 	valgtTur = { egen: id };
-	tegnTur([t.linje]);
-	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}`;
+	tegnTur([t.linje], t.punkter);
+	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
 	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
 	visTurArk(
 		`<h2><span class="prikk-tur prikk-egen"></span>${esc(t.navn)}</h2>
@@ -726,7 +744,7 @@ function åpneForslag(id) {
 	if (!t) return;
 	tømInfoboks();
 	valgtTur = { forslag: id };
-	tegnTur([t.linje]);
+	tegnTur([t.linje], t.punkter);
 	// 3D viser traseen som står i forslaget, ikke en ny utregning fra start og mål
 	const til3d = `/3d.html?forslag=${encodeURIComponent(t.id)}`;
 	const kilde = t.kilde.lenke ? `<a href="${esc(t.kilde.lenke)}" target="_blank" rel="noopener">${esc(t.kilde.navn)}</a>` : esc(t.kilde.navn);
@@ -755,8 +773,8 @@ function åpneFellesTur(id) {
 	tømInfoboks();
 	valgtTur = { felles: id };
 	tell("tur", `f${id}`);
-	tegnTur([t.linje]);
-	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}`;
+	tegnTur([t.linje], t.punkter);
+	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
 	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
 	visTurArk(
 		`<h2><span class="prikk-tur prikk-felles"></span>${esc(t.navn)}</h2>
@@ -799,7 +817,7 @@ async function delEgenTur(knapp) {
 
 /** Lagrer gåturen som en egen tur med navnet `navn`, og åpner den. */
 async function lagreGåtur(navn) {
-	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann }) => ({ lng, lat, navn, id, vann }));
+	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann, sted }) => ({ lng, lat, navn, id, vann, sted }));
 	const verdier = [navn, JSON.stringify(punkter), JSON.stringify(gåtur.linje), gåtur.km];
 	// En tur som ble åpnet med «Forleng eller endre turen», lagres over den gamle
 	const endret = endrerTur?.id ?? null;
@@ -889,6 +907,12 @@ function gåturTrykk({ lng, lat }) {
 	if (!gåtur.aktiv) return false;
 	const punkt = { lng, lat, navn: `Punkt ${gåtur.punkter.length + 1}` };
 	leggTilGåtur(punkt);
+	// Punktet får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «sør for Strigvatnet»
+	stedVed(punkt).then((treff) => {
+		if (!treff || !gåtur.punkter.includes(punkt)) return;
+		Object.assign(punkt, { navn: treff.navn, sted: treff.sted ?? undefined });
+		tegnGåtur();
+	});
 	// Ligger en topp like ved, spør appen om det var den du mente
 	toppNær(punkt).then((topp) => {
 		if (!topp || gåtur.punkter.at(-1) !== punkt) return;
@@ -958,7 +982,7 @@ function tegnGåtur() {
 		}
 		deler.push(L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "gatur-punkt", html: `<span>${i + 1}</span>`, iconSize: [26, 26] }), interactive: false, keyboard: false, zIndexOffset: 3000 }));
 	});
-	gåturLag = L.layerGroup(deler).addTo(map);
+	gåturLag = L.layerGroup([...deler, ...stedEtiketter(gåtur.punkter)]).addTo(map);
 
 	const n = gåtur.punkter.length;
 	const navn = gåtur.punkter.map((p) => esc(p.navn)).join(" → ");
@@ -1491,6 +1515,76 @@ document.addEventListener("click", (e) => {
 			.finally(() => (knapp.disabled = false));
 	}
 });
+// ---------- Flytt til ny telefon (overforing.js) ----------
+
+/** Dialogen «Flytt til ny telefon»: send loggen herfra med en kode, eller hent den hit med koden. */
+function åpneOverføring() {
+	$("#skjema-innhold").innerHTML = `<div class="skjema overforing">
+		<h2>Flytt til ny telefon</h2>
+		<p class="muted">Loggen og bildene krypteres på denne telefonen før de sendes, med en kode som bare vises her. Serveren kan ikke lese dem. Kopien slettes når den nye telefonen har hentet den, og uansett etter 24 timer.</p>
+		<h3>På den gamle telefonen</h3>
+		<div data-overforing-send>
+			<button type="button" class="knapp-stor" data-send-overforing>Lag kode og send loggen</button>
+		</div>
+		<h3>På den nye telefonen</h3>
+		<label class="felt">Koden fra den gamle telefonen
+			<input name="kode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20">
+		</label>
+		<button type="button" class="knapp-stor sekundær" data-hent-overforing>Hent loggen hit</button>
+		<p class="skjema-feil" role="alert" hidden></p>
+		<div class="skjema-knapper"><button type="button" data-avbryt class="sekundær">Lukk</button></div>
+	</div>`;
+	$("#skjema").showModal();
+	const boks = $("#skjema .overforing");
+	const visFeil = (tekst) => {
+		$(".skjema-feil", boks).textContent = tekst;
+		$(".skjema-feil", boks).hidden = !tekst;
+	};
+	$("[data-avbryt]", boks).addEventListener("click", () => $("#skjema").close());
+
+	$("[data-send-overforing]", boks).addEventListener("click", async (e) => {
+		const knapp = e.currentTarget;
+		knapp.disabled = true;
+		knapp.textContent = "Krypterer og sender …";
+		visFeil("");
+		try {
+			const { blob, innhold } = await lagBackup();
+			const { kode, utløper } = await sendOverføring(blob);
+			const til = new Date(utløper).toLocaleString("nb", { weekday: "long", hour: "2-digit", minute: "2-digit" });
+			$("[data-overforing-send]", boks).innerHTML = `<p>Skriv denne koden på den nye telefonen:</p>
+				<p class="overforing-kode" data-kode>${esc(kode)}</p>
+				<p class="muted">Sendt: ${esc(innhold)}. Koden virker til ${esc(til)} og vises ikke igjen når du lukker dette vinduet. Loggen blir liggende på denne telefonen også.</p>`;
+		} catch (err) {
+			visFeil(err.message);
+			knapp.disabled = false;
+			knapp.textContent = "Lag kode og send loggen";
+		}
+	});
+
+	$("[data-hent-overforing]", boks).addEventListener("click", async (e) => {
+		const knapp = e.currentTarget;
+		const kode = lesKode($("[name=kode]", boks).value);
+		if (!kode) return visFeil("Koden har tolv tegn, f.eks. K7QM-2XRA-9HTP.");
+		knapp.disabled = true;
+		knapp.textContent = "Henter …";
+		visFeil("");
+		try {
+			const zip = await hentOverføring(kode);
+			// importerBackup spør før noe erstattes; kopien slettes først når loggen er på plass
+			if (await importerBackup(zip, { toast, påEndring })) {
+				await slettOverføring(kode);
+				$("#skjema").close();
+			}
+		} catch (err) {
+			visFeil(err.message);
+		}
+		knapp.disabled = false;
+		knapp.textContent = "Hent loggen hit";
+	});
+}
+
+document.addEventListener("click", (e) => e.target.closest("[data-overforing]") && åpneOverføring());
+
 document.addEventListener("change", (e) => {
 	if (!e.target.matches("[data-importer]") || !e.target.files[0]) return;
 	importerBackup(e.target.files[0], { toast, påEndring }).catch((err) => toast(`Gjenoppretting feilet: ${err.message}`, 8000));
