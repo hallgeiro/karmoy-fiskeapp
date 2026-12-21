@@ -19,11 +19,12 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [x] **B1. Opplastingen til «Flytt til ny telefon» går som en strøm rett til R2** (v1.0.475).
       Grensen står på 95 MB (Workers tar ikke imot mer), appen stopper en for stor logg før den
       sendes, og tidsfristen vokser med størrelsen. Prøvd med 90 MB mot Miniflare.
+- [x] **F1. Kartbildene ryddes høyst en gang i minuttet** (v1.0.479, `ryddVedBehov` i `sw.js`).
+      Å liste 1 500 bilder tok om lag 18 ms i Chromium på PC, mot 1 ms for å lagre ett. Virkningen
+      på 3D og «Fly veien» på telefon er ikke målt.
 
 ## Gjenstår, i anbefalt rekkefølge
 
-- [ ] **F1. `trim()` i `public/sw.js` lister alle lagrede kartbilder for hvert nytt bilde.** Rydd
-      høyst en gang i minuttet. Mål om det hjelper på 3D og «Fly veien».
 - [ ] **B3. Godkjenningssiden:** fartsgrense på feil nøkkel, Content-Security-Policy og
       `X-Content-Type-Options` i `public/_headers`.
 - [ ] **B4 + F3. Nummererte endringer av databasene** (D1 og SQLite på enheten). Sonenavnene står
