@@ -52,9 +52,12 @@ uten nett; alt her er tillegg.
 - `POST /api/rute` henter ruta fra Esri med nøkkelen som hemmelighet i Cloudflare, så den ikke ligger
   i `public/nokler.js`. Like ruter mellomlagres. Krever at eieren legger inn nøkkelen som secret.
 
-## G. Vær og flo og fjære via serveren
-- Open-Meteo og Kartverkets vannstand hentes og mellomlagres i Workeren (f.eks. 30 min), så færre
-  kall går ut. Liten gevinst; lages sist.
+## G. Vær og flo og fjære via serveren – GJORT
+- Open-Meteo og Kartverkets vannstand hentes og mellomlagres i Workeren (`worker/vaer.js`: været 15
+  min, tidevannet 6 timer per avrundet posisjon og dag), så færre kall går ut. Appen spør egen server
+  først og kilden direkte når den ikke svarer. Liten gevinst.
+- Ikke kjent: om Open-Meteo begrenser kall fra Cloudflares delte adresser. Da gir serveren 502 og
+  appen henter direkte, som før.
 
 ## H. Synkronisering til ny telefon (frivillig)
 - «Lag synkroniseringskode» i Min logg: hele backupen (samme zip som i dag) krypteres på telefonen med
