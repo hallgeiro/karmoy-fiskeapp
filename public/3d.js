@@ -12,6 +12,7 @@ import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import {
 	RUTE_KANT, avstandM, heleLinja, hentRutevalg, hovedKurs, jevnePunkter, mykKurs, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
 } from "/rute.js";
+import { erNummerNavn, stedVed } from "/stedsnavn.js";
 import { lagVeivalg } from "/veivalg.js";
 import { gåturFraAdresse, gåturTekst, lagGåtur } from "/gatur.js";
 import { lagNattlysFlis } from "/nattlys.js";
@@ -1052,7 +1053,7 @@ function lagKart(vann, start) {
 		oppdaterSol();
 		visTurer3d();
 		visTopper3d();
-		if (startGåtur?.punkter.length > 1) visGåtur3d(startGåtur.punkter, startGåtur.fly);
+		if (startGåtur?.punkter.length > 1) visGåtur3d(startGåtur.punkter, startGåtur.fly, startGåtur.navn);
 		if (startForslag) visForslag3d(startForslag.id, startForslag.fly);
 		// Fra ruteboksen i kartet: vis samme rutevalg, og fly veien med en gang når det er bedt om
 		if (start && startRute) visVeien(startRute.fra, startRute.nr).then((vist) => vist && startRute.fly && startVeiFly());
@@ -1195,7 +1196,7 @@ let tur3d = null;
  * Regner gangveien mellom punktene på nytt (som i kartet), tegner den og flytter kameraet så hele
  * turen synes. Med `fly` starter «Fly veien» med en gang.
  */
-async function visGåtur3d(punkter, fly) {
+async function visGåtur3d(punkter, fly, navn = "Gåtur") {
 	tur3d = null;
 	vei.skjul();
 	visMelding("Regner ut gåturen …");
@@ -1205,7 +1206,9 @@ async function visGåtur3d(punkter, fly) {
 	tur.ferdig();
 	if (!tur.etapper.some(Boolean)) return visMelding("Fant ingen gangvei for turen. Sjekk nettet og prøv igjen.", MELDING_MS);
 	visMelding("");
-	visGåturLinje({ linje: tur.linje, tekst: gåturTekst(tur), navn: "Gåtur", status: punkter.map((p) => p.navn).join(" → ") }, fly);
+	// Punkter uten eget navn får nærmeste stedsnavn fra Kartverket (eieren 2026-12-21)
+	const navnene = await Promise.all(punkter.map(async (p) => (erNummerNavn(p.navn) ? ((await stedVed(p))?.navn ?? p.navn) : p.navn)));
+	visGåturLinje({ linje: tur.linje, tekst: gåturTekst(tur), navn, status: navnene.join(" → ") }, fly);
 }
 
 /**
@@ -1345,7 +1348,7 @@ async function start() {
 	startToppFly = startTopp !== null && søk.get("fly") === "1";
 	const startVann = alleVann.find((v) => v.id === id) ?? sjøPlasser.find((v) => v.id === id) ?? null;
 	if (id && !startVann && alleVann.length) visMelding("Fant ikke vannet. Trykk på et vann i kartet.");
-	if (gatur) startGåtur = { punkter: gåturFraAdresse(gatur, (x) => alleVann.find((v) => v.id === x) ?? sjøPlasser.find((v) => v.id === x)), fly: søk.get("fly") === "1" };
+	if (gatur) startGåtur = { punkter: gåturFraAdresse(gatur, (x) => alleVann.find((v) => v.id === x) ?? sjøPlasser.find((v) => v.id === x)), fly: søk.get("fly") === "1", navn: søk.get("navn") || undefined };
 	const forslag = søk.get("forslag");
 	if (forslag) startForslag = { id: forslag, fly: søk.get("fly") === "1" };
 	if (!id && startTur === null && startTopp === null && !gatur && !forslag && alleVann.length) visMelding("Trykk på et vann for å se det nærmere.");

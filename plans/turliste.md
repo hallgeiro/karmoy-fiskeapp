@@ -90,6 +90,12 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
 - Avstikker ved punkt underveis (eieren 2026-12-21, speiderplass-turen): `kuttAvstikker` i gatur.js tar
   bort stykket der etappen inn til punktet og etappen ut følger samme vei (minst 20 m, innen 10 m). Ikke
   for vann. Årsaken er antatt ut fra beskrivelsen; eierens lagrede tur er ikke sett.
+- Navn på punktene (eieren 2026-12-21: «Start parkeringsplass, gå sør for Strigvannet, ankomst Vaulen»):
+  `public/stedsnavn.js` slår opp nærmeste stedsnavn i SSR (`/stedsnavn/v1/punkt`, 500 m). Innen 75 m brukes
+  navnet alene, ellers «<retning> for <navn>». Veinavn hoppes over. Navnene følger med til 3D i `?gatur=`
+  («lng,lat,navn») sammen med `&navn=<turens navn>`; punkter uten navn slås opp i 3D. Stedet navnet kommer
+  fra lagres på punktet (`sted`) og vises som etikett i kartet (`stedEtiketter`), ikke i 3D. Ord som
+  «parkeringsplass» finnes ikke i SSR og gjettes ikke; egne navn på punkter er ikke laget.
 - 3D, veien til en tur (eieren 2026-12-21: «Fra meg viser hele veien fra meg og til turen og deretter hele
   turen»): uten valgt vann er målet første punkt i turen (`turMål`, som en sjøplass: ett mål). `tur3d`
   holder turen mens veien vises, så «Skjul» lar turen stå. Gjelder gåtur, turforslag og merket tur.
