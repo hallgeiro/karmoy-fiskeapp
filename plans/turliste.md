@@ -1,6 +1,6 @@
 # Turliste: ingen turer i kartet før du velger en, og dine egne turer
 
-> **Status: PÅGÅR – 2026-12-21.** Del A og B er gjort (v1.0.297), turforslagene (del E) i v1.0.299.
+> **Status: PÅGÅR – 2026-12-21.** Del A og B er gjort (v1.0.297), turforslagene (del E) i v1.0.308.
 > Del C (tur fra beskrivelse) er neste steg.
 > Del D (turer for alle) venter på serverdelen i [felles-artsmeldinger.md](felles-artsmeldinger.md).
 
@@ -68,7 +68,7 @@ Lengder og beskrivelser over er eierens tekst (fra et nettsøk), ikke sjekket mo
 (`komoot.com/guide/664210/vandring-rundt-karmy`) har spor, men de er brukernes innhold uten åpen
 lisens; appen lenker bare dit. Siden kunne ikke åpnes fra skyøkta (nettet stenger komoot.com).
 
-## E. Turforslag regnet ut av appen – GJORT (v1.0.299)
+## E. Turforslag regnet ut av appen – GJORT (v1.0.308)
 
 Eieren 2026-12-21 («ok gjør det da»): regn ut de kjente turene selv, fra Kartverkets stedsnavn og
 stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.

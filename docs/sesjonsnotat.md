@@ -15,7 +15,7 @@ velger en i turlista, og en gåtur kan lagres som din egen tur. Tre turforslag (
 ut av appen fra Kartverkets stedsnavn og stier.
 
 **Live:** turliste, bare valgt tur i kartet og 3D, kortere infoboks, Mine turer (PR #111, v1.0.298).
-Turforslagene og mobilplassering: PR #112 (se GitHub om den er slått sammen). **Ikke bekreftet av eieren.**
+Turforslagene (5 turer) og mobilplassering: PR #112. **Ikke bekreftet av eieren.**
 **Ikke testet:** iPad og ekte telefon. Testet: vitest (157), Playwright, Chromium 390 px og bred, lys.
 
 **Eierens valg 2026-12-21:** «Ta bort de turene som ligger på kartet, turer må velges før de viser.»
@@ -32,7 +32,7 @@ som er forskjøvet av slide-up-animasjonen). Stedsnavn av typen «… i sjø» k
 gangveien (finner ikke land). komoot.com og dnt.no er stengt fra skyøkta; den innebygde nettleseren
 på eierens maskin kunne lese dnt.no. Leaflet-linjer med kant: tegn alle kantene før fargen, ellers
 blir lange turer stiplet der bitene møtes.
-## Start her neste sesjon: Oppsummering 2026-12-21 (sjøarter i artsmenyen)
+## Oppsummering 2026-12-21 (sjøarter i artsmenyen)
 
 **Claude: si dette til Hallgeir først, kort.** Eieren: «Saltvannsartene viser ikke i kartfanen når jeg
 velger sjøfiske». Artsmenyen («Fiskearter» i Kart/Tegnforklaring) hadde bare ferskvannsarter. Nå får
