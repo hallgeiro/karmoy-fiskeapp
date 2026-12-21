@@ -274,7 +274,7 @@ export function turlisteHtml(data, egne, forslag = null, felles = []) {
 		? `<ul class="turliste">${egne
 				.map((t) => `<li><button type="button" data-egen-tur="${t.id}"><span class="prikk-tur prikk-egen"></span><span><strong>${esc(t.navn)}</strong><small>${km(t.km)} · din egen tur</small></span></button></li>`)
 				.join("")}</ul>`
-		: `<p class="muted">Ingen ennå. Trykk «Lag ny tur», trykk i kartet der du vil gå, og lagre turen med et navn.</p>`;
+		: `<p class="muted">Ingen ennå. Trykk «Lag egen tur», trykk i kartet der du vil gå, og lagre turen med et navn.</p>`;
 	const merkede = data
 		? `<ul class="turliste">${navngitteRuter(data)
 				.map((r) => `<li><button type="button" data-tur-del="${r.del}" data-tur-rute="${r.nr}"><span class="prikk-tur"></span><span><strong>${esc(r.navn)}</strong><small>${ruteFakta(r)}${r.vedlikehold ? ` · ${esc(r.vedlikehold)}` : ""}</small></span></button></li>`)
@@ -297,7 +297,7 @@ export function turlisteHtml(data, egne, forslag = null, felles = []) {
 		: "";
 	return `<h3>Mine turer</h3>
 		${mine}
-		<div class="actions"><button type="button" data-ny-tur>Lag ny tur</button></div>
+		<div class="actions"><button type="button" data-ny-tur>Lag egen tur</button></div>
 		${forslagHtml}
 		${delte}
 		<h3>Merkede turer (Kartverket)</h3>

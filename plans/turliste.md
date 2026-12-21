@@ -86,11 +86,16 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
   land», og så «helt i grensen med land og hav». Skriptet leter i ringer etter land i Kartverkets kart
   (zoom 17) og halverer avstanden til strandkanten er funnet på en halv meter (Dueglåp ca. 20 m fra navnet).
 - Kyststien går delvis gjennom boligfeltet, ikke langs sjøen hele veien; eieren ville likevel ha den med.
+- Gåtur-knappen i kartet er fjernet (eieren 2026-12-21): «Lag egen tur» i turlista starter det samme.
+- 3D åpner et turforslag med `?forslag=<id>` og viser traseen fra turforslag.json. Egne og delte turer
+  regnes fortsatt på nytt i 3D fra punktene (`?gatur=`); de har ikke via-punkter.
+- Syreneset fort fra Syre (1,6 km én vei, eieren 2026-12-21): fortet står ikke i SSR, så målet er neset
+  «Syreneset». Start der Kråkebergvegen tar av fra Røyrvikvegen (fv. 4844), via Syre og stien vestover.
 - Kyststien går fra Boden på stien rett sør til Stavavegen og rett over dynene ved Stavasanden, slik eieren tegnet den
   (2026-12-21). Skriptet har `via` (punkt uten navn) og `rett` (rett strek i stedet for gangvei) for slike
   stykker der kartet ikke har sti.
 - Ikke med: Ilsvatn fra
-  idrettsanlegget, Åkramarka (Speiderplassen), Syreneset fort og Spannavarden/Tronefjell (startstedet
+  idrettsanlegget, Åkramarka (Speiderplassen) og Spannavarden/Tronefjell (startstedet
   eller målet finnes ikke som navn i SSR), Visnes (0,4 km), Rambaskårsfjellet og Fotvatnet (finnes
   fra Kartverket). Karmøymarsjen venter (eieren).
 

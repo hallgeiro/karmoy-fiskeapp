@@ -90,6 +90,20 @@ const TURER = [
 		steder: [{ navn: "Sørstokke", type: "Gard" }, { navn: "Søre Sålefjell" }],
 	},
 	{
+		id: "syreneset-fra-syre",
+		navn: "Syreneset fort fra Syre",
+		kilde: "eieren",
+		beskrivelse: "Fra fylkesveien ved Syre langs Kråkebergvegen og på sti vestover til Syreneset fort. Fortet står ikke som eget navn i Kartverkets stedsnavn, så målet er neset.",
+		oppgitt: null,
+		// Start der Kråkebergvegen tar av fra Røyrvikvegen (fv. 4844); fortet selv finnes ikke i SSR (eieren 2026-12-21)
+		steder: [
+			{ navn: "Røyrvikvegen", type: "Adressenavn", kryss: "Kråkebergvegen", vis: "Røyrvikvegen ved Syre" },
+			// Kråkebergvegen til Syre og stien vestover derfra, ikke over jordene
+			{ via: [5.21081, 59.15083] },
+			{ navn: "Syreneset", påLand: true },
+		],
+	},
+	{
 		id: "akrasanden-stavasanden",
 		navn: "Kyststi Åkrasanden–Stavasanden",
 		kilde: "eieren",

@@ -71,10 +71,11 @@ test("turer: ingen i kartet før du velger en i turlista, så bare den", async (
 	await expect(page.locator("#sheet")).toBeHidden();
 	await expect(page.locator("#turliste")).toBeVisible();
 	// Turforslag: regnet ut av appen, med kilden
-	await expect(page.locator("#turliste-content [data-forslag]")).toHaveCount(5);
+	await expect(page.locator("#turliste-content [data-forslag]")).toHaveCount(6);
 	await page.click("#turliste-content [data-forslag='martasetra-fra-vea']");
 	await expect(page.locator("#sheet-content h2")).toHaveText("Martasetrå fra Vea");
 	await expect(page.locator("#sheet-content .tur-fakta")).toContainText("Ca. 3,2 km én vei");
+	await expect(page.locator("#sheet-content a[href='/3d.html?forslag=martasetra-fra-vea&fly=1']")).toHaveText("Fly turen i 3D");
 	await expect(turstreker).toHaveCount(1);
 	expect(page.url()).toContain("#forslag-martasetra-fra-vea");
 	// Fra 3D («tilbake») åpnes turen direkte
@@ -110,10 +111,11 @@ test("topper: tillegg, infoboks med høyde og «Jeg har vært her» i topptellin
 	await expect(page.locator("#logg-content [data-gaa-til-topp='t547660']")).toHaveText("Dyrafjellet");
 });
 
-test("gåtur: et vann og et trykk i kartet gir gangvei, lengde og «Fly turen i 3D»", async ({ page }) => {
+test("lag egen tur: et vann og et trykk i kartet gir gangvei, lengde og «Fly turen i 3D»", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
-	await page.click("#gatur-knapp");
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
 	await expect(page.locator("#gatur-boks")).toContainText("Trykk i kartet der du starter");
 	await page.locator('.leaflet-marker-icon[title="Aksnesvatnet"]').first().dispatchEvent("click");
 	await expect(page.locator(".gatur-punkt")).toHaveCount(1);
@@ -141,10 +143,11 @@ test("gåtur: et vann og et trykk i kartet gir gangvei, lengde og «Fly turen i 
 	await expect(page.locator("#turliste-content")).toContainText("Ingen ennå");
 });
 
-test("gåtur: angre og fjern turen", async ({ page }) => {
+test("lag egen tur: angre og fjern turen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
-	await page.click("#gatur-knapp");
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
 	await page.mouse.click(200, 300);
 	await page.mouse.click(260, 340);
 	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
