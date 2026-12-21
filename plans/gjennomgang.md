@@ -22,13 +22,15 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [x] **F1. Kartbildene ryddes høyst en gang i minuttet** (v1.0.479, `ryddVedBehov` i `sw.js`).
       Å liste 1 500 bilder tok om lag 18 ms i Chromium på PC, mot 1 ms for å lagre ett. Virkningen
       på 3D og «Fly veien» på telefon er ikke målt.
+- [x] **B4 + F3. Nummererte endringer av databasene** (v1.0.483, `public/skjema.js` og
+      `worker/skjema.js`, `test/skjema.spec.mjs`). Bare mekanismen: endring 1 er tabellene som de
+      var. Sonenavnene står fortsatt i en `CHECK` i `egne_soner`; å ta den bort er nå en vanlig
+      nummerert endring (tabellen må bygges på nytt), men er ikke gjort.
 
 ## Gjenstår, i anbefalt rekkefølge
 
 - [ ] **B3. Godkjenningssiden:** fartsgrense på feil nøkkel, Content-Security-Policy og
       `X-Content-Type-Options` i `public/_headers`.
-- [ ] **B4 + F3. Nummererte endringer av databasene** (D1 og SQLite på enheten). Sonenavnene står
-      i en `CHECK` i `egne_soner` i `db-worker.js`, ikke bare i `kommune.js`.
 - [ ] **F2. Enhetstest som feiler når en fil mangler i `SHELL_FILES`.** `data/turforslag.json`
       står ikke der i dag.
 - [ ] **F5. Feil på brukernes telefoner er usynlige.** Felles feilfanger, melding til brukeren og

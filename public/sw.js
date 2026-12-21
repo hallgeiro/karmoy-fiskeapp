@@ -80,6 +80,7 @@ const SHELL_FILES = [
 	"/sesong.js",
 	"/vendor/jszip/jszip.min.js",
 	"/db-worker.js",
+	"/skjema.js",
 	"/vendor/sqlite/index.mjs",
 	"/vendor/sqlite/sqlite3.wasm",
 	// SQLite starter hjelpe-workeren med ?vfs=… og leser parameteren fra sin egen URL,
