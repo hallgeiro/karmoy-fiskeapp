@@ -58,6 +58,10 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
+/* Kartsidene: knip med to fingre skal zoome kartet, ikke hele siden. På iPhone zoomet siden når en
+   finger traff en boks eller knapp, og boksen forsvant ut av skjermen (eieren 2026-12-21).
+   Rulling i panelene virker som før. iPhone-reserven står i sidezoom.js. */
+.kartside { touch-action: pan-x pan-y; }
 body {
 	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 	background: var(--bg);
@@ -432,6 +436,18 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .rute-boks p { margin: 0 0 6px; }
 .rute-boks .rute-detalj { color: var(--muted); font-size: 0.84rem; }
 .rute-boks .vei-knapper :is(button, a) { padding: 7px 10px; }
+/* «Mente du toppen …?» under en egen tur: knappen står i selve spørsmålet */
+.rute-boks .topp-forslag { color: var(--text); }
+.rute-boks .topp-knapp {
+	margin-left: 4px;
+	padding: 5px 10px;
+	border: 1px solid var(--accent);
+	border-radius: 10px;
+	background: var(--accent);
+	color: var(--surface);
+	font: inherit;
+	font-weight: 600;
+}
 /* «Fly veien i 3D» er hovedvalget i ruteboksen */
 .rute-boks .vei-knapper a { background: var(--accent); color: var(--surface); border-color: var(--accent); }
 /* Meldinger legger seg øverst mens ruteboksen står nederst */

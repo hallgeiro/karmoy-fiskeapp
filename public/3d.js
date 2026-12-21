@@ -2,14 +2,15 @@
 // Egen side (/3d.html?vann=<id>) som ikke påvirker appen. Krever nett: flisene fra Esri og AWS
 // lagres ikke for bruk uten nett (Esris vilkår), og service workeren rører dem ikke.
 // Plan og valg: plans/3d-visning.md.
+import { hindreSidezoom } from "/sidezoom.js";
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 import { lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
 import { tell } from "/deling.js";
 import { REGN_MIN_MM, gråere, klokke, lysFor, nattlysStyrke, regnFlis, skyggeStyrke, solTekst, værIkon, værTekst } from "/3d-lys.js";
 import { KARMØY_OMRÅDE, STATUS, esc, målAv, visDato } from "/felles.js";
-import { ESRI_FLYFOTO_URL } from "/nokler.js";
+import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import {
-	RUTE_KANT, avstandM, heleLinja, hovedKurs, jevnePunkter, mykKurs, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
+	RUTE_KANT, avstandM, heleLinja, hentRutevalg, hovedKurs, jevnePunkter, mykKurs, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
 } from "/rute.js";
 import { lagVeivalg } from "/veivalg.js";
 import { gåturFraAdresse, gåturTekst, lagGåtur } from "/gatur.js";
@@ -24,6 +25,8 @@ import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
 const $ = (sel) => document.querySelector(sel);
+
+hindreSidezoom();
 
 // ---------- Konstanter ----------
 const TIDSSONE = "Europe/Oslo";
@@ -593,6 +596,7 @@ function velgVann(id) {
 	const v = alleVann.find((x) => x.id === id) ?? sjøPlasser.find((x) => x.id === id);
 	if (!v) return;
 	stoppFly();
+	tur3d = null;
 	vei.skjul();
 	history.replaceState(null, "", `?vann=${encodeURIComponent(id)}`);
 	visValgt(v);
@@ -631,10 +635,16 @@ const RUTE_KANT_3D_OPASITET = 0.75;
 const vei = lagVeivalg({
 	melding: (tekst, ms) => visMelding(tekst, ms),
 	tegn: () => visRutevalg(),
+	// Til en tur går veien til der turen starter, som til en sjøplass: ett mål, selve punktet
+	hent: async (fra, mål) => {
+		const valg = await hentRutevalg(fra, mål, ESRI_RUTE_NØKKEL, { sjø: mål.sjø });
+		return mål.turStart ? valg.map((r) => ({ ...r, tilTur: true })) : valg;
+	},
+	// Veien tas bort; turen som vises (om noen) blir stående
 	skjul: () => {
 		stoppVeiFly();
-		gåturRute = null;
-		if (stilKlar) kart.getSource("rute").setData({ type: "FeatureCollection", features: [] });
+		gåturRute = tur3d;
+		if (stilKlar) kart.getSource("rute").setData(tur3d?.iRuteLag ? ruteSomGeojson(tur3d) : { type: "FeatureCollection", features: [] });
 		visVeiValg();
 	},
 });
@@ -650,12 +660,15 @@ function visVeiValg() {
 	const rute = vei.rute ?? gåturRute;
 	$("#fly-veien").hidden = !rute;
 	$("#skjul-veien").hidden = !rute;
+	// En tur fra turlista: «Fly turen» står framme ved «Fly rundt», ikke gjemt under «Veien» (eieren 2026-12-21)
+	const turVises = !vei.rute && !!gåturRute;
+	$("#fly-turen").hidden = !turVises;
 	$("#annen-rute").hidden = valg.length < 2;
 	$("#annen-rute").textContent = `Annen rute (${nr + 1}/${valg.length})`;
 	// Ruta og gangtiden står i panelet til veien skjules (eieren 2026-12-18)
 	const tekst = $("#rute3d");
 	tekst.hidden = !rute;
-	if (vei.rute) tekst.innerHTML = `<strong>${esc(ruteOverskrift(rute))}</strong> ${esc(ruteTekst(rute))}`;
+	if (vei.rute) tekst.innerHTML = `<strong>${esc(ruteOverskrift(rute))}</strong> ${esc(ruteTekst(rute))}${vei.vann.turStart && tur3d ? ` <strong>Så turen:</strong> ${esc(tur3d.tekst)}` : ""}`;
 	else if (gåturRute) tekst.innerHTML = `<strong>Gåtur</strong> ${esc(gåturRute.tekst)}`;
 }
 
@@ -682,21 +695,37 @@ function visRutevalg() {
 	stoppVeiFly();
 	kart.getSource("rute").setData(ruteSomGeojson(rute));
 	visVeiValg();
-	const punkter = [[fra.lng, fra.lat], ...heleLinja(rute), [valgt.lng, valgt.lat]];
+	const mål = vei.vann;
+	const turen = mål.turStart && tur3d ? tur3d.vei : [];
+	// Veien til en tur vises sammen med hele turen (eieren 2026-12-21)
+	if (turen.length && tur3d.iRuteLag) {
+		const data = ruteSomGeojson(rute);
+		data.features.push(...ruteSomGeojson(tur3d).features);
+		kart.getSource("rute").setData(data);
+	}
+	const punkter = [[fra.lng, fra.lat], ...heleLinja(rute), [mål.lng, mål.lat], ...turen];
 	const lng = punkter.map((p) => p[0]);
 	const lat = punkter.map((p) => p[1]);
 	stoppFly();
 	kart.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
 		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
 		pitch: FLY_PITCH,
-		bearing: retning([fra.lng, fra.lat], [valgt.lng, valgt.lat]),
+		bearing: retning([fra.lng, fra.lat], [mål.lng, mål.lat]),
 		duration: FLY_TIL_MS,
 	});
 }
 
+/** Målet for veien når en tur vises og ikke noe vann er valgt: der turen starter. */
+function turMål() {
+	if (!tur3d?.vei.length) return null;
+	const [lng, lat] = tur3d.vei[0];
+	return { lng, lat, sjø: true, turStart: true };
+}
+
 function veiFra(kilde) {
-	if (!valgt) return visMelding("Velg et vann først.", MELDING_MS);
-	return vei.fraKilde(kilde, valgt);
+	const mål = valgt ?? turMål();
+	if (!mål) return visMelding("Velg et vann først.", MELDING_MS);
+	return vei.fraKilde(kilde, mål);
 }
 
 /**
@@ -710,7 +739,9 @@ function startVeiFly() {
 	$("#fly-veien").setAttribute("aria-pressed", "true");
 	$("#fly-veien").textContent = "Stopp";
 	const runde = ++veiRunde;
-	const p = jevnePunkter(heleLinja(rute), VEI_STEG_M);
+	// Med veien til en tur flyr kameraet først veien og så hele turen
+	const turen = vei.rute && vei.vann.turStart && tur3d ? tur3d.vei : [];
+	const p = jevnePunkter([...heleLinja(rute), ...turen], VEI_STEG_M);
 	const kurs = mykKurs(hovedKurs(p, VEI_SE_FRAM, VEI_SNU_GRADER), VEI_SVING_STEG);
 	let i = 0;
 	// Ingen venting underveis: kartbildene lastes nesten alltid mens kameraet beveger seg, så det
@@ -1126,6 +1157,7 @@ function koble() {
 	});
 	for (const b of document.querySelectorAll("[data-vei-fra]")) b.addEventListener("click", () => veiFra(b.dataset.veiFra));
 	$("#fly-veien").addEventListener("click", () => (flyrVeien() ? stoppVeiFly() : startVeiFly()));
+	$("#fly-turen").addEventListener("click", () => startVeiFly());
 	$("#annen-rute").addEventListener("click", () => vei.annen());
 	$("#skjul-veien").addEventListener("click", () => {
 		vei.skjul();
@@ -1153,12 +1185,18 @@ let startGåtur = null;
 let startForslag = null;
 /** Gåturen som vises, i samme form som en rute ({ vei: linje }) så «Fly veien» kan fly den. */
 let gåturRute = null;
+/**
+ * Turen 3D er åpnet for (gåtur, turforslag eller merket tur). Den blir stående når veien dit vises
+ * og skjules igjen; `iRuteLag` er sann når den tegnes i laget «rute» (ikke for merkede turer).
+ */
+let tur3d = null;
 
 /**
  * Regner gangveien mellom punktene på nytt (som i kartet), tegner den og flytter kameraet så hele
  * turen synes. Med `fly` starter «Fly veien» med en gang.
  */
 async function visGåtur3d(punkter, fly) {
+	tur3d = null;
 	vei.skjul();
 	visMelding("Regner ut gåturen …");
 	const tur = lagGåtur({ tegn: () => {}, stier: async () => (await lastTurer())?.deler.map((d) => d.linje) ?? null });
@@ -1176,6 +1214,7 @@ async function visGåtur3d(punkter, fly) {
  * 3D ellers vist en annen vei enn kartet (eieren 2026-12-21).
  */
 async function visForslag3d(id, fly) {
+	tur3d = null;
 	vei.skjul();
 	const t = (await lastTurforslag())?.turer.find((x) => x.id === id);
 	if (!t) return visMelding("Fant ikke turen. Sjekk nettet og prøv igjen.", MELDING_MS);
@@ -1185,7 +1224,7 @@ async function visForslag3d(id, fly) {
 
 /** Tegner en ferdig gåtur ({ linje, tekst, navn, status }) og flytter kameraet så hele turen synes. */
 function visGåturLinje({ linje, tekst, navn, status }, fly) {
-	gåturRute = { vei: linje, første: null, siste: null, tekst };
+	tur3d = gåturRute = { vei: linje, første: null, siste: null, tekst, iRuteLag: true };
 	$("#vann-navn").textContent = navn;
 	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${RUTE_FARGE_3D}"></span>${esc(status)}`;
 	document.title = `${navn} i 3D – Karmøy Fiskevann`;
@@ -1226,7 +1265,7 @@ async function visTurer3d() {
 	$("#tilbake").href = `/#tur-${startTur}${nr >= 0 && nr !== ruteNr(data, startTur) ? `-${nr}` : ""}`;
 	document.title = `${navn} i 3D – Karmøy Fiskevann`;
 	// «Fly veien» flyr langs turen, satt sammen til én linje
-	gåturRute = { vei: ruteLinje(data, startTur, nr), første: null, siste: null, tekst: navn };
+	tur3d = gåturRute = { vei: ruteLinje(data, startTur, nr), første: null, siste: null, tekst: navn, iRuteLag: false };
 	visVeiValg();
 	const punkter = punkterFor(data, startTur, nr);
 	const lng = punkter.map((p) => p[0]);

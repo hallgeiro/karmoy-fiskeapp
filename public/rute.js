@@ -118,7 +118,7 @@ export function ruteTekst(rute) {
 		: rute.siste?.overVann
 			? "(rett linje over vann – gå rundt)"
 			: "(rett linje, ikke sti)";
-	const MÅL = rute.tilPlass ? "fiskeplassen" : "vannkanten";
+	const MÅL = rute.tilTur ? "der turen starter" : rute.tilPlass ? "fiskeplassen" : "vannkanten";
 	if (!rute.vei.length) {
 		return rute.siste ? `Ingen vei å kjøre herfra: ca. ${tall(rute.siste.km, 1)} km i terrenget til ${MÅL} ${RETT}, ${gangtidTekst(rute.siste.km)}.` : "Du er framme.";
 	}

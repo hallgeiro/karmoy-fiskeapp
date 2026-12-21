@@ -22,6 +22,24 @@ sjøfiskeplasser under artene, `etterArter` i `sjøInfoHtml`). v1.0.381, PR #132
 testenes falske kartbilder). **Ikke testet:** telefon og iPad, og at lenken åpner Google Maps-appen med
 kjørerute. **Ikke bekreftet av eieren.** Lenken går til vannets eller plassens punkt, ikke til en
 parkeringsplass; appen har ingen kilde for parkeringspunkt.
+## Start her neste sesjon: Oppsummering 2026-12-21 (egen tur til topp, «Fly turen», zoom)
+
+**Claude: si dette til Hallgeir først, kort.** Én pull request fra `claude/project-thread-a3y15c` samler
+fem ting (v1.0.384; om den er live: se GitHub): (1) «Lag egen tur» spør «Mente du toppen …? Gå til
+toppen» når et trykk er innen 250 m fra en topp, (2) en lagret tur har «Forleng eller endre turen»,
+(3) 3D har «Fly turen» framme når en tur vises, og knip zoomer bare kartet (`public/sidezoom.js`),
+(4) `kuttAvstikker` tar bort blindveien ved et punkt underveis. (5) I 3D gir «Veien» → «Fra meg» nå
+veien til der turen starter og så hele turen; testet bare med falskt Esri-svar, for Esri svarte
+429 fra skyøkta. PR #124 og #126 hadde konflikt med
+`main` og er erstattet av denne.
+
+**Testet:** vitest og Playwright (390 px lys og bred mørk) i Chromium. **Ikke testet:** iPhone Safari
+(knip-zoomen er bare prøvd i Chromium, som ikke har `gesturestart`), og eierens egne lagrede turer.
+**Ikke bekreftet av eieren.**
+
+**Lærdom:** kartnavnet «Søre Sålefjell» står et stykke fra selve toppunktet (132 moh.), så et trykk på
+navnet treffer ikke toppen; derfor spørsmålet. Flere topper ligger tett (Tytebærhaugen 180 m unna), og
+nærmeste vinner.
 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (fiske som eget ikon, uten fanen Kart)
 
@@ -121,8 +139,10 @@ Playwright grønne. **Ikke bekreftet av eieren, ikke testet på iPad eller telef
 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (turlista)
 
+**Tillegg 2 (ikke bekreftet av eieren):** «Fly turen» står framme i 3D når en tur vises. Sidezoom med to fingre er stoppet på kartsidene (`.kartside` i style.css og sidezoom.js); ikke testet på iPhone, bare i Chromium.
+
 **Tillegg (start ved hovedveien):** Martasetrå og Dueglåp starter nå ved Vestre Karmøyveg, der Austre
-Veaveg og Taravikvegen tar av (eieren). Martasetrå går rett sør uten avstikkere til vannene (eierens grønne strek). Ny lengde: 3,2 og 2,6 km. Lukk på en tur går nå tilbake til turlista. Kyststien følger eierens tegninger: stien fra Boden rett sør og over dynene ved Stavasanden (3,3 km). Syreneset fort fra Syre er nytt turforslag (1,6 km). Bekreftet av eieren: kyststien og Martasetrå («Dette er riktig»). 3D viser turforslag med traseen fra turforslag.json (`?forslag=<id>`), ikke en ny utregning. Gåtur-knappen er fjernet; «Lag egen tur» i turlista gjør det samme. Ikke bekreftet ennå: Syreneset, 3D-rettelsen og fjerningen av gåtur-knappen.
+Veaveg og Taravikvegen tar av (eieren). Martasetrå går rett sør uten avstikkere til vannene (eierens grønne strek). Ny lengde: 3,2 og 2,6 km. Lukk på en tur går nå tilbake til turlista. Kyststien følger eierens tegninger: stien fra Boden rett sør og over dynene ved Stavasanden (3,3 km). Syreneset fort fra Syre er nytt turforslag (1,6 km). Bekreftet av eieren: kyststien og Martasetrå («Dette er riktig»). 3D viser turforslag med traseen fra turforslag.json (`?forslag=<id>`), ikke en ny utregning. Gåtur-knappen er fjernet; «Lag egen tur» i turlista gjør det samme. «Lag egen tur» kutter avstikkere ved punkter underveis (antatt årsak til avstikkeren i eierens speiderplass-tur; turen hans er ikke sett). Ikke bekreftet ennå: Syreneset, 3D-rettelsen, fjerningen av gåtur-knappen og avstikker-rettelsen.
 
 **Claude: si dette til Hallgeir først, kort.** Turstidelen er ryddet: kartet viser ingen turer før du
 velger en i turlista, og en gåtur kan lagres som din egen tur. Tre turforslag (DNT-turer) er regnet
