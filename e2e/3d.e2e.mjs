@@ -115,6 +115,21 @@ test("3D viser en gåtur fra kartet med punktene øverst", async ({ page }) => {
 	await expect(page.locator("#rute3d")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
 });
 
+test("3D viser en egen tur med turens navn og stedsnavn på punktene", async ({ page }) => {
+	// Falskt svar fra Kartverkets stedsnavn: «Vaulen» ligger 300 m nord for hvert punkt
+	await page.context().route(
+		(url) => url.hostname === "ws.geonorge.no",
+		(r) => {
+			const q = new URL(r.request().url()).searchParams;
+			const sted = { meterFraPunkt: 300, navneobjekttype: "Vann", stedstatus: "aktiv", representasjonspunkt: { nord: Number(q.get("nord")) + 0.0027, øst: Number(q.get("ost")) }, stedsnavn: [{ skrivemåte: "Vaulen", skrivemåtestatus: "godkjent og prioritert" }] };
+			r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ navn: [sted] }) });
+		},
+	);
+	await page.goto(`/3d.html?gatur=5.26000,59.27000,Parkeringen~5.30000,59.28000&navn=${encodeURIComponent("Min tur")}`);
+	await expect(page.locator("#vann-navn")).toHaveText("Min tur", { timeout: 60000 });
+	await expect(page.locator("#vann-status")).toContainText("Parkeringen → sør for Vaulen");
+});
+
 test("3D viser et turforslag med traseen fra turlista, ikke en ny utregning", async ({ page }) => {
 	await page.goto("/3d.html?forslag=akrasanden-stavasanden");
 	await expect(page.locator("#vann-navn")).toHaveText("Kyststi Åkrasanden–Stavasanden", { timeout: 60000 });

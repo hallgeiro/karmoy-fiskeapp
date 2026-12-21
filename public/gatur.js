@@ -5,6 +5,7 @@
 
 import { KOST_GÅTUR, gangveiMellom } from "./gangvei.js";
 import { gangtidTekst } from "./rute.js";
+import { erNummerNavn } from "./stedsnavn.js";
 import { kommuneTurkartFlis } from "./turer.js";
 
 /** Skilletegn mellom punktene i adressen til 3D (?gatur=…). */
@@ -193,9 +194,17 @@ export function gåturTekst(tur) {
 	return `Ca. ${km} km, ${gangtidTekst(tur.km)}`;
 }
 
-/** Punktene som tekst for adressen til 3D: vann og sjøplasser med id, andre som «lng,lat». */
+/** Navnet på et punkt slik det står i adressen: uten komma og skilletegn. */
+const navnTilAdresse = (navn) => encodeURIComponent(navn).replaceAll(SKILLE, "%7E");
+
+/**
+ * Punktene som tekst for adressen til 3D: vann og sjøplasser med id, andre som «lng,lat», med
+ * navnet bak («lng,lat,navn») når punktet har fått et eget navn.
+ */
 export function gåturTilAdresse(punkter) {
-	return punkter.map((p) => p.id ?? `${p.lng.toFixed(DESIMALER)},${p.lat.toFixed(DESIMALER)}`).join(SKILLE);
+	return punkter
+		.map((p) => p.id ?? `${p.lng.toFixed(DESIMALER)},${p.lat.toFixed(DESIMALER)}${erNummerNavn(p.navn) ? "" : `,${navnTilAdresse(p.navn)}`}`)
+		.join(SKILLE);
 }
 
 /** Leser punktene fra adressen; `finn(id)` gir vannet eller sjøplassen med id. Ukjente id-er hoppes over. */
@@ -204,8 +213,9 @@ export function gåturFraAdresse(tekst, finn) {
 	return tekst
 		.split(SKILLE)
 		.map((del) => {
-			const [lng, lat] = del.split(",").map(Number);
-			if (Number.isFinite(lng) && Number.isFinite(lat)) return { lng, lat, navn: "Punkt" };
+			const [lngTekst, latTekst, navn] = del.split(",");
+			const [lng, lat] = [lngTekst, latTekst].map(Number);
+			if (Number.isFinite(lng) && Number.isFinite(lat)) return { lng, lat, navn: navn ? decodeURIComponent(navn) : "Punkt" };
 			const v = finn(del);
 			return v ? { lng: v.lng, lat: v.lat, navn: v.navn, id: v.id, vann: !v.sjø } : null;
 		})

@@ -62,6 +62,7 @@ const SHELL_FILES = [
 	"/backup.js",
 	"/deling.js",
 	"/gatur.js",
+	"/stedsnavn.js",
 	"/tidevann.js",
 	"/data/sjofiske.json",
 	"/data/turer.json",

@@ -25,6 +25,20 @@ måles i skyøkta (3D uten skjermkort, 4 bilder i sekundet). **Ikke bekreftet av
 om et bilde først når det skal vises. `page.route` i Playwright slår av nettleserens hurtigbuffer, så
 forhåndshenting til hurtigbufferen kan ikke måles der; minnet i appen kan. Esri svarte fint fra
 skyøkta med `Referer` satt til nettstedet.
+## Start her neste sesjon: Oppsummering 2026-12-21 (stedsnavn på punktene i egne turer)
+
+**Claude: si dette til Hallgeir først, kort.** Punktene i «Lag egen tur» får navn fra Kartverkets
+stedsnavn (`public/stedsnavn.js`, v1.0.400; om den er live: se GitHub), og 3D viser turens navn og
+stedsnavnene i stedet for «Gåtur» og «Punkt → Punkt». PR #127 (v1.0.388) er live: toppforslag, «Forleng
+eller endre turen», «Fly turen», knip-zoom, avstikker og «Fra meg» til en tur i 3D.
+
+**Testet:** vitest og Playwright (390 px lys og bred mørk), og ekte svar fra Kartverket i Chromium.
+**Ikke testet:** iPhone. **Ikke bekreftet av eieren:** stedsnavnene, knip-zoomen på iPhone og «Fra meg»
+til en tur med ekte rutesvar (Esri svarte 429 fra skyøkta).
+
+**Lærdom:** `meterFraPunkt` fra SSR er avstanden til stedet, mens retningen regnes fra navnets punkt;
+for store vann kan «sør for» derfor bli omtrentlig. Eieren ønsket også ord som «Start parkeringsplass»;
+det finnes ikke i SSR, så egne navn på punktene er neste steg hvis han vil ha det.
 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (Google som liten kjørelenke)
 
