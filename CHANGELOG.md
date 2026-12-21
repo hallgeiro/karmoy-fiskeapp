@@ -4,6 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.355):
+  Knappen for gåtur (den gående figuren) er tatt bort fra kartet. Det samme gjør du nå fra Turer med
+  «Lag egen tur»: trykk i kartet der du vil gå, se lengden, fly turen i 3D og lagre den med navn.
+
+  «Fly turen i 3D» og «Se i 3D» for et turforslag viser nå samme trasé som kartet. Før regnet 3D
+  turen på nytt fra start og mål, så kyststien fulgte den gamle veien om Stavavegen i 3D.
+
+  Nytt turforslag: Syreneset fort fra Syre, 1,6 km én vei. Turen starter ved fylkesveien der
+  Kråkebergvegen tar av, går til Syre og på stien vestover til Syreneset. Fortet står ikke som eget navn
+  i Kartverkets stedsnavn, så turen ender ytterst på neset.
 - **2026.12.21** (v1.0.350):
   Turer du lager selv, deles med alle når du er appens eier: på en enhet der nøkkelen fra
   godkjenningssiden er lagt inn, sendes alle turene i «Mine turer» med en gang (og nye når de lagres),

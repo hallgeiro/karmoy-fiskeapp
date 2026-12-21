@@ -1175,7 +1175,6 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 	background: #e2559f; color: #fff; border: 2px solid #fff; font: 700 13px/1 system-ui, sans-serif;
 	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
-#gatur-knapp[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 
 /* ---------- Topper og topptelling (topper.js) ----------
    Brun trekant som stiene i kommunens turkart; gull når du har vært der (din egen telling). */
