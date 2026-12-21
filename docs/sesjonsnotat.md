@@ -8,6 +8,23 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Start her neste sesjon: Oppsummering 2026-12-21 (egen tur til topp, «Fly turen», zoom)
+
+**Claude: si dette til Hallgeir først, kort.** Én pull request fra `claude/project-thread-a3y15c` samler
+fire ting (v1.0.368; om den er live: se GitHub): (1) «Lag egen tur» spør «Mente du toppen …? Gå til
+toppen» når et trykk er innen 250 m fra en topp, (2) en lagret tur har «Forleng eller endre turen»,
+(3) 3D har «Fly turen» framme når en tur vises, og knip zoomer bare kartet (`public/sidezoom.js`),
+(4) `kuttAvstikker` tar bort blindveien ved et punkt underveis. PR #124 og #126 hadde konflikt med
+`main` og er erstattet av denne.
+
+**Testet:** vitest og Playwright (390 px lys og bred mørk) i Chromium. **Ikke testet:** iPhone Safari
+(knip-zoomen er bare prøvd i Chromium, som ikke har `gesturestart`), og eierens egne lagrede turer.
+**Ikke bekreftet av eieren.**
+
+**Lærdom:** kartnavnet «Søre Sålefjell» står et stykke fra selve toppunktet (132 moh.), så et trykk på
+navnet treffer ikke toppen; derfor spørsmålet. Flere topper ligger tett (Tytebærhaugen 180 m unna), og
+nærmeste vinner.
+
 ## Start her neste sesjon: Oppsummering 2026-12-21 (mellomlagring av kartbilder)
 
 **Claude: si dette til Hallgeir først, kort.** Kartbildene (Kartverkets kart, høyder, nattlys og kommunens

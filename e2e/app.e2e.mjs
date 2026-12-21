@@ -143,6 +143,46 @@ test("lag egen tur: et vann og et trykk i kartet gir gangvei, lengde og «Fly tu
 	await expect(page.locator("#turliste-content")).toContainText("Ingen ennå");
 });
 
+test("lag egen tur: et trykk like ved en topp gir «Gå til toppen», og en lagret tur kan forlenges", async ({ page }) => {
+	await page.goto("/#topp-t668011");
+	await expect(page.locator(".topp-marker.selected")).toBeVisible();
+	// Kartet flytter seg til toppen; vent til merket står stille
+	await page.waitForTimeout(2500);
+	const merke = await page.locator(".topp-marker.selected").boundingBox();
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
+	await page.mouse.click(merke.x - 120, merke.y + 200);
+	await expect(page.locator(".gatur-punkt")).toHaveCount(1);
+	// Like til venstre for toppmerket, ikke på det
+	await page.mouse.click(merke.x - 14, merke.y + 8);
+	await expect(page.locator("#gatur-boks .topp-forslag")).toContainText("Mente du toppen Søre Sålefjell, ca. 132 moh.?", { timeout: 30000 });
+	await page.click("[data-gatur-til-topp]");
+	await expect(page.locator("#gatur-boks")).toContainText("Punkt 1 → Søre Sålefjell", { timeout: 30000 });
+	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+	await expect(page.locator("#gatur-boks .topp-forslag")).toHaveCount(0);
+	await page.click("[data-gatur-lagre]");
+	await page.fill("#gatur-navn", "Toppturen");
+	await page.click("[data-gatur-lagre-skjema] button[type=submit]");
+	await expect(page.locator("#sheet-content h2")).toHaveText("Toppturen");
+	const kort = await page.locator("#sheet-content .tur-fakta").innerText();
+	// Forleng: turen åpnes igjen med punktene sine, får ett punkt til og lagres over den gamle
+	await page.click("[data-endre-egen-tur]");
+	await expect(page.locator("#gatur-boks")).toContainText("Toppturen");
+	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
+	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+	await page.mouse.click(merke.x + 150, merke.y + 60);
+	await expect(page.locator(".gatur-punkt")).toHaveCount(3);
+	await expect(page.locator("[data-gatur-lagre]")).toBeVisible({ timeout: 30000 });
+	await page.click("[data-gatur-lagre]");
+	await expect(page.locator("#gatur-navn")).toHaveValue("Toppturen");
+	await page.click("[data-gatur-lagre-skjema] button[type=submit]");
+	await expect(page.locator("#toast")).toContainText("Endringene i turen er lagret.");
+	await expect(page.locator("#sheet-content h2")).toHaveText("Toppturen");
+	expect(await page.locator("#sheet-content .tur-fakta").innerText()).not.toBe(kort);
+	await page.click("#turer-knapp");
+	await expect(page.locator("#turliste-content [data-egen-tur]")).toHaveCount(1);
+});
+
 test("lag egen tur: angre og fjern turen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
