@@ -9,6 +9,13 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   en kode. Den gamle telefonen krypterer alt før det sendes og viser en kode på tolv tegn; på den nye
   skriver du koden og får alt over. Serveren kan ikke lese innholdet, og kopien slettes når den er
   hentet, og uansett etter 24 timer. Loggen blir liggende på den gamle telefonen også.
+- **2026.12.21** (v1.0.395):
+  «Vis veien hit» står nå rett under stedsnavnet i infoboksen for vann og sjøfiskeplasser, med mindre
+  knapper enn før. «Fra min posisjon» er den fylte knappen. Den store knappen «Veibeskrivelse»
+  (Google Maps) er borte. Under veivalget står i stedet en liten lenke, «Kjør hit i Google Maps», til
+  når du vil kjøre bil med stemmenavigasjon.
+
+  «Gode tider i dag» er flyttet ned i fanen «Info», rett under fiskene som finnes i vannet.
 
 - **2026.12.21** (v1.0.384):
   «Lag egen tur» spør nå om du mente toppen når du trykker like ved en (innen ca. 250 meter):
