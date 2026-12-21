@@ -1,19 +1,21 @@
 # Serverdelen videre: fangstrapporter, varsler, rettinger, statistikk, synkronisering
 
 > **Status: PÅGÅR – 2026-12-21.** Eieren: «Ta med alle dine forslag». Del 0 (deling av arter og turer
-> med eierens godkjenning) er gjort i v1.0.306. Delene under lages i rekkefølge, én pull request hver.
+> med eierens godkjenning) er gjort i v1.0.306; A og B i samme pull request etter. Resten lages i
+> rekkefølge, én pull request hver.
 
 Bygger på serverdelen i `worker/index.js` (se DESIGN.md, «Serverdelen»). Appen skal fortsatt virke
 uten nett; alt her er tillegg.
 
-## A. Fangstrapporter fra andre (neste)
-- Valgfritt per fangst: «Vis i fangstrapporten for vannet» (art, sted, dag – ikke vekt, posisjon, navn).
+## A. Fangstrapporter fra andre – GJORT
+- Valgfritt per fangst: «Del fangsten med andre» (art, sted, dag – ikke vekt, posisjon, navn). Samme
+  avkrysning som for nye arter; nye arter går i tillegg til godkjenning (`ny` i meldingen).
 - Infoboksen viser «Tatt her siste 7 dager: ørret (3), abbor (1)», merket «Meldt av brukere».
 - Vises med en gang uten godkjenning (eieren 2026-12-21, «Vis med en gang»): bare faste arter og steder.
   Eieren kan skjule et sted eller slette rapporter på godkjenningssiden.
-- Gamle rapporter (over 30 dager) slettes av Workeren.
+- Rapportene beholdes (de teller også for godkjente arter); bare siste 7 dager vises.
 
-## B. Varsler om forhold
+## B. Varsler om forhold – GJORT (i infoboksen; ikke merke i selve kartet ennå)
 - Faste valg per vann, sjøplass eller tur: is på vannet, høy vannstand, stengt sti, full parkering,
   annet hinder. Ingen fritekst. Vises med en gang (eieren 2026-12-21) og forsvinner etter 3 dager
   (is: 7). Merke i kartet og øverst i infoboksen. Eieren kan skjule på godkjenningssiden.
