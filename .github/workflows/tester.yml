@@ -4,8 +4,8 @@
 #    mobil og bred skjerm; eksterne tjenester (kart, NASA, værvarsel) besvares av testene selv.
 #
 # Jobbene kjører side om side (2026-12-21): før gikk alt i én jobb på 17–20 minutter, der 3D-testene
-# (tegnes uten skjermkort) sto for det meste. Nå er nettlesertestene delt i fire jobber (appen og
-# 3D, hver på mobil og bred skjerm). Jobben «tester» til slutt er den som skal være grønn før en
+# (tegnes uten skjermkort) sto for det meste. Nå er nettlesertestene delt i seks jobber (appen og
+# 3D i to deler, hver på mobil og bred skjerm). Jobben «tester» til slutt er den som skal være grønn før en
 # pull request slås sammen: den er grønn bare når alle de andre er det.
 name: Tester
 on:
@@ -42,12 +42,20 @@ jobs:
       fail-fast: false
       matrix:
         prosjekt: [mobil-lys, bred-mørk]
-        del: [app, 3d]
+        # «3d» er e2e/3d.e2e.mjs, «app» er alle de andre testfilene (se playwright.config.mjs).
+        # 3D-testene er delt i to jobber med én test om gangen: to 3D-sider side om side på samme
+        # maskin (uten skjermkort) gikk dobbelt så tregt og ga tidsavbrudd (målt 2026-12-21).
+        del: [app, 3d-1, 3d-2]
         include:
           - del: app
-            filer: e2e/app.e2e.mjs e2e/deling.e2e.mjs
-          - del: 3d
-            filer: e2e/3d.e2e.mjs
+            e2e: app
+            valg: ""
+          - del: 3d-1
+            e2e: 3d
+            valg: --shard=1/2 --workers=1
+          - del: 3d-2
+            e2e: 3d
+            valg: --shard=2/2 --workers=1
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -58,7 +66,9 @@ jobs:
       - name: Installer Chromium for nettlesertestene
         run: npx playwright install --with-deps chromium
       - name: Nettlesertester
-        run: npx playwright test --project=${{ matrix.prosjekt }} ${{ matrix.filer }}
+        run: npx playwright test --project=${{ matrix.prosjekt }} ${{ matrix.valg }}
+        env:
+          E2E_DEL: ${{ matrix.e2e }}
       - name: Rapport fra nettlesertestene (bare ved feil)
         if: failure()
         uses: actions/upload-artifact@v4

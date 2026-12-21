@@ -4,6 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.471):
+  Ingen synlig endring i appen. Nye automatiske tester for det som beskytter loggen din
+  (`e2e/backup.e2e.mjs`): backup og gjenoppretting gir tilbake alle fangster, erfaringer, egne
+  sonemerkinger, toppbesøk, egne turer, egne steder, sesongmål og bilder; en eldre backup beholder
+  det den ikke kjenner til; loggen står urørt når du svarer nei eller fila er feil; og «Flytt til ny
+  telefon» går gjennom den ekte serverkoden med hele loggen og bildene, også når koden er utløpt.
+
+  «Tester» på GitHub: 3D-testene er delt i to jobber per skjermstørrelse med én test om gangen (to
+  3D-sider samtidig på samme maskin gikk dobbelt så tregt), og nye testfiler kommer med av seg selv.
+
 - **2026.12.21** (v1.0.469):
   Ingen synlig endring i appen. De automatiske testene («Tester» på GitHub) går nå i flere jobber
   side om side i stedet for én lang: enhetstestene for seg, og nettlesertestene for appen og 3D hver

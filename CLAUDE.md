@@ -115,7 +115,7 @@ publiserer aldri med `npm run deploy`. Foreslå det heller ikke.
    bruk `gh api repos/hallgeiro/karmoy-fiskeapp/pulls -f title=… -f head=… -f base=main -f body=…`.
 3. Vent til GitHub-sjekken **«Tester»** er grønn
    (`gh api repos/hallgeiro/karmoy-fiskeapp/commits/<sha>/check-runs`). Testene går i flere jobber
-   side om side (enhetstester, og appen og 3D på mobil og bred skjerm); samlesjekken heter
+   side om side (enhetstester, og appen og 3D i to deler på mobil og bred skjerm); samlesjekken heter
    `tester` og kommer til slutt, og det er den som skal ha `conclusion: success`. Rød sjekk = ikke slå
    sammen; rett feilen på grenen.
 4. **Sammenslåing (eieren 2026-12-16, alternativ A):** når «Tester» er grønn, slår Claude sammen
