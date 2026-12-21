@@ -20,7 +20,8 @@ hastigheten går fra bra til veldig sakte, stopper nesten opp. Bildet viser bare
 vi tar det i neste økt». «Fly veien» til Kalstø går altså fra god fart til nesten stopp, og
 flyfotoet er uskarpt med en lys grå stripe nederst (skjermbilde fra eierens PC, Chrome/Edge på
 Windows, ligger i prosjektfilene som `fly-veien/kalsto-treg-v1.0.453.png`). Trolig sammenheng med
-PR #139: kameraet sakker farten til kartbildene foran er hentet. Ikke rettet ennå.
+PR #139: kameraet sakker farten til kartbildene foran er hentet. Problemet ble sett på PC;
+på mobil så det ut til å virke bra (eieren: «ser ut til å virke bra på mobil»). Ikke rettet ennå.
 
 **Claude: si dette til Hallgeir først, kort.** Økta 2026-12-21 er avsluttet. Alt under er slått sammen
 til `main` og publisert av Cloudflare, men nesten ingenting er **bekreftet av eieren** på telefon. Eieren har
