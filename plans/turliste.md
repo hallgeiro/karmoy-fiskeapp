@@ -90,6 +90,9 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
 - Avstikker ved punkt underveis (eieren 2026-12-21, speiderplass-turen): `kuttAvstikker` i gatur.js tar
   bort stykket der etappen inn til punktet og etappen ut følger samme vei (minst 20 m, innen 10 m). Ikke
   for vann. Årsaken er antatt ut fra beskrivelsen; eierens lagrede tur er ikke sett.
+- 3D, veien til en tur (eieren 2026-12-21: «Fra meg viser hele veien fra meg og til turen og deretter hele
+  turen»): uten valgt vann er målet første punkt i turen (`turMål`, som en sjøplass: ett mål). `tur3d`
+  holder turen mens veien vises, så «Skjul» lar turen stå. Gjelder gåtur, turforslag og merket tur.
 - Egen tur til en topp (eieren 2026-12-21, Åkrehamn–Søre Sålefjell stanset nedenfor toppen): et trykk
   innen 250 m fra en topp i topper.json gir «Mente du toppen …? Gå til toppen», som bytter siste punkt
   med toppen. En lagret tur har «Forleng eller endre turen»: punktene legges inn i «Lag egen tur» igjen,

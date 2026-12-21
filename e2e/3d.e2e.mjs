@@ -97,7 +97,28 @@ test("3D viser et turforslag med traseen fra turlista, ikke en ny utregning", as
 	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei");
 	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#forslag-akrasanden-stavasanden");
 	// «Fly turen» står framme, ikke under «Veien»
-	await expect(page.locator("#vei-knapp")).toBeHidden();
 	await page.click("#fly-turen");
 	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("3D: «Fra meg» når en tur vises gir veien til turen og så hele turen", async ({ page }) => {
+	const rute = { attributes: { Total_Kilometers: 5, Total_TravelTime: 7.4 }, geometry: { paths: [[[5.307, 59.282], [5.1905, 59.2495]]] } };
+	await page.context().route(
+		(url) => url.hostname === "route-api.arcgis.com",
+		(r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ routes: { features: [rute] } }) }),
+	);
+	await page.context().grantPermissions(["geolocation"]);
+	await page.context().setGeolocation({ longitude: 5.307, latitude: 59.282 });
+	await page.goto("/3d.html?forslag=akrasanden-stavasanden");
+	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei", { timeout: 60000 });
+	await page.click("#vei-knapp");
+	await page.click("[data-vei-fra='posisjon']");
+	await expect(page.locator("#rute3d")).toContainText("Kjøring ca. 7 min (5,0 km)", { timeout: 60000 });
+	await expect(page.locator("#rute3d")).toContainText("Så turen: Ca. 3,3 km én vei");
+	await expect(page.locator("#fly-turen")).toBeHidden();
+	// «Skjul» tar bort veien; turen står igjen
+	await page.click("#skjul-veien");
+	await expect(page.locator("#rute3d")).not.toContainText("Kjøring");
+	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei");
+	await expect(page.locator("#fly-turen")).toBeVisible();
 });

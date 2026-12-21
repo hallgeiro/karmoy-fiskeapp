@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.369):
+  3D: når en tur vises, virker «Veien» også. «Fra meg», «Sist valgte» og «Velg i kartet» viser veien
+  fra stedet og fram til der turen starter, og så hele turen. «Fly veien» flyr først veien og så turen.
+  Før kom meldingen «Velg et vann først». «Skjul» tar bort veien og lar turen stå.
 - **2026.12.21** (v1.0.368):
   «Lag egen tur» spør nå om du mente toppen når du trykker like ved en (innen ca. 250 meter):
   «Mente du toppen Søre Sålefjell, ca. 132 moh.? Gå til toppen». Trykker du på knappen, går turen
