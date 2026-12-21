@@ -11,11 +11,11 @@ oppdatert.
 ## Start her neste sesjon: Oppsummering 2026-12-21 (egen tur til topp, «Fly turen», zoom)
 
 **Claude: si dette til Hallgeir først, kort.** Én pull request fra `claude/project-thread-a3y15c` samler
-fire ting (v1.0.368; om den er live: se GitHub): (1) «Lag egen tur» spør «Mente du toppen …? Gå til
+fem ting (v1.0.380; om den er live: se GitHub): (1) «Lag egen tur» spør «Mente du toppen …? Gå til
 toppen» når et trykk er innen 250 m fra en topp, (2) en lagret tur har «Forleng eller endre turen»,
 (3) 3D har «Fly turen» framme når en tur vises, og knip zoomer bare kartet (`public/sidezoom.js`),
 (4) `kuttAvstikker` tar bort blindveien ved et punkt underveis. (5) I 3D gir «Veien» → «Fra meg» nå
-veien til der turen starter og så hele turen (v1.0.369); testet bare med falskt Esri-svar, for Esri svarte
+veien til der turen starter og så hele turen; testet bare med falskt Esri-svar, for Esri svarte
 429 fra skyøkta. PR #124 og #126 hadde konflikt med
 `main` og er erstattet av denne.
 

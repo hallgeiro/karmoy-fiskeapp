@@ -170,7 +170,7 @@ test("lag egen tur: et trykk like ved en topp gir «Gå til toppen», og en lagr
 	await expect(page.locator("#gatur-boks")).toContainText("Toppturen");
 	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
 	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
-	await page.mouse.click(merke.x + 150, merke.y + 60);
+	await page.mouse.click(merke.x + 60, merke.y + 150);
 	await expect(page.locator(".gatur-punkt")).toHaveCount(3);
 	await expect(page.locator("[data-gatur-lagre]")).toBeVisible({ timeout: 30000 });
 	await page.click("[data-gatur-lagre]");
