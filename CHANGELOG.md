@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.346):
+  Nytt turforslag: Syreneset fort fra Syre, 1,6 km én vei. Turen starter ved fylkesveien der
+  Kråkebergvegen tar av, går til Syre og på stien vestover til Syreneset. Fortet står ikke som eget navn
+  i Kartverkets stedsnavn, så turen ender ytterst på neset.
+
 - **2026.12.21** (v1.0.344):
   Kyststien Åkrasanden–Stavasanden går nå slik Hallgeir har tegnet den: fra Boden på stien rett sør
   langs jordene til Stavavegen (ikke om Søre Liknesveg og hovedveien), og rett over sanddynene ned til
