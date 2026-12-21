@@ -65,7 +65,7 @@ valgene som er på. Fanen «Kart» er fjernet (eieren valgte «Fjern fanen Kart�
 topptelling» ligger øverst i turlista (`#turliste-valg`). v1.0.371; PR-nummer og om den er live: se GitHub.
 
 **Tillegg:** PR #128 er slått sammen og live som v1.0.372 (ikonet ble en fisk, eieren). Artsmenyen heter
-«Arter sjø», «Arter ferskvann» eller «Alle arter» etter valget (`artMenyTittel`, v1.0.405, eieren).
+«Arter sjø», «Arter ferskvann» eller «Alle arter» etter valget (`artMenyTittel`, v1.0.420, eieren).
 
 **Testet:** vitest og Playwright grønne, Chromium 390 px og 1400 px lys uten konsollfeil (med testenes
 falske kartbilder). **Ikke testet:** telefon og iPad, mørkt tema bare gjennom Playwright-testene.

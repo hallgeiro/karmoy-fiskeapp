@@ -29,7 +29,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   «Gode tider i dag» er flyttet ned i fanen «Info», rett under fiskene som finnes i vannet.
 
-- **2026.12.21** (v1.0.405):
+- **2026.12.21** (v1.0.420):
   Artsmenyen under fiskeikonet heter nå «Arter sjø» når bare sjøfiske er valgt, «Arter ferskvann»
   når bare ferskvannsfiske er valgt, og «Alle arter» når begge er på. Før sto det «Fiskearter Alle»
   uansett. Velger du arter, står de etter tittelen som før.
