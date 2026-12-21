@@ -4,6 +4,9 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.469):
+  Bare dokumentasjon: sesjonsnotatet sier at eieren har bekreftet at «Fly veien» til Kalstø ser bra ut
+  etter v1.0.468. Appen er ikke endret.
 - **2026.12.21** (v1.0.467):
   «Fly veien» på lange ruter (Kalstø): «Fortsett» etter en stopp underveis hentet kartbildene for hele
   veien fra starten på nytt før den kom til bildene foran kameraet. Etter 20 km var det over 2000
