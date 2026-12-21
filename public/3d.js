@@ -29,7 +29,7 @@ const $ = (sel) => document.querySelector(sel);
 const TIDSSONE = "Europe/Oslo";
 const MIN_MS = 60000;
 const MINUTTER_PER_DØGN = 1440;
-const TERRENG_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+const TERRENG_URL = "/fliser/terreng/{z}/{x}/{y}.png"; // AWS Terrain Tiles via Workeren (worker/fliser.js)
 const TERRENG_MAKS_ZOOM = 15;
 /**
  * Karmøy er flatt; høydene forsterkes litt så terrenget synes. 2 → 1,8 (eieren 2026-12-17, «10 % mindre»),
@@ -37,8 +37,7 @@ const TERRENG_MAKS_ZOOM = 15;
  */
 const TERRENG_FORSTERKNING = 1.2;
 // Nattlys fra NASA GIBS: VIIRS Night Lights 2016 (hvite lys med gjennomsiktighet, maks zoom 8, ca. 600 m).
-// Svarer med Access-Control-Allow-Origin: *, så det virker med COEP require-corp.
-const NATTLYS_URL = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Night_Lights/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png";
+const NATTLYS_URL = "/fliser/nattlys/{z}/{x}/{y}.png"; // NASA GIBS via Workeren (worker/fliser.js)
 const NATTLYS_PROTOKOLL = "nattlys";
 /** Høydeflisene går via terreng.js, som retter feilpunkter (dype groper i sjøen). */
 const TERRENG_PROTOKOLL = "terreng";

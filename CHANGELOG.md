@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.362):
+  Kartet, 3D-terrenget, nattlyset og stiene til gåturen lastes raskere. Bildene hentes nå via appens
+  egen server, som lagrer dem i Cloudflare første gang noen ser dem, og telefonen får beholde dem i
+  30 dager (høyder og nattlys i ett år). Før ba NASA og kommunens stikart telefonen om aldri å lagre
+  bildene, og stikartet ble tegnet på nytt hver gang. Flyfotoet fra Esri hentes som før og lagres
+  ikke, for Esris vilkår tillater ikke det.
+
 - **2026.12.21** (v1.0.355):
   Knappen for gåtur (den gående figuren) er tatt bort fra kartet. Det samme gjør du nå fra Turer med
   «Lag egen tur»: trykk i kartet der du vil gå, se lengden, fly turen i 3D og lagre den med navn.
@@ -14,6 +21,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Nytt turforslag: Syreneset fort fra Syre, 1,6 km én vei. Turen starter ved fylkesveien der
   Kråkebergvegen tar av, går til Syre og på stien vestover til Syreneset. Fortet står ikke som eget navn
   i Kartverkets stedsnavn, så turen ender ytterst på neset.
+
 - **2026.12.21** (v1.0.350):
   Turer du lager selv, deles med alle når du er appens eier: på en enhet der nøkkelen fra
   godkjenningssiden er lagt inn, sendes alle turene i «Mine turer» med en gang (og nye når de lagres),

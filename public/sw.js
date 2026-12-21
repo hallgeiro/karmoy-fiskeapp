@@ -4,8 +4,9 @@
 //   ved vannene), startes hele appen fra lagret kopi i stedet; se nettFørst.
 // - Fiskevann-data ligger i SQLite/OPFS (db-worker.js), så /data/seed.sql går
 //   rett til nettet; uten nett bruker workeren det som allerede er lagret.
-// - Kartfliser fra Kartverket: lagres etter hvert som du ser på dem (maks MAX_TILES).
-const VERSION = "v27";
+// - Kartbilder fra /fliser/ (Kartverket, høyder, nattlys og kommunens stier via Workeren, se
+//   worker/fliser.js): lagres etter hvert som du ser på dem (maks MAX_TILES). Esris flyfoto lagres ikke.
+const VERSION = "v28";
 const NETT_TIDSFRIST = 4000;
 const SJØ_DATA = "/data/sjofiske.json";
 const TUR_DATA = "/data/turer.json";
@@ -18,8 +19,13 @@ const FORSLAG_DATA = "/data/turforslag.json";
  */
 const TREG_NETT_MS = 1500;
 const SHELL = `shell-${VERSION}`;
-const TILES = "tiles-v1"; // uavhengig av appversjonen, så kartflisene beholdes ved oppdatering
-const MAX_TILES = 800;
+/**
+ * Uavhengig av appversjonen, så kartflisene beholdes ved oppdatering. v2: bildene kommer nå fra
+ * /fliser/ i stedet for rett fra Kartverket, så de gamle (v1) slettes.
+ */
+const TILES = "tiles-v2";
+/** Kartbilder fra alle kildene til sammen (ca. 10–40 kB hver). */
+const MAX_TILES = 1500;
 
 const SHELL_FILES = [
 	"/",
@@ -98,11 +104,11 @@ self.addEventListener("fetch", (e) => {
 	if (req.method !== "GET") return;
 	const url = new URL(req.url);
 
-	if (url.hostname === "cache.kartverket.no") {
+	if (url.origin !== self.location.origin) return;
+	if (url.pathname.startsWith("/fliser/")) {
 		e.respondWith(tile(req));
 		return;
 	}
-	if (url.origin !== self.location.origin) return;
 	// Serverdelen (worker/index.js): alltid nettet; deling.js tar vare på en kopi selv
 	if (url.pathname.startsWith("/api/")) return;
 

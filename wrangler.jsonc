@@ -1,7 +1,8 @@
 /**
  * Karmøy Fiskeapp – statiske filer fra public/ og en liten Worker for felles data (worker/index.js).
  * Appen kjører i nettleseren (SQLite WASM i OPFS, se public/db-worker.js); brukerens logg blir på
- * enheten. Bare /api/* går til Workeren: innmeldte arter og turer, som eieren godkjenner.
+ * enheten. Bare /api/* (innmeldte arter og turer, som eieren godkjenner) og /fliser/* (kartbilder,
+ * mellomlagret i Cloudflare) går til Workeren.
  * https://developers.cloudflare.com/workers/static-assets/
  */
 {
@@ -16,7 +17,7 @@
 		"directory": "./public",
 		"binding": "ASSETS",
 		"not_found_handling": "single-page-application",
-		"run_worker_first": ["/api/*"],
+		"run_worker_first": ["/api/*", "/fliser/*"],
 	},
 	// D1-databasen for innmeldte arter og turer. Tabellene lages av Workeren selv (worker/index.js).
 	// Eierens nøkkel til godkjenningssiden er hemmeligheten ADMIN_NOKKEL (Cloudflare-panelet:
