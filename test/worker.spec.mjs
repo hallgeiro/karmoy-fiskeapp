@@ -24,7 +24,8 @@ const TUR = {
 
 describe("sjekkArt og sjekkTur", () => {
 	it("godtar en vanlig melding og retter skrivemåten av arten", () => {
-		expect(sjekkArt(SEI, NÅ)).toEqual({ art: "Sei", sted: "sjo-5", stedsnavn: "Sandve", dag: "2026-12-20" });
+		expect(sjekkArt(SEI, NÅ)).toEqual({ art: "Sei", sted: "sjo-5", stedsnavn: "Sandve", dag: "2026-12-20", ny: true });
+		expect(sjekkArt({ ...SEI, ny: false }, NÅ).ny).toBe(false);
 	});
 	it("avviser ukjent art, sted, dato fram i tid og for gamle datoer", () => {
 		expect(() => sjekkArt({ ...SEI, art: "Hai" }, NÅ)).toThrow("Ukjent art");
@@ -83,6 +84,53 @@ describe("artsmeldinger", () => {
 	it("avviser skriving fra andre nettsider", async () => {
 		const env = lagEnv();
 		expect((await kall(env, "POST", "/api/art", SEI, { origin: "https://ondsinnet.example" })).status).toBe(403);
+	});
+});
+
+describe("fangstrapporter", () => {
+	it("kjente arter vises i rapporten med en gang uten å gå til godkjenning", async () => {
+		const env = lagEnv();
+		const ørret = { art: "Ørret", sted: "s123643", stedsnavn: "Aksnesvatnet", ny: false };
+		await kall(env, "POST", "/api/art", { ...ørret, dag: "2026-12-20" });
+		await kall(env, "POST", "/api/art", { ...ørret, dag: "2026-12-19" });
+		await kall(env, "POST", "/api/art", { ...ørret, dag: "2026-12-01" }); // for gammel for rapporten
+		const nå = await (await kall(env, "GET", "/api/naa")).json();
+		expect(nå.fangster).toEqual({ s123643: [{ art: "Ørret", antall: 2, sist: "2026-12-20" }] });
+		const venter = await (await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).json();
+		expect(venter.arter).toEqual([]);
+		expect(venter.rapporter).toHaveLength(3);
+		expect(venter.rapporter[0].stedsnavn).toBe("Aksnesvatnet");
+	});
+	it("avviste arter er ikke med, og eieren kan slette en rapport", async () => {
+		const env = lagEnv();
+		await kall(env, "POST", "/api/art", SEI);
+		await kall(env, "POST", "/api/admin/vurder", { type: "art", sted: "sjo-5", art: "Sei", status: "avvist" }, { nøkkel: NØKKEL });
+		expect((await (await kall(env, "GET", "/api/naa")).json()).fangster).toEqual({});
+		const { rapporter } = await (await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).json();
+		expect((await kall(env, "POST", "/api/admin/vurder", { type: "melding", id: rapporter[0].id, status: "slett" }, { nøkkel: NØKKEL })).status).toBe(200);
+		expect((await (await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).json()).rapporter).toEqual([]);
+	});
+});
+
+describe("varsler om forhold", () => {
+	const IS = { sted: "s123643", stedsnavn: "Aksnesvatnet", type: "is" };
+	it("vises med en gang, telles opp når flere melder det samme, og kan skjules av eieren", async () => {
+		const env = lagEnv();
+		expect((await kall(env, "POST", "/api/varsel", IS)).status).toBe(201);
+		await kall(env, "POST", "/api/varsel", IS, { ip: "5.5.5.5" });
+		const { varsler } = await (await kall(env, "GET", "/api/naa")).json();
+		expect(varsler.s123643).toMatchObject([{ type: "is", antall: 2, utloper: "2026-12-28T10:00:00.000Z" }]);
+		const id = varsler.s123643[0].id;
+		await kall(env, "POST", "/api/admin/vurder", { type: "varsel", id, status: "slett" }, { nøkkel: NØKKEL });
+		expect((await (await kall(env, "GET", "/api/naa")).json()).varsler).toEqual({});
+	});
+	it("bare faste typer, og varselet går ut av seg selv", async () => {
+		const env = lagEnv();
+		expect((await kall(env, "POST", "/api/varsel", { ...IS, type: "fritekst" })).status).toBe(400);
+		await kall(env, "POST", "/api/varsel", { ...IS, type: "parkering" });
+		const senere = new Request("https://karmoyfiske.hallgeirolsen.com/api/naa");
+		const svar = await (await håndter(senere, env, new Date("2026-12-23T10:00:00Z"))).json();
+		expect(svar.varsler).toEqual({});
 	});
 });
 

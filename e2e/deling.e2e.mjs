@@ -14,6 +14,19 @@ test.beforeEach(async ({ page }) => {
 	feil = samleFeil(page);
 	meldt = [];
 	await page.route("**/api/arter", (r) => r.fulfill({ json: { steder: { [AKSNES]: [{ art: "Laks", antall: 3, sist: "2026-12-19" }], "sjo-27": [{ art: "Sei", antall: 1, sist: "2026-12-20" }] } } }));
+	await page.route("**/api/naa", (r) =>
+		r.fulfill({
+			json: {
+				dager: 7,
+				fangster: { [AKSNES]: [{ art: "Ørret", antall: 4, sist: "2026-12-20" }, { art: "Abbor", antall: 1, sist: "2026-12-20" }] },
+				varsler: { [AKSNES]: [{ id: 1, type: "parkering", antall: 2, sist: new Date().toISOString(), utloper: new Date(Date.now() + 864e5).toISOString() }] },
+			},
+		}),
+	);
+	await page.route("**/api/varsel", (r) => {
+		meldt.push({ varsel: r.request().postDataJSON() });
+		return r.fulfill({ status: 201, json: { ok: true } });
+	});
 	await page.route("**/api/turer", (r) => r.fulfill({ json: { turer: [FELLES_TUR] } }));
 	await page.route("**/api/art", (r) => {
 		meldt.push(r.request().postDataJSON());
@@ -36,23 +49,25 @@ test("godkjente arter fra brukerne vises med eget merke etter kildenes arter", a
 	await expect(page.locator(".arter-kilde")).toContainText("ikke kommunens eller GBIFs data");
 });
 
-test("en ny art for stedet kan deles fra loggskjemaet; kjente arter tilbys ikke", async ({ page }) => {
+test("en fangst kan deles fra loggskjemaet; en ny art går til godkjenning", async ({ page }) => {
 	await page.goto(`/#vann-${AKSNES}`);
 	await ventPåVann(page);
 	await page.click("#sheet-content [data-ny='fangst']");
 	const form = page.locator("#skjema form");
 	const del = form.locator(".del-art");
+	await form.locator("input[name=art]").fill("Brasme");
+	await expect(del).toBeHidden(); // ikke i artslista
 	await form.locator("input[name=art]").fill("Ørret");
-	await expect(del).toBeHidden();
-	await form.locator("input[name=art]").fill("Abbor");
 	await expect(del).toBeVisible();
-	await expect(del).toContainText("abbor er ikke registrert i Aksnesvatnet");
+	await expect(del).not.toContainText("ikke registrert");
+	await form.locator("input[name=art]").fill("Abbor");
+	await expect(del).toContainText("Abbor er ikke registrert i Aksnesvatnet");
 	await expect(form.locator("input[name=del_art]")).not.toBeChecked();
 	await form.locator("input[name=del_art]").check();
 	await form.locator("button[type=submit]").click();
 	await expect(page.locator("#skjema")).not.toBeVisible();
 	await expect.poll(() => meldt.length).toBe(1);
-	expect(meldt[0]).toEqual({ art: "Abbor", sted: AKSNES, stedsnavn: "Aksnesvatnet", dag: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) });
+	expect(meldt[0]).toEqual({ art: "Abbor", sted: AKSNES, stedsnavn: "Aksnesvatnet", dag: expect.stringMatching(/^\d{4}-\d\d-\d\d$/), ny: true });
 });
 
 test("godkjente turer fra brukerne står i turlista under «Meldt av brukere»", async ({ page }) => {
@@ -64,4 +79,19 @@ test("godkjente turer fra brukerne står i turlista under «Meldt av brukere»",
 	await tur.click();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Rundt Aksnesvatnet");
 	await expect(page.locator("#sheet-content .badge-meldt")).toContainText("ikke en merket sti fra Kartverket");
+});
+
+test("infoboksen viser varsler og fangstrapport, og forhold kan meldes", async ({ page }) => {
+	await page.goto(`/#vann-${AKSNES}`);
+	await ventPåVann(page);
+	const blokk = page.locator("[data-felles-naa]");
+	await expect(blokk.locator(".varsel-forhold")).toContainText("Full parkering");
+	await expect(blokk.locator(".varsel-forhold")).toContainText("meldt av 2 brukere");
+	// Abbor er ikke kjent i vannet og ikke godkjent, så den står ikke i rapporten
+	await expect(blokk.locator(".fangstrapport")).toContainText("ørret (4)");
+	await expect(blokk.locator(".fangstrapport")).not.toContainText("abbor");
+	await blokk.locator("summary").click();
+	await blokk.locator("[data-meld-forhold=is]").click();
+	await expect.poll(() => meldt.length).toBe(1);
+	expect(meldt[0].varsel).toEqual({ sted: AKSNES, stedsnavn: "Aksnesvatnet", type: "is" });
 });

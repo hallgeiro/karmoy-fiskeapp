@@ -78,6 +78,13 @@ async function last() {
 	$("#arter").innerHTML = data.arter.length ? data.arter.map(artKort).join("") : `<p class="muted">Ingen arter venter.</p>`;
 	$("#turer").innerHTML = data.turer.length ? data.turer.map(turKort).join("") : `<p class="muted">Ingen turer venter.</p>`;
 	data.turer.forEach((t, i) => tegnTurkart($(`[data-turkart="${i}"]`), t));
+	const slett = (type, id, tekst) => `<button type="button" class="lenkeknapp" data-slett data-type="${type}" data-id="${id}">${tekst}</button>`;
+	$("#varsler").innerHTML = data.varsler.length
+		? data.varsler.map((v) => `<li><strong>${esc(v.navn)}</strong> – ${esc(v.stedsnavn)} <small class="muted">${v.antall} ${v.antall === 1 ? "melding" : "meldinger"}, sist ${esc(visDato(v.sist.slice(0, 10)))}</small> ${slett("varsel", v.id, "Skjul")}</li>`).join("")
+		: `<li class="muted">Ingen varsler nå.</li>`;
+	$("#rapporter").innerHTML = data.rapporter.length
+		? data.rapporter.map((r) => `<li>${esc(r.art)} – ${esc(r.stedsnavn)} <small class="muted">${esc(visDato(r.dag))}</small> ${slett("melding", r.id, "Slett")}</li>`).join("")
+		: `<li class="muted">Ingen ennå.</li>`;
 	$("#vurderte").innerHTML = data.vurderte.length
 		? data.vurderte
 				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${v.type === "tur" ? "tur" : "art"}: ${esc(v.navn)}
@@ -102,6 +109,11 @@ document.addEventListener("click", (e) => {
 		b.disabled = true;
 		const { type, sted, art, id } = b.dataset;
 		return vurder(type === "art" ? { type, sted, art, status: b.dataset.vurder } : { type, id: Number(id), status: b.dataset.vurder });
+	}
+	const slett = e.target.closest("[data-slett]");
+	if (slett) {
+		slett.disabled = true;
+		return vurder({ type: slett.dataset.type, id: Number(slett.dataset.id), status: "slett" });
 	}
 	const angre = e.target.closest("[data-angre]");
 	if (angre) {
