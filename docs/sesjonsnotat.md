@@ -8,6 +8,75 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Start her neste sesjon: Oppsummering 2026-12-21 (slutt på økta)
+
+**Første oppgave neste økt (eieren 2026-12-21):** «I starten på neste sesjon ønsker jeg å bruke Fable
+til å gå gjennom hele appen for å se hva som bør forbedres både backend og frontend, struktur alt
+sammen». Start økta med en slik gjennomgang med Fable (frontend i `public/`, serverdelen i `worker/`,
+skriptene, testene og strukturen), og legg fram en prioritert liste før noe endres.
+
+**Åpen sak rett etter gjennomgangen (eieren 2026-12-21, etter v1.0.453):** «Testet til Kalstø,
+hastigheten går fra bra til veldig sakte, stopper nesten opp. Bildet viser bare en grå stripe nederst,
+vi tar det i neste økt». «Fly veien» til Kalstø går altså fra god fart til nesten stopp, og
+flyfotoet er uskarpt med en lys grå stripe nederst (skjermbilde fra eierens PC, Chrome/Edge på
+Windows, ligger i prosjektfilene som `fly-veien/kalsto-treg-v1.0.453.png`). Trolig sammenheng med
+PR #139: kameraet sakker farten til kartbildene foran er hentet. Problemet ble sett på PC;
+på mobil så det ut til å virke bra (eieren: «ser ut til å virke bra på mobil»). Ikke rettet ennå.
+
+**Claude: si dette til Hallgeir først, kort.** Økta 2026-12-21 er avsluttet. Alt under er slått sammen
+til `main` og publisert av Cloudflare, men nesten ingenting er **bekreftet av eieren** på telefon. Eieren har
+alt sagt at han vil bruke Fable i starten av neste økt (se over).
+
+**Levert i dag (på `main`; se PR-ene og avsnittene lenger ned for detaljer):**
+- **Turdelen:** turliste, ingen turer i kartet før du velger én, «Mine turer», turforslag (Kyststien,
+  Martasetrå, Dueglåp, Syreneset fort m.fl.), «Lag egen tur» med stedsnavn på punktene og egne navn
+  (`egne_steder`), «Lag tur hit» på topper, «Forleng eller endre turen», «Fly turen» i 3D (PR #111,
+  #112, #116, #119, #121, #124, #126, #127, #136, #140).
+- **Serverdelen på Cloudflare** (Worker + D1 + R2): deling av arter og turer med godkjenning på
+  `/godkjenn.html`, fangstrapporter, varsler, rettinger, statistikk, felles toppliste, vær og flo via
+  serveren, «Flytt til ny telefon» (PR #114, #115, #120, #125, #130, #133, #134).
+  `ADMIN_NOKKEL` ligger som **runtime-secret** («Variables and Secrets», ikke «Build»); bekreftet av
+  eieren («Godkjenning ser bra ut nå»).
+- **Saltvannsarter** i artsmenyen når sjøfiske er på (PR #113).
+- **«Fly veien» i 3D:** venter på skarpt kart ved start (PR #117), mykere svinger (PR #118), og
+  kartbildene hentes foran kameraet med «Fortsett» etter stopp (PR #139).
+- **Mellomlagring av kartbilder** via Workeren på `/fliser/…` (PR #122).
+- **Fiskeknappen:** fiske som eget fiskeikon oppe til høyre, fanen «Kart» fjernet, artsmenyen heter
+  etter valget (PR #128, #131).
+- **Infoboksen:** «Vis veien hit» rett under stedsnavnet, Google bare som liten lenke «Kjør hit i
+  Google Maps» (PR #132), veiknappene på én linje og liten «3D»-knapp ved navnet (PR #138).
+- **`public/kommune.js` og [ny-kommune.md](ny-kommune.md):** alt Karmøy-spesifikt i én fil, og
+  veiledning for å sette opp appen i en annen kommune (PR #135).
+- **Bokn i Haugalandet-appen** (eget repo, `hallgeiro/haugalandet-fiskeapp`, PR 9 der): kommunens
+  svar lagt inn (fiskekort i Vatnalandsvatnet, forbud i Torlandsvatnet, favorittvann). Appen er
+  **ikke publisert**.
+- **Google 3D vurdert og ikke tatt inn** (eieren beholdt dagens kart). Funnene står i PR #123, som
+  fortsatt er åpen.
+- **Plan for EU-lagring av overføringsbøtta:** `plans/overforing-eu.md` (PR #137), bare plan.
+
+**Gjenstår / venter på eieren:**
+- **Karmøymarsjen:** eieren sa «Vent». Traseen (Kopervik – Søre Sålefjell – Skudeneshavn) står i
+  `plans/turliste.md` del C.
+- **«Lag tur fra beskrivelse»** (del C i `plans/turliste.md`): stedsnavn i rekkefølge → SSR → gåtur →
+  lagre. Neste naturlige steg i turdelen.
+- **EU-flytting av overføringsbøtta:** bare plan (`plans/overforing-eu.md`). Eieren må lage en
+  R2-bøtte med EU-jurisdiksjon i dashbordet før bindingen kan byttes.
+- **Åpne PR-er:** #129 (kildeteksten i 3D starter lukket) og #123 (notat om Google 3D). Begge venter på
+  eieren.
+- **Haugalandet-appen:** før den publiseres, må eieren bekrefte at navnet og telefonnummeret til Jens
+  Morten Vatnaland (fiskekort i Vatnalandsvatnet) kan vises offentlig. Også åpent: kommunen nevner
+  46 vann, appen viser de 35 som har navn hos Kartverket. Kopien er fra v1.0.150 og mangler alt
+  som kom senere (se ny-kommune.md avsnitt 9).
+
+**Ikke testet / ikke bekreftet av eieren:** det meste fra i dag er bare testet i Chromium (390 px og
+bred skjerm) med vitest og Playwright, ikke på iPhone eller iPad. Ikke prøvd mellom to ekte telefoner:
+«Flytt til ny telefon». Ikke prøvd mot Cloudflare i drift: hvor mye mellomlagringen hjelper. Esri svarte
+429 fra skyøkta, så «Fra meg» til en tur er bare testet med falskt rutesvar.
+
+**Lærdom fra økta:** mange parallelle tråder ga flettekø; PR-ene får «merge conflicts» mens «Tester»
+kjører (ca. 18 min), så slå `origin/main` inn og samle ferdige deler. Nye Karmøy-verdier skal i
+`kommune.js`. Vent aldri på `areTilesLoaded()` mens kameraet flyr.
+
 ## Start her neste sesjon: Oppsummering 2026-12-21 («Fly veien» skarp og jevn, «Fortsett»)
 
 **Claude: si dette til Hallgeir først, kort.** «Fly veien» henter nå kartbildene langs veien foran
@@ -880,14 +949,14 @@ Lim inn dette i en ny økt:
 
 > Les `CLAUDE.md` og `docs/sesjonsnotat.md` i `hallgeiro/karmoy-fiskeapp`, og si kort hva som er
 > live, hva som venter på meg og hva du foreslår som neste steg. Følg arbeidsmåten i `CLAUDE.md`.
+> Første oppgave: gå gjennom hele appen (frontend, backend og struktur) og foreslå forbedringer.
+> Karmøy-spesifikke verdier: `public/kommune.js` (veiledning: `docs/ny-kommune.md`).
 > Animasjoner og fisketegninger: `public/arter.js` (tegninger og `ANIMASJON`), `public/ringer.js`
 > (ringer og fiskevak), `public/sjopynt.js` (måker og solglitter), `public/logg.js` (håv, merker,
 > rekord) og fiske-delen av `public/style.css`. Turer og topper: `public/turer.js` (turlista),
-> «Turer» i `public/app.js`, `public/gatur.js`, `public/gangvei.js`, `public/topper.js` og
-> `scripts/regn-turforslag.mjs`. Planer som venter: `plans/turliste.md` (C: tur fra beskrivelse),
-> `plans/felles-artsmeldinger.md` og nr. 5–6 i `plans/mindre.md`.
-> rekord) og fiske-delen av `public/style.css`. Turer og topper: `public/turer.js`, `public/gatur.js`,
-> `public/gangvei.js`, `public/topper.js` (plans/turer.md er ferdig). Planer som venter:
-> nr. 5–6 i `plans/mindre.md`. Serverdelen (deling av arter og turer, eierens godkjenning):
-> `worker/index.js`, `public/deling.js`, `public/godkjenn.html`; se DESIGN.md «Serverdelen».
-> Kartbilder via Workeren (`/fliser/`): `worker/fliser.js`; se DESIGN.md «Kartbilder via Workeren».
+> «Turer» i `public/app.js`, `public/gatur.js`, `public/gangvei.js`, `public/topper.js`,
+> `public/stedsnavn.js` og `scripts/regn-turforslag.mjs`. Infoboksen: `public/infoboks.js`.
+> Serverdelen (deling, godkjenning, toppliste, vær, overføring): `worker/*.js`, `public/deling.js`,
+> `public/overforing.js`, `public/godkjenn.html`; se DESIGN.md «Serverdelen». Kartbilder via
+> Workeren (`/fliser/`): `worker/fliser.js`. Planer som venter: `plans/turliste.md` (del C: tur fra
+> beskrivelse, Karmøymarsjen), `plans/overforing-eu.md` og `plans/mindre.md`.
