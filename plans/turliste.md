@@ -78,9 +78,12 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
 - I turlista mellom dine turer og Kartverkets, med stiplet ring. Infoboksen sier «Ca. 6 km én vei ·
   oppgitt 6,1 km» og under «Om traseen og kilden» at traseen er regnet av appen og kan avvike.
 - Med nå: Martasetrå fra Vea (6,0 km, DNT oppgir 6,1), Dalsvatnet fra Burmavegen (1,4 km, DNT 1,1),
-  Søre Sålefjell fra Sørstokke (2,5 km én vei; oppgitt 6,3 km tur/retur).
-- Ikke med: Dueglåp (Dueglåp og Taravika er navn i sjøen, gangveien fant ikke land), kyststien
-  Åkrasanden–Stavasanden (gangveien gikk gjennom boligfeltet, ikke langs sjøen), Ilsvatn fra
+  Søre Sålefjell fra Sørstokke (2,5 km én vei; oppgitt 6,3 km tur/retur), Dueglåp fra Langåker
+  (3,8 km rundtur om Taravika) og kyststien Åkrasanden–Stavasanden (4,3 km).
+- Dueglåp og Taravika er navn i sjøen («Vik i sjø»); eieren: «legg Dueglåp på nærmeste sted som er på
+  land». Skriptet leter i ringer etter land i Kartverkets kart (Dueglåp flyttet 30 m).
+- Kyststien går delvis gjennom boligfeltet, ikke langs sjøen hele veien; eieren ville likevel ha den med.
+- Ikke med: Ilsvatn fra
   idrettsanlegget, Åkramarka (Speiderplassen), Syreneset fort og Spannavarden/Tronefjell (startstedet
   eller målet finnes ikke som navn i SSR), Visnes (0,4 km), Rambaskårsfjellet og Fotvatnet (finnes
   fra Kartverket). Karmøymarsjen venter (eieren).

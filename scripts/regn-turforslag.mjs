@@ -11,10 +11,9 @@
  * mellom dem regnes som en gåtur (gatur.js: Kartverkets kart, merkede turstier og kommunens turkart).
  * Traseen er derfor et forslag fra appen, ikke turens offisielle spor; appen sier det.
  *
- * Bare turer der start og mål står som navn på land i SSR, er med (Dueglåp og Taravika er navn i
- * sjøen, og gangveien finner ikke land så langt unna). Kyststien Åkrasanden–Stavasanden ble prøvd,
- * men gangveien gikk gjennom boligfeltet og ikke langs sjøen, så den er tatt ut. Resten står i
- * plans/turliste.md.
+ * Bare turer der start og mål står som navn i SSR, er med. Navn som står i sjøen (Dueglåp og Taravika
+ * er «Vik i sjø») flyttes til nærmeste land i Kartverkets kart (`påLand`, eieren 2026-12-21). Resten
+ * står i plans/turliste.md.
  */
 
 import fs from "node:fs/promises";
@@ -59,6 +58,14 @@ const TURER = [
 		steder: [{ navn: "Burmavegen", type: "Adressenavn" }, { navn: "Dalsvatnet", vann: true }],
 	},
 	{
+		id: "dueglap-fra-langaker",
+		navn: "Dueglåp fra Langåker",
+		kilde: "eieren",
+		beskrivelse: "Turmål med jettegryter og huler, gått som rundtur fra Langåker om Taravika.",
+		oppgitt: null,
+		steder: [{ navn: "Langåker", type: "Gard" }, { navn: "Taravika", nær: [59.2167, 5.181], påLand: true }, { navn: "Dueglåp", påLand: true }, { navn: "Langåker", type: "Gard" }],
+	},
+	{
 		id: "sore-salefjell-fra-sorstokke",
 		navn: "Søre Sålefjell fra Sørstokke",
 		kilde: "eieren",
@@ -66,7 +73,21 @@ const TURER = [
 		oppgitt: { km: 6.3, tur_retur: true },
 		steder: [{ navn: "Sørstokke", type: "Gard" }, { navn: "Søre Sålefjell" }],
 	},
+	{
+		id: "akrasanden-stavasanden",
+		navn: "Kyststi Åkrasanden–Stavasanden",
+		kilde: "eieren",
+		beskrivelse: "Strandvandring med frisk sjøluft langs vestkysten.",
+		oppgitt: null,
+		steder: [{ navn: "Åkrasanden", type: "Strand" }, { navn: "Stavasanden", type: "Strand" }],
+	},
 ];
+
+/** Leter etter land så langt (meter) fra et navn i sjøen, i ringer med så mange meters mellomrom. */
+const LAND_SØK_M = 600;
+const LAND_STEG_M = 10;
+/** Zoom for vannsjekken i Kartverkets kart (ca. 1,2 m per piksel på 59° N). */
+const LAND_ZOOM = 16;
 
 const rund = (n) => Math.round(n * 10 ** DESIMALER) / 10 ** DESIMALER;
 
@@ -82,6 +103,34 @@ async function finnSted({ navn, type, nær }) {
 	return { navn, lng: rund(best.representasjonspunkt.øst), lat: rund(best.representasjonspunkt.nord) };
 }
 
+/**
+ * Nærmeste punkt på land i Kartverkets kart for et navn som står i sjøen: leter i ringer rundt
+ * punktet (erVannVed i vannkart.js) og tar det første punktet som ikke er vann.
+ */
+async function nærmesteLand(side, { navn, lng, lat }) {
+	const land = await side.evaluate(
+		async ({ lng, lat, maks, steg, z }) => {
+			const { erVannVed } = await import("/vannkart.js");
+			const mPerLat = 111_320;
+			const mPerLng = mPerLat * Math.cos((lat * Math.PI) / 180);
+			if ((await erVannVed([lng, lat], z)) === false) return [lng, lat];
+			for (let r = steg; r <= maks; r += steg) {
+				const n = Math.max(8, Math.round((2 * Math.PI * r) / steg));
+				for (let k = 0; k < n; k++) {
+					const v = (2 * Math.PI * k) / n;
+					const p = [lng + (r * Math.cos(v)) / mPerLng, lat + (r * Math.sin(v)) / mPerLat];
+					if ((await erVannVed(p, z)) === false) return p;
+				}
+			}
+			return null;
+		},
+		{ lng, lat, maks: LAND_SØK_M, steg: LAND_STEG_M, z: LAND_ZOOM },
+	);
+	if (!land) throw new Error(`Fant ikke land innen ${LAND_SØK_M} m fra «${navn}»`);
+	console.log(`  ${navn}: flyttet til land, ${Math.round(Math.hypot((land[0] - lng) * 111_320 * Math.cos((lat * Math.PI) / 180), (land[1] - lat) * 111_320))} m`);
+	return { lng: rund(land[0]), lat: rund(land[1]) };
+}
+
 async function main() {
 	const nettleser = await chromium.launch();
 	const side = await nettleser.newPage();
@@ -89,7 +138,11 @@ async function main() {
 	const turer = [];
 	for (const tur of TURER) {
 		const punkter = [];
-		for (const s of tur.steder) punkter.push({ ...(await finnSted(s)), ...(s.vann ? { vann: true } : {}) });
+		for (const s of tur.steder) {
+			const sted = await finnSted(s);
+			if (s.påLand) Object.assign(sted, await nærmesteLand(side, sted));
+			punkter.push({ ...sted, ...(s.vann ? { vann: true } : {}) });
+		}
 		const svar = await side.evaluate(
 			async ({ punkter, frist }) => {
 				const { lagGåtur } = await import("/gatur.js");

@@ -5,8 +5,8 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
 - **2026.12.21** (v1.0.299):
-  Turforslag i turlista: Martasetrå fra Vea, Dalsvatnet fra Burmavegen og Søre Sålefjell fra
-  Sørstokke. Dette er kjente turer (DNT og andre), men sporene deres brukes ikke: appen har funnet
+  Turforslag i turlista: Martasetrå fra Vea, Dalsvatnet fra Burmavegen, Søre Sålefjell fra
+  Sørstokke, Dueglåp fra Langåker (rundtur om Taravika) og kyststien Åkrasanden–Stavasanden. Dette er kjente turer (DNT og andre), men sporene deres brukes ikke: appen har funnet
   stedene i Kartverkets stedsnavn og regnet gangveien selv, så traseen kan avvike. Infoboksen viser
   lengden appen fant og lengden kilden oppgir.
 
