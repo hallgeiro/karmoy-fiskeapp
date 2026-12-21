@@ -29,7 +29,7 @@ Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](pla
 Nettleser – kartet (index.html)
 ├── app.js                 Oppstart, Leaflet-kartet, lagene, panelene og hendelsene
 ├── infoboks.js            HTML for infoboksen til et vann og en sjøplass
-├── tegnforklaring.js      Tegnforklaringen, filtrene og artsmenyen
+├── tegnforklaring.js      Fiskepanelet (fiskeikonet): valgene, filtrene og artsmenyen
 ├── regler.js              «Regler & kort», kjøpesteder og grunneierlag
 ├── veivalg.js             Veien hit: rutevalg, «Annen rute», startsted (også i 3D)
 ├── rute.js, gangvei.js    Esri-ruter og gangvei utenom vann (Kartverkets kart)
@@ -84,6 +84,7 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 | `POST /api/tur`, `GET /api/turer` | En tur fra «Mine turer»: navn, punktenes navn og posisjon, linja, km. Fra eierens enhet (nøkkelen fra godkjenningssiden ligger i `localStorage`) sendes alle egne turer automatisk og godkjennes med en gang; samme navn og linje blir ikke to turer (eieren 2026-12-21). |
 | `POST /api/telling` | Telling av bruk: `start`, `vann`, `sjo`, `tur` eller `3d`, med stedets eller turens id. Ingen id for personen, ingen IP eller informasjonskapsler; ikke når nettleseren har «Do Not Track» eller «Global Privacy Control» på. 300 per IP per døgn, slettes etter 400 dager. |
 | `GET /api/admin/statistikk` | Telling per dag siste 30 dager og de mest åpnede stedene, bare for eieren (nøkkel). |
+| `POST /api/admin/slett-tur` | Eieren slettet en egen tur i appen: den delte kopien (samme navn og linje) slettes. Uten nett ligger slettingen i kø i `localStorage` (`eierSlettedeTurer`). |
 | `GET /api/admin/venter`, `POST /api/admin/vurder` | Eierens godkjenningsside `godkjenn.html`, med nøkkelen `ADMIN_NOKKEL` (Bearer). |
 
 - **Godkjenning:** en art godkjennes per sted én gang (tabellen `stedsarter`); nye meldinger av
@@ -222,7 +223,8 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 
 - **Kart:** Kartverkets topografiske kart (Leaflet), markører farget etter status, «Min posisjon».
 - **Fisketider:** egen knapp i bunnmenyen (`fisketider.js`). Tabell for i dag og de to neste dagene (`ANTALL_DAGER`) + døgnfigur (SVG) for valgt dag. Stedet er fast (Karmøy, 59.27 N 5.28 Ø; konstanten `STED`), ingen stedssøk. Varselet bufres i `fisketider-varsel` (maks 3 døgn gammelt) slik at appen virker offline. Reglene (grålys −45/+65 min, skumring −65/+45, trykkperioder ≥ 1 hPa på 3 t, månens hovedperioder ±1 t, biperioder ±30 min, kaldt vann ved døgnsnitt < 5 °C → midt på dagen 11:00–14:30) ligger som navngitte konstanter øverst i `huggtabell.js`.
-- **Bunnmeny:** «Kart» (tegnforklaring som også er filter: trykk på en statusrad for å skjule den, velg arter for å vise bare vann med arten; valget huskes i localStorage, ikke i databasen; og «Vis mine fangstpunkt»), «Min logg», «Regler & kort».
+- **Fiskeikonet (fylt fisk, oppe til høyre i kartet, nest øverst):** åpner fiskepanelet. «Ferskvannsfiske» (på som standard, `vis-ferskvann`) og «Sjøfiske fra land» (av som standard) er hvert sitt valg (eieren 2026-12-21). Statusradene ligger under ferskvannsfiske og er også filter: trykk på en rad for å skjule den. Artsmenyen viser bare artene for valgene som er på. Valgene huskes i localStorage, ikke i databasen. Her ligger også «Marker vann jeg har fisket i» og «Vis mine fangstpunkt». Turikonet åpner turlista, med «Topper og topptelling» øverst.
+- **Bunnmeny:** «Min logg», «Fisketider», «Regler & kort». Fanen «Kart» (tegnforklaringen) ble fjernet i v1.0.371 da fiske fikk eget ikon (eieren 2026-12-21).
 - **Infoboks for et vann:** advarsel øverst ved forbud, «+ Logg fangst», faner
   «Info & fiskekort», «Erfaringer (n)», «Fangster (n)». Info-fanen viser arter med silhuetter,
   status, grunneierlag, Vipps/kjøpesteder, adkomst og knappene Veibeskrivelse, Norgeskart,

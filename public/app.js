@@ -13,10 +13,10 @@ import { lagVeivalg } from "/veivalg.js";
 import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
-import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, rettingerHtml, startDeling, tell } from "/deling.js";
+import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, rettingerHtml, slettDeltTur, startDeling, tell } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { eksporterBackup, importerBackup } from "/backup.js";
-import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml } from "/tegnforklaring.js";
+import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { TOPP_MIN_ZOOM, lagreVisTopper, lastTopper, toppInfoHtml, toppTekst, visTopperValgt } from "/topper.js";
@@ -293,10 +293,28 @@ function leggTilVann(vann) {
 }
 
 // ---------- Filter i tegnforklaringen ----------
-// Statusradene skjuler en kategori vann; artene viser bare vann med valgt art (ingen valgt = alle).
+// «Ferskvannsfiske» viser eller skjuler alle vannene (på som standard). Statusradene under skjuler
+// en kategori vann; artene viser bare vann med valgt art (ingen valgt = alle).
 // Valgene huskes på enheten (localStorage) og berører ikke databasen eller backupen.
 const FILTER_NØKKEL = "fiskevann-skjulte";
 const ART_NØKKEL = "fiskevann-arter";
+const FERSK_NØKKEL = "vis-ferskvann";
+let visFersk = true;
+try {
+	visFersk = localStorage.getItem(FERSK_NØKKEL) !== "0";
+} catch {
+	/* privat modus */
+}
+
+/** Slår ferskvannsfiske av eller på og husker valget. */
+function settVisFersk(på) {
+	visFersk = på;
+	try {
+		localStorage.setItem(FERSK_NØKKEL, på ? "1" : "0");
+	} catch {
+		/* valget gjelder da bare til siden lastes på nytt */
+	}
+}
 
 /** Hvilken rad i tegnforklaringen et vann hører til. */
 function kategori(v) {
@@ -310,11 +328,12 @@ const valgteArter = lesSett(ART_NØKKEL);
 
 /**
  * Artene som filtrerer kartet nå: de valgte som står i artsmenyen. Sjøartene står der bare når
- * «Sjøfiske fra land» er på, så en lagret sjøart skjuler ikke ferskvannene når tillegget er av.
+ * «Sjøfiske fra land» er på og ferskvannsartene bare når «Ferskvannsfiske» er på, så en lagret
+ * art fra et valg som er av, ikke skjuler stedene i det andre.
  */
 let aktiveArter = new Set();
 
-const erSynlig = (v) => !skjulte.has(kategori(v)) && (!aktiveArter.size || v.arter.some((a) => aktiveArter.has(a)));
+const erSynlig = (v) => visFersk && !skjulte.has(kategori(v)) && (!aktiveArter.size || v.arter.some((a) => aktiveArter.has(a)));
 const erSjøSynlig = (p) => !aktiveArter.size || arterVedPlassen(p).some((a) => aktiveArter.has(a));
 
 /** Legg til eller fjern markør og flate for hvert vann etter filtrene. Returnerer antall synlige vann. */
@@ -349,26 +368,30 @@ function visTegnforklaring(vann) {
 	const antall = {};
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
 	const rader = statusRader(egne.size > 0);
-	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visSjø, antallSjø: sjøPlasser.length, visTopper, antallTopper: topper.length });
+	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length });
+	$("#turliste-valg").innerHTML = toppValgHtml(visTopper, topper.length);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
-	const ferskArter = artTelling(vann);
+	const ferskArter = visFersk ? artTelling(vann) : [];
 	const sjøArter = visSjø ? artTelling(sjøPlasser.map((p) => ({ arter: arterVedPlassen(p) }))) : [];
 	const iMenyen = new Set([...ferskArter, ...sjøArter].map(([a]) => a));
 	aktiveArter = new Set([...valgteArter].filter((a) => iMenyen.has(a)));
 	$("#art-liste").innerHTML = artListeHtml(ferskArter, aktiveArter, sjøArter);
 	$("#art-sammendrag").textContent = artSammendrag(aktiveArter);
 
-	const noeSkjult = rader.some((r) => skjulte.has(r.id)) || aktiveArter.size > 0;
+	// Statusradene teller bare som filter når ferskvannsfiske er på (ellers vises de ikke)
+	const noeSkjult = (visFersk && rader.some((r) => skjulte.has(r.id))) || aktiveArter.size > 0;
 	const synlige = brukFilter();
 	const sjø = visSjø && sjøMarkører.length ? { synlige: brukSjøFilter(), totalt: sjøMarkører.length } : null;
-	$("#filter-status").innerHTML = noeSkjult ? filterStatusHtml(synlige, vann.length, aktiveArter.size > 0, sjø) : "";
-	$("#nav-legend").classList.toggle("har-filter", noeSkjult);
+	$("#filter-status").innerHTML = noeSkjult && (visFersk || sjø) ? filterStatusHtml(synlige, vann.length, aktiveArter.size > 0, sjø, visFersk) : "";
+	$("#fiske-knapp").classList.toggle("har-filter", noeSkjult);
 }
 
 $("#legend").addEventListener("click", (e) => {
 	if (e.target.closest("[data-sjo]")) return veksleSjø();
-	if (e.target.closest("[data-vis-turliste]")) return;
-	if (e.target.closest("[data-topp]")) return veksleTopper();
+	if (e.target.closest("[data-fersk]")) {
+		settVisFersk(!visFersk);
+		return visTegnforklaring(alleVann);
+	}
 	const rad = e.target.closest("[data-filter]");
 	const art = e.target.closest("[data-art]");
 	if (rad) skjulte.has(rad.dataset.filter) ? skjulte.delete(rad.dataset.filter) : skjulte.add(rad.dataset.filter);
@@ -531,6 +554,15 @@ const eierDelteTurer = () => {
 		return [];
 	}
 };
+/** Turer eieren har slettet hos seg, som skal fjernes for alle når det er nett: [{ navn, linje }]. */
+const EIER_SLETTEDE_TURER = "eierSlettedeTurer";
+const eierSlettedeTurer = () => {
+	try {
+		return JSON.parse(localStorage.getItem(EIER_SLETTEDE_TURER)) ?? [];
+	} catch {
+		return [];
+	}
+};
 const TUR_BREDDE = 5;
 /** Korte turer zoomes ikke lenger inn enn dette (Kartverkets kart blir uskarpt over zoom 17). */
 const TUR_MAKS_ZOOM = 16;
@@ -588,6 +620,11 @@ function andresTurer() {
  */
 async function delEiersTurer() {
 	if (!erEier() || !navigator.onLine) return;
+	// Slettede først, så en rettet tur med samme navn ikke blir stående to ganger
+	for (const t of eierSlettedeTurer()) {
+		if (!(await slettDeltTur(t))) return;
+		localStorage.setItem(EIER_SLETTEDE_TURER, JSON.stringify(eierSlettedeTurer().filter((x) => JSON.stringify(x) !== JSON.stringify(t))));
+	}
 	await lastEgneTurer();
 	const delte = new Set(eierDelteTurer());
 	for (const t of egneTurer.filter((x) => !delte.has(x.id))) {
@@ -675,7 +712,7 @@ function åpneEgenTur(id) {
 		</div>
 		${
 			erEier()
-				? `<p class="muted">${eierDelteTurer().includes(t.id) ? "Turen er delt med alle og står i turlista hos andre under «Meldt av brukere»." : "Turen deles med alle når du har nett."} Du er appens eier, så den trenger ikke godkjenning; skjul den på godkjenningssiden om du vil.</p>`
+				? `<p class="muted">${eierDelteTurer().includes(t.id) ? "Turen er delt med alle og står i turlista hos andre under «Meldt av brukere»." : "Turen deles med alle når du har nett."} Du er appens eier, så den trenger ikke godkjenning. Sletter du turen, forsvinner den for andre også.</p>`
 				: delteTurer().includes(t.id)
 				? `<p class="muted">Du har sendt turen til godkjenning. Den vises under «Meldt av brukere» i turlista når appens eier har godkjent den.</p>`
 				: `<p class="muted del-tur-tekst">Er turen fin for andre? Du kan dele den med alle. Navnet, punktene og linja sendes; ikke start turen hjemme hos deg. Appens eier godkjenner før den vises. <button type="button" class="lenke-knapp" data-del-egen-tur="${t.id}">Del turen med alle</button></p>`
@@ -811,10 +848,19 @@ document.addEventListener("click", async (e) => {
 		slett.textContent = "Trykk igjen for å slette";
 		return;
 	}
-	await run("DELETE FROM egne_turer WHERE id = ?", [Number(slett.dataset.slettEgenTur)]);
+	const id = Number(slett.dataset.slettEgenTur);
+	const tur = egneTurer.find((x) => x.id === id);
+	await run("DELETE FROM egne_turer WHERE id = ?", [id]);
 	await merkEndret();
 	lukkAlt();
-	toast("Turen er slettet.");
+	// På eierens enhet er turen delt med alle: fjern den der også (med en gang, eller når nettet er tilbake)
+	const delt = erEier() && tur && eierDelteTurer().includes(id);
+	if (delt) {
+		localStorage.setItem(EIER_SLETTEDE_TURER, JSON.stringify([...eierSlettedeTurer(), { navn: tur.navn, linje: tur.linje }]));
+		localStorage.setItem(EIER_DELTE_TURER, JSON.stringify(eierDelteTurer().filter((x) => x !== id)));
+		await delEiersTurer();
+	}
+	toast(!delt ? "Turen er slettet." : eierSlettedeTurer().length ? "Turen er slettet. Den fjernes for andre når du har nett." : "Turen er slettet, også for andre.");
 });
 
 // ---------- Gåtur fra A til B (flyten i gatur.js, gangveien i gangvei.js) ----------
@@ -979,7 +1025,7 @@ document.addEventListener("submit", (e) => {
 	if (navn) lagreGåtur(navn);
 });
 
-// ---------- Sjøfiske fra land (tillegg, se sjofiske.js) ----------
+// ---------- Sjøfiske fra land (valg i tegnforklaringen, se sjofiske.js) ----------
 const SJØ_NØKKEL = "vis-sjofiske";
 let visSjø = false;
 try {
@@ -1259,6 +1305,11 @@ async function visFane(fane) {
 }
 
 function åpneVann(v, fane = "info") {
+	// Et vann som åpnes fra loggen eller en lenke skal synes i kartet, også når ferskvannsfiske er av
+	if (!visFersk) {
+		settVisFersk(true);
+		visTegnforklaring(alleVann);
+	}
 	avvelgTur();
 	avvelgTopp();
 	åpentVann = v;
@@ -1348,9 +1399,10 @@ function lukkAlt() {
 
 $("#nav-fisketider").addEventListener("click", () => veksle("#fisketider"));
 $("#nav-regler").addEventListener("click", () => veksle("#regler"));
-$("#nav-legend").addEventListener("click", () => veksle("#legend"));
+$("#fiske-knapp").addEventListener("click", () => veksle("#legend"));
 $("#nav-logg").addEventListener("click", () => veksle("#logg"));
 $("#turer-knapp").addEventListener("click", () => veksle("#turliste"));
+$("#turliste-valg").addEventListener("click", (e) => e.target.closest("[data-topp]") && veksleTopper());
 // «© Kilder» ligger i knapperaden i vann-infoboksen og nederst i «Regler & kort»
 document.addEventListener("click", (e) => e.target.closest("[data-vis-kilder]") && veksle("#kilder"));
 // «Gode tider i dag» i infoboksen åpner Fisketider

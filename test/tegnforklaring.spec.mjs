@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, statusRader, tegnforklaringHtml } from "../public/tegnforklaring.js";
+import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, statusRader, tegnforklaringHtml, toppValgHtml } from "../public/tegnforklaring.js";
 
 describe("tegnforklaringen", () => {
 	it("teller arter, flest vann først, og lager teksten på artsmenyen", () => {
@@ -18,10 +18,37 @@ describe("tegnforklaringen", () => {
 		expect(html).toContain("Godkjent fiskevann (43)");
 		expect(html).toContain('data-sjo aria-pressed="true"');
 		expect(html).toContain("sjøfiskeplasser (96)");
-		// Turer er ikke et lag i kartet, bare en knapp til turlista
-		expect(html).toContain("data-vis-turliste");
-		expect(html).not.toContain("data-tur ");
+		// Turer og topper ligger under turikonet, ikke i fiskepanelet
+		expect(html).not.toContain("data-vis-turliste");
+		expect(html).not.toContain("data-topp");
+		expect(toppValgHtml(true, 412)).toContain('data-topp aria-pressed="true"');
+		expect(toppValgHtml(false, 412)).toContain("topper fra Kartverket (412)");
 		expect(filterStatusHtml(10, 135, true)).toContain("Viser 10 av 135 vann (vann uten kjente arter skjules)");
+	});
+
+	it("har ferskvannsfiske som eget valg med statusradene under, og skjuler dem når valget er av", () => {
+		const felles = { rader: statusRader(false), antall: { fiskekort: 43 }, skjulte: new Set(), antallFersk: 135, visSjø: false, antallSjø: 96 };
+		const på = tegnforklaringHtml({ ...felles, visFersk: true });
+		expect(på).toContain('data-fersk aria-pressed="true"');
+		expect(på).toContain("Vann og tjern (135)");
+		expect(på.indexOf("data-fersk")).toBeLessThan(på.indexOf('data-filter="fiskekort"'));
+		expect(på.indexOf('data-filter="ukjent"')).toBeLessThan(på.indexOf("data-sjo"));
+		const av = tegnforklaringHtml({ ...felles, visFersk: false });
+		expect(av).toContain('data-fersk aria-pressed="false"');
+		expect(av).not.toContain("data-filter=");
+		expect(av).toContain("data-sjo");
+	});
+
+	it("viser bare artene for det som er valgt: ferskvann, sjø eller begge", () => {
+		const fersk = [["ørret", 40]];
+		const sjø = [["Lyr", 34]];
+		const bareSjø = artListeHtml([], new Set(), sjø);
+		expect(bareSjø).toContain('data-art="Lyr"');
+		expect(bareSjø).not.toContain("ørret");
+		expect(bareSjø).not.toContain("Ferskvann");
+		expect(artListeHtml(fersk, new Set(), [])).not.toContain("Lyr");
+		expect(artListeHtml([], new Set(), [])).toContain("Slå på «Ferskvannsfiske» eller «Sjøfiske fra land»");
+		expect(filterStatusHtml(0, 135, true, { synlige: 34, totalt: 96 }, false)).toContain("Viser 34 av 96 sjøplasser (steder uten kjente arter skjules)");
 	});
 
 	it("viser sjøartene i artsmenyen under egen overskrift når sjøfiske er på", () => {

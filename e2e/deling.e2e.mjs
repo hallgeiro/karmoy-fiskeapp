@@ -165,4 +165,17 @@ test("på eierens enhet deles egne turer med alle uten godkjenning", async ({ pa
 	await page.locator("[data-egen-tur]", { hasText: "Min runde" }).click();
 	await expect(page.locator("#sheet-content")).toContainText("Turen er delt med alle");
 	expect(sendt.length).toBe(1);
+
+	// Sletting hos eieren fjerner også den delte kopien
+	const slettet = [];
+	await page.route("**/api/admin/slett-tur", (r) => {
+		slettet.push({ nøkkel: r.request().headers().authorization, tur: r.request().postDataJSON() });
+		return r.fulfill({ json: { ok: true, slettet: 1 } });
+	});
+	const slett = page.locator("[data-slett-egen-tur]");
+	await slett.click();
+	await slett.click();
+	await expect(page.locator("#toast")).toContainText("også for andre");
+	expect(slettet).toEqual([{ nøkkel: "Bearer hemmelig", tur: { navn: "Min runde", linje: FELLES_TUR.linje } }]);
+	expect(await page.evaluate(() => localStorage.getItem("eierSlettedeTurer"))).toBe("[]");
 });

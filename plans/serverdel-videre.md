@@ -38,6 +38,8 @@ uten nett; alt her er tillegg.
   godkjenningssiden ligger, sendes alle egne turer ved oppstart og når en tur lagres, med nøkkelen, og
   serveren godkjenner dem med en gang. Lenke til godkjenningssiden står i «© Kilder», så nøkkelen kan
   legges inn i selve appen på telefonen (en PWA på iPhone har eget lager, adskilt fra Safari).
+- Sletter eieren en egen tur, slettes den delte kopien også (`POST /api/admin/slett-tur`, kø uten nett).
+  Appen har ingen redigering av turer; «rette» betyr å lage ny og slette den gamle.
 
 ## E. Felles toppliste
 - Valgfritt: antall topper du har vært på, med et kallenavn du velger. Ingen posisjon.

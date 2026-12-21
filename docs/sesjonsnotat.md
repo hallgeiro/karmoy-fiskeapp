@@ -27,6 +27,29 @@ veien til der turen starter og så hele turen (v1.0.369); testet bare med falskt
 navnet treffer ikke toppen; derfor spørsmålet. Flere topper ligger tett (Tytebærhaugen 180 m unna), og
 nærmeste vinner.
 
+## Start her neste sesjon: Oppsummering 2026-12-21 (fiske som eget ikon, uten fanen Kart)
+
+**Claude: si dette til Hallgeir først, kort.** Fiske har eget ikon (fylt fisk; eieren ville ha fisk, ikke krok) oppe til høyre, nest øverst. Panelet
+(`#legend`, `public/tegnforklaring.js`) har «Ferskvannsfiske» (på som standard, `vis-ferskvann`) med
+fiskekort, forbud og ukjent fiskerett under, og «Sjøfiske fra land». Artsmenyen viser bare artene for
+valgene som er på. Fanen «Kart» er fjernet (eieren valgte «Fjern fanen Kart» 2026-12-21), og «Topper og
+topptelling» ligger øverst i turlista (`#turliste-valg`). v1.0.371; PR-nummer og om den er live: se GitHub.
+
+**Testet:** vitest og Playwright grønne, Chromium 390 px og 1400 px lys uten konsollfeil (med testenes
+falske kartbilder). **Ikke testet:** telefon og iPad, mørkt tema bare gjennom Playwright-testene.
+**Ikke bekreftet av eieren.** Hintet om flyfoto som sto nederst i tegnforklaringen, er fjernet (knappen
+har tittelen «Flyfoto»). Loggskjemaet viser fortsatt ferskvannene når ferskvannsfiske er av.
+
+## Start her neste sesjon: Oppsummering 2026-12-21 (sletting av eierens delte turer)
+
+**Live:** PR #120 (v1.0.351): rettinger, statistikk og eierens turer for alle. **Bekreftet:** eieren la
+inn nøkkelen på mobilen, og to turer kom inn som delt (sett i `/api/turer`). Eieren laget
+«Speiderplassen» på nytt og slettet den gamle, men den gamle ble stående delt; den er skjult på serveren
+(id 2 satt til `avvist` via D1). **PR #125 (v1.0.366):** sletting av en egen tur på eierens enhet
+sletter også den delte kopien (`POST /api/admin/slett-tur`, kø uten nett). Testet: vitest og Playwright.
+**Ikke bekreftet av eieren, ikke testet på telefon.** Neste: E felles toppliste.
+
+## Tidligere 2026-12-21: rettinger, statistikk, eierens turer
 ## Start her neste sesjon: Oppsummering 2026-12-21 (mellomlagring av kartbilder)
 
 **Claude: si dette til Hallgeir først, kort.** Kartbildene (Kartverkets kart, høyder, nattlys og kommunens
