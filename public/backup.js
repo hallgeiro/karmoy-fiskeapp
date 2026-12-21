@@ -22,10 +22,10 @@ function lastJSZip() {
 }
 
 /**
- * Lager en zip med fangster, erfaringer, egne sonemerkinger, toppbesøk, egne turer, sesongmål, hele databasen og bildene,
- * og laster den ned. `toast` viser hva som ble med.
+ * Lager en zip med fangster, erfaringer, egne sonemerkinger, toppbesøk, egne turer, sesongmål, hele databasen og bildene.
+ * @returns {Promise<{ blob: Blob, navn: string, innhold: string }>} `innhold` sier hva som ble med
  */
-export async function eksporterBackup({ toast }) {
+export async function lagBackup() {
 	const JSZip = await lastJSZip();
 	const [fangster, erfaringer, egneSoner, toppbesok, egneTurer, målRader, bilder, dbBytes] = await Promise.all([
 		query("SELECT * FROM fangster ORDER BY id"),
@@ -64,6 +64,13 @@ export async function eksporterBackup({ toast }) {
 	);
 	const blob = await zip.generateAsync({ type: "blob", compression: "STORE" }); // JPEG er allerede komprimert
 	const navn = `karmoy-fiskedagbok-${nå.toISOString().slice(0, 10)}.zip`;
+	const innhold = `${fangster.length} fangster, ${erfaringer.length} erfaringer, ${egneSoner.length} egne sonemerkinger, ${toppbesok.length} toppbesøk, ${egneTurer.length} egne turer, ${bilder.length} bilder`;
+	return { blob, navn, innhold };
+}
+
+/** Lager backupen og laster den ned. `toast` viser hva som ble med. */
+export async function eksporterBackup({ toast }) {
+	const { blob, navn, innhold } = await lagBackup();
 	const fil = new File([blob], navn, { type: "application/zip" });
 	const url = URL.createObjectURL(fil);
 	Object.assign(document.createElement("a"), { href: url, download: navn }).click();
@@ -71,7 +78,7 @@ export async function eksporterBackup({ toast }) {
 	await settMeta("sist_backup", new Date().toISOString());
 	await oppdaterBackupVarsel();
 	if (!$("#logg").hidden) await visMinLogg();
-	toast(`Backup laget: ${fangster.length} fangster, ${erfaringer.length} erfaringer, ${egneSoner.length} egne sonemerkinger, ${toppbesok.length} toppbesøk, ${egneTurer.length} egne turer, ${bilder.length} bilder.`, 6000);
+	toast(`Backup laget: ${innhold}.`, 6000);
 }
 
 const FANGST_KOL = ["id", "vann_id", "vann_navn", "dato", "art", "vekt_gram", "lengde_cm", "redskap", "vaer_vind", "lat", "lng", "bilde_filnavn", "notat", "opprettet"];
@@ -84,6 +91,7 @@ const TRYGT_FILNAVN = /^[a-z0-9_-]+\.(jpe?g|png|webp)$/i;
 /**
  * Gjenoppretter fra en backup-zip (spør først). Tabeller som mangler i eldre backuper (egne
  * sonemerkinger, toppbesøk, egne turer, sesongmål), beholdes. `påEndring` oppdaterer det som vises etterpå.
+ * @returns {Promise<boolean>} true når loggen ble gjenopprettet, false når brukeren svarte nei
  */
 export async function importerBackup(fil, { toast, påEndring }) {
 	const JSZip = await lastJSZip();
@@ -113,7 +121,7 @@ export async function importerBackup(fil, { toast, påEndring }) {
 				(n ? `\n\nDette erstatter de ${n} oppføringene som ligger på denne enheten nå.` : ""),
 		)
 	)
-		return;
+		return false;
 
 	// Bildene først, så databasen (én transaksjon)
 	const iBackup = new Set();
@@ -146,4 +154,5 @@ export async function importerBackup(fil, { toast, påEndring }) {
 		6000,
 	);
 	await påEndring();
+	return true;
 }

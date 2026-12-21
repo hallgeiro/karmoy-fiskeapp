@@ -15,6 +15,12 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   3D viser navnet på turen din og stedsnavnene øverst, ikke «Gåtur» og «Punkt → Punkt → Punkt».
   Turer du har lagret før, får stedsnavn i 3D når du åpner dem.
+- **2026.12.21** (v1.0.401):
+  Flytt til ny telefon: under «Backup» i Min logg kan du sende loggen og bildene til en ny telefon med
+  en kode. Den gamle telefonen krypterer alt før det sendes og viser en kode på tolv tegn; på den nye
+  skriver du koden og får alt over. Serveren kan ikke lese innholdet, og kopien slettes når den er
+  hentet, og uansett etter 24 timer. Loggen blir liggende på den gamle telefonen også.
+
 - **2026.12.21** (v1.0.395):
   «Vis veien hit» står nå rett under stedsnavnet i infoboksen for vann og sjøfiskeplasser, med mindre
   knapper enn før. «Fra min posisjon» er den fylte knappen. Den store knappen «Veibeskrivelse»
