@@ -32,11 +32,12 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [x] **F5. Felles feilfanger** (v1.0.487, `public/feilfanger.js`): melding til brukeren, og
       tellingen «feil» med filnavnet på statistikksiden. Feil i databasens worker og i service
       workeren fanges ikke (de har egne kontekster).
+- [x] **B3. Godkjenningssiden** (v1.0.497): 20 feil nøkler per IP per døgn, så stopp (429) også med
+      riktig nøkkel; Content-Security-Policy, `X-Frame-Options` og `Referrer-Policy` for `/godkjenn`
+      og `X-Content-Type-Options` for alt i `public/_headers`. Testserveren leser nå `_headers`.
 
 ## Gjenstår, i anbefalt rekkefølge
 
-- [ ] **B3. Godkjenningssiden:** fartsgrense på feil nøkkel, Content-Security-Policy og
-      `X-Content-Type-Options` i `public/_headers`.
 - [ ] **B8. `not_found_handling: single-page-application`** gir forsiden med status 200 for filer
       som mangler. Appen bruker bare `#`-adresser. Må prøves på den publiserte siden.
 - [ ] **D1. Sesjonsnotatet er nær 1 000 linjer** med 17 «Start her neste sesjon». Behold den

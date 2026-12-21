@@ -58,7 +58,7 @@ const MAKS_LINJEPUNKTER = 8000;
 const MAKS_KM = 100;
 const MAKS_KROPP_BYTE = 400_000;
 /** Meldinger per IP-adresse per døgn. */
-const FARTSGRENSE = { art: 30, tur: 5, varsel: 10, retting: 5, telling: 300, toppliste: 30, overforing: 5 };
+const FARTSGRENSE = { art: 30, tur: 5, varsel: 10, retting: 5, telling: 300, toppliste: 30, overforing: 5, feilnokkel: 20 };
 /** Hva som telles (eieren 2026-12-21: statistikk uten å spore personer). */
 export const TELLETYPER = ["start", "vann", "sjo", "tur", "3d", "feil"];
 /** For «feil» er id-en navnet på fila feilen kom fra (public/feilfanger.js), eller tom. */
@@ -261,6 +261,22 @@ async function sammeNøkkel(a, b) {
 	return ulik === 0;
 }
 
+/** Nøkkelen i tabellen `teller` for denne IP-adressen, dagen og typen (en hash, så IP-en ikke kan leses ut). */
+async function tellerNøkkel(request, env, type, dag) {
+	const ip = request.headers.get("CF-Connecting-IP") ?? "ukjent";
+	return `${type}:${(await sha256(`${ip}|${dag}|${env.ADMIN_NOKKEL ?? ""}`)).slice(0, 32)}`;
+}
+
+/**
+ * Om denne IP-adressen har brukt opp forsøkene sine på eierens nøkkel i dag. Leser bare; forsøkene
+ * telles av innenforFartsgrense(…, "feilnokkel") når nøkkelen er feil.
+ */
+async function forMangeFeilNøkler(db, request, env, nå) {
+	const dag = dagIDag(nå);
+	const rad = await db.prepare("SELECT antall FROM teller WHERE nokkel = ? AND dag = ?").bind(await tellerNøkkel(request, env, "feilnokkel", dag), dag).first();
+	return (rad?.antall ?? 0) >= FARTSGRENSE.feilnokkel;
+}
+
 /**
  * Teller en melding mot fartsgrensen. Nøkkelen er en hash av IP, dag og en hemmelighet, så IP-en
  * ikke kan leses ut av databasen. Gamle tellere slettes.
@@ -268,8 +284,7 @@ async function sammeNøkkel(a, b) {
  */
 async function innenforFartsgrense(db, request, env, type, nå) {
 	const dag = dagIDag(nå);
-	const ip = request.headers.get("CF-Connecting-IP") ?? "ukjent";
-	const nøkkel = `${type}:${(await sha256(`${ip}|${dag}|${env.ADMIN_NOKKEL ?? ""}`)).slice(0, 32)}`;
+	const nøkkel = await tellerNøkkel(request, env, type, dag);
 	const igår = dagIDag(new Date(nå.getTime() - 864e5));
 	const [, rad] = await db.batch([
 		db.prepare("DELETE FROM teller WHERE dag < ?").bind(igår),
@@ -612,11 +627,20 @@ export async function håndter(request, env, nå = new Date()) {
 	if (url.pathname.startsWith("/api/admin/")) {
 		// Sier fra når hemmeligheten mangler, så eieren ser forskjell på feil nøkkel og feil oppsett
 		if (!String(env.ADMIN_NOKKEL ?? "").trim()) return feil("Nøkkelen er ikke lagt inn i Cloudflare (hemmeligheten ADMIN_NOKKEL mangler).", 401);
-		if (!(await erEier(request, env))) return feil("Feil nøkkel.", 401);
 	}
 	if (!env.DB) return feil("Databasen er ikke koblet til.", 503);
 	try {
 		await sikreSkjema(env.DB);
+		if (url.pathname.startsWith("/api/admin/")) {
+			// Etter for mange feil nøkler fra samme IP stoppes alle forsøk derfra resten av døgnet, også
+			// med riktig nøkkel, så nøkkelen ikke kan gjettes ved å prøve seg fram
+			if (await forMangeFeilNøkler(env.DB, request, env, nå)) return feil("For mange forsøk med feil nøkkel herfra i dag. Prøv igjen i morgen.", 429);
+			if (!(await erEier(request, env))) {
+				// Et kall uten nøkkel er ikke et forsøk på å gjette den
+				if (request.headers.get("Authorization")) await innenforFartsgrense(env.DB, request, env, "feilnokkel", nå);
+				return feil("Feil nøkkel.", 401);
+			}
+		}
 		return await rute(request, env, nå);
 	} catch (e) {
 		if (e instanceof Ugyldig) return feil(e.message, 400);

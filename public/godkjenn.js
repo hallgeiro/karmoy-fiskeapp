@@ -29,6 +29,7 @@ function visInnlogging(tekst = "") {
 	$("#innlogging").hidden = false;
 	$("#innhold").hidden = true;
 	visStatus(tekst);
+	visStatus(tekst);
 }
 
 const knapper = (data) => `<div class="knapper">
