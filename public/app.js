@@ -11,7 +11,7 @@ import { RUTE_FARGE, RUTE_KANT, lesStartsted, ruteOverskrift, ruteTekst, stykkeL
 import { lagVeivalg } from "/veivalg.js";
 import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { visFisketider } from "/fisketider.js";
-import { lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
+import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { reglerHtml } from "/regler.js";
 import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml } from "/tegnforklaring.js";
@@ -308,7 +308,14 @@ function kategori(v) {
 const skjulte = lesSett(FILTER_NØKKEL);
 const valgteArter = lesSett(ART_NØKKEL);
 
-const erSynlig = (v) => !skjulte.has(kategori(v)) && (!valgteArter.size || v.arter.some((a) => valgteArter.has(a)));
+/**
+ * Artene som filtrerer kartet nå: de valgte som står i artsmenyen. Sjøartene står der bare når
+ * «Sjøfiske fra land» er på, så en lagret sjøart skjuler ikke ferskvannene når tillegget er av.
+ */
+let aktiveArter = new Set();
+
+const erSynlig = (v) => !skjulte.has(kategori(v)) && (!aktiveArter.size || v.arter.some((a) => aktiveArter.has(a)));
+const erSjøSynlig = (p) => !aktiveArter.size || arterVedPlassen(p).some((a) => aktiveArter.has(a));
 
 /** Legg til eller fjern markør og flate for hvert vann etter filtrene. Returnerer antall synlige vann. */
 function brukFilter() {
@@ -325,18 +332,36 @@ function brukFilter() {
 	return synlige;
 }
 
+/** Vis eller skjul sjøplassene etter artene. Returnerer antall synlige plasser. */
+function brukSjøFilter() {
+	let synlige = 0;
+	for (const { plass, marker } of sjøMarkører) {
+		const vis = erSjøSynlig(plass);
+		if (vis) synlige++;
+		if (!sjøLag || sjøLag.hasLayer(marker) === vis) continue;
+		if (vis) sjøLag.addLayer(marker);
+		else sjøLag.removeLayer(marker);
+	}
+	return synlige;
+}
+
 function visTegnforklaring(vann) {
 	const antall = {};
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
 	const rader = statusRader(egne.size > 0);
 	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visSjø, antallSjø: sjøPlasser.length, visTurer, visTopper, antallTopper: topper.length });
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
-	$("#art-liste").innerHTML = artListeHtml(artTelling(vann), valgteArter);
-	$("#art-sammendrag").textContent = artSammendrag(valgteArter);
+	const ferskArter = artTelling(vann);
+	const sjøArter = visSjø ? artTelling(sjøPlasser.map((p) => ({ arter: arterVedPlassen(p) }))) : [];
+	const iMenyen = new Set([...ferskArter, ...sjøArter].map(([a]) => a));
+	aktiveArter = new Set([...valgteArter].filter((a) => iMenyen.has(a)));
+	$("#art-liste").innerHTML = artListeHtml(ferskArter, aktiveArter, sjøArter);
+	$("#art-sammendrag").textContent = artSammendrag(aktiveArter);
 
-	const noeSkjult = rader.some((r) => skjulte.has(r.id)) || valgteArter.size > 0;
+	const noeSkjult = rader.some((r) => skjulte.has(r.id)) || aktiveArter.size > 0;
 	const synlige = brukFilter();
-	$("#filter-status").innerHTML = noeSkjult ? filterStatusHtml(synlige, vann.length, valgteArter.size > 0) : "";
+	const sjø = visSjø && sjøMarkører.length ? { synlige: brukSjøFilter(), totalt: sjøMarkører.length } : null;
+	$("#filter-status").innerHTML = noeSkjult ? filterStatusHtml(synlige, vann.length, aktiveArter.size > 0, sjø) : "";
 	$("#nav-legend").classList.toggle("har-filter", noeSkjult);
 }
 
@@ -694,24 +719,28 @@ try {
 }
 let sjøPlasser = [];
 let sjøLag = null;
+/** Markøren for hver sjøplass, så artsfilteret kan skjule og vise dem. */
+let sjøMarkører = [];
 const SJØ_IKON = () => L.divIcon({ className: "vann-marker sjo-marker", html: '<span class="pin pin-sjo"></span>', iconSize: [20, 20], iconAnchor: [10, 10] });
 
 /** Viser eller skjuler sjøfiskeplassene i kartet etter `visSjø`. */
 async function tegnSjø() {
 	sjøLag?.remove();
 	sjøLag = null;
+	sjøMarkører = [];
 	if (!visSjø) return;
 	if (!sjøPlasser.length) sjøPlasser = await lastSjøplasser();
 	if (!sjøPlasser.length) return toast("Sjøfiskeplassene hentes fra nettet. Prøv igjen når du har dekning.");
-	sjøLag = L.layerGroup(
-		sjøPlasser.map((p) =>
-			L.marker([p.lat, p.lng], { icon: SJØ_IKON(), title: p.navn, keyboard: true, zIndexOffset: -500 }).on("click", (e) => {
-				L.DomEvent.stopPropagation(e);
-				if (gåtur.aktiv) return leggTilGåtur({ lng: p.lng, lat: p.lat, navn: p.navn, id: p.id });
-				åpneSjø(p);
-			}),
-		),
-	).addTo(map);
+	sjøMarkører = sjøPlasser.map((p) => ({
+		plass: p,
+		marker: L.marker([p.lat, p.lng], { icon: SJØ_IKON(), title: p.navn, keyboard: true, zIndexOffset: -500 }).on("click", (e) => {
+			L.DomEvent.stopPropagation(e);
+			if (gåtur.aktiv) return leggTilGåtur({ lng: p.lng, lat: p.lat, navn: p.navn, id: p.id });
+			åpneSjø(p);
+		}),
+	}));
+	// Artsfilteret gjelder også her; visTegnforklaring kjøres etterpå og oppdaterer teksten
+	sjøLag = L.layerGroup(sjøMarkører.filter(({ plass }) => erSjøSynlig(plass)).map(({ marker }) => marker)).addTo(map);
 }
 
 async function veksleSjø() {

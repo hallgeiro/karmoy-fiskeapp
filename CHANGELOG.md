@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.297):
+  Saltvannsartene vises nå i «Fiskearter» i kartfanen når «Sjøfiske fra land» er på: lyr, sei,
+  leppefisk, flyndre, sjøørret, torsk, makrell, laks, steinbit og horngjel, under egen overskrift med
+  antall plasser. Velger du en art, viser kartet bare sjøplassene der kommunens tekst nevner den (og
+  bare vann med valgte ferskvannsarter). Er sjøfiske av, påvirker en valgt sjøart ikke ferskvannene.
+
 - **2026.12.18** (v1.0.293):
   Færre topper: av de 244 haugene i Kartverkets stedsnavn er bare de 50 høyeste med (72–138 moh.),
   så kartet ikke fylles av små hauger. Nå 140 topper. Besøk du alt har lagret på en haug som ble tatt
