@@ -363,8 +363,10 @@ async function godkjenteTurer(_request, env) {
 // ---------- Eierens godkjenning ----------
 
 async function erEier(request, env) {
-	const nøkkel = (request.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
-	return !!env.ADMIN_NOKKEL && !!nøkkel && (await sammeNøkkel(nøkkel, env.ADMIN_NOKKEL));
+	const nøkkel = (request.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+	// Mellomrom eller linjeskift som fulgte med da nøkkelen ble limt inn i Cloudflare, teller ikke
+	const riktig = String(env.ADMIN_NOKKEL ?? "").trim();
+	return !!riktig && !!nøkkel && (await sammeNøkkel(nøkkel, riktig));
 }
 
 async function venter(_request, env) {
@@ -451,7 +453,11 @@ export async function håndter(request, env, nå = new Date()) {
 		const origin = request.headers.get("Origin");
 		if (origin && origin !== url.origin) return feil("Ikke tillatt.", 403);
 	}
-	if (url.pathname.startsWith("/api/admin/") && !(await erEier(request, env))) return feil("Feil nøkkel.", 401);
+	if (url.pathname.startsWith("/api/admin/")) {
+		// Sier fra når hemmeligheten mangler, så eieren ser forskjell på feil nøkkel og feil oppsett
+		if (!String(env.ADMIN_NOKKEL ?? "").trim()) return feil("Nøkkelen er ikke lagt inn i Cloudflare (hemmeligheten ADMIN_NOKKEL mangler).", 401);
+		if (!(await erEier(request, env))) return feil("Feil nøkkel.", 401);
+	}
 	if (!env.DB) return feil("Databasen er ikke koblet til.", 503);
 	try {
 		await sikreSkjema(env.DB);

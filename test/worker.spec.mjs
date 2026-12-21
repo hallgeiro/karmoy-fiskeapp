@@ -158,6 +158,9 @@ describe("eierens sider", () => {
 		expect((await kall(env, "GET", "/api/admin/venter")).status).toBe(401);
 		expect((await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: "feil" })).status).toBe(401);
 		expect((await kall({ DB: env.DB }, "GET", "/api/admin/venter", undefined, { nøkkel: "" })).status).toBe(401);
+		expect((await (await kall({ DB: env.DB }, "GET", "/api/admin/venter", undefined, { nøkkel: "x" })).json()).feil).toMatch(/ikke lagt inn/);
+		// Linjeskift som fulgte med da nøkkelen ble limt inn i Cloudflare
+		expect((await kall({ ...env, ADMIN_NOKKEL: `${NØKKEL}\n` }, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).status).toBe(200);
 		expect((await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).status).toBe(200);
 	});
 	it("ukjente adresser gir 404", async () => {

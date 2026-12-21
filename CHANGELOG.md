@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.308):
+- **2026.12.21** (v1.0.309):
   Fangstrapporter og varsler om forhold. Avkrysningen i loggskjemaet heter nå «Del fangsten med andre»
   og gjelder alle arter i lista: bare art, sted og dag sendes, og infoboksen viser «Fått her siste 7
   dager» for vannet eller sjøplassen. En art som er ny for stedet, vises først når appens eier har
@@ -14,6 +14,9 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   parkering eller annet hinder. Varselet vises for alle med en gang, merket med hvor mange som har meldt
   det, og forsvinner av seg selv etter én til sju dager. Appens eier kan skjule varsler og slette
   rapporter på godkjenningssiden.
+
+  Godkjenningssiden sier nå fra når nøkkelen ikke er lagt inn i Cloudflare, i stedet for bare «Feil
+  nøkkel», og mellomrom eller linjeskift som følger med når nøkkelen limes inn, teller ikke.
 
 - **2026.12.21** (v1.0.306):
   Del arter og turer med andre. Får du en art der den ikke er registrert fra før (f.eks. sei på en

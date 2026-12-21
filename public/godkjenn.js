@@ -66,7 +66,7 @@ async function last() {
 	} catch (e) {
 		if (e.status === 401) {
 			localStorage.removeItem(NØKKEL_LAGER);
-			return visInnlogging(nøkkel ? "Feil nøkkel." : "");
+			return visInnlogging(nøkkel ? e.message : "");
 		}
 		return visStatus(`Klarte ikke hente: ${e.message}`);
 	}
