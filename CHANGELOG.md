@@ -4,10 +4,6 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.476):
-  Rettet: i «Lag egen tur» ble navnet du holdt på å skrive på et punkt, tømt hvis gangveien ble
-  ferdig regnet ut mens du skrev. Da skjedde det ingenting når du trykket «Lagre navnet». Feilen
-  ble funnet fordi testen for dette feilet på GitHub, der maskinen var tregere enn vanlig.
 - **2026.12.21** (v1.0.479):
   Appen rydder sjeldnere i de lagrede kartbildene. Før listet den opp alle lagrede bilder (opptil
   1 500) hver gang et nytt kartbilde ble lagret, for å se om noen måtte slettes. Nå skjer det høyst
@@ -16,6 +12,10 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   mesteparten av det arbeidet. Ikke målt på telefon, og ikke målt om selve flyturen går merkbart
   jevnere.
 
+- **2026.12.21** (v1.0.476):
+  Rettet: i «Lag egen tur» ble navnet du holdt på å skrive på et punkt, tømt hvis gangveien ble
+  ferdig regnet ut mens du skrev. Da skjedde det ingenting når du trykket «Lagre navnet». Feilen
+  ble funnet fordi testen for dette feilet på GitHub, der maskinen var tregere enn vanlig.
 - **2026.12.21** (v1.0.475):
   «Flytt til ny telefon» tåler nå store logger med mange bilder. Før leste serveren hele den
   krypterte kopien inn i minnet før den ble lagret, og en stor logg kunne bruke opp
