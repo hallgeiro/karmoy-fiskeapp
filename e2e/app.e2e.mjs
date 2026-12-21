@@ -500,3 +500,9 @@ test("«Henter vannene …» vises mens appen starter og forsvinner når vannene
 	await ventPåVann(page);
 	await expect(page.locator("#laster")).toHaveCount(0);
 });
+
+test("pluss og minus i kartet vises med mus, ikke på berøringsskjerm", async ({ page, hasTouch }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator(".leaflet-control-zoom")).toBeVisible({ visible: !hasTouch });
+});

@@ -114,6 +114,9 @@ body {
 .round-btn:active { transform: scale(0.95); }
 .round-btn.busy { opacity: 0.6; }
 .round-btn svg[hidden] { display: none; }
+/* På berøringsskjerm zoomer du med to fingre eller dobbelttrykk, så pluss og minus tar bare plass.
+   Med mus og tastatur står de som før. */
+@media (pointer: coarse) { .leaflet-control-zoom { display: none; } }
 /* «Henter vannene …» ved oppstart (index.html). Vises først etter en liten pause, så den ikke
    blinker når appen starter raskt. */
 .laster {
