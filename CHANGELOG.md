@@ -8,6 +8,10 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Artsmenyen under fiskeikonet heter nå «Arter sjø» når bare sjøfiske er valgt, «Arter ferskvann»
   når bare ferskvannsfiske er valgt, og «Alle arter» når begge er på. Før sto det «Fiskearter Alle»
   uansett. Velger du arter, står de etter tittelen som før.
+- **2026.12.21** (v1.0.375):
+  Værvarselet og flo og fjære hentes nå via appens egen server, som deler samme svar mellom alle i en
+  kort stund (været i 15 minutter, tidevannet i 6 timer). Du merker ingen forskjell, men færre kall går
+  til Open-Meteo og Kartverket. Svarer ikke serveren, henter appen rett fra kilden som før.
 
 - **2026.12.21** (v1.0.373):
   Felles toppliste i Min logg, under «Topper du har vært på»: se hvem som har vært på flest topper, og

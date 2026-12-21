@@ -4,6 +4,8 @@
 /** Ett punkt midt på Karmøy; varselet gjelder hele øya. */
 export const STED = { navn: "Karmøy kommune", lat: 59.27, lng: 5.28, tidssone: "Europe/Oslo" };
 const VARSEL_URL = "https://api.open-meteo.com/v1/forecast";
+/** Samme varsel via appens egen server, som mellomlagrer det (worker/vaer.js). Prøves først. */
+const VARSEL_EGEN_URL = "/api/vaer";
 const NETT_TIDSFRIST_MS = 10000;
 /** Dager framover i varselet: i dag og de to neste (samme som tabellen i Fisketider). */
 const VARSEL_DAGER = 3;
@@ -64,7 +66,8 @@ async function hentJson(url) {
 /** Timeserie for lufttrykk, temperatur, vind, skydekke og nedbør: i går (for trykkendringer), i dag og to dager framover. */
 async function hentVarsel(s) {
 	const q = new URLSearchParams({ latitude: s.lat, longitude: s.lng, hourly: "surface_pressure,temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation", wind_speed_unit: "ms", timezone: "auto", timeformat: "unixtime", past_days: 1, forecast_days: VARSEL_DAGER });
-	const j = await hentJson(`${VARSEL_URL}?${q}`);
+	// Egen server først (færre kall til Open-Meteo); svarer den ikke, hentes varselet rett fra kilden
+	const j = await hentJson(VARSEL_EGEN_URL).catch(() => hentJson(`${VARSEL_URL}?${q}`));
 	const h = j?.hourly;
 	const gyldig = Array.isArray(h?.time) && h.time.length > 24 && h.time.every(Number.isFinite) && Array.isArray(h.surface_pressure) && h.surface_pressure.length === h.time.length;
 	if (!gyldig) throw new Error("Uventet svar fra værtjenesten");

@@ -53,16 +53,21 @@ function falskTidevann() {
 /** Kartbildene som Workeren mellomlagrer (worker/fliser.js); testserveren har ikke Workeren. */
 const FLIS_PNG = { topo: PNG.kart, terreng: PNG.høyde, nattlys: PNG.nasa, turstier: PNG.nasa };
 
+/** Vær og tidevann via Workeren (worker/vaer.js); testserveren har ikke Workeren. */
+const EGNE_VÆRSTIER = ["/api/vaer", "/api/tidevann"];
+
 /** Svar på alt som ikke er appen selv. Med COEP må svarene tillate bruk fra en annen opprinnelse. */
 export async function falskeTjenester(side) {
 	const hoder = { "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" };
 	await side.context().route(
-		(url) => url.hostname !== "localhost" || url.pathname.startsWith("/fliser/"),
+		(url) => url.hostname !== "localhost" || url.pathname.startsWith("/fliser/") || EGNE_VÆRSTIER.includes(url.pathname),
 		(rute) => {
 			const { hostname, pathname } = new URL(rute.request().url());
 			const png = (body) => rute.fulfill({ status: 200, contentType: "image/png", headers: hoder, body });
 			if (pathname.startsWith("/fliser/")) return png(FLIS_PNG[pathname.split("/")[2]] ?? PNG.kart);
 			if (hostname.endsWith("arcgis.com") || hostname.endsWith("arcgisonline.com")) return png(PNG.flyfoto);
+			if (pathname === "/api/vaer") return rute.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(falskVarsel()) });
+			if (pathname === "/api/tidevann") return rute.fulfill({ status: 200, contentType: "text/xml", body: falskTidevann() });
 			if (hostname === "vannstand.kartverket.no") return rute.fulfill({ status: 200, contentType: "text/xml", headers: hoder, body: falskTidevann() });
 			if (hostname === "api.open-meteo.com") return rute.fulfill({ status: 200, contentType: "application/json", headers: hoder, body: JSON.stringify(falskVarsel()) });
 			return rute.fulfill({ status: 204, headers: hoder });
