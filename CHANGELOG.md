@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.508):
+  Mindre trengsel i kartet: når hele Karmøy vises, er merkene for vannene små, så de ikke dekker
+  hverandre. De vokser når du zoomer inn, og har full størrelse som før når du er nær. Vannet du har
+  valgt, vises alltid i full størrelse.
+
 - **2026.12.21** (v1.0.506):
   Bare dokumentasjon: sesjonsnotatet er kortet ned fra over 1 000 til rundt 130 linjer. Eldre
   oppsummeringer ligger uendret i `docs/arkiv/sesjonsnotat-2026-12.md`.

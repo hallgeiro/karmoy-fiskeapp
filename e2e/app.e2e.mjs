@@ -468,3 +468,19 @@ test("en adresse som ikke finnes, gir «Fant ikke siden» med status 404, ikke f
 	expect(feil.every((f) => f.includes("404")), feil.join("\n")).toBe(true);
 	feil.length = 0;
 });
+
+test("merkene er små når hele Karmøy vises, og får full størrelse når du zoomer inn", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator("#map")).toHaveAttribute("data-merker", "liten");
+	const bredde = () => page.locator(".vann-marker .pin-fiskekort").first().evaluate((el) => el.getBoundingClientRect().width);
+	const liten = await bredde();
+	// Ett trykk om gangen: Leaflet tar ikke imot et nytt mens kartet zoomer
+	await expect
+		.poll(async () => {
+			await page.evaluate(() => document.querySelector(".leaflet-control-zoom-in").click());
+			return page.locator("#map").getAttribute("data-merker");
+		})
+		.toBe("full");
+	await expect.poll(bredde).toBeGreaterThan(liten * 1.5);
+});
