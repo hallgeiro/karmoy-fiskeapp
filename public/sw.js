@@ -6,7 +6,7 @@
 //   rett til nettet; uten nett bruker workeren det som allerede er lagret.
 // - Kartbilder fra /fliser/ (Kartverket, høyder, nattlys og kommunens stier via Workeren, se
 //   worker/fliser.js): lagres etter hvert som du ser på dem (maks MAX_TILES). Esris flyfoto lagres ikke.
-const VERSION = "v34";
+const VERSION = "v35";
 const NETT_TIDSFRIST = 4000;
 const SJØ_DATA = "/data/sjofiske.json";
 const TUR_DATA = "/data/turer.json";
@@ -77,6 +77,7 @@ const SHELL_FILES = [
 	"/data/sjofiske.json",
 	"/data/turer.json",
 	"/data/topper.json",
+	"/data/turforslag.json",
 	"/sesong.js",
 	"/vendor/jszip/jszip.min.js",
 	"/db-worker.js",

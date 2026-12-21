@@ -26,13 +26,14 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
       `worker/skjema.js`, `test/skjema.spec.mjs`). Bare mekanismen: endring 1 er tabellene som de
       var. Sonenavnene står fortsatt i en `CHECK` i `egne_soner`; å ta den bort er nå en vanlig
       nummerert endring (tabellen må bygges på nytt), men er ikke gjort.
+- [x] **F2. Test som feiler når en fil mangler i `SHELL_FILES`** (v1.0.485,
+      `test/offline-liste.spec.mjs`). Fant `data/turforslag.json`, som er lagt inn. 3D-siden er
+      ikke med i lista (den lagres når den åpnes) og følges ikke av testen.
 
 ## Gjenstår, i anbefalt rekkefølge
 
 - [ ] **B3. Godkjenningssiden:** fartsgrense på feil nøkkel, Content-Security-Policy og
       `X-Content-Type-Options` i `public/_headers`.
-- [ ] **F2. Enhetstest som feiler når en fil mangler i `SHELL_FILES`.** `data/turforslag.json`
-      står ikke der i dag.
 - [ ] **F5. Feil på brukernes telefoner er usynlige.** Felles feilfanger, melding til brukeren og
       en anonym telling («feil») på statistikksiden.
 - [ ] **B8. `not_found_handling: single-page-application`** gir forsiden med status 200 for filer
