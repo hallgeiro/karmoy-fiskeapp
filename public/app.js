@@ -1393,8 +1393,14 @@ async function påEndring({ fane } = {}) {
 	await lastToppbesøk();
 	if (visTopper) tegnTopper();
 }
-document.querySelectorAll("[data-lukk]").forEach((b) => b.addEventListener("click", lukkAlt));
-document.addEventListener("keydown", (e) => e.key === "Escape" && !$("#skjema").open && lukkAlt());
+/** Lukker det som er åpent; en åpen tur lukkes tilbake til turlista, ikke helt ut (eieren 2026-12-21). */
+function lukkÅpent() {
+	const fraTur = !$("#sheet").hidden && $("#sheet").classList.contains(SHEET_TUR);
+	lukkAlt();
+	if (fraTur) veksle("#turliste");
+}
+document.querySelectorAll("[data-lukk]").forEach((b) => b.addEventListener("click", lukkÅpent));
+document.addEventListener("keydown", (e) => e.key === "Escape" && !$("#skjema").open && lukkÅpent());
 document.addEventListener("click", async (e) => {
 	const knapp = e.target.closest("[data-kopier]");
 	if (!knapp) return;

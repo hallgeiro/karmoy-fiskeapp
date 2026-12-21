@@ -76,13 +76,19 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
   (punkter, linje, km, kilde, beskrivelse, oppgitt lengde).
 - I turlista mellom dine turer og Kartverkets, med dobbel ring. Infoboksen sier «Ca. 6 km én vei ·
   oppgitt 6,1 km» og under «Om traseen og kilden» at traseen er regnet av appen og kan avvike.
-- Med nå: Martasetrå fra Vea (6,0 km, DNT oppgir 6,1), Dalsvatnet fra Burmavegen (1,4 km, DNT 1,1),
-  Søre Sålefjell fra Sørstokke (2,5 km én vei; oppgitt 6,3 km tur/retur), Dueglåp fra Langåker
-  (3,8 km rundtur om Taravika) og kyststien Åkrasanden–Stavasanden (4,3 km).
+- Med nå: Martasetrå fra Vea (3,2 km fra hovedveien rett sør på stien, uten avstikkere til vannene; DNT oppgir 6,1 km fra garden Vea), Dalsvatnet fra
+  Burmavegen (1,4 km, DNT 1,1), Søre Sålefjell fra Sørstokke (2,5 km én vei; oppgitt 6,3 km tur/retur),
+  Dueglåp fra Langåker (2,6 km rundtur om Taravika fra hovedveien) og kyststien Åkrasanden–Stavasanden (3,3 km).
+- Start ved hovedveien (eieren 2026-12-21: «Langåker er ikke et punkt men et sted»): Martasetrå og
+  Dueglåp starter der Austre Veaveg og Taravikvegen tar av fra Vestre Karmøyveg. Skriptet finner krysset
+  fra veigeometrien i Kartverkets stedsnavn (adressenavn), `kryss` i `steder`.
 - Dueglåp og Taravika er navn i sjøen («Vik i sjø»); eieren: «legg Dueglåp på nærmeste sted som er på
   land», og så «helt i grensen med land og hav». Skriptet leter i ringer etter land i Kartverkets kart
   (zoom 17) og halverer avstanden til strandkanten er funnet på en halv meter (Dueglåp ca. 20 m fra navnet).
 - Kyststien går delvis gjennom boligfeltet, ikke langs sjøen hele veien; eieren ville likevel ha den med.
+- Kyststien går fra Boden på stien rett sør til Stavavegen og rett over dynene ved Stavasanden, slik eieren tegnet den
+  (2026-12-21). Skriptet har `via` (punkt uten navn) og `rett` (rett strek i stedet for gangvei) for slike
+  stykker der kartet ikke har sti.
 - Ikke med: Ilsvatn fra
   idrettsanlegget, Åkramarka (Speiderplassen), Syreneset fort og Spannavarden/Tronefjell (startstedet
   eller målet finnes ikke som navn i SSR), Visnes (0,4 km), Rambaskårsfjellet og Fotvatnet (finnes
