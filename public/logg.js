@@ -711,7 +711,7 @@ function topptellingHtml({ besøkt, totalt, liste }) {
 				? `<ol class="beste-vann topp-liste">${siste
 						.map((x) => `<li>${x.topp ? `<a href="#topp-${esc(x.id)}" data-gaa-til-topp="${esc(x.id)}">${esc(x.navn)}</a>` : esc(x.navn ?? "Ukjent topp")} <span class="muted">${esc(visDato(x.sist))}${x.ganger > 1 ? ` · ${x.ganger} ganger` : ""}</span></li>`)
 						.join("")}</ol>`
-				: `<p class="muted">Slå på «Topper og topptelling» i tegnforklaringen, trykk på en topp og velg «Jeg har vært her».</p>`
+				: `<p class="muted">Slå på «Topper og topptelling» under turikonet oppe til høyre i kartet, trykk på en topp og velg «Jeg har vært her».</p>`
 		}`;
 }
 

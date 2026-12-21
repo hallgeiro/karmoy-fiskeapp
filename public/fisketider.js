@@ -318,7 +318,7 @@ const GUIDE = `<details class="ft-guide">
 		<dt>Skydekke</dt><dd>Overskyet vær gir jevnt lys, og fisken er mindre var, også midt på dagen. Klarvær og sterk sol gjør ofte fisket tregere midt på dagen, særlig i klare vann, der ørreten trekker dypere eller til skygge. Abbor tåler sol bedre og liker gjerne stabilt vær. Bruk skydekke som et lite pluss, ikke som fasit.</dd>
 		<dt>Måne</dt><dd>Lang månetid (±1 time rundt at månen står høyest eller lavest) regnes som sterkest, kort månetid (±30 minutter rundt at den går opp eller ned) som svakere. Månens betydning er likevel svakest dokumentert. Bruk den som et ekstra hint når lys og trykk allerede peker i samme retning.</dd>
 	</dl>
-	<p class="muted">Sjekk alltid fiskekort og regler for vannet under «Kart» og «Regler &amp; kort» før du fisker.</p>
+	<p class="muted">Sjekk alltid fiskekort og regler for vannet i kartet og under «Regler &amp; kort» før du fisker.</p>
 </details>`;
 
 // ---------- Visning ----------

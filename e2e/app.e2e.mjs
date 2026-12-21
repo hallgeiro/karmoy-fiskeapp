@@ -90,7 +90,7 @@ test("topper: tillegg, infoboks med høyde og «Jeg har vært her» i topptellin
 	await page.goto("/");
 	await ventPåVann(page);
 	await expect(page.locator(".topp-marker")).toHaveCount(0);
-	await page.click("#nav-legend");
+	await page.click("#turer-knapp");
 	await page.click("[data-topp]");
 	await expect(page.locator("[data-topp]")).toHaveAttribute("aria-pressed", "true");
 	await expect(page.locator("#toast")).toContainText("Zoom inn for å se toppene");
@@ -161,7 +161,7 @@ test("sjøfiske fra land er et tillegg som slås på i tegnforklaringen", async 
 	await page.goto("/");
 	await ventPåVann(page);
 	await expect(page.locator(".sjo-marker")).toHaveCount(0);
-	await page.click("#nav-legend");
+	await page.click("#fiske-knapp");
 	await page.click("[data-sjo]");
 	await expect(page.locator(".sjo-marker")).toHaveCount(96);
 	await expect(page.locator("[data-sjo]")).toHaveAttribute("aria-pressed", "true");
@@ -180,6 +180,37 @@ test("sjøfiske fra land er et tillegg som slås på i tegnforklaringen", async 
 	await expect(page.locator("#sheet-content .sjo-tidevann")).toContainText("Om lag 28 cm");
 });
 
+test("ferskvannsfiske og sjøfiske er hvert sitt valg under fiskeikonet, og artene følger valget", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator("#nav-legend")).toHaveCount(0);
+	await page.click("#fiske-knapp");
+	await expect(page.locator("[data-fersk]")).toHaveAttribute("aria-pressed", "true");
+	await expect(page.locator("[data-filter='fiskekort']")).toBeVisible();
+	await page.click("#art-meny summary");
+	await expect(page.locator("#art-liste [data-art='ørret']")).toBeVisible();
+	// Bare sjøfiske: vannene, statusradene og ferskvannsartene skjules
+	await page.click("[data-sjo]");
+	await page.click("[data-fersk]");
+	await expect(page.locator(".vann-marker:not(.sjo-marker)")).toHaveCount(0);
+	await expect(page.locator(".sjo-marker")).toHaveCount(96);
+	await expect(page.locator("[data-filter]")).toHaveCount(0);
+	await expect(page.locator("#art-liste [data-art='ørret']")).toHaveCount(0);
+	await expect(page.locator("#art-liste [data-art='Lyr']")).toBeVisible();
+	// Valget huskes, og bare ferskvann gir bare ferskvannsartene
+	await page.reload();
+	await expect(page.locator(".sjo-marker")).toHaveCount(96);
+	await expect(page.locator(".vann-marker:not(.sjo-marker)")).toHaveCount(0);
+	await page.click("#fiske-knapp");
+	await page.click("[data-fersk]");
+	await page.click("[data-sjo]");
+	await ventPåVann(page);
+	await expect(page.locator(".sjo-marker")).toHaveCount(0);
+	await page.click("#art-meny summary");
+	await expect(page.locator("#art-liste [data-art='ørret']")).toBeVisible();
+	await expect(page.locator("#art-liste [data-art='Lyr']")).toHaveCount(0);
+});
+
 test("sjøplassene er med i loggskjemaet bare når sjøfiske er slått på", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
@@ -188,7 +219,7 @@ test("sjøplassene er med i loggskjemaet bare når sjøfiske er slått på", asy
 	await expect(page.locator("#skjema select[name=vann_id] optgroup")).toHaveCount(0);
 	await expect(page.locator("#skjema select[name=vann_id] option[value='sjo-27']")).toHaveCount(0);
 	await page.click("#skjema [data-avbryt]");
-	await page.click("#nav-legend");
+	await page.click("#fiske-knapp");
 	await page.click("[data-sjo]");
 	await page.click("#nav-logg");
 	await page.click("#logg [data-ny='fangst']");
