@@ -9,6 +9,9 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   og dermed er de tre alvorlige sårbarhetene `npm audit` meldte (i `ws`, brukt av `miniflare`), borte.
   `typescript` er fjernet fra `package.json` fordi ingenting bruker det. `vite` står igjen: vitest
   krever at den er installert (uten den starter ikke testene).
+  Mindre trengsel i kartet: når hele Karmøy vises, er merkene for vannene små, så de ikke dekker
+  hverandre. De vokser når du zoomer inn, og har full størrelse som før når du er nær. Vannet du har
+  valgt, vises alltid i full størrelse.
 
 - **2026.12.21** (v1.0.506):
   Bare dokumentasjon: sesjonsnotatet er kortet ned fra over 1 000 til rundt 130 linjer. Eldre
