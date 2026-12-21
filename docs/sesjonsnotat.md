@@ -12,12 +12,12 @@ oppdatert.
 
 **Claude: si dette til Hallgeir først, kort.** Kartbildene (Kartverkets kart, høyder, nattlys og kommunens
 stikart) hentes nå via Workeren på `/fliser/<kilde>/<z>/<x>/<y>.png` og lagres i Cloudflare og på telefonen
-(`worker/fliser.js`, v1.0.346, PR #122; om den er live: se GitHub). Eieren spurte om vi burde lage vårt
+(`worker/fliser.js`, v1.0.355, PR #122; om den er live: se GitHub). Eieren spurte om vi burde lage vårt
 eget kart; datafilene (vann, sjø, turer, topper, turforslag) var allerede egne, så gevinsten lå i bildene.
 Esris flyfoto går ikke via Workeren (vilkårene). Eieren spurte om frie flyfoto: Norge i bilder er bare for
 Norge digitalt-partnere, Sentinel-2 cloudless er fri, men 10 m per piksel (linje i `plans/mindre.md`).
 
-**Testet:** vitest 188, Playwright 50, Chromium 390 px og 1400 px lys mot `wrangler dev` med ekte kilder
+**Testet:** vitest og Playwright grønne, Chromium 390 px og 1400 px lys mot `wrangler dev` med ekte kilder
 (kart og 3D uten konsollfeil fra appen; andre gang kom bildene på under 10 ms). **Ikke testet:** mot
 Cloudflare (caches.default i drift), iPad og telefon, og hvor mye raskere det oppleves hos eieren.
 **Ikke bekreftet av eieren.**
