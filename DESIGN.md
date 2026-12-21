@@ -130,7 +130,7 @@ rulles tilbake slik at forrige vanndata beholdes og appen fortsatt virker.
 - Skrives av workeren med `createSyncAccessHandle` (virker også i Safari).
 - `<input type="file" accept="image/*">` uten `capture`, så mobilen tilbyr både kamera og galleri.
 
-### Kartbilder via Workeren (siden v1.0.355)
+### Kartbilder via Workeren (siden v1.0.362)
 `GET /fliser/<kilde>/<z>/<x>/<y>.png` (`worker/fliser.js`) henter kartbildet fra kilden første gang og
 lagrer det i Cloudflares hurtigbuffer (`caches.default`, per datasenter), og svarer med
 `Cache-Control: max-age` så telefonen beholder det like lenge. Eieren spurte 2026-12-21 om vi burde
