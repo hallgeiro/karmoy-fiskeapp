@@ -1,6 +1,6 @@
 # Turliste: ingen turer i kartet før du velger en, og dine egne turer
 
-> **Status: PÅGÅR – 2026-12-21.** Del A og B er gjort (v1.0.297), del D (turer for alle) i v1.0.299.
+> **Status: PÅGÅR – 2026-12-21.** Del A og B er gjort (v1.0.297), del D (turer for alle) i v1.0.306.
 > Del C (tur fra beskrivelse) er neste steg.
 
 ## Hva eieren ønsker (2026-12-21)
@@ -67,7 +67,7 @@ Lengder og beskrivelser over er eierens tekst (fra et nettsøk), ikke sjekket mo
 (`komoot.com/guide/664210/vandring-rundt-karmy`) har spor, men de er brukernes innhold uten åpen
 lisens; appen lenker bare dit. Siden kunne ikke åpnes fra skyøkta (nettet stenger komoot.com).
 
-## D. Turer for alle – GJORT (v1.0.299)
+## D. Turer for alle – GJORT (v1.0.306)
 
 En tur du har lagret kan meldes inn med «Del turen med alle» (to trykk; teksten sier at navnet, punktene
 og linja sendes, og at turen ikke bør starte hjemme). Eieren godkjenner på `/godkjenn.html` (med kart

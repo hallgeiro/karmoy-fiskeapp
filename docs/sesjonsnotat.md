@@ -13,7 +13,7 @@ oppdatert.
 **Claude: si dette til Hallgeir først, kort.** Appen har fått sin første serverdel (Cloudflare Worker +
 D1): brukerne kan dele nye arter på et sted og egne turer, og eieren godkjenner på `/godkjenn.html`.
 
-**Gren `claude/project-thread-h36xe3`, v1.0.299** (PR-nummer og om den er live: se GitHub og CHANGELOG).
+**Gren `claude/project-thread-h36xe3`, v1.0.306** (PR-nummer og om den er live: se GitHub og CHANGELOG).
 **Ikke bekreftet av eieren. Ikke testet på iPad eller telefon, og ikke mot Cloudflare (bare lokalt
 med `wrangler dev` og lokal D1).**
 - `worker/index.js`: `/api/art`, `/api/arter`, `/api/tur`, `/api/turer`, `/api/admin/*`. Bare `/api/*`

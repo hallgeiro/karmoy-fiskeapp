@@ -14,7 +14,7 @@ Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](pla
 
 | Prinsipp | Hva det betyr i praksis |
 |---|---|
-| **Alt kjører i nettleseren** | Kart, vanndata og loggen er i nettleseren. Serverdelen (`worker/index.js`, siden v1.0.299) tar bare imot det brukeren selv velger å dele: arter og turer, som eieren godkjenner. |
+| **Alt kjører i nettleseren** | Kart, vanndata og loggen er i nettleseren. Serverdelen (`worker/index.js`, siden v1.0.306) tar bare imot det brukeren selv velger å dele: arter og turer, som eieren godkjenner. |
 | **Fungerer offline** | Appen, vanndataene, fangstloggen og kartflisene du har sett, ligger lokalt. Viktig ute ved vannene der dekningen er dårlig. |
 | **Brukerens data er brukerens** | Fangster, bilder og erfaringer ligger bare på brukerens enhet. Bare det brukeren krysser av for å dele (art, sted og dag; eller en tur) sendes. Backup er en zip-fil brukeren selv laster ned. |
 | **Tydelig skille mellom offisielt og eget** | Status fra kommunen (grønn/rød) skilles klart fra brukerens egne merkinger (stiplet grønn), fra ukjent (gul) og fra det andre brukere har meldt (lilla prikket merke «Meldt av brukere», oransje prikket for turer). |
@@ -67,7 +67,7 @@ Byggeverktøy (kjøres av utvikler)
 └── scripts/versjon.mjs       Skriver public/versjon.json
 ```
 
-### Serverdelen: bare for det som deles (siden v1.0.299)
+### Serverdelen: bare for det som deles (siden v1.0.306)
 Første versjon hadde en Cloudflare Worker med Hono-API og en D1-database. Den ble erstattet
 fordi appen skulle virke helt uten nett og fordi brukerdata (fangster, bilder) ikke skal ligge
 på en server. Eieren ville 2026-12-21 at arter og turer brukerne finner, skal kunne vises for
@@ -260,7 +260,7 @@ Appen sier det der opplysningene vises.
 
 ## 7. Valg og begrunnelser – hvorfor X og ikke Y
 
-**Nettleser i stedet for server.** (Serverdelen fra v1.0.299 gjelder bare det brukeren deler.) Appen skal brukes ute ved vannene, der dekningen er dårlig,
+**Nettleser i stedet for server.** (Serverdelen fra v1.0.306 gjelder bare det brukeren deler.) Appen skal brukes ute ved vannene, der dekningen er dårlig,
 og fangster, bilder og fiskeplasser er private. Med alt i nettleseren virker appen uten nett,
 ingen persondata ligger på en server, og det er ingenting å drifte. Prisen er at loggen bare
 finnes på én enhet – derfor backup til zip, varig lagring og backup-påminnelse.

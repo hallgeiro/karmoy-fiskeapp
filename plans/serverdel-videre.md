@@ -1,7 +1,7 @@
 # Serverdelen videre: fangstrapporter, varsler, rettinger, statistikk, synkronisering
 
 > **Status: PÅGÅR – 2026-12-21.** Eieren: «Ta med alle dine forslag». Del 0 (deling av arter og turer
-> med eierens godkjenning) er gjort i v1.0.299. Delene under lages i rekkefølge, én pull request hver.
+> med eierens godkjenning) er gjort i v1.0.306. Delene under lages i rekkefølge, én pull request hver.
 
 Bygger på serverdelen i `worker/index.js` (se DESIGN.md, «Serverdelen»). Appen skal fortsatt virke
 uten nett; alt her er tillegg.

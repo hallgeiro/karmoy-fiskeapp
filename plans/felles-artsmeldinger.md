@@ -1,6 +1,6 @@
 # Felles artsmeldinger: arter brukerne har fått, synlige for alle
 
-> **Status: FERDIG (v1.0.299) – 2026-12-21.** Eieren sa ja til serverdelen 2026-12-21 (Cloudflare
+> **Status: FERDIG (v1.0.306) – 2026-12-21.** Eieren sa ja til serverdelen 2026-12-21 (Cloudflare
 > Worker + D1 på eget abonnement), med godkjenning av eieren før noe vises, og innlogging med hemmelig
 > nøkkel. Se «Slik ble det» nederst. Opprinnelig: «Hvis vi får en sei på en lyrplass så kan den bare
 > legges inn, ikke bare på egen erfaring men generelt.»
@@ -85,7 +85,7 @@ Ingen ekstra tjenester eller nøkler.
 3. Terskel: vises en art etter 2 meldinger, eller vil du godkjenne nye arter selv først?
 4. Skal deling være av som standard (anbefalt) eller på?
 
-## Slik ble det (2026-12-21, v1.0.299)
+## Slik ble det (2026-12-21, v1.0.306)
 
 Svar på spørsmålene over: 1) alternativ A, server; 2) både sjøplasser og ferskvann; 3) eieren godkjenner
 hver ny art per sted (ikke terskel på to meldinger); 4) av som standard.

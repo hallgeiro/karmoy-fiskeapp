@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.299):
+- **2026.12.21** (v1.0.306):
   Del arter og turer med andre. Får du en art der den ikke er registrert fra før (f.eks. sei på en
   sjøplass eller laks i et vann), kan du krysse av for «Del med andre» når du logger fangsten. Bare art,
   sted og dag sendes; bilder, vekt, mål, notater og posisjon blir på telefonen. Uten nett sendes
@@ -14,6 +14,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   merket «Meldt av brukere», og godkjente turer i turlista under «Meldt av brukere», så de aldri
   blandes med kommunens, Kartverkets eller GBIFs data. Ingen konto, navn eller IP-adresse lagres.
   Dette er appens første serverdel: en liten Cloudflare Worker med D1-database.
+
 - **2026.12.21** (v1.0.301):
   Saltvannsartene vises nå i «Fiskearter» i kartfanen når «Sjøfiske fra land» er på: lyr, sei,
   leppefisk, flyndre, sjøørret, torsk, makrell, laks, steinbit og horngjel, under egen overskrift med

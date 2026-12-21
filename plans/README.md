@@ -23,8 +23,8 @@ Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen
 | [Bedre rute: flere rutevalg, gåstykke uten vann](rutevalg.md) | Pågår: A, B og C ferdig (v1.0.165, v1.0.179), D venter |
 | [Rydding: dele store filer, veien ett sted](rydding.md) | Ferdig (v1.0.278) |
 | [Turer og topper: turstier, gåtur A–B, 3D](turer.md) | FERDIG (v1.0.287): A turstier, B gåtur, C 3D, D topper og topptelling |
-| [Turliste: velg en tur, dine egne turer](turliste.md) | Pågår: A og B ferdig (v1.0.297), D turer for alle (v1.0.299), C tur fra beskrivelse neste |
+| [Turliste: velg en tur, dine egne turer](turliste.md) | Pågår: A og B ferdig (v1.0.297), D turer for alle (v1.0.306), C tur fra beskrivelse neste |
 | [Sjøfiske fra land: velg ferskvann eller sjø](sjofiske.md) | Pågår: plassene og tillegget ferdig (v1.0.187) |
-| [Felles artsmeldinger: arter brukerne får, synlige for alle](felles-artsmeldinger.md) | Ferdig (v1.0.299), med serverdel og eierens godkjenning |
+| [Felles artsmeldinger: arter brukerne får, synlige for alle](felles-artsmeldinger.md) | Ferdig (v1.0.306), med serverdel og eierens godkjenning |
 | [Serverdelen videre: fangstrapporter, varsler, rettinger, statistikk, synk](serverdel-videre.md) | Pågår: A fangstrapporter neste |
 | Flere kommuner på Haugalandet | Flyttet til eget repo, [haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp) |
