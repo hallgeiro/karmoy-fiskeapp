@@ -33,6 +33,9 @@
 			<svg class="ikon-flyfoto" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 16l5-5 4 4 3-3 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.8" fill="currentColor"/></svg>
 			<svg class="ikon-kart" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" hidden><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
 		</button>
+		<button id="turer-knapp" class="round-btn" aria-label="Turer" title="Turer" aria-controls="turliste" aria-expanded="false">
+			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2v20 M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 5h7l2 2.5-2 2.5h-7z M12 12H5l-2 2.5L5 17h7z" fill="currentColor"/></svg>
+		</button>
 		<button id="gatur-knapp" class="round-btn" aria-label="Lag en gåtur" title="Gåtur" aria-pressed="false">
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="13" cy="4" r="2" fill="currentColor"/><path d="M10 21l2-6 3 3v3 M12 15l-1-5 3-2 2 3 3 1 M11 10l-3 2-1 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 		</button>
@@ -74,6 +77,14 @@
 		<div id="fisketider-content"></div>
 	</section>
 
+	<!-- Turlista: dine egne turer og Kartverkets merkede ruter -->
+	<section id="turliste" class="sheet" aria-labelledby="turliste-title" hidden>
+		<div class="sheet-handle" aria-hidden="true"></div>
+		<button class="sheet-close" data-lukk aria-label="Lukk">×</button>
+		<h2 id="turliste-title">Turer</h2>
+		<div id="turliste-content"></div>
+	</section>
+
 	<!-- Kilder og lisenser -->
 	<section id="kilder" class="sheet" aria-labelledby="kilder-title" hidden>
 		<div class="sheet-handle" aria-hidden="true"></div>
@@ -93,8 +104,8 @@
 			<dd>Sjøfiskeplassene (navn, parkering og adkomst, fisk) er fra kommunens <a href="https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf" target="_blank" rel="noopener">tur- og fiskekart</a>; posisjonen er lest av kartet og rettet mot Kartverkets kystlinje (noen titalls meter). Regler fra <a href="https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/" target="_blank" rel="noopener">Karmøy kommune</a>, minstemål fra <a href="https://www.fiskeridir.no/fritidsfiske/minstemaal" target="_blank" rel="noopener">Fiskeridirektoratet</a> (lest 18.12.2026).</dd>
 			<dt>Flo og fjære (sjøfiske)</dt>
 			<dd><a href="https://vannstand.kartverket.no/tideapi_no.html" target="_blank" rel="noopener">Kartverkets vannstandstjeneste</a> (CC BY 4.0): beregnet tidevann for hver sjøplass. Koordinatene til plassen sendes til Kartverket. Siste svar lagres på telefonen.</dd>
-			<dt>Turstier (tillegg)</dt>
-			<dd>Merkede fotruter fra <a href="https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63" target="_blank" rel="noopener">Kartverkets turrutebase</a> (© Kartverket, CC BY 4.0): navn, lengde, gradering og hvem som vedlikeholder stien. Stiene meldes inn av lag og foreninger, og ikke alle stier på Karmøy er med. Lagres på telefonen. I tillegg vises stiene fra <a href="https://kommunekart.com/klient/karm%C3%B8y/turstier" target="_blank" rel="noopener">Karmøy kommunes turkart</a> (kartbilder fra Norkart, laget «Turstier»; eieren har avklart at de kan brukes) i brunt over hele Karmøy, også i kartet når gåturen regnes ut. De vises bare med nett og har ikke navn. Turforslag fra UT.no vises ikke i appen, bare som lenke.</dd>
+			<dt>Turer</dt>
+			<dd>Turlista viser merkede fotruter fra <a href="https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63" target="_blank" rel="noopener">Kartverkets turrutebase</a> (© Kartverket, CC BY 4.0): navn, lengde, gradering og hvem som vedlikeholder stien. Stiene meldes inn av lag og foreninger, og ikke alle stier på Karmøy er med. Lagres på telefonen. Kartet viser bare turen du velger. Når gåturen regnes ut, brukes også stiene i <a href="https://kommunekart.com/klient/karm%C3%B8y/turstier" target="_blank" rel="noopener">Karmøy kommunes turkart</a> (kartbilder fra Norkart, laget «Turstier»; eieren har avklart at de kan brukes; bare med nett). Dine egne turer lagres bare på denne enheten. Turforslag fra UT.no vises ikke i appen, bare som lenke.</dd>
 			<dt>Topper (tillegg)</dt>
 			<dd>Navn og plassering fra <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister (SSR)</a> (CC BY 4.0): navn av typene fjell, høyde, ås, hei, berg, varde og haug i Karmøy (bare de 50 høyeste haugene). Høyden er beregnet fra Kartverkets terrengmodell (høydedata, CC BY 4.0) som det høyeste punktet innen 40 m fra navnet, og er omtrentlig. Lagres på telefonen. Hvilke topper du har vært på, lagres bare på denne enheten.</dd>
 			<dt>Gåtur</dt>

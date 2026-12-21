@@ -38,7 +38,7 @@ Nettleser – kartet (index.html)
 ├── merker.js, bilder.js   Statistikk og merker; bilder i OPFS
 ├── fisketider.js          Fisketider (huggtabell.js, astro.js, varsel.js, sesong.js)
 ├── sjofiske.js, tidevann.js, sjopynt.js   Sjøfiske fra land (tillegg)
-├── turer.js               Turstier fra Kartverket (tillegg, også i 3D)
+├── turer.js               Turlista og turene fra Kartverket; bare valgt tur vises (kart og 3D)
 ├── topper.js              Topper og topptelling (tillegg, også i 3D; besøk i tabellen toppbesok)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
 ├── arter.js, felles.js, nokler.js
@@ -84,6 +84,8 @@ på en server. Cloudflare brukes nå bare til å servere statiske filer (`wrangl
 | `fangster` | Brukerens fangster (art, vekt, lengde, redskap, vær, GPS, bilde, notat) | Brukeren |
 | `erfaringer` | Tips per vann (tittel, tekst, vindretning, bilde) | Brukeren |
 | `egne_soner` | Brukerens egen merking «dette vannet hører til sone X» | Brukeren |
+| `toppbesok` | Topper brukeren har vært på (topptellingen) | Brukeren |
+| `egne_turer` | Gåturer brukeren har lagret med navn (punkter og gangvei som JSON, km); vises i turlista | Brukeren |
 | `meta` | Dataversjon, sist endret, sist backup | Appen |
 
 **Beskyttelse av brukerdata:** `seed.sql` dropper og lager bare `ferskvann` på nytt.
@@ -202,9 +204,9 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 | Vann i Kartverkets kart (lysprikker, vannkant, gangvei rundt vann, ringer i vannet, glitter ved sjøplassene) | Kartverkets topografiske kart, lest som farger i nettleseren (`public/vannkart.js`, `public/gangvei.js`, `public/ringer.js`, `public/sjopynt.js`: vann, stier, veier og myr) | CC BY 4.0 |
 | Sjøfiskeplasser (tillegg) | Kommunens tur- og fiskekart (PDF): tabellen og prikkene på kartet, posisjon regnet om mot kjente ferskvann (`scripts/hent-sjofiske.py` → `public/data/sjofiske.json`). Minstemål: Fiskeridirektoratet (lest 2026-12-18) | Kommunens kart; Fiskeridirektoratet (offentlig informasjon) |
 | Flo og fjære (sjøplasser) | [Kartverkets vannstandstjeneste](https://vannstand.kartverket.no/tideapi_no.html), hentes i nettleseren (`public/tidevann.js`); plassens koordinater sendes til Kartverket | CC BY 4.0 |
-| Turstier (tillegg, kart og 3D) | [Kartverkets turrutebase](https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63) (WFS `wfs.geonorge.no/skwms1/wfs.turogfriluftsruter`, typen `app:Fotrute`), hentet med `npm run tur:hent` (`scripts/hent-turer.mjs` → `public/data/turer.json`), filtrert på kommunegrensa fra Kartverkets kommuneinfo. Kodene for gradering og «rute følger» fra WFS-skjemaet (DescribeFeatureType, lest 2026-12-18) | CC BY 4.0 |
+| Turer (turlista, kart og 3D) | [Kartverkets turrutebase](https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63) (WFS `wfs.geonorge.no/skwms1/wfs.turogfriluftsruter`, typen `app:Fotrute`), hentet med `npm run tur:hent` (`scripts/hent-turer.mjs` → `public/data/turer.json`), filtrert på kommunegrensa fra Kartverkets kommuneinfo. Kodene for gradering og «rute følger» fra WFS-skjemaet (DescribeFeatureType, lest 2026-12-18) | CC BY 4.0 |
 | Topper (tillegg, kart og 3D) | Navn og punkt fra [Kartverkets stedsnavnregister (SSR)](https://www.kartverket.no/api-og-data/stedsnavndata), høyde fra Kartverkets høydedata-API (`ws.geonorge.no/hoydedata`, terrengmodell dtm1), hentet med `npm run topp:hent` | CC BY 4.0 |
-| Kommunens turkart (tillegg «Turstier», kart, 3D og gåtur) | Karmøy kommune, WMS `wms.gisline.no/wms-Karmoy`, laget `Turstier` (Norkart GISLINE), samme stier som kommunekart.com. Bilder i EPSG:3857, CORS `*`. Fargen snus fra blått til brunt (CSS-filter i kartet, `raster-hue-rotate` i 3D). Gåturen leser pikslene som sti (`stiFliser` i `gangvei.js`). Ingen navn (GetFeatureInfo svarer tomt) | Eieren 2026-12-18: «Kommunens turkart kan brukes»; vises bare med nett |
+| Kommunens turkart (gåturen; ikke vist i kartet siden v1.0.297) | Karmøy kommune, WMS `wms.gisline.no/wms-Karmoy`, laget `Turstier` (Norkart GISLINE), samme stier som kommunekart.com. Bilder i EPSG:3857, CORS `*`. Gåturen leser pikslene som sti (`stiFliser` i `gangvei.js`). Ingen navn (GetFeatureInfo svarer tomt) | Eieren 2026-12-18: «Kommunens turkart kan brukes»; vises bare med nett |
 | Veien til vannet (kart og 3D) | Esri ArcGIS routing (`route-api.arcgis.com`), egen nøkkel `ESRI_RUTE_NØKKEL` i `public/nokler.js` (bare Routing, referrer). Startstedet sendes til Esri. Rutevalg: 17 ruter i ett kall per trykk (midten og åtte retninger 600 m og 1,5 km ut), 20 000 ruter gratis i måneden. Gangtiden i terrenget: [DNTs tommelfingerregel](https://www.dnt.no/en/Trips/Tips-and-tricks/articles/calculate-walking-time-on-a-mountain-hike/) 3,5 km/t | Esris vilkår; ruter lagres ikke |
 | Kartbibliotek | [Leaflet](https://leafletjs.com/) 1.9 | BSD-2 |
 | 3D-kart (prototype) | [MapLibre GL JS](https://maplibre.org/) 6.22.0, `public/vendor/maplibre/` | BSD-3 |

@@ -44,26 +44,35 @@ test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ p
 	await expect(boks).toBeHidden();
 });
 
-test("turstier fra Kartverket er et tillegg med egen infoboks", async ({ page }) => {
+test("turer: ingen i kartet før du velger en i turlista, så bare den", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
-	await expect(page.locator("path.tur-treff")).toHaveCount(0);
-	await page.click("#nav-legend");
-	await page.click("[data-tur]");
-	await expect(page.locator("[data-tur]")).toHaveAttribute("aria-pressed", "true");
-	// På oversiktskartet vises de ikke (rot); de kommer når du zoomer inn
-	await expect(page.locator("#toast")).toContainText("Zoom inn for å se turstiene");
-	await expect(page.locator("path.tur-treff")).toHaveCount(0);
-	// Fra 3D («tilbake») åpnes stien direkte
+	const turstreker = page.locator('.leaflet-overlay-pane path[stroke="#d9620b"]');
+	await expect(turstreker).toHaveCount(0);
+	await page.click("#turer-knapp");
+	await expect(page.locator("#turliste")).toBeVisible();
+	await expect(page.locator("#turliste-content")).toContainText("Ingen ennå");
+	await expect(page.locator("#turliste-content [data-tur-rute]")).toHaveCount(12);
+	// Per Evan stien deler stier med to andre ruter; lista åpner likevel akkurat den
+	await page.locator("#turliste-content [data-tur-rute]", { hasText: "Per Evan stien" }).click();
+	await expect(page.locator("#turliste")).toBeHidden();
+	await expect(page.locator("#sheet-content h2")).toHaveText("Per Evan stien");
+	await expect(page.locator("#sheet-content .tur-fakta")).toHaveText("4 km · Grønn – enkel · Natursti");
+	await expect(page.locator("#sheet-content .tur-andre")).toContainText("Gamle kjerkeveg");
+	await expect(page.locator("#sheet-content a[href='/3d.html?tur=236&rute=6&fly=1']")).toHaveText("Fly turen i 3D");
+	expect(page.url()).toContain("#tur-236-6");
+	// Bare den valgte ruta tegnes (24 biter)
+	await expect(turstreker).toHaveCount(24);
+	await page.locator("#sheet-content .tur-andre button", { hasText: "Gamle kjerkeveg" }).click();
+	await expect(page.locator("#sheet-content h2")).toHaveText("Gamle kjerkeveg");
+	await page.click("#sheet .sheet-close");
+	await expect(turstreker).toHaveCount(0);
+	// Fra 3D («tilbake») åpnes turen direkte
 	await page.goto("/#tur-0");
 	await page.reload();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Fotvatnet rundt");
-	await expect(page.locator("#sheet-content .badge-tur")).toContainText("Kartverket");
-	await expect(page.locator("#sheet-content .tur-ruter")).toContainText("Friluftsrådet vest");
-	// En åpen sti vises, også de andre stiene rundt
-	expect(await page.locator("path.tur-treff").count()).toBeGreaterThan(100);
+	await expect(page.locator("#sheet-content .tur-vedlikehold")).toContainText("Friluftsrådet vest");
 	await expect(page.locator("#sheet-content a[href='/3d.html?tur=0']")).toBeVisible();
-	await expect(page.locator("#sheet-content a[href='/3d.html?tur=0&fly=1']")).toHaveText("Fly stien i 3D");
 });
 
 test("topper: tillegg, infoboks med høyde og «Jeg har vært her» i topptellingen", async ({ page }) => {
@@ -104,6 +113,31 @@ test("gåtur: et vann og et trykk i kartet gir gangvei, lengde og «Fly turen i 
 	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
 	await expect(page.locator("#gatur-boks")).toContainText("Aksnesvatnet → Punkt 2");
 	await expect(page.locator("#gatur-boks a[data-se-3d]")).toHaveAttribute("href", new RegExp(`^/3d\\.html\\?gatur=${AKSNES}~[\\d.]+%2C[\\d.]+&fly=1$`));
+	// Lagre som egen tur: den havner i turlista og vises alene i kartet
+	await page.click("[data-gatur-lagre]");
+	await expect(page.locator("#gatur-navn")).toHaveValue("Aksnesvatnet – Punkt 2");
+	await page.fill("#gatur-navn", "Min testtur");
+	await page.click("[data-gatur-lagre-skjema] button[type=submit]");
+	await expect(page.locator("#gatur-boks")).toBeHidden();
+	await expect(page.locator("#sheet-content h2")).toHaveText("Min testtur");
+	await expect(page.locator("#sheet-content .tur-fakta")).toContainText(/Ca\. [\d,]+ km/);
+	await page.click("#turer-knapp");
+	await expect(page.locator("#turliste-content [data-egen-tur]")).toHaveText(/Min testtur/);
+	await page.click("#turliste-content [data-egen-tur]");
+	await page.click("[data-slett-egen-tur]");
+	await expect(page.locator("[data-slett-egen-tur]")).toHaveText("Trykk igjen for å slette");
+	await page.click("[data-slett-egen-tur]");
+	await page.click("#turer-knapp");
+	await expect(page.locator("#turliste-content")).toContainText("Ingen ennå");
+});
+
+test("gåtur: angre og fjern turen", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#gatur-knapp");
+	await page.mouse.click(200, 300);
+	await page.mouse.click(260, 340);
+	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
 	await page.click("[data-gatur-angre]");
 	await expect(page.locator(".gatur-punkt")).toHaveCount(1);
 	await page.click("[data-gatur-avslutt]");

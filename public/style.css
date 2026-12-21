@@ -136,11 +136,11 @@ body {
 .legend h2 { font-size: 0.85rem; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .legend ul { list-style: none; margin: 0; padding: 0; }
 .legend li { margin: 2px 0; font-size: 0.95rem; font-weight: 600; }
-.legend li button[data-filter], .legend li button[data-sjo], .legend li button[data-tur], .legend li button[data-topp], .art-liste button[data-art] {
+.legend li button[data-filter], .legend li button[data-sjo], .legend li button[data-vis-turliste], .legend li button[data-topp], .art-liste button[data-art] {
 	display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 6px;
 	border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-.legend li button[data-filter]:hover, .legend li button[data-sjo]:hover, .legend li button[data-tur]:hover, .legend li button[data-topp]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.legend li button[data-filter]:hover, .legend li button[data-sjo]:hover, .legend li button[data-vis-turliste]:hover, .legend li button[data-topp]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .legend li button[aria-pressed="false"] { opacity: 0.5; }
 .legend li button[aria-pressed="false"] > span:nth-child(2) { text-decoration: line-through; }
 .legend li .pin { width: 22px; height: 22px; }
@@ -1111,16 +1111,32 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .tidevann-dager button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 .sjo-tidevann .muted { font-size: 0.82rem; }
 
-/* ---------- Turstier (tillegg, turer.js) ---------- */
+/* ---------- Turer (turlista og den valgte turen, turer.js) ---------- */
 .legend li .pin.pin-tur { width: 22px; height: 10px; border-width: 2px; border-radius: 5px; background: var(--tur); }
-.badge-tur { background: var(--tur-bg); color: var(--tur); display: inline-block; }
-.prikk-tur { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: 2px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
-.tur-ruter { list-style: none; padding: 0; margin: 0 0 8px; }
-.tur-ruter li { padding: 6px 0; border-bottom: 1px solid var(--border); }
-.tur-ruter li:last-child { border-bottom: 0; }
-.leaflet-interactive.tur-treff { cursor: pointer; }
-/* Kommunens turkart er blått; snudd til brunt så stiene ikke ligner vann og bekker */
-.kommune-turkart { filter: hue-rotate(180deg) saturate(0.75) brightness(0.85); opacity: 0.9; }
+.prikk-tur { display: inline-block; flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: 2px; background: var(--tur); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
+/* Dine egne turer: hul prikk, så de ikke ligner Kartverkets ruter */
+.prikk-egen { background: var(--surface); border: 3px solid var(--tur); box-shadow: none; }
+.tur-fakta { font-weight: 600; margin: 4px 0 2px; }
+.tur-vedlikehold { margin: 0 0 8px; font-size: 0.9rem; }
+.tur-andre { font-size: 0.9rem; color: var(--muted); }
+.chip-knapp {
+	padding: 3px 10px; margin: 2px 0; border-radius: 999px; border: 1px solid var(--tur); background: var(--tur-bg);
+	color: var(--tur); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+}
+.tur-mer { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 8px; }
+.tur-mer summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.tur-mer .actions { margin-top: 8px; }
+.turliste { list-style: none; padding: 0; margin: 0 0 8px; }
+.turliste li + li { border-top: 1px solid var(--border); }
+.turliste button {
+	display: flex; align-items: center; gap: 4px; width: 100%; min-height: 52px; padding: 6px 4px;
+	border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.turliste button:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.turliste small { display: block; color: var(--muted); font-size: 0.85rem; }
+/* På mobil er infoboksen for en tur lav, så turen synes i kartet over den */
+@media (max-width: 719px) { .sheet.sheet-tur { max-height: min(46vh, calc(78vh - var(--nav-h))); } }
+.gatur-lagre input { width: 100%; box-sizing: border-box; padding: 8px 10px; margin: 6px 0; font: inherit; border: 1px solid var(--border); border-radius: 8px; background: var(--bg, #fff); color: inherit; }
 
 /* ---------- Gåtur (gatur.js) ---------- */
 /* Turboksen ligger over ruteboksen når begge vises */

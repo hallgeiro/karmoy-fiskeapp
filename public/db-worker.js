@@ -83,8 +83,17 @@ CREATE TABLE IF NOT EXISTS toppbesok (
 	notat     TEXT,
 	opprettet TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
-CREATE INDEX IF NOT EXISTS idx_toppbesok_topp ON toppbesok (topp_id, dato DESC);`;
-const BRUKERTABELLER = /\b(fangster|erfaringer|egne_soner|toppbesok|meta)\b/i;
+CREATE INDEX IF NOT EXISTS idx_toppbesok_topp ON toppbesok (topp_id, dato DESC);
+-- Dine egne turer (turlista): en gåtur lagret med navn (public/app.js, lagreGåtur).
+CREATE TABLE IF NOT EXISTS egne_turer (
+	id        INTEGER PRIMARY KEY AUTOINCREMENT,
+	navn      TEXT NOT NULL,
+	punkter   TEXT NOT NULL,     -- JSON: [{ lng, lat, navn, id?, vann? }] som i gåturen (gatur.js)
+	linje     TEXT NOT NULL,     -- JSON: gangveien [[lng, lat], …], så turen vises uten å regnes ut igjen
+	km        REAL NOT NULL,
+	opprettet TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);`;
+const BRUKERTABELLER = /\b(fangster|erfaringer|egne_soner|toppbesok|egne_turer|meta)\b/i;
 
 // Feil i SQLites hjelpe-workere håndteres av SQLite selv (den faller tilbake til
 // annen lagring). Ikke la dem boble opp til siden som «databasen feilet».
