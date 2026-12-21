@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.403):
+- **2026.12.21** (v1.0.411):
   «Fly veien» i 3D henter nå kartbildene langs veien foran kameraet, så bakken er skarp når kameraet
   kommer dit. Før ba kartet om hvert bilde først i det det skulle vises, og i fart kom det for sent:
   bakken ble uklar eller tom («grå ruter underveis»). Går nettet tregt, sakker kameraet farten til
