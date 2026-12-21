@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.373):
+  Artsmenyen under fiskeikonet heter nå «Arter sjø» når bare sjøfiske er valgt, «Arter ferskvann»
+  når bare ferskvannsfiske er valgt, og «Alle arter» når begge er på. Før sto det «Fiskearter Alle»
+  uansett. Velger du arter, står de etter tittelen som før.
+
 - **2026.12.21** (v1.0.371):
   Fiske har fått eget ikon (en fisk) oppe til høyre i kartet, nest øverst. Der velger du
   «Ferskvannsfiske» og «Sjøfiske fra land» hver for seg. Fiskekort, fiskeforbud og ukjent fiskerett

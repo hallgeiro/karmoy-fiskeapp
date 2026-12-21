@@ -16,6 +16,9 @@ fiskekort, forbud og ukjent fiskerett under, og «Sjøfiske fra land». Artsmeny
 valgene som er på. Fanen «Kart» er fjernet (eieren valgte «Fjern fanen Kart» 2026-12-21), og «Topper og
 topptelling» ligger øverst i turlista (`#turliste-valg`). v1.0.371; PR-nummer og om den er live: se GitHub.
 
+**Tillegg:** PR #128 er slått sammen og live som v1.0.372 (ikonet ble en fisk, eieren). Artsmenyen heter
+«Arter sjø», «Arter ferskvann» eller «Alle arter» etter valget (`artMenyTittel`, v1.0.373, eieren).
+
 **Testet:** vitest og Playwright grønne, Chromium 390 px og 1400 px lys uten konsollfeil (med testenes
 falske kartbilder). **Ikke testet:** telefon og iPad, mørkt tema bare gjennom Playwright-testene.
 **Ikke bekreftet av eieren.** Hintet om flyfoto som sto nederst i tegnforklaringen, er fjernet (knappen

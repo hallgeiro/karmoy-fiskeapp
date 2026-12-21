@@ -197,6 +197,7 @@ test("ferskvannsfiske og sjøfiske er hvert sitt valg under fiskeikonet, og arte
 	await expect(page.locator("[data-filter]")).toHaveCount(0);
 	await expect(page.locator("#art-liste [data-art='ørret']")).toHaveCount(0);
 	await expect(page.locator("#art-liste [data-art='Lyr']")).toBeVisible();
+	await expect(page.locator("#art-meny-tittel")).toHaveText("Arter sjø");
 	// Valget huskes, og bare ferskvann gir bare ferskvannsartene
 	await page.reload();
 	await expect(page.locator(".sjo-marker")).toHaveCount(96);

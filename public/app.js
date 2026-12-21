@@ -15,7 +15,7 @@ import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, rettingerHtml, slettDeltTur, startDeling, tell } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { eksporterBackup, importerBackup } from "/backup.js";
-import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
+import { artListeHtml, artMenyTittel, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { TOPP_MIN_ZOOM, lagreVisTopper, lastTopper, toppInfoHtml, toppTekst, visTopperValgt } from "/topper.js";
@@ -373,6 +373,7 @@ function visTegnforklaring(vann) {
 	const iMenyen = new Set([...ferskArter, ...sjøArter].map(([a]) => a));
 	aktiveArter = new Set([...valgteArter].filter((a) => iMenyen.has(a)));
 	$("#art-liste").innerHTML = artListeHtml(ferskArter, aktiveArter, sjøArter);
+	$("#art-meny-tittel").textContent = artMenyTittel(visFersk, visSjø);
 	$("#art-sammendrag").textContent = artSammendrag(aktiveArter);
 
 	// Statusradene teller bare som filter når ferskvannsfiske er på (ellers vises de ikke)
