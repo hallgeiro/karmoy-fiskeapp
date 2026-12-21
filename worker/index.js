@@ -1,0 +1,344 @@
+/**
+ * Serverdelen til Karmøy Fiskevann: felles data som brukerne melder inn, og som eieren godkjenner
+ * før andre ser det (eieren 2026-12-21). Alt annet er fortsatt statiske filer fra public/, og
+ * brukerens logg, bilder og erfaringer blir på enheten.
+ *
+ * Adresser (bare /api/* kommer hit, se run_worker_first i wrangler.jsonc):
+ *   POST /api/art          – meld en art på et sted (art, sted, stedsnavn, dag)
+ *   GET  /api/arter        – godkjente arter per sted
+ *   POST /api/tur          – meld inn en tur (navn, punkter, linje, km)
+ *   GET  /api/turer        – godkjente turer
+ *   GET  /api/admin/venter – det som venter på godkjenning (krever nøkkelen)
+ *   POST /api/admin/vurder – godkjenn eller avvis (krever nøkkelen)
+ *
+ * Personvern: ingen kontoer, navn eller IP-adresser lagres. Fartsgrensen teller per dag på en
+ * enveis-hash av IP-adressen og dagen (tellingen slettes etter to dager).
+ *
+ * Databasen er D1 (bindingen DB). Tabellene lages første gang Workeren brukes, så publisering via
+ * Workers Builds ikke trenger et eget migreringssteg. Nøkkelen er hemmeligheten ADMIN_NOKKEL, som
+ * eieren legger inn i Cloudflare-panelet.
+ */
+
+// ---------- Grenser ----------
+
+/** Artene som kan meldes: samme navn som i loggskjemaet (logg.js og SJØ_ARTER i sjofiske.js). */
+export const LOVLIGE_ARTER = [
+	"Ørret", "Røye", "Gjedde", "Abbor", "Sjøørret", "Laks", "Ål", "Karpe",
+	"Lyr", "Sei", "Leppefisk", "Flyndre", "Torsk", "Makrell", "Steinbit", "Horngjel",
+];
+/**
+ * Ferskvann har Kartverket-id «s123» eller kommunens «k3-almannamyr» (seed.sql), sjøfiskeplassene
+ * «sjo-12» (sjofiske.json).
+ */
+const STED_ID = /^(s\d{1,10}|sjo-\d{1,3}|k\d{1,3}-[a-z0-9æøå-]{1,40})$/;
+/** Litt romsligere enn KARMØY_OMRÅDE i public/felles.js: [[vest, sør], [øst, nord]]. */
+const OMRÅDE = [[4.8, 58.9], [5.9, 59.7]];
+const MAKS_NAVN = 60;
+const MAKS_PUNKTER = 40;
+const MAKS_LINJEPUNKTER = 8000;
+const MAKS_KM = 100;
+const MAKS_KROPP_BYTE = 400_000;
+/** Meldinger per IP-adresse per døgn. */
+const FARTSGRENSE = { art: 30, tur: 5 };
+/** Stopper innmelding når så mye venter, så søppel ikke kan fylle databasen. */
+const MAKS_VENTER = 300;
+/** Godkjente lister kan mellomlagres så lenge (sekunder). */
+const MELLOMLAGRING_S = 300;
+
+// ---------- Skjema ----------
+
+const SKJEMA = [
+	`CREATE TABLE IF NOT EXISTS artsmeldinger (
+		id      INTEGER PRIMARY KEY AUTOINCREMENT,
+		sted    TEXT NOT NULL,
+		art     TEXT NOT NULL,
+		dag     TEXT NOT NULL,
+		mottatt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+	)`,
+	`CREATE INDEX IF NOT EXISTS idx_artsmeldinger_sted ON artsmeldinger (sted, art)`,
+	// Én rad per art og sted: eieren godkjenner arten på stedet én gang, ikke hver melding
+	`CREATE TABLE IF NOT EXISTS stedsarter (
+		sted      TEXT NOT NULL,
+		art       TEXT NOT NULL,
+		stedsnavn TEXT NOT NULL,
+		status    TEXT NOT NULL DEFAULT 'venter' CHECK (status IN ('venter', 'godkjent', 'avvist')),
+		vurdert   TEXT,
+		PRIMARY KEY (sted, art)
+	)`,
+	`CREATE TABLE IF NOT EXISTS turer (
+		id      INTEGER PRIMARY KEY AUTOINCREMENT,
+		navn    TEXT NOT NULL,
+		punkter TEXT NOT NULL,
+		linje   TEXT NOT NULL,
+		km      REAL NOT NULL,
+		status  TEXT NOT NULL DEFAULT 'venter' CHECK (status IN ('venter', 'godkjent', 'avvist')),
+		mottatt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		vurdert TEXT
+	)`,
+	`CREATE TABLE IF NOT EXISTS teller (
+		nokkel TEXT NOT NULL,
+		dag    TEXT NOT NULL,
+		antall INTEGER NOT NULL DEFAULT 0,
+		PRIMARY KEY (nokkel, dag)
+	)`,
+];
+
+const skjemaKlart = new WeakMap();
+/** Lager tabellene én gang per Worker-instans (og per database i testene). */
+function sikreSkjema(db) {
+	if (!skjemaKlart.has(db))
+		skjemaKlart.set(
+			db,
+			db.batch(SKJEMA.map((sql) => db.prepare(sql))).catch((e) => {
+				skjemaKlart.delete(db);
+				throw e;
+			}),
+		);
+	return skjemaKlart.get(db);
+}
+
+// ---------- Validering ----------
+
+/** Feil som skal til brukeren som 400 med teksten. */
+class Ugyldig extends Error {}
+
+const iOmrådet = (lng, lat) =>
+	Number.isFinite(lng) && Number.isFinite(lat) && lng >= OMRÅDE[0][0] && lng <= OMRÅDE[1][0] && lat >= OMRÅDE[0][1] && lat <= OMRÅDE[1][1];
+
+/** Ren tekst på én linje, uten styretegn, høyst `maks` tegn. */
+function renTekst(s, maks) {
+	const t = String(s ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim();
+	if (!t) throw new Ugyldig("Tekst mangler.");
+	if (t.length > maks) throw new Ugyldig(`Teksten er for lang (høyst ${maks} tegn).`);
+	return t;
+}
+
+/** Dagens dato i Norge, 'YYYY-MM-DD'. */
+export const dagIDag = (nå = new Date()) => nå.toLocaleDateString("sv-SE", { timeZone: "Europe/Oslo" });
+
+/**
+ * Sjekker en artsmelding. Dagen kan være opptil et år tilbake (meldinger i kø uten nett), aldri
+ * fram i tid. Kaster Ugyldig med en forklaring.
+ * @returns {{ art: string, sted: string, stedsnavn: string, dag: string }}
+ */
+export function sjekkArt(kropp, nå = new Date()) {
+	const art = LOVLIGE_ARTER.find((a) => a.toLowerCase() === String(kropp?.art ?? "").trim().toLowerCase());
+	if (!art) throw new Ugyldig("Ukjent art.");
+	const sted = String(kropp?.sted ?? "");
+	if (!STED_ID.test(sted)) throw new Ugyldig("Ukjent sted.");
+	const stedsnavn = renTekst(kropp?.stedsnavn, MAKS_NAVN);
+	const dag = String(kropp?.dag ?? "");
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(dag) || Number.isNaN(Date.parse(dag))) throw new Ugyldig("Ugyldig dato.");
+	const iDag = dagIDag(nå);
+	const ettÅrSiden = dagIDag(new Date(nå.getTime() - 366 * 864e5));
+	if (dag > iDag || dag < ettÅrSiden) throw new Ugyldig("Datoen må være innen siste år.");
+	return { art, sted, stedsnavn, dag };
+}
+
+/** Sjekker en liste [[lng, lat], …] i området. */
+function sjekkLinje(linje, maks, hva) {
+	if (!Array.isArray(linje) || linje.length < 2 || linje.length > maks) throw new Ugyldig(`${hva} må ha 2–${maks} punkter.`);
+	return linje.map((p) => {
+		const [lng, lat] = Array.isArray(p) ? p.map(Number) : [];
+		if (!iOmrådet(lng, lat)) throw new Ugyldig(`${hva} er utenfor Karmøy.`);
+		return [Math.round(lng * 1e6) / 1e6, Math.round(lat * 1e6) / 1e6];
+	});
+}
+
+/**
+ * Sjekker en innmeldt tur fra «Mine turer» (tabellen egne_turer i appen). Punktene får bare navn
+ * og posisjon med seg; vann-id-er og annet som appen lagrer lokalt, sendes ikke videre.
+ * @returns {{ navn: string, punkter: Array<{lng:number,lat:number,navn:string}>, linje: number[][], km: number }}
+ */
+export function sjekkTur(kropp) {
+	const navn = renTekst(kropp?.navn, MAKS_NAVN);
+	if (!Array.isArray(kropp?.punkter)) throw new Ugyldig("Punktene mangler.");
+	const koordinater = sjekkLinje(kropp.punkter.map((p) => [p?.lng, p?.lat]), MAKS_PUNKTER, "Turen");
+	const punkter = koordinater.map(([lng, lat], i) => {
+		const n = String(kropp.punkter[i]?.navn ?? "").trim();
+		return { lng, lat, navn: n ? renTekst(n, MAKS_NAVN) : `Punkt ${i + 1}` };
+	});
+	const linje = sjekkLinje(kropp?.linje, MAKS_LINJEPUNKTER, "Linja");
+	const km = Number(kropp?.km);
+	if (!(km > 0 && km <= MAKS_KM)) throw new Ugyldig(`Lengden må være mellom 0 og ${MAKS_KM} km.`);
+	return { navn, punkter, linje, km: Math.round(km * 100) / 100 };
+}
+
+// ---------- Hjelpere ----------
+
+const JSON_HODE = { "Content-Type": "application/json; charset=utf-8", "Cross-Origin-Resource-Policy": "same-origin" };
+const svar = (data, status = 200, hoder = {}) => new Response(JSON.stringify(data), { status, headers: { ...JSON_HODE, "Cache-Control": "no-store", ...hoder } });
+const feil = (melding, status) => svar({ feil: melding }, status);
+
+async function lesKropp(request) {
+	const tekst = await request.text();
+	if (tekst.length > MAKS_KROPP_BYTE) throw new Ugyldig("For mye data.");
+	try {
+		return JSON.parse(tekst);
+	} catch {
+		throw new Ugyldig("Ikke gyldig JSON.");
+	}
+}
+
+async function sha256(tekst) {
+	const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tekst));
+	return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Sammenligner nøkler uten å avsløre hvor langt de er like. */
+async function sammeNøkkel(a, b) {
+	const [x, y] = await Promise.all([sha256(`n:${a}`), sha256(`n:${b}`)]);
+	let ulik = 0;
+	for (let i = 0; i < x.length; i++) ulik |= x.charCodeAt(i) ^ y.charCodeAt(i);
+	return ulik === 0;
+}
+
+/**
+ * Teller en melding mot fartsgrensen. Nøkkelen er en hash av IP, dag og en hemmelighet, så IP-en
+ * ikke kan leses ut av databasen. Gamle tellere slettes.
+ * @returns {Promise<boolean>} false når grensen er nådd
+ */
+async function innenforFartsgrense(db, request, env, type, nå) {
+	const dag = dagIDag(nå);
+	const ip = request.headers.get("CF-Connecting-IP") ?? "ukjent";
+	const nøkkel = `${type}:${(await sha256(`${ip}|${dag}|${env.ADMIN_NOKKEL ?? ""}`)).slice(0, 32)}`;
+	const igår = dagIDag(new Date(nå.getTime() - 864e5));
+	const [, rad] = await db.batch([
+		db.prepare("DELETE FROM teller WHERE dag < ?").bind(igår),
+		db.prepare("INSERT INTO teller (nokkel, dag, antall) VALUES (?, ?, 1) ON CONFLICT (nokkel, dag) DO UPDATE SET antall = antall + 1 RETURNING antall").bind(nøkkel, dag),
+	]);
+	return (rad.results?.[0]?.antall ?? 1) <= FARTSGRENSE[type];
+}
+
+async function forMyeVenter(db) {
+	const rad = await db
+		.prepare("SELECT (SELECT COUNT(*) FROM stedsarter WHERE status = 'venter') + (SELECT COUNT(*) FROM turer WHERE status = 'venter') AS n")
+		.first();
+	return (rad?.n ?? 0) >= MAKS_VENTER;
+}
+
+// ---------- Adresser ----------
+
+async function meldArt(request, env, nå) {
+	const m = sjekkArt(await lesKropp(request), nå);
+	const db = env.DB;
+	if (!(await innenforFartsgrense(db, request, env, "art", nå))) return feil("For mange meldinger i dag. Prøv igjen i morgen.", 429);
+	const finnes = await db.prepare("SELECT status FROM stedsarter WHERE sted = ? AND art = ?").bind(m.sted, m.art).first();
+	if (!finnes && (await forMyeVenter(db))) return feil("Mange meldinger venter på godkjenning. Prøv igjen senere.", 503);
+	await db.batch([
+		db.prepare("INSERT INTO artsmeldinger (sted, art, dag) VALUES (?, ?, ?)").bind(m.sted, m.art, m.dag),
+		db.prepare("INSERT OR IGNORE INTO stedsarter (sted, art, stedsnavn) VALUES (?, ?, ?)").bind(m.sted, m.art, m.stedsnavn),
+	]);
+	return svar({ ok: true, status: finnes?.status ?? "venter" }, 201);
+}
+
+async function godkjenteArter(_request, env) {
+	const { results } = await env.DB.prepare(
+		`SELECT s.sted, s.art, COUNT(m.id) AS antall, MAX(m.dag) AS sist
+		 FROM stedsarter s LEFT JOIN artsmeldinger m ON m.sted = s.sted AND m.art = s.art
+		 WHERE s.status = 'godkjent' GROUP BY s.sted, s.art ORDER BY s.sted, s.art`,
+	).all();
+	const steder = {};
+	for (const r of results) (steder[r.sted] ??= []).push({ art: r.art, antall: r.antall, sist: r.sist });
+	return svar({ steder }, 200, { "Cache-Control": `public, max-age=${MELLOMLAGRING_S}` });
+}
+
+async function meldTur(request, env, nå) {
+	const t = sjekkTur(await lesKropp(request));
+	const db = env.DB;
+	if (!(await innenforFartsgrense(db, request, env, "tur", nå))) return feil("For mange turer i dag. Prøv igjen i morgen.", 429);
+	if (await forMyeVenter(db)) return feil("Mange meldinger venter på godkjenning. Prøv igjen senere.", 503);
+	const rad = await db
+		.prepare("INSERT INTO turer (navn, punkter, linje, km) VALUES (?, ?, ?, ?) RETURNING id")
+		.bind(t.navn, JSON.stringify(t.punkter), JSON.stringify(t.linje), t.km)
+		.first();
+	return svar({ ok: true, id: rad.id, status: "venter" }, 201);
+}
+
+const turFraRad = (r) => ({ id: r.id, navn: r.navn, km: r.km, punkter: JSON.parse(r.punkter), linje: JSON.parse(r.linje), dato: (r.vurdert ?? r.mottatt).slice(0, 10) });
+
+async function godkjenteTurer(_request, env) {
+	const { results } = await env.DB.prepare("SELECT id, navn, km, punkter, linje, mottatt, vurdert FROM turer WHERE status = 'godkjent' ORDER BY navn").all();
+	return svar({ turer: results.map(turFraRad) }, 200, { "Cache-Control": `public, max-age=${MELLOMLAGRING_S}` });
+}
+
+// ---------- Eierens godkjenning ----------
+
+async function erEier(request, env) {
+	const nøkkel = (request.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+	return !!env.ADMIN_NOKKEL && !!nøkkel && (await sammeNøkkel(nøkkel, env.ADMIN_NOKKEL));
+}
+
+async function venter(_request, env) {
+	const db = env.DB;
+	const [arter, turer, vurderte] = await db.batch([
+		db.prepare(
+			`SELECT s.sted, s.art, s.stedsnavn, COUNT(m.id) AS antall, MIN(m.dag) AS forst, MAX(m.dag) AS sist
+			 FROM stedsarter s LEFT JOIN artsmeldinger m ON m.sted = s.sted AND m.art = s.art
+			 WHERE s.status = 'venter' GROUP BY s.sted, s.art ORDER BY MIN(m.mottatt)`,
+		),
+		db.prepare("SELECT id, navn, km, punkter, linje, mottatt, vurdert FROM turer WHERE status = 'venter' ORDER BY mottatt"),
+		db.prepare(
+			`SELECT 'art' AS type, sted || '|' || art AS id, art || ' – ' || stedsnavn AS navn, status, vurdert FROM stedsarter WHERE status <> 'venter'
+			 UNION ALL SELECT 'tur', CAST(id AS TEXT), navn, status, vurdert FROM turer WHERE status <> 'venter'
+			 ORDER BY vurdert DESC LIMIT 50`,
+		),
+	]);
+	return svar({ arter: arter.results, turer: turer.results.map(turFraRad), vurderte: vurderte.results });
+}
+
+/** { type: 'art', sted, art, status } eller { type: 'tur', id, status }; status 'godkjent' | 'avvist' | 'venter'. */
+async function vurder(request, env) {
+	const k = await lesKropp(request);
+	if (!["godkjent", "avvist", "venter"].includes(k?.status)) throw new Ugyldig("Ugyldig status.");
+	const db = env.DB;
+	const vurdert = k.status === "venter" ? null : new Date().toISOString();
+	let resultat;
+	if (k.type === "art") resultat = await db.prepare("UPDATE stedsarter SET status = ?, vurdert = ? WHERE sted = ? AND art = ?").bind(k.status, vurdert, String(k.sted), String(k.art)).run();
+	else if (k.type === "tur") resultat = await db.prepare("UPDATE turer SET status = ?, vurdert = ? WHERE id = ?").bind(k.status, vurdert, Number(k.id)).run();
+	else throw new Ugyldig("Ukjent type.");
+	if (!resultat.meta?.changes) return feil("Fant den ikke.", 404);
+	return svar({ ok: true });
+}
+
+// ---------- Inngang ----------
+
+const RUTER = {
+	"POST /api/art": meldArt,
+	"GET /api/arter": godkjenteArter,
+	"POST /api/tur": meldTur,
+	"GET /api/turer": godkjenteTurer,
+	"GET /api/admin/venter": venter,
+	"POST /api/admin/vurder": vurder,
+};
+
+/**
+ * Behandler en forespørsel til /api/*. `nå` kan settes i testene.
+ * @param {Request} request
+ * @param {{ DB: D1Database, ADMIN_NOKKEL?: string, ASSETS?: Fetcher }} env
+ */
+export async function håndter(request, env, nå = new Date()) {
+	const url = new URL(request.url);
+	const rute = RUTER[`${request.method} ${url.pathname}`];
+	if (!rute) {
+		if (url.pathname.startsWith("/api/")) return feil("Finnes ikke.", 404);
+		return env.ASSETS ? env.ASSETS.fetch(request) : feil("Finnes ikke.", 404);
+	}
+	// Skriving bare fra appens egen side (nettlesere sender Origin på POST)
+	if (request.method === "POST") {
+		const origin = request.headers.get("Origin");
+		if (origin && origin !== url.origin) return feil("Ikke tillatt.", 403);
+	}
+	if (url.pathname.startsWith("/api/admin/") && !(await erEier(request, env))) return feil("Feil nøkkel.", 401);
+	if (!env.DB) return feil("Databasen er ikke koblet til.", 503);
+	try {
+		await sikreSkjema(env.DB);
+		return await rute(request, env, nå);
+	} catch (e) {
+		if (e instanceof Ugyldig) return feil(e.message, 400);
+		console.error(e);
+		return feil("Noe gikk galt på serveren.", 500);
+	}
+}
+
+export default { fetch: (request, env) => håndter(request, env) };

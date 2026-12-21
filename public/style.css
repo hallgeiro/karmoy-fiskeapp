@@ -644,6 +644,7 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .egen-merking { border: 2px dashed var(--status-fiskekort); border-radius: 12px; padding: 10px 12px; margin: 6px 0 10px; }
 .egen-merking p { margin: 6px 0; font-size: 0.93rem; }
 .badge-egen { background: var(--warn-bg); color: var(--warn-text); }
+.badge-meldt { background: var(--tur-bg); color: var(--text); border: 1px dotted var(--tur); font-size: 0.82rem; }
 .egen-merking .lenkeknapp { background: none; color: var(--danger); font: inherit; font-size: 0.9rem; cursor: pointer; }
 
 /* ---------- Silhuetter av fiskeartene ---------- */
@@ -676,6 +677,11 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .arter-kilde { font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
 /* Arter du selv har logget ved en sjøplass: merket så de skilles fra kommunens opplysninger */
 .art-egen { font-size: 0.7rem; font-weight: 600; text-transform: none; color: var(--muted); border: 1px dashed var(--status-fiskekort); border-radius: 999px; padding: 0 7px; }
+/* Arter andre brukere har meldt og eieren godkjent (deling.js): egen farge, aldri lik kildenes */
+.art-meldt { font-size: 0.7rem; font-weight: 600; text-transform: none; color: var(--fisket); border: 1px dotted var(--fisket); border-radius: 999px; padding: 0 7px; cursor: help; }
+.del-art { align-items: flex-start; border-top: none; margin-top: 4px; padding-top: 0; color: var(--muted); font-size: 0.85rem; }
+.del-art input { flex: 0 0 auto; margin-top: 2px; }
+.del-art[hidden] { display: none; }
 /* Artene beveger seg kort når infoboksen åpnes, én etter én (forsinkelsen settes per art i
    --art-vent). Hver art har én fast animasjon, valgt i ANIMASJON i arter.js (eieren 2026-12-16):
    hopp (laks), flue (ørret, abbor), lur (gjedde), bobler (røye, karpe, ål) og svøm (ukjent art).
@@ -1116,6 +1122,7 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .prikk-tur { display: inline-block; flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: 2px; background: var(--tur); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
 /* Dine egne turer: hul prikk, så de ikke ligner Kartverkets ruter */
 .prikk-egen { background: var(--surface); border: 3px solid var(--tur); box-shadow: none; }
+.prikk-felles { background: var(--tur-bg); border: 3px dotted var(--tur); box-shadow: none; }
 .tur-fakta { font-weight: 600; margin: 4px 0 2px; }
 .tur-vedlikehold { margin: 0 0 8px; font-size: 0.9rem; }
 .tur-andre { font-size: 0.9rem; color: var(--muted); }

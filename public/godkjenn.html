@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="nb">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="robots" content="noindex" />
+	<title>Godkjenn innmeldinger – Karmøy Fiskevann</title>
+	<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+	<link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+	<link rel="stylesheet" href="/style.css" />
+	<style>
+		body { overflow: auto; height: auto; }
+		main { max-width: 760px; margin: 0 auto; padding: 16px 16px 60px; }
+		h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+		h2 { font-size: 1.05rem; margin: 24px 0 8px; }
+		.kort { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; background: var(--surface); }
+		.kort h3 { margin: 0 0 4px; font-size: 1rem; }
+		.kort p { margin: 4px 0; }
+		.knapper { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+		.knapper button { flex: 1 1 120px; }
+		.turkart { height: 220px; border-radius: 8px; margin-top: 8px; }
+		[hidden] { display: none !important; }
+		main button:not(.lenkeknapp) { padding: 11px 14px; border-radius: 12px; border: 0; background: var(--status-fiskekort); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+		main button.sekundær { background: transparent; color: var(--danger); border: 1px solid var(--border); }
+		main button:disabled { opacity: 0.6; }
+		.lenkeknapp { background: none; color: var(--accent); font: inherit; cursor: pointer; }
+		.innlogging { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+		.innlogging .felt { flex: 1 1 220px; margin: 0; }
+		.vurdert { font-size: 0.9rem; }
+		.vurdert li { margin: 4px 0; }
+		.godkjent { color: var(--status-fiskekort); font-weight: 600; }
+		.avvist { color: var(--danger); font-weight: 600; }
+		#status:empty { display: none; }
+	</style>
+</head>
+<body>
+	<main>
+		<p><a href="/">← Til kartet</a></p>
+		<h1>Godkjenn innmeldinger</h1>
+		<p class="muted">Arter og turer brukerne har meldt inn. Ingenting vises for andre før du godkjenner det her.
+			En art godkjennes for stedet én gang; senere meldinger av samme art der teller bare med.</p>
+
+		<form id="innlogging" class="innlogging" hidden>
+			<label class="felt">Nøkkel <input type="password" name="nokkel" autocomplete="current-password" required></label>
+			<button type="submit">Logg inn</button>
+		</form>
+		<p id="status" class="alert alert-info" role="status"></p>
+
+		<section id="innhold" hidden>
+			<h2>Arter som venter</h2>
+			<div id="arter"></div>
+			<h2>Turer som venter</h2>
+			<div id="turer"></div>
+			<h2>Sist vurdert</h2>
+			<ul id="vurderte" class="vurdert"></ul>
+			<p><button type="button" id="logg-ut" class="lenkeknapp">Logg ut på denne enheten</button></p>
+		</section>
+	</main>
+	<script src="/vendor/leaflet/leaflet.js"></script>
+	<script type="module" src="/godkjenn.js"></script>
+</body>
+</html>

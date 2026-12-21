@@ -1,7 +1,7 @@
 # Turliste: ingen turer i kartet før du velger en, og dine egne turer
 
-> **Status: PÅGÅR – 2026-12-21.** Del A og B er gjort (v1.0.297). Del C (tur fra beskrivelse) er neste steg.
-> Del D (turer for alle) venter på serverdelen i [felles-artsmeldinger.md](felles-artsmeldinger.md).
+> **Status: PÅGÅR – 2026-12-21.** Del A og B er gjort (v1.0.297), del D (turer for alle) i v1.0.299.
+> Del C (tur fra beskrivelse) er neste steg.
 
 ## Hva eieren ønsker (2026-12-21)
 
@@ -67,8 +67,11 @@ Lengder og beskrivelser over er eierens tekst (fra et nettsøk), ikke sjekket mo
 (`komoot.com/guide/664210/vandring-rundt-karmy`) har spor, men de er brukernes innhold uten åpen
 lisens; appen lenker bare dit. Siden kunne ikke åpnes fra skyøkta (nettet stenger komoot.com).
 
-## D. Turer for alle – VENTER (krever server)
+## D. Turer for alle – GJORT (v1.0.299)
 
-En tur du har lagret kan meldes inn og, når den er godkjent, vises for alle i turlista, merket «Meldt
-av brukere» (aldri lik Kartverkets). Samme lille server som i [felles-artsmeldinger.md](felles-artsmeldinger.md);
-hvem som godkjenner og hva som sendes (bare navn, punkter og linje) må eieren bestemme.
+En tur du har lagret kan meldes inn med «Del turen med alle» (to trykk; teksten sier at navnet, punktene
+og linja sendes, og at turen ikke bør starte hjemme). Eieren godkjenner på `/godkjenn.html` (med kart
+over turen), og da vises den for alle i turlista under «Meldt av brukere», med prikket oransje prikk og
+merket «Meldt av en bruker – ikke en merket sti fra Kartverket». Samme serverdel som i
+[felles-artsmeldinger.md](felles-artsmeldinger.md). Ikke med ennå: egen adresse (`#…`) for en delt tur,
+og at eieren kan endre navnet før godkjenning.

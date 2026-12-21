@@ -20,6 +20,8 @@ Android: meny → «Installer app»), så åpnes den som en app.
 - **Regler & kort** – barn under 16, fiskekortsonene, smittevern og fiskeravgift.
 - **Fiskedagbok** – logg fangster med bilde og GPS-posisjon, skriv erfaringer per vann,
   se statistikk og tidslinje. Backup til en zip-fil.
+- **Del med andre** – en ny art på et sted eller en egen tur kan deles; appens eier godkjenner
+  (`/godkjenn.html`) før den vises for alle, merket «Meldt av brukere».
 - **Offline** – appen, vanndataene og loggen ligger på telefonen.
 
 Opplysningene er hentet fra kommunens fiskekart (2012) og nettside, Kartverket og GBIF, og kan
@@ -47,7 +49,8 @@ npm run vann:hent  # oppdater vann og arter
 npm run deploy     # publiser til Cloudflare
 ```
 
-Ingen byggesteg – alt i `public/` serveres som det er. Endre fiskevann, forbud, soner og
+Ingen byggesteg – alt i `public/` serveres som det er. Serverdelen for det som deles er
+`worker/index.js` (Cloudflare Worker + D1); lokalt trenger den `ADMIN_NOKKEL` i `.dev.vars`. Endre fiskevann, forbud, soner og
 kjøpesteder i konfigurasjonen øverst i `scripts/hent-vann.mjs`.
 
 ## Kilder

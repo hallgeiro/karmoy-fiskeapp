@@ -8,7 +8,38 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-18 kveld (slutt på tur- og toppøkta)
+## Start her neste sesjon: Oppsummering 2026-12-21 (serverdel for arter og turer)
+
+**Claude: si dette til Hallgeir først, kort.** Appen har fått sin første serverdel (Cloudflare Worker +
+D1): brukerne kan dele nye arter på et sted og egne turer, og eieren godkjenner på `/godkjenn.html`.
+
+**Gren `claude/project-thread-h36xe3`, v1.0.299** (PR-nummer og om den er live: se GitHub og CHANGELOG).
+**Ikke bekreftet av eieren. Ikke testet på iPad eller telefon, og ikke mot Cloudflare (bare lokalt
+med `wrangler dev` og lokal D1).**
+- `worker/index.js`: `/api/art`, `/api/arter`, `/api/tur`, `/api/turer`, `/api/admin/*`. Bare `/api/*`
+  går til Workeren (`run_worker_first`). D1 er den gamle `karmoy-fiskevann-db` (id i wrangler.jsonc);
+  tabellene lages av Workeren selv.
+- Appen: `public/deling.js`; avkrysning i loggskjemaet bare for nye arter; «Meldt av brukere» i
+  artslistene og turlista; «Del turen med alle» i egne turer; `public/godkjenn.html` + `godkjenn.js`.
+- Testet: vitest 170 (12 nye for Workeren mot `node:sqlite`), Playwright 48 (6 nye i `e2e/deling.e2e.mjs`),
+  Chromium 390 px og 1400 px lys, ingen konsollfeil.
+
+**Venter på eieren:**
+- Legge inn hemmeligheten `ADMIN_NOKKEL` i Cloudflare (Workers & Pages → karmoy-fiskeapp → Settings →
+  Variables and Secrets → Add, type Secret). Uten den virker ikke godkjenningssiden (401), men innmelding
+  virker.
+- Svar på om fangstrapporter og varsler om forhold skal vises uten godkjenning (kort i tråden).
+
+**Neste steg:** fangstrapporter fra andre (arter tatt i et vann siste uka, uten posisjon og navn) og
+varsler om forhold (is, høy vannstand, stengt sti, full parkering) – eieren sa ja 2026-12-21, egen PR.
+Andre ideer eieren har fått forklart: synkronisering av logg og turer med kode, Esri-ruter via serveren
+(skjuler nøkkelen), «Merk som sone» som felles retting, felles toppliste.
+
+**Lærdom:** `.bryter` har `display: flex`, så `hidden` må overstyres (`.del-art[hidden]`). Vann-id-er er
+`s123…` og to `k3-…` (seed.sql), sjøplasser `sjo-N`. Shallow clone gir feil commit-tall; kjør
+`git fetch --unshallow` før versjonen i CHANGELOG.
+
+## Tidligere: Oppsummering 2026-12-18 kveld (slutt på tur- og toppøkta)
 
 **Claude: si dette til Hallgeir først, kort.** Økta laget turstier, gåtur, 3D-flyging av turer og
 topper med topptelling. Eieren avsluttet for kvelden. Ingenting venter på svar fra eieren nå.
@@ -576,4 +607,5 @@ Lim inn dette i en ny økt:
 > (ringer og fiskevak), `public/sjopynt.js` (måker og solglitter), `public/logg.js` (håv, merker,
 > rekord) og fiske-delen av `public/style.css`. Turer og topper: `public/turer.js`, `public/gatur.js`,
 > `public/gangvei.js`, `public/topper.js` (plans/turer.md er ferdig). Planer som venter:
-> `plans/felles-artsmeldinger.md` og nr. 5–6 i `plans/mindre.md`.
+> nr. 5–6 i `plans/mindre.md`. Serverdelen (deling av arter og turer, eierens godkjenning):
+> `worker/index.js`, `public/deling.js`, `public/godkjenn.html`; se DESIGN.md «Serverdelen».

@@ -14,10 +14,10 @@ Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](pla
 
 | Prinsipp | Hva det betyr i praksis |
 |---|---|
-| **Alt kjører i nettleseren** | Ingen server-API og ingen database på server. Cloudflare serverer bare statiske filer. |
+| **Alt kjører i nettleseren** | Kart, vanndata og loggen er i nettleseren. Serverdelen (`worker/index.js`, siden v1.0.299) tar bare imot det brukeren selv velger å dele: arter og turer, som eieren godkjenner. |
 | **Fungerer offline** | Appen, vanndataene, fangstloggen og kartflisene du har sett, ligger lokalt. Viktig ute ved vannene der dekningen er dårlig. |
-| **Brukerens data er brukerens** | Fangster, bilder og erfaringer ligger bare på brukerens enhet. Ingenting sendes noe sted. Backup er en zip-fil brukeren selv laster ned. |
-| **Tydelig skille mellom offisielt og eget** | Status fra kommunen (grønn/rød) skilles klart fra brukerens egne merkinger (stiplet grønn) og fra ukjent (gul). |
+| **Brukerens data er brukerens** | Fangster, bilder og erfaringer ligger bare på brukerens enhet. Bare det brukeren krysser av for å dele (art, sted og dag; eller en tur) sendes. Backup er en zip-fil brukeren selv laster ned. |
+| **Tydelig skille mellom offisielt og eget** | Status fra kommunen (grønn/rød) skilles klart fra brukerens egne merkinger (stiplet grønn), fra ukjent (gul) og fra det andre brukere har meldt (lilla prikket merke «Meldt av brukere», oransje prikket for turer). |
 | **Ingen gjetting** | Der kildene ikke sier noe, sier appen det («Arter ikke registrert», «Kommunen oppgir ikke hvilket grunneierlag …»). |
 | **Kilder vises** | Alle data har kilde og lisens, samlet under «© Kilder». |
 
@@ -39,6 +39,8 @@ Nettleser – kartet (index.html)
 ├── fisketider.js          Fisketider (huggtabell.js, astro.js, varsel.js, sesong.js)
 ├── sjofiske.js, tidevann.js, sjopynt.js   Sjøfiske fra land (tillegg)
 ├── turer.js               Turlista og turene fra Kartverket; bare valgt tur vises (kart og 3D)
+├── deling.js              Deling med andre: artsmeldinger (kø uten nett), godkjente arter og turer
+├── godkjenn.html/.js      Eierens godkjenningsside (nøkkelen ADMIN_NOKKEL)
 ├── topper.js              Topper og topptelling (tillegg, også i 3D; besøk i tabellen toppbesok)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
 ├── arter.js, felles.js, nokler.js
@@ -52,6 +54,9 @@ Nettleser – 3D (3d.html, krever nett)
 ├── 3d-lys.js              Lys, skygger, sol- og værtekst og regn (rene beregninger)
 └── terreng.js, nattlys.js Rettede høydefliser og nattlys
 
+Cloudflare Worker (worker/index.js, bare /api/*)
+└── D1 karmoy-fiskevann-db  Artsmeldinger, arter per sted, turer, fartsgrense (ingen IP lagres)
+
 Byggeverktøy (kjøres av utvikler)
 ├── scripts/hent-vann.mjs     Vann + arter, kobler mot kommunens lister → public/data/seed.sql
 ├── scripts/hent-sjofiske.py  Sjøfiskeplassene fra kommunens kart (PDF) → public/data/sjofiske.json
@@ -62,11 +67,32 @@ Byggeverktøy (kjøres av utvikler)
 └── scripts/versjon.mjs       Skriver public/versjon.json
 ```
 
-### Hvorfor ingen server?
+### Serverdelen: bare for det som deles (siden v1.0.299)
 Første versjon hadde en Cloudflare Worker med Hono-API og en D1-database. Den ble erstattet
 fordi appen skulle virke helt uten nett og fordi brukerdata (fangster, bilder) ikke skal ligge
-på en server. Cloudflare brukes nå bare til å servere statiske filer (`wrangler.jsonc`, kun
-`assets`). D1-databasen `karmoy-fiskevann-db` finnes fortsatt i Cloudflare-kontoen, men brukes ikke.
+på en server. Eieren ville 2026-12-21 at arter og turer brukerne finner, skal kunne vises for
+alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å dele:
+
+| Adresse | Hva |
+|---|---|
+| `POST /api/art` | Art, sted (id og navn) og dag. Tilbys i loggskjemaet bare når arten er ny for stedet; av som standard. Kø på telefonen uten nett (`deling.js`). |
+| `GET /api/arter` | Godkjente arter per sted med antall meldinger og siste dag. Kopi i `localStorage`. |
+| `POST /api/tur`, `GET /api/turer` | En tur fra «Mine turer»: navn, punktenes navn og posisjon, linja, km. |
+| `GET /api/admin/venter`, `POST /api/admin/vurder` | Eierens godkjenningsside `godkjenn.html`, med nøkkelen `ADMIN_NOKKEL` (Bearer). |
+
+- **Godkjenning:** en art godkjennes per sted én gang (tabellen `stedsarter`); nye meldinger av
+  samme art der teller bare med. Turer godkjennes én og én. Avviste vises aldri; «Skjul igjen»
+  sender saken tilbake til «venter».
+- **Mot søppel:** fast artsliste (samme som loggskjemaet), sted-id må ha riktig form, navn ≤ 60 tegn
+  uten HTML, turer innenfor Karmøy (≤ 40 punkter, ≤ 8000 linjepunkter, ≤ 100 km), POST bare fra
+  appens egen side, 30 arter og 5 turer per IP per døgn, og stopp ved 300 som venter.
+- **Personvern:** ingen kontoer eller navn. Fartsgrensen teller på en hash av IP, dag og nøkkelen,
+  og tellingen slettes etter to dager. Bildene, vekt, mål, notater og GPS-punktet fra loggen sendes aldri.
+- **Drift:** tabellene lages av Workeren selv (`CREATE TABLE IF NOT EXISTS`), så Workers Builds
+  publiserer som før uten migreringssteg. D1-databasen er den gamle `karmoy-fiskevann-db`.
+  Bare `/api/*` går til Workeren (`run_worker_first`); alt annet er statiske filer som før.
+- **Tester:** `test/worker.spec.mjs` kjører Workeren mot en liten D1-etterligning på `node:sqlite`.
+  Lokalt: `npm run dev` gir en lokal D1; nøkkelen settes i `.dev.vars` (`ADMIN_NOKKEL="…"`).
 
 ### SQLite i nettleseren (OPFS)
 - `@sqlite.org/sqlite-wasm` kjører i en egen Web Worker (`db-worker.js`) og lagrer i
@@ -208,6 +234,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 | Topper (tillegg, kart og 3D) | Navn og punkt fra [Kartverkets stedsnavnregister (SSR)](https://www.kartverket.no/api-og-data/stedsnavndata), høyde fra Kartverkets høydedata-API (`ws.geonorge.no/hoydedata`, terrengmodell dtm1), hentet med `npm run topp:hent` | CC BY 4.0 |
 | Kommunens turkart (gåturen; ikke vist i kartet siden v1.0.297) | Karmøy kommune, WMS `wms.gisline.no/wms-Karmoy`, laget `Turstier` (Norkart GISLINE), samme stier som kommunekart.com. Bilder i EPSG:3857, CORS `*`. Gåturen leser pikslene som sti (`stiFliser` i `gangvei.js`). Ingen navn (GetFeatureInfo svarer tomt) | Eieren 2026-12-18: «Kommunens turkart kan brukes»; vises bare med nett |
 | Veien til vannet (kart og 3D) | Esri ArcGIS routing (`route-api.arcgis.com`), egen nøkkel `ESRI_RUTE_NØKKEL` i `public/nokler.js` (bare Routing, referrer). Startstedet sendes til Esri. Rutevalg: 17 ruter i ett kall per trykk (midten og åtte retninger 600 m og 1,5 km ut), 20 000 ruter gratis i måneden. Gangtiden i terrenget: [DNTs tommelfingerregel](https://www.dnt.no/en/Trips/Tips-and-tricks/articles/calculate-walking-time-on-a-mountain-hike/) 3,5 km/t | Esris vilkår; ruter lagres ikke |
+| Meldt av brukere (arter og turer) | Brukerne selv, godkjent av eieren; lagret i Cloudflare D1 (`worker/index.js`). Ikke kommunens, Kartverkets eller GBIFs data | Brukernes egne bidrag |
 | Kartbibliotek | [Leaflet](https://leafletjs.com/) 1.9 | BSD-2 |
 | 3D-kart (prototype) | [MapLibre GL JS](https://maplibre.org/) 6.22.0, `public/vendor/maplibre/` | BSD-3 |
 | Database | [SQLite WASM](https://sqlite.org/wasm) 3.54.1 | Apache-2.0 |
@@ -224,6 +251,7 @@ Appen sier det der opplysningene vises.
   Kjør `npm run vann:hent` fra en vanlig maskin for å prøve OpenStreetMap igjen.
 - Arter er bare kjent for vann der fiskekartet eller GBIF har opplysninger (65 av 135 vann).
   GBIF-funn kan være gamle (1970–2025).
+- Det brukerne melder, er bare så godt som eierens godkjenning; arter og turer kan være feil.
 - Fangstloggen ligger bare i nettleseren på én enhet. Varig lagring avgjøres av nettleseren;
   backup er den sikre løsningen.
 - Grunneierlag for Avaldsnes er ikke oppgitt av kommunen.
@@ -232,7 +260,7 @@ Appen sier det der opplysningene vises.
 
 ## 7. Valg og begrunnelser – hvorfor X og ikke Y
 
-**Nettleser i stedet for server.** Appen skal brukes ute ved vannene, der dekningen er dårlig,
+**Nettleser i stedet for server.** (Serverdelen fra v1.0.299 gjelder bare det brukeren deler.) Appen skal brukes ute ved vannene, der dekningen er dårlig,
 og fangster, bilder og fiskeplasser er private. Med alt i nettleseren virker appen uten nett,
 ingen persondata ligger på en server, og det er ingenting å drifte. Prisen er at loggen bare
 finnes på én enhet – derfor backup til zip, varig lagring og backup-påminnelse.

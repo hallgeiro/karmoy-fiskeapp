@@ -4,6 +4,17 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.299):
+  Del arter og turer med andre. Får du en art der den ikke er registrert fra før (f.eks. sei på en
+  sjøplass eller laks i et vann), kan du krysse av for «Del med andre» når du logger fangsten. Bare art,
+  sted og dag sendes; bilder, vekt, mål, notater og posisjon blir på telefonen. Uten nett sendes
+  meldingen senere. En tur under «Mine turer» kan deles med «Del turen med alle».
+
+  Ingenting vises for andre før appens eier har godkjent det. Godkjente arter står i artslista med
+  merket «Meldt av brukere», og godkjente turer i turlista under «Meldt av brukere», så de aldri
+  blandes med kommunens, Kartverkets eller GBIFs data. Ingen konto, navn eller IP-adresse lagres.
+  Dette er appens første serverdel: en liten Cloudflare Worker med D1-database.
+
 - **2026.12.21** (v1.0.297):
   Turene er ryddet opp. Kartet viser ingen turer før du velger en: trykk «Turer» (veiskiltet til høyre,
   eller «Turer» i tegnforklaringen) og velg i lista. Da tegnes bare den turen, i én farge, i kartet og i
