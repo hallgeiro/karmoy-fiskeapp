@@ -7,6 +7,23 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 - **2026.12.21** (v1.0.473):
   Bare dokumentasjon: sesjonsnotatet sier at eieren har bekreftet at «Fly veien» til Kalstø ser bra ut
   etter v1.0.468. Appen er ikke endret.
+  Ingen synlig endring i appen. Opprydding i koden etter gjennomgangen av hele appen: `app.js` var
+  blitt dobbelt så stor på tre dager (1 985 linjer) og er delt. Turene i kartet ligger nå i
+  `turkart.js`, «Lag egen tur» i `egentur.js`, toppene i `toppkart.js` og knappene for backup og
+  «Flytt til ny telefon» i `flytt.js`. `app.js` er 1 105 linjer. Mindre filer gir færre kollisjoner
+  når flere ting endres samtidig. Det som gjenstår etter gjennomgangen, står i
+  `plans/gjennomgang.md`.
+
+- **2026.12.21** (v1.0.471):
+  Ingen synlig endring i appen. Nye automatiske tester for det som beskytter loggen din
+  (`e2e/backup.e2e.mjs`): backup og gjenoppretting gir tilbake alle fangster, erfaringer, egne
+  sonemerkinger, toppbesøk, egne turer, egne steder, sesongmål og bilder; en eldre backup beholder
+  det den ikke kjenner til; loggen står urørt når du svarer nei eller fila er feil; og «Flytt til ny
+  telefon» går gjennom den ekte serverkoden med hele loggen og bildene, også når koden er utløpt.
+
+  «Tester» på GitHub: 3D-testene er delt i to jobber per skjermstørrelse med én test om gangen (to
+  3D-sider samtidig på samme maskin gikk dobbelt så tregt), og nye testfiler kommer med av seg selv.
+
 - **2026.12.21** (v1.0.469):
   Ingen synlig endring i appen. De automatiske testene («Tester» på GitHub) går nå i flere jobber
   side om side i stedet for én lang: enhetstestene for seg, og nettlesertestene for appen og 3D hver
