@@ -81,9 +81,12 @@ underveis i Fly veien» er ustabil på bred skjerm (feilet første forsøk i to 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (kveld: «Fly veien» på lange ruter)
 
 **Claude: si dette til Hallgeir først, kort.** Kalstø-saken er undersøkt og to feil er rettet
-(v1.0.467; PR-nummer og om den er live: se GitHub): «Fortsett» hentet hele veien bak kameraet på nytt
+(PR #144, live som v1.0.468): «Fortsett» hentet hele veien bak kameraet på nytt
 og lot kameraet krype i 10 % fart, og kartbilder ble glemt før kameraet kom fram. Detaljer og målinger:
 `plans/3d-fly-veien.md` («Lange ruter»).
+
+**Bekreftet av eieren 2026-12-21 kl. 20.40, etter at PR #144 var live (v1.0.468):** «Ser veldig bra
+ut nå». Han sa ikke hvilken enhet han prøvde på, eller om «Fortsett» var brukt.
 
 **Testet:** vitest og Playwright. Målt på den publiserte siden i Claudes nettleser på eierens maskin
 (før rettingen) og i Chromium med falske kartbilder (før og etter). **Ikke testet:** telefon og

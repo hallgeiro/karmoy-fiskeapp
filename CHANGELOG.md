@@ -4,6 +4,9 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.495):
+  Bare dokumentasjon: sesjonsnotatet sier at eieren har bekreftet at «Fly veien» til Kalstø ser bra ut
+  etter v1.0.468. Appen er ikke endret.
 - **2026.12.21** (v1.0.487):
   Går noe galt i appen som ingen del av den tar seg av, får du nå en kort melding («Noe gikk galt i
   appen …») i stedet for at appen bare slutter å svare. Det gjelder både kartet og 3D. Eieren ser
