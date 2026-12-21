@@ -1,5 +1,6 @@
 // Karmøy Fiskevann – kart over ferskvann (Leaflet + Kartverket topo).
 // Alt kjører i nettleseren: data ligger i SQLite i OPFS (se db-worker.js).
+import { hindreSidezoom } from "/sidezoom.js";
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc, visDato } from "/felles.js";
@@ -52,6 +53,8 @@ function toast(msg, ms = 3500) {
 	clearTimeout(toast.t);
 	toast.t = setTimeout(() => (el.hidden = true), ms);
 }
+
+hindreSidezoom();
 
 // ---------- Veien til vannet (flyten i veivalg.js, rutene i rute.js) ----------
 let ruteLag = null;
@@ -705,6 +708,7 @@ function åpneEgenTur(id) {
 		<div class="actions">
 			<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
 			<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
+			<button type="button" class="secondary" data-endre-egen-tur="${t.id}">Forleng eller endre turen</button>
 			<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
 		</div>
 		${
@@ -800,13 +804,17 @@ async function delEgenTur(knapp) {
 /** Lagrer gåturen som en egen tur med navnet `navn`, og åpner den. */
 async function lagreGåtur(navn) {
 	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann }) => ({ lng, lat, navn, id, vann }));
-	await run("INSERT INTO egne_turer (navn, punkter, linje, km) VALUES (?, ?, ?, ?)", [navn, JSON.stringify(punkter), JSON.stringify(gåtur.linje), gåtur.km]);
+	const verdier = [navn, JSON.stringify(punkter), JSON.stringify(gåtur.linje), gåtur.km];
+	// En tur som ble åpnet med «Forleng eller endre turen», lagres over den gamle
+	const endret = endrerTur?.id ?? null;
+	if (endret !== null) await run("UPDATE egne_turer SET navn = ?, punkter = ?, linje = ?, km = ? WHERE id = ?", [...verdier, endret]);
+	else await run("INSERT INTO egne_turer (navn, punkter, linje, km) VALUES (?, ?, ?, ?)", verdier);
 	await merkEndret();
 	gåtur.avslutt();
 	await lastEgneTurer();
-	toast("Turen er lagret i Turer.");
+	toast(endret !== null ? "Endringene i turen er lagret." : "Turen er lagret i Turer.");
 	await delEiersTurer();
-	const ny = egneTurer.reduce((a, b) => (b.id > a.id ? b : a));
+	const ny = egneTurer.find((t) => t.id === endret) ?? egneTurer.reduce((a, b) => (b.id > a.id ? b : a));
 	åpneEgenTur(ny.id);
 }
 
@@ -831,6 +839,8 @@ document.addEventListener("click", async (e) => {
 		vei.skjul();
 		return gåtur.start();
 	}
+	const endre = e.target.closest("[data-endre-egen-tur]");
+	if (endre) return endreEgenTur(Number(endre.dataset.endreEgenTur));
 	const slett = e.target.closest("[data-slett-egen-tur]");
 	if (!slett) return;
 	// To trykk, så turen ikke slettes ved et uhell
@@ -862,11 +872,54 @@ const gåtur = lagGåtur({
 	stier: async () => (turData ??= await lastTurer())?.deler.map((d) => d.linje) ?? null,
 });
 
+/** Et trykk nærmere en topp enn dette får spørsmålet «Mente du toppen …?» (eieren 2026-12-21). */
+const TOPP_NÆR_M = 250;
+/** Forslaget om å gå til en topp like ved siste punkt: { punkt, topp }, eller null. */
+let toppForslag = null;
+/** Den lagrede turen som forlenges eller endres: { id, navn }, eller null for en ny tur. */
+let endrerTur = null;
+
+/** Nærmeste topp innen TOPP_NÆR_M fra punktet, eller null. Toppene lastes ved behov. */
+async function toppNær({ lng, lat }) {
+	if (!topper.length) topper = (await lastTopper())?.topper ?? [];
+	const mPerLng = 111_320 * Math.cos((lat * Math.PI) / 180);
+	const avstand = (t) => Math.hypot((t.lng - lng) * mPerLng, (t.lat - lat) * 111_320);
+	const nær = topper.filter((t) => avstand(t) <= TOPP_NÆR_M).sort((a, b) => avstand(a) - avstand(b))[0];
+	return nær ?? null;
+}
+
 /** Et trykk i kartet under en gåtur: neste punkt. Gir true når trykket ble brukt. */
 function gåturTrykk({ lng, lat }) {
 	if (!gåtur.aktiv) return false;
-	leggTilGåtur({ lng, lat, navn: `Punkt ${gåtur.punkter.length + 1}` });
+	const punkt = { lng, lat, navn: `Punkt ${gåtur.punkter.length + 1}` };
+	leggTilGåtur(punkt);
+	// Ligger en topp like ved, spør appen om det var den du mente
+	toppNær(punkt).then((topp) => {
+		if (!topp || gåtur.punkter.at(-1) !== punkt) return;
+		toppForslag = { punkt, topp };
+		tegnGåtur();
+	});
 	return true;
+}
+
+/** Bytter siste punkt med toppen som ble foreslått, så turen går helt opp. */
+async function gåTilToppen() {
+	if (!toppForslag || gåtur.punkter.at(-1) !== toppForslag.punkt) return;
+	const { topp } = toppForslag;
+	toppForslag = null;
+	gåtur.angre();
+	await leggTilGåtur({ lng: topp.lng, lat: topp.lat, navn: topp.navn });
+}
+
+/** Åpner en lagret tur i «Lag egen tur», så den kan forlenges eller endres og lagres på nytt. */
+async function endreEgenTur(id) {
+	const t = egneTurer.find((x) => x.id === id);
+	if (!t) return;
+	lukkAlt();
+	vei.skjul();
+	gåtur.start();
+	endrerTur = { id: t.id, navn: t.navn };
+	for (const p of t.punkter) await leggTilGåtur({ ...p });
 }
 
 /** Legger til et punkt og viser hele turen når gangveien er regnet ut. */
@@ -888,7 +941,9 @@ function tegnGåtur() {
 	gåturLag = null;
 	const finnes = gåtur.aktiv || gåtur.punkter.length > 0;
 	const boks = $("#gatur-boks");
+	if (toppForslag && gåtur.punkter.at(-1) !== toppForslag.punkt) toppForslag = null;
 	if (!finnes) {
+		endrerTur = null;
 		boks.hidden = true;
 		return;
 	}
@@ -927,8 +982,11 @@ function tegnGåtur() {
 		gåtur.aktiv ? `<button type="button" data-gatur-ferdig>Ferdig</button>` : `<button type="button" data-gatur-fortsett>Legg til</button>`,
 		`<button type="button" data-gatur-avslutt>Fjern turen</button>`,
 	].join("");
-	boks.innerHTML = `<p class="rute-tittel"><strong>Egen tur</strong>${n ? ` · ${navn}` : ""}</p>
-		<p class="rute-detalj">${esc(hjelp)}</p>${uten}
+	const tilTopp = toppForslag
+		? `<p class="rute-detalj topp-forslag">Mente du toppen <strong>${esc(toppTekst(toppForslag.topp))}</strong>? <button type="button" class="topp-knapp" data-gatur-til-topp>Gå til toppen</button></p>`
+		: "";
+	boks.innerHTML = `<p class="rute-tittel"><strong>${endrerTur ? esc(endrerTur.navn) : "Egen tur"}</strong>${n ? ` · ${navn}` : ""}</p>
+		<p class="rute-detalj">${esc(hjelp)}</p>${tilTopp}${uten}
 		${n > 1 ? `<p class="rute-detalj">Etter Kartverkets kart: stier og merkede turstier foretrekkes, vann og sjø går den utenom. Et forslag, ikke en merket rute; stigning er ikke med.</p>` : ""}
 		<div class="vei-knapper">${knapper}</div>`;
 	boks.hidden = false;
@@ -942,6 +1000,7 @@ document.addEventListener("click", (e) => {
 		gåtur.aktiv = true;
 		tegnGåtur();
 	}
+	if (e.target.closest("[data-gatur-til-topp]")) gåTilToppen();
 	if (e.target.closest("[data-gatur-avslutt]")) gåtur.avslutt();
 	if (e.target.closest("[data-gatur-lagre]")) visLagreGåtur();
 	if (e.target.closest("[data-gatur-lagre-avbryt]")) tegnGåtur();
@@ -954,7 +1013,7 @@ function visLagreGåtur() {
 	const siste = gåtur.punkter.at(-1).navn;
 	$("#gatur-boks").innerHTML = `<form class="gatur-lagre" data-gatur-lagre-skjema>
 		<label for="gatur-navn"><strong>Navn på turen</strong></label>
-		<input id="gatur-navn" name="navn" required maxlength="${TURNAVN_MAKS}" value="${esc(`${første} – ${siste}`)}" />
+		<input id="gatur-navn" name="navn" required maxlength="${TURNAVN_MAKS}" value="${esc(endrerTur?.navn ?? `${første} – ${siste}`)}" />
 		<p class="rute-detalj">Turen lagres bare på denne enheten og er med i backup. Du finner den i Turer.</p>
 		<div class="vei-knapper"><button type="submit">Lagre</button><button type="button" data-gatur-lagre-avbryt>Avbryt</button></div>
 	</form>`;

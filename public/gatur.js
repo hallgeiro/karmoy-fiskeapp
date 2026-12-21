@@ -10,6 +10,61 @@ import { kommuneTurkartFlis } from "./turer.js";
 /** Skilletegn mellom punktene i adressen til 3D (?gatur=…). */
 const SKILLE = "~";
 const DESIMALER = 5;
+/** To linjer regnes som samme vei når de ligger nærmere hverandre enn dette. */
+const AVSTIKKER_TOLERANSE_M = 10;
+/** Kortere felles stykke enn dette er et vanlig hjørne, ikke en avstikker. */
+const AVSTIKKER_MIN_M = 20;
+const AVSTIKKER_STEG_M = 5;
+const M_PER_GRAD = 111_320;
+
+// ---------- Avstikker ved et punkt underveis ----------
+
+/** Avstand i meter mellom to punkter [lng, lat] (flat projeksjon, godt nok på korte avstander). */
+function meter([a, b], [c, d]) {
+	return Math.hypot((c - a) * M_PER_GRAD * Math.cos((b * Math.PI) / 180), (d - b) * M_PER_GRAD);
+}
+
+/** Punktet `d` meter fra starten av linja, og nummeret til hjørnet like før. */
+function punktLangs(linje, d) {
+	let igjen = d;
+	for (let i = 1; i < linje.length; i++) {
+		const lengde = meter(linje[i - 1], linje[i]);
+		if (igjen <= lengde && lengde > 0) {
+			const t = igjen / lengde;
+			return { p: [linje[i - 1][0] + t * (linje[i][0] - linje[i - 1][0]), linje[i - 1][1] + t * (linje[i][1] - linje[i - 1][1])], i: i - 1 };
+		}
+		igjen -= lengde;
+	}
+	return { p: linje.at(-1), i: linje.length - 1 };
+}
+
+/**
+ * Tar bort avstikkeren ved et punkt underveis. Ligger punktet litt utenfor stien, går etappen inn
+ * til punktet og neste etappe samme vei ut igjen; det blir en blindvei brukeren ikke la inn (eieren
+ * 2026-12-21). `inn` og `ut` er etappene ({ linje, km }) før og etter punktet. Der de følger samme
+ * vei, kuttes begge, og turen går rett forbi. Gir [inn, ut], uendret når det ikke er noen avstikker.
+ */
+export function kuttAvstikker(inn, ut) {
+	const bak = [...inn.linje].reverse();
+	const lengde = (l) => l.reduce((sum, p, i) => (i ? sum + meter(l[i - 1], p) : 0), 0);
+	const maks = Math.min(lengde(bak), lengde(ut.linje));
+	let felles = 0;
+	for (let d = AVSTIKKER_STEG_M; d <= maks; d += AVSTIKKER_STEG_M) {
+		if (meter(punktLangs(bak, d).p, punktLangs(ut.linje, d).p) > AVSTIKKER_TOLERANSE_M) break;
+		felles = d;
+	}
+	if (felles < AVSTIKKER_MIN_M) return [inn, ut];
+	const a = punktLangs(bak, felles);
+	const b = punktLangs(ut.linje, felles);
+	// Etappene møtes der de skiller lag
+	const møte = [(a.p[0] + b.p[0]) / 2, (a.p[1] + b.p[1]) / 2];
+	return [
+		{ ...inn, linje: [...bak.slice(a.i + 1).reverse(), møte], km: Math.max(0, inn.km - felles / 1000) },
+		{ ...ut, linje: [møte, ...ut.linje.slice(b.i + 1)], km: Math.max(0, ut.km - felles / 1000) },
+	];
+}
+
+// ---------- Gåturen ----------
 
 /**
  * Lager gåturen for én visning.
@@ -18,17 +73,23 @@ const DESIMALER = 5;
  * - `beregn(fra, til, valg)`: kan byttes ut i testene (standard: gangveiMellom).
  */
 export function lagGåtur({ tegn, stier = async () => null, beregn = gangveiMellom }) {
+	/** Etappene slik de ble regnet ut, før avstikkere er tatt bort. */
+	let rå = [];
 	const tur = {
 		/** Om trykk i kartet legger til punkter. */
 		aktiv: false,
 		/** Punktene { lng, lat, navn, id?, vann? } i rekkefølge; `vann` betyr at målet er vannkanten. */
 		punkter: [],
-		/** Gangveien til hvert punkt etter det første: { linje, km } eller null (ingen vei funnet). */
+		/**
+		 * Gangveien til hvert punkt etter det første: { linje, km } eller null (ingen vei funnet).
+		 * Avstikkere ved punkter underveis er tatt bort (kuttAvstikker); `rå` har etappene som de ble regnet.
+		 */
 		etapper: [],
 		/** Antall etapper som regnes ut nå. */
 		regner: 0,
 
 		start() {
+			rå = [];
 			Object.assign(tur, { aktiv: true, punkter: [], etapper: [] });
 			tegn();
 		},
@@ -41,6 +102,7 @@ export function lagGåtur({ tegn, stier = async () => null, beregn = gangveiMell
 
 		/** Fjerner turen. */
 		avslutt() {
+			rå = [];
 			Object.assign(tur, { aktiv: false, punkter: [], etapper: [] });
 			tegn();
 		},
@@ -59,7 +121,10 @@ export function lagGåtur({ tegn, stier = async () => null, beregn = gangveiMell
 			const etappe = await regnEtappe(i);
 			tur.regner--;
 			// Punktet kan være angret mens etappen ble regnet ut
-			if (tur.punkter[i] === punkt) tur.etapper[i - 1] = etappe;
+			if (tur.punkter[i] === punkt) {
+				rå[i - 1] = etappe;
+				oppdaterEtapper();
+			}
 			tegn();
 			return true;
 		},
@@ -67,7 +132,8 @@ export function lagGåtur({ tegn, stier = async () => null, beregn = gangveiMell
 		/** Fjerner siste punkt. */
 		angre() {
 			tur.punkter.pop();
-			tur.etapper.length = Math.max(0, tur.punkter.length - 1);
+			rå.length = Math.max(0, tur.punkter.length - 1);
+			oppdaterEtapper();
 			tegn();
 		},
 
@@ -88,10 +154,23 @@ export function lagGåtur({ tegn, stier = async () => null, beregn = gangveiMell
 		},
 	};
 
+	/**
+	 * Lager `etapper` av de rå etappene: ved hvert punkt underveis som ikke er et vann, tas avstikkeren
+	 * bort. Til et vann er turen fram til vannkanten og tilbake nettopp det brukeren ba om.
+	 */
+	function oppdaterEtapper() {
+		const ut = [...rå];
+		for (let k = 1; k < ut.length; k++) {
+			if (!ut[k - 1] || !ut[k] || tur.punkter[k]?.vann) continue;
+			[ut[k - 1], ut[k]] = kuttAvstikker(ut[k - 1], ut[k]);
+		}
+		tur.etapper = ut;
+	}
+
 	/** Etappe til punkt nr. `i`: fra der forrige etappe sluttet (vannkanten når forrige var et vann). */
 	async function regnEtappe(i) {
 		const til = tur.punkter[i];
-		const forrige = tur.etapper[i - 2];
+		const forrige = rå[i - 2];
 		const fraPunkt = tur.punkter[i - 1];
 		const fra = fraPunkt.vann && forrige ? forrige.linje.at(-1) : [fraPunkt.lng, fraPunkt.lat];
 		try {

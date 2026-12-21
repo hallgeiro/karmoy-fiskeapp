@@ -86,6 +86,17 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
   land», og så «helt i grensen med land og hav». Skriptet leter i ringer etter land i Kartverkets kart
   (zoom 17) og halverer avstanden til strandkanten er funnet på en halv meter (Dueglåp ca. 20 m fra navnet).
 - Kyststien går delvis gjennom boligfeltet, ikke langs sjøen hele veien; eieren ville likevel ha den med.
+- 3D: «Fly turen» står i knapperaden når en tur vises (eieren fant ikke «Fly veien» under «Veien»).
+- Avstikker ved punkt underveis (eieren 2026-12-21, speiderplass-turen): `kuttAvstikker` i gatur.js tar
+  bort stykket der etappen inn til punktet og etappen ut følger samme vei (minst 20 m, innen 10 m). Ikke
+  for vann. Årsaken er antatt ut fra beskrivelsen; eierens lagrede tur er ikke sett.
+- 3D, veien til en tur (eieren 2026-12-21: «Fra meg viser hele veien fra meg og til turen og deretter hele
+  turen»): uten valgt vann er målet første punkt i turen (`turMål`, som en sjøplass: ett mål). `tur3d`
+  holder turen mens veien vises, så «Skjul» lar turen stå. Gjelder gåtur, turforslag og merket tur.
+- Egen tur til en topp (eieren 2026-12-21, Åkrehamn–Søre Sålefjell stanset nedenfor toppen): et trykk
+  innen 250 m fra en topp i topper.json gir «Mente du toppen …? Gå til toppen», som bytter siste punkt
+  med toppen. En lagret tur har «Forleng eller endre turen»: punktene legges inn i «Lag egen tur» igjen,
+  og lagring skriver over turen (UPDATE på samme id).
 - Gåtur-knappen i kartet er fjernet (eieren 2026-12-21): «Lag egen tur» i turlista starter det samme.
 - 3D åpner et turforslag med `?forslag=<id>` og viser traseen fra turforslag.json. Egne og delte turer
   regnes fortsatt på nytt i 3D fra punktene (`?gatur=`); de har ikke via-punkter.
