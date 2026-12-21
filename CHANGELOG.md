@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.338):
+- **2026.12.21** (v1.0.344):
   Kyststien Åkrasanden–Stavasanden går nå slik Hallgeir har tegnet den: fra Boden på stien rett sør
   langs jordene til Stavavegen (ikke om Søre Liknesveg og hovedveien), og rett over sanddynene ned til
   Stavasanden (ikke ned til veien og opp igjen). Turen er 3,3 km.
