@@ -13,7 +13,7 @@ oppdatert.
 **Claude: si dette til Hallgeir først, kort.** «Fly veien» henter nå kartbildene langs veien foran
 kameraet (`public/flislast.js`, flyfoto via `flyfoto://` og et minne), flytter kameraet bilde for bilde
 langs en myk bane i stedet for i steg på 150 m, lager ikke nattlys-bilder om dagen, og har «Fortsett»
-etter stopp underveis (v1.0.426; PR-nummer og om den er live: se GitHub). Detaljer og målinger står i
+etter stopp underveis (v1.0.434; PR-nummer og om den er live: se GitHub). Detaljer og målinger står i
 `plans/3d-fly-veien.md` («Skarp og jevn hele veien»).
 
 **Testet:** vitest og Playwright grønne. Flyturen Kopervik–Kalstø i Chromium med ekte kartbilder og
