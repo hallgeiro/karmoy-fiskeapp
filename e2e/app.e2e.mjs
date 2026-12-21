@@ -425,3 +425,33 @@ test("appen starter uten nett fra lagret kopi", async ({ page, context }) => {
 	// Uten nett feiler hentingen av versjon.json i konsollen; det er ventet
 	feil = feil.filter((f) => !f.includes("ERR_INTERNET_DISCONNECTED"));
 });
+
+test("en feil ingen kode tar seg av, gir en melding og telles med bare filnavnet", async ({ page }) => {
+	const tellinger = [];
+	await page.route("**/api/telling", (rute) => {
+		tellinger.push(JSON.parse(rute.request().postData()));
+		return rute.fulfill({ status: 202, contentType: "application/json", body: "{}" });
+	});
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.evaluate(() => {
+		setTimeout(() => {
+			throw new TypeError("prøvefeil med hemmelig innhold");
+		}, 0);
+	});
+	await expect(page.locator("#toast")).toContainText("Noe gikk galt");
+	// Et løfte som feiler uten at noen tar seg av det, telles også; en nettfeil gjør ikke det
+	await page.evaluate(() => {
+		Promise.reject(new TypeError("Failed to fetch"));
+		Promise.reject(new Error("prøve 2"));
+	});
+	await expect.poll(() => tellinger.filter((t) => t.hva === "feil").length).toBe(2);
+	await page.waitForTimeout(300);
+	const meldt = tellinger.filter((t) => t.hva === "feil");
+	expect(meldt).toHaveLength(2);
+	for (const t of meldt) expect(t.id).toMatch(/^[a-z0-9-]{0,40}$/);
+	expect(JSON.stringify(meldt)).not.toContain("hemmelig");
+	// Feilene over er laget med vilje; bare de skal stå i konsollen
+	expect(feil.every((f) => /prøve|Failed to fetch/.test(f)), feil.join("\n")).toBe(true);
+	feil.length = 0;
+});

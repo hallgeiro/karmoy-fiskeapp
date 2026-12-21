@@ -110,7 +110,13 @@ async function last() {
 		: `<li class="muted">Ingenting ennå.</li>`;
 }
 
-const TELLENAVN = { start: "Appen åpnet", vann: "Vann", sjo: "Sjøplasser", tur: "Turer", "3d": "3D" };
+const TELLENAVN = { start: "Appen åpnet", vann: "Vann", sjo: "Sjøplasser", tur: "Turer", "3d": "3D", feil: "Feil" };
+
+/** Feil i appen per fil (public/feilfanger.js): hvor de kom fra, hvor mange og sist. */
+function feilHtml(feil) {
+	if (!feil?.length) return `<h3>Feil i appen</h3><p class="muted">Ingen feil meldt.</p>`;
+	return `<h3>Feil i appen</h3><ol>${feil.map((f) => `<li>${f.fil ? `${esc(f.fil)}.js` : "Ukjent fil"} <small class="muted">${f.antall}, sist ${esc(visDato(f.sist))}</small></li>`).join("")}</ol>`;
+}
 
 /** Tabell per dag (nyeste øverst) og lista over det som brukes mest. */
 function statistikkHtml(st) {
@@ -120,7 +126,8 @@ function statistikkHtml(st) {
 	const typer = Object.keys(TELLENAVN);
 	return `<table class="statistikk-tabell"><thead><tr><th>Dag</th>${typer.map((t) => `<th>${TELLENAVN[t]}</th>`).join("")}</tr></thead>
 		<tbody>${dager.map((d) => `<tr><td>${esc(visDato(d))}</td>${typer.map((t) => `<td>${verdi(d, t)}</td>`).join("")}</tr>`).join("")}</tbody></table>
-		<h3>Mest åpnet</h3><ol>${st.mest.map((m) => `<li>${esc(m.navn)} <small class="muted">${esc(TELLENAVN[m.hva] ?? m.hva)}, ${m.antall}</small></li>`).join("")}</ol>`;
+		<h3>Mest åpnet</h3><ol>${st.mest.map((m) => `<li>${esc(m.navn)} <small class="muted">${esc(TELLENAVN[m.hva] ?? m.hva)}, ${m.antall}</small></li>`).join("")}</ol>
+		${feilHtml(st.feil)}`;
 }
 
 /**

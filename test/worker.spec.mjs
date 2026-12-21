@@ -160,9 +160,15 @@ describe("statistikk", () => {
 		await kall(env, "POST", "/api/telling", { hva: "vann", id: "s123643" }, { ip: "8.8.8.8" });
 		await kall(env, "POST", "/api/telling", { hva: "vann", id: "s123643" });
 		expect((await kall(env, "POST", "/api/telling", { hva: "spor", id: "x" })).status).toBe(400);
+		// Feil i appen: bare navnet på fila, aldri fri tekst
+		await kall(env, "POST", "/api/telling", { hva: "feil", id: "turkart" });
+		await kall(env, "POST", "/api/telling", { hva: "feil", id: "turkart" });
+		await kall(env, "POST", "/api/telling", { hva: "feil", id: "" });
+		expect((await kall(env, "POST", "/api/telling", { hva: "feil", id: "TypeError: Ola sin fangst" })).status).toBe(400);
 		expect((await kall(env, "GET", "/api/admin/statistikk")).status).toBe(401);
 		const st = await (await kall(env, "GET", "/api/admin/statistikk", undefined, { nøkkel: NØKKEL })).json();
-		expect(st.perDag).toEqual([{ dag: "2026-12-21", hva: "start", antall: 1 }, { dag: "2026-12-21", hva: "vann", antall: 2 }]);
+		expect(st.perDag).toEqual([{ dag: "2026-12-21", hva: "feil", antall: 3 }, { dag: "2026-12-21", hva: "start", antall: 1 }, { dag: "2026-12-21", hva: "vann", antall: 2 }]);
+		expect(st.feil).toEqual([{ fil: "turkart", antall: 2, sist: "2026-12-21" }, { fil: "", antall: 1, sist: "2026-12-21" }]);
 		expect(st.mest).toEqual([{ hva: "vann", id: "s123643", navn: "s123643", antall: 2 }]);
 		expect(Object.keys(env.DB.sql.prepare("SELECT * FROM telling").all()[0])).toEqual(["dag", "hva", "id", "antall"]);
 	});

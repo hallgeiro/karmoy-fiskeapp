@@ -15,7 +15,7 @@
  *   GET  /api/rettinger    – godkjente rettinger per sted
  *   POST /api/toppliste    – bli med på felles toppliste: kallenavn og antall topper (eieren godkjenner kallenavnet)
  *   GET  /api/toppliste    – topplisten: godkjente kallenavn og antall topper
- *   POST /api/telling      – tell en bruk (appen åpnet, vann, sjøplass, tur, 3D) uten å spore personer
+ *   POST /api/telling      – tell en bruk (appen åpnet, vann, sjøplass, tur, 3D) eller en feil i appen, uten å spore personer
  *   GET  /api/admin/statistikk – tellingene siste 30 dager (krever nøkkelen)
  *   GET  /api/admin/venter – det som venter på godkjenning (krever nøkkelen)
  *   POST /api/admin/vurder – godkjenn eller avvis (krever nøkkelen)
@@ -60,7 +60,9 @@ const MAKS_KROPP_BYTE = 400_000;
 /** Meldinger per IP-adresse per døgn. */
 const FARTSGRENSE = { art: 30, tur: 5, varsel: 10, retting: 5, telling: 300, toppliste: 30, overforing: 5 };
 /** Hva som telles (eieren 2026-12-21: statistikk uten å spore personer). */
-export const TELLETYPER = ["start", "vann", "sjo", "tur", "3d"];
+export const TELLETYPER = ["start", "vann", "sjo", "tur", "3d", "feil"];
+/** For «feil» er id-en navnet på fila feilen kom fra (public/feilfanger.js), eller tom. */
+const FEILKILDE = /^[a-z0-9-]{0,40}$/;
 /** Tellingene beholdes så mange dager. */
 const TELLING_DAGER = 400;
 const STATISTIKK_DAGER = 30;
@@ -164,12 +166,16 @@ export function sjekkRetting(kropp) {
 	return { sted, stedsnavn, felt, tekst: renTekst(kropp?.tekst, MAKS_RETTING) };
 }
 
-/** Sjekker en telling: fast type, og for vann, sjøplasser og turer en id av kjent form. */
+/** Sjekker en telling: fast type, og for vann, sjøplasser, turer og feil en id av kjent form. */
 export function sjekkTelling(kropp) {
 	const hva = String(kropp?.hva ?? "");
 	if (!TELLETYPER.includes(hva)) throw new Ugyldig("Ukjent telling.");
 	const id = String(kropp?.id ?? "");
 	if (hva === "start" || hva === "3d") return { hva, id: "" };
+	if (hva === "feil") {
+		if (!FEILKILDE.test(id)) throw new Ugyldig("Ukjent id.");
+		return { hva, id };
+	}
 	if (hva === "tur" ? !/^[a-z0-9-]{1,40}$/.test(id) : !STED_ID.test(id)) throw new Ugyldig("Ukjent id.");
 	return { hva, id };
 }
@@ -418,19 +424,20 @@ async function tell(request, env, nå) {
 	return svar({ ok: true }, 202);
 }
 
-/** Eierens statistikk: per dag og de mest brukte vannene, sjøplassene og turene siste 30 dager. */
+/** Eierens statistikk: per dag, de mest brukte vannene, sjøplassene og turene, og feil per fil, siste 30 dager. */
 async function statistikk(_request, env, nå) {
 	const db = env.DB;
 	const fra = dagIDag(new Date(nå.getTime() - (STATISTIKK_DAGER - 1) * 864e5));
-	const [perDag, mest] = await db.batch([
+	const [perDag, mest, feil] = await db.batch([
 		db.prepare("SELECT dag, hva, SUM(antall) AS antall FROM telling WHERE dag >= ? GROUP BY dag, hva ORDER BY dag").bind(fra),
 		db.prepare(
 			`SELECT t.hva, t.id, COALESCE(n.navn, t.id) AS navn, SUM(t.antall) AS antall FROM telling t
 			 LEFT JOIN steder n ON n.sted = t.id WHERE t.dag >= ? AND t.hva IN ('vann', 'sjo', 'tur')
 			 GROUP BY t.hva, t.id ORDER BY antall DESC LIMIT 30`,
 		).bind(fra),
+		db.prepare("SELECT id AS fil, SUM(antall) AS antall, MAX(dag) AS sist FROM telling WHERE dag >= ? AND hva = 'feil' GROUP BY id ORDER BY antall DESC LIMIT 20").bind(fra),
 	]);
-	return svar({ dager: STATISTIKK_DAGER, perDag: perDag.results, mest: mest.results });
+	return svar({ dager: STATISTIKK_DAGER, perDag: perDag.results, mest: mest.results, feil: feil.results });
 }
 
 async function godkjenteArter(_request, env) {

@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.487):
+  Går noe galt i appen som ingen del av den tar seg av, får du nå en kort melding («Noe gikk galt i
+  appen …») i stedet for at appen bare slutter å svare. Det gjelder både kartet og 3D. Eieren ser
+  antall slike feil per dag, og hvilken fil de kom fra, på statistikksiden. Bare filnavnet telles
+  (for eksempel «turkart»): ikke feilmeldingen, ikke noe fra loggen din og ingen id for deg eller
+  telefonen, og ingenting når nettleseren ber om å ikke bli sporet. Nettfeil og støy fra nettleseren
+  hoppes over. «Regler & kort» sier fra om tellingen.
+
 - **2026.12.21** (v1.0.485):
   Turforslagene («Martasetrå fra Vea» og de andre) virker nå uten nett også første gang. Fila med
   forslagene manglet i lista over det appen lagrer for bruk uten nett, så den ble først lagret etter
