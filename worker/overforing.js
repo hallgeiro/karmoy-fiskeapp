@@ -15,7 +15,10 @@
 // ---------- Oppsett ----------
 
 const STI = /^\/api\/overforing\/([a-f0-9]{32})$/;
-/** Workers tar imot høyst 100 MB per forespørsel; litt margin. */
+/**
+ * Workers tar imot høyst 100 MB per forespørsel; litt margin. Innholdet sendes som en strøm rett til
+ * R2 og leses aldri inn i Workerens minne (128 MB), så grensen kan stå så høyt.
+ */
 export const MAKS_BYTE = 95 * 1024 * 1024;
 export const LEVETID_MS = 24 * 3600 * 1000;
 /** Så mange overføringer kan ligge samtidig; flere må vente til noen er hentet eller utløpt. */
@@ -44,9 +47,14 @@ async function lastOpp(request, bøtte, id, nå, innenforFartsgrense) {
 	if (!(await innenforFartsgrense())) return feil("For mange overføringer i dag. Prøv igjen i morgen.", 429);
 	if ((await ryddOgTell(bøtte, nå)) >= MAKS_SAMTIDIG) return feil("Mange overføringer ligger og venter. Prøv igjen senere.", 503);
 	if (await bøtte.head(id)) return feil("Koden er brukt. Lag en ny.", 409);
-	const kropp = await request.arrayBuffer();
-	if (kropp.byteLength > MAKS_BYTE) return feil("Loggen er for stor til å sendes.", 413);
-	await bøtte.put(id, kropp);
+	if (!request.body) return feil("Innholdet mangler.", 400);
+	// Strømmen går rett til R2. R2 krever kjent lengde, og den har strømmen fra Content-Length.
+	const lagret = await bøtte.put(id, request.body);
+	// Content-Length er avsenderens påstand; størrelsen R2 faktisk lagret er fasiten
+	if (lagret.size > MAKS_BYTE) {
+		await bøtte.delete(id);
+		return feil("Loggen er for stor til å sendes. Bruk «Eksporter backup» og flytt fila selv.", 413);
+	}
 	return svar({ ok: true, utloper: new Date(nå.getTime() + LEVETID_MS).toISOString() }, 201);
 }
 

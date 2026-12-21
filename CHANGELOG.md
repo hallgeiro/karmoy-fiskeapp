@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.475):
+  «Flytt til ny telefon» tåler nå store logger med mange bilder. Før leste serveren hele den
+  krypterte kopien inn i minnet før den ble lagret, og en stor logg kunne bruke opp
+  serverens minne (128 MB) midt i opplastingen. Nå går kopien som en strøm rett til lageret. Grensen er fortsatt
+  95 MB, men appen sier fra om en for stor logg før den begynner å sende, og en stor logg får
+  lengre tid på seg på treg linje (før ble alt avbrutt etter to minutter). Prøvd med 90 MB mot en
+  lokal utgave av serveren og lageret (Miniflare); ikke prøvd med en så stor logg fra en telefon.
+
 - **2026.12.21** (v1.0.473):
   Ingen synlig endring i appen. Opprydding i koden etter gjennomgangen av hele appen: `app.js` var
   blitt dobbelt så stor på tre dager (1 985 linjer) og er delt. Turene i kartet ligger nå i
