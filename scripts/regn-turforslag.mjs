@@ -49,7 +49,9 @@ const LANGÅKER_HOVEDVEI = { navn: "Vestre Karmøyveg", type: "Adressenavn", kry
  * Turene. `steder` er stedsnavn i SSR i rekkefølge, med navneobjekttype når navnet finnes flere
  * steder; `vann: true` betyr at turen går til vannkanten (som i gåturen). `oppgitt` er lengden
  * kilden oppgir, `tur_retur` at den gjelder fram og tilbake. `kryss` gjør et adressenavn (en vei) om til
- * punktet der veien møter en annen vei, `vis` er navnet appen viser for punktet.
+ * punktet der veien møter en annen vei, `vis` er navnet appen viser for punktet. `via` er et punkt
+ * [lng, lat] turen skal innom uten å vises som sted; `rett` gjør etappen fram til punktet til en rett
+ * strek (der eieren har vist traseen og kartet ikke har sti).
  */
 const TURER = [
 	{
@@ -90,9 +92,16 @@ const TURER = [
 		id: "akrasanden-stavasanden",
 		navn: "Kyststi Åkrasanden–Stavasanden",
 		kilde: "eieren",
-		beskrivelse: "Strandvandring med frisk sjøluft langs vestkysten.",
+		beskrivelse: "Strandvandring med frisk sjøluft langs vestkysten. Siste stykke går rett over sanddynene ned til Stavasanden.",
 		oppgitt: null,
-		steder: [{ navn: "Åkrasanden", type: "Strand" }, { navn: "Stavasanden", type: "Strand" }],
+		// Eieren tegnet traseen ved Stavasanden (2026-12-21): fra hjørnet ved Stavavegen rett over dynene, ikke
+		// ned til veien og opp igjen. Punktene er lest av eierens skisse over flyfoto.
+		steder: [
+			{ navn: "Åkrasanden", type: "Strand" },
+			{ via: [5.18538, 59.232] },
+			{ via: [5.18407, 59.23198], rett: true },
+			{ navn: "Stavasanden", type: "Strand", rett: true },
+		],
 	},
 ];
 
@@ -204,15 +213,23 @@ async function main() {
 	for (const tur of TURER) {
 		const punkter = [];
 		for (const s of tur.steder) {
-			const sted = await finnSted(s);
+			const sted = s.via ? { navn: null, lng: s.via[0], lat: s.via[1] } : await finnSted(s);
 			if (s.påLand) Object.assign(sted, await nærmesteLand(side, sted));
-			punkter.push({ ...sted, ...(s.vann ? { vann: true } : {}) });
+			punkter.push({ ...sted, ...(s.vann ? { vann: true } : {}), ...(s.rett ? { rett: true } : {}) });
 		}
 		const svar = await side.evaluate(
 			async ({ punkter, frist }) => {
 				const { lagGåtur } = await import("/gatur.js");
 				const { lastTurer } = await import("/turer.js");
-				const g = lagGåtur({ tegn: () => {}, stier: async () => (await lastTurer())?.deler.map((d) => d.linje) ?? null });
+				const { gangveiMellom } = await import("/gangvei.js");
+				const meter = ([a, b], [c, d]) => Math.hypot((c - a) * 111_320 * Math.cos((b * Math.PI) / 180), (d - b) * 111_320);
+				// `rett`: en rett strek dit, ikke gangvei i kartet
+				const beregn = (fra, til, valg) => {
+					const p = punkter.find((q) => q.lng === til[0] && q.lat === til[1]);
+					if (p?.rett) return { linje: [fra, til], km: meter(fra, til) / 1000 };
+					return gangveiMellom(fra, til, valg);
+				};
+				const g = lagGåtur({ tegn: () => {}, beregn, stier: async () => (await lastTurer())?.deler.map((d) => d.linje) ?? null });
 				g.start();
 				const tidsfrist = new Promise((_, avvis) => setTimeout(() => avvis(new Error("tidsfrist")), frist));
 				for (const p of punkter) await Promise.race([g.leggTil(p), tidsfrist]);
@@ -222,7 +239,8 @@ async function main() {
 		);
 		if (svar.mangler) throw new Error(`${tur.navn}: fant ingen gangvei for ${svar.mangler} etappe(r)`);
 		const { steder, ...resten } = tur;
-		turer.push({ ...resten, kilde: KILDER[tur.kilde], punkter, km: Math.round(svar.km * 10) / 10, linje: svar.linje.map(([lng, lat]) => [rund(lng), rund(lat)]) });
+		const navngitte = punkter.filter((p) => p.navn).map(({ rett, ...p }) => p);
+		turer.push({ ...resten, kilde: KILDER[tur.kilde], punkter: navngitte, km: Math.round(svar.km * 10) / 10, linje: svar.linje.map(([lng, lat]) => [rund(lng), rund(lat)]) });
 		console.log(`${tur.navn}: ${svar.km.toFixed(1)} km (oppgitt ${tur.oppgitt ? `${tur.oppgitt.km} km${tur.oppgitt.tur_retur ? " t/r" : ""}` : "ikke"})`);
 	}
 	await nettleser.close();

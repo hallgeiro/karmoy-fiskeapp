@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.318):
+- **2026.12.21** (v1.0.324):
   Turforslagene Martasetrå fra Vea og Dueglåp fra Langåker starter nå ved hovedveien (Vestre Karmøyveg),
   der veien inn mot Vea og Taravika tar av, i stedet for midt i garden. Lengdene er regnet på nytt:
   Martasetrå 4,3 km én vei (DNTs 6,1 km er regnet fra garden Vea og vises ikke lenger som oppgitt
@@ -12,12 +12,13 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   Lukker du en tur (× eller Esc), kommer du tilbake til turlista i stedet for helt ut til kartet.
 
-- **2026.12.21** (v1.0.316):
 - **2026.12.21** (v1.0.320):
   «Fly veien» i 3D starter ikke før kartet er ferdig lastet der turen begynner. Før startet flyturen
   mens flyfoto og terreng fortsatt var rutete og uklare. Nå står kameraet stille over startpunktet med
   «Laster kartet …» nederst til bildene er kommet (høyst 12 sekunder), og underveis venter det litt ved
   neste punkt når kartbildene henger etter, i stedet for å fly over tomme ruter.
+
+- **2026.12.21** (v1.0.316):
   Dueglåp i turforslaget ligger nå helt i strandkanten, der land og sjø møtes i Kartverkets kart
   (før et stykke inn på land).
 
