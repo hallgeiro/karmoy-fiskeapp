@@ -618,11 +618,6 @@ const VEI_ZOOM = 15.2;
  * ikke begynner rutete og uklar (eieren 2026-12-21). Går nettet tregt, flyr det likevel etter så lang tid.
  */
 const VEI_VENT_MAKS_MS = 12000;
-/**
- * Underveis venter kameraet så lenge ved neste punkt når kartbildene ikke har kommet ennå, i stedet for
- * å fly videre over tomme ruter (eieren 2026-12-21: «rutete og uklar»).
- */
-const VEI_VENT_STEG_MS = 3000;
 const MELDING_MS = 9000;
 /**
  * Veien i 3D: dempet rosa og tynnere enn i kartet, så flyfotoet synes rundt den (eieren 2026-12-18).
@@ -716,12 +711,10 @@ function startVeiFly() {
 	const p = jevnePunkter(heleLinja(rute), VEI_STEG_M);
 	const kurs = hovedKurs(p, VEI_SE_FRAM, VEI_SNU_GRADER);
 	let i = 0;
-	const neste = async () => {
+	// Ingen venting underveis: kartbildene lastes nesten alltid mens kameraet beveger seg, så det
+	// stoppet ved hvert steg og gikk i rykk og napp (eieren 2026-12-21)
+	const neste = () => {
 		if (runde !== veiRunde) return;
-		if (!kart.areTilesLoaded()) {
-			await ventPåKartbildene(VEI_VENT_STEG_MS);
-			if (runde !== veiRunde) return;
-		}
 		i++;
 		if (i >= p.length) {
 			// Framme: fortsett med «Fly rundt» rundt vannet til brukeren trykker Stopp (eieren 2026-12-17)
