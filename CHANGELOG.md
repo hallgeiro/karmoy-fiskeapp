@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.510):
+  Raskere oppstart: databasen i appen (den største delen, ca. 1,5 MB) hentes nå samtidig med resten
+  av appen. Før startet den først når alle de andre filene var hentet. I en måling med etterlignet
+  mobilnett kom vannene i kartet etter 2,8 sekunder mot 3,6 før. Ikke målt på telefon.
+
 - **2026.12.21** (v1.0.508):
   Mindre trengsel i kartet: når hele Karmøy vises, er merkene for vannene små, så de ikke dekker
   hverandre. De vokser når du zoomer inn, og har full størrelse som før når du er nær. Vannet du har
