@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.395):
+  «Vis veien hit» står nå rett under stedsnavnet i infoboksen for vann og sjøfiskeplasser, med mindre
+  knapper enn før. «Fra min posisjon» er den fylte knappen. Den store knappen «Veibeskrivelse»
+  (Google Maps) er borte. Under veivalget står i stedet en liten lenke, «Kjør hit i Google Maps», til
+  når du vil kjøre bil med stemmenavigasjon.
+
+  «Gode tider i dag» er flyttet ned i fanen «Info», rett under fiskene som finnes i vannet.
+
 - **2026.12.21** (v1.0.384):
   «Lag egen tur» spør nå om du mente toppen når du trykker like ved en (innen ca. 250 meter):
   «Mente du toppen Søre Sålefjell, ca. 132 moh.? Gå til toppen». Trykker du på knappen, går turen
