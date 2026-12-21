@@ -15,6 +15,13 @@ til å gå gjennom hele appen for å se hva som bør forbedres både backend og 
 sammen». Start økta med en slik gjennomgang med Fable (frontend i `public/`, serverdelen i `worker/`,
 skriptene, testene og strukturen), og legg fram en prioritert liste før noe endres.
 
+**Åpen sak rett etter gjennomgangen (eieren 2026-12-21, etter v1.0.453):** «Testet til Kalstø,
+hastigheten går fra bra til veldig sakte, stopper nesten opp. Bildet viser bare en grå stripe nederst,
+vi tar det i neste økt». «Fly veien» til Kalstø går altså fra god fart til nesten stopp, og
+flyfotoet er uskarpt med en lys grå stripe nederst (skjermbilde fra eierens PC, Chrome/Edge på
+Windows, ligger i prosjektfilene som `fly-veien/kalsto-treg-v1.0.453.png`). Trolig sammenheng med
+PR #139: kameraet sakker farten til kartbildene foran er hentet. Ikke rettet ennå.
+
 **Claude: si dette til Hallgeir først, kort.** Økta 2026-12-21 er avsluttet. Alt under er slått sammen
 til `main` og publisert av Cloudflare, men nesten ingenting er **bekreftet av eieren** på telefon. Eieren har
 alt sagt at han vil bruke Fable i starten av neste økt (se over).
