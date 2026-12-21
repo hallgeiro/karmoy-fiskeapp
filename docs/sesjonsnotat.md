@@ -27,6 +27,22 @@ Playwright (`scripts/statisk-server.mjs`) har ikke Workeren, så `e2e/hjelp.mjs`
 Hvert kartbilde er én Worker-forespørsel (gratisplanen: 100 000 per døgn); følg med hvis appen får mange brukere.
 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (fangstrapporter og varsler)
+## Start her neste sesjon: Oppsummering 2026-12-21 (rettinger, statistikk, eierens turer)
+
+**Claude: si dette til Hallgeir først, kort.** PR #120 (v1.0.350) har tre ting: «Meld feil eller
+mangel» (rettinger, godkjennes på `/godkjenn.html`), statistikk for eieren (`/api/telling`,
+`/api/admin/statistikk`, «Bruk siste 30 dager» på godkjenningssiden) og eierens turer for alle
+(eieren 2026-12-21: «turer som jeg lager … tas med for alle»). Turene deles bare fra en enhet der
+nøkkelen ligger i `localStorage` (`godkjennNokkel`); på iPhone har PWA-en eget lager, så nøkkelen må
+legges inn via lenken «godkjenning» nederst i «© Kilder» inne i appen. Testet: vitest 183, Playwright 56
+(390 px og bred), godkjenningssiden mot `wrangler dev`. **Ikke bekreftet av eieren, ikke testet på
+telefon.** Turforslagene han tegnet (Kyststien, Martasetrå, Dueglåp) ligger i `turforslag.json` og er
+allerede for alle. Neste: E felles toppliste (plans/serverdel-videre.md).
+
+**Lærdom:** parallelle økter slår stadig sammen til main, så PR-en får «merge conflicts» mens «Tester»
+kjører. Samle flere ferdige deler i én PR i stedet for å vente på hver.
+
+## Tidligere 2026-12-21: fangstrapporter og varsler
 
 **Live:** serverdelen (PR #114, v1.0.307): `/api/arter` svarer, D1-tabellene er laget, `/api/admin/*`
 svarer 401 uten riktig nøkkel. Eieren har lagt inn `ADMIN_NOKKEL` (2026-12-21). **Bekreftet av eieren:**
@@ -38,7 +54,6 @@ varsler om forhold (`/api/naa`, `/api/varsel`), vist med en gang (eieren valgte 
 `plans/serverdel-videre.md`; eieren vil ha alle delene (C–H) – C rettinger er neste. Testet: vitest 175,
 Playwright for deling, Chromium 390 px og bred lys mot `wrangler dev`. Ikke testet på telefon.
 
-## Tidligere 2026-12-21: turlista
 ## Start her neste sesjon: Oppsummering 2026-12-21 (skarpt kart før «Fly veien»)
 
 **Claude: si dette til Hallgeir først, kort.** Eieren: «Fly veien» til Kalstø startet mens 3D-kartet var

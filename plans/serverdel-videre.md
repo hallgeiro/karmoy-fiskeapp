@@ -20,15 +20,24 @@ uten nett; alt her er tillegg.
   annet hinder. Ingen fritekst. Vises med en gang (eieren 2026-12-21) og forsvinner etter 3 dager
   (is: 7). Merke i kartet og øverst i infoboksen. Eieren kan skjule på godkjenningssiden.
 
-## C. Rettinger av vann og plasser
+## C. Rettinger av vann og plasser – GJORT (v331)
 - «Meld feil» i infoboksen: navn, arter, adkomst/parkering eller fiskekortsone (erstatter etter hvert
   «Merk som del av fiskekortsone», som i dag bare er din egen merking). Fritekst er lov her, siden
   eieren godkjenner. Godkjente rettinger vises merket «Rettet av brukere» til de er tatt inn i
   `hent-vann.mjs` (regelen «ikke gjett data»: kildens tekst vises fortsatt ved siden av).
 
-## D. Statistikk for eieren
-- Telling per dag av åpnede vann, turer og 3D-visninger, uten id, IP eller informasjonskapsler.
-  Vises bare på godkjenningssiden. «© Kilder» sier at det telles.
+## D. Statistikk for eieren – GJORT
+- Telling per dag av appstarter og åpnede vann, sjøplasser, turer og 3D-visninger
+  (`POST /api/telling`, `sendBeacon`), uten id for personen, IP eller informasjonskapsler. Bare
+  stedets id telles. Ingenting telles når nettleseren har «Do Not Track» eller «Global Privacy
+  Control» på. Vises bare på godkjenningssiden («Bruk siste 30 dager» og «Mest åpnet»); tellingen
+  slettes etter 400 dager. «© Kilder» og «Regler & kort» sier at det telles.
+
+## Eierens turer for alle – GJORT
+- Eieren 2026-12-21: «turer som jeg lager … tas med for alle». På en enhet der nøkkelen fra
+  godkjenningssiden ligger, sendes alle egne turer ved oppstart og når en tur lagres, med nøkkelen, og
+  serveren godkjenner dem med en gang. Lenke til godkjenningssiden står i «© Kilder», så nøkkelen kan
+  legges inn i selve appen på telefonen (en PWA på iPhone har eget lager, adskilt fra Safari).
 
 ## E. Felles toppliste
 - Valgfritt: antall topper du har vært på, med et kallenavn du velger. Ingen posisjon.
@@ -47,5 +56,6 @@ uten nett; alt her er tillegg.
 - Private fiskeplasser forlater telefonen bare kryptert, og bare når brukeren velger det.
 
 ## Spørsmål til eieren underveis
-- C: Skal rettinger av fiskekortsone vises for alle før de er bekreftet av kommunen?
+- C: Rettinger av fiskekortsone vises når eieren har godkjent dem, alltid merket «Rettet av brukere».
+  «Merk som del av fiskekortsone» er fortsatt bare din egen merking.
 - H: R2-bøtte trengs (lages i Cloudflare-kontoen).

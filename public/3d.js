@@ -4,6 +4,7 @@
 // Plan og valg: plans/3d-visning.md.
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 import { lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
+import { tell } from "/deling.js";
 import { REGN_MIN_MM, gråere, klokke, lysFor, nattlysStyrke, regnFlis, skyggeStyrke, solTekst, værIkon, værTekst } from "/3d-lys.js";
 import { KARMØY_OMRÅDE, STATUS, esc, målAv, visDato } from "/felles.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
@@ -1291,6 +1292,7 @@ async function start() {
 		lagKart(alleVann, startVann);
 		hentFangster();
 		hentVær();
+		tell("3d");
 	} catch {
 		visMelding("Nettleseren kan ikke vise 3D-kart (WebGL mangler eller er slått av).");
 	}

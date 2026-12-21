@@ -10,6 +10,10 @@
  *   GET  /api/turer        – godkjente turer
  *   POST /api/varsel       – meld forhold på et sted (is, vannstand, sti, parkering, hinder)
  *   GET  /api/naa          – fangstrapporter siste 7 dager og varsler som gjelder nå
+ *   POST /api/retting      – meld feil eller mangel ved et vann eller en sjøplass (eieren godkjenner)
+ *   GET  /api/rettinger    – godkjente rettinger per sted
+ *   POST /api/telling      – tell en bruk (appen åpnet, vann, sjøplass, tur, 3D) uten å spore personer
+ *   GET  /api/admin/statistikk – tellingene siste 30 dager (krever nøkkelen)
  *   GET  /api/admin/venter – det som venter på godkjenning (krever nøkkelen)
  *   POST /api/admin/vurder – godkjenn eller avvis (krever nøkkelen)
  *   GET  /fliser/<kilde>/<z>/<x>/<y>.png – kartbilder, mellomlagret i Cloudflare (worker/fliser.js)
@@ -44,7 +48,15 @@ const MAKS_LINJEPUNKTER = 8000;
 const MAKS_KM = 100;
 const MAKS_KROPP_BYTE = 400_000;
 /** Meldinger per IP-adresse per døgn. */
-const FARTSGRENSE = { art: 30, tur: 5, varsel: 10 };
+const FARTSGRENSE = { art: 30, tur: 5, varsel: 10, retting: 5, telling: 300 };
+/** Hva som telles (eieren 2026-12-21: statistikk uten å spore personer). */
+export const TELLETYPER = ["start", "vann", "sjo", "tur", "3d"];
+/** Tellingene beholdes så mange dager. */
+const TELLING_DAGER = 400;
+const STATISTIKK_DAGER = 30;
+/** Hva en retting kan gjelde (samme liste i public/deling.js, RETTINGSFELT). */
+export const RETTINGSFELT = ["navn", "arter", "adkomst", "sone", "annet"];
+const MAKS_RETTING = 500;
 /**
  * Varsler om forhold: faste valg uten fritekst, vist med en gang (eieren 2026-12-21) og borte etter
  * `dager`. Samme liste i public/deling.js (VARSELTYPER).
@@ -110,6 +122,23 @@ const SKJEMA = [
 		utloper TEXT NOT NULL
 	)`,
 	`CREATE INDEX IF NOT EXISTS idx_varsler_sted ON varsler (sted, type)`,
+	`CREATE TABLE IF NOT EXISTS rettinger (
+		id      INTEGER PRIMARY KEY AUTOINCREMENT,
+		sted    TEXT NOT NULL,
+		felt    TEXT NOT NULL,
+		tekst   TEXT NOT NULL,
+		status  TEXT NOT NULL DEFAULT 'venter' CHECK (status IN ('venter', 'godkjent', 'avvist')),
+		mottatt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		vurdert TEXT
+	)`,
+	// Bruk per dag: ingen id for personer, enheter eller IP, bare hva som ble åpnet
+	`CREATE TABLE IF NOT EXISTS telling (
+		dag    TEXT NOT NULL,
+		hva    TEXT NOT NULL,
+		id     TEXT NOT NULL DEFAULT '',
+		antall INTEGER NOT NULL DEFAULT 0,
+		PRIMARY KEY (dag, hva, id)
+	)`,
 	`CREATE TABLE IF NOT EXISTS teller (
 		nokkel TEXT NOT NULL,
 		dag    TEXT NOT NULL,
@@ -175,6 +204,27 @@ function sjekkSted(kropp) {
 	const sted = String(kropp?.sted ?? "");
 	if (!STED_ID.test(sted)) throw new Ugyldig("Ukjent sted.");
 	return { sted, stedsnavn: renTekst(kropp?.stedsnavn, MAKS_NAVN) };
+}
+
+/**
+ * Sjekker en retting: et kjent felt og en tekst på høyst MAKS_RETTING tegn. Fritekst er lov her,
+ * fordi eieren leser og godkjenner hver retting før den vises.
+ */
+export function sjekkRetting(kropp) {
+	const { sted, stedsnavn } = sjekkSted(kropp);
+	const felt = String(kropp?.felt ?? "");
+	if (!RETTINGSFELT.includes(felt)) throw new Ugyldig("Ukjent felt.");
+	return { sted, stedsnavn, felt, tekst: renTekst(kropp?.tekst, MAKS_RETTING) };
+}
+
+/** Sjekker en telling: fast type, og for vann, sjøplasser og turer en id av kjent form. */
+export function sjekkTelling(kropp) {
+	const hva = String(kropp?.hva ?? "");
+	if (!TELLETYPER.includes(hva)) throw new Ugyldig("Ukjent telling.");
+	const id = String(kropp?.id ?? "");
+	if (hva === "start" || hva === "3d") return { hva, id: "" };
+	if (hva === "tur" ? !/^[a-z0-9-]{1,40}$/.test(id) : !STED_ID.test(id)) throw new Ugyldig("Ukjent id.");
+	return { hva, id };
 }
 
 /** Sjekker et varsel om forhold: bare de faste typene. */
@@ -262,7 +312,9 @@ async function innenforFartsgrense(db, request, env, type, nå) {
 
 async function forMyeVenter(db) {
 	const rad = await db
-		.prepare("SELECT (SELECT COUNT(*) FROM stedsarter WHERE status = 'venter') + (SELECT COUNT(*) FROM turer WHERE status = 'venter') AS n")
+		.prepare(
+			"SELECT (SELECT COUNT(*) FROM stedsarter WHERE status = 'venter') + (SELECT COUNT(*) FROM turer WHERE status = 'venter') + (SELECT COUNT(*) FROM rettinger WHERE status = 'venter') AS n",
+		)
 		.first();
 	return (rad?.n ?? 0) >= MAKS_VENTER;
 }
@@ -333,6 +385,53 @@ async function nå(_request, env, nå) {
 	);
 }
 
+async function meldRetting(request, env, nå) {
+	const m = sjekkRetting(await lesKropp(request));
+	const db = env.DB;
+	if (!(await innenforFartsgrense(db, request, env, "retting", nå))) return feil("For mange rettinger i dag. Prøv igjen i morgen.", 429);
+	if (await forMyeVenter(db)) return feil("Mange meldinger venter på godkjenning. Prøv igjen senere.", 503);
+	await db.batch([
+		db.prepare("INSERT INTO rettinger (sted, felt, tekst) VALUES (?, ?, ?)").bind(m.sted, m.felt, m.tekst),
+		lagreStedsnavn(db, m),
+	]);
+	return svar({ ok: true, status: "venter" }, 201);
+}
+
+async function godkjenteRettinger(_request, env) {
+	const { results } = await env.DB.prepare("SELECT id, sted, felt, tekst, vurdert FROM rettinger WHERE status = 'godkjent' ORDER BY vurdert").all();
+	const steder = {};
+	for (const r of results) (steder[r.sted] ??= []).push({ id: r.id, felt: r.felt, tekst: r.tekst, dato: (r.vurdert ?? "").slice(0, 10) });
+	return svar({ steder }, 200, { "Cache-Control": `public, max-age=${MELLOMLAGRING_S}` });
+}
+
+async function tell(request, env, nå) {
+	const t = sjekkTelling(await lesKropp(request));
+	const db = env.DB;
+	// Over fartsgrensen telles det bare ikke; appen trenger ikke vite det
+	if (!(await innenforFartsgrense(db, request, env, "telling", nå))) return svar({ ok: true }, 202);
+	const dag = dagIDag(nå);
+	await db.batch([
+		db.prepare("INSERT INTO telling (dag, hva, id, antall) VALUES (?, ?, ?, 1) ON CONFLICT (dag, hva, id) DO UPDATE SET antall = antall + 1").bind(dag, t.hva, t.id),
+		db.prepare("DELETE FROM telling WHERE dag < ?").bind(dagIDag(new Date(nå.getTime() - TELLING_DAGER * 864e5))),
+	]);
+	return svar({ ok: true }, 202);
+}
+
+/** Eierens statistikk: per dag og de mest brukte vannene, sjøplassene og turene siste 30 dager. */
+async function statistikk(_request, env, nå) {
+	const db = env.DB;
+	const fra = dagIDag(new Date(nå.getTime() - (STATISTIKK_DAGER - 1) * 864e5));
+	const [perDag, mest] = await db.batch([
+		db.prepare("SELECT dag, hva, SUM(antall) AS antall FROM telling WHERE dag >= ? GROUP BY dag, hva ORDER BY dag").bind(fra),
+		db.prepare(
+			`SELECT t.hva, t.id, COALESCE(n.navn, t.id) AS navn, SUM(t.antall) AS antall FROM telling t
+			 LEFT JOIN steder n ON n.sted = t.id WHERE t.dag >= ? AND t.hva IN ('vann', 'sjo', 'tur')
+			 GROUP BY t.hva, t.id ORDER BY antall DESC LIMIT 30`,
+		).bind(fra),
+	]);
+	return svar({ dager: STATISTIKK_DAGER, perDag: perDag.results, mest: mest.results });
+}
+
 async function godkjenteArter(_request, env) {
 	const { results } = await env.DB.prepare(
 		`SELECT s.sted, s.art, COUNT(m.id) AS antall, MAX(m.dag) AS sist
@@ -344,15 +443,30 @@ async function godkjenteArter(_request, env) {
 	return svar({ steder }, 200, { "Cache-Control": `public, max-age=${MELLOMLAGRING_S}` });
 }
 
+/**
+ * Tar imot en tur. Fra eieren (riktig nøkkel) godkjennes den med en gang (eieren 2026-12-21: «turer
+ * som jeg lager … tas med for alle»), og samme tur to ganger blir ikke to turer.
+ */
 async function meldTur(request, env, nå) {
 	const t = sjekkTur(await lesKropp(request));
 	const db = env.DB;
+	const punkter = JSON.stringify(t.punkter);
+	const linje = JSON.stringify(t.linje);
+	if (await erEier(request, env)) {
+		const fins = await db.prepare("SELECT id FROM turer WHERE navn = ? AND linje = ? AND status <> 'avvist'").bind(t.navn, linje).first();
+		if (fins) {
+			await db.prepare("UPDATE turer SET status = 'godkjent', vurdert = COALESCE(vurdert, ?) WHERE id = ?").bind(nå.toISOString(), fins.id).run();
+			return svar({ ok: true, id: fins.id, status: "godkjent" }, 200);
+		}
+		const rad = await db
+			.prepare("INSERT INTO turer (navn, punkter, linje, km, status, vurdert) VALUES (?, ?, ?, ?, 'godkjent', ?) RETURNING id")
+			.bind(t.navn, punkter, linje, t.km, nå.toISOString())
+			.first();
+		return svar({ ok: true, id: rad.id, status: "godkjent" }, 201);
+	}
 	if (!(await innenforFartsgrense(db, request, env, "tur", nå))) return feil("For mange turer i dag. Prøv igjen i morgen.", 429);
 	if (await forMyeVenter(db)) return feil("Mange meldinger venter på godkjenning. Prøv igjen senere.", 503);
-	const rad = await db
-		.prepare("INSERT INTO turer (navn, punkter, linje, km) VALUES (?, ?, ?, ?) RETURNING id")
-		.bind(t.navn, JSON.stringify(t.punkter), JSON.stringify(t.linje), t.km)
-		.first();
+	const rad = await db.prepare("INSERT INTO turer (navn, punkter, linje, km) VALUES (?, ?, ?, ?) RETURNING id").bind(t.navn, punkter, linje, t.km).first();
 	return svar({ ok: true, id: rad.id, status: "venter" }, 201);
 }
 
@@ -374,7 +488,7 @@ async function erEier(request, env) {
 
 async function venter(_request, env) {
 	const db = env.DB;
-	const [arter, turer, vurderte, rapporter, varsler] = await db.batch([
+	const [arter, turer, vurderte, rapporter, varsler, rettinger] = await db.batch([
 		db.prepare(
 			`SELECT s.sted, s.art, s.stedsnavn, COUNT(m.id) AS antall, MIN(m.dag) AS forst, MAX(m.dag) AS sist
 			 FROM stedsarter s LEFT JOIN artsmeldinger m ON m.sted = s.sted AND m.art = s.art
@@ -384,6 +498,8 @@ async function venter(_request, env) {
 		db.prepare(
 			`SELECT 'art' AS type, sted || '|' || art AS id, art || ' – ' || stedsnavn AS navn, status, vurdert FROM stedsarter WHERE status <> 'venter'
 			 UNION ALL SELECT 'tur', CAST(id AS TEXT), navn, status, vurdert FROM turer WHERE status <> 'venter'
+			 UNION ALL SELECT 'retting', CAST(r.id AS TEXT), r.felt || ' – ' || COALESCE(n.navn, r.sted) || ': ' || r.tekst, r.status, r.vurdert
+			   FROM rettinger r LEFT JOIN steder n ON n.sted = r.sted WHERE r.status <> 'venter'
 			 ORDER BY vurdert DESC LIMIT 50`,
 		),
 		db.prepare(
@@ -394,6 +510,10 @@ async function venter(_request, env) {
 			`SELECT v.id, v.sted, v.type, v.antall, v.sist, v.utloper, COALESCE(n.navn, v.sted) AS stedsnavn FROM varsler v
 			 LEFT JOIN steder n ON n.sted = v.sted WHERE v.utloper >= ? ORDER BY v.sist DESC`,
 		).bind(new Date().toISOString()),
+		db.prepare(
+			`SELECT r.id, r.sted, r.felt, r.tekst, r.mottatt, COALESCE(n.navn, r.sted) AS stedsnavn FROM rettinger r
+			 LEFT JOIN steder n ON n.sted = r.sted WHERE r.status = 'venter' ORDER BY r.mottatt`,
+		),
 	]);
 	return svar({
 		arter: arter.results,
@@ -401,6 +521,7 @@ async function venter(_request, env) {
 		vurderte: vurderte.results,
 		rapporter: rapporter.results,
 		varsler: varsler.results.map((v) => ({ ...v, navn: VARSELTYPER[v.type]?.navn ?? v.type })),
+		rettinger: rettinger.results,
 	});
 }
 
@@ -420,6 +541,7 @@ async function vurder(request, env) {
 	const vurdert = k.status === "venter" ? null : new Date().toISOString();
 	let resultat;
 	if (k.type === "art") resultat = await db.prepare("UPDATE stedsarter SET status = ?, vurdert = ? WHERE sted = ? AND art = ?").bind(k.status, vurdert, String(k.sted), String(k.art)).run();
+	else if (k.type === "retting") resultat = await db.prepare("UPDATE rettinger SET status = ?, vurdert = ? WHERE id = ?").bind(k.status, vurdert, Number(k.id)).run();
 	else if (k.type === "tur") resultat = await db.prepare("UPDATE turer SET status = ?, vurdert = ? WHERE id = ?").bind(k.status, vurdert, Number(k.id)).run();
 	else throw new Ugyldig("Ukjent type.");
 	if (!resultat.meta?.changes) return feil("Fant den ikke.", 404);
@@ -435,6 +557,10 @@ const RUTER = {
 	"GET /api/turer": godkjenteTurer,
 	"POST /api/varsel": meldVarsel,
 	"GET /api/naa": nå,
+	"POST /api/retting": meldRetting,
+	"POST /api/telling": tell,
+	"GET /api/admin/statistikk": statistikk,
+	"GET /api/rettinger": godkjenteRettinger,
 	"GET /api/admin/venter": venter,
 	"POST /api/admin/vurder": vurder,
 };

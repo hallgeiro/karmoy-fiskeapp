@@ -3,7 +3,7 @@
 // fanene; her lages bare innholdet.
 
 import { artSvg } from "/arter.js";
-import { MELDT_KILDE, fellesNåHtml, meldteArter, meldtMerke, sammeArt } from "/deling.js";
+import { MELDT_KILDE, fellesNåHtml, meldteArter, meldtMerke, rettingerHtml, sammeArt } from "/deling.js";
 import { STATUS, esc } from "/felles.js";
 import { fisketidKortHtml } from "/fisketider.js";
 import { BARN_INFO, KILDER, salgHtml } from "/regler.js";
@@ -102,7 +102,8 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
 			<a href="${KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
-		</div>`;
+		</div>
+		${rettingBlokk(v.id)}`;
 
 	return `
 		${s.forbud ? status : ""}
@@ -115,6 +116,9 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 
 /** Varsler, fangstrapport og «Meld forhold» fra brukerne (deling.js); fylles på nytt i app.js. */
 const fellesNåBlokk = (id, kjente) => `<section class="felles-naa" aria-label="Meldt av brukere nå" data-felles-naa>${fellesNåHtml(id, kjente)}</section>`;
+
+/** Godkjente rettinger og «Meld feil eller mangel» (deling.js); fylles på nytt i app.js. */
+const rettingBlokk = (id) => `<section class="rettinger" aria-label="Rettinger fra brukere" data-rettinger>${rettingerHtml(id)}</section>`;
 
 /** Infoboksen for en sjøfiskeplass: flo og fjære, kommunens tekst og regler, veien og knapperaden. */
 export function sjøArkHtml(p, { medArter, veiValg, se3d }) {
@@ -130,7 +134,8 @@ export function sjøArkHtml(p, { medArter, veiValg, se3d }) {
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
-		</div>`;
+		</div>
+		${rettingBlokk(p.id)}`;
 	// Samme faner og loggknapp som for vannene (eieren 2026-12-18: «Ta loggføring neste»)
 	return `
 		<h2>${esc(p.navn)}</h2>

@@ -12,7 +12,7 @@ import { lagVeivalg } from "/veivalg.js";
 import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
-import { fellesNåHtml, hentFellesTurer, hentNå, meldTur, meldVarsel, startDeling } from "/deling.js";
+import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, rettingerHtml, startDeling, tell } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml } from "/tegnforklaring.js";
@@ -519,6 +519,15 @@ const delteTurer = () => {
 		return [];
 	}
 };
+/** Egne turer som er delt med alle fra eierens enhet (godkjent med en gang), så de ikke sendes igjen. */
+const EIER_DELTE_TURER = "eierDelteTurer";
+const eierDelteTurer = () => {
+	try {
+		return JSON.parse(localStorage.getItem(EIER_DELTE_TURER)) ?? [];
+	} catch {
+		return [];
+	}
+};
 const TUR_BREDDE = 5;
 /** Korte turer zoomes ikke lenger inn enn dette (Kartverkets kart blir uskarpt over zoom 17). */
 const TUR_MAKS_ZOOM = 16;
@@ -556,12 +565,34 @@ async function visTurliste() {
 	turData ??= await lastTurer();
 	turforslag ??= await lastTurforslag();
 	await lastEgneTurer();
-	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, fellesTurer);
+	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer());
 	// Turene fra brukerne kommer fra nettet; lista tegnes på nytt når de er hentet
 	const nye = await hentFellesTurer();
 	if (JSON.stringify(nye) === JSON.stringify(fellesTurer)) return;
 	fellesTurer = nye;
-	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, fellesTurer);
+	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer());
+}
+
+/** Delte turer uten dem du har på enheten selv (samme navn og linje), så de ikke står to ganger. */
+function andresTurer() {
+	const egne = new Set(egneTurer.map((t) => `${t.navn}|${t.linje.length}`));
+	return fellesTurer.filter((t) => !egne.has(`${t.navn}|${t.linje.length}`));
+}
+
+/**
+ * På eierens enhet deles alle egne turer med alle (eieren 2026-12-21: «turer som jeg lager … tas med
+ * for alle»). Kjøres ved oppstart og når en tur lagres; turer som er delt, sendes ikke igjen.
+ */
+async function delEiersTurer() {
+	if (!erEier() || !navigator.onLine) return;
+	await lastEgneTurer();
+	const delte = new Set(eierDelteTurer());
+	for (const t of egneTurer.filter((x) => !delte.has(x.id))) {
+		const svar = await meldTur(t);
+		if (svar.status !== "godkjent") return;
+		delte.add(t.id);
+		localStorage.setItem(EIER_DELTE_TURER, JSON.stringify([...delte]));
+	}
 }
 
 /** Klargjør infoboksen for en tur: lukker vann, topper og paneler. */
@@ -598,6 +629,7 @@ function åpneTur(i, nr = -1) {
 	const n = ruteNr(turData, i, nr);
 	tømInfoboks();
 	valgtTur = { del: i, nr: n };
+	tell("tur", `${i}-${n}`);
 	tegnTur(ruteDeler(turData, i, n).map((d) => turData.deler[d].linje));
 	const punkter = punkterFor(turData, i, n);
 	const midt = punkter[Math.floor(punkter.length / 2)];
@@ -631,14 +663,16 @@ function åpneEgenTur(id) {
 	visTurArk(
 		`<h2><span class="prikk-tur prikk-egen"></span>${esc(t.navn)}</h2>
 		<p class="tur-fakta">Ca. ${km} km · ${gangtidTekst(t.km)}</p>
-		<p class="muted">Din egen tur, lagret bare på denne enheten. ${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
+		<p class="muted">Din egen tur${erEier() ? "" : ", lagret bare på denne enheten"}. ${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
 		<div class="actions">
 			<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
 			<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
 			<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
 		</div>
 		${
-			delteTurer().includes(t.id)
+			erEier()
+				? `<p class="muted">${eierDelteTurer().includes(t.id) ? "Turen er delt med alle og står i turlista hos andre under «Meldt av brukere»." : "Turen deles med alle når du har nett."} Du er appens eier, så den trenger ikke godkjenning; skjul den på godkjenningssiden om du vil.</p>`
+				: delteTurer().includes(t.id)
 				? `<p class="muted">Du har sendt turen til godkjenning. Den vises under «Meldt av brukere» i turlista når appens eier har godkjent den.</p>`
 				: `<p class="muted del-tur-tekst">Er turen fin for andre? Du kan dele den med alle. Navnet, punktene og linja sendes; ikke start turen hjemme hos deg. Appens eier godkjenner før den vises. <button type="button" class="lenke-knapp" data-del-egen-tur="${t.id}">Del turen med alle</button></p>`
 		}
@@ -681,6 +715,7 @@ function åpneFellesTur(id) {
 	if (!t) return;
 	tømInfoboks();
 	valgtTur = { felles: id };
+	tell("tur", `f${id}`);
 	tegnTur([t.linje]);
 	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}`;
 	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
@@ -731,6 +766,7 @@ async function lagreGåtur(navn) {
 	gåtur.avslutt();
 	await lastEgneTurer();
 	toast("Turen er lagret i Turer.");
+	await delEiersTurer();
 	const ny = egneTurer.reduce((a, b) => (b.id > a.id ? b : a));
 	åpneEgenTur(ny.id);
 }
@@ -945,6 +981,7 @@ document.addEventListener("click", (e) => {
 });
 
 function åpneSjø(p, fane = "info") {
+	tell("sjo", p.id);
 	avvelgTur();
 	avvelgTopp();
 	åpentVann = p;
@@ -1185,6 +1222,7 @@ function åpneVann(v, fane = "info") {
 	lukkPanel("#legend");
 
 	$("#sheet-content").innerHTML = vannArkHtml(v, { egen: egenSone(v), veiValg: veiValgHtml(v), se3d: lenke3d(v) });
+	tell("vann", v.id);
 	visFane(fane);
 	oppdaterAntall(v);
 	// Ferske varsler og fangstrapport (mellomlagres i ett minutt)
@@ -1283,7 +1321,28 @@ function oppdaterFellesNå() {
 	const åpen = el.querySelector("details")?.open;
 	el.innerHTML = fellesNåHtml(åpentVann.id, kjenteArter(åpentVann));
 	if (åpen) el.querySelector("details").open = true;
+	// Rettinger tegnes bare på nytt når skjemaet er lukket, så ingen tekst du skriver forsvinner
+	const rett = $("#sheet-content [data-rettinger]");
+	if (rett && !rett.querySelector("details")?.open) rett.innerHTML = rettingerHtml(åpentVann.id);
 }
+
+document.addEventListener("click", async (e) => {
+	const send = e.target.closest("[data-send-retting]");
+	if (!send || !åpentVann) return;
+	const skjema = send.closest(".meld-retting");
+	send.disabled = true;
+	const svar = await meldRetting({
+		sted: åpentVann.id,
+		stedsnavn: åpentVann.navn,
+		felt: skjema.querySelector("[name=retting_felt]").value,
+		tekst: skjema.querySelector("[name=retting_tekst]").value,
+	});
+	toast(svar.melding);
+	send.disabled = false;
+	if (!svar.ok) return;
+	skjema.querySelector("[name=retting_tekst]").value = "";
+	skjema.open = false;
+});
 
 document.addEventListener("click", async (e) => {
 	const knapp = e.target.closest("[data-meld-forhold]");
@@ -1492,6 +1551,9 @@ async function init() {
 	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, åpneTopp: (id) => åpneToppId(id), toast, lagring: info.lagring, påEndring, visSjø: () => visSjø });
 	// Godkjente arter, fangstrapporter og varsler fra brukerne, og delte fangster som venter på nett
 	startDeling(oppdaterFellesNå);
+	tell("start");
+	delEiersTurer();
+	addEventListener("online", delEiersTurer);
 	oppdaterBackupVarsel();
 
 	await tegnSjø();
