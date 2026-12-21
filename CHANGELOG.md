@@ -17,6 +17,9 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   Godkjenningssiden sier nå fra når nøkkelen ikke er lagt inn i Cloudflare, i stedet for bare «Feil
   nøkkel», og mellomrom eller linjeskift som følger med når nøkkelen limes inn, teller ikke.
+- **2026.12.21** (v1.0.316):
+  Dueglåp i turforslaget ligger nå helt i strandkanten, der land og sjø møtes i Kartverkets kart
+  (før et stykke inn på land).
 
 - **2026.12.21** (v1.0.309):
   Turforslag i turlista: Martasetrå fra Vea, Dalsvatnet fra Burmavegen, Søre Sålefjell fra
