@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.380):
+- **2026.12.21** (v1.0.384):
   «Lag egen tur» spør nå om du mente toppen når du trykker like ved en (innen ca. 250 meter):
   «Mente du toppen Søre Sålefjell, ca. 132 moh.? Gå til toppen». Trykker du på knappen, går turen
   helt opp til toppen i stedet for å stanse der du traff kartet.
