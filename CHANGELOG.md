@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.316):
+  Dueglåp i turforslaget ligger nå helt i strandkanten, der land og sjø møtes i Kartverkets kart
+  (før et stykke inn på land).
+
 - **2026.12.21** (v1.0.309):
   Turforslag i turlista: Martasetrå fra Vea, Dalsvatnet fra Burmavegen, Søre Sålefjell fra
   Sørstokke, Dueglåp fra Langåker (rundtur om Taravika) og kyststien Åkrasanden–Stavasanden. Dette
