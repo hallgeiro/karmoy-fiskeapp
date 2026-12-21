@@ -28,6 +28,17 @@ Se «Neste oppgave» i [../plans/README.md](../plans/README.md) og avsnitt 9 og 
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+**Lærdom fra dokumentasjonstråden 2026-12-22 (PR 165 og 166, bare `.md`):**
+- `merge=union` blander dette notatet når to tråder har endret overskriftene: etter
+  `git merge origin/main` sto to «Start her»-overskrifter og avsnitt om hverandre. Ta da notatet fra
+  `origin/main` (`git show origin/main:docs/sesjonsnotat.md`) og legg egne endringer på for hånd.
+- En ny push avbryter «Tester» på forrige commit (samlesjekken `tester` blir rød med jobber som er
+  `cancelled`). Det er ikke en feil; samle små endringer i én push, hver runde tar rundt ti minutter.
+- «Workers Builds» er rød på alle pull requester (Cloudflare bygger grener). Én kommentar per pull
+  request er nok; se «Venter på eieren» i `plans/README.md`.
+- Eieren vurderte skills for dette arbeidet 2026-12-22: ikke nå, rutinene står i `CLAUDE.md`. En
+  skill for «legg til en kommune» kan lages når den første nye kommunen i Tur og Fisk er på plass.
+
 ## Oppsummering 2026-12-22 (natt: grensesnitt og hastighet)
 
 **Claude: si dette til Hallgeir først, kort.** Eieren ba om fem forslag til bedre grensesnitt og
