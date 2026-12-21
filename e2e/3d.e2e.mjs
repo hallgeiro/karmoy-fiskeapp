@@ -96,4 +96,8 @@ test("3D viser et turforslag med traseen fra turlista, ikke en ny utregning", as
 	await expect(page.locator("#vann-status")).toContainText("Åkrasanden → Stavasanden");
 	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei");
 	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#forslag-akrasanden-stavasanden");
+	// «Fly turen» står framme, ikke under «Veien»
+	await expect(page.locator("#vei-knapp")).toBeHidden();
+	await page.click("#fly-turen");
+	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
 });

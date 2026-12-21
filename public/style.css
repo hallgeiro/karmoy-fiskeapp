@@ -56,6 +56,10 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
+/* Kartsidene: knip med to fingre skal zoome kartet, ikke hele siden. På iPhone zoomet siden når en
+   finger traff en boks eller knapp, og boksen forsvant ut av skjermen (eieren 2026-12-21).
+   Rulling i panelene virker som før. iPhone-reserven står i sidezoom.js. */
+.kartside { touch-action: pan-x pan-y; }
 body {
 	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 	background: var(--bg);

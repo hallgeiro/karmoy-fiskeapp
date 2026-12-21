@@ -10,6 +10,12 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   30 dager (høyder og nattlys i ett år). Før ba NASA og kommunens stikart telefonen om aldri å lagre
   bildene, og stikartet ble tegnet på nytt hver gang. Flyfotoet fra Esri hentes som før og lagres
   ikke, for Esris vilkår tillater ikke det.
+- **2026.12.21** (v1.0.357):
+  3D: når en tur vises, står «Fly turen» framme ved siden av «Fly rundt». Før lå den som «Fly veien»
+  under knappen «Veien», der den var vanskelig å finne.
+
+  Knip med to fingre zoomer nå bare kartet, ikke hele siden. På iPhone zoomet hele siden når en finger
+  traff en boks eller knapp, så boksen for «Lag egen tur» forsvant helt eller delvis ut av skjermen.
 
 - **2026.12.21** (v1.0.355):
   Knappen for gåtur (den gående figuren) er tatt bort fra kartet. Det samme gjør du nå fra Turer med

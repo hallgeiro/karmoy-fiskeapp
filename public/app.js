@@ -1,5 +1,6 @@
 // Karmøy Fiskevann – kart over ferskvann (Leaflet + Kartverket topo).
 // Alt kjører i nettleseren: data ligger i SQLite i OPFS (se db-worker.js).
+import { hindreSidezoom } from "/sidezoom.js";
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc, visDato } from "/felles.js";
@@ -52,6 +53,8 @@ function toast(msg, ms = 3500) {
 	clearTimeout(toast.t);
 	toast.t = setTimeout(() => (el.hidden = true), ms);
 }
+
+hindreSidezoom();
 
 // ---------- Veien til vannet (flyten i veivalg.js, rutene i rute.js) ----------
 let ruteLag = null;

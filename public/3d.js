@@ -2,6 +2,7 @@
 // Egen side (/3d.html?vann=<id>) som ikke påvirker appen. Krever nett: flisene fra Esri og AWS
 // lagres ikke for bruk uten nett (Esris vilkår), og service workeren rører dem ikke.
 // Plan og valg: plans/3d-visning.md.
+import { hindreSidezoom } from "/sidezoom.js";
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 import { lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
 import { tell } from "/deling.js";
@@ -24,6 +25,8 @@ import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
 const $ = (sel) => document.querySelector(sel);
+
+hindreSidezoom();
 
 // ---------- Konstanter ----------
 const TIDSSONE = "Europe/Oslo";
@@ -650,6 +653,10 @@ function visVeiValg() {
 	const rute = vei.rute ?? gåturRute;
 	$("#fly-veien").hidden = !rute;
 	$("#skjul-veien").hidden = !rute;
+	// En tur fra turlista: «Fly turen» står framme ved «Fly rundt», ikke gjemt under «Veien» (eieren 2026-12-21)
+	const turVises = !vei.rute && !!gåturRute;
+	$("#fly-turen").hidden = !turVises;
+	$("#vei-knapp").hidden = turVises && !valgt;
 	$("#annen-rute").hidden = valg.length < 2;
 	$("#annen-rute").textContent = `Annen rute (${nr + 1}/${valg.length})`;
 	// Ruta og gangtiden står i panelet til veien skjules (eieren 2026-12-18)
@@ -1126,6 +1133,7 @@ function koble() {
 	});
 	for (const b of document.querySelectorAll("[data-vei-fra]")) b.addEventListener("click", () => veiFra(b.dataset.veiFra));
 	$("#fly-veien").addEventListener("click", () => (flyrVeien() ? stoppVeiFly() : startVeiFly()));
+	$("#fly-turen").addEventListener("click", () => startVeiFly());
 	$("#annen-rute").addEventListener("click", () => vei.annen());
 	$("#skjul-veien").addEventListener("click", () => {
 		vei.skjul();
