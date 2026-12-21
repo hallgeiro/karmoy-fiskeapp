@@ -24,8 +24,11 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       **Alle kommunene på Haugalandet skal kunne velges i appen** (eieren 2026-12-22: «Da ønsker jeg
       det. Bruk erfaringene fra karmøy»). Bare dataene for den valgte kommunen lastes, pluss en liten
       liste over kommunene, så appen ikke blir tyngre enn nå. Å vise hele Haugalandet på én gang er
-      ikke bestilt; blir det aktuelt, hentes vannene etter hvert som kartet flyttes. Hvilke kommuner
-      som regnes med, og hvilke kilder hver av dem har, må avklares før start. Haugalandet-appen
+      ikke bestilt; blir det aktuelt, hentes vannene etter hvert som kartet flyttes. Avklart av
+      eieren 2026-12-22 («Ja til 1 og 2»): kommunene er Karmøy, Haugesund, Tysvær, Bokn, Vindafjord,
+      Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen; Haugalandet-kopien legges på hylla.
+      **Ikke avklart:** navn og adresse (fortsatt Karmøy Fiskevann, eller et felles navn), og kilder
+      eller kontakter for fiskekort og regler i de andre kommunene. Haugalandet-appen
       ([haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp)) er en kopi fra
       v1.0.150 og mangler alt som kom senere. Det som må til, står i
       [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 9 og 11 (HTML-titler, teksten i «Regler & kort», datafiler per kommune, testene).

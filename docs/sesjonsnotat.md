@@ -14,7 +14,9 @@ til `docs/arkiv/` (uendret, nyeste øverst).
 **Neste oppgave (eieren 2026-12-21: «Ja»):** én felles kodebase for Karmøy og Haugalandet, med en
 `kommune.js` per kommune (S4 i gjennomgangen). Den starter når trådene som pågår, er ferdige.
 Eieren 2026-12-22: alle kommunene på Haugalandet skal kunne velges i appen, og bare dataene for den
-valgte kommunen skal lastes («Bruk erfaringene fra karmøy»).
+valgte kommunen skal lastes («Bruk erfaringene fra karmøy»). Kommunene er Karmøy, Haugesund,
+Tysvær, Bokn, Vindafjord, Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen. Navn og adresse og
+kildene til fiskekort i de andre kommunene er ikke avklart.
 Se «Neste oppgave» i [../plans/README.md](../plans/README.md) og avsnitt 9 og 11 i
 [ny-kommune.md](ny-kommune.md).
 
