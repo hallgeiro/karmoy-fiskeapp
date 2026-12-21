@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Enkel nettserver for public/ til nettlesertestene (e2e/). Gjør det samme som Cloudflare for appen:
 // hodene fra public/_headers (COOP/COEP, som SQLite trenger for OPFS, og sikkerhetsreglene for
-// godkjenningssiden) og index.html for ukjente sider.
+// godkjenningssiden), sider uten «.html» (/godkjenn) og 404.html med status 404 for det som ikke finnes.
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
@@ -57,7 +57,14 @@ async function fil(sti) {
 
 createServer(async (req, res) => {
 	const { pathname } = new URL(req.url, "http://localhost");
-	const full = (await fil(pathname === "/" ? "/index.html" : pathname)) ?? (await fil("/index.html"));
-	res.writeHead(200, { ...hoderFor(pathname), "Content-Type": TYPER[extname(full)] ?? "application/octet-stream" });
+	// Serverdelen (worker/index.js) er ikke med her. Testene svarer selv på de /api/-kallene de
+	// trenger; resten får et tomt svar, som appen behandler som «ingen felles data nå».
+	if (pathname.startsWith("/api/")) {
+		res.writeHead(200, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
+		return res.end();
+	}
+	const funnet = (await fil(pathname === "/" ? "/index.html" : pathname)) ?? (await fil(`${pathname}.html`));
+	const full = funnet ?? (await fil("/404.html"));
+	res.writeHead(funnet ? 200 : 404, { ...hoderFor(pathname), "Content-Type": TYPER[extname(full)] ?? "application/octet-stream" });
 	res.end(await readFile(full));
 }).listen(PORT, () => console.log(`Serverer public/ på http://localhost:${PORT}`));
