@@ -4,7 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.354):
+- **2026.12.21** (v1.0.355):
+  Knappen for gåtur (den gående figuren) er tatt bort fra kartet. Det samme gjør du nå fra Turer med
+  «Lag egen tur»: trykk i kartet der du vil gå, se lengden, fly turen i 3D og lagre den med navn.
+
   «Fly turen i 3D» og «Se i 3D» for et turforslag viser nå samme trasé som kartet. Før regnet 3D
   turen på nytt fra start og mål, så kyststien fulgte den gamle veien om Stavavegen i 3D.
 

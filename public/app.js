@@ -841,7 +841,6 @@ function tegnGåtur() {
 	gåturLag?.remove();
 	gåturLag = null;
 	const finnes = gåtur.aktiv || gåtur.punkter.length > 0;
-	$("#gatur-knapp").setAttribute("aria-pressed", String(finnes));
 	const boks = $("#gatur-boks");
 	if (!finnes) {
 		boks.hidden = true;
@@ -882,19 +881,13 @@ function tegnGåtur() {
 		gåtur.aktiv ? `<button type="button" data-gatur-ferdig>Ferdig</button>` : `<button type="button" data-gatur-fortsett>Legg til</button>`,
 		`<button type="button" data-gatur-avslutt>Fjern turen</button>`,
 	].join("");
-	boks.innerHTML = `<p class="rute-tittel"><strong>Gåtur</strong>${n ? ` · ${navn}` : ""}</p>
+	boks.innerHTML = `<p class="rute-tittel"><strong>Egen tur</strong>${n ? ` · ${navn}` : ""}</p>
 		<p class="rute-detalj">${esc(hjelp)}</p>${uten}
 		${n > 1 ? `<p class="rute-detalj">Etter Kartverkets kart: stier og merkede turstier foretrekkes, vann og sjø går den utenom. Et forslag, ikke en merket rute; stigning er ikke med.</p>` : ""}
 		<div class="vei-knapper">${knapper}</div>`;
 	boks.hidden = false;
 }
 
-$("#gatur-knapp").addEventListener("click", () => {
-	if (gåtur.aktiv || gåtur.punkter.length) return gåtur.avslutt();
-	lukkAlt();
-	vei.skjul();
-	gåtur.start();
-});
 document.addEventListener("click", (e) => {
 	if (!e.target.closest("#gatur-boks")) return;
 	if (e.target.closest("[data-gatur-angre]")) gåtur.angre();

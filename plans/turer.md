@@ -49,7 +49,7 @@ Det opprinnelige forslaget:
 
 ### B. Gåtur fra A til B – GJORT (v1.0.280)
 Slik det ble (`public/gatur.js`, `gangveiMellom` i `public/gangvei.js`):
-- Knappen «Gåtur» (turgåer) i kartet. Trykk i kartet, på et vann eller en sjøplass for hvert punkt;
+- Knappen «Gåtur» (turgåer) i kartet (fjernet 2026-12-21; startes nå med «Lag egen tur» i turlista). Trykk i kartet, på et vann eller en sjøplass for hvert punkt;
   «Angre», «Ferdig», «Legg til», «Fjern turen» og «Fly turen i 3D» i turboksen.
 - Gangveien mellom hvert punkt regnes i Kartverkets kart som for rutevalget, men med egne kostnader
   (`KOST_GÅTUR`): tynne røde streker (stier) 0,8, brede røde (riksvei) og grå veier 1,2, terreng

@@ -111,10 +111,11 @@ test("topper: tillegg, infoboks med høyde og «Jeg har vært her» i topptellin
 	await expect(page.locator("#logg-content [data-gaa-til-topp='t547660']")).toHaveText("Dyrafjellet");
 });
 
-test("gåtur: et vann og et trykk i kartet gir gangvei, lengde og «Fly turen i 3D»", async ({ page }) => {
+test("lag egen tur: et vann og et trykk i kartet gir gangvei, lengde og «Fly turen i 3D»", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
-	await page.click("#gatur-knapp");
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
 	await expect(page.locator("#gatur-boks")).toContainText("Trykk i kartet der du starter");
 	await page.locator('.leaflet-marker-icon[title="Aksnesvatnet"]').first().dispatchEvent("click");
 	await expect(page.locator(".gatur-punkt")).toHaveCount(1);
@@ -142,10 +143,11 @@ test("gåtur: et vann og et trykk i kartet gir gangvei, lengde og «Fly turen i 
 	await expect(page.locator("#turliste-content")).toContainText("Ingen ennå");
 });
 
-test("gåtur: angre og fjern turen", async ({ page }) => {
+test("lag egen tur: angre og fjern turen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
-	await page.click("#gatur-knapp");
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
 	await page.mouse.click(200, 300);
 	await page.mouse.click(260, 340);
 	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
