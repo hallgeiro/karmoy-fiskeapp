@@ -19,6 +19,8 @@
  *   GET  /api/admin/statistikk – tellingene siste 30 dager (krever nøkkelen)
  *   GET  /api/admin/venter – det som venter på godkjenning (krever nøkkelen)
  *   POST /api/admin/vurder – godkjenn eller avvis (krever nøkkelen)
+ *   GET  /api/vaer         – værvarselet for Karmøy fra Open-Meteo, mellomlagret 15 min (worker/vaer.js)
+ *   GET  /api/tidevann     – flo og fjære fra Kartverket for ?lat=…&lon=…, mellomlagret 6 timer (worker/vaer.js)
  *   GET  /fliser/<kilde>/<z>/<x>/<y>.png – kartbilder, mellomlagret i Cloudflare (worker/fliser.js)
  *
  * Personvern: ingen kontoer, navn eller IP-adresser lagres. Fartsgrensen teller per dag på en
@@ -30,6 +32,7 @@
  */
 
 import { svarFlis } from "./fliser.js";
+import { svarVær } from "./vaer.js";
 
 // ---------- Grenser ----------
 
@@ -695,6 +698,7 @@ export default {
 		if (new URL(request.url).pathname.startsWith("/fliser/")) {
 			return svarFlis(request, { cache: caches.default, ventPå: (p) => ctx.waitUntil(p) });
 		}
-		return håndter(request, env);
+		const lager = { cache: caches.default, ventPå: (p) => ctx.waitUntil(p) };
+		return svarVær(request, lager).then((svar) => svar ?? håndter(request, env));
 	},
 };

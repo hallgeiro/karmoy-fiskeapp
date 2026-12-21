@@ -40,7 +40,15 @@ falske kartbilder). **Ikke testet:** telefon og iPad, mørkt tema bare gjennom P
 **Ikke bekreftet av eieren.** Hintet om flyfoto som sto nederst i tegnforklaringen, er fjernet (knappen
 har tittelen «Flyfoto»). Loggskjemaet viser fortsatt ferskvannene når ferskvannsfiske er av.
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (felles toppliste)
+## Start her neste sesjon: Oppsummering 2026-12-21 (vær og flo via serveren)
+
+**Live:** PR #130 (v1.0.374): felles toppliste. Ikke bekreftet av eieren. **Denne grenen (v1.0.375):** G vær
+og flo via serveren (`worker/vaer.js`, `/api/vaer`, `/api/tidevann`; appen faller tilbake til kilden).
+Testet: vitest, Playwright. **F Esri-ruter via serveren:** anbefalt droppet (nøkkelen er alt låst til
+nettstedet, og Esri forbyr lagring av ruter); eieren har fått et valgkort og ikke svart ennå.
+**Gjenstår:** H synkronisering til ny telefon (kryptert på telefonen; trenger R2-bøtte eller D1).
+
+## Tidligere 2026-12-21: felles toppliste
 
 **Live:** PR #125 (v1.0.367): sletting av eierens egen tur fjerner den delte kopien. Ikke bekreftet av
 eieren. **Denne grenen (v1.0.373):** E felles toppliste: `POST/GET /api/toppliste`, «Felles toppliste» i

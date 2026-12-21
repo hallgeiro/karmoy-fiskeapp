@@ -1,0 +1,117 @@
+/**
+ * Værvarsel og flo og fjære via appens egen server (plans/serverdel-videre.md, del G). Appen ber om
+ * /api/vaer og /api/tidevann, og Workeren henter svaret fra Open-Meteo eller Kartverket første gang
+ * og lagrer det en kort stund i Cloudflares hurtigbuffer. Alle som spør i mellomtiden, får samme
+ * svar, så færre kall går ut til kildene. Svarene sendes videre uendret; appen leser dem som før,
+ * og går rett til kilden hvis serveren ikke svarer (public/varsel.js, public/tidevann.js).
+ *
+ * Kilder og lisens: Open-Meteo (CC BY 4.0) og Kartverkets vannstandstjeneste (CC BY 4.0), som i
+ * kildetabellen i DESIGN.md.
+ */
+
+// ---------- Oppsett ----------
+
+/** Ett punkt midt på Karmøy, som i public/varsel.js (STED). */
+const VÆR_STED = { lat: 59.27, lng: 5.28 };
+const VÆR_URL = "https://api.open-meteo.com/v1/forecast";
+/** I dag og de to neste dagene, og i går for trykkendringer (samme spørring som appen brukte). */
+const VÆR_SPØRRING = { hourly: "surface_pressure,temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation", wind_speed_unit: "ms", timezone: "auto", timeformat: "unixtime", past_days: "1", forecast_days: "3" };
+/** Appen regner et varsel som ferskt i 30 minutter; serveren holder det halvparten så lenge. */
+const VÆR_LEVETID_S = 15 * 60;
+
+const TIDEVANN_URL = "https://vannstand.kartverket.no/tideapi.php";
+/** Flo og fjære er beregnet på forhånd og endrer seg ikke i løpet av dagen. */
+const TIDEVANN_LEVETID_S = 6 * 3600;
+const DØGN_MS = 24 * 3600 * 1000;
+/** Fra i går til tre døgn fram (hele døgn i UTC), så i dag og i morgen alltid er med. */
+const TIDEVANN_FØR_DØGN = 1;
+const TIDEVANN_ETTER_DØGN = 3;
+/** Karmøy med margin; tidevann for andre steder hentes ikke. */
+const OMRÅDE = { vest: 4.5, sør: 58.9, øst: 6.0, nord: 59.7 };
+/** Posisjonen rundes til to desimaler (om lag 1 km), så plasser nær hverandre deler svar. */
+const POSISJON_DESIMALER = 2;
+
+const TIDSFRIST_MS = 8000;
+
+// ---------- Ren logikk (testes i test/vaer.spec.mjs) ----------
+
+/** Adressen til Open-Meteo for værvarselet over Karmøy. */
+export function værKilde() {
+	return `${VÆR_URL}?${new URLSearchParams({ latitude: String(VÆR_STED.lat), longitude: String(VÆR_STED.lng), ...VÆR_SPØRRING })}`;
+}
+
+/**
+ * Leser lat og lon fra /api/tidevann?lat=…&lon=… og runder dem. Gir null når de mangler eller er
+ * utenfor Karmøy.
+ */
+export function lesPosisjon(url) {
+	const tall = (navn) => (/^-?\d{1,3}(\.\d{1,8})?$/.test(url.searchParams.get(navn) ?? "") ? Number(url.searchParams.get(navn)) : NaN);
+	const [lat, lon] = [tall("lat"), tall("lon")];
+	if (!(lat >= OMRÅDE.sør && lat <= OMRÅDE.nord && lon >= OMRÅDE.vest && lon <= OMRÅDE.øst)) return null;
+	return { lat: lat.toFixed(POSISJON_DESIMALER), lon: lon.toFixed(POSISJON_DESIMALER) };
+}
+
+/** Adressen til Kartverket for flo og fjære ved posisjonen, for døgnene rundt `nå`. */
+export function tidevannKilde({ lat, lon }, nå = new Date()) {
+	const midnatt = Date.UTC(nå.getUTCFullYear(), nå.getUTCMonth(), nå.getUTCDate());
+	const tid = (ms) => new Date(ms).toISOString().slice(0, 16);
+	const q = new URLSearchParams({
+		tide_request: "locationdata",
+		lat,
+		lon,
+		datatype: "TAB",
+		refcode: "CD",
+		lang: "nb",
+		fromtime: tid(midnatt - TIDEVANN_FØR_DØGN * DØGN_MS),
+		totime: tid(midnatt + TIDEVANN_ETTER_DØGN * DØGN_MS),
+		tzone: "0",
+	});
+	return `${TIDEVANN_URL}?${q}`;
+}
+
+// ---------- Forespørselen ----------
+
+const feil = (tekst, status) => new Response(tekst, { status, headers: { "Cache-Control": "no-store" } });
+
+/**
+ * Henter `kildeUrl` og lagrer svaret under `nøkkel` i `levetid` sekunder. Bare svar med innholdstypen
+ * som begynner på `type`, lagres og sendes videre.
+ */
+async function mellomlagret({ nøkkel, kildeUrl, levetid, type }, { cache, ventPå = () => {}, hent = fetch }) {
+	const forespørsel = new Request(nøkkel);
+	const lagret = await cache?.match(forespørsel);
+	if (lagret) return lagret;
+	let svar;
+	try {
+		svar = await hent(kildeUrl, { signal: AbortSignal.timeout(TIDSFRIST_MS) });
+	} catch {
+		return feil("Kilden svarer ikke.", 502);
+	}
+	const fikk = svar.headers.get("Content-Type") ?? "";
+	if (!svar.ok || !fikk.includes(type)) return feil("Kilden ga ikke et gyldig svar.", 502);
+	const ut = new Response(svar.body, { status: 200, headers: { "Content-Type": fikk, "Cache-Control": `public, max-age=${levetid}` } });
+	if (cache) ventPå(cache.put(forespørsel, ut.clone()));
+	return ut;
+}
+
+/**
+ * Svarer på GET /api/vaer og GET /api/tidevann, eller gir null for andre adresser. `cache` er
+ * Cloudflares hurtigbuffer (caches.default), `ventPå` er ctx.waitUntil; begge kan byttes ut i testene.
+ * @param {Request} request
+ * @param {{ cache?: Cache, ventPå?: (p: Promise<unknown>) => void, hent?: typeof fetch, nå?: Date }} [valg]
+ * @returns {Promise<Response | null>}
+ */
+export async function svarVær(request, valg = {}) {
+	const url = new URL(request.url);
+	if (url.pathname !== "/api/vaer" && url.pathname !== "/api/tidevann") return null;
+	if (request.method !== "GET") return feil("Bare GET.", 405);
+	if (url.pathname === "/api/vaer") {
+		return mellomlagret({ nøkkel: `${url.origin}/api/vaer`, kildeUrl: værKilde(), levetid: VÆR_LEVETID_S, type: "json" }, valg);
+	}
+	const posisjon = lesPosisjon(url);
+	if (!posisjon) return feil("Posisjonen mangler eller er utenfor Karmøy.", 400);
+	const nå = valg.nå ?? new Date();
+	// Dagen er med i nøkkelen, så et svar fra i går aldri brukes i dag
+	const nøkkel = `${url.origin}/api/tidevann/${posisjon.lat}/${posisjon.lon}/${nå.toISOString().slice(0, 10)}`;
+	return mellomlagret({ nøkkel, kildeUrl: tidevannKilde(posisjon, nå), levetid: TIDEVANN_LEVETID_S, type: "xml" }, valg);
+}

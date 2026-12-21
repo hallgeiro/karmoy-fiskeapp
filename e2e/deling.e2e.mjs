@@ -224,3 +224,31 @@ test("felles toppliste: bli med med kallenavn, tallet følger topptellingen, og 
 	await expect(page.locator("#logg-content [data-toppliste] summary")).toHaveText("Bli med på topplisten …");
 	expect(await page.evaluate(() => localStorage.getItem("topplisteMeg"))).toBeNull();
 });
+
+test("vær og flo hentes fra appens egen server", async ({ page }) => {
+	const spurt = [];
+	page.on("request", (r) => /\/api\/(vaer|tidevann)|open-meteo|vannstand\.kartverket/.test(r.url()) && spurt.push(new URL(r.url())));
+	await page.goto("/#sjo-27");
+	await ventPåVann(page);
+	await expect(page.locator("#sheet-content .tidevann li").first()).toBeVisible();
+	await page.click("#nav-fisketider");
+	await expect(page.locator(".ft-tabell tbody tr").first()).toContainText("Vind 6 m/s fra SV");
+	expect(spurt.map((u) => u.pathname).sort()).toEqual(["/api/tidevann", "/api/vaer"]);
+	expect(spurt.find((u) => u.pathname === "/api/tidevann").searchParams.get("lat")).toMatch(/^59\.\d+$/);
+});
+
+test("vær og flo hentes rett fra kilden når appens egen server ikke svarer", async ({ page }) => {
+	const spurt = [];
+	page.on("request", (r) => /open-meteo|vannstand\.kartverket/.test(r.url()) && spurt.push(new URL(r.url()).hostname));
+	await page.route("**/api/vaer", (r) => r.abort());
+	await page.route("**/api/tidevann*", (r) => r.abort());
+	await page.goto("/#sjo-27");
+	await ventPåVann(page);
+	await expect(page.locator("#sheet-content .tidevann li").first()).toBeVisible();
+	await page.click("#nav-fisketider");
+	await expect(page.locator(".ft-tabell tbody tr").first()).toContainText("Vind 6 m/s fra SV");
+	expect(spurt.sort()).toEqual(["api.open-meteo.com", "vannstand.kartverket.no"]);
+	// Nettleseren skriver de to avbrutte kallene i konsollen; det er ventet her, alt annet er feil
+	expect(feil.filter((f) => !f.startsWith("Failed to load resource"))).toEqual([]);
+	feil.length = 0;
+});
