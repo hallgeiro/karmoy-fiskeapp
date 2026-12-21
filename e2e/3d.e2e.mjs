@@ -62,6 +62,13 @@ test("3D viser rutevalget som er valgt i kartet og flyr veien", async ({ page })
 	await expect(page.locator("#rute3d")).toContainText("Fra nord", { timeout: 60000 });
 	await expect(page.locator("#annen-rute")).toHaveText("Annen rute (2/2)");
 	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
+	// Stopp underveis: knappen blir «Fortsett» og flyturen går videre derfra (eieren 2026-12-21)
+	await expect(page.locator("#flyr-tekst")).toHaveText("Stopp «Fly veien»", { timeout: 60000 });
+	await page.click("#stopp-flyging");
+	await expect(page.locator("#fly-veien")).toBeVisible();
+	await expect(page.locator("#fly-veien")).toHaveText("Fortsett");
+	await page.click("#fly-veien");
+	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("3D viser en tur fra turlista med navn og hele ruta", async ({ page }) => {

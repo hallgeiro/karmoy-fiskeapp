@@ -18,6 +18,7 @@ import { lastSjøplasser } from "/sjofiske.js";
 import { TUR_FARGE, TUR_KANT, forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteLinje, ruteNr, turNavn, turSomGeojson } from "/turer.js";
 import { TOPP_BESØKT_FARGE, TOPP_FARGE, TOPP_MIN_ZOOM, lastTopper, toppTekst, topperSomGeojson, visTopperValgt } from "/topper.js";
 import { lagTerrengFlis } from "/terreng.js";
+import { fliserLangs, lagFlisKø } from "/flislast.js";
 import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, GLITTER_TID_MAKS, GLITTER_TID_MIN, GLITTER_VENT_MAKS, glitterSkala, måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
@@ -620,6 +621,31 @@ const VEI_ZOOM = 15.2;
  * ikke begynner rutete og uklar (eieren 2026-12-21). Går nettet tregt, flyr det likevel etter så lang tid.
  */
 const VEI_VENT_MAKS_MS = 12000;
+/**
+ * Kartbildene «Fly veien» henter på forhånd (flislast.js), som rektangler i kameraets retning målt i
+ * meter fra punktet kameraet ser på. Tallene er målt i kartet med kameraet som i flyturen (zoom 15,2
+ * og 62° på mobil, nettbrett og bred skjerm): de fineste bildene ligger mellom kameraet og punktet,
+ * de grovere mot horisonten. `side` gjelder 1400 px bredde og krympes på smalere skjermer.
+ */
+const VEI_FLYFOTO_SONER = [
+	{ z: 13, bak: -2300, fram: 9100, side: 5200 },
+	{ z: 14, bak: 200, fram: 7900, side: 4400 },
+	{ z: 15, bak: 900, fram: 4300, side: 2000 },
+	{ z: 16, bak: 800, fram: 3300, side: 2400 },
+	{ z: 17, bak: 2100, fram: 0, side: 800 },
+];
+const VEI_TERRENG_SONER = [
+	{ z: 12, bak: 1500, fram: 10800, side: 6200 },
+	{ z: 13, bak: 700, fram: 7200, side: 4900 },
+	{ z: 14, bak: 1600, fram: 3300, side: 2700 },
+	{ z: 15, bak: 2100, fram: 1000, side: 1300 },
+];
+const VEI_SONE_BREDDE_PX = 1400;
+const VEI_SONE_MIN = 0.4;
+const VEI_SONE_MAKS = 1.2;
+/** Så mange steg (à VEI_STEG_M) foran kameraet hentes kartbildene, og så mange hentes samtidig. */
+const VEI_HENT_STEG_FRAM = 10;
+const VEI_HENT_SAMTIDIG = 4;
 const MELDING_MS = 9000;
 /**
  * Veien i 3D: dempet rosa og tynnere enn i kartet, så flyfotoet synes rundt den (eieren 2026-12-18).
@@ -649,6 +675,7 @@ function visVeiValg() {
 	const { valg, nr } = vei;
 	const rute = vei.rute ?? gåturRute;
 	$("#fly-veien").hidden = !rute;
+	visFlyKnapp();
 	$("#skjul-veien").hidden = !rute;
 	$("#annen-rute").hidden = valg.length < 2;
 	$("#annen-rute").textContent = `Annen rute (${nr + 1}/${valg.length})`;
@@ -700,35 +727,79 @@ function veiFra(kilde) {
 }
 
 /**
+ * Der «Fly veien» ble stoppet: ruta og steget kameraet var på vei mot. Neste trykk fortsetter derfra
+ * («Fortsett», eieren 2026-12-21) så lenge samme rute vises; en ny rute begynner fra starten.
+ */
+let veiPause = null;
+/** Ruta som flys og steget kameraet er på vei mot mens «Fly veien» går. */
+let veiFlyRute = null;
+let veiSteg = 0;
+/** Henter kartbilder og høyder litt foran kameraet mens «Fly veien» går (flislast.js). */
+let veiKøer = [];
+
+/** Teksten på «Fly veien»-knappen: «Stopp» i lufta, «Fortsett» etter en stopp underveis. */
+function visFlyKnapp() {
+	const rute = vei.rute ?? gåturRute;
+	let tekst = "Fly veien";
+	if (flyrVeien()) tekst = "Stopp";
+	else if (rute && veiPause?.rute === rute) tekst = "Fortsett";
+	$("#fly-veien").textContent = tekst;
+}
+
+/**
+ * Køene som henter flyfoto og høyder langs `p` før kameraet kommer dit. Flyfotoet hentes med samme
+ * adresse som kartet bruker, så det ligger i nettleserens hurtigbuffer når kartet ber om det.
+ */
+function lagVeiKøer(p, kurs) {
+	const skala = Math.max(VEI_SONE_MIN, Math.min(VEI_SONE_MAKS, window.innerWidth / VEI_SONE_BREDDE_PX));
+	const soner = (liste) => liste.map((s) => ({ ...s, side: s.side * skala }));
+	const foto = (f) => fetch(ESRI_FLYFOTO_URL.replace("{z}", f.z).replace("{x}", f.x).replace("{y}", f.y)).then((svar) => svar.arrayBuffer());
+	return [
+		lagFlisKø(fliserLangs(p, kurs, soner(VEI_FLYFOTO_SONER)), foto, VEI_HENT_SAMTIDIG),
+		lagFlisKø(fliserLangs(p, kurs, soner(VEI_TERRENG_SONER)), (f) => lagTerrengFlis(TERRENG_URL, f.z, f.x, f.y), VEI_HENT_SAMTIDIG),
+	];
+}
+
+/**
  * «Fly veien»: kameraet følger veien i jevne steg (easeTo, lineært) og ser litt fram langs den,
- * så det siste stykket i terrenget og ender over vannet. Farten følger fartsvalget.
+ * så det siste stykket i terrenget og ender over vannet. Farten følger fartsvalget. Etter en stopp
+ * underveis fortsetter den fra der den stoppet.
  */
 function startVeiFly() {
 	const rute = vei.rute ?? gåturRute;
 	if (!rute) return;
 	stoppFly();
 	$("#fly-veien").setAttribute("aria-pressed", "true");
-	$("#fly-veien").textContent = "Stopp";
+	visFlyKnapp();
 	const runde = ++veiRunde;
 	const p = jevnePunkter(heleLinja(rute), VEI_STEG_M);
 	const kurs = mykKurs(hovedKurs(p, VEI_SE_FRAM, VEI_SNU_GRADER), VEI_SVING_STEG);
-	let i = 0;
+	// Fortsett fra punktet kameraet sist passerte, eller begynn fra starten
+	let i = veiPause?.rute === rute ? Math.min(Math.max(veiPause.steg - 1, 0), p.length - 1) : 0;
+	veiPause = null;
+	veiFlyRute = rute;
+	veiSteg = i;
+	veiKøer = lagVeiKøer(p, kurs);
+	const hentFram = () => veiKøer.forEach((kø) => kø.fram(i + VEI_HENT_STEG_FRAM));
+	hentFram();
 	// Ingen venting underveis: kartbildene lastes nesten alltid mens kameraet beveger seg, så det
 	// stoppet ved hvert steg og gikk i rykk og napp (eieren 2026-12-21)
 	const neste = () => {
 		if (runde !== veiRunde) return;
 		i++;
+		veiSteg = i;
 		if (i >= p.length) {
 			// Framme: fortsett med «Fly rundt» rundt vannet til brukeren trykker Stopp (eieren 2026-12-17)
-			stoppVeiFly();
+			stoppVeiFly({ framme: true });
 			startFly({ zoom: NÆRBILDE.zoom });
 			return;
 		}
+		hentFram();
 		const meter = avstandM({ lng: p[i - 1][0], lat: p[i - 1][1] }, { lng: p[i][0], lat: p[i][1] });
 		kart.easeTo({ center: p[i], bearing: kurs[i], duration: (meter / FART[fart].veiMps) * 1000, easing: (t) => t });
 		kart.once("moveend", neste);
 	};
-	kart.easeTo({ center: p[0], zoom: VEI_ZOOM, pitch: FLY_PITCH, bearing: kurs[0], duration: FLY_TIL_MS });
+	kart.easeTo({ center: p[i], zoom: VEI_ZOOM, pitch: FLY_PITCH, bearing: kurs[i], duration: FLY_TIL_MS });
 	kart.once("moveend", async () => {
 		if (runde !== veiRunde) return;
 		lasterKartet = true;
@@ -764,12 +835,23 @@ function ventPåKartbildene(maksMs) {
 	});
 }
 
-function stoppVeiFly() {
+/**
+ * Stopper «Fly veien». Underveis huskes stedet, og valgene for veien åpnes så «Fortsett» synes;
+ * `framme` er sann når turen er ferdig, og da begynner neste tur fra starten.
+ */
+function stoppVeiFly({ framme = false } = {}) {
 	if (!flyrVeien()) return;
 	$("#fly-veien").setAttribute("aria-pressed", "false");
-	$("#fly-veien").textContent = "Fly veien";
+	veiPause = !framme && veiSteg > 0 ? { rute: veiFlyRute, steg: veiSteg } : null;
+	if (veiPause) {
+		$("#vei-knapp").setAttribute("aria-expanded", "true");
+		$("#vei-valg").hidden = false;
+	}
+	visFlyKnapp();
 	veiRunde++;
 	lasterKartet = false;
+	veiKøer.forEach((kø) => kø.stopp());
+	veiKøer = [];
 	kart.stop();
 	visPanel();
 }

@@ -11,8 +11,11 @@ const TERRARIUM_FORSKYVNING = 32768;
 /** Et punkt under denne høyden (meter) som også ligger så mye under naboene, regnes som feil. */
 const FEIL_UNDER_M = -50;
 const FEIL_SPRANG_M = 50;
-/** Så mange ferdige fliser huskes (terrenget og skyggeleggingen ber om de samme flisene). */
-const HUSK_FLISER = 64;
+/**
+ * Så mange ferdige fliser huskes (terrenget og skyggeleggingen ber om de samme flisene, og «Fly veien»
+ * henter høydene litt foran kameraet, se flislast.js).
+ */
+const HUSK_FLISER = 256;
 
 // ---------- Terrarium-format ----------
 /** Høydene (meter) i en Terrarium-flis gitt som RGBA-piksler. */
