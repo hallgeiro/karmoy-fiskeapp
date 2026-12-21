@@ -84,6 +84,7 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 | `POST /api/tur`, `GET /api/turer` | En tur fra «Mine turer»: navn, punktenes navn og posisjon, linja, km. Fra eierens enhet (nøkkelen fra godkjenningssiden ligger i `localStorage`) sendes alle egne turer automatisk og godkjennes med en gang; samme navn og linje blir ikke to turer (eieren 2026-12-21). |
 | `POST /api/telling` | Telling av bruk: `start`, `vann`, `sjo`, `tur` eller `3d`, med stedets eller turens id. Ingen id for personen, ingen IP eller informasjonskapsler; ikke når nettleseren har «Do Not Track» eller «Global Privacy Control» på. 300 per IP per døgn, slettes etter 400 dager. |
 | `GET /api/admin/statistikk` | Telling per dag siste 30 dager og de mest åpnede stedene, bare for eieren (nøkkel). |
+| `POST /api/admin/slett-tur` | Eieren slettet en egen tur i appen: den delte kopien (samme navn og linje) slettes. Uten nett ligger slettingen i kø i `localStorage` (`eierSlettedeTurer`). |
 | `GET /api/admin/venter`, `POST /api/admin/vurder` | Eierens godkjenningsside `godkjenn.html`, med nøkkelen `ADMIN_NOKKEL` (Bearer). |
 
 - **Godkjenning:** en art godkjennes per sted én gang (tabellen `stedsarter`); nye meldinger av

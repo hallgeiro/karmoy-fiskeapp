@@ -8,7 +8,16 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (rettinger, statistikk, eierens turer)
+## Start her neste sesjon: Oppsummering 2026-12-21 (sletting av eierens delte turer)
+
+**Live:** PR #120 (v1.0.351): rettinger, statistikk og eierens turer for alle. **Bekreftet:** eieren la
+inn nøkkelen på mobilen, og to turer kom inn som delt (sett i `/api/turer`). Eieren laget
+«Speiderplassen» på nytt og slettet den gamle, men den gamle ble stående delt; den er skjult på serveren
+(id 2 satt til `avvist` via D1). **Denne grenen (v1.0.357):** sletting av en egen tur på eierens enhet
+sletter også den delte kopien (`POST /api/admin/slett-tur`, kø uten nett). Testet: vitest og Playwright.
+**Ikke bekreftet av eieren, ikke testet på telefon.** Neste: E felles toppliste.
+
+## Tidligere 2026-12-21: rettinger, statistikk, eierens turer
 
 **Claude: si dette til Hallgeir først, kort.** PR #120 (v1.0.350) har tre ting: «Meld feil eller
 mangel» (rettinger, godkjennes på `/godkjenn.html`), statistikk for eieren (`/api/telling`,

@@ -192,6 +192,16 @@ describe("turer", () => {
 		expect((await (await kall(env, "POST", "/api/tur", { ...TUR, navn: "Annen" }, { nøkkel: "feil" })).json()).status).toBe("venter");
 	});
 
+	it("når eieren sletter en egen tur, forsvinner den delte kopien; andre kan ikke slette", async () => {
+		const env = lagEnv();
+		await kall(env, "POST", "/api/tur", TUR, { nøkkel: NØKKEL });
+		const slett = { navn: TUR.navn, linje: TUR.linje };
+		expect((await kall(env, "POST", "/api/admin/slett-tur", slett, { nøkkel: "feil" })).status).toBe(401);
+		expect((await (await kall(env, "GET", "/api/turer")).json()).turer).toHaveLength(1);
+		expect(await (await kall(env, "POST", "/api/admin/slett-tur", slett, { nøkkel: NØKKEL })).json()).toMatchObject({ ok: true, slettet: 1 });
+		expect((await (await kall(env, "GET", "/api/turer")).json()).turer).toEqual([]);
+	});
+
 	it("gir 400 med forklaring for ugyldige turer", async () => {
 		const res = await kall(lagEnv(), "POST", "/api/tur", { ...TUR, punkter: [] });
 		expect(res.status).toBe(400);
