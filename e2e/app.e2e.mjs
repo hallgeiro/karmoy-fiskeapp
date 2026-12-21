@@ -34,7 +34,11 @@ test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ p
 	await expect(page.locator("#sheet-content .actions")).not.toContainText("Veibeskrivelse");
 	await expect(page.locator("#sheet-content .kjor-lenke a")).toHaveAttribute("href", /google\.com\/maps\/dir\/\?api=1&destination=[\d.]+,[\d.]+&travelmode=driving$/);
 	// Veivalget står rett under stedsnavnet, og «Gode tider» under fiskene i Info-fanen (eieren 2026-12-21)
-	await expect(page.locator("#sheet-content h2 + .vei-valg")).toBeVisible();
+	await expect(page.locator("#sheet-content .ark-tittel + .vei-valg")).toBeVisible();
+	// Knappene står på én linje, og 3D-knappen står ved navnet (eieren 2026-12-21)
+	const topper = await page.locator("#sheet-content .vei-valg .vei-knapper button").evaluateAll((k) => k.map((e) => Math.round(e.getBoundingClientRect().top)));
+	expect(new Set(topper).size).toBe(1);
+	await expect(page.locator("#sheet-content .ark-tittel a[data-se-3d]")).toHaveAttribute("href", new RegExp(`^/3d\\.html\\?vann=${BUADAL}`));
 	await expect(page.locator("#sheet-content .arter-blokk + .ft-kort")).toBeVisible();
 	await page.click("[data-vei-fra='sist']");
 	const boks = page.locator("#rute-boks");

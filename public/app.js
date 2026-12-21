@@ -74,16 +74,20 @@ const vei = lagVeivalg({
 	førStartvalg: () => lukkVann(),
 });
 
-/** Knappene «Vis veien hit» i infoboksen: fra posisjonen din, sist valgte sted eller et sted i kartet. */
+/**
+ * Knappene «Vis veien hit» i infoboksen: fra posisjonen din, sist valgte sted eller et sted i kartet.
+ * Tekstene er korte så alle (inntil fire) får plass på én linje på mobil (eieren 2026-12-21); den
+ * fulle teksten står i `aria-label` og `title`.
+ */
 function veiValgHtml(v) {
 	const sist = lesStartsted();
 	return `<section class="vei-valg" aria-label="Vis veien hit">
 		<h3>Vis veien hit</h3>
 		<div class="vei-knapper">
-			<button type="button" data-vei-fra="posisjon">Fra min posisjon</button>
-			${sist ? `<button type="button" data-vei-fra="sist">Fra sist valgte sted</button>` : ""}
-			<button type="button" data-vei-fra="kart">Velg sted i kartet</button>
-			${ruteVannId === v.id ? `<button type="button" class="sekundær" data-vei-skjul>Skjul veien</button>` : ""}
+			<button type="button" data-vei-fra="posisjon" aria-label="Fra min posisjon" title="Fra min posisjon">Fra meg</button>
+			${sist ? `<button type="button" data-vei-fra="sist" aria-label="Fra sist valgte sted" title="Fra sist valgte sted">Fra sist</button>` : ""}
+			<button type="button" data-vei-fra="kart" aria-label="Velg sted i kartet" title="Velg sted i kartet">Velg i kart</button>
+			${ruteVannId === v.id ? `<button type="button" class="sekundær" data-vei-skjul aria-label="Skjul veien" title="Skjul veien">Skjul</button>` : ""}
 		</div>
 		<p class="muted">Kjørerute fra Esri. Startstedet sendes til Esri for å regne ut veien.</p>
 	</section>`;

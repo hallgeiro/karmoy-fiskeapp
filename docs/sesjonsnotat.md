@@ -8,7 +8,19 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (Google som liten kjørelenke)
+## Start her neste sesjon: Oppsummering 2026-12-21 (veiknapper på én linje, 3D ved navnet)
+
+**Claude: si dette til Hallgeir først, kort.** PR #132 (v1.0.396) er slått sammen og lå live (versjon.json
+sjekket): «Vis veien hit» rett under stedsnavnet, Google som liten lenke, «Gode tider i dag» under fiskene
+i Info-fanen (eieren valgte det til slutt). Etterpå ba eieren om «alle knappene på en linje» (lest som
+knappene under «Vis veien hit»; tekstene er derfor korte: «Fra meg», «Fra sist», «Velg i kart», «Skjul»,
+full tekst i `aria-label`) og en liten 3D-knapp ved stedsnavnet (`knapp3dHtml` i `public/infoboks.js`;
+«Se i 3D» nederst er fjernet). PR-nummer og om den er live: se GitHub.
+
+**Testet:** vitest og Playwright grønne, Chromium 320, 390 og 1400 px lys uten konsollfeil; fire knapper
+får plass på én linje på 320 px. **Ikke testet:** telefon og iPad. **Ikke bekreftet av eieren.**
+
+## Tidligere 2026-12-21: Google som liten kjørelenke
 
 **Claude: si dette til Hallgeir først, kort.** Eieren spurte om vi trenger Googles veibeskrivelse når
 appen har sin egen, og sa ja til forslaget: appens «Vis veien hit» er hovedvalget («Fra min posisjon»
