@@ -4,16 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.326):
+- **2026.12.21** (v1.0.327):
   Kyststien Åkrasanden–Stavasanden går nå slik Hallgeir har tegnet den: fra Boden på stien rett sør
   langs jordene til Stavavegen (ikke om Søre Liknesveg og hovedveien), og rett over sanddynene ned til
   Stavasanden (ikke ned til veien og opp igjen). Turen er 3,3 km.
 
-- **2026.12.21** (v1.0.324):
   Turforslagene Martasetrå fra Vea og Dueglåp fra Langåker starter nå ved hovedveien (Vestre Karmøyveg),
-  der veien inn mot Vea og Taravika tar av, i stedet for midt i garden. Lengdene er regnet på nytt:
-  Martasetrå 4,3 km én vei (DNTs 6,1 km er regnet fra garden Vea og vises ikke lenger som oppgitt
-  lengde) og Dueglåp 2,6 km rundtur.
+  der veien inn mot Vea og Taravika tar av, i stedet for midt i garden. Martasetrå går dessuten rett
+  sør på stien uten avstikkerne ned til Aureivatnet og Søre Brekkevatnet, slik Hallgeir har tegnet den.
+  Lengdene er regnet på nytt: Martasetrå 3,2 km én vei (DNTs 6,1 km er regnet fra garden Vea og vises
+  ikke lenger som oppgitt lengde) og Dueglåp 2,6 km rundtur.
 
   Lukker du en tur (× eller Esc), kommer du tilbake til turlista i stedet for helt ut til kartet.
 

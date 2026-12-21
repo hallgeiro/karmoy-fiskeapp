@@ -76,7 +76,7 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
   (punkter, linje, km, kilde, beskrivelse, oppgitt lengde).
 - I turlista mellom dine turer og Kartverkets, med dobbel ring. Infoboksen sier «Ca. 6 km én vei ·
   oppgitt 6,1 km» og under «Om traseen og kilden» at traseen er regnet av appen og kan avvike.
-- Med nå: Martasetrå fra Vea (4,3 km fra hovedveien; DNT oppgir 6,1 km fra garden Vea), Dalsvatnet fra
+- Med nå: Martasetrå fra Vea (3,2 km fra hovedveien rett sør på stien, uten avstikkere til vannene; DNT oppgir 6,1 km fra garden Vea), Dalsvatnet fra
   Burmavegen (1,4 km, DNT 1,1), Søre Sålefjell fra Sørstokke (2,5 km én vei; oppgitt 6,3 km tur/retur),
   Dueglåp fra Langåker (2,6 km rundtur om Taravika fra hovedveien) og kyststien Åkrasanden–Stavasanden (3,3 km).
 - Start ved hovedveien (eieren 2026-12-21: «Langåker er ikke et punkt men et sted»): Martasetrå og

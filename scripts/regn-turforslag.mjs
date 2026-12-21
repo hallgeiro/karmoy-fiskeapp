@@ -58,10 +58,11 @@ const TURER = [
 		id: "martasetra-fra-vea",
 		navn: "Martasetrå fra Vea",
 		kilde: "dnt",
-		beskrivelse: "Fra hovedveien (Vestre Karmøyveg) ved Vea på grusvei til gapahuken Veabu ved Aureivatnet, så sti forbi Tistreidemningen til Martasetrå ved Søre Brekkevatnet. DNT oppgir 6,1 km regnet fra Vea.",
+		beskrivelse: "Fra hovedveien (Vestre Karmøyveg) ved Vea på grusvei og sti sørover mellom Aureivatnet og Søre Brekkevatnet til Martasetrå. DNT oppgir 6,1 km regnet fra Vea.",
 		// DNTs 6,1 km er regnet fra garden Vea; turen starter nå ved hovedveien, så lengden regnes på nytt (eieren 2026-12-21)
 		oppgitt: null,
-		steder: [VEA_HOVEDVEI, { navn: "Aureivatnet", vann: true }, { navn: "Søre Brekkevatnet", vann: true }, { navn: "Martasetrå" }],
+		// Rett sør på stien uten avstikkere ned til vannkantene (eierens grønne strek, 2026-12-21)
+		steder: [VEA_HOVEDVEI, { navn: "Martasetrå" }],
 	},
 	{
 		id: "dalsvatnet-fra-burmavegen",

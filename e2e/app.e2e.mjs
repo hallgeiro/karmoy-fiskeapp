@@ -74,7 +74,7 @@ test("turer: ingen i kartet før du velger en i turlista, så bare den", async (
 	await expect(page.locator("#turliste-content [data-forslag]")).toHaveCount(5);
 	await page.click("#turliste-content [data-forslag='martasetra-fra-vea']");
 	await expect(page.locator("#sheet-content h2")).toHaveText("Martasetrå fra Vea");
-	await expect(page.locator("#sheet-content .tur-fakta")).toContainText("Ca. 4,3 km én vei");
+	await expect(page.locator("#sheet-content .tur-fakta")).toContainText("Ca. 3,2 km én vei");
 	await expect(turstreker).toHaveCount(1);
 	expect(page.url()).toContain("#forslag-martasetra-fra-vea");
 	// Fra 3D («tilbake») åpnes turen direkte
