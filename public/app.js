@@ -5,6 +5,7 @@ import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc, visDato } from "/felles.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
+import { hentOverføring, lesKode, sendOverføring, slettOverføring } from "/overforing.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
@@ -15,7 +16,7 @@ import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, oppdaterToppliste, rettingerHtml, slettDeltTur, startDeling, tell, topplisteMeg } from "/deling.js";
 import { reglerHtml } from "/regler.js";
-import { eksporterBackup, importerBackup } from "/backup.js";
+import { eksporterBackup, importerBackup, lagBackup } from "/backup.js";
 import { artListeHtml, artMenyTittel, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
@@ -1495,6 +1496,76 @@ document.addEventListener("click", (e) => {
 			.finally(() => (knapp.disabled = false));
 	}
 });
+// ---------- Flytt til ny telefon (overforing.js) ----------
+
+/** Dialogen «Flytt til ny telefon»: send loggen herfra med en kode, eller hent den hit med koden. */
+function åpneOverføring() {
+	$("#skjema-innhold").innerHTML = `<div class="skjema overforing">
+		<h2>Flytt til ny telefon</h2>
+		<p class="muted">Loggen og bildene krypteres på denne telefonen før de sendes, med en kode som bare vises her. Serveren kan ikke lese dem. Kopien slettes når den nye telefonen har hentet den, og uansett etter 24 timer.</p>
+		<h3>På den gamle telefonen</h3>
+		<div data-overforing-send>
+			<button type="button" class="knapp-stor" data-send-overforing>Lag kode og send loggen</button>
+		</div>
+		<h3>På den nye telefonen</h3>
+		<label class="felt">Koden fra den gamle telefonen
+			<input name="kode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20">
+		</label>
+		<button type="button" class="knapp-stor sekundær" data-hent-overforing>Hent loggen hit</button>
+		<p class="skjema-feil" role="alert" hidden></p>
+		<div class="skjema-knapper"><button type="button" data-avbryt class="sekundær">Lukk</button></div>
+	</div>`;
+	$("#skjema").showModal();
+	const boks = $("#skjema .overforing");
+	const visFeil = (tekst) => {
+		$(".skjema-feil", boks).textContent = tekst;
+		$(".skjema-feil", boks).hidden = !tekst;
+	};
+	$("[data-avbryt]", boks).addEventListener("click", () => $("#skjema").close());
+
+	$("[data-send-overforing]", boks).addEventListener("click", async (e) => {
+		const knapp = e.currentTarget;
+		knapp.disabled = true;
+		knapp.textContent = "Krypterer og sender …";
+		visFeil("");
+		try {
+			const { blob, innhold } = await lagBackup();
+			const { kode, utløper } = await sendOverføring(blob);
+			const til = new Date(utløper).toLocaleString("nb", { weekday: "long", hour: "2-digit", minute: "2-digit" });
+			$("[data-overforing-send]", boks).innerHTML = `<p>Skriv denne koden på den nye telefonen:</p>
+				<p class="overforing-kode" data-kode>${esc(kode)}</p>
+				<p class="muted">Sendt: ${esc(innhold)}. Koden virker til ${esc(til)} og vises ikke igjen når du lukker dette vinduet. Loggen blir liggende på denne telefonen også.</p>`;
+		} catch (err) {
+			visFeil(err.message);
+			knapp.disabled = false;
+			knapp.textContent = "Lag kode og send loggen";
+		}
+	});
+
+	$("[data-hent-overforing]", boks).addEventListener("click", async (e) => {
+		const knapp = e.currentTarget;
+		const kode = lesKode($("[name=kode]", boks).value);
+		if (!kode) return visFeil("Koden har tolv tegn, f.eks. K7QM-2XRA-9HTP.");
+		knapp.disabled = true;
+		knapp.textContent = "Henter …";
+		visFeil("");
+		try {
+			const zip = await hentOverføring(kode);
+			// importerBackup spør før noe erstattes; kopien slettes først når loggen er på plass
+			if (await importerBackup(zip, { toast, påEndring })) {
+				await slettOverføring(kode);
+				$("#skjema").close();
+			}
+		} catch (err) {
+			visFeil(err.message);
+		}
+		knapp.disabled = false;
+		knapp.textContent = "Hent loggen hit";
+	});
+}
+
+document.addEventListener("click", (e) => e.target.closest("[data-overforing]") && åpneOverføring());
+
 document.addEventListener("change", (e) => {
 	if (!e.target.matches("[data-importer]") || !e.target.files[0]) return;
 	importerBackup(e.target.files[0], { toast, påEndring }).catch((err) => toast(`Gjenoppretting feilet: ${err.message}`, 8000));
