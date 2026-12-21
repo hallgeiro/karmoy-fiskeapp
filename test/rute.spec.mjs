@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs } from "../public/rute.js";
+import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs, mykKurs } from "../public/rute.js";
 
 // Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
 const SVAR = {
@@ -254,3 +254,20 @@ describe("rute", () => {
 	});
 });
 
+describe("mykKurs", () => {
+	it("fordeler en brå sving over flere steg", () => {
+		const kurs = mykKurs([0, 0, 0, 0, 90, 90, 90, 90], 2);
+		expect(kurs[0]).toBe(0);
+		expect(kurs.at(-1)).toBe(90);
+		for (let i = 1; i < kurs.length; i++) {
+			expect(kurs[i]).toBeGreaterThanOrEqual(kurs[i - 1]);
+			expect(kurs[i] - kurs[i - 1]).toBeLessThanOrEqual(90 / 5 + 1e-9);
+		}
+	});
+
+	it("svinger den korteste veien forbi nord", () => {
+		const kurs = mykKurs([350, 350, 350, 10, 10, 10], 1);
+		expect(kurs[2]).toBeCloseTo(356.667, 2);
+		expect(kurs[3]).toBeCloseTo(3.333, 2);
+	});
+});
