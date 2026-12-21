@@ -4,10 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.373):
+- **2026.12.21** (v1.0.377):
   Artsmenyen under fiskeikonet heter nå «Arter sjø» når bare sjøfiske er valgt, «Arter ferskvann»
   når bare ferskvannsfiske er valgt, og «Alle arter» når begge er på. Før sto det «Fiskearter Alle»
   uansett. Velger du arter, står de etter tittelen som før.
+
+- **2026.12.21** (v1.0.373):
   Felles toppliste i Min logg, under «Topper du har vært på»: se hvem som har vært på flest topper, og
   bli med selv med et kallenavn du velger. Bare kallenavnet og antall topper sendes, ikke hvilke
   topper, når eller hvor du er. Appens eier godkjenner kallenavnet før det vises, tallet følger
