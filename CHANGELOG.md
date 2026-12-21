@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.375):
+  Værvarselet og flo og fjære hentes nå via appens egen server, som deler samme svar mellom alle i en
+  kort stund (været i 15 minutter, tidevannet i 6 timer). Du merker ingen forskjell, men færre kall går
+  til Open-Meteo og Kartverket. Svarer ikke serveren, henter appen rett fra kilden som før.
+
 - **2026.12.21** (v1.0.373):
   Felles toppliste i Min logg, under «Topper du har vært på»: se hvem som har vært på flest topper, og
   bli med selv med et kallenavn du velger. Bare kallenavnet og antall topper sendes, ikke hvilke
