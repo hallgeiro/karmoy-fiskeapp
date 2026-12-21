@@ -21,7 +21,6 @@ vist når «Sjøfiske fra land» var på (`medArter`); nå vises de alltid. PR #
 **Testet:** vitest og Playwright grønne, Chromium 320, 390 og 1400 px lys uten konsollfeil; fire knapper
 får plass på én linje på 320 px. **Ikke testet:** telefon og iPad. **Ikke bekreftet av eieren.**
 
-## Tidligere 2026-12-21: Google som liten kjørelenke
 ## Start her neste sesjon: Oppsummering 2026-12-21 (stedsnavn på punktene i egne turer)
 
 **Claude: si dette til Hallgeir først, kort.** Punktene i «Lag egen tur» får navn fra Kartverkets
