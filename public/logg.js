@@ -877,6 +877,7 @@ export async function visMinLogg() {
 			<div class="logg-knapper">
 				<button type="button" class="knapp-stor sekundær" data-eksporter>⬇ Eksporter backup (.zip)</button>
 				<label class="knapp-stor sekundær filknapp">⬆ Gjenopprett fra backup<input type="file" accept=".zip,application/zip" data-importer hidden></label>
+				<button type="button" class="knapp-stor sekundær" data-overforing>📲 Flytt til ny telefon</button>
 			</div>
 			<p class="muted lagring-info"></p>
 			<h3>Varig lagring</h3>
