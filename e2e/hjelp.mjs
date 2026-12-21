@@ -43,8 +43,9 @@ export function falskVarsel() {
 /** Tidevann på Kartverkets form: flo og fjære hver sjette time fra nå, rundt 30 cm forskjell. */
 function falskTidevann() {
 	const nå = Date.now();
-	const nivå = Array.from({ length: 8 }, (_, i) => {
-		const tid = new Date(nå + (i * 6 + 1) * 3600 * 1000).toISOString().slice(0, 19) + "+00:00";
+	// Fra elleve timer siden, som kilden (døgnet før er med): da er det tider i dag også sent på kvelden
+	const nivå = Array.from({ length: 10 }, (_, i) => {
+		const tid = new Date(nå + (i * 6 - 11) * 3600 * 1000).toISOString().slice(0, 19) + "+00:00";
 		return `<waterlevel value="${i % 2 ? 66 : 94}" time="${tid}" flag="${i % 2 ? "low" : "high"}"/>`;
 	});
 	return `<tide><locationdata><location name="Stavanger" descr="Fra Stavanger"/><data type="prediction" unit="cm">${nivå.join("")}</data></locationdata></tide>`;
