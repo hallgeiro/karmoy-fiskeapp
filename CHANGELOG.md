@@ -4,6 +4,19 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.403):
+  «Fly veien» i 3D henter nå kartbildene langs veien foran kameraet, så bakken er skarp når kameraet
+  kommer dit. Før ba kartet om hvert bilde først i det det skulle vises, og i fart kom det for sent:
+  bakken ble uklar eller tom («grå ruter underveis»). Går nettet tregt, sakker kameraet farten til
+  bildene er hentet, i stedet for å fly over tomme ruter.
+
+  Kameraet følger veien i én jevn bevegelse med myke svinger. Før gikk det i rette steg på 150 meter
+  med en liten stans mellom hvert. Om dagen lager appen heller ikke lenger nattlys-bildene, som ikke
+  synes i dagslys og tok tid mens kameraet fløy.
+
+  Stopper du «Fly veien» underveis, står det «Fortsett» i panelet. Den flyr videre derfra du stoppet;
+  «Fly veien» under «Veien» begynner fra starten som før.
+
 - **2026.12.21** (v1.0.401):
   Flytt til ny telefon: under «Backup» i Min logg kan du sende loggen og bildene til en ny telefon med
   en kode. Den gamle telefonen krypterer alt før det sendes og viser en kode på tolv tegn; på den nye

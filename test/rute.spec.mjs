@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs, mykKurs } from "../public/rute.js";
+import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs, mykKurs, banePunkt, kursVed } from "../public/rute.js";
 
 // Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
 const SVAR = {
@@ -269,5 +269,53 @@ describe("mykKurs", () => {
 		const kurs = mykKurs([350, 350, 350, 10, 10, 10], 1);
 		expect(kurs[2]).toBeCloseTo(356.667, 2);
 		expect(kurs[3]).toBeCloseTo(3.333, 2);
+	});
+});
+
+describe("banePunkt", () => {
+	const punkter = [[5.0, 59.0], [5.01, 59.0], [5.01, 59.01], [5.02, 59.01]];
+
+	it("går gjennom punktene", () => {
+		punkter.forEach((p, i) => {
+			const [lng, lat] = banePunkt(punkter, i);
+			expect(lng).toBeCloseTo(p[0], 9);
+			expect(lat).toBeCloseTo(p[1], 9);
+		});
+	});
+
+	it("runder av svingen i stedet for å gå rett mellom punktene", () => {
+		// Midt på det første, rette stykket bøyer banen seg allerede mot svingen
+		const [lng, lat] = banePunkt(punkter, 0.5);
+		expect(lng).toBeGreaterThan(5.0);
+		expect(lng).toBeLessThan(5.01);
+		expect(lat).not.toBeCloseTo(59.0, 6);
+	});
+
+	it("har ingen knekk i punktene: retningen like før og etter er den samme", () => {
+		const d = 1e-4;
+		const [a, b, c] = [banePunkt(punkter, 1 - d), banePunkt(punkter, 1), banePunkt(punkter, 1 + d)];
+		expect(retning(a, b)).toBeCloseTo(retning(b, c), 0);
+	});
+
+	it("holder seg på banen utenfor endene og tåler ett punkt", () => {
+		expect(banePunkt(punkter, -2)[0]).toBeCloseTo(punkter[0][0], 9);
+		expect(banePunkt(punkter, 99)[0]).toBeCloseTo(punkter[3][0], 9);
+		expect(banePunkt(punkter, 99)[1]).toBeCloseTo(punkter[3][1], 9);
+		expect(banePunkt([[5, 59]], 0.4)).toEqual([5, 59]);
+	});
+});
+
+describe("kursVed", () => {
+	it("går jevnt mellom kursene, korteste vei over nord", () => {
+		expect(kursVed([10, 30], 0.5)).toBeCloseTo(20);
+		expect(kursVed([350, 10], 0.5)).toBeCloseTo(0);
+		expect(kursVed([350, 10], 0.25)).toBeCloseTo(355);
+		expect(kursVed([10, 350], 0.75)).toBeCloseTo(355);
+	});
+
+	it("gir første og siste kurs utenfor endene", () => {
+		expect(kursVed([10, 30, 50], -1)).toBe(10);
+		expect(kursVed([10, 30, 50], 7)).toBe(50);
+		expect(kursVed([42], 0.3)).toBe(42);
 	});
 });

@@ -265,6 +265,35 @@ export function mykKurs(kurs, bredde) {
 }
 
 /**
+ * Punktet [lng, lat] på en myk bane gjennom `punkter` ved `u`: heltallet er punktnummeret og
+ * desimalen hvor langt mot neste punkt (2,5 er midt mellom punkt 2 og 3). Banen går gjennom alle
+ * punktene (Catmull–Rom), men uten knekk i dem, så kameraet i «Fly veien» ikke rykker sidelengs i
+ * hver sving på veien (eieren 2026-12-21: «den hakker litt»).
+ */
+export function banePunkt(punkter, u) {
+	const sist = punkter.length - 1;
+	const t = Math.max(0, Math.min(sist, u));
+	const i = Math.min(Math.floor(t), Math.max(0, sist - 1));
+	const f = t - i;
+	const [a, b, c, d] = [i - 1, i, i + 1, i + 2].map((n) => punkter[Math.max(0, Math.min(sist, n))]);
+	const akse = (k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f * f * f);
+	return [akse(0), akse(1)];
+}
+
+/**
+ * Kursen (grader, 0–360) ved `u` mellom kursene i lista (én per punkt, som i `banePunkt`), den
+ * korteste veien rundt, så 350° → 10° går over nord.
+ */
+export function kursVed(kurs, u) {
+	const sist = kurs.length - 1;
+	const t = Math.max(0, Math.min(sist, u));
+	const i = Math.min(Math.floor(t), Math.max(0, sist - 1));
+	const neste = kurs[Math.min(sist, i + 1)];
+	const sving = ((neste - kurs[i] + 540) % 360) - 180;
+	return (((kurs[i] + sving * (t - i)) % 360) + 360) % 360;
+}
+
+/**
  * Punkter med jevn avstand (`stegM` meter) langs en linje av [lng, lat], med første og siste
  * punkt. Brukes til «Fly veien», så kameraet beveger seg like fort langs hele veien.
  */
