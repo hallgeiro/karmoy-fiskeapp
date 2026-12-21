@@ -23,5 +23,7 @@
 	// Eierens nøkkel til godkjenningssiden er hemmeligheten ADMIN_NOKKEL (Cloudflare-panelet:
 	// Workers & Pages → karmoy-fiskeapp → Settings → Variables and Secrets). Lokalt: .dev.vars.
 	"d1_databases": [{ "binding": "DB", "database_name": "karmoy-fiskevann-db", "database_id": "edf4c708-023f-4f40-bed7-b5ad77f87624" }],
+	// Kryptert backup på vei til ny telefon, høyst 24 timer (worker/overforing.js). Serveren kan ikke lese den.
+	"r2_buckets": [{ "binding": "OVERFORING", "bucket_name": "karmoy-fiskeapp-overforing" }],
 	"observability": { "enabled": true },
 }

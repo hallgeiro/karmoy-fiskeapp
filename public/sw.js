@@ -34,6 +34,7 @@ const SHELL_FILES = [
 	"/app.js",
 	"/felles.js",
 	"/nokler.js",
+	"/overforing.js",
 	"/rute.js",
 	"/vannkart.js",
 	"/ringer.js",

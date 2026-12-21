@@ -1,6 +1,6 @@
 # Serverdelen videre: fangstrapporter, varsler, rettinger, statistikk, synkronisering
 
-> **Status: PÅGÅR – 2026-12-21.** Eieren: «Ta med alle dine forslag». Del 0 (deling av arter og turer
+> **Status: FERDIG (v1.0.377) – 2026-12-21.** F er droppet. Eieren: «Ta med alle dine forslag». Del 0 (deling av arter og turer
 > med eierens godkjenning) er gjort i v1.0.306; A og B i samme pull request etter. Resten lages i
 > rekkefølge, én pull request hver.
 
@@ -48,7 +48,9 @@ uten nett; alt her er tillegg.
   topptellingen endres. Avmelding sletter raden på serveren. Tellingen er brukerens egen og sjekkes
   ikke (står i appen).
 
-## F. Esri-ruter via serveren
+## F. Esri-ruter via serveren – DROPPET (eieren 2026-12-21)
+- Droppet: rutenøkkelen er alt låst til nettstedet og har bare ruting, og Esri tillater ikke at
+  rutene lagres, så serveren ville ikke gitt fart, bare mer å vedlikeholde.
 - `POST /api/rute` henter ruta fra Esri med nøkkelen som hemmelighet i Cloudflare, så den ikke ligger
   i `public/nokler.js`. Like ruter mellomlagres. Krever at eieren legger inn nøkkelen som secret.
 
@@ -59,7 +61,15 @@ uten nett; alt her er tillegg.
 - Ikke kjent: om Open-Meteo begrenser kall fra Cloudflares delte adresser. Da gir serveren 502 og
   appen henter direkte, som før.
 
-## H. Synkronisering til ny telefon (frivillig)
+## H. Flytt til ny telefon – GJORT
+- Eieren valgte «Engangsoverføring med kode» (ikke løpende synk) 2026-12-21. «Flytt til ny telefon»
+  under Backup i Min logg: samme zip som backupen krypteres på telefonen (AES-GCM, nøkkel fra en
+  kode på tolv tegn via PBKDF2) og lastes opp til R2-bøtta `karmoy-fiskeapp-overforing`. På ny
+  telefon: skriv koden, så hentes, låses opp og gjenopprettes loggen, og kopien slettes. Høyst 24 timer.
+- Bøtta ligger i Nord-Amerika (ENAM), der Cloudflare la den; innholdet er kryptert.
+- Ikke gjort: løpende synk mellom enheter, og QR-kode for koden.
+
+### Opprinnelig plan
 - «Lag synkroniseringskode» i Min logg: hele backupen (samme zip som i dag) krypteres på telefonen med
   en nøkkel fra koden og lagres i R2/D1. Serveren kan ikke lese innholdet. På ny telefon: skriv koden.
 - Private fiskeplasser forlater telefonen bare kryptert, og bare når brukeren velger det.

@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.377):
+  Flytt til ny telefon: under «Backup» i Min logg kan du sende loggen og bildene til en ny telefon med
+  en kode. Den gamle telefonen krypterer alt før det sendes og viser en kode på tolv tegn; på den nye
+  skriver du koden og får alt over. Serveren kan ikke lese innholdet, og kopien slettes når den er
+  hentet, og uansett etter 24 timer. Loggen blir liggende på den gamle telefonen også.
+
 - **2026.12.21** (v1.0.375):
   Værvarselet og flo og fjære hentes nå via appens egen server, som deler samme svar mellom alle i en
   kort stund (været i 15 minutter, tidevannet i 6 timer). Du merker ingen forskjell, men færre kall går

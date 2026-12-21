@@ -21,7 +21,18 @@ falske kartbilder). **Ikke testet:** telefon og iPad, mørkt tema bare gjennom P
 **Ikke bekreftet av eieren.** Hintet om flyfoto som sto nederst i tegnforklaringen, er fjernet (knappen
 har tittelen «Flyfoto»). Loggskjemaet viser fortsatt ferskvannene når ferskvannsfiske er av.
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (vær og flo via serveren)
+## Start her neste sesjon: Oppsummering 2026-12-21 (flytt til ny telefon; serverdelen ferdig)
+
+**Live:** PR #133 (v1.0.376): vær og flo via serveren; sjekket mot live at `/api/vaer` og
+`/api/tidevann` svarer 200 (Open-Meteo svarer Cloudflare). **F droppet** av eieren (valgkort).
+**Denne grenen (v1.0.377):** H «Flytt til ny telefon» (`public/overforing.js`, `worker/overforing.js`,
+R2-bøtta `karmoy-fiskeapp-overforing` laget via Cloudflare-MCP, bindingen `OVERFORING` i
+`wrangler.jsonc`). Testet: vitest, Playwright, og hele flyten i Chromium 390 px mot `wrangler dev` med
+lokal R2. **Ikke testet på telefon, og ikke mellom to ekte enheter.** Planen
+`plans/serverdel-videre.md` er dermed ferdig. Mulig videre: varsler som markører i kartet, QR-kode
+for overføringskoden, R2-livssyklusregel som ekstra opprydding.
+
+## Tidligere 2026-12-21: vær og flo via serveren
 
 **Live:** PR #130 (v1.0.374): felles toppliste. Ikke bekreftet av eieren. **Denne grenen (v1.0.375):** G vær
 og flo via serveren (`worker/vaer.js`, `/api/vaer`, `/api/tidevann`; appen faller tilbake til kilden).

@@ -252,3 +252,57 @@ test("vær og flo hentes rett fra kilden når appens egen server ikke svarer", a
 	expect(feil.filter((f) => !f.startsWith("Failed to load resource"))).toEqual([]);
 	feil.length = 0;
 });
+
+test("flytt til ny telefon: loggen sendes kryptert med en kode og hentes med samme kode", async ({ page }) => {
+	const lager = new Map();
+	const slettet = [];
+	await page.route("**/api/overforing/*", (r) => {
+		const id = new URL(r.request().url()).pathname.split("/").pop();
+		const metode = r.request().method();
+		if (metode === "PUT") {
+			lager.set(id, r.request().postDataBuffer());
+			return r.fulfill({ status: 201, json: { ok: true, utloper: new Date(Date.now() + 864e5).toISOString() } });
+		}
+		if (metode === "DELETE") {
+			slettet.push(id);
+			return r.fulfill({ json: { ok: true } });
+		}
+		return lager.has(id) ? r.fulfill({ contentType: "application/octet-stream", body: lager.get(id) }) : r.fulfill({ status: 404, json: { feil: "Fant ingen overføring med den koden." } });
+	});
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.evaluate(async () => {
+		const { run } = await import("/db.js");
+		await run("INSERT INTO fangster (vann_id, vann_navn, dato, art) VALUES ('s123643', 'Aksnesvatnet', '2026-12-20', 'Ørret')");
+	});
+	await page.click("#nav-logg");
+	await page.click("[data-overforing]");
+	await page.click("[data-send-overforing]");
+	const kode = await page.locator("[data-kode]").innerText();
+	expect(kode).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+	await expect(page.locator(".overforing")).toContainText("Sendt: 1 fangster");
+	// Serveren får en adresse som ikke er koden, og innhold som ikke kan leses
+	const [[id, bytes]] = [...lager];
+	expect(id).toMatch(/^[a-f0-9]{32}$/);
+	expect(id).not.toContain(kode.replaceAll("-", "").toLowerCase());
+	expect(bytes.toString("latin1")).not.toContain("fiskedagbok.json");
+	expect(bytes.toString("latin1")).not.toContain("Aksnesvatnet");
+
+	// «Ny telefon»: fangsten er borte, feil kode avvises, riktig kode henter den tilbake
+	await page.evaluate(async () => {
+		const { run } = await import("/db.js");
+		await run("DELETE FROM fangster");
+	});
+	await page.fill(".overforing [name=kode]", "AAAA-BBBB-CCCC");
+	await page.click("[data-hent-overforing]");
+	await expect(page.locator(".overforing .skjema-feil")).toContainText("Fant ingen overføring");
+	page.once("dialog", (d) => d.accept());
+	await page.fill(".overforing [name=kode]", kode.toLowerCase().replaceAll("-", " "));
+	await page.click("[data-hent-overforing]");
+	await expect(page.locator("#toast")).toContainText("Gjenopprettet 1 fangster");
+	await expect.poll(() => slettet).toEqual([id]); // kopien slettes rett etter gjenopprettingen
+	expect(await page.evaluate(async () => (await (await import("/db.js")).query("SELECT art FROM fangster"))[0].art)).toBe("Ørret");
+	// 404 for feil kode står i konsollen; det er ventet her
+	expect(feil.filter((f) => !f.startsWith("Failed to load resource"))).toEqual([]);
+	feil.length = 0;
+});
