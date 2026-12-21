@@ -16,6 +16,19 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   ikke lenger som oppgitt lengde) og Dueglåp 2,6 km rundtur.
 
   Lukker du en tur (× eller Esc), kommer du tilbake til turlista i stedet for helt ut til kartet.
+- **2026.12.21** (v1.0.329):
+  Fangstrapporter og varsler om forhold. Avkrysningen i loggskjemaet heter nå «Del fangsten med andre»
+  og gjelder alle arter i lista: bare art, sted og dag sendes, og infoboksen viser «Fått her siste 7
+  dager» for vannet eller sjøplassen. En art som er ny for stedet, vises først når appens eier har
+  godkjent den.
+
+  Under «Meld forhold her» i infoboksen kan du melde is på vannet, høy vannstand, stengt sti, full
+  parkering eller annet hinder. Varselet vises for alle med en gang, merket med hvor mange som har meldt
+  det, og forsvinner av seg selv etter én til sju dager. Appens eier kan skjule varsler og slette
+  rapporter på godkjenningssiden.
+
+  Godkjenningssiden sier nå fra når nøkkelen ikke er lagt inn i Cloudflare, i stedet for bare «Feil
+  nøkkel», og mellomrom eller linjeskift som følger med når nøkkelen limes inn, teller ikke.
 
 - **2026.12.21** (v1.0.320):
   «Fly veien» i 3D starter ikke før kartet er ferdig lastet der turen begynner. Før startet flyturen

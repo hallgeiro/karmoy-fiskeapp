@@ -1,5 +1,5 @@
-// Felles data fra brukerne (eieren 2026-12-21): arter du har fått et sted der de ikke er kjent fra
-// før, og turer du har laget. Bare det du selv velger å dele, sendes til serverdelen
+// Felles data fra brukerne (eieren 2026-12-21): fangster du deler (art, sted og dag), nye arter for
+// et sted, varsler om forhold (is, vannstand, sti, parkering) og turer du har laget. Bare det du selv velger å dele, sendes til serverdelen
 // (worker/index.js); eieren godkjenner før noe vises for andre. Resten av loggen blir på enheten.
 import { silhuettNøkkel } from "./arter.js";
 import { esc } from "./felles.js";
@@ -9,6 +9,8 @@ import { esc } from "./felles.js";
 const API = "/api";
 /** Godkjente arter lagres på enheten, så de vises også uten nett. */
 const ARTER_LAGER = "fellesArter";
+/** Fangstrapporter og varsler (siste henting); vises bare når de er ferske nok. */
+const NÅ_LAGER = "fellesNaa";
 /** Artsmeldinger som ikke er sendt ennå (uten nett). */
 const KØ_LAGER = "delingsKø";
 const MAKS_KØ = 100;
@@ -96,12 +98,13 @@ export function nyArtHer(art, stedId, kjente = []) {
 }
 
 /**
- * Legger en artsmelding i køen og prøver å sende den. Bare art, sted (id og navn) og dag sendes.
- * @param {{ art: string, sted: string, stedsnavn: string, dag: string }} melding
+ * Legger en delt fangst i køen og prøver å sende den. Bare art, sted (id og navn), dag og om arten er
+ * ny for stedet sendes. Nye arter går til eierens godkjenning; kjente blir fangstrapport med en gang.
+ * @param {{ art: string, sted: string, stedsnavn: string, dag: string, ny: boolean }} melding
  */
-export function meldArt({ art, sted, stedsnavn, dag }) {
+export function meldArt({ art, sted, stedsnavn, dag, ny }) {
 	const kø = les(KØ_LAGER, []);
-	if (!kø.some((m) => m.art === art && m.sted === sted && m.dag === dag)) kø.push({ art, sted, stedsnavn, dag });
+	if (!kø.some((m) => m.art === art && m.sted === sted && m.dag === dag)) kø.push({ art, sted, stedsnavn, dag, ny: !!ny });
 	skriv(KØ_LAGER, kø.slice(-MAKS_KØ));
 	return sendKø();
 }
@@ -129,6 +132,87 @@ export function sendKø() {
 		return { sendt: kø.length - igjen.length, igjen: igjen.length + nye.length };
 	})().finally(() => (sender = null));
 	return sender;
+}
+
+// ---------- Fangstrapporter og varsler om forhold ----------
+
+/** Samme typer og varighet som VARSELTYPER i worker/index.js. */
+export const VARSELTYPER = {
+	is: { navn: "Is på vannet", ikon: "🧊" },
+	vannstand: { navn: "Høy vannstand", ikon: "🌊" },
+	sti: { navn: "Stengt eller vanskelig sti", ikon: "🚧" },
+	parkering: { navn: "Full parkering", ikon: "🅿️" },
+	hinder: { navn: "Annet hinder på veien", ikon: "⚠️" },
+};
+
+let fellesNå = les(NÅ_LAGER, { dager: 7, fangster: {}, varsler: {} });
+
+/**
+ * Henter fangstrapporter og varsler. `fersk` går forbi nettleserens mellomlager (etter at du selv
+ * har meldt noe). Feiler stille uten nett.
+ */
+export async function hentNå(fersk = false) {
+	try {
+		const { ok, data } = await api("/naa", fersk ? { cache: "reload" } : {});
+		if (!ok || typeof data?.fangster !== "object") return false;
+		fellesNå = data;
+		skriv(NÅ_LAGER, data);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Fangstrapport og varsler for et sted. Varsler som har gått ut, tas bort her også (kopien kan være
+ * gammel uten nett). Rapporten tar bare med arter som er kjent for stedet (`kjente`) eller godkjent
+ * fra brukerne, så en ny art ikke vises før eieren har godkjent den.
+ */
+export function nåFor(stedId, kjente = [], nå = new Date()) {
+	const godkjente = meldteArter(stedId).map((m) => m.art);
+	const fangster = (fellesNå.fangster?.[stedId] ?? []).filter((f) => [...kjente, ...godkjente].some((k) => sammeArt(k, f.art)));
+	const varsler = (fellesNå.varsler?.[stedId] ?? []).filter((v) => VARSELTYPER[v.type] && new Date(v.utloper) > nå);
+	return { dager: fellesNå.dager ?? 7, fangster, varsler };
+}
+
+/** «i dag», «i går» eller «for 3 dager siden» fra et tidspunkt eller en dag. */
+function sidenTekst(tid, nå = new Date()) {
+	const dager = Math.round((Date.parse(nå.toLocaleDateString("sv-SE")) - Date.parse(String(tid).slice(0, 10))) / 864e5);
+	return dager <= 0 ? "i dag" : dager === 1 ? "i går" : `for ${dager} dager siden`;
+}
+
+/**
+ * Blokken øverst i infoboksen: varsler om forhold, fangstrapporten og knappen «Meld forhold». Alt
+ * er merket som meldt av brukere, så det ikke blandes med kommunens opplysninger.
+ */
+export function fellesNåHtml(stedId, kjente = [], nå = new Date()) {
+	const { dager, fangster, varsler } = nåFor(stedId, kjente, nå);
+	const varselHtml = varsler
+		.map((v) => {
+			const t = VARSELTYPER[v.type];
+			return `<p class="varsel-forhold"><span aria-hidden="true">${t.ikon}</span> <strong>${esc(t.navn)}</strong> <small>meldt av ${v.antall > 1 ? `${v.antall} brukere` : "en bruker"}, sist ${esc(sidenTekst(v.sist, nå))}</small></p>`;
+		})
+		.join("");
+	const rapport = fangster.length
+		? `<p class="fangstrapport"><strong>Fått her siste ${dager} dager:</strong> ${fangster.map((f) => `${esc(f.art.toLowerCase())} (${f.antall})`).join(", ")} <small class="art-meldt">Meldt av brukere</small></p>`
+		: "";
+	return `${varselHtml}${rapport}<details class="meld-forhold"><summary>Meld forhold her …</summary>
+		<p class="muted">Vises for alle i noen dager. Bare stedet og hva du velger, sendes.</p>
+		<div class="meld-forhold-valg">${Object.entries(VARSELTYPER)
+			.map(([type, t]) => `<button type="button" class="secondary" data-meld-forhold="${type}"><span aria-hidden="true">${t.ikon}</span> ${esc(t.navn)}</button>`)
+			.join("")}</div></details>`;
+}
+
+/** Sender et varsel om forhold. Krever nett. */
+export async function meldVarsel({ sted, stedsnavn, type }) {
+	try {
+		const { ok, data } = await api("/varsel", { method: "POST", body: JSON.stringify({ sted, stedsnavn, type }) });
+		if (!ok) return { ok: false, melding: data?.feil ?? "Varselet ble ikke sendt." };
+		await hentNå(true);
+		return { ok: true, melding: "Takk! Varselet vises for alle i noen dager." };
+	} catch {
+		return { ok: false, melding: "Fikk ikke kontakt med serveren. Prøv igjen når du har nett." };
+	}
 }
 
 // ---------- Turer ----------
@@ -163,11 +247,12 @@ export async function hentFellesTurer() {
 
 // ---------- Oppstart ----------
 
-/** Henter godkjente arter og sender køen ved oppstart og når nettet kommer tilbake. */
+/** Henter godkjente arter, fangstrapporter og varsler og sender køen ved oppstart og når nettet kommer tilbake. */
 export function startDeling(påNyeArter = () => {}) {
 	const oppdater = async () => {
 		if (iKø()) await sendKø();
-		if (await hentFellesArter()) påNyeArter();
+		const [arter, nå] = await Promise.all([hentFellesArter(), hentNå()]);
+		if (arter || nå) påNyeArter();
 	};
 	addEventListener("online", oppdater);
 	return oppdater();

@@ -3,12 +3,12 @@
 // fanene; her lages bare innholdet.
 
 import { artSvg } from "/arter.js";
-import { MELDT_KILDE, meldteArter, meldtMerke, sammeArt } from "/deling.js";
+import { MELDT_KILDE, fellesNåHtml, meldteArter, meldtMerke, sammeArt } from "/deling.js";
 import { STATUS, esc } from "/felles.js";
 import { fisketidKortHtml } from "/fisketider.js";
 import { BARN_INFO, KILDER, salgHtml } from "/regler.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
-import { SJØ_KILDER, sjøInfoHtml } from "/sjofiske.js";
+import { SJØ_KILDER, arterVedPlassen, sjøInfoHtml } from "/sjofiske.js";
 
 /** «Fastlandet/Fosen» heter «Fastlandssiden og Fosen» i teksten. */
 export const soneNavn = (sone) => (sone === "Fastlandet/Fosen" ? "Fastlandssiden og Fosen" : sone);
@@ -109,8 +109,12 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 		<h2>${esc(v.navn)}</h2>
 		${s.forbud ? "" : fisketidKortHtml(v)}
 		${s.forbud ? "" : `<button type="button" class="knapp-stor logg-hurtig" data-ny="fangst">+ Logg fangst</button>`}
+		${s.forbud ? "" : fellesNåBlokk(v.id, v.arter)}
 		${fanerHtml("Om vannet", "Info &amp; fiskekort", info)}`;
 }
+
+/** Varsler, fangstrapport og «Meld forhold» fra brukerne (deling.js); fylles på nytt i app.js. */
+const fellesNåBlokk = (id, kjente) => `<section class="felles-naa" aria-label="Meldt av brukere nå" data-felles-naa>${fellesNåHtml(id, kjente)}</section>`;
 
 /** Infoboksen for en sjøfiskeplass: flo og fjære, kommunens tekst og regler, veien og knapperaden. */
 export function sjøArkHtml(p, { medArter, veiValg, se3d }) {
@@ -132,5 +136,6 @@ export function sjøArkHtml(p, { medArter, veiValg, se3d }) {
 		<h2>${esc(p.navn)}</h2>
 		${fisketidKortHtml(p)}
 		<button type="button" class="knapp-stor logg-hurtig" data-ny="fangst">+ Logg fangst</button>
+		${fellesNåBlokk(p.id, arterVedPlassen(p))}
 		${fanerHtml("Om plassen", "Info &amp; regler", info)}`;
 }
