@@ -38,6 +38,14 @@ Andre ideer eieren har fått forklart: synkronisering av logg og turer med kode,
 **Lærdom:** `.bryter` har `display: flex`, så `hidden` må overstyres (`.del-art[hidden]`). Vann-id-er er
 `s123…` og to `k3-…` (seed.sql), sjøplasser `sjo-N`. Shallow clone gir feil commit-tall; kjør
 `git fetch --unshallow` før versjonen i CHANGELOG.
+## Start her neste sesjon: Oppsummering 2026-12-21 (sjøarter i artsmenyen)
+
+**Claude: si dette til Hallgeir først, kort.** Eieren: «Saltvannsartene viser ikke i kartfanen når jeg
+velger sjøfiske». Artsmenyen («Fiskearter» i Kart/Tegnforklaring) hadde bare ferskvannsarter. Nå får
+sjøartene (fra `arterVedPlassen`, kommunens tekst) egen overskrift når sjøfiske er på, og filteret
+skjuler sjøplasser uten valgt art (`brukSjøFilter`, `aktiveArter` i `public/app.js`). Gren
+`claude/project-thread-dcb8d9`, v1.0.301 (PR #113). Testet i Chromium (390 px og bred skjerm, lyst tema).
+**Ikke bekreftet av eieren, ikke testet på iPad eller telefon.**
 
 ## Tidligere: Oppsummering 2026-12-18 kveld (slutt på tur- og toppøkta)
 

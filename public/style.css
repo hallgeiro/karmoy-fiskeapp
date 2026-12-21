@@ -926,6 +926,8 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .art-meny[open] summary::after { transform: rotate(180deg); }
 .art-meny-tittel { color: var(--muted); font-weight: 400; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.8rem; }
 .art-liste { margin-top: 4px; }
+.art-gruppe { margin: 10px 0 2px; font-size: 0.85rem; font-weight: 600; }
+.art-gruppe small { display: inline; color: var(--muted); font-weight: 400; }
 .art-liste button[data-art] small { display: inline; margin-left: 6px; }
 .kort-knapper { display: flex; flex-direction: column; flex: 0 0 auto; }
 
