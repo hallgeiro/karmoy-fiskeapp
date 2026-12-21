@@ -1,7 +1,12 @@
 # Automatiske tester på hver pull request og hver endring i main (som i Filmtips og Samler).
-# Resultatet vises som sjekken «Tester» i pull requesten. Grønn = alle testene gikk bra.
+# Resultatet vises som sjekken «tester» i pull requesten. Grønn = alle testene gikk bra.
 # 1) Logikken (vitest). 2) Nettlesertester (Playwright, e2e/): appen og 3D åpnes i Chromium på
 #    mobil og bred skjerm; eksterne tjenester (kart, NASA, værvarsel) besvares av testene selv.
+#
+# Jobbene kjører side om side (2026-12-21): før gikk alt i én jobb på 17–20 minutter, der 3D-testene
+# (tegnes uten skjermkort) sto for det meste. Nå er nettlesertestene delt i fire jobber (appen og
+# 3D, hver på mobil og bred skjerm). Jobben «tester» til slutt er den som skal være grønn før en
+# pull request slås sammen: den er grønn bare når alle de andre er det.
 name: Tester
 on:
   pull_request:
@@ -9,12 +14,15 @@ on:
     branches: [main]
 permissions:
   contents: read
+# En ny push til samme pull request avbryter kjøringen som alt er i gang; main kjøres alltid ferdig
+concurrency:
+  group: tester-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  tester:
+  enhet:
+    name: Enhetstester
     runs-on: ubuntu-latest
-    # 3D-testene tegner uten skjermkort og tar lang tid; hele kjøringen tok 17–20 minutter og ble
-    # avbrutt ved 20 (2026-12-21)
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -24,16 +32,52 @@ jobs:
       - run: npm ci
       - name: Tester
         run: npx vitest run
+
+  nettleser:
+    name: Nettleser (${{ matrix.del }}, ${{ matrix.prosjekt }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # En feil i én jobb skal ikke skjule om de andre er grønne
+      fail-fast: false
+      matrix:
+        prosjekt: [mobil-lys, bred-mørk]
+        del: [app, 3d]
+        include:
+          - del: app
+            filer: e2e/app.e2e.mjs e2e/deling.e2e.mjs
+          - del: 3d
+            filer: e2e/3d.e2e.mjs
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Installer Chromium for nettlesertestene
         run: npx playwright install --with-deps chromium
       - name: Nettlesertester
-        run: npx playwright test
+        run: npx playwright test --project=${{ matrix.prosjekt }} ${{ matrix.filer }}
       - name: Rapport fra nettlesertestene (bare ved feil)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: nettlesertester
+          name: nettlesertester-${{ matrix.del }}-${{ matrix.prosjekt }}
           path: |
             playwright-report/
             test-results/
           retention-days: 7
+
+  # Samlesjekken: den ene som skal være grønn før sammenslåing (se CLAUDE.md)
+  tester:
+    name: tester
+    needs: [enhet, nettleser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Alle testjobbene er grønne
+        run: |
+          test "${{ needs.enhet.result }}" = "success"
+          test "${{ needs.nettleser.result }}" = "success"

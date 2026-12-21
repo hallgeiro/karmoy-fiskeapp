@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.469):
+  Ingen synlig endring i appen. De automatiske testene («Tester» på GitHub) går nå i flere jobber
+  side om side i stedet for én lang: enhetstestene for seg, og nettlesertestene for appen og 3D hver
+  for seg på mobil og bred skjerm. Før tok sjekken 17–20 minutter. Samlesjekken `tester` er grønn
+  bare når alle jobbene er det. En ny push til samme pull request avbryter kjøringen som er i gang.
+
 - **2026.12.21** (v1.0.467):
   «Fly veien» på lange ruter (Kalstø): «Fortsett» etter en stopp underveis hentet kartbildene for hele
   veien fra starten på nytt før den kom til bildene foran kameraet. Etter 20 km var det over 2000
