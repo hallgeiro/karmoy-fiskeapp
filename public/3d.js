@@ -613,6 +613,16 @@ const VEI_SE_FRAM = 5;
 /** Kameraet snur bare når veien har skiftet retning mer enn dette (grader). */
 const VEI_SNU_GRADER = 30;
 const VEI_ZOOM = 15.2;
+/**
+ * Før «Fly veien» starter, venter kameraet over startpunktet til kartbildene der er lastet, så turen
+ * ikke begynner rutete og uklar (eieren 2026-12-21). Går nettet tregt, flyr det likevel etter så lang tid.
+ */
+const VEI_VENT_MAKS_MS = 12000;
+/**
+ * Underveis venter kameraet så lenge ved neste punkt når kartbildene ikke har kommet ennå, i stedet for
+ * å fly videre over tomme ruter (eieren 2026-12-21: «rutete og uklar»).
+ */
+const VEI_VENT_STEG_MS = 3000;
 const MELDING_MS = 9000;
 /**
  * Veien i 3D: dempet rosa og tynnere enn i kartet, så flyfotoet synes rundt den (eieren 2026-12-18).
@@ -706,8 +716,12 @@ function startVeiFly() {
 	const p = jevnePunkter(heleLinja(rute), VEI_STEG_M);
 	const kurs = hovedKurs(p, VEI_SE_FRAM, VEI_SNU_GRADER);
 	let i = 0;
-	const neste = () => {
+	const neste = async () => {
 		if (runde !== veiRunde) return;
+		if (!kart.areTilesLoaded()) {
+			await ventPåKartbildene(VEI_VENT_STEG_MS);
+			if (runde !== veiRunde) return;
+		}
 		i++;
 		if (i >= p.length) {
 			// Framme: fortsett med «Fly rundt» rundt vannet til brukeren trykker Stopp (eieren 2026-12-17)
@@ -720,8 +734,39 @@ function startVeiFly() {
 		kart.once("moveend", neste);
 	};
 	kart.easeTo({ center: p[0], zoom: VEI_ZOOM, pitch: FLY_PITCH, bearing: kurs[0], duration: FLY_TIL_MS });
-	kart.once("moveend", neste);
+	kart.once("moveend", async () => {
+		if (runde !== veiRunde) return;
+		lasterKartet = true;
+		visPanel();
+		await ventPåKartbildene(VEI_VENT_MAKS_MS);
+		if (runde !== veiRunde) return;
+		lasterKartet = false;
+		visPanel();
+		neste();
+	});
 	visPanel();
+}
+
+/** Sann mens «Fly veien» venter på kartbildene ved startpunktet (teksten i panelet sier det). */
+let lasterKartet = false;
+
+/**
+ * Venter til kartet er ferdig tegnet med alle kartbilder og høyder der kameraet står («idle»), men
+ * aldri lenger enn `maksMs`. Må kalles når kameraet står stille; da tegnes kartet ferdig og «idle» kommer.
+ */
+function ventPåKartbildene(maksMs) {
+	return new Promise((ferdig) => {
+		const tidsfrist = setTimeout(() => {
+			kart.off("idle", klar);
+			ferdig(false);
+		}, maksMs);
+		function klar() {
+			clearTimeout(tidsfrist);
+			ferdig(true);
+		}
+		kart.once("idle", klar);
+		kart.triggerRepaint();
+	});
 }
 
 function stoppVeiFly() {
@@ -729,6 +774,7 @@ function stoppVeiFly() {
 	$("#fly-veien").setAttribute("aria-pressed", "false");
 	$("#fly-veien").textContent = "Fly veien";
 	veiRunde++;
+	lasterKartet = false;
 	kart.stop();
 	visPanel();
 }
@@ -740,7 +786,8 @@ function stoppVeiFly() {
 function visPanel() {
 	const flyrNå = flyr() || flyrVeien();
 	$(".panel3d").classList.toggle("flyr", flyrNå);
-	$("#flyr-tekst").textContent = flyrVeien() ? "Stopp «Fly veien»" : "Stopp «Fly rundt»";
+	if (lasterKartet && flyrVeien()) $("#flyr-tekst").textContent = "Laster kartet … (Stopp)";
+	else $("#flyr-tekst").textContent = flyrVeien() ? "Stopp «Fly veien»" : "Stopp «Fly rundt»";
 }
 
 // ---------- Fly rundt og spill av dagen ----------

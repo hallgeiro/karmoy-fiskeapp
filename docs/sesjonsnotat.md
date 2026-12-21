@@ -21,6 +21,17 @@ varsler om forhold (`/api/naa`, `/api/varsel`), vist med en gang (eieren valgte 
 Playwright for deling, Chromium 390 px og bred lys mot `wrangler dev`. Ikke testet på telefon.
 
 ## Tidligere 2026-12-21: turlista
+## Start her neste sesjon: Oppsummering 2026-12-21 (skarpt kart før «Fly veien»)
+
+**Claude: si dette til Hallgeir først, kort.** Eieren: «Fly veien» til Kalstø startet mens 3D-kartet var
+«rutete og uklart». `startVeiFly` i `public/3d.js` venter nå på MapLibres `idle` over startpunktet
+(`ventPåKartbildene`, høyst `VEI_VENT_MAKS_MS` = 12 s, «Laster kartet … (Stopp)» i panelet), og ved hvert
+steg underveis når `areTilesLoaded()` er usann (høyst `VEI_VENT_STEG_MS` = 3 s). Gren
+`claude/project-thread-o60bb5`, v1.0.320 (PR #117). Testet i Chromium (390 px og 1400 px, lyst tema), vitest og
+Playwright grønne. **Ikke bekreftet av eieren, ikke testet på iPad eller telefon.** I testmaskinen (treg
+programvare-GL) hang kartbildene fortsatt litt etter underveis; på telefonen er det ukjent.
+
+## Start her neste sesjon: Oppsummering 2026-12-21 (turlista)
 
 **Claude: si dette til Hallgeir først, kort.** Turstidelen er ryddet: kartet viser ingen turer før du
 velger en i turlista, og en gåtur kan lagres som din egen tur. Tre turforslag (DNT-turer) er regnet
