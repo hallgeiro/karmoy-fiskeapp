@@ -52,6 +52,7 @@ Nettleser – kartet (index.html)
 ├── kommune.js             Konfigurasjonen for kommunen: navn, område, soner, kjøpesteder, lenker (leses også av worker/ og scripts/)
 ├── arter.js, felles.js, nokler.js, sidezoom.js
 ├── feilfanger.js          Feil ingen kode tok seg av: melding til brukeren og anonym telling (også i 3D)
+├── db-start.js            Starter db-worker.js med en gang siden lastes (før modulene); db.js tar over
 ├── db.js  ──postMessage──▶ db-worker.js
 │                            ├── skjema.js  Brukerens tabeller som nummererte endringer
 │                            └── SQLite WASM (OPFS)  ← /data/seed.sql (vann)
