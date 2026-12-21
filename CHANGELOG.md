@@ -4,10 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.322):
+- **2026.12.21** (v1.0.333):
   «Fly veien» og «Fly turen» går jevnt igjen. Forrige versjon lot kameraet vente underveis når
   kartbildene ikke var lastet, men det skjer nesten hele tiden mens kameraet flyr, så turen gikk i rykk
   og napp. Nå venter det bare før start, til kartet er klart der turen begynner.
+
+  Svingene i «Fly veien» og «Fly turen» er mykere: kameraet snur gradvis over noen hundre meter i
+  stedet for brått i ett steg.
+
 - **2026.12.21** (v1.0.329):
   Fangstrapporter og varsler om forhold. Avkrysningen i loggskjemaet heter nå «Del fangsten med andre»
   og gjelder alle arter i lista: bare art, sted og dag sendes, og infoboksen viser «Fått her siste 7

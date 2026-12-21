@@ -8,7 +8,7 @@ import { REGN_MIN_MM, gråere, klokke, lysFor, nattlysStyrke, regnFlis, skyggeSt
 import { KARMØY_OMRÅDE, STATUS, esc, målAv, visDato } from "/felles.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import {
-	RUTE_KANT, avstandM, heleLinja, hovedKurs, jevnePunkter, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
+	RUTE_KANT, avstandM, heleLinja, hovedKurs, jevnePunkter, mykKurs, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
 } from "/rute.js";
 import { lagVeivalg } from "/veivalg.js";
 import { gåturFraAdresse, gåturTekst, lagGåtur } from "/gatur.js";
@@ -612,6 +612,8 @@ const VEI_STEG_M = 150;
 const VEI_SE_FRAM = 5;
 /** Kameraet snur bare når veien har skiftet retning mer enn dette (grader). */
 const VEI_SNU_GRADER = 30;
+/** En sving fordeles over så mange steg før og etter (myke svinger, eieren 2026-12-21). */
+const VEI_SVING_STEG = 3;
 const VEI_ZOOM = 15.2;
 /**
  * Før «Fly veien» starter, venter kameraet over startpunktet til kartbildene der er lastet, så turen
@@ -709,7 +711,7 @@ function startVeiFly() {
 	$("#fly-veien").textContent = "Stopp";
 	const runde = ++veiRunde;
 	const p = jevnePunkter(heleLinja(rute), VEI_STEG_M);
-	const kurs = hovedKurs(p, VEI_SE_FRAM, VEI_SNU_GRADER);
+	const kurs = mykKurs(hovedKurs(p, VEI_SE_FRAM, VEI_SNU_GRADER), VEI_SVING_STEG);
 	let i = 0;
 	// Ingen venting underveis: kartbildene lastes nesten alltid mens kameraet beveger seg, så det
 	// stoppet ved hvert steg og gikk i rykk og napp (eieren 2026-12-21)

@@ -26,7 +26,8 @@ Playwright for deling, Chromium 390 px og bred lys mot `wrangler dev`. Ikke test
 **Claude: si dette til Hallgeir først, kort.** Eieren: «Fly veien» til Kalstø startet mens 3D-kartet var
 «rutete og uklart». `startVeiFly` i `public/3d.js` venter nå på MapLibres `idle` over startpunktet
 (`ventPåKartbildene`, høyst `VEI_VENT_MAKS_MS` = 12 s, «Laster kartet … (Stopp)» i panelet), live i v1.0.321 (PR #117). Ventingen ved
-hvert steg underveis (`areTilesLoaded()`) ga rykk og napp hos eieren og er fjernet igjen (v1.0.322). Testet i Chromium (390 px og 1400 px, lyst tema), vitest og
+hvert steg underveis (`areTilesLoaded()`) ga rykk og napp hos eieren og er fjernet igjen, og svingene fordeles over ±3 steg med `mykKurs` i
+`public/rute.js` (eieren: «retningsendring … veldig brått»), v1.0.333 (PR #118). Testet i Chromium (390 px og 1400 px, lyst tema), vitest og
 Playwright grønne. **Ikke bekreftet av eieren, ikke testet på iPad eller telefon.** **Lærdom:** vent aldri på
 `areTilesLoaded()` mens kameraet flyr; fliser lastes nesten alltid underveis.
 
