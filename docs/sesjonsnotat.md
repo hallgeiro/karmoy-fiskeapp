@@ -13,7 +13,7 @@ oppdatert.
 **Live:** PR #120 (v1.0.351): rettinger, statistikk og eierens turer for alle. **Bekreftet:** eieren la
 inn nøkkelen på mobilen, og to turer kom inn som delt (sett i `/api/turer`). Eieren laget
 «Speiderplassen» på nytt og slettet den gamle, men den gamle ble stående delt; den er skjult på serveren
-(id 2 satt til `avvist` via D1). **Denne grenen (v1.0.357):** sletting av en egen tur på eierens enhet
+(id 2 satt til `avvist` via D1). **PR #125 (v1.0.366):** sletting av en egen tur på eierens enhet
 sletter også den delte kopien (`POST /api/admin/slett-tur`, kø uten nett). Testet: vitest og Playwright.
 **Ikke bekreftet av eieren, ikke testet på telefon.** Neste: E felles toppliste.
 
