@@ -157,8 +157,7 @@ const KARTLAG_NØKKEL = "kartlag";
 function initMap() {
 	map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: KARMØY_OMRÅDE.map(([lng, lat]) => [lat, lng]), minZoom: 9 }).fitBounds(KARMOY_BOUNDS);
 
-	// Kartverkets topografiske kart (CC BY 4.0). Merk rekkefølgen {z}/{y}/{x}.
-	// crossOrigin: siden bruker COEP require-corp; Kartverket svarer med CORS-header.
+	// Kartverkets topografiske kart (CC BY 4.0), mellomlagret via vår Worker (worker/fliser.js).
 	// Kildene vises bak knappen «© Kilder» ved kartknappene (se index.html)
 	const kart = L.tileLayer(KARTVERKET_TOPO_URL, {
 		maxZoom: 18,

@@ -3,7 +3,7 @@
  * før andre ser det (eieren 2026-12-21). Alt annet er fortsatt statiske filer fra public/, og
  * brukerens logg, bilder og erfaringer blir på enheten.
  *
- * Adresser (bare /api/* kommer hit, se run_worker_first i wrangler.jsonc):
+ * Adresser (bare /api/* og /fliser/* kommer hit, se run_worker_first i wrangler.jsonc):
  *   POST /api/art          – meld en art på et sted (art, sted, stedsnavn, dag)
  *   GET  /api/arter        – godkjente arter per sted
  *   POST /api/tur          – meld inn en tur (navn, punkter, linje, km)
@@ -17,6 +17,7 @@
  *   GET  /api/admin/statistikk – tellingene siste 30 dager (krever nøkkelen)
  *   GET  /api/admin/venter – det som venter på godkjenning (krever nøkkelen)
  *   POST /api/admin/vurder – godkjenn eller avvis (krever nøkkelen)
+ *   GET  /fliser/<kilde>/<z>/<x>/<y>.png – kartbilder, mellomlagret i Cloudflare (worker/fliser.js)
  *
  * Personvern: ingen kontoer, navn eller IP-adresser lagres. Fartsgrensen teller per dag på en
  * enveis-hash av IP-adressen og dagen (tellingen slettes etter to dager).
@@ -25,6 +26,8 @@
  * Workers Builds ikke trenger et eget migreringssteg. Nøkkelen er hemmeligheten ADMIN_NOKKEL, som
  * eieren legger inn i Cloudflare-panelet.
  */
+
+import { svarFlis } from "./fliser.js";
 
 // ---------- Grenser ----------
 
@@ -609,4 +612,11 @@ export async function håndter(request, env, nå = new Date()) {
 	}
 }
 
-export default { fetch: (request, env) => håndter(request, env) };
+export default {
+	fetch(request, env, ctx) {
+		if (new URL(request.url).pathname.startsWith("/fliser/")) {
+			return svarFlis(request, { cache: caches.default, ventPå: (p) => ctx.waitUntil(p) });
+		}
+		return håndter(request, env);
+	},
+};

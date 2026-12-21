@@ -18,6 +18,26 @@ sletter også den delte kopien (`POST /api/admin/slett-tur`, kø uten nett). Tes
 **Ikke bekreftet av eieren, ikke testet på telefon.** Neste: E felles toppliste.
 
 ## Tidligere 2026-12-21: rettinger, statistikk, eierens turer
+## Start her neste sesjon: Oppsummering 2026-12-21 (mellomlagring av kartbilder)
+
+**Claude: si dette til Hallgeir først, kort.** Kartbildene (Kartverkets kart, høyder, nattlys og kommunens
+stikart) hentes nå via Workeren på `/fliser/<kilde>/<z>/<x>/<y>.png` og lagres i Cloudflare og på telefonen
+(`worker/fliser.js`, v1.0.362, PR #122; om den er live: se GitHub). Eieren spurte om vi burde lage vårt
+eget kart; datafilene (vann, sjø, turer, topper, turforslag) var allerede egne, så gevinsten lå i bildene.
+Esris flyfoto går ikke via Workeren (vilkårene). Eieren spurte om frie flyfoto: Norge i bilder er bare for
+Norge digitalt-partnere, Sentinel-2 cloudless er fri, men 10 m per piksel (linje i `plans/mindre.md`).
+
+**Testet:** vitest og Playwright grønne, Chromium 390 px og 1400 px lys mot `wrangler dev` med ekte kilder
+(kart og 3D uten konsollfeil fra appen; andre gang kom bildene på under 10 ms). **Ikke testet:** mot
+Cloudflare (caches.default i drift), iPad og telefon, og hvor mye raskere det oppleves hos eieren.
+**Ikke bekreftet av eieren.**
+
+**Lærdom:** tilecache.norgeibilder.no og workers.cloudflare.com er stengt fra skyøkta. Testserveren til
+Playwright (`scripts/statisk-server.mjs`) har ikke Workeren, så `e2e/hjelp.mjs` svarer selv på `/fliser/*`.
+Hvert kartbilde er én Worker-forespørsel (gratisplanen: 100 000 per døgn); følg med hvis appen får mange brukere.
+
+## Start her neste sesjon: Oppsummering 2026-12-21 (fangstrapporter og varsler)
+## Start her neste sesjon: Oppsummering 2026-12-21 (rettinger, statistikk, eierens turer)
 
 **Claude: si dette til Hallgeir først, kort.** PR #120 (v1.0.350) har tre ting: «Meld feil eller
 mangel» (rettinger, godkjennes på `/godkjenn.html`), statistikk for eieren (`/api/telling`,
@@ -695,3 +715,4 @@ Lim inn dette i en ny økt:
 > `public/gangvei.js`, `public/topper.js` (plans/turer.md er ferdig). Planer som venter:
 > nr. 5–6 i `plans/mindre.md`. Serverdelen (deling av arter og turer, eierens godkjenning):
 > `worker/index.js`, `public/deling.js`, `public/godkjenn.html`; se DESIGN.md «Serverdelen».
+> Kartbilder via Workeren (`/fliser/`): `worker/fliser.js`; se DESIGN.md «Kartbilder via Workeren».

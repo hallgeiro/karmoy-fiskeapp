@@ -8,6 +8,12 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Når appens eier sletter en av sine egne turer, forsvinner den delte kopien hos andre også (med en
   gang, eller når telefonen får nett igjen). Før ble en slettet eller rettet tur stående to ganger i
   turlista hos andre.
+- **2026.12.21** (v1.0.362):
+  Kartet, 3D-terrenget, nattlyset og stiene til gåturen lastes raskere. Bildene hentes nå via appens
+  egen server, som lagrer dem i Cloudflare første gang noen ser dem, og telefonen får beholde dem i
+  30 dager (høyder og nattlys i ett år). Før ba NASA og kommunens stikart telefonen om aldri å lagre
+  bildene, og stikartet ble tegnet på nytt hver gang. Flyfotoet fra Esri hentes som før og lagres
+  ikke, for Esris vilkår tillater ikke det.
 
 - **2026.12.21** (v1.0.355):
   Knappen for gåtur (den gående figuren) er tatt bort fra kartet. Det samme gjør du nå fra Turer med
@@ -19,6 +25,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Nytt turforslag: Syreneset fort fra Syre, 1,6 km én vei. Turen starter ved fylkesveien der
   Kråkebergvegen tar av, går til Syre og på stien vestover til Syreneset. Fortet står ikke som eget navn
   i Kartverkets stedsnavn, så turen ender ytterst på neset.
+
 - **2026.12.21** (v1.0.350):
   Turer du lager selv, deles med alle når du er appens eier: på en enhet der nøkkelen fra
   godkjenningssiden er lagt inn, sendes alle turene i «Mine turer» med en gang (og nye når de lagres),

@@ -2,8 +2,11 @@
 // lysprikkene i 3D unna vann og til å la veien slutte ved strandkanten i stedet for midt i vannet
 // (eieren 2026-12-16). Vi har ikke omriss av vannene, men kartet tegner vann i lyse blåtoner.
 
-/** Kartverkets topografiske kart; {z}/{y}/{x}, samme som i app.js. */
-export const KARTVERKET_TOPO_URL = "https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png";
+/**
+ * Kartverkets topografiske kart, hentet via vår egen Worker, som mellomlagrer bildene i Cloudflare
+ * (worker/fliser.js). Samme kart som i app.js.
+ */
+export const KARTVERKET_TOPO_URL = "/fliser/topo/{z}/{x}/{y}.png";
 const FLIS_PX = 256;
 /**
  * Punktene rundt et sted (piksler) som sjekkes. Ringen på 5 piksler gjør at navn og tall som står
