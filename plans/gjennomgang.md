@@ -35,11 +35,11 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [x] **B3. Godkjenningssiden** (v1.0.497): 20 feil nøkler per IP per døgn, så stopp (429) også med
       riktig nøkkel; Content-Security-Policy, `X-Frame-Options` og `Referrer-Policy` for `/godkjenn`
       og `X-Content-Type-Options` for alt i `public/_headers`. Testserveren leser nå `_headers`.
+- [x] **B8. Adresser som ikke finnes, gir `public/404.html` med status 404** (v1.0.499,
+      `not_found_handling: 404-page`). Testserveren gjør det samme.
 
 ## Gjenstår, i anbefalt rekkefølge
 
-- [ ] **B8. `not_found_handling: single-page-application`** gir forsiden med status 200 for filer
-      som mangler. Appen bruker bare `#`-adresser. Må prøves på den publiserte siden.
 - [ ] **D1. Sesjonsnotatet er nær 1 000 linjer** med 17 «Start her neste sesjon». Behold den
       nyeste og flytt resten til `docs/arkiv/`.
 

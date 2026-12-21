@@ -455,3 +455,16 @@ test("en feil ingen kode tar seg av, gir en melding og telles med bare filnavnet
 	expect(feil.every((f) => /prøve|Failed to fetch/.test(f)), feil.join("\n")).toBe(true);
 	feil.length = 0;
 });
+
+test("en adresse som ikke finnes, gir «Fant ikke siden» med status 404, ikke forsiden", async ({ page }) => {
+	const svar = await page.goto("/finnes-ikke");
+	expect(svar.status()).toBe(404);
+	await expect(page.locator("h1")).toHaveText("Fant ikke siden");
+	// En fil som mangler, skal ikke komme som forsiden med status 200
+	expect((await page.request.get("/data/finnes-ikke.json")).status()).toBe(404);
+	await page.click("a[href='/']");
+	await ventPåVann(page);
+	// Nettleseren melder selv 404-ene i konsollen
+	expect(feil.every((f) => f.includes("404")), feil.join("\n")).toBe(true);
+	feil.length = 0;
+});

@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.499):
+  En adresse som ikke finnes, gir nå en vanlig «Fant ikke siden» med lenke til kartet. Før fikk du
+  forsiden uansett hva du skrev, også når appen ba om en fil som manglet. Da kunne forsiden bli
+  lagret som om den var den fila, og feilen ble vanskelig å oppdage. Appen selv bruker bare
+  adresser med #, så ingenting i den er endret.
+
 - **2026.12.21** (v1.0.497):
   Godkjenningssiden er sikrere. Etter 20 forsøk med feil nøkkel fra samme sted på ett døgn stoppes
   alle forsøk derfra til neste dag, også med riktig nøkkel, så nøkkelen ikke kan gjettes ved å

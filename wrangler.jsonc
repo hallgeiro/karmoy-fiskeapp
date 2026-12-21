@@ -16,7 +16,9 @@
 	"assets": {
 		"directory": "./public",
 		"binding": "ASSETS",
-		"not_found_handling": "single-page-application",
+		// Adresser som ikke finnes, får public/404.html med status 404. Appen bruker bare #-adresser, så
+		// ingen sider trenger forsiden som reserve (før ga en fil som manglet, forsiden med status 200).
+		"not_found_handling": "404-page",
 		"run_worker_first": ["/api/*", "/fliser/*"],
 	},
 	// D1-databasen for innmeldte arter og turer. Tabellene lages av Workeren selv (worker/index.js).

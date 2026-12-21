@@ -259,7 +259,7 @@ historikk og kommentarer.
 
 | Hvor | Hva |
 |---|---|
-| `public/index.html`, `3d.html`, `godkjenn.html` | Tittel, beskrivelse, overskrifter og hele «© Kilder». HTML kan ikke lese en JavaScript-fil |
+| `public/index.html`, `3d.html`, `godkjenn.html`, `404.html` | Tittel, beskrivelse, overskrifter og hele «© Kilder». HTML kan ikke lese en JavaScript-fil |
 | `public/manifest.webmanifest`, `public/icons/` | Navn, kortnavn, beskrivelse, ikoner |
 | `public/regler.js` | Teksten i `reglerHtml()` («De 4 fiskekortsonene», smittevern) er skrevet for Karmøy |
 | `public/app.js` | Eksempelteksten i skjemaet «Merk som sone» |
