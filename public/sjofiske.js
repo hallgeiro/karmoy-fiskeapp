@@ -130,13 +130,13 @@ export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
 
 /**
  * Infoteksten for en sjøfiskeplass (uten veivalg og knapper, som legges til i app.js). Fiskene vises
- * bare med `medArter`, dvs. når «Sjøfiske fra land» er slått på (eieren 2026-12-18); dine egne arter
- * fylles inn etterpå i [data-sjo-arter] (app.js, fra loggen). `etterArter` er HTML som skal stå rett
+ * alltid, slik som for ferskvann (eieren 2026-12-21; før bare når «Sjøfiske fra land» var på); dine
+ * egne arter fylles inn etterpå i [data-sjo-arter] (app.js, fra loggen). `etterArter` er HTML som skal stå rett
  * under fiskene («Gode tider i dag»).
  */
-export function sjøInfoHtml(p, { medArter = false, etterArter = "" } = {}) {
+export function sjøInfoHtml(p, { etterArter = "" } = {}) {
 	return `<div class="badge badge-sjo">≈ Sjøfiskeplass nr. ${esc(p.nr)} i kommunens tur- og fiskekart</div>
-		${medArter ? `<div data-sjo-arter>${sjøArterHtml(p)}</div>` : ""}
+		<div data-sjo-arter>${sjøArterHtml(p)}</div>
 		${etterArter}
 		${p.annet ? `<p class="sjo-annet">${esc(p.annet)}</p>` : ""}
 		<dl>

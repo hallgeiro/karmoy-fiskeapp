@@ -232,8 +232,9 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 - **Bunnmeny:** «Min logg», «Fisketider», «Regler & kort». Fanen «Kart» (tegnforklaringen) ble fjernet i v1.0.371 da fiske fikk eget ikon (eieren 2026-12-21).
 - **Infoboks for et vann:** advarsel øverst ved forbud, «+ Logg fangst», faner
   «Info & fiskekort», «Erfaringer (n)», «Fangster (n)». Info-fanen viser arter med silhuetter,
-  status, grunneierlag, Vipps/kjøpesteder, adkomst og knappene Se i 3D, Norgeskart, «© Kilder» og
-  Kommunens fiskekart. «Vis veien hit» (appens egen vei, hovedvalget, små knapper) står rett under
+  status, grunneierlag, Vipps/kjøpesteder, adkomst og knappene Norgeskart, «© Kilder» og
+  Kommunens fiskekart. En liten «3D»-knapp står ved siden av stedsnavnet. «Vis veien hit» (appens
+  egen vei, hovedvalget, små knapper på én linje: «Fra meg», «Fra sist», «Velg i kart», «Skjul») står rett under
   stedsnavnet med den lille lenken «Kjør hit i Google Maps» under (bilkjøring med stemmenavigasjon),
   og «Gode tider i dag» står i Info-fanen under fiskefigurene (eieren 2026-12-21).
 - **Fiskesilhuetter:** egne tegninger (inline SVG) for ørret, røye, laks/sjøørret, gjedde, abbor,

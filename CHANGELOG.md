@@ -4,6 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.433):
+  Knappene under «Vis veien hit» står nå på én linje, også på mobil. Tekstene er kortere: «Fra meg»,
+  «Fra sist», «Velg i kart» og «Skjul».
+
+  Ved siden av stedsnavnet i infoboksen for vann og sjøfiskeplasser står en liten «3D»-knapp. Den
+  erstatter «Se i 3D» nederst i infoboksen.
+
+  Sjøfiskeplassene viser nå alltid fiskene som nevnes der, med figurer slik som for ferskvann. Før
+  kom de bare fram når «Sjøfiske fra land» var slått på.
+
 - **2026.12.21** (v1.0.426):
   Alt som er laget for Karmøy, er samlet i én konfigurasjonsfil, `public/kommune.js`: navn,
   kommunenummer, kartområde, værpunkt, fiskekortsoner, kjøpesteder, grunneierlag, kommunens lenker og
