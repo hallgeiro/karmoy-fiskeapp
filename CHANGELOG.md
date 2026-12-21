@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.457):
+  Ingen endring i appen. Nettlesertesten for «Fortsett» i «Fly veien» venter ikke lenger på at
+  kameraet har begynt å fly: uten skjermkort på GitHubs maskiner kunne det ta over et minutt, og
+  testen feilet første gang.
+
 - **2026.12.21** (v1.0.454):
   «Fortsett» i «Fly veien» står nå også i panelet når du stopper før kameraet har begynt å fly
   (mens kartet lastes); da begynner den fra starten.
