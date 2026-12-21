@@ -12,10 +12,16 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   mesteparten av det arbeidet. Ikke målt på telefon, og ikke målt om selve flyturen går merkbart
   jevnere.
 
+  Testen «turer: ingen i kartet før du velger en» venter nå på at appen har startet etter en ny
+  lasting, som de andre testene. Den feilet to ganger på GitHub fordi oppstarten der tok over fem
+  sekunder. Hvorfor oppstarten av og til er så treg der, er ikke funnet; lokalt tar den under ett
+  sekund.
+
 - **2026.12.21** (v1.0.476):
   Rettet: i «Lag egen tur» ble navnet du holdt på å skrive på et punkt, tømt hvis gangveien ble
   ferdig regnet ut mens du skrev. Da skjedde det ingenting når du trykket «Lagre navnet». Feilen
   ble funnet fordi testen for dette feilet på GitHub, der maskinen var tregere enn vanlig.
+
 - **2026.12.21** (v1.0.475):
   «Flytt til ny telefon» tåler nå store logger med mange bilder. Før leste serveren hele den
   krypterte kopien inn i minnet før den ble lagret, og en stor logg kunne bruke opp

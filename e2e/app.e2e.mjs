@@ -91,6 +91,9 @@ test("turer: ingen i kartet før du velger en i turlista, så bare den", async (
 	// Fra 3D («tilbake») åpnes turen direkte
 	await page.goto("/#tur-0");
 	await page.reload();
+	// Appen starter på nytt: vent på vannene som i de andre testene. Uten det feilet testen to ganger
+	// på GitHub (2026-12-21), der oppstarten etter en ny lasting tok over fem sekunder.
+	await ventPåVann(page);
 	await expect(page.locator("#sheet-content h2")).toHaveText("Fotvatnet rundt");
 	await expect(page.locator("#sheet-content .tur-vedlikehold")).toContainText("Friluftsrådet vest");
 	await expect(page.locator("#sheet-content a[href='/3d.html?tur=0']")).toBeVisible();
