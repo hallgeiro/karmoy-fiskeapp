@@ -13,6 +13,8 @@
  *   GET  /api/naa          – fangstrapporter siste 7 dager og varsler som gjelder nå
  *   POST /api/retting      – meld feil eller mangel ved et vann eller en sjøplass (eieren godkjenner)
  *   GET  /api/rettinger    – godkjente rettinger per sted
+ *   POST /api/toppliste    – bli med på felles toppliste: kallenavn og antall topper (eieren godkjenner kallenavnet)
+ *   GET  /api/toppliste    – topplisten: godkjente kallenavn og antall topper
  *   POST /api/telling      – tell en bruk (appen åpnet, vann, sjøplass, tur, 3D) uten å spore personer
  *   GET  /api/admin/statistikk – tellingene siste 30 dager (krever nøkkelen)
  *   GET  /api/admin/venter – det som venter på godkjenning (krever nøkkelen)
@@ -49,7 +51,7 @@ const MAKS_LINJEPUNKTER = 8000;
 const MAKS_KM = 100;
 const MAKS_KROPP_BYTE = 400_000;
 /** Meldinger per IP-adresse per døgn. */
-const FARTSGRENSE = { art: 30, tur: 5, varsel: 10, retting: 5, telling: 300 };
+const FARTSGRENSE = { art: 30, tur: 5, varsel: 10, retting: 5, telling: 300, toppliste: 30 };
 /** Hva som telles (eieren 2026-12-21: statistikk uten å spore personer). */
 export const TELLETYPER = ["start", "vann", "sjo", "tur", "3d"];
 /** Tellingene beholdes så mange dager. */
@@ -75,6 +77,11 @@ const RAPPORT_DAGER = 7;
 const NÅ_MELLOMLAGRING_S = 60;
 /** Stopper innmelding når så mye venter, så søppel ikke kan fylle databasen. */
 const MAKS_VENTER = 300;
+/** Topplisten: kallenavn 2–20 tegn, og ikke flere topper enn det kan finnes i Karmøy. */
+const MIN_KALLENAVN = 2;
+const MAKS_KALLENAVN = 20;
+const MAKS_TOPPER = 1000;
+const TOPPLISTE_LENGDE = 50;
 /** Godkjente lister kan mellomlagres så lenge (sekunder). */
 const MELLOMLAGRING_S = 300;
 
@@ -139,6 +146,17 @@ const SKJEMA = [
 		id     TEXT NOT NULL DEFAULT '',
 		antall INTEGER NOT NULL DEFAULT 0,
 		PRIMARY KEY (dag, hva, id)
+	)`,
+	// Felles toppliste: én rad per enhet som er med. `kode` er en enveis-hash av en tilfeldig kode som
+	// bare ligger på enheten, så bare den kan endre raden. Kallenavnet vises først når det er godkjent.
+	`CREATE TABLE IF NOT EXISTS toppliste (
+		id        INTEGER PRIMARY KEY AUTOINCREMENT,
+		kode      TEXT NOT NULL UNIQUE,
+		navn      TEXT NOT NULL,
+		antall    INTEGER NOT NULL,
+		status    TEXT NOT NULL DEFAULT 'venter' CHECK (status IN ('venter', 'godkjent', 'avvist')),
+		oppdatert TEXT NOT NULL,
+		vurdert   TEXT
 	)`,
 	`CREATE TABLE IF NOT EXISTS teller (
 		nokkel TEXT NOT NULL,
@@ -228,6 +246,21 @@ export function sjekkTelling(kropp) {
 	return { hva, id };
 }
 
+/**
+ * Sjekker en melding til topplisten: enhetens tilfeldige kode, kallenavnet og antall topper.
+ * `fjern: true` melder enheten av; da trengs bare koden.
+ */
+export function sjekkToppliste(kropp) {
+	const kode = String(kropp?.kode ?? "");
+	if (!/^[a-f0-9]{32}$/.test(kode)) throw new Ugyldig("Ugyldig kode.");
+	if (kropp?.fjern === true) return { kode, fjern: true };
+	const navn = renTekst(kropp?.navn, MAKS_KALLENAVN);
+	if (navn.length < MIN_KALLENAVN) throw new Ugyldig(`Kallenavnet må ha minst ${MIN_KALLENAVN} tegn.`);
+	const antall = Number(kropp?.antall);
+	if (!Number.isInteger(antall) || antall < 0 || antall > MAKS_TOPPER) throw new Ugyldig("Ugyldig antall topper.");
+	return { kode, navn, antall };
+}
+
 /** Sjekker et varsel om forhold: bare de faste typene. */
 export function sjekkVarsel(kropp) {
 	const { sted, stedsnavn } = sjekkSted(kropp);
@@ -314,7 +347,7 @@ async function innenforFartsgrense(db, request, env, type, nå) {
 async function forMyeVenter(db) {
 	const rad = await db
 		.prepare(
-			"SELECT (SELECT COUNT(*) FROM stedsarter WHERE status = 'venter') + (SELECT COUNT(*) FROM turer WHERE status = 'venter') + (SELECT COUNT(*) FROM rettinger WHERE status = 'venter') AS n",
+			"SELECT (SELECT COUNT(*) FROM stedsarter WHERE status = 'venter') + (SELECT COUNT(*) FROM turer WHERE status = 'venter') + (SELECT COUNT(*) FROM rettinger WHERE status = 'venter') + (SELECT COUNT(*) FROM toppliste WHERE status = 'venter') AS n",
 		)
 		.first();
 	return (rad?.n ?? 0) >= MAKS_VENTER;
@@ -403,6 +436,45 @@ async function godkjenteRettinger(_request, env) {
 	const steder = {};
 	for (const r of results) (steder[r.sted] ??= []).push({ id: r.id, felt: r.felt, tekst: r.tekst, dato: (r.vurdert ?? "").slice(0, 10) });
 	return svar({ steder }, 200, { "Cache-Control": `public, max-age=${MELLOMLAGRING_S}` });
+}
+
+// ---------- Felles toppliste ----------
+
+/**
+ * Bli med på, oppdater eller meld deg av topplisten. Bare kallenavn og antall topper lagres; ingen
+ * posisjon, og ikke hvilke topper. Et nytt eller endret kallenavn venter på eierens godkjenning
+ * (fritekst vises aldri uten), mens et nytt antall under samme kallenavn gjelder med en gang.
+ */
+async function meldToppliste(request, env, nå) {
+	const m = sjekkToppliste(await lesKropp(request));
+	const db = env.DB;
+	const kode = await sha256(m.kode);
+	if (m.fjern) {
+		await db.prepare("DELETE FROM toppliste WHERE kode = ?").bind(kode).run();
+		return svar({ ok: true, status: "fjernet" });
+	}
+	if (!(await innenforFartsgrense(db, request, env, "toppliste", nå))) return feil("For mange endringer i dag. Prøv igjen i morgen.", 429);
+	const opptatt = await db.prepare("SELECT 1 FROM toppliste WHERE navn = ? COLLATE NOCASE AND kode <> ?").bind(m.navn, kode).first();
+	if (opptatt) return feil("Kallenavnet er i bruk. Velg et annet.", 409);
+	const eier = await erEier(request, env);
+	const fins = await db.prepare("SELECT navn, status FROM toppliste WHERE kode = ?").bind(kode).first();
+	const tid = nå.toISOString();
+	if (fins) {
+		const sammeNavn = fins.navn === m.navn;
+		const status = eier ? "godkjent" : sammeNavn ? fins.status : "venter";
+		await db.prepare("UPDATE toppliste SET navn = ?, antall = ?, status = ?, oppdatert = ?, vurdert = ? WHERE kode = ?").bind(m.navn, m.antall, status, tid, status === "venter" ? null : tid, kode).run();
+		return svar({ ok: true, status });
+	}
+	if (!eier && (await forMyeVenter(db))) return feil("Mange meldinger venter på godkjenning. Prøv igjen senere.", 503);
+	const status = eier ? "godkjent" : "venter";
+	await db.prepare("INSERT INTO toppliste (kode, navn, antall, status, oppdatert, vurdert) VALUES (?, ?, ?, ?, ?, ?)").bind(kode, m.navn, m.antall, status, tid, eier ? tid : null).run();
+	return svar({ ok: true, status }, 201);
+}
+
+/** Topplisten: godkjente kallenavn med antall topper, flest først (ved likt antall den som kom dit først). */
+async function toppliste(_request, env) {
+	const { results } = await env.DB.prepare("SELECT navn, antall FROM toppliste WHERE status = 'godkjent' AND antall > 0 ORDER BY antall DESC, oppdatert LIMIT ?").bind(TOPPLISTE_LENGDE).all();
+	return svar({ liste: results }, 200, { "Cache-Control": `public, max-age=${MELLOMLAGRING_S}` });
 }
 
 async function tell(request, env, nå) {
@@ -501,7 +573,7 @@ async function erEier(request, env) {
 
 async function venter(_request, env) {
 	const db = env.DB;
-	const [arter, turer, vurderte, rapporter, varsler, rettinger] = await db.batch([
+	const [arter, turer, vurderte, rapporter, varsler, rettinger, kallenavn] = await db.batch([
 		db.prepare(
 			`SELECT s.sted, s.art, s.stedsnavn, COUNT(m.id) AS antall, MIN(m.dag) AS forst, MAX(m.dag) AS sist
 			 FROM stedsarter s LEFT JOIN artsmeldinger m ON m.sted = s.sted AND m.art = s.art
@@ -513,6 +585,7 @@ async function venter(_request, env) {
 			 UNION ALL SELECT 'tur', CAST(id AS TEXT), navn, status, vurdert FROM turer WHERE status <> 'venter'
 			 UNION ALL SELECT 'retting', CAST(r.id AS TEXT), r.felt || ' – ' || COALESCE(n.navn, r.sted) || ': ' || r.tekst, r.status, r.vurdert
 			   FROM rettinger r LEFT JOIN steder n ON n.sted = r.sted WHERE r.status <> 'venter'
+			 UNION ALL SELECT 'kallenavn', CAST(id AS TEXT), navn || ' (' || antall || ' topper)', status, vurdert FROM toppliste WHERE status <> 'venter'
 			 ORDER BY vurdert DESC LIMIT 50`,
 		),
 		db.prepare(
@@ -527,6 +600,7 @@ async function venter(_request, env) {
 			`SELECT r.id, r.sted, r.felt, r.tekst, r.mottatt, COALESCE(n.navn, r.sted) AS stedsnavn FROM rettinger r
 			 LEFT JOIN steder n ON n.sted = r.sted WHERE r.status = 'venter' ORDER BY r.mottatt`,
 		),
+		db.prepare("SELECT id, navn, antall, oppdatert FROM toppliste WHERE status = 'venter' ORDER BY oppdatert"),
 	]);
 	return svar({
 		arter: arter.results,
@@ -535,6 +609,7 @@ async function venter(_request, env) {
 		rapporter: rapporter.results,
 		varsler: varsler.results.map((v) => ({ ...v, navn: VARSELTYPER[v.type]?.navn ?? v.type })),
 		rettinger: rettinger.results,
+		kallenavn: kallenavn.results,
 	});
 }
 
@@ -555,6 +630,7 @@ async function vurder(request, env) {
 	let resultat;
 	if (k.type === "art") resultat = await db.prepare("UPDATE stedsarter SET status = ?, vurdert = ? WHERE sted = ? AND art = ?").bind(k.status, vurdert, String(k.sted), String(k.art)).run();
 	else if (k.type === "retting") resultat = await db.prepare("UPDATE rettinger SET status = ?, vurdert = ? WHERE id = ?").bind(k.status, vurdert, Number(k.id)).run();
+	else if (k.type === "kallenavn") resultat = await db.prepare("UPDATE toppliste SET status = ?, vurdert = ? WHERE id = ?").bind(k.status, vurdert, Number(k.id)).run();
 	else if (k.type === "tur") resultat = await db.prepare("UPDATE turer SET status = ?, vurdert = ? WHERE id = ?").bind(k.status, vurdert, Number(k.id)).run();
 	else throw new Ugyldig("Ukjent type.");
 	if (!resultat.meta?.changes) return feil("Fant den ikke.", 404);
@@ -572,6 +648,8 @@ const RUTER = {
 	"GET /api/naa": nå,
 	"POST /api/retting": meldRetting,
 	"POST /api/telling": tell,
+	"POST /api/toppliste": meldToppliste,
+	"GET /api/toppliste": toppliste,
 	"GET /api/admin/statistikk": statistikk,
 	"GET /api/rettinger": godkjenteRettinger,
 	"GET /api/admin/venter": venter,

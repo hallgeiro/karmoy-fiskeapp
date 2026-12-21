@@ -718,6 +718,12 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .rettinger { margin-top: 12px; font-size: 0.9rem; }
 .rettinger-boks { border: 1px dotted var(--fisket); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
 .rettinger-boks ul { margin: 4px 0 0; padding-left: 18px; }
+.toppliste-rader li.meg { font-weight: 700; }
+.toppliste-med { margin: 10px 0; }
+.toppliste-med summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; }
+.toppliste-med p { font-size: 0.82rem; }
+.toppliste-med input { width: 100%; font: inherit; padding: 8px 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: inherit; }
+.toppliste-med button { font: inherit; font-size: 0.9rem; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--accent); font-weight: 600; cursor: pointer; }
 .meld-retting summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; }
 .meld-retting p { font-size: 0.82rem; }
 .meld-retting select, .meld-retting textarea { width: 100%; font: inherit; }

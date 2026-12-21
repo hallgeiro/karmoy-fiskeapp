@@ -13,7 +13,7 @@ import { lagVeivalg } from "/veivalg.js";
 import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
-import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, rettingerHtml, slettDeltTur, startDeling, tell } from "/deling.js";
+import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, oppdaterToppliste, rettingerHtml, slettDeltTur, startDeling, tell, topplisteMeg } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
@@ -1256,8 +1256,22 @@ function åpneToppbesøkSkjema(t) {
 	});
 }
 
+/**
+ * Er du med på felles toppliste (deling.js), sendes antall topper du har vært på når det er endret.
+ * Bare tallet; ikke hvilke topper. Kjøres ved oppstart og når du merker eller fjerner et besøk.
+ */
+async function synkToppliste() {
+	if (!topplisteMeg()) return;
+	const alle = topper.length ? topper : ((await lastTopper())?.topper ?? []);
+	if (!alle.length) return;
+	const finnes = new Set(alle.map((t) => t.id));
+	const rader = await query("SELECT DISTINCT topp_id FROM toppbesok").catch(() => null);
+	if (rader) await oppdaterToppliste(rader.filter((r) => finnes.has(r.topp_id)).length);
+}
+
 async function toppbesøkEndret(t) {
 	await lastToppbesøk();
+	synkToppliste();
 	if (åpenTopp?.id === t.id) åpneTopp(t);
 	else tegnTopper();
 	if (!$("#logg").hidden) await visMinLogg();
@@ -1659,6 +1673,8 @@ async function init() {
 	tell("start");
 	delEiersTurer();
 	addEventListener("online", delEiersTurer);
+	synkToppliste();
+	addEventListener("online", synkToppliste);
 	oppdaterBackupVarsel();
 
 	await tegnSjø();
