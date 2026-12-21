@@ -41,6 +41,8 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [x] **B9. Eieren ser tallet på det som venter** (v1.0.504): knapp i kartet på enheten med nøkkelen, `GET /api/admin/venter-antall`. Ingen varsling utenfor appen (e-post eller push) er laget.
 - [x] **D1. Sesjonsnotatet kortet ned** (v1.0.506): 1 058 → rundt 130 linjer. De to nyeste
       oppsummeringene står igjen; resten ligger uendret i `docs/arkiv/sesjonsnotat-2026-12.md`.
+- [x] **S5. Utviklingsverktøyene oppdatert** (v1.0.508): `wrangler` 4.176 (`npm audit` melder ingen
+      sårbarheter), `typescript` fjernet. `vite` står igjen fordi vitest krever den.
 
 ## Gjenstår, i anbefalt rekkefølge
 
@@ -59,8 +61,6 @@ Ingenting her nå. Det som står under «Kan vente», venter på at eieren velge
 - [ ] S2. Kartet og 3D har hver sin tegning av turer, topper, gåtur og ringer (Leaflet og MapLibre). Beregningene er felles fra før (`turer.js`, `topper.js`, `gatur.js`, `ringer.js`); spørringen om besøkte topper ble felles i v1.0.502. Det som står igjen, er selve tegningen, og den er ulik i de to kartbibliotekene.
 - [ ] S3. `worker/index.js` (716 linjer) kan deles etter område.
 - [ ] S4. Valg for eieren: én kodebase for flere kommuner, eller la Haugalandet-appen ligge.
-- [ ] S5. `typescript` og `vite` i `package.json` brukes ikke direkte; `npm audit` melder tre
-      alvorlige i `wrangler`/`miniflare` (bare utviklingsverktøy).
 - [ ] S6. Minst 100 gamle grener på GitHub; PR 10 åpen siden 24.11.
 - [ ] T3. Worker-testene kjører mot en etterligning av D1 (ekte SQLite), ikke Miniflare.
 - [ ] T4. Ingen automatisk sjekk etter publisering.
