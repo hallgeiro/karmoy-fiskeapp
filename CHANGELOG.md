@@ -8,6 +8,13 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Rettet: i «Lag egen tur» ble navnet du holdt på å skrive på et punkt, tømt hvis gangveien ble
   ferdig regnet ut mens du skrev. Da skjedde det ingenting når du trykket «Lagre navnet». Feilen
   ble funnet fordi testen for dette feilet på GitHub, der maskinen var tregere enn vanlig.
+- **2026.12.21** (v1.0.479):
+  Appen rydder sjeldnere i de lagrede kartbildene. Før listet den opp alle lagrede bilder (opptil
+  1 500) hver gang et nytt kartbilde ble lagret, for å se om noen måtte slettes. Nå skjer det høyst
+  en gang i minuttet. Målt i Chromium på en PC: å liste 1 500 bilder tar om lag 18 ms, mot 1 ms for
+  å lagre ett bilde, så i 3D og «Fly veien», der det kommer mange bilder i sekundet, slipper appen
+  mesteparten av det arbeidet. Ikke målt på telefon, og ikke målt om selve flyturen går merkbart
+  jevnere.
 
 - **2026.12.21** (v1.0.475):
   «Flytt til ny telefon» tåler nå store logger med mange bilder. Før leste serveren hele den

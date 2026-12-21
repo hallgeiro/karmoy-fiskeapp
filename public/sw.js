@@ -26,6 +26,11 @@ const SHELL = `shell-${VERSION}`;
 const TILES = "tiles-v2";
 /** Kartbilder fra alle kildene til sammen (ca. 10–40 kB hver). */
 const MAX_TILES = 1500;
+/**
+ * Ryddingen lister alle lagrede kartbilder, og det tar lengre tid jo flere som ligger der. I 3D og
+ * «Fly veien» kommer det mange bilder i sekundet, så det ryddes høyst så ofte (ms).
+ */
+const RYDD_PAUSE_MS = 60_000;
 
 const SHELL_FILES = [
 	"/",
@@ -185,12 +190,25 @@ async function tile(req) {
 		const res = await fetch(req);
 		if (res.ok || res.type === "opaque") {
 			await cache.put(req, res.clone());
-			trim(cache);
+			ryddVedBehov(cache);
 		}
 		return res;
 	} catch {
 		return Response.error();
 	}
+}
+
+let sistRyddet = 0;
+
+/**
+ * Rydder når det er minst RYDD_PAUSE_MS siden sist. Mellom ryddingene kan lageret gå litt over
+ * MAX_TILES. Nettleseren kan stoppe service workeren når som helst; da ryddes det ved neste kartbilde.
+ */
+function ryddVedBehov(cache) {
+	const nå = Date.now();
+	if (nå - sistRyddet < RYDD_PAUSE_MS) return;
+	sistRyddet = nå;
+	trim(cache).catch(() => {});
 }
 
 async function trim(cache) {
