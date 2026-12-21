@@ -85,9 +85,11 @@ const TURER = [
 
 /** Leter etter land så langt (meter) fra et navn i sjøen, i ringer med så mange meters mellomrom. */
 const LAND_SØK_M = 600;
-const LAND_STEG_M = 10;
-/** Zoom for vannsjekken i Kartverkets kart (ca. 1,2 m per piksel på 59° N). */
-const LAND_ZOOM = 16;
+const LAND_STEG_M = 2;
+/** Strandkanten finnes så nøyaktig (meter) langs linja fra sjøpunktet til land. */
+const KANT_NØYAKTIG_M = 0.5;
+/** Zoom for vannsjekken i Kartverkets kart (ca. 0,6 m per piksel på 59° N). */
+const LAND_ZOOM = 17;
 
 const rund = (n) => Math.round(n * 10 ** DESIMALER) / 10 ** DESIMALER;
 
@@ -104,30 +106,40 @@ async function finnSted({ navn, type, nær }) {
 }
 
 /**
- * Nærmeste punkt på land i Kartverkets kart for et navn som står i sjøen: leter i ringer rundt
- * punktet (erVannVed i vannkart.js) og tar det første punktet som ikke er vann.
+ * Nærmeste punkt på land i Kartverkets kart for et navn som står i sjøen, helt i strandkanten (eieren
+ * 2026-12-21): leter i ringer rundt punktet (erVannVed i vannkart.js) til et punkt ikke er vann, og
+ * halverer så avstanden langs den retningen til grensen mellom sjø og land er funnet.
  */
 async function nærmesteLand(side, { navn, lng, lat }) {
 	const land = await side.evaluate(
-		async ({ lng, lat, maks, steg, z }) => {
+		async ({ lng, lat, maks, steg, z, nøyaktig }) => {
 			const { erVannVed } = await import("/vannkart.js");
 			const mPerLat = 111_320;
 			const mPerLng = mPerLat * Math.cos((lat * Math.PI) / 180);
-			if ((await erVannVed([lng, lat], z)) === false) return [lng, lat];
+			const punkt = (r, v) => [lng + (r * Math.cos(v)) / mPerLng, lat + (r * Math.sin(v)) / mPerLat];
+			const erLand = async (p) => (await erVannVed(p, z)) === false;
+			if (await erLand([lng, lat])) return [lng, lat];
 			for (let r = steg; r <= maks; r += steg) {
 				const n = Math.max(8, Math.round((2 * Math.PI * r) / steg));
 				for (let k = 0; k < n; k++) {
 					const v = (2 * Math.PI * k) / n;
-					const p = [lng + (r * Math.cos(v)) / mPerLng, lat + (r * Math.sin(v)) / mPerLat];
-					if ((await erVannVed(p, z)) === false) return p;
+					if (!(await erLand(punkt(r, v)))) continue;
+					// Grensen ligger mellom r - steg (sjø) og r (land) i denne retningen
+					let [sjø, land] = [r - steg, r];
+					while (land - sjø > nøyaktig) {
+						const midt = (sjø + land) / 2;
+						if (await erLand(punkt(midt, v))) land = midt;
+						else sjø = midt;
+					}
+					return punkt(land, v);
 				}
 			}
 			return null;
 		},
-		{ lng, lat, maks: LAND_SØK_M, steg: LAND_STEG_M, z: LAND_ZOOM },
+		{ lng, lat, maks: LAND_SØK_M, steg: LAND_STEG_M, z: LAND_ZOOM, nøyaktig: KANT_NØYAKTIG_M },
 	);
 	if (!land) throw new Error(`Fant ikke land innen ${LAND_SØK_M} m fra «${navn}»`);
-	console.log(`  ${navn}: flyttet til land, ${Math.round(Math.hypot((land[0] - lng) * 111_320 * Math.cos((lat * Math.PI) / 180), (land[1] - lat) * 111_320))} m`);
+	console.log(`  ${navn}: flyttet til strandkanten, ${Math.round(Math.hypot((land[0] - lng) * 111_320 * Math.cos((lat * Math.PI) / 180), (land[1] - lat) * 111_320))} m`);
 	return { lng: rund(land[0]), lat: rund(land[1]) };
 }
 
