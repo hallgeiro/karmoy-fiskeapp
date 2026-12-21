@@ -5,7 +5,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
 - **2026.12.21** (v1.0.364):
-  Fiske har fått eget ikon (en fiskekrok) oppe til høyre i kartet, nest øverst. Der velger du
+  Fiske har fått eget ikon (en fisk) oppe til høyre i kartet, nest øverst. Der velger du
   «Ferskvannsfiske» og «Sjøfiske fra land» hver for seg. Fiskekort, fiskeforbud og ukjent fiskerett
   ligger som valg under ferskvannsfiske. «Fiskearter» viser bare artene for det du har valgt: bare
   sjøarter når bare sjøfiske er på, bare ferskvannsarter når bare ferskvannsfiske er på, og begge

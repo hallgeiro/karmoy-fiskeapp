@@ -10,7 +10,7 @@ oppdatert.
 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (fiske som eget ikon, uten fanen Kart)
 
-**Claude: si dette til Hallgeir først, kort.** Fiske har eget ikon (krok) oppe til høyre, nest øverst. Panelet
+**Claude: si dette til Hallgeir først, kort.** Fiske har eget ikon (fylt fisk; eieren ville ha fisk, ikke krok) oppe til høyre, nest øverst. Panelet
 (`#legend`, `public/tegnforklaring.js`) har «Ferskvannsfiske» (på som standard, `vis-ferskvann`) med
 fiskekort, forbud og ukjent fiskerett under, og «Sjøfiske fra land». Artsmenyen viser bare artene for
 valgene som er på. Fanen «Kart» er fjernet (eieren valgte «Fjern fanen Kart» 2026-12-21), og «Topper og
