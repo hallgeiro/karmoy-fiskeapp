@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.316):
+- **2026.12.21** (v1.0.320):
   «Fly veien» i 3D starter ikke før kartet er ferdig lastet der turen begynner. Før startet flyturen
   mens flyfoto og terreng fortsatt var rutete og uklare. Nå står kameraet stille over startpunktet med
   «Laster kartet …» nederst til bildene er kommet (høyst 12 sekunder), og underveis venter det litt ved
