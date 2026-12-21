@@ -31,6 +31,10 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       hos Domeneshop (2026-12-22). Navnet blir etter det «Tur og Fisk»; skrivemåten er ikke bekreftet
       av eieren, så navnet skal stå ett sted og være lett å endre. Å koble domenet til Cloudflare er
       et steg i oppgaven (eieren må gjøre sin del hos Domeneshop).
+      Appen skal fortsatt ligge på Cloudflare, men eieren kan ønske å bytte vertskap senere
+      (2026-12-22): domenene blir stående registrert hos Domeneshop, og den felles koden skal ikke
+      bindes mer til Cloudflare enn nødvendig. I dag er det Workeren (`worker/`), D1, R2 og
+      mellomlagringen av kartbilder som er Cloudflare-spesifikt; appen i `public/` er statiske filer.
       **Ikke avklart:** hvilket av de to domenene som blir hovedadressen, hva som skjer med
       `karmoyfiske.hallgeirolsen.com` (loggen ligger i nettleseren per adresse, så brukere må flytte
       den med backup eller «Flytt til ny telefon»), og kilder eller kontakter for fiskekort og regler
