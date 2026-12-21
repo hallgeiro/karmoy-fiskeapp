@@ -14,7 +14,7 @@ oppdatert.
 (`#legend`, `public/tegnforklaring.js`) har «Ferskvannsfiske» (på som standard, `vis-ferskvann`) med
 fiskekort, forbud og ukjent fiskerett under, og «Sjøfiske fra land». Artsmenyen viser bare artene for
 valgene som er på. Fanen «Kart» er fjernet (eieren valgte «Fjern fanen Kart» 2026-12-21), og «Topper og
-topptelling» ligger øverst i turlista (`#turliste-valg`). v1.0.364; PR-nummer og om den er live: se GitHub.
+topptelling» ligger øverst i turlista (`#turliste-valg`). v1.0.371; PR-nummer og om den er live: se GitHub.
 
 **Testet:** vitest og Playwright grønne, Chromium 390 px og 1400 px lys uten konsollfeil (med testenes
 falske kartbilder). **Ikke testet:** telefon og iPad, mørkt tema bare gjennom Playwright-testene.
