@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.444):
+  Bare dokumentasjon: sesjonsnotatet oppsummerer hele økta 2026-12-21 (turdelen, serverdelen,
+  sjøarter, «Fly veien», mellomlagring, fiskeknappen, infoboksen, `kommune.js`, Bokn og Google 3D),
+  hva som gjenstår, og at neste økt starter med en gjennomgang av hele appen. Appen er ikke endret.
 - **2026.12.21** (v1.0.442):
   Egne navn på punktene i «Lag egen tur»: trykk på et punktnavn i boksen og skriv ditt eget, f.eks.
   «Parkeringsplassen». Stedet huskes på enheten og er med i backup. Når du lager en ny tur, står
