@@ -168,6 +168,47 @@ describe("statistikk", () => {
 	});
 });
 
+describe("felles toppliste", () => {
+	const KODE = "a".repeat(32);
+	const ANNEN = "b".repeat(32);
+	const liste = async (env) => (await (await kall(env, "GET", "/api/toppliste")).json()).liste;
+
+	it("kallenavnet vises først når eieren har godkjent det; nytt antall gjelder med en gang", async () => {
+		const env = lagEnv();
+		const svar = await kall(env, "POST", "/api/toppliste", { kode: KODE, navn: "Fjellgeita", antall: 3 });
+		expect(svar.status).toBe(201);
+		expect((await svar.json()).status).toBe("venter");
+		expect(await liste(env)).toEqual([]);
+		const { kallenavn } = await (await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).json();
+		expect(kallenavn).toMatchObject([{ navn: "Fjellgeita", antall: 3 }]);
+		await kall(env, "POST", "/api/admin/vurder", { type: "kallenavn", id: kallenavn[0].id, status: "godkjent" }, { nøkkel: NØKKEL });
+		expect(await liste(env)).toEqual([{ navn: "Fjellgeita", antall: 3 }]);
+		expect((await (await kall(env, "POST", "/api/toppliste", { kode: KODE, navn: "Fjellgeita", antall: 5 })).json()).status).toBe("godkjent");
+		expect(await liste(env)).toEqual([{ navn: "Fjellgeita", antall: 5 }]);
+		// Nytt kallenavn må godkjennes på nytt
+		expect((await (await kall(env, "POST", "/api/toppliste", { kode: KODE, navn: "Geita", antall: 5 })).json()).status).toBe("venter");
+		expect(await liste(env)).toEqual([]);
+	});
+
+	it("et kallenavn kan bare brukes av én, sorteres etter antall, og avmelding fjerner raden", async () => {
+		const env = lagEnv();
+		await kall(env, "POST", "/api/toppliste", { kode: KODE, navn: "Eier", antall: 2 }, { nøkkel: NØKKEL });
+		expect((await kall(env, "POST", "/api/toppliste", { kode: ANNEN, navn: "eier", antall: 9 })).status).toBe(409);
+		await kall(env, "POST", "/api/toppliste", { kode: ANNEN, navn: "Toppen", antall: 9 }, { nøkkel: NØKKEL });
+		expect(await liste(env)).toEqual([{ navn: "Toppen", antall: 9 }, { navn: "Eier", antall: 2 }]);
+		expect((await (await kall(env, "POST", "/api/toppliste", { kode: ANNEN, fjern: true })).json()).status).toBe("fjernet");
+		expect(await liste(env)).toEqual([{ navn: "Eier", antall: 2 }]);
+	});
+
+	it("avviser ugyldig kode, for kort kallenavn, HTML og umulige antall", async () => {
+		const env = lagEnv();
+		for (const kropp of [{ kode: "x", navn: "Ola", antall: 1 }, { kode: KODE, navn: "A", antall: 1 }, { kode: KODE, navn: "Ola", antall: -1 }, { kode: KODE, navn: "Ola", antall: 5000 }, { kode: KODE, navn: "x".repeat(21), antall: 1 }])
+			expect((await kall(env, "POST", "/api/toppliste", kropp)).status).toBe(400);
+		await kall(env, "POST", "/api/toppliste", { kode: KODE, navn: "<b>Ola</b>", antall: 1 }, { nøkkel: NØKKEL });
+		expect((await liste(env))[0].navn).not.toMatch(/[<>]/);
+	});
+});
+
 describe("turer", () => {
 	it("en innmeldt tur vises først når eieren har godkjent den", async () => {
 		const env = lagEnv();

@@ -8,6 +8,10 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   «Vis veien hit» er nå hovedvalget i infoboksen for vann og sjøfiskeplasser: «Fra min posisjon» er
   den fylte knappen. Den store knappen «Veibeskrivelse» (Google Maps) er borte. Under veivalget står
   i stedet en liten lenke, «Kjør hit i Google Maps», til når du vil kjøre bil med stemmenavigasjon.
+  Felles toppliste i Min logg, under «Topper du har vært på»: se hvem som har vært på flest topper, og
+  bli med selv med et kallenavn du velger. Bare kallenavnet og antall topper sendes, ikke hvilke
+  topper, når eller hvor du er. Appens eier godkjenner kallenavnet før det vises, tallet følger
+  topptellingen din av seg selv, og du kan melde deg av når du vil.
 
 - **2026.12.21** (v1.0.371):
   Fiske har fått eget ikon (en fisk) oppe til høyre i kartet, nest øverst. Der velger du
