@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.389):
+  Punktene i «Lag egen tur» får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «Vaulen» eller
+  «sør for Strigvatnet», i stedet for «Punkt 1», «Punkt 2». Uten nett, eller når det ikke er noe navn
+  innen 500 meter, beholder punktet nummeret. Posisjonen til punktet sendes til Kartverket for å
+  finne navnet (står under «© Kilder»).
+
+  3D viser navnet på turen din og stedsnavnene øverst, ikke «Gåtur» og «Punkt → Punkt → Punkt».
+  Turer du har lagret før, får stedsnavn i 3D når du åpner dem.
 - **2026.12.21** (v1.0.384):
   «Lag egen tur» spør nå om du mente toppen når du trykker like ved en (innen ca. 250 meter):
   «Mente du toppen Søre Sålefjell, ca. 132 moh.? Gå til toppen». Trykker du på knappen, går turen

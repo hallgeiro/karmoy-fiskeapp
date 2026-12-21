@@ -19,6 +19,7 @@ import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
+import { stedVed } from "/stedsnavn.js";
 import { TOPP_MIN_ZOOM, lagreVisTopper, lastTopper, toppInfoHtml, toppTekst, visTopperValgt } from "/topper.js";
 import { TUR_FARGE, TUR_KANT, forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn } from "/turer.js";
 import {
@@ -698,7 +699,7 @@ function åpneEgenTur(id) {
 	tømInfoboks();
 	valgtTur = { egen: id };
 	tegnTur([t.linje]);
-	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}`;
+	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
 	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
 	visTurArk(
 		`<h2><span class="prikk-tur prikk-egen"></span>${esc(t.navn)}</h2>
@@ -759,7 +760,7 @@ function åpneFellesTur(id) {
 	valgtTur = { felles: id };
 	tell("tur", `f${id}`);
 	tegnTur([t.linje]);
-	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}`;
+	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
 	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
 	visTurArk(
 		`<h2><span class="prikk-tur prikk-felles"></span>${esc(t.navn)}</h2>
@@ -892,6 +893,12 @@ function gåturTrykk({ lng, lat }) {
 	if (!gåtur.aktiv) return false;
 	const punkt = { lng, lat, navn: `Punkt ${gåtur.punkter.length + 1}` };
 	leggTilGåtur(punkt);
+	// Punktet får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «sør for Strigvatnet»
+	stedVed(punkt).then((navn) => {
+		if (!navn || !gåtur.punkter.includes(punkt)) return;
+		punkt.navn = navn;
+		tegnGåtur();
+	});
 	// Ligger en topp like ved, spør appen om det var den du mente
 	toppNær(punkt).then((topp) => {
 		if (!topp || gåtur.punkter.at(-1) !== punkt) return;
