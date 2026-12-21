@@ -8,7 +8,16 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-18 kveld (slutt på tur- og toppøkta)
+## Start her neste sesjon: Oppsummering 2026-12-21 (sjøarter i artsmenyen)
+
+**Claude: si dette til Hallgeir først, kort.** Eieren: «Saltvannsartene viser ikke i kartfanen når jeg
+velger sjøfiske». Artsmenyen («Fiskearter» i Kart/Tegnforklaring) hadde bare ferskvannsarter. Nå får
+sjøartene (fra `arterVedPlassen`, kommunens tekst) egen overskrift når sjøfiske er på, og filteret
+skjuler sjøplasser uten valgt art (`brukSjøFilter`, `aktiveArter` i `public/app.js`). Gren
+`claude/project-thread-dcb8d9`, v1.0.301 (PR #113). Testet i Chromium (390 px og bred skjerm, lyst tema).
+**Ikke bekreftet av eieren, ikke testet på iPad eller telefon.**
+
+## Tidligere: Oppsummering 2026-12-18 kveld (slutt på tur- og toppøkta)
 
 **Claude: si dette til Hallgeir først, kort.** Økta laget turstier, gåtur, 3D-flyging av turer og
 topper med topptelling. Eieren avsluttet for kvelden. Ingenting venter på svar fra eieren nå.
