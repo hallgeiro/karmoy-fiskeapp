@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toppInfoHtml, toppTekst, toppTelling, topperSomGeojson } from "../public/topper.js";
+import { besøkteTopper, toppInfoHtml, toppTekst, toppTelling, topperSomGeojson } from "../public/topper.js";
 
 const topper = [
 	{ id: "t1", navn: "Dyrafjellet", type: "Fjell", lng: 5.2, lat: 59.3, moh: 171 },
@@ -43,5 +43,18 @@ describe("tekst og 3D", () => {
 		expect(g.features).toHaveLength(3);
 		expect(g.features[2].properties).toMatchObject({ id: "t3", besøkt: true });
 		expect(g.features[0].geometry.coordinates).toEqual([5.2, 59.3]);
+	});
+});
+
+describe("besøkte topper", () => {
+	it("gir id-ene som et Set fra spørringen den får inn", async () => {
+		const spurt = [];
+		const spør = async (sql) => (spurt.push(sql), [{ topp_id: "a" }, { topp_id: "b" }]);
+		expect([...(await besøkteTopper(spør))]).toEqual(["a", "b"]);
+		expect(spurt).toEqual(["SELECT DISTINCT topp_id FROM toppbesok"]);
+	});
+
+	it("kaster videre når databasen ikke kan leses, så den som spør kan velge hva som skjer", async () => {
+		await expect(besøkteTopper(() => Promise.reject(new Error("låst")))).rejects.toThrow("låst");
 	});
 });

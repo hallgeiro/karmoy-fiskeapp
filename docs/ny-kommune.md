@@ -266,7 +266,7 @@ historikk og kommentarer.
 | `public/infoboks.js` | Tekstene om kommunens fiskekart og grunneierlag |
 | `public/sjofiske.js` | `SJØ_ARTER` og minstemål (gjelder sør for 62° N) |
 | `public/sesong.js` | Årstidstekstene; månedene er valgt for Karmøy (kildene sier bare «etter isløsning») |
-| `public/3d.js` | Høydeforsterkningen (Karmøy er flatt) |
+| `public/3d-felles.js` | Høydeforsterkningen `TERRENG_FORSTERKNING` (Karmøy er flatt) |
 | `README.md`, `DESIGN.md`, `CLAUDE.md`, `package.json`, `wrangler.jsonc` | Navn, adresse, kommandoer |
 
 **Lister som må være like flere steder**

@@ -5,7 +5,7 @@ import { query, run } from "/db.js";
 import { oppdaterToppliste, topplisteMeg } from "/deling.js";
 import { esc } from "/felles.js";
 import { merkEndret, visMinLogg } from "/logg.js";
-import { TOPP_MIN_ZOOM, lagreVisTopper, lastTopper, toppInfoHtml, toppTekst, visTopperValgt } from "/topper.js";
+import { TOPP_MIN_ZOOM, besøkteTopper, lagreVisTopper, lastTopper, toppInfoHtml, toppTekst, visTopperValgt } from "/topper.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
 
@@ -171,9 +171,8 @@ export function lagToppkart({ map, toast, klargjørInfoboks, påTrykk, påValgEn
 		if (!topplisteMeg()) return;
 		const kjente = topper.length ? topper : ((await lastTopper())?.topper ?? []);
 		if (!kjente.length) return;
-		const finnes = new Set(kjente.map((t) => t.id));
-		const rader = await query("SELECT DISTINCT topp_id FROM toppbesok").catch(() => null);
-		if (rader) await oppdaterToppliste(rader.filter((r) => finnes.has(r.topp_id)).length);
+		const besøkte = await besøkteTopper(query).catch(() => null);
+		if (besøkte) await oppdaterToppliste(kjente.filter((t) => besøkte.has(t.id)).length);
 	}
 
 	async function besøkEndret(t) {

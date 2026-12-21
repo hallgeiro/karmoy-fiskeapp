@@ -1,6 +1,6 @@
 # Rydding: dele de store filene og samle veien ett sted
 
-> **Status: FERDIG (v1.0.278) – 2026-12-18, runde 2 FERDIG (v1.0.473) – 2026-12-21.** Steg 1–4 og 6 gjort, steg 5 delvis (3d-lys.js). Runde 2 (nederst): `app.js` delt på nytt etter at den doblet seg. Resten av 3D og style.css er ikke gjort.
+> **Status: FERDIG (v1.0.278) – 2026-12-18, runde 2 FERDIG (v1.0.473) – 2026-12-21, runde 3 FERDIG (v1.0.502) – 2026-12-21 (`3d.js` delt, nederst).** Steg 1–4 og 6 gjort, steg 5 delvis (3d-lys.js). Runde 2 (nederst): `app.js` delt på nytt etter at den doblet seg. Resten av 3D og style.css er ikke gjort.
 
 ## Hvorfor (eieren 2026-12-18: «Begynner koden å bli så stor og avansert at den trenger en ryddejobb?»)
 
@@ -120,3 +120,32 @@ skjermbilder før og etter, og ingen prøving på telefon.
 **Gjenstår:** `app.js` er fortsatt over målet på 600 linjer. Neste naturlige uttrekk er sjøfiske
 (`tegnSjø`, `åpneSjø`, ca. 90 linjer), ringer og måker (ca. 120) og egne sonemerkinger (ca. 50).
 `3d.js` (1 500 linjer) har egne utgaver av turer, topper og gåtur; de kan deles på samme måte.
+
+
+## Runde 3 (2026-12-21, v1.0.502): `3d.js` delt
+
+`3d.js` var 1 502 linjer. Den er delt uten at noe skal se annerledes ut:
+
+| Fil | Linjer | Innhold |
+|---|---|---|
+| `3d.js` | 487 | Oppstart, kartet og stilen, valgt vann, nabolapper, dine fangster |
+| `3d-felles.js` | 123 | `tilstand`, felles konstanter, `visMelding`, fargene |
+| `3d-himmel.js` | 217 | Sol, himmel, skygger, vær og regn |
+| `3d-fliser.js` | 33 | Protokollene for nattlys, flyfoto og høyder |
+| `3d-ringer.js` | 138 | Ringer, fiskevak, solglitter og måker |
+| `3d-fly.js` | 440 | Veien, «Fly veien», «Fly rundt», «Spill av dagen», farten |
+| `3d-turer.js` | 134 | Gåtur, turforslag, merkede turer og topper |
+
+**Valg:** det som flere deler bruker og setter (kartet, valgt vann, farten, været, turen som vises og
+valgene fra adressen), ligger i ett objekt, `tilstand` i `3d-felles.js`, fordi en modul ikke kan sette
+en variabel i en annen. Funksjonene er flyttet uendret bortsett fra `tilstand.` foran disse navnene.
+`3d-ringer.js` og `3d-fly.js` importerer fra hverandre i én retning (ringene spør `kameraGår`).
+
+**Felles med kartet:** `besøkteTopper(spør)` i `topper.js` brukes nå av både `toppkart.js` og
+`3d-turer.js`. Beregningene for turer, topper, gåtur og ringer var felles fra før; det som fortsatt er
+to steder, er tegningen i Leaflet og MapLibre.
+
+**Testet:** 280 enhetstester, de 76 nettlesertestene for appen og de 11 for 3D på mobil og bred skjerm,
+uten feil i konsollen. Filene er sjekket med eslint (`no-undef`) for navn som mangler import.
+**Ikke gjort:** skjermbilder før og etter, og ingen prøving på telefon. De nye filene er ikke i
+`SHELL_FILES`, som resten av 3D (krever nett).
