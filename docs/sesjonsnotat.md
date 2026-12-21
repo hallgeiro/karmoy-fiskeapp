@@ -69,6 +69,23 @@ bred skjerm) med vitest og Playwright, ikke på iPhone eller iPad. Ikke prøvd m
 kjører (ca. 18 min), så slå `origin/main` inn og samle ferdige deler. Nye Karmøy-verdier skal i
 `kommune.js`. Vent aldri på `areTilesLoaded()` mens kameraet flyr.
 
+## Start her neste sesjon: Oppsummering 2026-12-21 («Fly veien» skarp og jevn, «Fortsett»)
+
+**Claude: si dette til Hallgeir først, kort.** «Fly veien» henter nå kartbildene langs veien foran
+kameraet (`public/flislast.js`, flyfoto via `flyfoto://` og et minne), flytter kameraet bilde for bilde
+langs en myk bane i stedet for i steg på 150 m, lager ikke nattlys-bilder om dagen, og har «Fortsett»
+etter stopp underveis (v1.0.452; PR-nummer og om den er live: se GitHub). Detaljer og målinger står i
+`plans/3d-fly-veien.md` («Skarp og jevn hele veien»).
+
+**Testet:** vitest og Playwright grønne. Flyturen Kopervik–Kalstø i Chromium med ekte kartbilder og
+600 ms forsinkelse: før uklar bakke og tomme ruter, etter skarpt (161 av 164 bilder klare da kartet ba
+om dem). «Fortsett» fortsatte fra samme punkt. **Ikke testet:** telefon og iPad. Jevnheten kan ikke
+måles i skyøkta (3D uten skjermkort, 4 bilder i sekundet). **Ikke bekreftet av eieren.**
+
+**Lærdom:** årsaken til «grå ruter» var ikke båndbredde (ca. 5 bilder i sekundet), men at MapLibre ber
+om et bilde først når det skal vises. `page.route` i Playwright slår av nettleserens hurtigbuffer, så
+forhåndshenting til hurtigbufferen kan ikke måles der; minnet i appen kan. Esri svarte fint fra
+skyøkta med `Referer` satt til nettstedet.
 ## Start her neste sesjon: Oppsummering 2026-12-21 (egne navn på punkter, «Lag tur hit» på topper)
 
 **Claude: si dette til Hallgeir først, kort.** I «Lag egen tur» kan punktene få egne navn (trykk på

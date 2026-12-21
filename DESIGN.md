@@ -53,6 +53,7 @@ Nettleser – kartet (index.html)
 
 Nettleser – 3D (3d.html, krever nett)
 ├── 3d.js                  MapLibre-kartet, valgt vann, veien, «Fly rundt» og «Fly veien»
+├── flislast.js            Kartbildene langs veien hentes foran kameraet i «Fly veien» (bare i minnet)
 ├── 3d-lys.js              Lys, skygger, sol- og værtekst og regn (rene beregninger)
 └── terreng.js, nattlys.js Rettede høydefliser og nattlys
 
