@@ -3,27 +3,25 @@
 import { hindreSidezoom } from "/sidezoom.js";
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
-import { KARMØY_OMRÅDE, STATUS, esc, visDato } from "/felles.js";
+import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { KART_STARTUTSNITT, SONER } from "/kommune.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
-import { hentOverføring, lesKode, sendOverføring, slettOverføring } from "/overforing.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
-import { RUTE_FARGE, RUTE_KANT, gangtidTekst, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
+import { RUTE_FARGE, RUTE_KANT, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { lagVeivalg } from "/veivalg.js";
-import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
+import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
-import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, oppdaterToppliste, rettingerHtml, slettDeltTur, startDeling, tell, topplisteMeg } from "/deling.js";
+import { fellesNåHtml, hentNå, meldRetting, meldVarsel, rettingerHtml, startDeling, tell } from "/deling.js";
 import { reglerHtml } from "/regler.js";
-import { eksporterBackup, importerBackup, lagBackup } from "/backup.js";
+import { kobleFlytting } from "/flytt.js";
 import { artListeHtml, artMenyTittel, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
-import { stedVed } from "/stedsnavn.js";
-import { TOPP_MIN_ZOOM, lagreVisTopper, lastTopper, toppInfoHtml, toppTekst, visTopperValgt } from "/topper.js";
-import { TUR_FARGE, TUR_KANT, forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn } from "/turer.js";
+import { lagToppkart } from "/toppkart.js";
+import { SHEET_TUR, lagTurkart } from "/turkart.js";
 import {
 	antallFor, erfaringerHtml, fangsterHtml, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -36,7 +34,6 @@ const cssFarge = (v) => getComputedStyle(document.documentElement).getPropertyVa
 
 const KARMOY_BOUNDS = KART_STARTUTSNITT;
 
-let map;
 const lag = new Map(); // id → { vann, marker, flate }
 let valgtId = null;
 let userMarker = null;
@@ -161,8 +158,9 @@ document.addEventListener("click", (e) => {
 
 // ---------- Kart ----------
 const KARTLAG_NØKKEL = "kartlag";
+/** Lager Leaflet-kartet med Kartverkets kart eller flyfoto og knappen som bytter mellom dem. */
 function initMap() {
-	map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: KARMØY_OMRÅDE.map(([lng, lat]) => [lat, lng]), minZoom: 9 }).fitBounds(KARMOY_BOUNDS);
+	const map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: KARMØY_OMRÅDE.map(([lng, lat]) => [lat, lng]), minZoom: 9 }).fitBounds(KARMOY_BOUNDS);
 
 	// Kartverkets topografiske kart (CC BY 4.0), mellomlagret via vår Worker (worker/fliser.js).
 	// Kildene vises bak knappen «© Kilder» ved kartknappene (se index.html)
@@ -210,9 +208,11 @@ function initMap() {
 	});
 
 	// Mens du velger startsted for veien, er et trykk i kartet startstedet (ellers lukkes paneler)
-	map.on("click", (e) => vei.trykk(e.latlng) || gåturTrykk(e.latlng) || lukkAlt());
-	map.on("zoomend", visTopperEtterZoom);
+	map.on("click", (e) => vei.trykk(e.latlng) || egentur.trykk(e.latlng) || lukkAlt());
+	return map;
 }
+/** Kartet lages med en gang fila lastes, så delene under (toppene, turene) kan få det med seg. */
+const map = initMap();
 
 // ---------- Brukerens egne sonemerkinger ----------
 // Lagret lokalt i tabellen egne_soner. Gjelder bare vann uten status fra kommunen
@@ -276,7 +276,7 @@ function leggTilVann(vann) {
 		const åpne = (e) => {
 			L.DomEvent.stopPropagation(e);
 			// Under en gåtur er et trykk på vannet et sted å gå innom
-			if (gåtur.aktiv) return leggTilGåtur({ lng: v.lng, lat: v.lat, navn: v.navn, id: v.id, vann: true });
+			if (egentur.aktiv) return egentur.leggTil({ lng: v.lng, lat: v.lat, navn: v.navn, id: v.id, vann: true });
 			åpneVann(v);
 		};
 		const flate = v.geometri ? L.geoJSON(v.geometri, { style: () => flateStil(v) }).on("click", åpne).addTo(map) : null;
@@ -372,7 +372,7 @@ function visTegnforklaring(vann) {
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
 	const rader = statusRader(egne.size > 0);
 	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length });
-	$("#turliste-valg").innerHTML = toppValgHtml(visTopper, topper.length);
+	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
 	const ferskArter = visFersk ? artTelling(vann) : [];
 	const sjøArter = visSjø ? artTelling(sjøPlasser.map((p) => ({ arter: arterVedPlassen(p) }))) : [];
@@ -529,136 +529,9 @@ async function visRinger(v) {
 	planleggVak(v);
 }
 
-// ---------- Turer: turlista, Kartverkets ruter og dine egne (se turer.js) ----------
-// Kartet viser ingen turer før du velger en i turlista (eieren 2026-12-21); da tegnes bare den.
-let turData = null;
-let turforslag = null;
-let turLag = null;
-/** Den åpne turen: { del, nr } for en rute fra Kartverket, { egen: id } for din egen, { forslag: id }, eller null. */
-let valgtTur = null;
-/** Radene i egne_turer, med `punkter` og `linje` lest fra JSON. */
-let egneTurer = [];
-/** Godkjente turer fra brukerne (deling.js); tom uten nett. */
-let fellesTurer = [];
-/** Id-ene til egne turer du har sendt inn, så knappen ikke tilbys igjen (bare på denne enheten). */
-const DELTE_TURER = "delteTurer";
-const delteTurer = () => {
-	try {
-		return JSON.parse(localStorage.getItem(DELTE_TURER)) ?? [];
-	} catch {
-		return [];
-	}
-};
-/** Egne turer som er delt med alle fra eierens enhet (godkjent med en gang), så de ikke sendes igjen. */
-const EIER_DELTE_TURER = "eierDelteTurer";
-const eierDelteTurer = () => {
-	try {
-		return JSON.parse(localStorage.getItem(EIER_DELTE_TURER)) ?? [];
-	} catch {
-		return [];
-	}
-};
-/** Turer eieren har slettet hos seg, som skal fjernes for alle når det er nett: [{ navn, linje }]. */
-const EIER_SLETTEDE_TURER = "eierSlettedeTurer";
-const eierSlettedeTurer = () => {
-	try {
-		return JSON.parse(localStorage.getItem(EIER_SLETTEDE_TURER)) ?? [];
-	} catch {
-		return [];
-	}
-};
-const TUR_BREDDE = 5;
-/** Korte turer zoomes ikke lenger inn enn dette (Kartverkets kart blir uskarpt over zoom 17). */
-const TUR_MAKS_ZOOM = 16;
-/** Infoboksen for en tur er lav på mobil, så turen synes over den (se .sheet-tur i style.css). */
-const SHEET_TUR = "sheet-tur";
-
-/**
- * Stedsnavnene punktene i en egen tur er oppkalt etter («sør for Strigvatnet»), som etiketter der
- * stedene ligger. Kartet viser ikke alle navnene selv (eieren 2026-12-21). Hvert navn vises én gang.
- */
-function stedEtiketter(punkter) {
-	// Et punkt med navnet ditt får etiketten på selve punktet
-	const steder = new Map(punkter.filter((p) => p.sted || p.egetNavn).map((p) => (p.egetNavn ? [p.navn, p] : [p.sted.navn, p.sted])));
-	return [...steder.values()].map((s) =>
-		L.marker([s.lat, s.lng], { icon: L.divIcon({ className: s.egetNavn ? "sted-etikett ved-punkt" : "sted-etikett", html: `<span>${esc(s.navn)}</span>`, iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: 2900 }),
-	);
-}
-
-/**
- * Tegner linjene ([lng, lat]) til den valgte turen; uten linjer er kartet fritt for turer. Med
- * `punkter` (en egen tur) vises også stedsnavnene punktene er oppkalt etter.
- */
-function tegnTur(linjer, punkter = []) {
-	turLag?.remove();
-	turLag = null;
-	if (!linjer?.length) return;
-	const ll = linjer.map((l) => l.map(([lng, lat]) => [lat, lng]));
-	// Alle kantene først, så fargen: ellers dekker kanten til neste bit enden av forrige (stiplet)
-	turLag = L.layerGroup([
-		...ll.map((l) => L.polyline(l, { color: TUR_KANT, weight: TUR_BREDDE + 4, opacity: 0.9, interactive: false })),
-		...ll.map((l) => L.polyline(l, { color: TUR_FARGE, weight: TUR_BREDDE, interactive: false })),
-		...stedEtiketter(punkter),
-	]).addTo(map);
-}
-
-/** Tar bort turen fra kartet når den ikke lenger er åpen. */
-function avvelgTur() {
-	$("#sheet").classList.remove(SHEET_TUR);
-	if (valgtTur === null) return;
-	valgtTur = null;
-	tegnTur(null);
-}
-
-async function lastEgneTurer() {
-	const rader = await query("SELECT * FROM egne_turer ORDER BY navn COLLATE NOCASE").catch(() => []);
-	egneTurer = rader.map((r) => ({ ...r, punkter: JSON.parse(r.punkter), linje: JSON.parse(r.linje) }));
-	await lastEgneSteder();
-}
-
-/** Fyller turlista: dine egne turer og Kartverkets navngitte ruter. */
-async function visTurliste() {
-	turData ??= await lastTurer();
-	turforslag ??= await lastTurforslag();
-	await lastEgneTurer();
-	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer());
-	// Turene fra brukerne kommer fra nettet; lista tegnes på nytt når de er hentet
-	const nye = await hentFellesTurer();
-	if (JSON.stringify(nye) === JSON.stringify(fellesTurer)) return;
-	fellesTurer = nye;
-	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer());
-}
-
-/** Delte turer uten dem du har på enheten selv (samme navn og linje), så de ikke står to ganger. */
-function andresTurer() {
-	const egne = new Set(egneTurer.map((t) => `${t.navn}|${t.linje.length}`));
-	return fellesTurer.filter((t) => !egne.has(`${t.navn}|${t.linje.length}`));
-}
-
-/**
- * På eierens enhet deles alle egne turer med alle (eieren 2026-12-21: «turer som jeg lager … tas med
- * for alle»). Kjøres ved oppstart og når en tur lagres; turer som er delt, sendes ikke igjen.
- */
-async function delEiersTurer() {
-	if (!erEier() || !navigator.onLine) return;
-	// Slettede først, så en rettet tur med samme navn ikke blir stående to ganger
-	for (const t of eierSlettedeTurer()) {
-		if (!(await slettDeltTur(t))) return;
-		localStorage.setItem(EIER_SLETTEDE_TURER, JSON.stringify(eierSlettedeTurer().filter((x) => JSON.stringify(x) !== JSON.stringify(t))));
-	}
-	await lastEgneTurer();
-	const delte = new Set(eierDelteTurer());
-	for (const t of egneTurer.filter((x) => !delte.has(x.id))) {
-		const svar = await meldTur(t);
-		if (svar.status !== "godkjent") return;
-		delte.add(t.id);
-		localStorage.setItem(EIER_DELTE_TURER, JSON.stringify([...delte]));
-	}
-}
-
-/** Klargjør infoboksen for en tur: lukker vann, topper og paneler. */
-function tømInfoboks() {
-	avvelgTopp();
+// ---------- Turer og «Lag egen tur» (turkart.js og egentur.js) ----------
+/** Tømmer infoboksen før noe annet enn et vann åpnes der: lukker vannet og panelene (ikke tur og topp). */
+function klargjørInfoboks() {
 	åpentVann = null;
 	arkBilder.frigi();
 	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste"]) lukkPanel(panel);
@@ -667,534 +540,19 @@ function tømInfoboks() {
 	oppfrisk(forrige);
 }
 
-/** Viser infoboksen for en tur (lav på mobil) og flytter kartet så hele turen synes over eller ved siden av den. */
-function visTurArk(html, punkter) {
-	$("#sheet-content").innerHTML = html;
-	const sheet = $("#sheet");
-	sheet.classList.add(SHEET_TUR);
-	sheet.hidden = false;
-	sheet.scrollTop = 0;
-	const bred = matchMedia("(min-width: 720px)").matches;
-	// Kartet bak infoboksen og menyen nederst (menyen ligger også over kartet). offsetTop, for
-	// infoboksen glir opp med transform når den åpnes.
-	const under = $("#map").getBoundingClientRect().bottom - sheet.offsetTop;
-	map.flyToBounds(
-		L.latLngBounds(punkter.map(([lng, lat]) => [lat, lng])),
-		// Infoboksen ligger til venstre på bred skjerm og nederst på mobil
-		bred ? { paddingTopLeft: [460, 60], paddingBottomRight: [60, 60], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 } : { paddingTopLeft: [30, 70], paddingBottomRight: [30, under + 30], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 },
-	);
-}
-
-/** Åpner ruta som stibit nr. `i` hører til (ruta `nr` når den er valgt i lista) fra Kartverket. */
-function åpneTur(i, nr = -1) {
-	const n = ruteNr(turData, i, nr);
-	tømInfoboks();
-	valgtTur = { del: i, nr: n };
-	tell("tur", `${i}-${n}`);
-	tegnTur(ruteDeler(turData, i, n).map((d) => turData.deler[d].linje));
-	const punkter = punkterFor(turData, i, n);
-	const midt = punkter[Math.floor(punkter.length / 2)];
-	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${midt[1]}&lon=${midt[0]}`;
-	// Ruta står i adressen når stibiten også hører til en annen rute
-	const egenRute = n >= 0 && n !== ruteNr(turData, i);
-	const til3d = `/3d.html?tur=${i}${egenRute ? `&amp;rute=${n}` : ""}`;
-	visTurArk(
-		`<h2><span class="prikk-tur"></span>${esc(turNavn(turData, i, n))}</h2>
-		${turInfoHtml(turData, i, n)}
-		<div class="actions">
-			<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
-			<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
-			<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
-		</div>
-		${turKildeHtml(turData, norgeskart)}`,
-		punkter,
-	);
-	history.replaceState(null, "", `#tur-${i}${egenRute ? `-${n}` : ""}`);
-}
-
-/** Åpner en egen tur (egne_turer): navnet, lengden og 3D. */
-function åpneEgenTur(id) {
-	const t = egneTurer.find((x) => x.id === id);
-	if (!t) return;
-	tømInfoboks();
-	valgtTur = { egen: id };
-	tegnTur([t.linje], t.punkter);
-	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
-	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
-	visTurArk(
-		`<h2><span class="prikk-tur prikk-egen"></span>${esc(t.navn)}</h2>
-		<p class="tur-fakta">Ca. ${km} km · ${gangtidTekst(t.km)}</p>
-		<p class="muted">Din egen tur${erEier() ? "" : ", lagret bare på denne enheten"}. ${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
-		<div class="actions">
-			<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
-			<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
-			<button type="button" class="secondary" data-endre-egen-tur="${t.id}">Forleng eller endre turen</button>
-			<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
-		</div>
-		${
-			erEier()
-				? `<p class="muted">${eierDelteTurer().includes(t.id) ? "Turen er delt med alle og står i turlista hos andre under «Meldt av brukere»." : "Turen deles med alle når du har nett."} Du er appens eier, så den trenger ikke godkjenning. Sletter du turen, forsvinner den for andre også.</p>`
-				: delteTurer().includes(t.id)
-				? `<p class="muted">Du har sendt turen til godkjenning. Den vises under «Meldt av brukere» i turlista når appens eier har godkjent den.</p>`
-				: `<p class="muted del-tur-tekst">Er turen fin for andre? Du kan dele den med alle. Navnet, punktene og linja sendes; ikke start turen hjemme hos deg. Appens eier godkjenner før den vises. <button type="button" class="lenke-knapp" data-del-egen-tur="${t.id}">Del turen med alle</button></p>`
-		}
-		<p class="muted">Gangveien er regnet ut fra Kartverkets kart; et forslag, ikke en merket rute. <button type="button" class="lenke-knapp" data-slett-egen-tur="${t.id}">Slett turen</button></p>`,
-		t.linje,
-	);
-	history.replaceState(null, "", location.pathname);
-}
-
-/** Åpner et turforslag: kjent tur der appen har regnet gangveien gjennom stedene (turforslag.json). */
-function åpneForslag(id) {
-	const t = turforslag?.turer.find((x) => x.id === id);
-	if (!t) return;
-	tømInfoboks();
-	valgtTur = { forslag: id };
-	tegnTur([t.linje], t.punkter);
-	// 3D viser traseen som står i forslaget, ikke en ny utregning fra start og mål
-	const til3d = `/3d.html?forslag=${encodeURIComponent(t.id)}`;
-	const kilde = t.kilde.lenke ? `<a href="${esc(t.kilde.lenke)}" target="_blank" rel="noopener">${esc(t.kilde.navn)}</a>` : esc(t.kilde.navn);
-	visTurArk(
-		`<h2><span class="prikk-tur prikk-forslag"></span>${esc(t.navn)}</h2>
-		<p class="tur-fakta">${forslagFakta(t)} · ${gangtidTekst(t.km)}</p>
-		<p>${esc(t.beskrivelse)}</p>
-		<div class="actions">
-			<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
-			<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
-			<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
-		</div>
-		<details class="tur-mer">
-			<summary>Om traseen og kilden</summary>
-			<p class="muted">Turen er fra ${kilde}. Sporet derfra brukes ikke. Appen har funnet ${t.punkter.map((p) => esc(p.navn)).join(" → ")} i Kartverkets stedsnavn og regnet gangveien mellom dem i Kartverkets kart, så traseen kan avvike fra den kjente turen. Høydeforskjeller er ikke med.</p>
-		</details>`,
-		t.linje,
-	);
-	history.replaceState(null, "", `#forslag-${id}`);
-}
-
-/** Åpner en tur som brukerne har meldt inn og eieren godkjent (deling.js). */
-function åpneFellesTur(id) {
-	const t = fellesTurer.find((x) => x.id === id);
-	if (!t) return;
-	tømInfoboks();
-	valgtTur = { felles: id };
-	tell("tur", `f${id}`);
-	tegnTur([t.linje], t.punkter);
-	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
-	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
-	visTurArk(
-		`<h2><span class="prikk-tur prikk-felles"></span>${esc(t.navn)}</h2>
-		<p class="tur-fakta">Ca. ${km} km · ${gangtidTekst(t.km)}</p>
-		<div class="badge badge-meldt">Meldt av en bruker – ikke en merket sti fra Kartverket</div>
-		<p class="muted">${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
-		<div class="actions">
-			<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
-			<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
-			<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
-		</div>
-		<p class="muted">Laget i appen av en bruker og godkjent av appens eier ${esc(visDato(t.dato))}. Gangveien er regnet ut fra Kartverkets kart; sjekk terrenget selv.</p>`,
-		t.linje,
-	);
-	history.replaceState(null, "", location.pathname);
-}
-
-/** Sender en egen tur til godkjenning (to trykk: først forklaring, så sending). */
-async function delEgenTur(knapp) {
-	const t = egneTurer.find((x) => x.id === Number(knapp.dataset.delEgenTur));
-	if (!t) return;
-	if (!knapp.dataset.bekreft) {
-		knapp.dataset.bekreft = "1";
-		knapp.textContent = "Trykk igjen for å sende";
-		return;
-	}
-	knapp.disabled = true;
-	knapp.textContent = "Sender …";
-	const svar = await meldTur(t);
-	toast(svar.melding);
-	if (!svar.ok) {
-		knapp.disabled = false;
-		delete knapp.dataset.bekreft;
-		knapp.textContent = "Del turen med alle";
-		return;
-	}
-	localStorage.setItem(DELTE_TURER, JSON.stringify([...delteTurer(), t.id]));
-	knapp.closest("p").textContent = "Du har sendt turen til godkjenning. Den vises under «Meldt av brukere» i turlista når appens eier har godkjent den.";
-}
-
-/** Lagrer gåturen som en egen tur med navnet `navn`, og åpner den. */
-async function lagreGåtur(navn) {
-	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann, sted, egetNavn, topp }) => ({ lng, lat, navn, id, vann, sted, egetNavn, topp }));
-	const verdier = [navn, JSON.stringify(punkter), JSON.stringify(gåtur.linje), gåtur.km];
-	// En tur som ble åpnet med «Forleng eller endre turen», lagres over den gamle
-	const endret = endrerTur?.id ?? null;
-	if (endret !== null) await run("UPDATE egne_turer SET navn = ?, punkter = ?, linje = ?, km = ? WHERE id = ?", [...verdier, endret]);
-	else await run("INSERT INTO egne_turer (navn, punkter, linje, km) VALUES (?, ?, ?, ?)", verdier);
-	await merkEndret();
-	gåtur.avslutt();
-	await lastEgneTurer();
-	toast(endret !== null ? "Endringene i turen er lagret." : "Turen er lagret i Turer.");
-	await delEiersTurer();
-	const ny = egneTurer.find((t) => t.id === endret) ?? egneTurer.reduce((a, b) => (b.id > a.id ? b : a));
-	åpneEgenTur(ny.id);
-}
-
-document.addEventListener("click", async (e) => {
-	if (e.target.closest("[data-vis-turliste]")) {
-		lukkAlt();
-		await visTurliste();
-		return åpnePanel("#turliste");
-	}
-	const rute = e.target.closest("[data-tur-rute]");
-	if (rute) return åpneTur(Number(rute.dataset.turDel ?? valgtTur?.del), Number(rute.dataset.turRute));
-	const egen = e.target.closest("[data-egen-tur]");
-	if (egen) return åpneEgenTur(Number(egen.dataset.egenTur));
-	const forslag = e.target.closest("[data-forslag]");
-	if (forslag) return åpneForslag(forslag.dataset.forslag);
-	const felles = e.target.closest("[data-felles-tur]");
-	if (felles) return åpneFellesTur(Number(felles.dataset.fellesTur));
-	const del = e.target.closest("[data-del-egen-tur]");
-	if (del) return delEgenTur(del);
-	if (e.target.closest("[data-ny-tur]")) {
-		lukkAlt();
-		vei.skjul();
-		return gåtur.start();
-	}
-	const endre = e.target.closest("[data-endre-egen-tur]");
-	if (endre) return endreEgenTur(Number(endre.dataset.endreEgenTur));
-	const slett = e.target.closest("[data-slett-egen-tur]");
-	if (!slett) return;
-	// To trykk, så turen ikke slettes ved et uhell
-	if (!slett.dataset.bekreft) {
-		slett.dataset.bekreft = "1";
-		slett.textContent = "Trykk igjen for å slette";
-		return;
-	}
-	const id = Number(slett.dataset.slettEgenTur);
-	const tur = egneTurer.find((x) => x.id === id);
-	await run("DELETE FROM egne_turer WHERE id = ?", [id]);
-	await merkEndret();
-	lukkAlt();
-	// På eierens enhet er turen delt med alle: fjern den der også (med en gang, eller når nettet er tilbake)
-	const delt = erEier() && tur && eierDelteTurer().includes(id);
-	if (delt) {
-		localStorage.setItem(EIER_SLETTEDE_TURER, JSON.stringify([...eierSlettedeTurer(), { navn: tur.navn, linje: tur.linje }]));
-		localStorage.setItem(EIER_DELTE_TURER, JSON.stringify(eierDelteTurer().filter((x) => x !== id)));
-		await delEiersTurer();
-	}
-	toast(!delt ? "Turen er slettet." : eierSlettedeTurer().length ? "Turen er slettet. Den fjernes for andre når du har nett." : "Turen er slettet, også for andre.");
-});
-
-// ---------- Gåtur fra A til B (flyten i gatur.js, gangveien i gangvei.js) ----------
-let gåturLag = null;
-const gåtur = lagGåtur({
-	tegn: tegnGåtur,
-	// Kartverkets merkede turstier foretrekkes, også når tillegget «Turstier» er av
-	stier: async () => (turData ??= await lastTurer())?.deler.map((d) => d.linje) ?? null,
-});
-
-/** Et trykk nærmere en topp enn dette får spørsmålet «Mente du toppen …?» (eieren 2026-12-21). */
-const TOPP_NÆR_M = 250;
-/** Forslaget om å gå til en topp like ved siste punkt: { punkt, topp }, eller null. */
-let toppForslag = null;
-/** Den lagrede turen som forlenges eller endres: { id, navn }, eller null for en ny tur. */
-let endrerTur = null;
-
-/** Nærmeste topp innen TOPP_NÆR_M fra punktet, eller null. Toppene lastes ved behov. */
-async function toppNær({ lng, lat }) {
-	if (!topper.length) topper = (await lastTopper())?.topper ?? [];
-	const mPerLng = 111_320 * Math.cos((lat * Math.PI) / 180);
-	const avstand = (t) => Math.hypot((t.lng - lng) * mPerLng, (t.lat - lat) * 111_320);
-	const nær = topper.filter((t) => avstand(t) <= TOPP_NÆR_M).sort((a, b) => avstand(a) - avstand(b))[0];
-	return nær ?? null;
-}
-
-/** Et trykk i kartet under en gåtur: neste punkt. Gir true når trykket ble brukt. */
-function gåturTrykk({ lng, lat }) {
-	if (!gåtur.aktiv) return false;
-	// Et sted du har gitt navn før: turen går til stedet og får navnet ditt
-	const eget = egetStedVedTrykk({ lng, lat });
-	if (eget) {
-		leggTilGåtur(punktFraEgetSted(eget));
-		return true;
-	}
-	const punkt = { lng, lat, navn: `Punkt ${gåtur.punkter.length + 1}` };
-	leggTilGåtur(punkt);
-	// Punktet får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «sør for Strigvatnet»
-	stedVed(punkt).then((treff) => {
-		// Har du gitt punktet et eget navn i mellomtiden, står det
-		if (!treff || !gåtur.punkter.includes(punkt) || punkt.egetNavn) return;
-		Object.assign(punkt, { navn: treff.navn, sted: treff.sted ?? undefined });
-		tegnGåtur();
-	});
-	// Ligger en topp like ved, spør appen om det var den du mente
-	toppNær(punkt).then((topp) => {
-		if (!topp || gåtur.punkter.at(-1) !== punkt) return;
-		toppForslag = { punkt, topp };
-		tegnGåtur();
-	});
-	return true;
-}
-
-// ---------- Egne steder (navn du har gitt punkter) ----------
-/** Et trykk nærmere et sted du har gitt navn enn dette, går til stedet. */
-const EGET_STED_NÆR_M = 40;
-const STEDSNAVN_MAKS = 40;
-/** Radene i egne_steder: { id, navn, lng, lat }. */
-let egneSteder = [];
-/** Punktet (nummer i turen) som får navn nå, eller null. */
-let navngir = null;
-
-async function lastEgneSteder() {
-	egneSteder = await query("SELECT id, navn, lng, lat FROM egne_steder ORDER BY id").catch(() => []);
-}
-
-const meterMellom = (a, b) => Math.hypot((a.lng - b.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180), (a.lat - b.lat) * 111_320);
-
-/** Nærmeste av stedene dine innen EGET_STED_NÆR_M fra punktet, eller null. */
-function egetStedNær(punkt) {
-	const nær = egneSteder.filter((s) => meterMellom(s, punkt) <= EGET_STED_NÆR_M).sort((a, b) => meterMellom(a, punkt) - meterMellom(b, punkt))[0];
-	return nær ?? null;
-}
-
-/** Et trykk nærmere et av stedene dine enn dette på skjermen, går til stedet (uansett zoom). */
-const EGET_STED_NÆR_PX = 24;
-
-/** Stedet et trykk i kartet treffer: innen EGET_STED_NÆR_PX på skjermen eller EGET_STED_NÆR_M i terrenget. */
-function egetStedVedTrykk(punkt) {
-	const trykk = map.latLngToContainerPoint([punkt.lat, punkt.lng]);
-	const px = (s) => trykk.distanceTo(map.latLngToContainerPoint([s.lat, s.lng]));
-	const nær = egneSteder.filter((s) => px(s) <= EGET_STED_NÆR_PX).sort((a, b) => px(a) - px(b))[0];
-	return nær ?? egetStedNær(punkt);
-}
-
-const punktFraEgetSted = (s) => ({ lng: s.lng, lat: s.lat, navn: s.navn, egetNavn: true });
-
-/**
- * Gir punkt nr. `i` i turen navnet `navn` og husker stedet (egne_steder), så nye turer som starter
- * ved eller går innom det, får samme navn. Ligger et av stedene dine her fra før, får det nytt navn.
- */
-async function navngiPunkt(i, navn) {
-	const punkt = gåtur.punkter[i];
-	if (!punkt || !navn) return;
-	const fra = egetStedNær(punkt);
-	if (fra) await run("UPDATE egne_steder SET navn = ? WHERE id = ?", [navn, fra.id]);
-	else await run("INSERT INTO egne_steder (navn, lng, lat) VALUES (?, ?, ?)", [navn, punkt.lng, punkt.lat]);
-	await merkEndret();
-	await lastEgneSteder();
-	Object.assign(punkt, { navn, egetNavn: true, sted: undefined });
-	navngir = null;
-	tegnGåtur();
-}
-
-/** Glemmer stedet ved punkt nr. `i`; punktet i turen beholder navnet til det endres. */
-async function glemEgetSted(i) {
-	const fra = gåtur.punkter[i] && egetStedNær(gåtur.punkter[i]);
-	if (!fra) return;
-	await run("DELETE FROM egne_steder WHERE id = ?", [fra.id]);
-	await merkEndret();
-	await lastEgneSteder();
-	navngir = null;
-	tegnGåtur();
-	toast(`«${fra.navn}» er ikke lenger blant stedene dine.`);
-}
-
-/** Skjemaet for navnet på punkt nr. `i` (HTML), vist i boksen for turen. */
-function navngiSkjemaHtml(i) {
-	const p = gåtur.punkter[i];
-	const lagret = egetStedNær(p);
-	return `<form class="gatur-lagre" data-gatur-navn-skjema="${i}">
-		<label for="punkt-navn"><strong>Navn på punkt ${i + 1}</strong></label>
-		<input id="punkt-navn" name="navn" required maxlength="${STEDSNAVN_MAKS}" value="${esc(p.egetNavn ? p.navn : "")}" placeholder="F.eks. Parkeringsplassen" />
-		<p class="rute-detalj">Stedet huskes på denne enheten og er med i backup. Nye turer som starter her eller går innom, får navnet.</p>
-		<div class="vei-knapper"><button type="submit">Lagre navnet</button>${lagret ? `<button type="button" data-gatur-glem-sted="${i}">Glem stedet</button>` : ""}<button type="button" data-gatur-lagre-avbryt>Avbryt</button></div>
-	</form>`;
-}
-
-/** Stedene dine som merker i kartet mens du lager en tur; et trykk legger stedet til i turen. */
-function egneStedMerker() {
-	if (!gåtur.aktiv) return [];
-	return egneSteder.map((s) =>
-		L.marker([s.lat, s.lng], { icon: L.divIcon({ className: "sted-etikett eget-sted", html: `<span>${esc(s.navn)}</span>`, iconSize: [0, 0] }), keyboard: false, zIndexOffset: 2950 }).on("click", (e) => {
-			L.DomEvent.stopPropagation(e);
-			if (gåtur.aktiv) leggTilGåtur(punktFraEgetSted(s));
-		}),
-	);
-}
-
-/** Målet for turen når den er startet fra en topp («Lag tur hit»): { lng, lat, navn }, eller null. */
-let turMålVenter = null;
-
-/** Starter «Lag egen tur» med toppen som mål; du velger selv hvor turen starter (eieren 2026-12-21). */
-function lagTurTilTopp(id) {
-	const t = topper.find((x) => x.id === id);
-	if (!t) return;
-	lukkAlt();
-	vei.skjul();
-	gåtur.start();
-	turMålVenter = { lng: t.lng, lat: t.lat, navn: t.navn, topp: true };
-	tegnGåtur();
-}
-document.addEventListener("click", (e) => {
-	const knapp = e.target.closest("[data-tur-til-topp]");
-	if (knapp) lagTurTilTopp(knapp.dataset.turTilTopp);
-});
-
-/** Bytter siste punkt med toppen som ble foreslått, så turen går helt opp. */
-async function gåTilToppen() {
-	if (!toppForslag || gåtur.punkter.at(-1) !== toppForslag.punkt) return;
-	const { topp } = toppForslag;
-	toppForslag = null;
-	gåtur.angre();
-	await leggTilGåtur({ lng: topp.lng, lat: topp.lat, navn: topp.navn, topp: true });
-}
-
-/** Åpner en lagret tur i «Lag egen tur», så den kan forlenges eller endres og lagres på nytt. */
-async function endreEgenTur(id) {
-	const t = egneTurer.find((x) => x.id === id);
-	if (!t) return;
-	lukkAlt();
-	vei.skjul();
-	gåtur.start();
-	endrerTur = { id: t.id, navn: t.navn };
-	for (const p of t.punkter) await leggTilGåtur({ ...p });
-}
-
-/** Legger til et punkt og viser hele turen når gangveien er regnet ut. */
-async function leggTilGåtur(punkt) {
-	await gåtur.leggTil(punkt);
-	// «Lag tur hit» fra en topp: første punkt er starten, så går turen til toppen
-	if (turMålVenter && gåtur.punkter.length === 1) {
-		const mål = turMålVenter;
-		turMålVenter = null;
-		return leggTilGåtur({ ...mål });
-	}
-	if (gåtur.punkter.length < 2 || gåtur.regner) return;
-	const bred = matchMedia("(min-width: 720px)").matches;
-	const boks = $("#gatur-boks").offsetHeight;
-	map.flyToBounds(
-		L.latLngBounds(gåtur.linje.map(([lng, lat]) => [lat, lng])),
-		// Turboksen ligger nederst; la turen synes over den
-		{ paddingTopLeft: bred ? [60, 80] : [30, 80], paddingBottomRight: bred ? [80, boks + 100] : [70, boks + 100], maxZoom: 16, duration: 0.6 },
-	);
-}
-
-/** Tegner punktene og gangveien, og teksten og knappene i turboksen. */
-function tegnGåtur() {
-	gåturLag?.remove();
-	gåturLag = null;
-	const finnes = gåtur.aktiv || gåtur.punkter.length > 0;
-	const boks = $("#gatur-boks");
-	if (toppForslag && gåtur.punkter.at(-1) !== toppForslag.punkt) toppForslag = null;
-	if (!finnes) {
-		turMålVenter = null;
-		endrerTur = null;
-		boks.hidden = true;
-		return;
-	}
-	const tilLatLng = ([lng, lat]) => [lat, lng];
-	const deler = [];
-	gåtur.punkter.forEach((p, i) => {
-		const e = i > 0 ? gåtur.etapper[i - 1] : undefined;
-		if (e) {
-			const linje = e.linje.map(tilLatLng);
-			deler.push(L.polyline(linje, { color: RUTE_KANT, weight: 8, opacity: 0.9, interactive: false }));
-			deler.push(L.polyline(linje, { color: RUTE_FARGE, weight: 4, interactive: false }));
-		} else if (e === null) {
-			// Ingen gangvei funnet: rett strek, stiplet, så det synes at den ikke er en vei
-			const forrige = gåtur.punkter[i - 1];
-			deler.push(L.polyline([[forrige.lat, forrige.lng], [p.lat, p.lng]], { color: RUTE_FARGE, weight: 3, dashArray: "2 10", interactive: false }));
-		}
-		deler.push(L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "gatur-punkt", html: `<span>${i + 1}</span>`, iconSize: [26, 26] }), interactive: false, keyboard: false, zIndexOffset: 3000 }));
-	});
-	gåturLag = L.layerGroup([...deler, ...stedEtiketter(gåtur.punkter.filter((p) => !(gåtur.aktiv && p.egetNavn && egetStedNær(p)))), ...egneStedMerker()]).addTo(map);
-
-	const n = gåtur.punkter.length;
-	// Hvert punkt er en knapp: trykk for å gi stedet et eget navn (ikke vann og sjøplasser)
-	const navn = gåtur.punkter.map((p, i) => (p.id || p.topp ? esc(p.navn) : `<button type="button" class="punkt-navn" data-gatur-navngi="${i}" title="Gi stedet et eget navn">${esc(p.navn)}</button>`)).join(" → ");
-	if (navngir !== null && !gåtur.punkter[navngir]) navngir = null;
-	if (navngir !== null) {
-		boks.innerHTML = navngiSkjemaHtml(navngir);
-		boks.hidden = false;
-		return;
-	}
-	const hjelp = !n
-		? turMålVenter
-			? `Trykk i kartet der du starter, eller på et av stedene dine. Turen går til ${turMålVenter.navn}.`
-			: "Trykk i kartet der du starter, eller på et vann eller en sjøplass."
-		: n === 1
-			? "Trykk der du vil gå. Flere trykk legger til steder å gå innom."
-			: gåtur.regner
-				? "Regner ut gangveien …"
-				: gåturTekst(gåtur) ?? "Fant ingen gangvei.";
-	const uten = gåtur.etapper.some((e) => e === null) ? `<p class="rute-detalj">Fant ingen gangvei for en del av turen (stiplet). Vann og sjø kan være i veien; prøv et punkt til.</p>` : "";
-	const kanLagres = n > 1 && !gåtur.regner && gåtur.etapper.some(Boolean);
-	const knapper = [
-		n ? `<button type="button" data-gatur-angre>Angre</button>` : "",
-		n > 1 && !gåtur.regner ? `<a href="/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(gåtur.punkter))}&fly=1" data-se-3d>Fly turen i 3D</a>` : "",
-		kanLagres ? `<button type="button" data-gatur-lagre>Lagre som tur</button>` : "",
-		gåtur.aktiv ? `<button type="button" data-gatur-ferdig>Ferdig</button>` : `<button type="button" data-gatur-fortsett>Legg til</button>`,
-		`<button type="button" data-gatur-avslutt>Fjern turen</button>`,
-	].join("");
-	const tilTopp = toppForslag
-		? `<p class="rute-detalj topp-forslag">Mente du toppen <strong>${esc(toppTekst(toppForslag.topp))}</strong>? <button type="button" class="topp-knapp" data-gatur-til-topp>Gå til toppen</button></p>`
-		: "";
-	boks.innerHTML = `<p class="rute-tittel"><strong>${endrerTur ? esc(endrerTur.navn) : turMålVenter ? `Tur til ${esc(turMålVenter.navn)}` : "Egen tur"}</strong>${n ? ` · ${navn}` : ""}</p>
-		<p class="rute-detalj">${esc(hjelp)}</p>${tilTopp}${uten}
-		${n ? `<p class="rute-detalj">Trykk på et punkt over for å gi stedet ditt eget navn.</p>` : ""}
-		${n > 1 ? `<p class="rute-detalj">Etter Kartverkets kart: stier og merkede turstier foretrekkes, vann og sjø går den utenom. Et forslag, ikke en merket rute; stigning er ikke med.</p>` : ""}
-		<div class="vei-knapper">${knapper}</div>`;
-	boks.hidden = false;
-}
-
-document.addEventListener("click", (e) => {
-	if (!e.target.closest("#gatur-boks")) return;
-	if (e.target.closest("[data-gatur-angre]")) gåtur.angre();
-	if (e.target.closest("[data-gatur-ferdig]")) gåtur.ferdig();
-	if (e.target.closest("[data-gatur-fortsett]")) {
-		gåtur.aktiv = true;
-		tegnGåtur();
-	}
-	if (e.target.closest("[data-gatur-til-topp]")) gåTilToppen();
-	if (e.target.closest("[data-gatur-avslutt]")) gåtur.avslutt();
-	if (e.target.closest("[data-gatur-lagre]")) visLagreGåtur();
-	const navngi = e.target.closest("[data-gatur-navngi]");
-	if (navngi) {
-		navngir = Number(navngi.dataset.gaturNavngi);
-		tegnGåtur();
-		$("#punkt-navn")?.focus();
-	}
-	const glem = e.target.closest("[data-gatur-glem-sted]");
-	if (glem) glemEgetSted(Number(glem.dataset.gaturGlemSted));
-	if (e.target.closest("[data-gatur-lagre-avbryt]")) {
-		navngir = null;
-		tegnGåtur();
-	}
-});
-
-const TURNAVN_MAKS = 80;
-/** Skjemaet for å lagre gåturen med et navn (forslag: første og siste punkt). */
-function visLagreGåtur() {
-	const første = gåtur.punkter[0].navn;
-	const siste = gåtur.punkter.at(-1).navn;
-	$("#gatur-boks").innerHTML = `<form class="gatur-lagre" data-gatur-lagre-skjema>
-		<label for="gatur-navn"><strong>Navn på turen</strong></label>
-		<input id="gatur-navn" name="navn" required maxlength="${TURNAVN_MAKS}" value="${esc(endrerTur?.navn ?? `${første} – ${siste}`)}" />
-		<p class="rute-detalj">Turen lagres bare på denne enheten og er med i backup. Du finner den i Turer.</p>
-		<div class="vei-knapper"><button type="submit">Lagre</button><button type="button" data-gatur-lagre-avbryt>Avbryt</button></div>
-	</form>`;
-	$("#gatur-navn").select();
-}
-document.addEventListener("submit", (e) => {
-	const skjema = e.target.closest("[data-gatur-navn-skjema]");
-	if (!skjema) return;
-	e.preventDefault();
-	navngiPunkt(Number(skjema.dataset.gaturNavnSkjema), skjema.navn.value.trim());
-});
-document.addEventListener("submit", (e) => {
-	if (!e.target.closest("[data-gatur-lagre-skjema]")) return;
-	e.preventDefault();
-	const navn = e.target.navn.value.trim();
-	if (navn) lagreGåtur(navn);
+const turkart = lagTurkart({
+	map,
+	toast,
+	// Klargjør infoboksen for en tur: lukker vann, topper og paneler
+	tømInfoboks: () => {
+		toppkart.avvelg();
+		klargjørInfoboks();
+	},
+	lukkAlt,
+	åpnePanel,
+	nyTur: () => egentur.startNy(),
+	endreTur: (id) => egentur.endre(id),
+	lastEgneSteder: () => egentur.lastSteder(),
 });
 
 // ---------- Sjøfiske fra land (valg i tegnforklaringen, se sjofiske.js) ----------
@@ -1223,7 +581,7 @@ async function tegnSjø() {
 		plass: p,
 		marker: L.marker([p.lat, p.lng], { icon: SJØ_IKON(), title: p.navn, keyboard: true, zIndexOffset: -500 }).on("click", (e) => {
 			L.DomEvent.stopPropagation(e);
-			if (gåtur.aktiv) return leggTilGåtur({ lng: p.lng, lat: p.lat, navn: p.navn, id: p.id });
+			if (egentur.aktiv) return egentur.leggTil({ lng: p.lng, lat: p.lat, navn: p.navn, id: p.id });
 			åpneSjø(p);
 		}),
 	}));
@@ -1253,8 +611,8 @@ document.addEventListener("click", (e) => {
 
 function åpneSjø(p, fane = "info") {
 	tell("sjo", p.id);
-	avvelgTur();
-	avvelgTopp();
+	turkart.avvelg();
+	toppkart.avvelg();
 	åpentVann = p;
 	arkBilder.frigi();
 	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste"]) lukkPanel(panel);
@@ -1289,177 +647,24 @@ function åpneSjø(p, fane = "info") {
 	history.replaceState(null, "", `#${p.id}`);
 }
 
-// ---------- Topper og topptelling (tillegg, se topper.js) ----------
-let visTopper = visTopperValgt();
-let topper = [];
-let toppLag = null;
-/** Besøkene dine (tabellen toppbesok), per topp. */
-let toppbesøk = new Map();
-let åpenTopp = null;
-
-async function lastToppbesøk() {
-	const rader = await query("SELECT * FROM toppbesok ORDER BY dato DESC, id DESC").catch(() => []);
-	toppbesøk = new Map();
-	for (const r of rader) toppbesøk.set(r.topp_id, [...(toppbesøk.get(r.topp_id) ?? []), r]);
-}
-
-const toppIkon = (t) =>
-	L.divIcon({ className: `topp-marker${toppbesøk.has(t.id) ? " besokt" : ""}${åpenTopp?.id === t.id ? " selected" : ""}`, html: "<span></span>", iconSize: [18, 16], iconAnchor: [9, 12] });
-
-/** Toppene i kartet etter `visTopper`; de du har vært på, er gull. */
-async function tegnTopper() {
-	toppLag?.remove();
-	toppLag = null;
-	if (!visTopper) return;
-	if (!topper.length) topper = (await lastTopper())?.topper ?? [];
-	if (!topper.length) return toast("Toppene hentes fra nettet. Prøv igjen når du har dekning.");
-	toppLag = L.layerGroup(
-		topper.map((t) =>
-			L.marker([t.lat, t.lng], { icon: toppIkon(t), title: toppTekst(t), keyboard: true, zIndexOffset: -800 }).on("click", (e) => {
-				L.DomEvent.stopPropagation(e);
-				if (gåtur.aktiv) return leggTilGåtur({ lng: t.lng, lat: t.lat, navn: t.navn });
-				åpneTopp(t);
-			}),
-		),
-	);
-	visTopperEtterZoom();
-}
-
-/** Toppene vises først når du zoomer inn (eller når en topp er åpen). */
-function visTopperEtterZoom() {
-	if (!toppLag) return;
-	const vis = map.getZoom() >= TOPP_MIN_ZOOM || åpenTopp !== null;
-	if (vis && !map.hasLayer(toppLag)) toppLag.addTo(map);
-	if (!vis && map.hasLayer(toppLag)) toppLag.remove();
-}
-
-async function veksleTopper() {
-	visTopper = !visTopper;
-	lagreVisTopper(visTopper);
-	await tegnTopper();
-	visTegnforklaring(alleVann);
-	if (visTopper && map.getZoom() < TOPP_MIN_ZOOM) toast("Zoom inn for å se toppene.");
-}
-
-/** Åpner toppen med id-en (fra Min logg eller adressen); slår på tillegget om det er av. */
-async function åpneToppId(id) {
-	if (!topper.length) topper = (await lastTopper())?.topper ?? [];
-	const t = topper.find((x) => x.id === id);
-	if (!t) return toast("Fant ikke toppen. Den kan ha fått nytt navn hos Kartverket.");
-	if (!visTopper) {
-		visTopper = true;
-		lagreVisTopper(true);
-		visTegnforklaring(alleVann);
-	}
-	åpneTopp(t);
-}
-
-/** Infoboksen for en topp: høyden, besøkene dine, «Jeg har vært her» og 3D. */
-function åpneTopp(t) {
-	avvelgTur();
-	åpentVann = null;
-	arkBilder.frigi();
-	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste"]) lukkPanel(panel);
-	const forrige = valgtId;
-	valgtId = null;
-	oppfrisk(forrige);
-	åpenTopp = t;
-	tegnTopper();
-	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${t.lat}&lon=${t.lng}`;
-	$("#sheet-content").innerHTML = `
-		<h2><span class="prikk-topp${toppbesøk.has(t.id) ? " besokt" : ""}" aria-hidden="true"></span>${esc(t.navn)}</h2>
-		${toppInfoHtml(t, toppbesøk.get(t.id) ?? [])}
-		<div class="actions">
-			<button type="button" data-toppbesok>✓ Jeg har vært her</button>
-			<a href="/3d.html?topp=${esc(t.id)}&amp;fly=1" data-se-3d>Fly rundt i 3D</a>
-			<a href="/3d.html?topp=${esc(t.id)}" class="secondary" data-se-3d>Se i 3D</a>
-			<button type="button" class="secondary" data-tur-til-topp="${esc(t.id)}">Lag tur hit</button>
-			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
-			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
-		</div>`;
-	const sheet = $("#sheet");
-	sheet.hidden = false;
-	sheet.scrollTop = 0;
-	const zoom = Math.max(map.getZoom(), 14);
-	const bred = matchMedia("(min-width: 720px)").matches;
-	const offset = bred ? L.point(-200, 0) : L.point(0, sheet.offsetHeight / 2);
-	map.flyTo(map.unproject(map.project([t.lat, t.lng], zoom).add(offset), zoom), zoom, { duration: 0.6 });
-	history.replaceState(null, "", `#topp-${t.id}`);
-}
-
-/** Lukker toppen uten å røre resten av infoboksen (kalles når noe annet åpnes eller boksen lukkes). */
-function avvelgTopp() {
-	if (!åpenTopp) return;
-	åpenTopp = null;
-	tegnTopper();
-}
-
-/** Skjemaet «Jeg har vært her»: dato (i dag) og et valgfritt notat. */
-function åpneToppbesøkSkjema(t) {
-	const iDag = new Date().toLocaleDateString("sv");
-	$("#skjema-innhold").innerHTML = `<form class="skjema" novalidate>
-		<h2>Jeg har vært på ${esc(t.navn)}</h2>
-		<label class="felt">Dato
-			<input type="date" name="dato" value="${iDag}" max="${iDag}" required>
-		</label>
-		<label class="felt">Notat (valgfritt)
-			<input name="notat" maxlength="200" placeholder="f.eks. Med hunden, fin utsikt">
-		</label>
-		<p class="skjema-feil" role="alert" hidden></p>
-		<div class="skjema-knapper"><button type="button" data-avbryt class="sekundær">Avbryt</button><button type="submit">Lagre</button></div>
-	</form>`;
-	$("#skjema").showModal();
-	const form = $("#skjema form");
-	$("[data-avbryt]", form).addEventListener("click", () => $("#skjema").close());
-	form.addEventListener("submit", async (e) => {
-		e.preventDefault();
-		if (!/^\d{4}-\d{2}-\d{2}$/.test(form.dato.value)) {
-			$(".skjema-feil", form).textContent = "Velg en dato.";
-			$(".skjema-feil", form).hidden = false;
-			return;
-		}
-		const første = !toppbesøk.has(t.id);
-		await run("INSERT INTO toppbesok (topp_id, topp_navn, dato, notat) VALUES (?, ?, ?, ?)", [t.id, t.navn, form.dato.value, form.notat.value.trim() || null]);
-		await merkEndret();
-		$("#skjema").close();
-		await toppbesøkEndret(t);
-		const antall = new Set([...toppbesøk.keys()].filter((id) => topper.some((x) => x.id === id))).size;
-		toast(første ? `${t.navn} er med i topptellingen din: ${antall} av ${topper.length} topper.` : `Nytt besøk på ${t.navn} er lagret.`);
-	});
-}
-
-/**
- * Er du med på felles toppliste (deling.js), sendes antall topper du har vært på når det er endret.
- * Bare tallet; ikke hvilke topper. Kjøres ved oppstart og når du merker eller fjerner et besøk.
- */
-async function synkToppliste() {
-	if (!topplisteMeg()) return;
-	const alle = topper.length ? topper : ((await lastTopper())?.topper ?? []);
-	if (!alle.length) return;
-	const finnes = new Set(alle.map((t) => t.id));
-	const rader = await query("SELECT DISTINCT topp_id FROM toppbesok").catch(() => null);
-	if (rader) await oppdaterToppliste(rader.filter((r) => finnes.has(r.topp_id)).length);
-}
-
-async function toppbesøkEndret(t) {
-	await lastToppbesøk();
-	synkToppliste();
-	if (åpenTopp?.id === t.id) åpneTopp(t);
-	else tegnTopper();
-	if (!$("#logg").hidden) await visMinLogg();
-}
-
-document.addEventListener("click", async (e) => {
-	if (e.target.closest("#sheet-content [data-toppbesok]") && åpenTopp) return åpneToppbesøkSkjema(åpenTopp);
-	const slett = e.target.closest("#sheet-content [data-slett-toppbesok]");
-	if (slett && åpenTopp) {
-		if (!confirm(`Fjerne besøket på ${åpenTopp.navn}?`)) return;
-		await run("DELETE FROM toppbesok WHERE id = ?", [Number(slett.dataset.slettToppbesok)]);
-		await merkEndret();
-		await toppbesøkEndret(åpenTopp);
-		toast("Besøket er fjernet.");
-	}
+// ---------- Topper og topptelling (tillegg; kartet og infoboksen i toppkart.js) ----------
+const toppkart = lagToppkart({
+	map,
+	toast,
+	klargjørInfoboks: () => {
+		turkart.avvelg();
+		klargjørInfoboks();
+	},
+	// Under en gåtur er et trykk på toppen et sted å gå innom
+	påTrykk: (t) => {
+		if (!egentur.aktiv) return false;
+		egentur.leggTil({ lng: t.lng, lat: t.lat, navn: t.navn });
+		return true;
+	},
+	påValgEndret: () => visTegnforklaring(alleVann),
 });
+
+const egentur = lagEgenTur({ map, toast, turkart, toppkart, lukkAlt, skjulVei: () => vei.skjul() });
 
 // ---------- Infoboks for ett vann ----------
 function oppfrisk(id) {
@@ -1496,8 +701,8 @@ function åpneVann(v, fane = "info") {
 		settVisFersk(true);
 		visTegnforklaring(alleVann);
 	}
-	avvelgTur();
-	avvelgTopp();
+	turkart.avvelg();
+	toppkart.avvelg();
 	åpentVann = v;
 	arkBilder.frigi();
 	lukkPanel("#logg");
@@ -1539,8 +744,8 @@ function lukkVann() {
 	const forrige = valgtId;
 	valgtId = null;
 	oppfrisk(forrige);
-	avvelgTur();
-	avvelgTopp();
+	turkart.avvelg();
+	toppkart.avvelg();
 	history.replaceState(null, "", location.pathname);
 }
 
@@ -1565,7 +770,7 @@ function veksle(sel) {
 		åpnePanel(sel);
 		if (sel === "#logg") visMinLogg();
 		if (sel === "#fisketider") visFisketider();
-		if (sel === "#turliste") visTurliste();
+		if (sel === "#turliste") turkart.visListe();
 		if (sel === "#regler") history.replaceState(null, "", "#regler");
 	} else {
 		lukkPanel(sel);
@@ -1588,7 +793,7 @@ $("#nav-regler").addEventListener("click", () => veksle("#regler"));
 $("#fiske-knapp").addEventListener("click", () => veksle("#legend"));
 $("#nav-logg").addEventListener("click", () => veksle("#logg"));
 $("#turer-knapp").addEventListener("click", () => veksle("#turliste"));
-$("#turliste-valg").addEventListener("click", (e) => e.target.closest("[data-topp]") && veksleTopper());
+$("#turliste-valg").addEventListener("click", (e) => e.target.closest("[data-topp]") && toppkart.veksle());
 // «© Kilder» ligger i knapperaden i vann-infoboksen og nederst i «Regler & kort»
 document.addEventListener("click", (e) => e.target.closest("[data-vis-kilder]") && veksle("#kilder"));
 // «Gode tider i dag» i infoboksen åpner Fisketider
@@ -1658,89 +863,9 @@ document.addEventListener("click", (e) => {
 	}
 	if (e.target.closest("[data-merk-sone]") && åpentVann) return åpneSoneSkjema(åpentVann);
 	if (e.target.closest("[data-fjern-sone]") && åpentVann) return fjernEgenSone(åpentVann);
-	if (e.target.closest("[data-eksporter]")) {
-		const knapp = e.target.closest("[data-eksporter]");
-		knapp.disabled = true;
-		eksporterBackup({ toast })
-			.catch((err) => toast(`Backup feilet: ${err.message}`, 8000))
-			.finally(() => (knapp.disabled = false));
-	}
 });
-// ---------- Flytt til ny telefon (overforing.js) ----------
-
-/** Dialogen «Flytt til ny telefon»: send loggen herfra med en kode, eller hent den hit med koden. */
-function åpneOverføring() {
-	$("#skjema-innhold").innerHTML = `<div class="skjema overforing">
-		<h2>Flytt til ny telefon</h2>
-		<p class="muted">Loggen og bildene krypteres på denne telefonen før de sendes, med en kode som bare vises her. Serveren kan ikke lese dem. Kopien slettes når den nye telefonen har hentet den, og uansett etter 24 timer.</p>
-		<h3>På den gamle telefonen</h3>
-		<div data-overforing-send>
-			<button type="button" class="knapp-stor" data-send-overforing>Lag kode og send loggen</button>
-		</div>
-		<h3>På den nye telefonen</h3>
-		<label class="felt">Koden fra den gamle telefonen
-			<input name="kode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" maxlength="20">
-		</label>
-		<button type="button" class="knapp-stor sekundær" data-hent-overforing>Hent loggen hit</button>
-		<p class="skjema-feil" role="alert" hidden></p>
-		<div class="skjema-knapper"><button type="button" data-avbryt class="sekundær">Lukk</button></div>
-	</div>`;
-	$("#skjema").showModal();
-	const boks = $("#skjema .overforing");
-	const visFeil = (tekst) => {
-		$(".skjema-feil", boks).textContent = tekst;
-		$(".skjema-feil", boks).hidden = !tekst;
-	};
-	$("[data-avbryt]", boks).addEventListener("click", () => $("#skjema").close());
-
-	$("[data-send-overforing]", boks).addEventListener("click", async (e) => {
-		const knapp = e.currentTarget;
-		knapp.disabled = true;
-		knapp.textContent = "Krypterer og sender …";
-		visFeil("");
-		try {
-			const { blob, innhold } = await lagBackup();
-			const { kode, utløper } = await sendOverføring(blob);
-			const til = new Date(utløper).toLocaleString("nb", { weekday: "long", hour: "2-digit", minute: "2-digit" });
-			$("[data-overforing-send]", boks).innerHTML = `<p>Skriv denne koden på den nye telefonen:</p>
-				<p class="overforing-kode" data-kode>${esc(kode)}</p>
-				<p class="muted">Sendt: ${esc(innhold)}. Koden virker til ${esc(til)} og vises ikke igjen når du lukker dette vinduet. Loggen blir liggende på denne telefonen også.</p>`;
-		} catch (err) {
-			visFeil(err.message);
-			knapp.disabled = false;
-			knapp.textContent = "Lag kode og send loggen";
-		}
-	});
-
-	$("[data-hent-overforing]", boks).addEventListener("click", async (e) => {
-		const knapp = e.currentTarget;
-		const kode = lesKode($("[name=kode]", boks).value);
-		if (!kode) return visFeil("Koden har tolv tegn, f.eks. K7QM-2XRA-9HTP.");
-		knapp.disabled = true;
-		knapp.textContent = "Henter …";
-		visFeil("");
-		try {
-			const zip = await hentOverføring(kode);
-			// importerBackup spør før noe erstattes; kopien slettes først når loggen er på plass
-			if (await importerBackup(zip, { toast, påEndring })) {
-				await slettOverføring(kode);
-				$("#skjema").close();
-			}
-		} catch (err) {
-			visFeil(err.message);
-		}
-		knapp.disabled = false;
-		knapp.textContent = "Hent loggen hit";
-	});
-}
-
-document.addEventListener("click", (e) => e.target.closest("[data-overforing]") && åpneOverføring());
-
-document.addEventListener("change", (e) => {
-	if (!e.target.matches("[data-importer]") || !e.target.files[0]) return;
-	importerBackup(e.target.files[0], { toast, påEndring }).catch((err) => toast(`Gjenoppretting feilet: ${err.message}`, 8000));
-	e.target.value = "";
-});
+// Backup, gjenoppretting og «Flytt til ny telefon» i Min logg (flytt.js)
+kobleFlytting({ toast, påEndring });
 
 function åpneSoneSkjema(v) {
 	$("#skjema-innhold").innerHTML = `<form class="skjema" novalidate>
@@ -1809,8 +934,8 @@ async function påEndring({ fane } = {}) {
 	if (!$("#logg").hidden) await visMinLogg();
 	await tegnFangstpunkt();
 	// Toppbesøk kan ha kommet fra en backup
-	await lastToppbesøk();
-	if (visTopper) tegnTopper();
+	await toppkart.lastBesøk();
+	if (toppkart.vises) toppkart.tegn();
 }
 /** Lukker det som er åpent; en åpen tur lukkes tilbake til turlista, ikke helt ut (eieren 2026-12-21). */
 function lukkÅpent() {
@@ -1867,7 +992,6 @@ function tilVann(r) {
 }
 
 async function init() {
-	initMap();
 	visRegler(null);
 	if (location.hash === "#regler") åpnePanel("#regler");
 
@@ -1909,33 +1033,29 @@ async function init() {
 	// Sjøplassene er med i loggen (navn, «gå til») også når tillegget er av i kartet
 	sjøPlasser = await lastSjøplasser();
 	const åpne = (v, fane) => (v.sjø ? åpneSjø(v, fane) : åpneVann(v, fane));
-	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, åpneTopp: (id) => åpneToppId(id), toast, lagring: info.lagring, påEndring, visSjø: () => visSjø });
+	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, åpneTopp: (id) => toppkart.åpneId(id), toast, lagring: info.lagring, påEndring, visSjø: () => visSjø });
 	// Godkjente arter, fangstrapporter og varsler fra brukerne, og delte fangster som venter på nett
 	startDeling(oppdaterFellesNå);
 	tell("start");
-	delEiersTurer();
-	addEventListener("online", delEiersTurer);
-	synkToppliste();
-	addEventListener("online", synkToppliste);
+	turkart.delEiersTurer();
+	addEventListener("online", turkart.delEiersTurer);
+	toppkart.synkToppliste();
+	addEventListener("online", toppkart.synkToppliste);
 	oppdaterBackupVarsel();
 
 	await tegnSjø();
 	// Fra 3D («tilbake» fra en tur): åpne turen; #turer åpner turlista
 	const tur = location.hash.match(/^#tur-(\d+)(?:-(\d+))?$/);
-	if (tur) turData ??= await lastTurer();
-	if (tur && turData?.deler[Number(tur[1])]) åpneTur(Number(tur[1]), tur[2] ? Number(tur[2]) : -1);
+	if (tur) await turkart.åpneTurFraAdresse(Number(tur[1]), tur[2] ? Number(tur[2]) : -1);
 	if (location.hash === "#turer") veksle("#turliste");
 	const forslag = location.hash.match(/^#forslag-([a-z0-9-]+)$/);
-	if (forslag && (turforslag ??= await lastTurforslag())) åpneForslag(forslag[1]);
+	if (forslag) await turkart.åpneForslagFraAdresse(forslag[1]);
 	// Fra 3D eller Min logg: vis toppene og åpne toppen
 	const topp = location.hash.match(/^#topp-(t\d+)$/);
-	if (topp && !visTopper) {
-		visTopper = true;
-		lagreVisTopper(true);
-	}
-	await lastToppbesøk();
-	await tegnTopper();
-	if (topp) åpneToppId(topp[1]);
+	if (topp && !toppkart.vises) toppkart.slåPå();
+	await toppkart.lastBesøk();
+	await toppkart.tegn();
+	if (topp) toppkart.åpneId(topp[1]);
 	visTegnforklaring(vann);
 	const m = location.hash.match(/^#vann-([a-z0-9-]+)$/);
 	if (m && lag.has(m[1])) åpneVann(lag.get(m[1]).vann);

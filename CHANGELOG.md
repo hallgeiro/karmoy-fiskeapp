@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.473):
+  Ingen synlig endring i appen. Opprydding i koden etter gjennomgangen av hele appen: `app.js` var
+  blitt dobbelt så stor på tre dager (1 985 linjer) og er delt. Turene i kartet ligger nå i
+  `turkart.js`, «Lag egen tur» i `egentur.js`, toppene i `toppkart.js` og knappene for backup og
+  «Flytt til ny telefon» i `flytt.js`. `app.js` er 1 105 linjer. Mindre filer gir færre kollisjoner
+  når flere ting endres samtidig. Det som gjenstår etter gjennomgangen, står i
+  `plans/gjennomgang.md`.
+
 - **2026.12.21** (v1.0.471):
   Ingen synlig endring i appen. Nye automatiske tester for det som beskytter loggen din
   (`e2e/backup.e2e.mjs`): backup og gjenoppretting gir tilbake alle fangster, erfaringer, egne

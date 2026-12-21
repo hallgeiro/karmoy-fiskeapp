@@ -8,6 +8,32 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Start her neste sesjon: Oppsummering 2026-12-21 (gjennomgang av hele appen, tre første råd gjort)
+
+**Claude: si dette til Hallgeir først, kort.** Gjennomgangen av hele appen (frontend, backend,
+struktur) er gjort med Fable og levert som dokument til eieren. Eieren valgte de tre første rådene
+(«Ta de tre oppgavene du foreslår først»), og de er gjort. Resten av funnene står som gjøremålsliste
+i `plans/gjennomgang.md` og **venter på at eieren velger**.
+
+**Gjort (PR-numre; om de er live: se GitHub):**
+- **«Tester» i jobber side om side** (PR 146 og 147, v1.0.469 og v1.0.471): enhetstester, appen og 3D
+  i to deler, hver på mobil og bred skjerm. Målt: ca. 20 minutter før, 9,5 med fire jobber, 7 med
+  seks. Samlesjekken heter `tester` og er den som skal være grønn (CLAUDE.md er oppdatert).
+- **Tester for backup, gjenoppretting og «Flytt til ny telefon» med hele loggen** (PR 147,
+  `e2e/backup.e2e.mjs`): alle brukertabellene, sesongmål og bilder sammenlignes før og etter, og
+  overføringen går gjennom den ekte serverkoden. Ingen feil funnet i appen.
+- **`app.js` delt** (v1.0.473): `turkart.js`, `egentur.js`, `toppkart.js` og `flytt.js`; `app.js`
+  1 985 → 1 105 linjer. Se `plans/rydding.md`, runde 2.
+
+**Testet:** vitest (251) og Playwright for appen (70, mobil og bred) lokalt; 3D-testene på GitHub.
+**Ikke testet:** telefon, skjermbilder før og etter delingen, opplasting av en stor logg mot ekte R2.
+**Ikke bekreftet av eieren:** noe av dette (ingen synlig endring i appen).
+
+**Lærdom:** to 3D-sider side om side på samme GitHub-maskin (uten skjermkort) går dobbelt så tregt
+og gir tidsavbrudd; del heller i flere jobber med én test om gangen. Testen «Fortsett etter stopp
+underveis i Fly veien» er ustabil på bred skjerm (feilet første forsøk i to kjøringer 2026-12-21).
+`git rev-list --count HEAD` gir feil tall i en grunn klone; kjør `git fetch origin main` først.
+
 ## Start her neste sesjon: Oppsummering 2026-12-21 (kveld: «Fly veien» på lange ruter)
 
 **Claude: si dette til Hallgeir først, kort.** Kalstø-saken er undersøkt og to feil er rettet
@@ -28,7 +54,8 @@ av Claudes nettleserrute stopper flyturen (siden blir skjult et øyeblikk).
 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (slutt på økta)
 
-**Første oppgave neste økt (eieren 2026-12-21):** «I starten på neste sesjon ønsker jeg å bruke Fable
+**Gjennomgangen under er gjort (se oppsummeringen øverst og `plans/gjennomgang.md`).** Opprinnelig
+ønske (eieren 2026-12-21): «I starten på neste sesjon ønsker jeg å bruke Fable
 til å gå gjennom hele appen for å se hva som bør forbedres både backend og frontend, struktur alt
 sammen». Start økta med en slik gjennomgang med Fable (frontend i `public/`, serverdelen i `worker/`,
 skriptene, testene og strukturen), og legg fram en prioritert liste før noe endres.
@@ -968,13 +995,14 @@ Lim inn dette i en ny økt:
 
 > Les `CLAUDE.md` og `docs/sesjonsnotat.md` i `hallgeiro/karmoy-fiskeapp`, og si kort hva som er
 > live, hva som venter på meg og hva du foreslår som neste steg. Følg arbeidsmåten i `CLAUDE.md`.
-> Første oppgave: gå gjennom hele appen (frontend, backend og struktur) og foreslå forbedringer.
+> Gjennomgangen av hele appen er gjort; det som gjenstår, står i `plans/gjennomgang.md`.
 > Karmøy-spesifikke verdier: `public/kommune.js` (veiledning: `docs/ny-kommune.md`).
 > Animasjoner og fisketegninger: `public/arter.js` (tegninger og `ANIMASJON`), `public/ringer.js`
 > (ringer og fiskevak), `public/sjopynt.js` (måker og solglitter), `public/logg.js` (håv, merker,
 > rekord) og fiske-delen av `public/style.css`. Turer og topper: `public/turer.js` (turlista),
-> «Turer» i `public/app.js`, `public/gatur.js`, `public/gangvei.js`, `public/topper.js`,
-> `public/stedsnavn.js` og `scripts/regn-turforslag.mjs`. Infoboksen: `public/infoboks.js`.
+> `public/turkart.js` (turene i kartet), `public/egentur.js` («Lag egen tur»), `public/toppkart.js`,
+> `public/gatur.js`, `public/gangvei.js`, `public/topper.js`, `public/stedsnavn.js` og
+> `scripts/regn-turforslag.mjs`. Infoboksen: `public/infoboks.js`.
 > Serverdelen (deling, godkjenning, toppliste, vær, overføring): `worker/*.js`, `public/deling.js`,
 > `public/overforing.js`, `public/godkjenn.html`; se DESIGN.md «Serverdelen». Kartbilder via
 > Workeren (`/fliser/`): `worker/fliser.js`. Planer som venter: `plans/turliste.md` (del C: tur fra
