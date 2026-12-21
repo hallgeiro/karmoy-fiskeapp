@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.437):
+  Plan, ingen endring i appen: «Flytt til ny telefon» skal mellomlagre i EU i stedet for i Nord-Amerika
+  (`plans/overforing-eu.md`). Ikke gjort ennå.
+
 - **2026.12.21** (v1.0.433):
   Knappene under «Vis veien hit» står nå på én linje, også på mobil. Tekstene er kortere: «Fra meg»,
   «Fra sist», «Velg i kart» og «Skjul».

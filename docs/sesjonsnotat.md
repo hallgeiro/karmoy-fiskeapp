@@ -8,6 +8,15 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Start her neste sesjon: Oppsummering 2026-12-21 (plan: Flytt til ny telefon lagres i EU)
+
+Eieren: «Jeg ønsker lagring i Europa», og like etter: «Planlegg dette, men vi tar det ikke nå». Planen
+står i [plans/overforing-eu.md](../plans/overforing-eu.md). **Ingenting er endret i appen**: bøtta
+`karmoy-fiskeapp-overforing` ligger fortsatt i Nord-Amerika. **Venter på eieren:** si fra når det skal
+gjøres, og lag da bøtta `karmoy-fiskeapp-overforing-eu` med EU-jurisdiksjon i dashbordet (Claude kan
+ikke velge sted). Bindingen byttes først når bøtta finnes, ellers feiler publiseringen.
+
+## Oppsummering 2026-12-21 (Google som liten kjørelenke)
 ## Start her neste sesjon: Oppsummering 2026-12-21 (veiknapper på én linje, 3D ved navnet)
 
 **Claude: si dette til Hallgeir først, kort.** PR #132 (v1.0.396) er slått sammen og lå live (versjon.json
