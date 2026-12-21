@@ -1,43 +1,24 @@
-// Regler og fiskekort: kildene, kjøpestedene og grunneierlagene per sone, og teksten i «Regler & kort».
-// Flyttet fra app.js (plans/rydding.md, steg 1). Grunneierlag og kjøpesteder finnes også i
-// scripts/hent-vann.mjs (UTSALG/SALG_PER_SONE) – hold dem like.
+// Regler og fiskekort: teksten i «Regler & kort» og visningen av kjøpesteder og grunneierlag.
+// Kjøpestedene, grunneierlagene og kommunens lenker står i kommune.js, som også importen
+// (scripts/hent-vann.mjs) leser, så de ikke kan bli ulike. Teksten i reglerHtml() er skrevet for Karmøy.
 
 import { esc } from "/felles.js";
+import { GRUNNEIERLAG, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, SALG_PER_SONE } from "/kommune.js";
 import { sjøReglerHtml } from "/sjofiske.js";
 
 export const KILDER = {
 	njff: "https://www.njff.no/fiske/fiskeregler",
-	fritidsfiske: "https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/",
-	fiskekart: "https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf",
+	fritidsfiske: KOMMUNE_KILDER.fritidsfiske,
+	fiskekart: KOMMUNE_KILDER.fiskekart,
 };
-// Kjøpesteder per sone, fra kommunens side om fritidsfiske.
-// Samme data som UTSALG/SALG_PER_SONE i scripts/hent-vann.mjs (vannene i databasen har sin egen kopi).
-const VIPPS_VEST = {
-	type: "vipps", navn: "Vipps", nummer: "629636", mottaker: "Vest-Karmøy grunneierlag",
-	info: "Skriv inn Vipps-nummeret i Vipps-appen, så ser du hva kortene koster.",
-};
-const MX = { type: "butikk", navn: "MX Sport Kopervik", adresse: "Henrik Klausens gt. 2, 4250 Kopervik", telefon: ["52 85 12 88", "946 17 676"] };
-const BASEN = { type: "butikk", navn: "Basen Redskaper AS", adresse: "Kanalveien, 4280 Skudeneshavn", telefon: ["52 82 72 70"] };
-const SALAR = { type: "butikk", navn: "Salar Sportsfiske", adresse: "Salhusvegen 163, 5538 Haugesund", telefon: ["906 51 829"] };
-export const KJØPESTEDER = {
-	"Vest-Karmøy": [VIPPS_VEST, MX, BASEN],
-	"Øst-Karmøy": [MX, BASEN],
-	Avaldsnes: [MX],
-	"Fastlandet/Fosen": [SALAR],
-};
-// Grunneierlaget som står for fiskekortsalget i hver sone (Tur- og fiskekart for
-// Karmøy kommune og kommunens side om fritidsfiske). Avaldsnes er ikke navngitt der.
-export const GRUNNEIERLAG = {
-	"Vest-Karmøy": "Vest-Karmøy grunneierlag",
-	"Øst-Karmøy": "Aust-Karmøy grunneierlag",
-	Avaldsnes: null,
-	"Fastlandet/Fosen": "Fastlandssiden og Fosen grunneierlag",
-};
+/** Kjøpesteder per sone, fra kommunens side om fritidsfiske (kommune.js). */
+export const KJØPESTEDER = SALG_PER_SONE;
+export { GRUNNEIERLAG };
 export const grunneierlagHtml = (sone) =>
 	GRUNNEIERLAG[sone]
 		? `<p class="grunneierlag">Fiskekortene utstedes av <strong>${esc(GRUNNEIERLAG[sone])}</strong>.</p>`
 		: `<p class="grunneierlag muted">Kommunen oppgir ikke hvilket grunneierlag som står for denne sonen.</p>`;
-const kartsøk = (s) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.adresse ? `${s.navn}, ${s.adresse}` : `${s.navn} Karmøy`)}`;
+const kartsøk = (s) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.adresse ? `${s.navn}, ${s.adresse}` : `${s.navn} ${KOMMUNE_NAVN}`)}`;
 const telLenke = (t) => `<a class="tel" href="tel:+47${t.replace(/\s/g, "")}">${esc(t)}</a>`;
 
 /** Én linje per kjøpested: Vipps med nummer og kopier-knapp, butikk med adresse, telefon og kart. */
@@ -94,7 +75,7 @@ export function reglerHtml(lagring) {
 				<p class="pins-forklaring"><span class="pin pin-forbud">!</span> Røde vann har fiskeforbud.</p></li>
 			<li><h3>🌊 Sjøfiske fra land</h3>
 				${sjøReglerHtml()}
-				<p class="pins-forklaring"><span class="pin pin-sjo"></span> Trykk på fiskeikonet oppe til høyre i kartet og velg «Ferskvannsfiske», «Sjøfiske fra land» eller begge. «Fiskearter» viser artene for det du har valgt, og kartet viser stedene der arten er kjent.</p></li>
+				<p class="pins-forklaring"><span class="pin pin-sjo"></span> Trykk på fiskeikonet oppe til høyre i kartet og velg «Ferskvannsfiske», «Sjøfiske fra land» eller begge. Artsmenyen under («Arter ferskvann», «Arter sjø» eller «Alle arter») viser artene for det du har valgt, og kartet viser stedene der arten er kjent.</p></li>
 			<li><h3>🐟 Laks og sjøørret</h3>
 				<p>Fiske etter anadrom fisk i elver/vassdrag krever statlig fiskeravgift (for personer over 18 år) i tillegg til eget fiskekort.</p></li>
 			<li><h3>🏡 Andre vann</h3>

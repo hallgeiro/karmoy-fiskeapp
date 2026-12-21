@@ -4,6 +4,7 @@ import { hindreSidezoom } from "/sidezoom.js";
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc, visDato } from "/felles.js";
+import { KART_STARTUTSNITT, SONER } from "/kommune.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { hentOverføring, lesKode, sendOverføring, slettOverføring } from "/overforing.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
@@ -17,9 +18,10 @@ import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, oppdaterToppliste, rettingerHtml, slettDeltTur, startDeling, tell, topplisteMeg } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { eksporterBackup, importerBackup, lagBackup } from "/backup.js";
-import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
+import { artListeHtml, artMenyTittel, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
+import { stedVed } from "/stedsnavn.js";
 import { TOPP_MIN_ZOOM, lagreVisTopper, lastTopper, toppInfoHtml, toppTekst, visTopperValgt } from "/topper.js";
 import { TUR_FARGE, TUR_KANT, forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn } from "/turer.js";
 import {
@@ -32,10 +34,7 @@ const $ = (sel) => document.querySelector(sel);
 // Leaflet-polygoner trenger ekte farger, ikke CSS-variabler
 const cssFarge = (v) => getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)).trim();
 
-const KARMOY_BOUNDS = [
-	[59.1, 5.1],
-	[59.45, 5.45],
-];
+const KARMOY_BOUNDS = KART_STARTUTSNITT;
 
 let map;
 const lag = new Map(); // id → { vann, marker, flate }
@@ -74,16 +73,20 @@ const vei = lagVeivalg({
 	førStartvalg: () => lukkVann(),
 });
 
-/** Knappene «Vis veien hit» i infoboksen: fra posisjonen din, sist valgte sted eller et sted i kartet. */
+/**
+ * Knappene «Vis veien hit» i infoboksen: fra posisjonen din, sist valgte sted eller et sted i kartet.
+ * Tekstene er korte så alle (inntil fire) får plass på én linje på mobil (eieren 2026-12-21); den
+ * fulle teksten står i `aria-label` og `title`.
+ */
 function veiValgHtml(v) {
 	const sist = lesStartsted();
 	return `<section class="vei-valg" aria-label="Vis veien hit">
 		<h3>Vis veien hit</h3>
 		<div class="vei-knapper">
-			<button type="button" data-vei-fra="posisjon">Fra min posisjon</button>
-			${sist ? `<button type="button" data-vei-fra="sist">Fra sist valgte sted</button>` : ""}
-			<button type="button" data-vei-fra="kart">Velg sted i kartet</button>
-			${ruteVannId === v.id ? `<button type="button" class="sekundær" data-vei-skjul>Skjul veien</button>` : ""}
+			<button type="button" data-vei-fra="posisjon" aria-label="Fra min posisjon" title="Fra min posisjon">Fra meg</button>
+			${sist ? `<button type="button" data-vei-fra="sist" aria-label="Fra sist valgte sted" title="Fra sist valgte sted">Fra sist</button>` : ""}
+			<button type="button" data-vei-fra="kart" aria-label="Velg sted i kartet" title="Velg sted i kartet">Velg i kart</button>
+			${ruteVannId === v.id ? `<button type="button" class="sekundær" data-vei-skjul aria-label="Skjul veien" title="Skjul veien">Skjul</button>` : ""}
 		</div>
 		<p class="muted">Kjørerute fra Esri. Startstedet sendes til Esri for å regne ut veien.</p>
 	</section>`;
@@ -216,7 +219,6 @@ function initMap() {
 // (ukjent_grunneier), og vises tydelig som «din egen merking».
 let egne = new Map(); // vann_id → { sone, kilde, opprettet }
 let alleVann = [];
-const SONER = ["Vest-Karmøy", "Øst-Karmøy", "Avaldsnes", "Fastlandet/Fosen"];
 const egenSone = (v) => (v.status === "ukjent_grunneier" ? egne.get(v.id) : undefined);
 
 async function lastEgneSoner() {
@@ -377,6 +379,7 @@ function visTegnforklaring(vann) {
 	const iMenyen = new Set([...ferskArter, ...sjøArter].map(([a]) => a));
 	aktiveArter = new Set([...valgteArter].filter((a) => iMenyen.has(a)));
 	$("#art-liste").innerHTML = artListeHtml(ferskArter, aktiveArter, sjøArter);
+	$("#art-meny-tittel").textContent = artMenyTittel(visFersk, visSjø);
 	$("#art-sammendrag").textContent = artSammendrag(aktiveArter);
 
 	// Statusradene teller bare som filter når ferskvannsfiske er på (ellers vises de ikke)
@@ -570,8 +573,22 @@ const TUR_MAKS_ZOOM = 16;
 /** Infoboksen for en tur er lav på mobil, så turen synes over den (se .sheet-tur i style.css). */
 const SHEET_TUR = "sheet-tur";
 
-/** Tegner linjene ([lng, lat]) til den valgte turen; uten linjer er kartet fritt for turer. */
-function tegnTur(linjer) {
+/**
+ * Stedsnavnene punktene i en egen tur er oppkalt etter («sør for Strigvatnet»), som etiketter der
+ * stedene ligger. Kartet viser ikke alle navnene selv (eieren 2026-12-21). Hvert navn vises én gang.
+ */
+function stedEtiketter(punkter) {
+	const steder = new Map(punkter.filter((p) => p.sted).map((p) => [p.sted.navn, p.sted]));
+	return [...steder.values()].map((s) =>
+		L.marker([s.lat, s.lng], { icon: L.divIcon({ className: "sted-etikett", html: `<span>${esc(s.navn)}</span>`, iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: 2900 }),
+	);
+}
+
+/**
+ * Tegner linjene ([lng, lat]) til den valgte turen; uten linjer er kartet fritt for turer. Med
+ * `punkter` (en egen tur) vises også stedsnavnene punktene er oppkalt etter.
+ */
+function tegnTur(linjer, punkter = []) {
 	turLag?.remove();
 	turLag = null;
 	if (!linjer?.length) return;
@@ -580,6 +597,7 @@ function tegnTur(linjer) {
 	turLag = L.layerGroup([
 		...ll.map((l) => L.polyline(l, { color: TUR_KANT, weight: TUR_BREDDE + 4, opacity: 0.9, interactive: false })),
 		...ll.map((l) => L.polyline(l, { color: TUR_FARGE, weight: TUR_BREDDE, interactive: false })),
+		...stedEtiketter(punkter),
 	]).addTo(map);
 }
 
@@ -698,8 +716,8 @@ function åpneEgenTur(id) {
 	if (!t) return;
 	tømInfoboks();
 	valgtTur = { egen: id };
-	tegnTur([t.linje]);
-	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}`;
+	tegnTur([t.linje], t.punkter);
+	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
 	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
 	visTurArk(
 		`<h2><span class="prikk-tur prikk-egen"></span>${esc(t.navn)}</h2>
@@ -730,7 +748,7 @@ function åpneForslag(id) {
 	if (!t) return;
 	tømInfoboks();
 	valgtTur = { forslag: id };
-	tegnTur([t.linje]);
+	tegnTur([t.linje], t.punkter);
 	// 3D viser traseen som står i forslaget, ikke en ny utregning fra start og mål
 	const til3d = `/3d.html?forslag=${encodeURIComponent(t.id)}`;
 	const kilde = t.kilde.lenke ? `<a href="${esc(t.kilde.lenke)}" target="_blank" rel="noopener">${esc(t.kilde.navn)}</a>` : esc(t.kilde.navn);
@@ -759,8 +777,8 @@ function åpneFellesTur(id) {
 	tømInfoboks();
 	valgtTur = { felles: id };
 	tell("tur", `f${id}`);
-	tegnTur([t.linje]);
-	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}`;
+	tegnTur([t.linje], t.punkter);
+	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
 	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
 	visTurArk(
 		`<h2><span class="prikk-tur prikk-felles"></span>${esc(t.navn)}</h2>
@@ -803,7 +821,7 @@ async function delEgenTur(knapp) {
 
 /** Lagrer gåturen som en egen tur med navnet `navn`, og åpner den. */
 async function lagreGåtur(navn) {
-	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann }) => ({ lng, lat, navn, id, vann }));
+	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann, sted }) => ({ lng, lat, navn, id, vann, sted }));
 	const verdier = [navn, JSON.stringify(punkter), JSON.stringify(gåtur.linje), gåtur.km];
 	// En tur som ble åpnet med «Forleng eller endre turen», lagres over den gamle
 	const endret = endrerTur?.id ?? null;
@@ -893,6 +911,12 @@ function gåturTrykk({ lng, lat }) {
 	if (!gåtur.aktiv) return false;
 	const punkt = { lng, lat, navn: `Punkt ${gåtur.punkter.length + 1}` };
 	leggTilGåtur(punkt);
+	// Punktet får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «sør for Strigvatnet»
+	stedVed(punkt).then((treff) => {
+		if (!treff || !gåtur.punkter.includes(punkt)) return;
+		Object.assign(punkt, { navn: treff.navn, sted: treff.sted ?? undefined });
+		tegnGåtur();
+	});
 	// Ligger en topp like ved, spør appen om det var den du mente
 	toppNær(punkt).then((topp) => {
 		if (!topp || gåtur.punkter.at(-1) !== punkt) return;
@@ -962,7 +986,7 @@ function tegnGåtur() {
 		}
 		deler.push(L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "gatur-punkt", html: `<span>${i + 1}</span>`, iconSize: [26, 26] }), interactive: false, keyboard: false, zIndexOffset: 3000 }));
 	});
-	gåturLag = L.layerGroup(deler).addTo(map);
+	gåturLag = L.layerGroup([...deler, ...stedEtiketter(gåtur.punkter)]).addTo(map);
 
 	const n = gåtur.punkter.length;
 	const navn = gåtur.punkter.map((p) => esc(p.navn)).join(" → ");
@@ -1090,17 +1114,16 @@ function åpneSjø(p, fane = "info") {
 	const forrige = valgtId;
 	valgtId = p.id;
 	oppfrisk(forrige);
-	$("#sheet-content").innerHTML = sjøArkHtml(p, { medArter: visSjø, veiValg: veiValgHtml(p), se3d: lenke3d(p) });
+	$("#sheet-content").innerHTML = sjøArkHtml(p, { veiValg: veiValgHtml(p), se3d: lenke3d(p) });
 	visFane(fane);
 	oppdaterAntall(p);
 	hentNå().then((ny) => ny && åpentVann === p && oppdaterFellesNå());
 	// Arter du har logget her, med i fiskelisten (merket «Din fangst»)
-	if (visSjø)
-		query("SELECT DISTINCT art FROM fangster WHERE vann_id = ?", [p.id]).then((rader) => {
-			const el = $("#sheet-content [data-sjo-arter]");
-			if (!el || åpentVann !== p || !rader.length) return;
-			el.innerHTML = sjøArterHtml(p, rader.map((r) => r.art));
-		});
+	query("SELECT DISTINCT art FROM fangster WHERE vann_id = ?", [p.id]).then((rader) => {
+		const el = $("#sheet-content [data-sjo-arter]");
+		if (!el || åpentVann !== p || !rader.length) return;
+		el.innerHTML = sjøArterHtml(p, rader.map((r) => r.art));
+	});
 	tidevann = null;
 	hentTidevann(p).then((data) => {
 		const el = $("#sheet-content [data-tidevann]");

@@ -8,10 +8,12 @@ import { lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
 import { tell } from "/deling.js";
 import { REGN_MIN_MM, gråere, klokke, lysFor, nattlysStyrke, regnFlis, skyggeStyrke, solTekst, værIkon, værTekst } from "/3d-lys.js";
 import { KARMØY_OMRÅDE, STATUS, esc, målAv, visDato } from "/felles.js";
+import { APP_NAVN, KART_SENTRUM } from "/kommune.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import {
 	RUTE_KANT, avstandM, heleLinja, hentRutevalg, hovedKurs, jevnePunkter, mykKurs, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
 } from "/rute.js";
+import { erNummerNavn, stedVed } from "/stedsnavn.js";
 import { lagVeivalg } from "/veivalg.js";
 import { gåturFraAdresse, gåturTekst, lagGåtur } from "/gatur.js";
 import { lagNattlysFlis } from "/nattlys.js";
@@ -49,7 +51,7 @@ const TERRENG_PROTOKOLL = "terreng";
  * rutenett med ca. 40 m mellom mulige hus); dypere zoom forstørrer dem.
  */
 const NATTLYS_MAKS_ZOOM = 16;
-const KARMØY_SENTRUM = [5.25, 59.28];
+const KARMØY_SENTRUM = KART_SENTRUM;
 const NABO_RADIUS_M = 4000;
 const NABO_MAKS = 8;
 const NABO_MIN_ZOOM = 13;
@@ -454,7 +456,7 @@ function visValgt(v) {
 	$("#vann-navn").textContent = v ? v.navn : "Se i 3D";
 	const statusTekst = (x) => (x.sjø ? `Sjøfiskeplass nr. ${x.nr} – gratis fra land` : (STATUS[x.status] ?? STATUS.ukjent_grunneier).forklaring);
 	$("#vann-status").innerHTML = v ? `<span class="status-prikk" style="background:${esc(fargeFor(v))}"></span>${esc(statusTekst(v))}` : "Trykk på et vann";
-	document.title = v ? `${v.navn} i 3D – Karmøy Fiskevann` : "Se i 3D – Karmøy Fiskevann";
+	document.title = v ? `${v.navn} i 3D – ${APP_NAVN}` : `Se i 3D – ${APP_NAVN}`;
 	// Tilbake til kartet med samme vann åpent (app.js åpner #vann-<id>)
 	$("#tilbake").href = !v ? "/" : v.sjø ? `/#${encodeURIComponent(v.id)}` : `/#vann-${encodeURIComponent(v.id)}`;
 	markør?.remove();
@@ -1052,7 +1054,7 @@ function lagKart(vann, start) {
 		oppdaterSol();
 		visTurer3d();
 		visTopper3d();
-		if (startGåtur?.punkter.length > 1) visGåtur3d(startGåtur.punkter, startGåtur.fly);
+		if (startGåtur?.punkter.length > 1) visGåtur3d(startGåtur.punkter, startGåtur.fly, startGåtur.navn);
 		if (startForslag) visForslag3d(startForslag.id, startForslag.fly);
 		// Fra ruteboksen i kartet: vis samme rutevalg, og fly veien med en gang når det er bedt om
 		if (start && startRute) visVeien(startRute.fra, startRute.nr).then((vist) => vist && startRute.fly && startVeiFly());
@@ -1195,7 +1197,7 @@ let tur3d = null;
  * Regner gangveien mellom punktene på nytt (som i kartet), tegner den og flytter kameraet så hele
  * turen synes. Med `fly` starter «Fly veien» med en gang.
  */
-async function visGåtur3d(punkter, fly) {
+async function visGåtur3d(punkter, fly, navn = "Gåtur") {
 	tur3d = null;
 	vei.skjul();
 	visMelding("Regner ut gåturen …");
@@ -1205,7 +1207,9 @@ async function visGåtur3d(punkter, fly) {
 	tur.ferdig();
 	if (!tur.etapper.some(Boolean)) return visMelding("Fant ingen gangvei for turen. Sjekk nettet og prøv igjen.", MELDING_MS);
 	visMelding("");
-	visGåturLinje({ linje: tur.linje, tekst: gåturTekst(tur), navn: "Gåtur", status: punkter.map((p) => p.navn).join(" → ") }, fly);
+	// Punkter uten eget navn får nærmeste stedsnavn fra Kartverket (eieren 2026-12-21)
+	const navnene = await Promise.all(punkter.map(async (p) => (erNummerNavn(p.navn) ? ((await stedVed(p))?.navn ?? p.navn) : p.navn)));
+	visGåturLinje({ linje: tur.linje, tekst: gåturTekst(tur), navn, status: navnene.join(" → ") }, fly);
 }
 
 /**
@@ -1227,7 +1231,7 @@ function visGåturLinje({ linje, tekst, navn, status }, fly) {
 	tur3d = gåturRute = { vei: linje, første: null, siste: null, tekst, iRuteLag: true };
 	$("#vann-navn").textContent = navn;
 	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${RUTE_FARGE_3D}"></span>${esc(status)}`;
-	document.title = `${navn} i 3D – Karmøy Fiskevann`;
+	document.title = `${navn} i 3D – ${APP_NAVN}`;
 	kart.getSource("rute").setData(ruteSomGeojson(gåturRute));
 	visVeiValg();
 	const lng = gåturRute.vei.map((p) => p[0]);
@@ -1263,7 +1267,7 @@ async function visTurer3d() {
 	$("#vann-navn").textContent = navn;
 	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${TUR_FARGE}"></span>Merket tur · Kartverket`;
 	$("#tilbake").href = `/#tur-${startTur}${nr >= 0 && nr !== ruteNr(data, startTur) ? `-${nr}` : ""}`;
-	document.title = `${navn} i 3D – Karmøy Fiskevann`;
+	document.title = `${navn} i 3D – ${APP_NAVN}`;
 	// «Fly veien» flyr langs turen, satt sammen til én linje
 	tur3d = gåturRute = { vei: ruteLinje(data, startTur, nr), første: null, siste: null, tekst: navn, iRuteLag: false };
 	visVeiValg();
@@ -1309,7 +1313,7 @@ async function visTopper3d() {
 	$("#vann-navn").textContent = t.navn;
 	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${besøkte.has(t.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>${esc(t.type)}${t.moh == null ? "" : ` · ca. ${t.moh} moh.`}${besøkte.has(t.id) ? " · du har vært her" : ""}`;
 	$("#tilbake").href = `/#topp-${encodeURIComponent(t.id)}`;
-	document.title = `${t.navn} i 3D – Karmøy Fiskevann`;
+	document.title = `${t.navn} i 3D – ${APP_NAVN}`;
 	const el = document.createElement("div");
 	el.className = "markør3d toppmerke3d";
 	el.innerHTML = `<span class="navn">▲ ${esc(toppTekst(t))}</span><span class="stang"></span><span class="fot" style="background:${besøkte.has(t.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>`;
@@ -1345,7 +1349,7 @@ async function start() {
 	startToppFly = startTopp !== null && søk.get("fly") === "1";
 	const startVann = alleVann.find((v) => v.id === id) ?? sjøPlasser.find((v) => v.id === id) ?? null;
 	if (id && !startVann && alleVann.length) visMelding("Fant ikke vannet. Trykk på et vann i kartet.");
-	if (gatur) startGåtur = { punkter: gåturFraAdresse(gatur, (x) => alleVann.find((v) => v.id === x) ?? sjøPlasser.find((v) => v.id === x)), fly: søk.get("fly") === "1" };
+	if (gatur) startGåtur = { punkter: gåturFraAdresse(gatur, (x) => alleVann.find((v) => v.id === x) ?? sjøPlasser.find((v) => v.id === x)), fly: søk.get("fly") === "1", navn: søk.get("navn") || undefined };
 	const forslag = søk.get("forslag");
 	if (forslag) startForslag = { id: forslag, fly: søk.get("fly") === "1" };
 	if (!id && startTur === null && startTopp === null && !gatur && !forslag && alleVann.length) visMelding("Trykk på et vann for å se det nærmere.");

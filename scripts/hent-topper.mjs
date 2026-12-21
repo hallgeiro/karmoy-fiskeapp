@@ -14,8 +14,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { KOMMUNENR } from "../public/kommune.js";
 
-const KOMMUNENR = "1149";
 const SSR_URL = "https://ws.geonorge.no/stedsnavn/v1/navn";
 const HØYDE_URL = "https://ws.geonorge.no/hoydedata/v1/punkt";
 /** Navneobjekttypene i SSR som er topper og høyder i landskapet. */

@@ -297,6 +297,13 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	cursor: pointer;
 }
 .sheet h2 { margin: 4px 40px 4px 0; font-size: 1.3rem; }
+/* Stedsnavnet med 3D-knappen ved siden av; plass til lukkeknappen til høyre */
+.ark-tittel { display: flex; align-items: center; gap: 8px; margin: 4px 40px 4px 0; }
+.ark-tittel h2 { margin: 0; min-width: 0; }
+.knapp-3d {
+	flex: none; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border);
+	font-size: 0.78rem; font-weight: 700; line-height: 1.5; color: var(--accent); text-decoration: none;
+}
 .sheet .zone { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.92rem; margin-bottom: 12px; }
 .sheet .zone .pin { width: 14px; height: 14px; border-width: 2px; }
 .sheet dl { margin: 0; }
@@ -399,8 +406,8 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 }
 .vei-valg .muted { font-size: 0.75rem; margin: 4px 0 0; }
 /* Veivalget står rett under stedsnavnet og er derfor lavere enn knappene ellers (eieren 2026-12-21) */
-.vei-valg .vei-knapper { gap: 6px; }
-.vei-valg .vei-knapper button { flex-basis: 96px; padding: 7px 8px; border-radius: 8px; font-size: 0.85rem; }
+.vei-valg .vei-knapper { gap: 6px; flex-wrap: nowrap; }
+.vei-valg .vei-knapper button { flex: 1 1 0; min-width: 0; padding: 7px 4px; border-radius: 8px; font-size: 0.82rem; }
 /* Appens egen vei er hovedvalget: første knapp er fylt, Google er bare en liten lenke under */
 .vei-valg .vei-knapper button[data-vei-fra="posisjon"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
 .kjor-lenke { margin: 2px 0 10px; font-size: 0.8rem; }
@@ -1208,6 +1215,20 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 /* ---------- Gåtur (gatur.js) ---------- */
 /* Turboksen ligger over ruteboksen når begge vises */
 .gatur-boks { z-index: 551; }
+/* Stedsnavnet et punkt i en egen tur er oppkalt etter, der stedet ligger */
+.sted-etikett span {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	padding: 1px 6px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--surface) 85%, transparent);
+	color: var(--text);
+	font-size: 0.78rem;
+	font-style: italic;
+	font-weight: 600;
+	white-space: nowrap;
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent);
+}
 .gatur-punkt span {
 	display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
 	background: #e2559f; color: #fff; border: 2px solid #fff; font: 700 13px/1 system-ui, sans-serif;

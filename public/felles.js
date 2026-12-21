@@ -1,14 +1,16 @@
 // Felles for appen og 3D-siden: det som ellers ville stått flere steder og kunnet bli ulikt.
 
+import { KART_OMRÅDE } from "./kommune.js";
+
 /** Gjør tekst trygg før den settes inn i HTML (all tekst fra brukeren eller fra data). */
 export const esc = (s) =>
 	String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /**
  * Området appen dekker, [[vest, sør], [øst, nord]] (lengde, bredde): kartets grenser i det vanlige
- * kartet og i 3D, og hvor langt unna et startsted for veien kan ligge.
+ * kartet og i 3D, og hvor langt unna et startsted for veien kan ligge. Verdien står i kommune.js.
  */
-export const KARMØY_OMRÅDE = [[4.8, 58.9], [5.9, 59.7]];
+export const KARMØY_OMRÅDE = KART_OMRÅDE;
 
 /**
  * Status for vannene. `cssVar` er fargen i style.css (lys og mørk modus); `farge` er den samme som

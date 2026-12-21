@@ -4,10 +4,41 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.403):
+- **2026.12.21** (v1.0.405):
   Plan, ingen endring i appen: «Flytt til ny telefon» skal mellomlagre i EU i stedet for i Nord-Amerika
   (`plans/overforing-eu.md`). Ikke gjort ennå.
 
+- **2026.12.21** (v1.0.433):
+  Knappene under «Vis veien hit» står nå på én linje, også på mobil. Tekstene er kortere: «Fra meg»,
+  «Fra sist», «Velg i kart» og «Skjul».
+
+  Ved siden av stedsnavnet i infoboksen for vann og sjøfiskeplasser står en liten «3D»-knapp. Den
+  erstatter «Se i 3D» nederst i infoboksen.
+
+  Sjøfiskeplassene viser nå alltid fiskene som nevnes der, med figurer slik som for ferskvann. Før
+  kom de bare fram når «Sjøfiske fra land» var slått på.
+
+- **2026.12.21** (v1.0.426):
+  Alt som er laget for Karmøy, er samlet i én konfigurasjonsfil, `public/kommune.js`: navn,
+  kommunenummer, kartområde, værpunkt, fiskekortsoner, kjøpesteder, grunneierlag, kommunens lenker og
+  stikartet. Appen, serverdelen og skriptene som henter vann, turer og topper leser derfra, så
+  kjøpestedene ikke lenger står to steder. Appen ser ut og virker som før.
+
+  Ny veiledning for å sette opp appen for en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md).
+  Den samler datakildene med lisenser, skriptene som lager vann, sjøplasser, turer og topper,
+  oppsettet i Cloudflare (Worker, D1, mellomlagring, `ADMIN_NOKKEL`), godkjenningssiden, hva som står
+  i konfigurasjonsfila, og hva som fortsatt må byttes andre steder.
+- **2026.12.21** (v1.0.400):
+  Punktene i «Lag egen tur» får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «Vaulen» eller
+  «sør for Strigvatnet», i stedet for «Punkt 1», «Punkt 2». Uten nett, eller når det ikke er noe navn
+  innen 500 meter, beholder punktet nummeret. Posisjonen til punktet sendes til Kartverket for å
+  finne navnet (står under «© Kilder»).
+
+  Stedsnavnene som brukes, står som små etiketter i kartet der stedene ligger, mens turen vises.
+  Kartet viser ikke alle navnene selv, så «sørøst for Buavassdalen» var vanskelig å forstå uten.
+
+  3D viser navnet på turen din og stedsnavnene øverst, ikke «Gåtur» og «Punkt → Punkt → Punkt».
+  Turer du har lagret før, får stedsnavn i 3D når du åpner dem.
 - **2026.12.21** (v1.0.401):
   Flytt til ny telefon: under «Backup» i Min logg kan du sende loggen og bildene til en ny telefon med
   en kode. Den gamle telefonen krypterer alt før det sendes og viser en kode på tolv tegn; på den nye
@@ -21,6 +52,11 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   når du vil kjøre bil med stemmenavigasjon.
 
   «Gode tider i dag» er flyttet ned i fanen «Info», rett under fiskene som finnes i vannet.
+
+- **2026.12.21** (v1.0.420):
+  Artsmenyen under fiskeikonet heter nå «Arter sjø» når bare sjøfiske er valgt, «Arter ferskvann»
+  når bare ferskvannsfiske er valgt, og «Alle arter» når begge er på. Før sto det «Fiskearter Alle»
+  uansett. Velger du arter, står de etter tittelen som før.
 
 - **2026.12.21** (v1.0.384):
   «Lag egen tur» spør nå om du mente toppen når du trykker like ved en (innen ca. 250 meter):

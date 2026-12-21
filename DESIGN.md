@@ -6,6 +6,7 @@ hvilke vann der grunneier må spørres. I tillegg har den en personlig fiskedagb
 fangster, bilder og erfaringer.
 
 Live: <https://karmoyfiske.hallgeirolsen.com>
+Sette opp appen for en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md).
 Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](plans/README.md).
 
 ---
@@ -43,6 +44,7 @@ Nettleser – kartet (index.html)
 ├── godkjenn.html/.js      Eierens godkjenningsside (nøkkelen ADMIN_NOKKEL)
 ├── topper.js              Topper og topptelling (tillegg, også i 3D; besøk i tabellen toppbesok)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
+├── kommune.js             Konfigurasjonen for kommunen: navn, område, soner, kjøpesteder, lenker (leses også av worker/ og scripts/)
 ├── arter.js, felles.js, nokler.js
 ├── db.js  ──postMessage──▶ db-worker.js
 │                            └── SQLite WASM (OPFS)  ← /data/seed.sql (vann)
@@ -230,8 +232,9 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 - **Bunnmeny:** «Min logg», «Fisketider», «Regler & kort». Fanen «Kart» (tegnforklaringen) ble fjernet i v1.0.371 da fiske fikk eget ikon (eieren 2026-12-21).
 - **Infoboks for et vann:** advarsel øverst ved forbud, «+ Logg fangst», faner
   «Info & fiskekort», «Erfaringer (n)», «Fangster (n)». Info-fanen viser arter med silhuetter,
-  status, grunneierlag, Vipps/kjøpesteder, adkomst og knappene Se i 3D, Norgeskart, «© Kilder» og
-  Kommunens fiskekart. «Vis veien hit» (appens egen vei, hovedvalget, små knapper) står rett under
+  status, grunneierlag, Vipps/kjøpesteder, adkomst og knappene Norgeskart, «© Kilder» og
+  Kommunens fiskekart. En liten «3D»-knapp står ved siden av stedsnavnet. «Vis veien hit» (appens
+  egen vei, hovedvalget, små knapper på én linje: «Fra meg», «Fra sist», «Velg i kart», «Skjul») står rett under
   stedsnavnet med den lille lenken «Kjør hit i Google Maps» under (bilkjøring med stemmenavigasjon),
   og «Gode tider i dag» står i Info-fanen under fiskefigurene (eieren 2026-12-21).
 - **Fiskesilhuetter:** egne tegninger (inline SVG) for ørret, røye, laks/sjøørret, gjedde, abbor,
@@ -271,6 +274,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 | Flo og fjære (sjøplasser) | [Kartverkets vannstandstjeneste](https://vannstand.kartverket.no/tideapi_no.html), hentes i nettleseren (`public/tidevann.js`); plassens koordinater sendes til Kartverket | CC BY 4.0 |
 | Turer (turlista, kart og 3D) | [Kartverkets turrutebase](https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63) (WFS `wfs.geonorge.no/skwms1/wfs.turogfriluftsruter`, typen `app:Fotrute`), hentet med `npm run tur:hent` (`scripts/hent-turer.mjs` → `public/data/turer.json`), filtrert på kommunegrensa fra Kartverkets kommuneinfo. Kodene for gradering og «rute følger» fra WFS-skjemaet (DescribeFeatureType, lest 2026-12-18) | CC BY 4.0 |
 | Topper (tillegg, kart og 3D) | Navn og punkt fra [Kartverkets stedsnavnregister (SSR)](https://www.kartverket.no/api-og-data/stedsnavndata), høyde fra Kartverkets høydedata-API (`ws.geonorge.no/hoydedata`, terrengmodell dtm1), hentet med `npm run topp:hent` | CC BY 4.0 |
+| Navn på punktene i «Lag egen tur» (kart og 3D) | Nærmeste stedsnavn fra [Kartverkets stedsnavnregister (SSR)](https://www.kartverket.no/api-og-data/stedsnavndata), `ws.geonorge.no/stedsnavn/v1/punkt`; punktets posisjon sendes dit | CC BY 4.0 |
 | Turforslag (turlista) | Kjente turer fra DNT Haugesund Turistforening og eierens liste. Bare navn og stedene i beskrivelsen brukes; stedene slås opp i Kartverkets stedsnavn (SSR), og gangveien regnes av appen (`npm run turforslag:regn` → `public/data/turforslag.json`). Sporene fra UT.no og Komoot kopieres ikke | SSR: CC BY 4.0. Beskrivelsene er korte og skrevet om |
 | Kommunens turkart (gåturen; ikke vist i kartet siden v1.0.297) | Karmøy kommune, WMS `wms.gisline.no/wms-Karmoy`, laget `Turstier` (Norkart GISLINE), samme stier som kommunekart.com. Bilder i EPSG:3857, CORS `*`. Gåturen leser pikslene som sti (`stiFliser` i `gangvei.js`). Ingen navn (GetFeatureInfo svarer tomt) | Eieren 2026-12-18: «Kommunens turkart kan brukes»; vises bare med nett |
 | Veien til vannet (kart og 3D) | Esri ArcGIS routing (`route-api.arcgis.com`), egen nøkkel `ESRI_RUTE_NØKKEL` i `public/nokler.js` (bare Routing, referrer). Startstedet sendes til Esri. Rutevalg: 17 ruter i ett kall per trykk (midten og åtte retninger 600 m og 1,5 km ut), 20 000 ruter gratis i måneden. Gangtiden i terrenget: [DNTs tommelfingerregel](https://www.dnt.no/en/Trips/Tips-and-tricks/articles/calculate-walking-time-on-a-mountain-hike/) 3,5 km/t | Esris vilkår; ruter lagres ikke |

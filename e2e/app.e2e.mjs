@@ -34,7 +34,11 @@ test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ p
 	await expect(page.locator("#sheet-content .actions")).not.toContainText("Veibeskrivelse");
 	await expect(page.locator("#sheet-content .kjor-lenke a")).toHaveAttribute("href", /google\.com\/maps\/dir\/\?api=1&destination=[\d.]+,[\d.]+&travelmode=driving$/);
 	// Veivalget står rett under stedsnavnet, og «Gode tider» under fiskene i Info-fanen (eieren 2026-12-21)
-	await expect(page.locator("#sheet-content h2 + .vei-valg")).toBeVisible();
+	await expect(page.locator("#sheet-content .ark-tittel + .vei-valg")).toBeVisible();
+	// Knappene står på én linje, og 3D-knappen står ved navnet (eieren 2026-12-21)
+	const topper = await page.locator("#sheet-content .vei-valg .vei-knapper button").evaluateAll((k) => k.map((e) => Math.round(e.getBoundingClientRect().top)));
+	expect(new Set(topper).size).toBe(1);
+	await expect(page.locator("#sheet-content .ark-tittel a[data-se-3d]")).toHaveAttribute("href", new RegExp(`^/3d\\.html\\?vann=${BUADAL}`));
 	await expect(page.locator("#sheet-content .arter-blokk + .ft-kort")).toBeVisible();
 	await page.click("[data-vei-fra='sist']");
 	const boks = page.locator("#rute-boks");
@@ -189,6 +193,34 @@ test("lag egen tur: et trykk like ved en topp gir «Gå til toppen», og en lagr
 	await expect(page.locator("#turliste-content [data-egen-tur]")).toHaveCount(1);
 });
 
+test("lag egen tur: punktene får navn etter nærmeste stedsnavn, og navnene følger med til 3D", async ({ page }) => {
+	// Falskt svar fra Kartverkets stedsnavn: «Vaulen» ligger 300 m nord for hvert punkt
+	await page.context().route(
+		(url) => url.hostname === "ws.geonorge.no",
+		(r) => {
+			const q = new URL(r.request().url()).searchParams;
+			const sted = { meterFraPunkt: 300, navneobjekttype: "Vann", stedstatus: "aktiv", representasjonspunkt: { nord: Number(q.get("nord")) + 0.0027, øst: Number(q.get("ost")) }, stedsnavn: [{ skrivemåte: "Vaulen", skrivemåtestatus: "godkjent og prioritert" }] };
+			r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ navn: [sted] }) });
+		},
+	);
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
+	await page.mouse.click(200, 300);
+	await page.mouse.click(260, 340);
+	await expect(page.locator("#gatur-boks")).toContainText("sør for Vaulen → sør for Vaulen", { timeout: 30000 });
+	// Stedet navnene kommer fra, står som etikett i kartet (én gang)
+	await expect(page.locator(".sted-etikett")).toHaveText("Vaulen");
+	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+	await expect(page.locator("#gatur-boks a[data-se-3d]")).toHaveAttribute("href", /%2Cs%25C3%25B8r%2520for%2520Vaulen~/);
+	await page.click("[data-gatur-lagre]");
+	await page.fill("#gatur-navn", "Vaulen rundt");
+	await page.click("[data-gatur-lagre-skjema] button[type=submit]");
+	await expect(page.locator("#sheet-content a[data-se-3d]").first()).toHaveAttribute("href", /&navn=Vaulen%20rundt&fly=1$/);
+	await expect(page.locator(".sted-etikett")).toHaveText("Vaulen");
+});
+
 test("lag egen tur: angre og fjern turen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
@@ -243,6 +275,7 @@ test("ferskvannsfiske og sjøfiske er hvert sitt valg under fiskeikonet, og arte
 	await expect(page.locator("[data-filter]")).toHaveCount(0);
 	await expect(page.locator("#art-liste [data-art='ørret']")).toHaveCount(0);
 	await expect(page.locator("#art-liste [data-art='Lyr']")).toBeVisible();
+	await expect(page.locator("#art-meny-tittel")).toHaveText("Arter sjø");
 	// Valget huskes, og bare ferskvann gir bare ferskvannsartene
 	await page.reload();
 	await expect(page.locator(".sjo-marker")).toHaveCount(96);
@@ -276,6 +309,8 @@ test("fangst kan logges på en sjøplass, med varsel under minstemålet", async 
 	await page.goto("/#sjo-27");
 	await page.reload();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Hemnesmoloen");
+	// Fiskene vises med figurer også når «Sjøfiske fra land» er av (eieren 2026-12-21)
+	await expect(page.locator("#sheet-content [data-sjo-arter] .arter li svg")).toHaveCount(3);
 	await page.click("#sheet-content [data-ny='fangst']");
 	const form = page.locator("#skjema form");
 	await expect(form.locator("select[name=vann_id]")).toHaveValue("sjo-27");

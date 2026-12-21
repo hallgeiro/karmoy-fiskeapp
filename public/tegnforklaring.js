@@ -98,9 +98,19 @@ export function artListeHtml(arter, valgte, sjøArter = []) {
 		${sjøGruppe}`;
 }
 
-/** Teksten på artsmenyen: «Alle», én eller to arter, eller «3 valgt». */
+/**
+ * Tittelen på artsmenyen etter hva som er valgt (eieren 2026-12-21): «Arter sjø», «Arter ferskvann»
+ * eller «Alle arter» når begge er på.
+ */
+export function artMenyTittel(visFersk, visSjø) {
+	if (visFersk && visSjø) return "Alle arter";
+	if (visSjø) return "Arter sjø";
+	return visFersk ? "Arter ferskvann" : "Arter";
+}
+
+/** Artene som er valgt, etter tittelen på artsmenyen: tomt (ingen valgt), én eller to arter, eller «3 valgt». */
 export function artSammendrag(valgte) {
-	if (!valgte.size) return "Alle";
+	if (!valgte.size) return "";
 	return valgte.size <= 2 ? [...valgte].join(", ") : `${valgte.size} valgt`;
 }
 
