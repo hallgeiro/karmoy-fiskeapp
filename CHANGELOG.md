@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.513):
+  Når appen åpnes, står det «Henter vannene …» midt i kartet til vannene er tegnet. Før var kartet
+  bare tomt mens appen startet. Meldingen vises ikke når appen starter på under et halvt sekund.
+
 - **2026.12.21** (v1.0.510):
   Raskere oppstart: databasen i appen (den største delen, ca. 1,5 MB) hentes nå samtidig med resten
   av appen. Før startet den først når alle de andre filene var hentet. I en måling med etterlignet
