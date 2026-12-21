@@ -225,6 +225,42 @@ test("felles toppliste: bli med med kallenavn, tallet følger topptellingen, og 
 	expect(await page.evaluate(() => localStorage.getItem("topplisteMeg"))).toBeNull();
 });
 
+test("eierens knapp på kartet viser tallet på det som venter, og andre ser den ikke", async ({ page }) => {
+	const spurt = [];
+	let svar = { status: 200, json: { antall: 3, maks: 300 } };
+	await page.route("**/api/admin/venter-antall", (r) => {
+		spurt.push(r.request().headers().authorization);
+		return r.fulfill(svar);
+	});
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator("#godkjenn-knapp")).toBeHidden();
+	expect(spurt).toEqual([]);
+
+	await page.evaluate(() => localStorage.setItem("godkjennNokkel", "hemmelig"));
+	await page.reload();
+	await ventPåVann(page);
+	await expect(page.locator("#godkjenn-tall")).toHaveText("3");
+	await expect(page.locator("#godkjenn-knapp")).toHaveAttribute("aria-label", "Godkjenning: 3 venter");
+	await expect(page.locator("#godkjenn-knapp")).toHaveAttribute("href", "/godkjenn.html");
+	expect(spurt).toEqual(["Bearer hemmelig"]);
+
+	// En nøkkel serveren avviser, prøves ikke igjen: hvert forsøk med feil nøkkel telles der
+	svar = { status: 401, json: { feil: "Feil nøkkel." } };
+	await page.evaluate(() => localStorage.setItem("godkjennNokkel", "feil"));
+	await page.reload();
+	await ventPåVann(page);
+	await expect.poll(() => spurt.length).toBe(2);
+	await expect(page.locator("#godkjenn-knapp")).toBeHidden();
+	await page.reload();
+	await ventPåVann(page);
+	await expect(page.locator("#godkjenn-knapp")).toBeHidden();
+	expect(spurt).toEqual(["Bearer hemmelig", "Bearer feil"]);
+	// Nettleseren skriver 401-svaret i konsollen; det er ventet her
+	expect(feil.filter((f) => !f.startsWith("Failed to load resource"))).toEqual([]);
+	feil.length = 0;
+});
+
 test("vær og flo hentes fra appens egen server", async ({ page }) => {
 	const spurt = [];
 	page.on("request", (r) => /\/api\/(vaer|tidevann)|open-meteo|vannstand\.kartverket/.test(r.url()) && spurt.push(new URL(r.url())));

@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.504):
+  For appens eier: på enheten der nøkkelen er lagt inn, får kartet en rund knapp med hake nederst i
+  knapperaden. Den åpner godkjenningssiden og viser et rødt tall når noe venter (nye arter, turer,
+  rettinger og kallenavn). Er køen full (300), sier knappen at nye innmeldinger avvises. Appen spør
+  når den åpnes og når den hentes fram igjen, høyst hvert tiende minutt. Andre ser ikke knappen.
+
 - **2026.12.21** (v1.0.502):
   Bare opprydding i koden, ingenting skal se annerledes ut: fila bak 3D-siden (1 500 linjer) er delt i
   sju mindre filer (felles tilstand, sol og vær, kartbildene, ringer, veien og kameraet, turer og

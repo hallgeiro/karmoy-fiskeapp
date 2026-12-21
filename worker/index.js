@@ -18,6 +18,7 @@
  *   POST /api/telling      – tell en bruk (appen åpnet, vann, sjøplass, tur, 3D) eller en feil i appen, uten å spore personer
  *   GET  /api/admin/statistikk – tellingene siste 30 dager (krever nøkkelen)
  *   GET  /api/admin/venter – det som venter på godkjenning (krever nøkkelen)
+ *   GET  /api/admin/venter-antall – bare tallet, til knappen på kartet hos eieren (krever nøkkelen)
  *   POST /api/admin/vurder – godkjenn eller avvis (krever nøkkelen)
  *   GET  /api/vaer         – værvarselet for Karmøy fra Open-Meteo, mellomlagret 15 min (worker/vaer.js)
  *   GET  /api/tidevann     – flo og fjære fra Kartverket for ?lat=…&lon=…, mellomlagret 6 timer (worker/vaer.js)
@@ -293,13 +294,26 @@ async function innenforFartsgrense(db, request, env, type, nå) {
 	return (rad.results?.[0]?.antall ?? 1) <= FARTSGRENSE[type];
 }
 
-async function forMyeVenter(db) {
+/** Hvor mye som venter på eieren: nye arter, turer, rettinger og kallenavn til sammen. */
+async function antallVenter(db) {
 	const rad = await db
 		.prepare(
 			"SELECT (SELECT COUNT(*) FROM stedsarter WHERE status = 'venter') + (SELECT COUNT(*) FROM turer WHERE status = 'venter') + (SELECT COUNT(*) FROM rettinger WHERE status = 'venter') + (SELECT COUNT(*) FROM toppliste WHERE status = 'venter') AS n",
 		)
 		.first();
-	return (rad?.n ?? 0) >= MAKS_VENTER;
+	return rad?.n ?? 0;
+}
+
+async function forMyeVenter(db) {
+	return (await antallVenter(db)) >= MAKS_VENTER;
+}
+
+/**
+ * Tallet til knappen på kartet hos eieren: hvor mye som venter, og hvor køen stopper (da avvises
+ * nye innmeldinger). Et lite svar, så appen kan spørre ved hver oppstart.
+ */
+async function venterAntall(_request, env) {
+	return svar({ antall: await antallVenter(env.DB), maks: MAKS_VENTER });
 }
 
 // ---------- Adresser ----------
@@ -603,6 +617,7 @@ const RUTER = {
 	"GET /api/admin/statistikk": statistikk,
 	"GET /api/rettinger": godkjenteRettinger,
 	"GET /api/admin/venter": venter,
+	"GET /api/admin/venter-antall": venterAntall,
 	"POST /api/admin/vurder": vurder,
 	"POST /api/admin/slett-tur": slettTur,
 };

@@ -38,6 +38,7 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
       og `X-Content-Type-Options` for alt i `public/_headers`. Testserveren leser nå `_headers`.
 - [x] **B8. Adresser som ikke finnes, gir `public/404.html` med status 404** (v1.0.499,
       `not_found_handling: 404-page`). Testserveren gjør det samme.
+- [x] **B9. Eieren ser tallet på det som venter** (v1.0.504): knapp i kartet på enheten med nøkkelen, `GET /api/admin/venter-antall`. Ingen varsling utenfor appen (e-post eller push) er laget.
 
 ## Gjenstår, i anbefalt rekkefølge
 
@@ -50,7 +51,6 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [ ] B5. `artsmeldinger` slettes aldri; `/api/turer` sender alle linjene i ett svar.
 - [ ] B6. Minst fire kall til serveren ved oppstart; tellingen kjører fire databasesetninger.
 - [ ] B7. `VARSELTYPER`, `RETTINGSFELT` og artslistene står tre steder.
-- [ ] B9. Eieren får ikke beskjed når noe venter på godkjenning.
 - [ ] F4. 3D leser vannene fra `seed.sql`, ikke fra databasen (står også i [todo.md](todo.md)).
 - [ ] F6. Tilgjengelighet: `aria-live` på hele infoboksen, lite fokusflytting, nettleserens dialoger.
 - [ ] F7. Delte turer vises ikke uten nett.

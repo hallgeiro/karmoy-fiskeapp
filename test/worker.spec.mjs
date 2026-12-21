@@ -281,6 +281,20 @@ describe("turer", () => {
 	});
 });
 
+describe("tallet til eierens knapp", () => {
+	it("teller arter, turer, rettinger og kallenavn som venter, og krever nøkkelen", async () => {
+		const env = lagEnv();
+		const antall = async () => (await kall(env, "GET", "/api/admin/venter-antall", undefined, { nøkkel: NØKKEL })).json();
+		expect(await antall()).toEqual({ antall: 0, maks: 300 });
+		expect((await kall(env, "POST", "/api/art", SEI)).status).toBe(201);
+		expect((await kall(env, "POST", "/api/tur", TUR)).status).toBe(201);
+		expect(await antall()).toEqual({ antall: 2, maks: 300 });
+		expect((await kall(env, "POST", "/api/admin/vurder", { type: "art", sted: "sjo-5", art: "Sei", status: "godkjent" }, { nøkkel: NØKKEL })).status).toBe(200);
+		expect(await antall()).toEqual({ antall: 1, maks: 300 });
+		expect((await kall(env, "GET", "/api/admin/venter-antall")).status).toBe(401);
+	});
+});
+
 describe("eierens sider", () => {
 	it("krever riktig nøkkel, og virker ikke uten at nøkkelen er satt", async () => {
 		const env = lagEnv();

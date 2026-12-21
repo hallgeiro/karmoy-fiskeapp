@@ -15,7 +15,7 @@ import { lagVeivalg } from "/veivalg.js";
 import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
-import { fellesNåHtml, hentNå, meldRetting, meldVarsel, rettingerHtml, startDeling, tell } from "/deling.js";
+import { fellesNåHtml, hentNå, hentVenterAntall, meldRetting, meldVarsel, rettingerHtml, startDeling, tell, venterTekst } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { kobleFlytting } from "/flytt.js";
 import { artListeHtml, artMenyTittel, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
@@ -796,6 +796,30 @@ $("#fiske-knapp").addEventListener("click", () => veksle("#legend"));
 $("#nav-logg").addEventListener("click", () => veksle("#logg"));
 $("#turer-knapp").addEventListener("click", () => veksle("#turliste"));
 $("#turliste-valg").addEventListener("click", (e) => e.target.closest("[data-topp]") && toppkart.veksle());
+// ---------- Eierens knapp: det som venter på godkjenning ----------
+
+/** Så ofte spørres serveren på nytt når appen hentes fram igjen. */
+const VENTER_SJEKK_MS = 10 * 60 * 1000;
+let venterSjekket = 0;
+
+/**
+ * Viser knappen til godkjenningssiden på enheten der eierens nøkkel er lagt inn, med tallet på det
+ * som venter. Andre ser aldri knappen: uten nøkkel spørres ikke serveren.
+ */
+async function visVenter() {
+	if (Date.now() - venterSjekket < VENTER_SJEKK_MS) return;
+	venterSjekket = Date.now();
+	const svar = await hentVenterAntall();
+	if (!svar) return;
+	const { tall, tekst } = venterTekst(svar);
+	const knapp = $("#godkjenn-knapp");
+	knapp.hidden = false;
+	knapp.title = tekst;
+	knapp.setAttribute("aria-label", tekst);
+	$("#godkjenn-tall").textContent = tall;
+	$("#godkjenn-tall").hidden = !tall;
+}
+
 // «© Kilder» ligger i knapperaden i vann-infoboksen og nederst i «Regler & kort»
 document.addEventListener("click", (e) => e.target.closest("[data-vis-kilder]") && veksle("#kilder"));
 // «Gode tider i dag» i infoboksen åpner Fisketider
@@ -1038,6 +1062,8 @@ async function init() {
 	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, åpneTopp: (id) => toppkart.åpneId(id), toast, lagring: info.lagring, påEndring, visSjø: () => visSjø });
 	// Godkjente arter, fangstrapporter og varsler fra brukerne, og delte fangster som venter på nett
 	startDeling(oppdaterFellesNå);
+	visVenter();
+	document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && visVenter());
 	tell("start");
 	turkart.delEiersTurer();
 	addEventListener("online", turkart.delEiersTurer);

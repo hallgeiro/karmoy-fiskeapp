@@ -106,6 +106,7 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 | `GET /api/admin/statistikk` | Telling per dag siste 30 dager, de mest åpnede stedene og feil per fil, bare for eieren (nøkkel). |
 | `POST /api/admin/slett-tur` | Eieren slettet en egen tur i appen: den delte kopien (samme navn og linje) slettes. Uten nett ligger slettingen i kø i `localStorage` (`eierSlettedeTurer`). |
 | `GET /api/admin/venter`, `POST /api/admin/vurder` | Eierens godkjenningsside `godkjenn.html`, med nøkkelen `ADMIN_NOKKEL` (Bearer). |
+| `GET /api/admin/venter-antall` | `{ antall, maks }`: tallet på knappen i kartet hos eieren (`hentVenterAntall` i `deling.js`). En nøkkel serveren avviser, prøves ikke igjen fra appen, siden feil nøkler telles (20 per døgn). |
 
 - **Godkjenning:** en art godkjennes per sted én gang (tabellen `stedsarter`); nye meldinger av
   samme art der teller bare med. Turer godkjennes én og én. Avviste vises aldri; «Skjul igjen»
