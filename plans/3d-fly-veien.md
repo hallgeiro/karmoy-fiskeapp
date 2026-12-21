@@ -84,7 +84,7 @@ som følger linjen med kameraet. Kilde i «© Kilder». Uten posisjon: ingen rut
 - Verten `route-api.arcgis.com` er lagt til i nettverkslisten for miljøet «om-sorg».
 - **Ikke testet på ekte telefon** og ikke fra den ekte siden (bare med riktig Referer i testen).
 
-## Skarp og jevn hele veien, «Fortsett» (v1.0.411)
+## Skarp og jevn hele veien, «Fortsett» (v1.0.426)
 Eieren 2026-12-21: «skarpt før start, men fortsatt grå ruter underveis, og den hakker litt», og stopp
 og start skulle fortsette, ikke begynne på nytt. Målt på flyturen Kopervik–Kalstø i Chromium med ekte
 kartbilder og 600 ms forsinkelse per bilde:

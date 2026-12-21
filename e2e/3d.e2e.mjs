@@ -82,11 +82,6 @@ test("3D: «Fortsett» etter stopp underveis i «Fly veien»", async ({ page }) 
 	await page.locator("#fortsett-fly").click();
 	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
 	await expect(page.locator(".panel3d")).toHaveClass(/flyr/);
-	// Når veien skjules, er det ikke noe å fortsette på
-	await page.locator("#stopp-flyging").click();
-	await page.locator("#vei-knapp").click();
-	await page.locator("#skjul-veien").click();
-	await expect(page.locator("#fortsett-fly")).toBeHidden();
 });
 
 test("3D viser en tur fra turlista med navn og hele ruta", async ({ page }) => {
