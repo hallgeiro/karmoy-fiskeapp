@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.366):
+  Når appens eier sletter en av sine egne turer, forsvinner den delte kopien hos andre også (med en
+  gang, eller når telefonen får nett igjen). Før ble en slettet eller rettet tur stående to ganger i
+  turlista hos andre.
+
 - **2026.12.21** (v1.0.362):
   Kartet, 3D-terrenget, nattlyset og stiene til gåturen lastes raskere. Bildene hentes nå via appens
   egen server, som lagrer dem i Cloudflare første gang noen ser dem, og telefonen får beholde dem i

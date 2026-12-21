@@ -8,6 +8,7 @@
  *   GET  /api/arter        – godkjente arter per sted
  *   POST /api/tur          – meld inn en tur (navn, punkter, linje, km)
  *   GET  /api/turer        – godkjente turer
+ *   POST /api/admin/slett-tur – eieren slettet en egen tur: fjern den delte kopien
  *   POST /api/varsel       – meld forhold på et sted (is, vannstand, sti, parkering, hinder)
  *   GET  /api/naa          – fangstrapporter siste 7 dager og varsler som gjelder nå
  *   POST /api/retting      – meld feil eller mangel ved et vann eller en sjøplass (eieren godkjenner)
@@ -470,6 +471,18 @@ async function meldTur(request, env, nå) {
 	return svar({ ok: true, id: rad.id, status: "venter" }, 201);
 }
 
+/**
+ * Eieren har slettet en av sine egne turer i appen: den delte kopien (samme navn og linje) fjernes
+ * også, så den ikke blir stående hos andre (eieren 2026-12-21).
+ */
+async function slettTur(request, env) {
+	const kropp = await lesKropp(request);
+	const navn = renTekst(kropp?.navn, MAKS_NAVN);
+	const linje = JSON.stringify(sjekkLinje(kropp?.linje, MAKS_LINJEPUNKTER, "Linja"));
+	const resultat = await env.DB.prepare("DELETE FROM turer WHERE navn = ? AND linje = ?").bind(navn, linje).run();
+	return svar({ ok: true, slettet: resultat.meta?.changes ?? 0 });
+}
+
 const turFraRad = (r) => ({ id: r.id, navn: r.navn, km: r.km, punkter: JSON.parse(r.punkter), linje: JSON.parse(r.linje), dato: (r.vurdert ?? r.mottatt).slice(0, 10) });
 
 async function godkjenteTurer(_request, env) {
@@ -563,6 +576,7 @@ const RUTER = {
 	"GET /api/rettinger": godkjenteRettinger,
 	"GET /api/admin/venter": venter,
 	"POST /api/admin/vurder": vurder,
+	"POST /api/admin/slett-tur": slettTur,
 };
 
 /**

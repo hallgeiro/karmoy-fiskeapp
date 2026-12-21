@@ -12,7 +12,7 @@ import { lagVeivalg } from "/veivalg.js";
 import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
-import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, rettingerHtml, startDeling, tell } from "/deling.js";
+import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, rettingerHtml, slettDeltTur, startDeling, tell } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml } from "/tegnforklaring.js";
@@ -528,6 +528,15 @@ const eierDelteTurer = () => {
 		return [];
 	}
 };
+/** Turer eieren har slettet hos seg, som skal fjernes for alle når det er nett: [{ navn, linje }]. */
+const EIER_SLETTEDE_TURER = "eierSlettedeTurer";
+const eierSlettedeTurer = () => {
+	try {
+		return JSON.parse(localStorage.getItem(EIER_SLETTEDE_TURER)) ?? [];
+	} catch {
+		return [];
+	}
+};
 const TUR_BREDDE = 5;
 /** Korte turer zoomes ikke lenger inn enn dette (Kartverkets kart blir uskarpt over zoom 17). */
 const TUR_MAKS_ZOOM = 16;
@@ -585,6 +594,11 @@ function andresTurer() {
  */
 async function delEiersTurer() {
 	if (!erEier() || !navigator.onLine) return;
+	// Slettede først, så en rettet tur med samme navn ikke blir stående to ganger
+	for (const t of eierSlettedeTurer()) {
+		if (!(await slettDeltTur(t))) return;
+		localStorage.setItem(EIER_SLETTEDE_TURER, JSON.stringify(eierSlettedeTurer().filter((x) => JSON.stringify(x) !== JSON.stringify(t))));
+	}
 	await lastEgneTurer();
 	const delte = new Set(eierDelteTurer());
 	for (const t of egneTurer.filter((x) => !delte.has(x.id))) {
@@ -671,7 +685,7 @@ function åpneEgenTur(id) {
 		</div>
 		${
 			erEier()
-				? `<p class="muted">${eierDelteTurer().includes(t.id) ? "Turen er delt med alle og står i turlista hos andre under «Meldt av brukere»." : "Turen deles med alle når du har nett."} Du er appens eier, så den trenger ikke godkjenning; skjul den på godkjenningssiden om du vil.</p>`
+				? `<p class="muted">${eierDelteTurer().includes(t.id) ? "Turen er delt med alle og står i turlista hos andre under «Meldt av brukere»." : "Turen deles med alle når du har nett."} Du er appens eier, så den trenger ikke godkjenning. Sletter du turen, forsvinner den for andre også.</p>`
 				: delteTurer().includes(t.id)
 				? `<p class="muted">Du har sendt turen til godkjenning. Den vises under «Meldt av brukere» i turlista når appens eier har godkjent den.</p>`
 				: `<p class="muted del-tur-tekst">Er turen fin for andre? Du kan dele den med alle. Navnet, punktene og linja sendes; ikke start turen hjemme hos deg. Appens eier godkjenner før den vises. <button type="button" class="lenke-knapp" data-del-egen-tur="${t.id}">Del turen med alle</button></p>`
@@ -801,10 +815,19 @@ document.addEventListener("click", async (e) => {
 		slett.textContent = "Trykk igjen for å slette";
 		return;
 	}
-	await run("DELETE FROM egne_turer WHERE id = ?", [Number(slett.dataset.slettEgenTur)]);
+	const id = Number(slett.dataset.slettEgenTur);
+	const tur = egneTurer.find((x) => x.id === id);
+	await run("DELETE FROM egne_turer WHERE id = ?", [id]);
 	await merkEndret();
 	lukkAlt();
-	toast("Turen er slettet.");
+	// På eierens enhet er turen delt med alle: fjern den der også (med en gang, eller når nettet er tilbake)
+	const delt = erEier() && tur && eierDelteTurer().includes(id);
+	if (delt) {
+		localStorage.setItem(EIER_SLETTEDE_TURER, JSON.stringify([...eierSlettedeTurer(), { navn: tur.navn, linje: tur.linje }]));
+		localStorage.setItem(EIER_DELTE_TURER, JSON.stringify(eierDelteTurer().filter((x) => x !== id)));
+		await delEiersTurer();
+	}
+	toast(!delt ? "Turen er slettet." : eierSlettedeTurer().length ? "Turen er slettet. Den fjernes for andre når du har nett." : "Turen er slettet, også for andre.");
 });
 
 // ---------- Gåtur fra A til B (flyten i gatur.js, gangveien i gangvei.js) ----------
