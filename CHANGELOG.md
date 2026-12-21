@@ -4,10 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.377):
-  «Vis veien hit» er nå hovedvalget i infoboksen for vann og sjøfiskeplasser: «Fra min posisjon» er
-  den fylte knappen. Den store knappen «Veibeskrivelse» (Google Maps) er borte. Under veivalget står
-  i stedet en liten lenke, «Kjør hit i Google Maps», til når du vil kjøre bil med stemmenavigasjon.
+- **2026.12.21** (v1.0.381):
+  «Vis veien hit» står nå rett under stedsnavnet i infoboksen for vann og sjøfiskeplasser, med mindre
+  knapper enn før. «Fra min posisjon» er den fylte knappen. Den store knappen «Veibeskrivelse»
+  (Google Maps) er borte. Under veivalget står i stedet en liten lenke, «Kjør hit i Google Maps», til
+  når du vil kjøre bil med stemmenavigasjon.
+
+  «Gode tider i dag» er flyttet ned i fanen «Info», rett under fiskene som finnes i vannet.
 - **2026.12.21** (v1.0.375):
   Værvarselet og flo og fjære hentes nå via appens egen server, som deler samme svar mellom alle i en
   kort stund (været i 15 minutter, tidevannet i 6 timer). Du merker ingen forskjell, men færre kall går

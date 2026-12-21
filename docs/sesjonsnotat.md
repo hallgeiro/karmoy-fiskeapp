@@ -14,7 +14,9 @@ oppdatert.
 appen har sin egen, og sa ja til forslaget: appens «Vis veien hit» er hovedvalget («Fra min posisjon»
 er den fylte knappen), og den store knappen «Veibeskrivelse» er byttet ut med en liten lenke under
 veivalget, «Kjør hit i Google Maps» (`kjørLenkeHtml` i `public/infoboks.js`, vann og sjøfiskeplasser).
-v1.0.377, PR #132; om den er live: se GitHub.
+Etterpå ba eieren om at «Vis veien hit» står rett under stedsnavnet og er litt mindre, og at «Gode tider
+i dag» ligger «under fiskefiguren»: tolket som under fiskene i «Arter i vannet» i Info-fanen (for
+sjøfiskeplasser under artene, `etterArter` i `sjøInfoHtml`). v1.0.381, PR #132; om den er live: se GitHub.
 
 **Testet:** vitest og Playwright grønne (62), Chromium 390 px og 1400 px lys uten konsollfeil (med
 testenes falske kartbilder). **Ikke testet:** telefon og iPad, og at lenken åpner Google Maps-appen med
