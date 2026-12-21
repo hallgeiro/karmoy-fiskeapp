@@ -7,6 +7,8 @@ import { esc, visDato } from "./felles.js";
 // ---------- Oppsett ----------
 
 const API = "/api";
+/** Eierens nøkkel, lagt inn på godkjenningssiden (godkjenn.js) på samme enhet. */
+const EIER_NØKKEL = "godkjennNokkel";
 /** Godkjente arter lagres på enheten, så de vises også uten nett. */
 const ARTER_LAGER = "fellesArter";
 /** Fangstrapporter og varsler (siste henting); vises bare når de er ferske nok. */
@@ -273,21 +275,53 @@ export async function meldRetting({ sted, stedsnavn, felt, tekst }) {
 	}
 }
 
+// ---------- Statistikk for eieren ----------
+
+/** Nettleseren ber om ikke å bli sporet (Do Not Track eller Global Privacy Control). */
+const ikkeTell = () => globalThis.navigator?.doNotTrack === "1" || globalThis.navigator?.globalPrivacyControl === true;
+
+/**
+ * Teller at noe ble åpnet: «start», «vann», «sjo», «tur» eller «3d», med id for vann, sjøplass og
+ * tur. Ingen id for personen eller enheten sendes, og ingenting telles når nettleseren ber om å
+ * ikke bli sporet. Feiler stille.
+ */
+export function tell(hva, id = "") {
+	if (ikkeTell()) return;
+	try {
+		navigator.sendBeacon(`${API}/telling`, JSON.stringify({ hva, id: String(id) }));
+	} catch {
+		// Uten sendBeacon eller nett telles det bare ikke
+	}
+}
+
 // ---------- Turer ----------
+
+/** Enheten har eierens nøkkel (lagt inn på godkjenningssiden). Turer herfra deles med alle med en gang. */
+export function erEier() {
+	try {
+		return !!localStorage.getItem(EIER_NØKKEL)?.trim();
+	} catch {
+		return false;
+	}
+}
 
 /**
  * Melder inn en av dine egne turer (fra egne_turer). Bare navn, punktenes navn og posisjon,
- * linja og lengden sendes. Krever nett.
- * @returns {Promise<{ ok: boolean, melding: string }>}
+ * linja og lengden sendes. Krever nett. Fra eierens enhet sendes nøkkelen med, og turen vises for
+ * alle med en gang (`status: "godkjent"`); ellers venter den på godkjenning.
+ * @returns {Promise<{ ok: boolean, melding: string, status?: string }>}
  */
 export async function meldTur({ navn, punkter, linje, km }) {
+	const nøkkel = erEier() ? localStorage.getItem(EIER_NØKKEL).trim() : "";
 	try {
 		const { ok, data } = await api("/tur", {
 			method: "POST",
+			headers: nøkkel ? { Authorization: `Bearer ${nøkkel}` } : {},
 			body: JSON.stringify({ navn, km, linje, punkter: punkter.map((p) => ({ lng: p.lng, lat: p.lat, navn: p.navn })) }),
 		});
-		if (ok) return { ok: true, melding: "Turen er sendt. Den vises for alle når den er godkjent." };
-		return { ok: false, melding: data?.feil ?? "Turen ble ikke sendt." };
+		if (!ok) return { ok: false, melding: data?.feil ?? "Turen ble ikke sendt." };
+		if (data?.status === "godkjent") return { ok: true, status: "godkjent", melding: "Turen er delt med alle." };
+		return { ok: true, status: "venter", melding: "Turen er sendt. Den vises for alle når den er godkjent." };
 	} catch {
 		return { ok: false, melding: "Fikk ikke kontakt med serveren. Prøv igjen når du har nett." };
 	}

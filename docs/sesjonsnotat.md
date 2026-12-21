@@ -8,13 +8,20 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (rettinger fra brukerne)
+## Start her neste sesjon: Oppsummering 2026-12-21 (rettinger, statistikk, eierens turer)
 
-**Live:** fangstrapporter og varsler (PR #115, v1.0.330). Godkjenningssiden virker (bekreftet av eieren).
-**Gren `claude/project-thread-h36xe3`, v1.0.337 (PR #120):** «Meld feil eller mangel» i infoboksen (`/api/retting`,
-`/api/rettinger`), godkjenning på `/godkjenn.html`, boksen «Rettet av brukere». Testet: vitest 179,
-Playwright for deling, Chromium 390 px og bred lys. Ikke testet på telefon. Neste: D statistikk for
-eieren (plans/serverdel-videre.md).
+**Claude: si dette til Hallgeir først, kort.** PR #120 (v1.0.350) har tre ting: «Meld feil eller
+mangel» (rettinger, godkjennes på `/godkjenn.html`), statistikk for eieren (`/api/telling`,
+`/api/admin/statistikk`, «Bruk siste 30 dager» på godkjenningssiden) og eierens turer for alle
+(eieren 2026-12-21: «turer som jeg lager … tas med for alle»). Turene deles bare fra en enhet der
+nøkkelen ligger i `localStorage` (`godkjennNokkel`); på iPhone har PWA-en eget lager, så nøkkelen må
+legges inn via lenken «godkjenning» nederst i «© Kilder» inne i appen. Testet: vitest 183, Playwright 56
+(390 px og bred), godkjenningssiden mot `wrangler dev`. **Ikke bekreftet av eieren, ikke testet på
+telefon.** Turforslagene han tegnet (Kyststien, Martasetrå, Dueglåp) ligger i `turforslag.json` og er
+allerede for alle. Neste: E felles toppliste (plans/serverdel-videre.md).
+
+**Lærdom:** parallelle økter slår stadig sammen til main, så PR-en får «merge conflicts» mens «Tester»
+kjører. Samle flere ferdige deler i én PR i stedet for å vente på hver.
 
 ## Tidligere 2026-12-21: fangstrapporter og varsler
 

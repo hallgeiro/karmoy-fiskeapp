@@ -4,7 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.337):
+- **2026.12.21** (v1.0.350):
+  Turer du lager selv, deles med alle når du er appens eier: på en enhet der nøkkelen fra
+  godkjenningssiden er lagt inn, sendes alle turene i «Mine turer» med en gang (og nye når de lagres),
+  og de står i turlista hos andre under «Meldt av brukere» uten egen godkjenning. Lenken til
+  godkjenningssiden står nederst i «© Kilder», så nøkkelen kan legges inn i selve appen på telefonen.
+
+  Statistikk for appens eier: appen teller hvor ofte den startes og hvilke vann, sjøplasser, turer og
+  3D-visninger som åpnes, uten noe som kan knyttes til deg, og ingenting når nettleseren ber om å ikke
+  bli sporet. Eieren ser tallene for de siste 30 dagene på godkjenningssiden.
+
   Meld feil eller mangel: nederst under «Info» for et vann eller en sjøplass kan du skrive hva som er
   feil eller mangler (navn, arter, parkering og adkomst, fiskekortsone eller annet). Appens eier leser
   og godkjenner rettingen før den vises for alle, i en egen boks merket «Rettet av brukere» ved siden

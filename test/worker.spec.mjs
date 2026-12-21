@@ -153,6 +153,21 @@ describe("rettinger", () => {
 	});
 });
 
+describe("statistikk", () => {
+	it("teller bruk per dag uten å lagre hvem, og bare eieren ser den", async () => {
+		const env = lagEnv();
+		await kall(env, "POST", "/api/telling", { hva: "start" });
+		await kall(env, "POST", "/api/telling", { hva: "vann", id: "s123643" }, { ip: "8.8.8.8" });
+		await kall(env, "POST", "/api/telling", { hva: "vann", id: "s123643" });
+		expect((await kall(env, "POST", "/api/telling", { hva: "spor", id: "x" })).status).toBe(400);
+		expect((await kall(env, "GET", "/api/admin/statistikk")).status).toBe(401);
+		const st = await (await kall(env, "GET", "/api/admin/statistikk", undefined, { nøkkel: NØKKEL })).json();
+		expect(st.perDag).toEqual([{ dag: "2026-12-21", hva: "start", antall: 1 }, { dag: "2026-12-21", hva: "vann", antall: 2 }]);
+		expect(st.mest).toEqual([{ hva: "vann", id: "s123643", navn: "s123643", antall: 2 }]);
+		expect(Object.keys(env.DB.sql.prepare("SELECT * FROM telling").all()[0])).toEqual(["dag", "hva", "id", "antall"]);
+	});
+});
+
 describe("turer", () => {
 	it("en innmeldt tur vises først når eieren har godkjent den", async () => {
 		const env = lagEnv();
@@ -162,6 +177,19 @@ describe("turer", () => {
 		const { turer } = await (await kall(env, "GET", "/api/turer")).json();
 		expect(turer).toMatchObject([{ id, navn: "Rundt Fotvatnet", km: 1.4, linje: TUR.linje }]);
 		expect(turer[0].punkter[0]).not.toHaveProperty("vann");
+	});
+
+	it("en tur fra eieren vises for alle med en gang, og samme tur to ganger blir én", async () => {
+		const env = lagEnv();
+		const første = await kall(env, "POST", "/api/tur", TUR, { nøkkel: NØKKEL });
+		expect(første.status).toBe(201);
+		const { id, status } = await første.json();
+		expect(status).toBe("godkjent");
+		expect((await (await kall(env, "POST", "/api/tur", TUR, { nøkkel: NØKKEL })).json()).id).toBe(id);
+		const { turer } = await (await kall(env, "GET", "/api/turer")).json();
+		expect(turer).toMatchObject([{ id, navn: "Rundt Fotvatnet" }]);
+		// Med feil nøkkel går turen til godkjenning som for alle andre
+		expect((await (await kall(env, "POST", "/api/tur", { ...TUR, navn: "Annen" }, { nøkkel: "feil" })).json()).status).toBe("venter");
 	});
 
 	it("gir 400 med forklaring for ugyldige turer", async () => {

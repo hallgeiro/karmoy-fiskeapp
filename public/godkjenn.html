@@ -31,6 +31,9 @@
 		.godkjent { color: var(--status-fiskekort); font-weight: 600; }
 		.avvist { color: var(--danger); font-weight: 600; }
 		#status:empty { display: none; }
+		.statistikk-tabell { border-collapse: collapse; font-size: 0.88rem; width: 100%; }
+		.statistikk-tabell th, .statistikk-tabell td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+		.statistikk-tabell th:first-child, .statistikk-tabell td:first-child { text-align: left; }
 	</style>
 </head>
 <body>
@@ -60,6 +63,9 @@
 			<h2>Siste fangstrapporter</h2>
 			<p class="muted">Delte fangster (art, sted og dag) vises i «Fått her siste 7 dager». Slett det som er tull.</p>
 			<ul id="rapporter" class="vurdert"></ul>
+			<h2>Bruk siste 30 dager</h2>
+			<p class="muted">Tellinger uten id for personer eller enheter. Nettlesere som ber om å ikke bli sporet, telles ikke.</p>
+			<div id="statistikk"></div>
 			<h2>Sist vurdert</h2>
 			<ul id="vurderte" class="vurdert"></ul>
 			<p><button type="button" id="logg-ut" class="lenkeknapp">Logg ut på denne enheten</button></p>
