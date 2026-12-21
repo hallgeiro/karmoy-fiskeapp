@@ -1,6 +1,7 @@
 # Turer og topper: turstier, gåtur fra A til B, og ruta i 3D
 
 > **Status: FERDIG (v1.0.287).** Del A (v1.0.250), B og C (v1.0.280) og D (v1.0.287) er gjort.
+> Turstiene som tillegg i kartet er erstattet av turlista i v1.0.297; se [turliste.md](turliste.md).
 
 ## Hva eieren ønsker (2026-12-18)
 

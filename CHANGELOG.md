@@ -4,6 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.297):
+  Turene er ryddet opp. Kartet viser ingen turer før du velger en: trykk «Turer» (veiskiltet til høyre,
+  eller «Turer» i tegnforklaringen) og velg i lista. Da tegnes bare den turen, i én farge, i kartet og i
+  3D. Kommunens brune stier og de mange fargene er tatt bort fra kartet (gåturen bruker dem fortsatt).
+  Infoboksen for en tur er kortere og lavere på mobil, så turen synes; kilder og lenker ligger under
+  «Kilde og flere turer», nå også DNTs turtips og Komoot.
+
+  Mine turer: en gåtur kan lagres med eget navn («Lagre som tur») og ligger øverst i turlista. Turene
+  lagres bare på enheten og er med i backup.
+
 - **2026.12.18** (v1.0.293):
   Færre topper: av de 244 haugene i Kartverkets stedsnavn er bare de 50 høyeste med (72–138 moh.),
   så kartet ikke fylles av små hauger. Nå 140 topper. Besøk du alt har lagret på en haug som ble tatt

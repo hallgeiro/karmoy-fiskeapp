@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TUR_FARGER, TUR_UTEN_NAVN_FARGE, ruteLinje, turFarge } from "../public/turer.js";
+import { TUR_FARGE, TUR_UTEN_NAVN_FARGE, navngitteRuter, ruteDeler, ruteFakta, ruteLinje, ruteNr, turFarge, turlisteHtml, turNavn } from "../public/turer.js";
 
 /** Tre biter av en rundtur, lagret i tilfeldig rekkefølge og retning, og én bit uten navn. */
 const DATA = {
@@ -16,8 +16,8 @@ const DATA = {
 };
 
 describe("turstier: farger og linja å fly langs", () => {
-	it("gir navngitte ruter hver sin farge og stier uten navn en dempet farge", () => {
-		expect(turFarge(DATA, 1)).toBe(TUR_FARGER[0]);
+	it("gir navngitte ruter én farge og stier uten navn en dempet farge", () => {
+		expect(turFarge(DATA, 1)).toBe(TUR_FARGE);
 		expect(turFarge(DATA, 3)).toBe(TUR_UTEN_NAVN_FARGE);
 	});
 
@@ -29,5 +29,46 @@ describe("turstier: farger og linja å fly langs", () => {
 		expect(linje).toHaveLength(4);
 		for (let i = 1; i < linje.length; i++) expect(Math.abs(linje[i][0] - linje[i - 1][0]) + Math.abs(linje[i][1] - linje[i - 1][1])).toBe(2);
 		expect(ruteLinje(DATA, 3)).toEqual([[5, 5], [6, 6]]);
+	});
+});
+
+/** To ruter som deler en stibit (nr. 1), og en rute uten navn. */
+const DELT = {
+	deler: [{ linje: [[0, 0], [1, 0]] }, { linje: [[1, 0], [2, 0]] }, { linje: [[2, 0], [3, 0]] }, { linje: [[9, 9], [9, 8]] }],
+	ruter: [
+		{ navn: "Store runden", deler: [0, 1, 2], km: 3, gradering: "G", type: "NT", vedlikehold: "Turlaget" },
+		{ navn: "Lille runden", deler: [1], km: 1, gradering: null, type: null, vedlikehold: null },
+		{ navn: null, deler: [3], km: 0.5 },
+	],
+};
+
+describe("turlista og valgt rute", () => {
+	it("velger ruta fra lista også når stibiten hører til flere ruter", () => {
+		expect(ruteNr(DELT, 1)).toBe(0);
+		expect(ruteNr(DELT, 1, 1)).toBe(1);
+		expect(ruteDeler(DELT, 1, 1)).toEqual([1]);
+		expect(turNavn(DELT, 1)).toBe("Store runden / Lille runden");
+		expect(turNavn(DELT, 1, 1)).toBe("Lille runden");
+		// En rute biten ikke hører til, gir standardruta
+		expect(ruteNr(DELT, 3, 0)).toBe(-1);
+		expect(ruteDeler(DELT, 3)).toEqual([3]);
+	});
+
+	it("lister bare navngitte ruter, sortert på navn, med fakta", () => {
+		expect(navngitteRuter(DELT).map((r) => [r.navn, r.nr])).toEqual([
+			["Lille runden", 1],
+			["Store runden", 0],
+		]);
+		expect(ruteFakta(DELT.ruter[0])).toBe("3 km · Grønn – enkel · Natursti");
+		expect(ruteFakta(DELT.ruter[1])).toBe("1 km · Gradering ikke oppgitt");
+	});
+
+	it("viser egne turer først og escaper navnet", () => {
+		const html = turlisteHtml(DELT, [{ id: 7, navn: "<b>Min</b>", km: 2.5 }]);
+		expect(html.indexOf("Mine turer")).toBeLessThan(html.indexOf("Merkede turer"));
+		expect(html).toContain('data-egen-tur="7"');
+		expect(html).toContain("&lt;b&gt;Min&lt;/b&gt;");
+		expect(html).toContain('data-tur-rute="1"');
+		expect(turlisteHtml(null, [])).toContain("Ingen ennå");
 	});
 });

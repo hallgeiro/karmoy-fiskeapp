@@ -15,6 +15,9 @@ eller GBIF), eller en **sjøart på en sjøplass** der den ikke er nevnt. Altså
 og arten skal da vises i artslista for stedet for alle brukere, tydelig merket som meldt av brukere og
 ikke som kommunens eller GBIFs data. Krever server og database (forslaget under).
 
+Eieren 2026-12-21: «Dersom noen legger inn en tur som er gyldig, kan den komme som valgbar tur for
+alle.» Samme server kan ta imot turer brukerne har lagret; se del D i [turliste.md](turliste.md).
+
 ## Hvordan det er i dag
 
 - Appen er bare statiske filer på Cloudflare (`wrangler.jsonc`: «det finnes ingen server-API»).
