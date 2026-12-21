@@ -10,6 +10,8 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   stedene i Kartverkets stedsnavn og regnet gangveien selv, så traseen kan avvike. Infoboksen viser
   lengden appen fant og lengden kilden oppgir.
 
+  På mobil får hele turen nå plass over infoboksen (menyen nederst ble ikke regnet med før).
+
 - **2026.12.21** (v1.0.297):
   Turene er ryddet opp. Kartet viser ingen turer før du velger en: trykk «Turer» (veiskiltet til høyre,
   eller «Turer» i tegnforklaringen) og velg i lista. Da tegnes bare den turen, i én farge, i kartet og i

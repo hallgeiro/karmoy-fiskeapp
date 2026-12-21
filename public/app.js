@@ -542,10 +542,13 @@ function visTurArk(html, punkter) {
 	sheet.hidden = false;
 	sheet.scrollTop = 0;
 	const bred = matchMedia("(min-width: 720px)").matches;
+	// Kartet bak infoboksen og menyen nederst (menyen ligger også over kartet). offsetTop, for
+	// infoboksen glir opp med transform når den åpnes.
+	const under = $("#map").getBoundingClientRect().bottom - sheet.offsetTop;
 	map.flyToBounds(
 		L.latLngBounds(punkter.map(([lng, lat]) => [lat, lng])),
 		// Infoboksen ligger til venstre på bred skjerm og nederst på mobil
-		bred ? { paddingTopLeft: [460, 60], paddingBottomRight: [60, 60], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 } : { paddingTopLeft: [30, 70], paddingBottomRight: [30, sheet.offsetHeight + 30], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 },
+		bred ? { paddingTopLeft: [460, 60], paddingBottomRight: [60, 60], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 } : { paddingTopLeft: [30, 70], paddingBottomRight: [30, under + 30], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 },
 	);
 }
 
