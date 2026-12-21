@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.318):
+  Turforslagene Martasetrå fra Vea og Dueglåp fra Langåker starter nå ved hovedveien (Vestre Karmøyveg),
+  der veien inn mot Vea og Taravika tar av, i stedet for midt i garden. Lengdene er regnet på nytt:
+  Martasetrå 4,3 km én vei (DNTs 6,1 km er regnet fra garden Vea og vises ikke lenger som oppgitt
+  lengde) og Dueglåp 2,6 km rundtur.
+
+  Lukker du en tur (× eller Esc), kommer du tilbake til turlista i stedet for helt ut til kartet.
+
 - **2026.12.21** (v1.0.316):
   Dueglåp i turforslaget ligger nå helt i strandkanten, der land og sjø møtes i Kartverkets kart
   (før et stykke inn på land).

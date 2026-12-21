@@ -23,6 +23,9 @@ import { chromium } from "@playwright/test";
 
 const KOMMUNENR = "1149";
 const SSR_URL = "https://ws.geonorge.no/stedsnavn/v1/navn";
+const SSR_STED_URL = "https://ws.geonorge.no/stedsnavn/v1/sted";
+/** Lengst avstand mellom to veier for at de regnes som et kryss. */
+const KRYSS_MAKS_M = 25;
 const APP_URL = process.env.APP_URL ?? "http://localhost:8787/";
 const UT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", "data", "turforslag.json");
 const DESIMALER = 5;
@@ -36,18 +39,27 @@ const KILDER = {
 };
 
 /**
+ * Turene starter ved hovedveien, ikke midt i en gard (eieren 2026-12-21): punktet på Vestre Karmøyveg der
+ * Austre Veaveg (Vea) og Taravikvegen (Langåker) tar av.
+ */
+const VEA_HOVEDVEI = { navn: "Vestre Karmøyveg", type: "Adressenavn", kryss: "Austre Veaveg", vis: "Vestre Karmøyveg ved Vea" };
+const LANGÅKER_HOVEDVEI = { navn: "Vestre Karmøyveg", type: "Adressenavn", kryss: "Taravikvegen", vis: "Vestre Karmøyveg ved Langåker" };
+
+/**
  * Turene. `steder` er stedsnavn i SSR i rekkefølge, med navneobjekttype når navnet finnes flere
  * steder; `vann: true` betyr at turen går til vannkanten (som i gåturen). `oppgitt` er lengden
- * kilden oppgir, `tur_retur` at den gjelder fram og tilbake.
+ * kilden oppgir, `tur_retur` at den gjelder fram og tilbake. `kryss` gjør et adressenavn (en vei) om til
+ * punktet der veien møter en annen vei, `vis` er navnet appen viser for punktet.
  */
 const TURER = [
 	{
 		id: "martasetra-fra-vea",
 		navn: "Martasetrå fra Vea",
 		kilde: "dnt",
-		beskrivelse: "Fra Vea på grusvei til gapahuken Veabu ved Aureivatnet, så sti forbi Tistreidemningen til Martasetrå ved Søre Brekkevatnet.",
-		oppgitt: { km: 6.1, tur_retur: false },
-		steder: [{ navn: "Vea", type: "Gard" }, { navn: "Aureivatnet", vann: true }, { navn: "Søre Brekkevatnet", vann: true }, { navn: "Martasetrå" }],
+		beskrivelse: "Fra hovedveien (Vestre Karmøyveg) ved Vea på grusvei til gapahuken Veabu ved Aureivatnet, så sti forbi Tistreidemningen til Martasetrå ved Søre Brekkevatnet. DNT oppgir 6,1 km regnet fra Vea.",
+		// DNTs 6,1 km er regnet fra garden Vea; turen starter nå ved hovedveien, så lengden regnes på nytt (eieren 2026-12-21)
+		oppgitt: null,
+		steder: [VEA_HOVEDVEI, { navn: "Aureivatnet", vann: true }, { navn: "Søre Brekkevatnet", vann: true }, { navn: "Martasetrå" }],
 	},
 	{
 		id: "dalsvatnet-fra-burmavegen",
@@ -61,9 +73,10 @@ const TURER = [
 		id: "dueglap-fra-langaker",
 		navn: "Dueglåp fra Langåker",
 		kilde: "eieren",
-		beskrivelse: "Turmål med jettegryter og huler, gått som rundtur fra Langåker om Taravika.",
+		beskrivelse: "Turmål med jettegryter og huler, gått som rundtur fra hovedveien (Vestre Karmøyveg) ved Langåker om Taravika.",
 		oppgitt: null,
-		steder: [{ navn: "Langåker", type: "Gard" }, { navn: "Taravika", nær: [59.2167, 5.181], påLand: true }, { navn: "Dueglåp", påLand: true }, { navn: "Langåker", type: "Gard" }],
+		// Langåker er en gard, ikke et startpunkt: turen starter der Taravikvegen går fra hovedveien (eieren 2026-12-21)
+		steder: [LANGÅKER_HOVEDVEI, { navn: "Taravika", nær: [59.2167, 5.181], påLand: true }, { navn: "Dueglåp", påLand: true }, LANGÅKER_HOVEDVEI],
 	},
 	{
 		id: "sore-salefjell-fra-sorstokke",
@@ -94,7 +107,8 @@ const LAND_ZOOM = 17;
 const rund = (n) => Math.round(n * 10 ** DESIMALER) / 10 ** DESIMALER;
 
 /** Slår opp et sted i SSR (bare Karmøy). Med flere treff: riktig type, ellers nærmest `nær`. */
-async function finnSted({ navn, type, nær }) {
+async function finnSted({ navn, type, nær, kryss, vis }) {
+	if (kryss) return finnKryss(navn, kryss, vis ?? navn);
 	const søk = new URLSearchParams({ sok: navn, knr: KOMMUNENR, utkoordsys: "4326", treffPerSide: "20" });
 	const svar = await fetch(`${SSR_URL}?${søk}`);
 	if (!svar.ok) throw new Error(`SSR svarte ${svar.status} for «${navn}»`);
@@ -103,6 +117,45 @@ async function finnSted({ navn, type, nær }) {
 	const avstand = (n) => (nær ? (n.representasjonspunkt.nord - nær[0]) ** 2 + (n.representasjonspunkt.øst - nær[1]) ** 2 : 0);
 	const best = treff.sort((a, b) => avstand(a) - avstand(b))[0];
 	return { navn, lng: rund(best.representasjonspunkt.øst), lat: rund(best.representasjonspunkt.nord) };
+}
+
+/** Veilinjene til et adressenavn i SSR (sted-oppslaget har geometrien som GeoJSON). */
+async function veilinjer(navn) {
+	const søk = new URLSearchParams({ sok: navn, knr: KOMMUNENR, utkoordsys: "4326" });
+	const svar = await fetch(`${SSR_STED_URL}?${søk}`);
+	if (!svar.ok) throw new Error(`SSR svarte ${svar.status} for «${navn}»`);
+	const vei = (await svar.json()).navn.find((n) => n.navneobjekttype === "Adressenavn" && n.stedsnavn.some((s) => s.skrivemåte === navn));
+	const g = vei?.geojson?.geometry;
+	if (!g) throw new Error(`Fant ikke veien «${navn}» i Kartverkets stedsnavn`);
+	return g.type === "MultiLineString" ? g.coordinates : [g.coordinates];
+}
+
+/**
+ * Punktet på veien `hovedvei` nærmest veien `sidevei`, altså der sideveien tar av. Avstander regnes i
+ * en flat projeksjon (godt nok innenfor en kommune).
+ */
+async function finnKryss(hovedvei, sidevei, vis) {
+	const [hoved, side] = await Promise.all([veilinjer(hovedvei), veilinjer(sidevei)]);
+	const k = Math.cos((side[0][0][1] * Math.PI) / 180);
+	const nærmestPå = ([qx, qy]) => {
+		let best = { d: Infinity, p: null };
+		for (const l of hoved) {
+			for (let i = 1; i < l.length; i++) {
+				const [ax, ay] = l[i - 1];
+				const [bx, by] = l[i];
+				const dx = (bx - ax) * k;
+				const dy = by - ay;
+				const t = Math.max(0, Math.min(1, (((qx - ax) * k) * dx + (qy - ay) * dy) / (dx * dx + dy * dy || 1)));
+				const p = [ax + t * (bx - ax), ay + t * (by - ay)];
+				const d = Math.hypot((p[0] - qx) * k, p[1] - qy);
+				if (d < best.d) best = { d, p };
+			}
+		}
+		return best;
+	};
+	const best = side.flat().map(nærmestPå).sort((a, b) => a.d - b.d)[0];
+	if (best.d * 111_320 > KRYSS_MAKS_M) throw new Error(`«${sidevei}» møter ikke «${hovedvei}» (${Math.round(best.d * 111_320)} m unna)`);
+	return { navn: vis, lng: rund(best.p[0]), lat: rund(best.p[1]) };
 }
 
 /**
