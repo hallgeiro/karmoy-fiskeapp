@@ -4,11 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.391):
+- **2026.12.21** (v1.0.401):
   Flytt til ny telefon: under «Backup» i Min logg kan du sende loggen og bildene til en ny telefon med
   en kode. Den gamle telefonen krypterer alt før det sendes og viser en kode på tolv tegn; på den nye
   skriver du koden og får alt over. Serveren kan ikke lese innholdet, og kopien slettes når den er
   hentet, og uansett etter 24 timer. Loggen blir liggende på den gamle telefonen også.
+
 - **2026.12.21** (v1.0.395):
   «Vis veien hit» står nå rett under stedsnavnet i infoboksen for vann og sjøfiskeplasser, med mindre
   knapper enn før. «Fra min posisjon» er den fylte knappen. Den store knappen «Veibeskrivelse»

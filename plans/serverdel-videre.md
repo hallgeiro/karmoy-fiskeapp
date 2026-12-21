@@ -1,6 +1,6 @@
 # Serverdelen videre: fangstrapporter, varsler, rettinger, statistikk, synkronisering
 
-> **Status: FERDIG (v1.0.391) – 2026-12-21.** F er droppet. Eieren: «Ta med alle dine forslag». Del 0 (deling av arter og turer
+> **Status: FERDIG (v1.0.401) – 2026-12-21.** F er droppet. Eieren: «Ta med alle dine forslag». Del 0 (deling av arter og turer
 > med eierens godkjenning) er gjort i v1.0.306; A og B i samme pull request etter. Resten lages i
 > rekkefølge, én pull request hver.
 
