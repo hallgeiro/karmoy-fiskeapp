@@ -77,6 +77,15 @@ export function toppTelling(topper, besøk) {
 	return { besøkt: liste.filter((x) => x.topp).length, totalt: topper.length, liste };
 }
 
+/**
+ * Id-ene til toppene du har vært på, som et Set. `spør` er `query` fra db.js; den sendes inn fordi
+ * kartet har databasen åpen, mens 3D-siden bare laster den når toppene skal vises. Kaster når
+ * databasen ikke kan leses.
+ */
+export async function besøkteTopper(spør) {
+	return new Set((await spør("SELECT DISTINCT topp_id FROM toppbesok")).map((r) => r.topp_id));
+}
+
 /** Toppene som GeoJSON for MapLibre (3D), med `id`, `navn`, `moh` og `besøkt` som egenskaper. */
 export function topperSomGeojson(topper, besøkte = new Set()) {
 	return {

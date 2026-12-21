@@ -15,6 +15,7 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [x] **T1. Tester for backup, gjenoppretting og «Flytt til ny telefon» med hele loggen**
       (v1.0.471, PR 147, `e2e/backup.e2e.mjs`). Ingen feil funnet i appen.
 - [x] **S1. `app.js` delt** (v1.0.473): `turkart.js`, `egentur.js`, `toppkart.js`, `flytt.js`.
+- [x] **S1. `3d.js` delt** (v1.0.502): 1 502 → 487 linjer, seks nye filer `3d-*.js`. Se [rydding.md](rydding.md), runde 3.
       1 985 → 1 105 linjer. Se [rydding.md](rydding.md), runde 2.
 - [x] **B1. Opplastingen til «Flytt til ny telefon» går som en strøm rett til R2** (v1.0.475).
       Grensen står på 95 MB (Workers tar ikke imot mer), appen stopper en for stor logg før den
@@ -54,7 +55,7 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [ ] F6. Tilgjengelighet: `aria-live` på hele infoboksen, lite fokusflytting, nettleserens dialoger.
 - [ ] F7. Delte turer vises ikke uten nett.
 - [ ] F8. Oppstarten gjør flere ting etter hverandre som kunne gått samtidig.
-- [ ] S2. Kartet og 3D har hver sin utgave av turer, topper, gåtur og ringer.
+- [ ] S2. Kartet og 3D har hver sin tegning av turer, topper, gåtur og ringer (Leaflet og MapLibre). Beregningene er felles fra før (`turer.js`, `topper.js`, `gatur.js`, `ringer.js`); spørringen om besøkte topper ble felles i v1.0.502. Det som står igjen, er selve tegningen, og den er ulik i de to kartbibliotekene.
 - [ ] S3. `worker/index.js` (716 linjer) kan deles etter område.
 - [ ] S4. Valg for eieren: én kodebase for flere kommuner, eller la Haugalandet-appen ligge.
 - [ ] S5. `typescript` og `vite` i `package.json` brukes ikke direkte; `npm audit` melder tre

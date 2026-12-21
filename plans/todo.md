@@ -74,7 +74,7 @@ ligger i `public/felles.js` (`esc`, `STATUS`, `KARMØY_OMRÅDE`), Kartverket-adr
       kartet selv»): den nevner `setBearing`, men «Fly rundt» bruker nå `easeTo`.
 
 Kan vente:
-- [ ] Dele `public/3d.js` (734 linjer: sol og lys, flyging, vei og kart) i to–tre filer.
+- [x] Dele `public/3d.js` i flere filer (v1.0.502, se [rydding.md](rydding.md), runde 3).
 - [ ] La 3D-siden lese vannene fra den lokale databasen i stedet for `seed.sql`, så den også ser
       egne soner. Dette er en funksjonsendring, ikke bare opprydding.
 

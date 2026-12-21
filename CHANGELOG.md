@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.502):
+  Bare opprydding i koden, ingenting skal se annerledes ut: fila bak 3D-siden (1 500 linjer) er delt i
+  sju mindre filer (felles tilstand, sol og vær, kartbildene, ringer, veien og kameraet, turer og
+  topper), slik hovedfila for kartet ble delt tidligere. Kartet og 3D spør nå også databasen om hvilke
+  topper du har vært på, med samme kode.
+
 - **2026.12.21** (v1.0.500):
   Bare testene: prøvedataene for flo og fjære startet en time fram i tid, så tre nettlesertester
   feilet mellom kl. 23 og 24 (ingen tider «i dag»). De starter nå elleve timer tilbake, slik kilden gjør.

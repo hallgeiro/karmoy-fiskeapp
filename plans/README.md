@@ -21,7 +21,7 @@ Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen
 | [Fly veien i 3D](3d-fly-veien.md) | Ferdig (v1.0.94), veien vises også i vanlig kart; skarp og jevn hele veien og «Fortsett» (v1.0.452); lange ruter (v1.0.467) |
 | [Mer lagret for bruk uten nett](uten-nett.md) | Forslag |
 | [Bedre rute: flere rutevalg, gåstykke uten vann](rutevalg.md) | Pågår: A, B og C ferdig (v1.0.165, v1.0.179), D venter |
-| [Rydding: dele store filer, veien ett sted](rydding.md) | Ferdig (v1.0.278); runde 2 ferdig (v1.0.473): `app.js` 1 985 → 1 105 linjer |
+| [Rydding: dele store filer, veien ett sted](rydding.md) | Ferdig (v1.0.278); runde 2 ferdig (v1.0.473): `app.js` 1 985 → 1 105 linjer; runde 3 ferdig (v1.0.502): `3d.js` 1 502 → 487 linjer |
 | [Gjennomgang av hele appen: det som gjenstår](gjennomgang.md) | Pågår: åtte punkter gjort (v1.0.469–v1.0.487), resten venter på eieren |
 | [Turer og topper: turstier, gåtur A–B, 3D](turer.md) | FERDIG (v1.0.287): A turstier, B gåtur, C 3D, D topper og topptelling |
 | [Turliste: velg en tur, dine egne turer](turliste.md) | Pågår: A og B (v1.0.297), D turer for alle (v1.0.306) og E turforslag (v1.0.309) ferdig, C tur fra beskrivelse neste |
