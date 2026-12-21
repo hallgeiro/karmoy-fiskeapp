@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.442):
+  Egne navn på punktene i «Lag egen tur»: trykk på et punktnavn i boksen og skriv ditt eget, f.eks.
+  «Parkeringsplassen». Stedet huskes på enheten og er med i backup. Når du lager en ny tur, står
+  stedene dine i kartet; et trykk på et av dem, eller like ved, legger stedet til i turen med navnet.
+  «Glem stedet» fjerner det igjen.
+
+  Tur til en topp: hver topp har knappen «Lag tur hit». Trykk så i kartet der du starter (eller på et av
+  stedene dine), og appen regner gangveien til toppen. Turen kan lagres og flys i 3D som andre egne turer.
 - **2026.12.21** (v1.0.437):
   Plan, ingen endring i appen: «Flytt til ny telefon» skal mellomlagre i EU i stedet for i Nord-Amerika
   (`plans/overforing-eu.md`). Ikke gjort ennå.

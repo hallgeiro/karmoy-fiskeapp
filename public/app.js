@@ -578,9 +578,10 @@ const SHEET_TUR = "sheet-tur";
  * stedene ligger. Kartet viser ikke alle navnene selv (eieren 2026-12-21). Hvert navn vises én gang.
  */
 function stedEtiketter(punkter) {
-	const steder = new Map(punkter.filter((p) => p.sted).map((p) => [p.sted.navn, p.sted]));
+	// Et punkt med navnet ditt får etiketten på selve punktet
+	const steder = new Map(punkter.filter((p) => p.sted || p.egetNavn).map((p) => (p.egetNavn ? [p.navn, p] : [p.sted.navn, p.sted])));
 	return [...steder.values()].map((s) =>
-		L.marker([s.lat, s.lng], { icon: L.divIcon({ className: "sted-etikett", html: `<span>${esc(s.navn)}</span>`, iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: 2900 }),
+		L.marker([s.lat, s.lng], { icon: L.divIcon({ className: s.egetNavn ? "sted-etikett ved-punkt" : "sted-etikett", html: `<span>${esc(s.navn)}</span>`, iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: 2900 }),
 	);
 }
 
@@ -612,6 +613,7 @@ function avvelgTur() {
 async function lastEgneTurer() {
 	const rader = await query("SELECT * FROM egne_turer ORDER BY navn COLLATE NOCASE").catch(() => []);
 	egneTurer = rader.map((r) => ({ ...r, punkter: JSON.parse(r.punkter), linje: JSON.parse(r.linje) }));
+	await lastEgneSteder();
 }
 
 /** Fyller turlista: dine egne turer og Kartverkets navngitte ruter. */
@@ -821,7 +823,7 @@ async function delEgenTur(knapp) {
 
 /** Lagrer gåturen som en egen tur med navnet `navn`, og åpner den. */
 async function lagreGåtur(navn) {
-	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann, sted }) => ({ lng, lat, navn, id, vann, sted }));
+	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann, sted, egetNavn, topp }) => ({ lng, lat, navn, id, vann, sted, egetNavn, topp }));
 	const verdier = [navn, JSON.stringify(punkter), JSON.stringify(gåtur.linje), gåtur.km];
 	// En tur som ble åpnet med «Forleng eller endre turen», lagres over den gamle
 	const endret = endrerTur?.id ?? null;
@@ -909,11 +911,18 @@ async function toppNær({ lng, lat }) {
 /** Et trykk i kartet under en gåtur: neste punkt. Gir true når trykket ble brukt. */
 function gåturTrykk({ lng, lat }) {
 	if (!gåtur.aktiv) return false;
+	// Et sted du har gitt navn før: turen går til stedet og får navnet ditt
+	const eget = egetStedVedTrykk({ lng, lat });
+	if (eget) {
+		leggTilGåtur(punktFraEgetSted(eget));
+		return true;
+	}
 	const punkt = { lng, lat, navn: `Punkt ${gåtur.punkter.length + 1}` };
 	leggTilGåtur(punkt);
 	// Punktet får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «sør for Strigvatnet»
 	stedVed(punkt).then((treff) => {
-		if (!treff || !gåtur.punkter.includes(punkt)) return;
+		// Har du gitt punktet et eget navn i mellomtiden, står det
+		if (!treff || !gåtur.punkter.includes(punkt) || punkt.egetNavn) return;
 		Object.assign(punkt, { navn: treff.navn, sted: treff.sted ?? undefined });
 		tegnGåtur();
 	});
@@ -926,13 +935,117 @@ function gåturTrykk({ lng, lat }) {
 	return true;
 }
 
+// ---------- Egne steder (navn du har gitt punkter) ----------
+/** Et trykk nærmere et sted du har gitt navn enn dette, går til stedet. */
+const EGET_STED_NÆR_M = 40;
+const STEDSNAVN_MAKS = 40;
+/** Radene i egne_steder: { id, navn, lng, lat }. */
+let egneSteder = [];
+/** Punktet (nummer i turen) som får navn nå, eller null. */
+let navngir = null;
+
+async function lastEgneSteder() {
+	egneSteder = await query("SELECT id, navn, lng, lat FROM egne_steder ORDER BY id").catch(() => []);
+}
+
+const meterMellom = (a, b) => Math.hypot((a.lng - b.lng) * 111_320 * Math.cos((a.lat * Math.PI) / 180), (a.lat - b.lat) * 111_320);
+
+/** Nærmeste av stedene dine innen EGET_STED_NÆR_M fra punktet, eller null. */
+function egetStedNær(punkt) {
+	const nær = egneSteder.filter((s) => meterMellom(s, punkt) <= EGET_STED_NÆR_M).sort((a, b) => meterMellom(a, punkt) - meterMellom(b, punkt))[0];
+	return nær ?? null;
+}
+
+/** Et trykk nærmere et av stedene dine enn dette på skjermen, går til stedet (uansett zoom). */
+const EGET_STED_NÆR_PX = 24;
+
+/** Stedet et trykk i kartet treffer: innen EGET_STED_NÆR_PX på skjermen eller EGET_STED_NÆR_M i terrenget. */
+function egetStedVedTrykk(punkt) {
+	const trykk = map.latLngToContainerPoint([punkt.lat, punkt.lng]);
+	const px = (s) => trykk.distanceTo(map.latLngToContainerPoint([s.lat, s.lng]));
+	const nær = egneSteder.filter((s) => px(s) <= EGET_STED_NÆR_PX).sort((a, b) => px(a) - px(b))[0];
+	return nær ?? egetStedNær(punkt);
+}
+
+const punktFraEgetSted = (s) => ({ lng: s.lng, lat: s.lat, navn: s.navn, egetNavn: true });
+
+/**
+ * Gir punkt nr. `i` i turen navnet `navn` og husker stedet (egne_steder), så nye turer som starter
+ * ved eller går innom det, får samme navn. Ligger et av stedene dine her fra før, får det nytt navn.
+ */
+async function navngiPunkt(i, navn) {
+	const punkt = gåtur.punkter[i];
+	if (!punkt || !navn) return;
+	const fra = egetStedNær(punkt);
+	if (fra) await run("UPDATE egne_steder SET navn = ? WHERE id = ?", [navn, fra.id]);
+	else await run("INSERT INTO egne_steder (navn, lng, lat) VALUES (?, ?, ?)", [navn, punkt.lng, punkt.lat]);
+	await merkEndret();
+	await lastEgneSteder();
+	Object.assign(punkt, { navn, egetNavn: true, sted: undefined });
+	navngir = null;
+	tegnGåtur();
+}
+
+/** Glemmer stedet ved punkt nr. `i`; punktet i turen beholder navnet til det endres. */
+async function glemEgetSted(i) {
+	const fra = gåtur.punkter[i] && egetStedNær(gåtur.punkter[i]);
+	if (!fra) return;
+	await run("DELETE FROM egne_steder WHERE id = ?", [fra.id]);
+	await merkEndret();
+	await lastEgneSteder();
+	navngir = null;
+	tegnGåtur();
+	toast(`«${fra.navn}» er ikke lenger blant stedene dine.`);
+}
+
+/** Skjemaet for navnet på punkt nr. `i` (HTML), vist i boksen for turen. */
+function navngiSkjemaHtml(i) {
+	const p = gåtur.punkter[i];
+	const lagret = egetStedNær(p);
+	return `<form class="gatur-lagre" data-gatur-navn-skjema="${i}">
+		<label for="punkt-navn"><strong>Navn på punkt ${i + 1}</strong></label>
+		<input id="punkt-navn" name="navn" required maxlength="${STEDSNAVN_MAKS}" value="${esc(p.egetNavn ? p.navn : "")}" placeholder="F.eks. Parkeringsplassen" />
+		<p class="rute-detalj">Stedet huskes på denne enheten og er med i backup. Nye turer som starter her eller går innom, får navnet.</p>
+		<div class="vei-knapper"><button type="submit">Lagre navnet</button>${lagret ? `<button type="button" data-gatur-glem-sted="${i}">Glem stedet</button>` : ""}<button type="button" data-gatur-lagre-avbryt>Avbryt</button></div>
+	</form>`;
+}
+
+/** Stedene dine som merker i kartet mens du lager en tur; et trykk legger stedet til i turen. */
+function egneStedMerker() {
+	if (!gåtur.aktiv) return [];
+	return egneSteder.map((s) =>
+		L.marker([s.lat, s.lng], { icon: L.divIcon({ className: "sted-etikett eget-sted", html: `<span>${esc(s.navn)}</span>`, iconSize: [0, 0] }), keyboard: false, zIndexOffset: 2950 }).on("click", (e) => {
+			L.DomEvent.stopPropagation(e);
+			if (gåtur.aktiv) leggTilGåtur(punktFraEgetSted(s));
+		}),
+	);
+}
+
+/** Målet for turen når den er startet fra en topp («Lag tur hit»): { lng, lat, navn }, eller null. */
+let turMålVenter = null;
+
+/** Starter «Lag egen tur» med toppen som mål; du velger selv hvor turen starter (eieren 2026-12-21). */
+function lagTurTilTopp(id) {
+	const t = topper.find((x) => x.id === id);
+	if (!t) return;
+	lukkAlt();
+	vei.skjul();
+	gåtur.start();
+	turMålVenter = { lng: t.lng, lat: t.lat, navn: t.navn, topp: true };
+	tegnGåtur();
+}
+document.addEventListener("click", (e) => {
+	const knapp = e.target.closest("[data-tur-til-topp]");
+	if (knapp) lagTurTilTopp(knapp.dataset.turTilTopp);
+});
+
 /** Bytter siste punkt med toppen som ble foreslått, så turen går helt opp. */
 async function gåTilToppen() {
 	if (!toppForslag || gåtur.punkter.at(-1) !== toppForslag.punkt) return;
 	const { topp } = toppForslag;
 	toppForslag = null;
 	gåtur.angre();
-	await leggTilGåtur({ lng: topp.lng, lat: topp.lat, navn: topp.navn });
+	await leggTilGåtur({ lng: topp.lng, lat: topp.lat, navn: topp.navn, topp: true });
 }
 
 /** Åpner en lagret tur i «Lag egen tur», så den kan forlenges eller endres og lagres på nytt. */
@@ -949,6 +1062,12 @@ async function endreEgenTur(id) {
 /** Legger til et punkt og viser hele turen når gangveien er regnet ut. */
 async function leggTilGåtur(punkt) {
 	await gåtur.leggTil(punkt);
+	// «Lag tur hit» fra en topp: første punkt er starten, så går turen til toppen
+	if (turMålVenter && gåtur.punkter.length === 1) {
+		const mål = turMålVenter;
+		turMålVenter = null;
+		return leggTilGåtur({ ...mål });
+	}
 	if (gåtur.punkter.length < 2 || gåtur.regner) return;
 	const bred = matchMedia("(min-width: 720px)").matches;
 	const boks = $("#gatur-boks").offsetHeight;
@@ -967,6 +1086,7 @@ function tegnGåtur() {
 	const boks = $("#gatur-boks");
 	if (toppForslag && gåtur.punkter.at(-1) !== toppForslag.punkt) toppForslag = null;
 	if (!finnes) {
+		turMålVenter = null;
 		endrerTur = null;
 		boks.hidden = true;
 		return;
@@ -986,12 +1106,21 @@ function tegnGåtur() {
 		}
 		deler.push(L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "gatur-punkt", html: `<span>${i + 1}</span>`, iconSize: [26, 26] }), interactive: false, keyboard: false, zIndexOffset: 3000 }));
 	});
-	gåturLag = L.layerGroup([...deler, ...stedEtiketter(gåtur.punkter)]).addTo(map);
+	gåturLag = L.layerGroup([...deler, ...stedEtiketter(gåtur.punkter.filter((p) => !(gåtur.aktiv && p.egetNavn && egetStedNær(p)))), ...egneStedMerker()]).addTo(map);
 
 	const n = gåtur.punkter.length;
-	const navn = gåtur.punkter.map((p) => esc(p.navn)).join(" → ");
+	// Hvert punkt er en knapp: trykk for å gi stedet et eget navn (ikke vann og sjøplasser)
+	const navn = gåtur.punkter.map((p, i) => (p.id || p.topp ? esc(p.navn) : `<button type="button" class="punkt-navn" data-gatur-navngi="${i}" title="Gi stedet et eget navn">${esc(p.navn)}</button>`)).join(" → ");
+	if (navngir !== null && !gåtur.punkter[navngir]) navngir = null;
+	if (navngir !== null) {
+		boks.innerHTML = navngiSkjemaHtml(navngir);
+		boks.hidden = false;
+		return;
+	}
 	const hjelp = !n
-		? "Trykk i kartet der du starter, eller på et vann eller en sjøplass."
+		? turMålVenter
+			? `Trykk i kartet der du starter, eller på et av stedene dine. Turen går til ${turMålVenter.navn}.`
+			: "Trykk i kartet der du starter, eller på et vann eller en sjøplass."
 		: n === 1
 			? "Trykk der du vil gå. Flere trykk legger til steder å gå innom."
 			: gåtur.regner
@@ -1009,8 +1138,9 @@ function tegnGåtur() {
 	const tilTopp = toppForslag
 		? `<p class="rute-detalj topp-forslag">Mente du toppen <strong>${esc(toppTekst(toppForslag.topp))}</strong>? <button type="button" class="topp-knapp" data-gatur-til-topp>Gå til toppen</button></p>`
 		: "";
-	boks.innerHTML = `<p class="rute-tittel"><strong>${endrerTur ? esc(endrerTur.navn) : "Egen tur"}</strong>${n ? ` · ${navn}` : ""}</p>
+	boks.innerHTML = `<p class="rute-tittel"><strong>${endrerTur ? esc(endrerTur.navn) : turMålVenter ? `Tur til ${esc(turMålVenter.navn)}` : "Egen tur"}</strong>${n ? ` · ${navn}` : ""}</p>
 		<p class="rute-detalj">${esc(hjelp)}</p>${tilTopp}${uten}
+		${n ? `<p class="rute-detalj">Trykk på et punkt over for å gi stedet ditt eget navn.</p>` : ""}
 		${n > 1 ? `<p class="rute-detalj">Etter Kartverkets kart: stier og merkede turstier foretrekkes, vann og sjø går den utenom. Et forslag, ikke en merket rute; stigning er ikke med.</p>` : ""}
 		<div class="vei-knapper">${knapper}</div>`;
 	boks.hidden = false;
@@ -1027,7 +1157,18 @@ document.addEventListener("click", (e) => {
 	if (e.target.closest("[data-gatur-til-topp]")) gåTilToppen();
 	if (e.target.closest("[data-gatur-avslutt]")) gåtur.avslutt();
 	if (e.target.closest("[data-gatur-lagre]")) visLagreGåtur();
-	if (e.target.closest("[data-gatur-lagre-avbryt]")) tegnGåtur();
+	const navngi = e.target.closest("[data-gatur-navngi]");
+	if (navngi) {
+		navngir = Number(navngi.dataset.gaturNavngi);
+		tegnGåtur();
+		$("#punkt-navn")?.focus();
+	}
+	const glem = e.target.closest("[data-gatur-glem-sted]");
+	if (glem) glemEgetSted(Number(glem.dataset.gaturGlemSted));
+	if (e.target.closest("[data-gatur-lagre-avbryt]")) {
+		navngir = null;
+		tegnGåtur();
+	}
 });
 
 const TURNAVN_MAKS = 80;
@@ -1043,6 +1184,12 @@ function visLagreGåtur() {
 	</form>`;
 	$("#gatur-navn").select();
 }
+document.addEventListener("submit", (e) => {
+	const skjema = e.target.closest("[data-gatur-navn-skjema]");
+	if (!skjema) return;
+	e.preventDefault();
+	navngiPunkt(Number(skjema.dataset.gaturNavnSkjema), skjema.navn.value.trim());
+});
 document.addEventListener("submit", (e) => {
 	if (!e.target.closest("[data-gatur-lagre-skjema]")) return;
 	e.preventDefault();
@@ -1226,6 +1373,7 @@ function åpneTopp(t) {
 			<button type="button" data-toppbesok>✓ Jeg har vært her</button>
 			<a href="/3d.html?topp=${esc(t.id)}&amp;fly=1" data-se-3d>Fly rundt i 3D</a>
 			<a href="/3d.html?topp=${esc(t.id)}" class="secondary" data-se-3d>Se i 3D</a>
+			<button type="button" class="secondary" data-tur-til-topp="${esc(t.id)}">Lag tur hit</button>
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
 		</div>`;
