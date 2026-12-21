@@ -4,11 +4,17 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.389):
+- **2026.12.21** (v1.0.399):
+  Alt som er laget for Karmøy, er samlet i én konfigurasjonsfil, `public/kommune.js`: navn,
+  kommunenummer, kartområde, værpunkt, fiskekortsoner, kjøpesteder, grunneierlag, kommunens lenker og
+  stikartet. Appen, serverdelen og skriptene som henter vann, turer og topper leser derfra, så
+  kjøpestedene ikke lenger står to steder. Appen ser ut og virker som før.
+
   Ny veiledning for å sette opp appen for en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md).
   Den samler datakildene med lisenser, skriptene som lager vann, sjøplasser, turer og topper,
-  oppsettet i Cloudflare (Worker, D1, mellomlagring, `ADMIN_NOKKEL`), godkjenningssiden og en
-  sjekkliste over alt som er laget for Karmøy. Ingenting i selve appen er endret.
+  oppsettet i Cloudflare (Worker, D1, mellomlagring, `ADMIN_NOKKEL`), godkjenningssiden, hva som står
+  i konfigurasjonsfila, og hva som fortsatt må byttes andre steder.
+
 - **2026.12.21** (v1.0.395):
   «Vis veien hit» står nå rett under stedsnavnet i infoboksen for vann og sjøfiskeplasser, med mindre
   knapper enn før. «Fra min posisjon» er den fylte knappen. Den store knappen «Veibeskrivelse»

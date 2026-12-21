@@ -20,8 +20,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import { KOMMUNENR } from "../public/kommune.js";
 
-const KOMMUNENR = "1149";
 const SSR_URL = "https://ws.geonorge.no/stedsnavn/v1/navn";
 const SSR_STED_URL = "https://ws.geonorge.no/stedsnavn/v1/sted";
 /** Lengst avstand mellom to veier for at de regnes som et kryss. */

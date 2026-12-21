@@ -22,58 +22,14 @@
 // KONFIGURASJON – rediger her
 // ============================================================================
 
-export const SONER = ["Vest-Karmøy", "Øst-Karmøy", "Avaldsnes", "Fastlandet/Fosen"];
+// Kommunenummer, boks, soner, kjøpesteder og kommunens lenker står i public/kommune.js, som appen
+// og serverdelen også leser. Her står vannene: GODKJENTE_VANN og FORBUDSVANN.
+import { IMPORT_BOKS, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, KOMMUNENR, SALG_PER_SONE, SONER, UTSALG } from "../public/kommune.js";
 
-/**
- * Utsalgssteder for fiskekort, fra kommunens side om fritidsfiske (KILDER.fritidsfiske).
- * `lenke` er valgfri: uten lenke viser appen en kartsøk-lenke (butikk) eller en
- * kopier-knapp (Vipps).
- */
-export const UTSALG = {
-	vippsVest: {
-		type: "vipps",
-		navn: "Vipps",
-		nummer: "629636",
-		mottaker: "Vest-Karmøy grunneierlag",
-		info: "Skriv inn Vipps-nummeret i Vipps-appen, så ser du hva kortene koster.",
-	},
-	mxSportKopervik: {
-		type: "butikk",
-		navn: "MX Sport Kopervik",
-		adresse: "Henrik Klausens gt. 2, 4250 Kopervik",
-		telefon: ["52 85 12 88", "946 17 676"],
-	},
-	basenRedskaper: {
-		type: "butikk",
-		navn: "Basen Redskaper AS",
-		adresse: "Kanalveien, 4280 Skudeneshavn",
-		telefon: ["52 82 72 70"],
-	},
-	salarSportsfiske: {
-		type: "butikk",
-		navn: "Salar Sportsfiske",
-		adresse: "Salhusvegen 163, 5538 Haugesund",
-		telefon: ["906 51 829"],
-	},
-};
+export { SALG_PER_SONE, SONER, UTSALG };
 
 /** Kilder som vises i appen. */
-export const KILDER = {
-	fritidsfiske: "https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/",
-	fiskekart: "https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf",
-};
-
-/**
- * Hvor man kjøper fiskekort i hver sone (kommunens side om fritidsfiske).
- * Gjelder alle godkjente vann i sonen, med mindre vannet har egen `salg`.
- * Kommunen oppgir ikke priser: spør i butikken, eller se prisen i Vipps.
- */
-export const SALG_PER_SONE = {
-	"Vest-Karmøy": [UTSALG.vippsVest, UTSALG.mxSportKopervik, UTSALG.basenRedskaper],
-	"Øst-Karmøy": [UTSALG.mxSportKopervik, UTSALG.basenRedskaper],
-	Avaldsnes: [UTSALG.mxSportKopervik],
-	"Fastlandet/Fosen": [UTSALG.salarSportsfiske],
-};
+export const KILDER = { fritidsfiske: KOMMUNE_KILDER.fritidsfiske, fiskekart: KOMMUNE_KILDER.fiskekart };
 
 /**
  * De 43 godkjente fiskevannene fra Karmøy kommunes fiskekart.
@@ -197,11 +153,9 @@ export const FORBUDSVANN = [
 // Overpass
 // ============================================================================
 
-const KOMMUNENR = "1149";
-
 // Boks rundt kommunen gjør spørringen mye lettere for Overpass-serveren;
 // kommunegrensen (area) avgjør fortsatt hva som er med.
-const BOKS = "59.04,5.0,59.47,5.5";
+const BOKS = `${IMPORT_BOKS.sør},${IMPORT_BOKS.vest},${IMPORT_BOKS.nord},${IMPORT_BOKS.øst}`;
 export const OVERPASS_QUERY = `[out:json][timeout:180][bbox:${BOKS}];
 area["boundary"="administrative"]["admin_level"="7"]["ref"="${KOMMUNENR}"]->.kommune;
 (
@@ -322,7 +276,7 @@ async function hentGbif() {
 		const j = await (await fetch(`${GBIF}/species/match?name=${encodeURIComponent(navn)}`)).json();
 		if (j.usageKey) nøkler[j.usageKey] = navn;
 	}
-	const q = `country=NO&decimalLatitude=59.04,59.47&decimalLongitude=5.0,5.5&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&${Object.keys(nøkler).map((k) => `taxonKey=${k}`).join("&")}`;
+	const q = `country=NO&decimalLatitude=${IMPORT_BOKS.sør},${IMPORT_BOKS.nord}&decimalLongitude=${IMPORT_BOKS.vest},${IMPORT_BOKS.øst}&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&${Object.keys(nøkler).map((k) => `taxonKey=${k}`).join("&")}`;
 	const funn = [];
 	for (let off = 0; off < 20000; off += 300) {
 		const res = await fetch(`${GBIF}/occurrence/search?${q}&limit=300&offset=${off}`);
@@ -839,10 +793,10 @@ export function lagSeedSql(rader, { hentet = new Date(), kilde = "osm", gbifData
 			"-- Endre konfigurasjonen i skriptet og kjør `npm run vann:hent` på nytt.",
 			"--",
 			kilde === "ssr"
-				? `-- Vann og tjern i Karmøy kommune (${KOMMUNENR}) fra Kartverkets stedsnavnregister (SSR), hentet ${hentet.toISOString().slice(0, 10)}.`
-				: `-- Ferskvann i Karmøy kommune (${KOMMUNENR}) fra OpenStreetMap, data per ${hentet.toISOString().slice(0, 10)}.`,
+				? `-- Vann og tjern i ${KOMMUNE_NAVN} kommune (${KOMMUNENR}) fra Kartverkets stedsnavnregister (SSR), hentet ${hentet.toISOString().slice(0, 10)}.`
+				: `-- Ferskvann i ${KOMMUNE_NAVN} kommune (${KOMMUNENR}) fra OpenStreetMap, data per ${hentet.toISOString().slice(0, 10)}.`,
 			kilde === "ssr"
-				? "-- Stedsnavn © Kartverket, CC BY 4.0. Bare punkt, ikke omriss. Status fra Karmøy kommunes fiskekart og nettside."
+				? `-- Stedsnavn © Kartverket, CC BY 4.0. Bare punkt, ikke omriss. Status fra ${KOMMUNE_NAVN} kommunes fiskekart og nettside.`
 				: "-- Kartdata © OpenStreetMap-bidragsytere, ODbL 1.0.",
 			...(gbifDatasett.length
 				? ["-- Arter: kommunens fiskekart + fiskefunn fra GBIF.org (CC BY 4.0):", ...gbifDatasett.map((d) => `--   ${d}`)]
@@ -910,7 +864,7 @@ async function main() {
 		try {
 			const overpass = fraFil ? JSON.parse(await fs.readFile(fraFil, "utf8")) : await hentOverpass();
 			if (lagreRå) await fs.writeFile(lagreRå, JSON.stringify(overpass));
-			if (!overpass.elements?.length) throw new Error("Overpass ga ingen vann. Finnes kommunegrensen (ref=1149, admin_level=7) i OSM?");
+			if (!overpass.elements?.length) throw new Error("Overpass ga ingen vann. Finnes kommunegrensen (ref=${KOMMUNENR}, admin_level=7) i OSM?");
 			resultat = behandle(overpass, { medUnavngitte: args.includes("--med-unavngitte") });
 			kilde = "osm";
 			hentet = new Date(overpass.osm3s?.timestamp_osm_base ?? Date.now());

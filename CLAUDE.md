@@ -10,8 +10,10 @@ brukerens enhet.
 - Status, hva som venter, lærdom og oppstartsprompt: [docs/sesjonsnotat.md](docs/sesjonsnotat.md). **Les først.**
 - Arkitektur, valg og kilder: [DESIGN.md](DESIGN.md). Les den før større endringer.
 - Hva appen er og hvordan man prøver den: [README.md](README.md).
-- Gjenbruk i en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md). Legger du til en ny
-  Karmøy-spesifikk konstant, datakilde eller hemmelighet, før den inn i sjekklista der.
+- Gjenbruk i en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md). Alt som er laget for
+  Karmøy (navn, kommunenummer, områder, soner, kjøpesteder, lenker), står i `public/kommune.js`.
+  **Ny Karmøy-spesifikk verdi → legg den i `kommune.js`**, ikke som konstant i fila der den brukes,
+  og før den inn i tabellen i veiledningen (avsnitt 6). Ny datakilde eller hemmelighet: avsnitt 4 og 7.
 - Endringer: [CHANGELOG.md](CHANGELOG.md).
 - Planlagte forbedringer: [plans/](plans/README.md) – én fil per plan med statuslinje øverst.
 - Live: <https://karmoyfiske.hallgeirolsen.com>
@@ -66,12 +68,12 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
   dagens dato og commit-tallet når du skriver** – ikke kopier overskriften over.
   Gjenbruk en overskrift bare når både dato og versjon fortsatt stemmer.
 
-- **Vanndata – kjør importen på nytt.** Endrer du fiskevann, forbud, soner,
-  grunneierlag eller kjøpesteder i konfigurasjonen øverst i
-  `scripts/hent-vann.mjs`, kjør `npm run vann:hent` og commit
+- **Vanndata – kjør importen på nytt.** Endrer du fiskevann eller forbud i
+  konfigurasjonen øverst i `scripts/hent-vann.mjs`, eller soner og kjøpesteder i
+  `public/kommune.js`, kjør `npm run vann:hent` og commit
   `public/data/seed.sql` sammen med endringen. Rediger aldri `seed.sql` for hånd.
-  Grunneierlag og kjøpesteder finnes også i `public/regler.js` (`GRUNNEIERLAG`,
-  `KJØPESTEDER`) – hold dem like.
+  Grunneierlag og kjøpesteder står bare i `public/kommune.js`; `regler.js` og importen
+  leser dem derfra.
 
 - **Brukerdata skal aldri røres av vanndata.** `seed.sql` dropper og lager bare
   `ferskvann`. Lager du en ny brukertabell: legg den i `BRUKERSKJEMA` og

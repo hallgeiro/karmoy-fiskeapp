@@ -44,6 +44,7 @@ Nettleser – kartet (index.html)
 ├── godkjenn.html/.js      Eierens godkjenningsside (nøkkelen ADMIN_NOKKEL)
 ├── topper.js              Topper og topptelling (tillegg, også i 3D; besøk i tabellen toppbesok)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
+├── kommune.js             Konfigurasjonen for kommunen: navn, område, soner, kjøpesteder, lenker (leses også av worker/ og scripts/)
 ├── arter.js, felles.js, nokler.js
 ├── db.js  ──postMessage──▶ db-worker.js
 │                            └── SQLite WASM (OPFS)  ← /data/seed.sql (vann)
