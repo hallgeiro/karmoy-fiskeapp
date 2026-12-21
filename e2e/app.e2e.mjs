@@ -390,15 +390,40 @@ test("ål vises som fredet", async ({ page }) => {
 	await expect(page.locator(".sesong-forbud")).toContainText("ikke lov å fiske etter ål");
 });
 
-test("Fisketider viser tabellen, været og årstiden", async ({ page }) => {
+test("Fisketider viser svaret først, og tabellen og været bak «Vis detaljer»", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
 	await page.click("#nav-fisketider");
+	// Én stor linje med det beste vinduet som ikke er over (i dag eller i morgen, etter klokka)
+	await expect(page.locator(".ft-svar-tittel")).toContainText(/^Best (i dag|resten av dagen|i morgen)/);
+	await expect(page.locator(".ft-svar-tid")).toHaveText(/^\d\d:\d\d til \d\d:\d\d$/);
+	await expect(page.locator("#fisketider")).toContainText("Årstiden");
+	// Tidslinja, døgnfiguren og tabellen er lukket til du ber om dem
+	await expect(page.locator(".ft-tabell")).toBeHidden();
+	await page.click(".ft-detaljer > summary");
 	await expect(page.locator(".ft-tabell tbody tr")).toHaveCount(3);
+	await expect(page.locator(".ft-tabell")).toBeVisible();
+	await expect(page.locator(".ft-svg")).toBeVisible();
 	// Med varsel står vinden og skydekket fra varselet i tabellen (uten varsel står det «–»)
 	await expect(page.locator(".ft-tabell tbody tr").first()).toContainText("Vind 6 m/s fra SV");
 	await expect(page.locator(".ft-v-beste")).toContainText(/★ \d\d:\d\d–\d\d:\d\d grålysning/);
-	await expect(page.locator("#fisketider")).toContainText("Årstiden");
+	// En annen dag i tabellen bytter døgnfiguren, og detaljene står åpne etterpå
+	await page.locator(".ft-tabell .ft-dag").nth(1).click();
+	await expect(page.locator(".ft-tabell tbody tr").nth(1)).toHaveClass(/valgt/);
+	await expect(page.locator(".ft-detaljer")).toHaveAttribute("open", "");
+});
+
+test("Fisketider: den nederste linja står over bunnmenyen når panelet er rullet helt ned", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#nav-fisketider");
+	await expect(page.locator(".ft-svar")).toBeVisible();
+	const kilde = page.locator("#fisketider .kilde");
+	await kilde.scrollIntoViewIfNeeded();
+	await page.locator("#fisketider").evaluate((panel) => (panel.scrollTop = panel.scrollHeight));
+	const linje = await kilde.boundingBox();
+	const meny = await page.locator(".bottom-nav").boundingBox();
+	expect(linje.y + linje.height).toBeLessThanOrEqual(meny.y);
 });
 
 test("Min logg teller en fangst som ligger i databasen", async ({ page }) => {

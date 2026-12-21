@@ -4,6 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.508):
+  Fisketider viser svaret først: én stor linje øverst med det beste vinduet som ikke er over, for
+  eksempel «Best i dag 08:49 til 10:52», med grunnen under. Er dagens beste over, står det «Best
+  resten av dagen», og er alt over i dag, gjelder linja i morgen. Under står de andre gode tidene
+  samme dag og det beste vinduet hver av de to neste dagene. Tidslinja, døgnfiguren, forklaringen og
+  tabellen for tre dager ligger nå bak «Vis detaljer». Guiden nederst forklarer den nye linja.
+
+  Panelet har fått en myk kant nederst som viser at det står mer under, så en avkuttet linje ikke
+  ser ut som om den ligger bak bunnmenyen.
+
 - **2026.12.21** (v1.0.506):
   Bare dokumentasjon: sesjonsnotatet er kortet ned fra over 1 000 til rundt 130 linjer. Eldre
   oppsummeringer ligger uendret i `docs/arkiv/sesjonsnotat-2026-12.md`.

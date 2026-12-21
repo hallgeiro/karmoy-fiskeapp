@@ -9,6 +9,23 @@ under «Start her neste sesjon» ved hver pause og slutt på økta, og hold opps
 oppdatert. Hold notatet kort: når en ny oppsummering skrives, flyttes alt eldre enn de to nyeste
 til `docs/arkiv/` (uendret, nyeste øverst).
 
+## Fra en parallell tråd 2026-12-21: Fisketider viser svaret først
+
+Laget i en egen tråd mens hovedøkta arbeidet med kartet og oppstarten (derfor ikke en full
+oppsummering, og ingenting er flyttet til arkivet her).
+
+- **Gjort (v1.0.508; PR-nummer og om den er live: se GitHub):** én stor linje øverst i Fisketider
+  med det beste vinduet som ikke er over (`besteNå` i `huggtabell.js`, `svarHtml` i
+  `fisketider.js`). Tidslinja, døgnfiguren og tabellen ligger bak «Vis detaljer». Myk kant nederst
+  i panelet.
+- **Funn:** «nederste linje bak bunnmenyen» var ikke en overlapping. Målt på 390 px sto siste linje
+  34 px over menyen når panelet var rullet helt ned. Det som så slik ut, var tekst som kuttes der
+  panelet ruller. `e2e/app.e2e.mjs` har nå en test som måler dette.
+- **Testet lokalt:** vitest og Playwright (mobil lys, bred mørk), skjermbilder med klokka satt til
+  07:30, 12:00 og 23:45. **Ikke testet:** telefon. **Ikke bekreftet av eieren:** noe av dette.
+- **Lærdom:** `page.clock.setFixedTime()` i Playwright gir skjermbilder av Fisketider på et valgt
+  klokkeslett uten å stoppe tidtakerne i appen.
+
 ## Start her neste sesjon: Oppsummering 2026-12-21 (natt: fem punkter til, runde 3)
 
 **Claude: si dette til Hallgeir først, kort.** Eieren sa ja til fem punkter til fra gjennomgangen

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { besteVinduer, byggDag, byggUke, godeTider, KALDT_BÅND_MIN, retningNavn, trykkForDag, trykkPerioder, vindPerioder, værSnitt } from "../public/huggtabell.js";
+import { besteNå, besteVinduer, byggDag, byggUke, godeTider, KALDT_BÅND_MIN, retningNavn, trykkForDag, trykkPerioder, vindPerioder, værSnitt } from "../public/huggtabell.js";
 
 const TIME = 3600000;
 const MIN = 60000;
@@ -221,5 +221,59 @@ describe("besteVinduer (Fisketider)", () => {
 		expect(uten.some((v) => v.ekstra)).toBe(false);
 		const medMåne = besteVinduer({ ...dag, trykk: null, vind: null, måne: { hoved: [{ type: "øvre", fra: 20 * TIME, til: 22 * TIME }] } });
 		expect(medMåne.map((v) => v.ekstra)).toEqual([true, true, false]);
+	});
+});
+
+describe("besteNå (svaret øverst i Fisketider)", () => {
+	const TIME = 3600000;
+	const DØGN = 24 * TIME;
+	/** En dag med grålysning 8–10 (fallende trykk, altså best) og skumring 14–16. */
+	const dag = (nr, ekstra = {}) => ({
+		tilstand: "normal",
+		gråLys: { fra: nr * DØGN + 8 * TIME, til: nr * DØGN + 10 * TIME },
+		skumring: { fra: nr * DØGN + 14 * TIME, til: nr * DØGN + 16 * TIME },
+		måne: { hoved: [] },
+		kaldtBånd: null,
+		trykk: [{ retning: "faller", fra: nr * DØGN, til: nr * DØGN + 9 * TIME, endring: -6 }],
+		vind: null,
+		...ekstra,
+	});
+	const dager = [dag(0), dag(1)];
+
+	it("før grålysningen: dagens beste, med skumringen som «også i dag»", () => {
+		const svar = besteNå(dager, 7 * TIME);
+		expect(svar.dag).toBe(dager[0]);
+		expect(svar.vindu.grunner).toEqual(["grålysning"]);
+		expect(svar.andre.map((v) => v.grunner[0])).toEqual(["skumring"]);
+		expect(svar.passert).toBeNull();
+	});
+
+	it("et vindu som pågår, er ikke over", () => {
+		expect(besteNå(dager, 9.5 * TIME).vindu.grunner).toEqual(["grålysning"]);
+	});
+
+	it("etter grålysningen: skumringen, og dagens beste følger med som passert", () => {
+		const svar = besteNå(dager, 12 * TIME);
+		expect(svar.vindu.grunner).toEqual(["skumring"]);
+		expect(svar.passert.grunner).toEqual(["grålysning"]);
+		expect(svar.andre).toEqual([]);
+	});
+
+	it("er det som står igjen like godt som det som er over, er ingenting passert", () => {
+		const like = [dag(0, { trykk: null })];
+		expect(besteNå(like, 12 * TIME).passert).toBeNull();
+	});
+
+	it("når alt er over i dag, gjelder svaret i morgen", () => {
+		const svar = besteNå(dager, 20 * TIME);
+		expect(svar.dag).toBe(dager[1]);
+		expect(svar.vindu.grunner).toEqual(["grålysning"]);
+		expect(svar.passert).toBeNull();
+	});
+
+	it("midnattssol og mørketid hoppes over, og uten vinduer er svaret null", () => {
+		expect(besteNå([dag(0, { tilstand: "midnattssol" }), dag(1)], 0).dag.gråLys.fra).toBe(DØGN + 8 * TIME);
+		expect(besteNå([dag(0, { tilstand: "mørketid" })], 0)).toBeNull();
+		expect(besteNå(dager, 3 * DØGN)).toBeNull();
 	});
 });
