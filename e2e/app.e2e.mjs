@@ -193,6 +193,34 @@ test("lag egen tur: et trykk like ved en topp gir «Gå til toppen», og en lagr
 	await expect(page.locator("#turliste-content [data-egen-tur]")).toHaveCount(1);
 });
 
+test("lag egen tur: punktene får navn etter nærmeste stedsnavn, og navnene følger med til 3D", async ({ page }) => {
+	// Falskt svar fra Kartverkets stedsnavn: «Vaulen» ligger 300 m nord for hvert punkt
+	await page.context().route(
+		(url) => url.hostname === "ws.geonorge.no",
+		(r) => {
+			const q = new URL(r.request().url()).searchParams;
+			const sted = { meterFraPunkt: 300, navneobjekttype: "Vann", stedstatus: "aktiv", representasjonspunkt: { nord: Number(q.get("nord")) + 0.0027, øst: Number(q.get("ost")) }, stedsnavn: [{ skrivemåte: "Vaulen", skrivemåtestatus: "godkjent og prioritert" }] };
+			r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ navn: [sted] }) });
+		},
+	);
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
+	await page.mouse.click(200, 300);
+	await page.mouse.click(260, 340);
+	await expect(page.locator("#gatur-boks")).toContainText("sør for Vaulen → sør for Vaulen", { timeout: 30000 });
+	// Stedet navnene kommer fra, står som etikett i kartet (én gang)
+	await expect(page.locator(".sted-etikett")).toHaveText("Vaulen");
+	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+	await expect(page.locator("#gatur-boks a[data-se-3d]")).toHaveAttribute("href", /%2Cs%25C3%25B8r%2520for%2520Vaulen~/);
+	await page.click("[data-gatur-lagre]");
+	await page.fill("#gatur-navn", "Vaulen rundt");
+	await page.click("[data-gatur-lagre-skjema] button[type=submit]");
+	await expect(page.locator("#sheet-content a[data-se-3d]").first()).toHaveAttribute("href", /&navn=Vaulen%20rundt&fly=1$/);
+	await expect(page.locator(".sted-etikett")).toHaveText("Vaulen");
+});
+
 test("lag egen tur: angre og fjern turen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);

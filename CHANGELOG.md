@@ -14,6 +14,17 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Sjøfiskeplassene viser nå alltid fiskene som nevnes der, med figurer slik som for ferskvann. Før
   kom de bare fram når «Sjøfiske fra land» var slått på.
 
+- **2026.12.21** (v1.0.400):
+  Punktene i «Lag egen tur» får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «Vaulen» eller
+  «sør for Strigvatnet», i stedet for «Punkt 1», «Punkt 2». Uten nett, eller når det ikke er noe navn
+  innen 500 meter, beholder punktet nummeret. Posisjonen til punktet sendes til Kartverket for å
+  finne navnet (står under «© Kilder»).
+
+  Stedsnavnene som brukes, står som små etiketter i kartet der stedene ligger, mens turen vises.
+  Kartet viser ikke alle navnene selv, så «sørøst for Buavassdalen» var vanskelig å forstå uten.
+
+  3D viser navnet på turen din og stedsnavnene øverst, ikke «Gåtur» og «Punkt → Punkt → Punkt».
+  Turer du har lagret før, får stedsnavn i 3D når du åpner dem.
 - **2026.12.21** (v1.0.401):
   Flytt til ny telefon: under «Backup» i Min logg kan du sende loggen og bildene til en ny telefon med
   en kode. Den gamle telefonen krypterer alt før det sendes og viser en kode på tolv tegn; på den nye

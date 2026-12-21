@@ -1215,6 +1215,20 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 /* ---------- Gåtur (gatur.js) ---------- */
 /* Turboksen ligger over ruteboksen når begge vises */
 .gatur-boks { z-index: 551; }
+/* Stedsnavnet et punkt i en egen tur er oppkalt etter, der stedet ligger */
+.sted-etikett span {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	padding: 1px 6px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--surface) 85%, transparent);
+	color: var(--text);
+	font-size: 0.78rem;
+	font-style: italic;
+	font-weight: 600;
+	white-space: nowrap;
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent);
+}
 .gatur-punkt span {
 	display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
 	background: #e2559f; color: #fff; border: 2px solid #fff; font: 700 13px/1 system-ui, sans-serif;
