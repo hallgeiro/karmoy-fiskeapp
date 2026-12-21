@@ -4,11 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.508):
+- **2026.12.21** (v1.0.512):
   Bare utviklingsverktøy, ingenting i appen er endret: `wrangler` er oppdatert fra 4.165 til 4.176,
   og dermed er de tre alvorlige sårbarhetene `npm audit` meldte (i `ws`, brukt av `miniflare`), borte.
   `typescript` er fjernet fra `package.json` fordi ingenting bruker det. `vite` står igjen: vitest
   krever at den er installert (uten den starter ikke testene).
+
+- **2026.12.21** (v1.0.508):
   Mindre trengsel i kartet: når hele Karmøy vises, er merkene for vannene små, så de ikke dekker
   hverandre. De vokser når du zoomer inn, og har full størrelse som før når du er nær. Vannet du har
   valgt, vises alltid i full størrelse.

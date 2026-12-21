@@ -41,7 +41,7 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [x] **B9. Eieren ser tallet på det som venter** (v1.0.504): knapp i kartet på enheten med nøkkelen, `GET /api/admin/venter-antall`. Ingen varsling utenfor appen (e-post eller push) er laget.
 - [x] **D1. Sesjonsnotatet kortet ned** (v1.0.506): 1 058 → rundt 130 linjer. De to nyeste
       oppsummeringene står igjen; resten ligger uendret i `docs/arkiv/sesjonsnotat-2026-12.md`.
-- [x] **S5. Utviklingsverktøyene oppdatert** (v1.0.508): `wrangler` 4.176 (`npm audit` melder ingen
+- [x] **S5. Utviklingsverktøyene oppdatert** (v1.0.512): `wrangler` 4.176 (`npm audit` melder ingen
       sårbarheter), `typescript` fjernet. `vite` står igjen fordi vitest krever den.
 
 ## Gjenstår, i anbefalt rekkefølge
