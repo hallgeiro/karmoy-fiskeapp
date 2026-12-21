@@ -94,10 +94,13 @@ const TURER = [
 		kilde: "eieren",
 		beskrivelse: "Strandvandring med frisk sjøluft langs vestkysten. Siste stykke går rett over sanddynene ned til Stavasanden.",
 		oppgitt: null,
-		// Eieren tegnet traseen ved Stavasanden (2026-12-21): fra hjørnet ved Stavavegen rett over dynene, ikke
-		// ned til veien og opp igjen. Punktene er lest av eierens skisse over flyfoto.
+		// Eieren tegnet traseen (2026-12-21): fra Boden på stien rett sør til Stavavegen, og fra hjørnet ved
+		// Stavavegen rett over dynene, ikke ned til veien og opp igjen. Punktene er lest av eierens skisser over flyfoto.
 		steder: [
 			{ navn: "Åkrasanden", type: "Strand" },
+			// Fra Boden rett sør på stien langs jordene til Stavavegen, ikke om Søre Liknesveg (eierens grønne strek)
+			{ via: [5.18849, 59.23702] },
+			{ via: [5.18858, 59.23351] },
 			{ via: [5.18538, 59.232] },
 			{ via: [5.18407, 59.23198], rett: true },
 			{ navn: "Stavasanden", type: "Strand", rett: true },
