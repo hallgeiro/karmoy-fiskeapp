@@ -7,7 +7,7 @@ import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
-import { RUTE_FARGE, RUTE_KANT, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
+import { RUTE_FARGE, RUTE_KANT, gangtidTekst, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { lagVeivalg } from "/veivalg.js";
 import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { visFisketider } from "/fisketider.js";
@@ -18,7 +18,7 @@ import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, l
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { TOPP_MIN_ZOOM, lagreVisTopper, lastTopper, toppInfoHtml, toppTekst, visTopperValgt } from "/topper.js";
-import { KOMMUNE_TURKART_WMS, TUR_KANT, TUR_MIN_ZOOM, lagreVisTurer, lastTurer, punkterFor, turFarge, turInfoHtml, turLenkerHtml, turNavn, visTurerValgt } from "/turer.js";
+import { TUR_FARGE, TUR_KANT, lastTurer, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn } from "/turer.js";
 import {
 	antallFor, erfaringerHtml, fangsterHtml, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -204,10 +204,7 @@ function initMap() {
 
 	// Mens du velger startsted for veien, er et trykk i kartet startstedet (ellers lukkes paneler)
 	map.on("click", (e) => vei.trykk(e.latlng) || gåturTrykk(e.latlng) || lukkAlt());
-	map.on("zoomend", () => {
-		visTurerEtterZoom();
-		visTopperEtterZoom();
-	});
+	map.on("zoomend", visTopperEtterZoom);
 }
 
 // ---------- Brukerens egne sonemerkinger ----------
@@ -349,7 +346,7 @@ function visTegnforklaring(vann) {
 	const antall = {};
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
 	const rader = statusRader(egne.size > 0);
-	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visSjø, antallSjø: sjøPlasser.length, visTurer, visTopper, antallTopper: topper.length });
+	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visSjø, antallSjø: sjøPlasser.length, visTopper, antallTopper: topper.length });
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
 	const ferskArter = artTelling(vann);
 	const sjøArter = visSjø ? artTelling(sjøPlasser.map((p) => ({ arter: arterVedPlassen(p) }))) : [];
@@ -367,7 +364,7 @@ function visTegnforklaring(vann) {
 
 $("#legend").addEventListener("click", (e) => {
 	if (e.target.closest("[data-sjo]")) return veksleSjø();
-	if (e.target.closest("[data-tur]")) return veksleTurer();
+	if (e.target.closest("[data-vis-turliste]")) return;
 	if (e.target.closest("[data-topp]")) return veksleTopper();
 	const rad = e.target.closest("[data-filter]");
 	const art = e.target.closest("[data-art]");
@@ -502,106 +499,69 @@ async function visRinger(v) {
 	planleggVak(v);
 }
 
-// ---------- Turstier (tillegg, se turer.js) ----------
-let visTurer = visTurerValgt();
+// ---------- Turer: turlista, Kartverkets ruter og dine egne (se turer.js) ----------
+// Kartet viser ingen turer før du velger en i turlista (eieren 2026-12-21); da tegnes bare den.
 let turData = null;
 let turLag = null;
+/** Den åpne turen: { del, nr } for en rute fra Kartverket, { egen: id } for din egen, eller null. */
 let valgtTur = null;
-/** Usynlig bred strek over hver sti, så den er lett å treffe med fingeren. */
-const TUR_TREFF_PX = 18;
-const TUR_BREDDE = 3;
-const TUR_VALGT_BREDDE = 5;
-/** Korte stier zoomes ikke lenger inn enn dette (Kartverkets kart blir uskarpt over zoom 17). */
+/** Radene i egne_turer, med `punkter` og `linje` lest fra JSON. */
+let egneTurer = [];
+const TUR_BREDDE = 5;
+/** Korte turer zoomes ikke lenger inn enn dette (Kartverkets kart blir uskarpt over zoom 17). */
 const TUR_MAKS_ZOOM = 16;
+/** Infoboksen for en tur er lav på mobil, så turen synes over den (se .sheet-tur i style.css). */
+const SHEET_TUR = "sheet-tur";
 
-/** Tegner turstiene i kartet etter `visTurer`; den valgte ruta (`valgtTur`) tegnes tykkere. */
-async function tegnTurer() {
+/** Tegner linjene ([lng, lat]) til den valgte turen; uten linjer er kartet fritt for turer. */
+function tegnTur(linjer) {
 	turLag?.remove();
 	turLag = null;
-	if (!visTurer) return;
-	turData ??= await lastTurer();
-	if (!turData) return toast("Turstiene hentes fra nettet. Prøv igjen når du har dekning.");
-	const valgte = new Set(valgtTur === null ? [] : turData.ruter.filter((r) => r.deler.includes(valgtTur) && (r.navn || r.deler.length === 1)).flatMap((r) => r.deler));
-	if (valgtTur !== null && !valgte.size) valgte.add(valgtTur);
-	// Kommunens turkart (bilder, hele Karmøy) under Kartverkets navngitte ruter
-	const deler = [
-		L.tileLayer.wms(KOMMUNE_TURKART_WMS, { layers: "Turstier", format: "image/png", transparent: true, version: "1.1.1", crossOrigin: true, className: "kommune-turkart", maxZoom: 19 }),
-	];
-	const navngitt = new Set(turData.ruter.filter((r) => r.navn).flatMap((r) => r.deler));
-	turData.deler.forEach((d, i) => {
-		const linje = d.linje.map(([lng, lat]) => [lat, lng]);
-		// Navngitte ruter i hver sin farge; stier uten navn tynnere. Med en rute valgt dempes resten.
-		const bredde = valgte.has(i) ? TUR_VALGT_BREDDE : navngitt.has(i) ? TUR_BREDDE : TUR_BREDDE - 1;
-		const dempet = valgte.size && !valgte.has(i) ? 0.45 : 1;
-		const farge = turFarge(turData, i);
-		// Stier uten navn står allerede i kommunens turkart; bare de navngitte rutene tegnes oppå
-		if (navngitt.has(i) || valgte.has(i)) {
-			deler.push(L.polyline(linje, { color: TUR_KANT, weight: bredde + 3, opacity: 0.85 * dempet, interactive: false }));
-			deler.push(L.polyline(linje, { color: farge, weight: bredde, opacity: dempet, interactive: false }));
-		}
-		deler.push(
-			L.polyline(linje, { color: farge, weight: TUR_TREFF_PX, opacity: 0, className: "tur-treff" })
-				.bindTooltip(turNavn(turData, i), { sticky: true })
-				.on("click", (e) => {
-					L.DomEvent.stopPropagation(e);
-					if (gåturTrykk(e.latlng)) return;
-					åpneTur(i);
-				}),
-		);
-	});
-	turLag = L.layerGroup(deler);
-	visTurerEtterZoom();
+	if (!linjer?.length) return;
+	const ll = linjer.map((l) => l.map(([lng, lat]) => [lat, lng]));
+	// Alle kantene først, så fargen: ellers dekker kanten til neste bit enden av forrige (stiplet)
+	turLag = L.layerGroup([
+		...ll.map((l) => L.polyline(l, { color: TUR_KANT, weight: TUR_BREDDE + 4, opacity: 0.9, interactive: false })),
+		...ll.map((l) => L.polyline(l, { color: TUR_FARGE, weight: TUR_BREDDE, interactive: false })),
+	]).addTo(map);
 }
 
-/** Turstiene vises først når du zoomer inn (eller når en sti er åpen), ellers er de bare rot. */
-function visTurerEtterZoom() {
-	if (!turLag) return;
-	const vis = map.getZoom() >= TUR_MIN_ZOOM || valgtTur !== null;
-	if (vis && !map.hasLayer(turLag)) turLag.addTo(map);
-	if (!vis && map.hasLayer(turLag)) turLag.remove();
-}
-
-/** Tegner turstiene uten utheving når en tursti ikke lenger er åpen. */
+/** Tar bort turen fra kartet når den ikke lenger er åpen. */
 function avvelgTur() {
+	$("#sheet").classList.remove(SHEET_TUR);
 	if (valgtTur === null) return;
 	valgtTur = null;
-	tegnTurer();
+	tegnTur(null);
 }
 
-async function veksleTurer() {
-	visTurer = !visTurer;
-	lagreVisTurer(visTurer);
-	if (!visTurer) valgtTur = null;
-	await tegnTurer();
-	visTegnforklaring(alleVann);
-	if (visTurer && map.getZoom() < TUR_MIN_ZOOM) toast("Zoom inn for å se turstiene.");
+async function lastEgneTurer() {
+	const rader = await query("SELECT * FROM egne_turer ORDER BY navn COLLATE NOCASE").catch(() => []);
+	egneTurer = rader.map((r) => ({ ...r, punkter: JSON.parse(r.punkter), linje: JSON.parse(r.linje) }));
 }
 
-/** Infoboksen for en tursti: rutene den hører til (Kartverket), lenker og «Se i 3D». */
-function åpneTur(i) {
+/** Fyller turlista: dine egne turer og Kartverkets navngitte ruter. */
+async function visTurliste() {
+	turData ??= await lastTurer();
+	await lastEgneTurer();
+	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer);
+}
+
+/** Klargjør infoboksen for en tur: lukker vann, topper og paneler. */
+function tømInfoboks() {
 	avvelgTopp();
 	åpentVann = null;
 	arkBilder.frigi();
-	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend"]) lukkPanel(panel);
+	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste"]) lukkPanel(panel);
 	const forrige = valgtId;
 	valgtId = null;
 	oppfrisk(forrige);
-	valgtTur = i;
-	tegnTurer();
-	const punkter = punkterFor(turData, i);
-	const midt = punkter[Math.floor(punkter.length / 2)];
-	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${midt[1]}&lon=${midt[0]}`;
-	$("#sheet-content").innerHTML = `
-		<h2><span class="prikk-tur" style="background:${turFarge(turData, i)}"></span>${esc(turNavn(turData, i))}</h2>
-		${turInfoHtml(turData, i)}
-		<div class="actions">
-			<a href="/3d.html?tur=${i}&amp;fly=1" data-se-3d>Fly stien i 3D</a>
-			<a href="/3d.html?tur=${i}" class="secondary" data-se-3d>Se i 3D</a>
-			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
-			${turLenkerHtml()}
-			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
-		</div>`;
+}
+
+/** Viser infoboksen for en tur (lav på mobil) og flytter kartet så hele turen synes over eller ved siden av den. */
+function visTurArk(html, punkter) {
+	$("#sheet-content").innerHTML = html;
 	const sheet = $("#sheet");
+	sheet.classList.add(SHEET_TUR);
 	sheet.hidden = false;
 	sheet.scrollTop = 0;
 	const bred = matchMedia("(min-width: 720px)").matches;
@@ -610,8 +570,98 @@ function åpneTur(i) {
 		// Infoboksen ligger til venstre på bred skjerm og nederst på mobil
 		bred ? { paddingTopLeft: [460, 60], paddingBottomRight: [60, 60], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 } : { paddingTopLeft: [30, 70], paddingBottomRight: [30, sheet.offsetHeight + 30], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 },
 	);
-	history.replaceState(null, "", `#tur-${i}`);
 }
+
+/** Åpner ruta som stibit nr. `i` hører til (ruta `nr` når den er valgt i lista) fra Kartverket. */
+function åpneTur(i, nr = -1) {
+	const n = ruteNr(turData, i, nr);
+	tømInfoboks();
+	valgtTur = { del: i, nr: n };
+	tegnTur(ruteDeler(turData, i, n).map((d) => turData.deler[d].linje));
+	const punkter = punkterFor(turData, i, n);
+	const midt = punkter[Math.floor(punkter.length / 2)];
+	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${midt[1]}&lon=${midt[0]}`;
+	// Ruta står i adressen når stibiten også hører til en annen rute
+	const egenRute = n >= 0 && n !== ruteNr(turData, i);
+	const til3d = `/3d.html?tur=${i}${egenRute ? `&amp;rute=${n}` : ""}`;
+	visTurArk(
+		`<h2><span class="prikk-tur"></span>${esc(turNavn(turData, i, n))}</h2>
+		${turInfoHtml(turData, i, n)}
+		<div class="actions">
+			<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+			<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
+			<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
+		</div>
+		${turKildeHtml(turData, norgeskart)}`,
+		punkter,
+	);
+	history.replaceState(null, "", `#tur-${i}${egenRute ? `-${n}` : ""}`);
+}
+
+/** Åpner en egen tur (egne_turer): navnet, lengden og 3D. */
+function åpneEgenTur(id) {
+	const t = egneTurer.find((x) => x.id === id);
+	if (!t) return;
+	tømInfoboks();
+	valgtTur = { egen: id };
+	tegnTur([t.linje]);
+	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}`;
+	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
+	visTurArk(
+		`<h2><span class="prikk-tur prikk-egen"></span>${esc(t.navn)}</h2>
+		<p class="tur-fakta">Ca. ${km} km · ${gangtidTekst(t.km)}</p>
+		<p class="muted">Din egen tur, lagret bare på denne enheten. ${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
+		<div class="actions">
+			<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+			<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
+			<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
+		</div>
+		<p class="muted">Gangveien er regnet ut fra Kartverkets kart; et forslag, ikke en merket rute. <button type="button" class="lenke-knapp" data-slett-egen-tur="${t.id}">Slett turen</button></p>`,
+		t.linje,
+	);
+	history.replaceState(null, "", location.pathname);
+}
+
+/** Lagrer gåturen som en egen tur med navnet `navn`, og åpner den. */
+async function lagreGåtur(navn) {
+	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann }) => ({ lng, lat, navn, id, vann }));
+	await run("INSERT INTO egne_turer (navn, punkter, linje, km) VALUES (?, ?, ?, ?)", [navn, JSON.stringify(punkter), JSON.stringify(gåtur.linje), gåtur.km]);
+	await merkEndret();
+	gåtur.avslutt();
+	await lastEgneTurer();
+	toast("Turen er lagret i Turer.");
+	const ny = egneTurer.reduce((a, b) => (b.id > a.id ? b : a));
+	åpneEgenTur(ny.id);
+}
+
+document.addEventListener("click", async (e) => {
+	if (e.target.closest("[data-vis-turliste]")) {
+		lukkAlt();
+		await visTurliste();
+		return åpnePanel("#turliste");
+	}
+	const rute = e.target.closest("[data-tur-rute]");
+	if (rute) return åpneTur(Number(rute.dataset.turDel ?? valgtTur?.del), Number(rute.dataset.turRute));
+	const egen = e.target.closest("[data-egen-tur]");
+	if (egen) return åpneEgenTur(Number(egen.dataset.egenTur));
+	if (e.target.closest("[data-ny-tur]")) {
+		lukkAlt();
+		vei.skjul();
+		return gåtur.start();
+	}
+	const slett = e.target.closest("[data-slett-egen-tur]");
+	if (!slett) return;
+	// To trykk, så turen ikke slettes ved et uhell
+	if (!slett.dataset.bekreft) {
+		slett.dataset.bekreft = "1";
+		slett.textContent = "Trykk igjen for å slette";
+		return;
+	}
+	await run("DELETE FROM egne_turer WHERE id = ?", [Number(slett.dataset.slettEgenTur)]);
+	await merkEndret();
+	lukkAlt();
+	toast("Turen er slettet.");
+});
 
 // ---------- Gåtur fra A til B (flyten i gatur.js, gangveien i gangvei.js) ----------
 let gåturLag = null;
@@ -679,9 +729,11 @@ function tegnGåtur() {
 				? "Regner ut gangveien …"
 				: gåturTekst(gåtur) ?? "Fant ingen gangvei.";
 	const uten = gåtur.etapper.some((e) => e === null) ? `<p class="rute-detalj">Fant ingen gangvei for en del av turen (stiplet). Vann og sjø kan være i veien; prøv et punkt til.</p>` : "";
+	const kanLagres = n > 1 && !gåtur.regner && gåtur.etapper.some(Boolean);
 	const knapper = [
 		n ? `<button type="button" data-gatur-angre>Angre</button>` : "",
 		n > 1 && !gåtur.regner ? `<a href="/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(gåtur.punkter))}&fly=1" data-se-3d>Fly turen i 3D</a>` : "",
+		kanLagres ? `<button type="button" data-gatur-lagre>Lagre som tur</button>` : "",
 		gåtur.aktiv ? `<button type="button" data-gatur-ferdig>Ferdig</button>` : `<button type="button" data-gatur-fortsett>Legg til</button>`,
 		`<button type="button" data-gatur-avslutt>Fjern turen</button>`,
 	].join("");
@@ -707,6 +759,28 @@ document.addEventListener("click", (e) => {
 		tegnGåtur();
 	}
 	if (e.target.closest("[data-gatur-avslutt]")) gåtur.avslutt();
+	if (e.target.closest("[data-gatur-lagre]")) visLagreGåtur();
+	if (e.target.closest("[data-gatur-lagre-avbryt]")) tegnGåtur();
+});
+
+const TURNAVN_MAKS = 80;
+/** Skjemaet for å lagre gåturen med et navn (forslag: første og siste punkt). */
+function visLagreGåtur() {
+	const første = gåtur.punkter[0].navn;
+	const siste = gåtur.punkter.at(-1).navn;
+	$("#gatur-boks").innerHTML = `<form class="gatur-lagre" data-gatur-lagre-skjema>
+		<label for="gatur-navn"><strong>Navn på turen</strong></label>
+		<input id="gatur-navn" name="navn" required maxlength="${TURNAVN_MAKS}" value="${esc(`${første} – ${siste}`)}" />
+		<p class="rute-detalj">Turen lagres bare på denne enheten og er med i backup. Du finner den i Turer.</p>
+		<div class="vei-knapper"><button type="submit">Lagre</button><button type="button" data-gatur-lagre-avbryt>Avbryt</button></div>
+	</form>`;
+	$("#gatur-navn").select();
+}
+document.addEventListener("submit", (e) => {
+	if (!e.target.closest("[data-gatur-lagre-skjema]")) return;
+	e.preventDefault();
+	const navn = e.target.navn.value.trim();
+	if (navn) lagreGåtur(navn);
 });
 
 // ---------- Sjøfiske fra land (tillegg, se sjofiske.js) ----------
@@ -768,7 +842,7 @@ function åpneSjø(p, fane = "info") {
 	avvelgTopp();
 	åpentVann = p;
 	arkBilder.frigi();
-	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend"]) lukkPanel(panel);
+	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste"]) lukkPanel(panel);
 	const forrige = valgtId;
 	valgtId = p.id;
 	oppfrisk(forrige);
@@ -870,7 +944,7 @@ function åpneTopp(t) {
 	avvelgTur();
 	åpentVann = null;
 	arkBilder.frigi();
-	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend"]) lukkPanel(panel);
+	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste"]) lukkPanel(panel);
 	const forrige = valgtId;
 	valgtId = null;
 	oppfrisk(forrige);
@@ -1053,6 +1127,7 @@ function veksle(sel) {
 		åpnePanel(sel);
 		if (sel === "#logg") visMinLogg();
 		if (sel === "#fisketider") visFisketider();
+		if (sel === "#turliste") visTurliste();
 		if (sel === "#regler") history.replaceState(null, "", "#regler");
 	} else {
 		lukkPanel(sel);
@@ -1066,6 +1141,7 @@ function lukkAlt() {
 	lukkPanel("#legend");
 	lukkPanel("#logg");
 	lukkPanel("#kilder");
+	lukkPanel("#turliste");
 	if (location.hash === "#regler") history.replaceState(null, "", location.pathname);
 }
 
@@ -1073,6 +1149,7 @@ $("#nav-fisketider").addEventListener("click", () => veksle("#fisketider"));
 $("#nav-regler").addEventListener("click", () => veksle("#regler"));
 $("#nav-legend").addEventListener("click", () => veksle("#legend"));
 $("#nav-logg").addEventListener("click", () => veksle("#logg"));
+$("#turer-knapp").addEventListener("click", () => veksle("#turliste"));
 // «© Kilder» ligger i knapperaden i vann-infoboksen og nederst i «Regler & kort»
 document.addEventListener("click", (e) => e.target.closest("[data-vis-kilder]") && veksle("#kilder"));
 // «Gode tider i dag» i infoboksen åpner Fisketider
@@ -1276,14 +1353,11 @@ async function init() {
 	oppdaterBackupVarsel();
 
 	await tegnSjø();
-	// Fra 3D («tilbake» fra en tursti): vis turstiene og åpne stien
-	const tur = location.hash.match(/^#tur-(\d+)$/);
-	if (tur && !visTurer) {
-		visTurer = true;
-		lagreVisTurer(true);
-	}
-	await tegnTurer();
-	if (tur && turData?.deler[Number(tur[1])]) åpneTur(Number(tur[1]));
+	// Fra 3D («tilbake» fra en tur): åpne turen; #turer åpner turlista
+	const tur = location.hash.match(/^#tur-(\d+)(?:-(\d+))?$/);
+	if (tur) turData ??= await lastTurer();
+	if (tur && turData?.deler[Number(tur[1])]) åpneTur(Number(tur[1]), tur[2] ? Number(tur[2]) : -1);
+	if (location.hash === "#turer") veksle("#turliste");
 	// Fra 3D eller Min logg: vis toppene og åpne toppen
 	const topp = location.hash.match(/^#topp-(t\d+)$/);
 	if (topp && !visTopper) {

@@ -22,16 +22,17 @@ function lastJSZip() {
 }
 
 /**
- * Lager en zip med fangster, erfaringer, egne sonemerkinger, toppbesøk, sesongmål, hele databasen og bildene,
+ * Lager en zip med fangster, erfaringer, egne sonemerkinger, toppbesøk, egne turer, sesongmål, hele databasen og bildene,
  * og laster den ned. `toast` viser hva som ble med.
  */
 export async function eksporterBackup({ toast }) {
 	const JSZip = await lastJSZip();
-	const [fangster, erfaringer, egneSoner, toppbesok, målRader, bilder, dbBytes] = await Promise.all([
+	const [fangster, erfaringer, egneSoner, toppbesok, egneTurer, målRader, bilder, dbBytes] = await Promise.all([
 		query("SELECT * FROM fangster ORDER BY id"),
 		query("SELECT * FROM erfaringer ORDER BY id"),
 		query("SELECT * FROM egne_soner ORDER BY vann_id"),
 		query("SELECT * FROM toppbesok ORDER BY id"),
+		query("SELECT * FROM egne_turer ORDER BY id"),
 		query("SELECT nokkel, verdi FROM meta WHERE nokkel GLOB 'maal:*'"),
 		alleBilder(),
 		eksporterDb(),
@@ -41,7 +42,7 @@ export async function eksporterBackup({ toast }) {
 	zip.file(
 		"fiskedagbok.json",
 		JSON.stringify(
-			{ app: "Karmøy Fiskevann", format: 3, eksportert: nå.toISOString(), fangster, erfaringer, egneSoner, toppbesok, mål: Object.fromEntries(målRader.map((r) => [r.nokkel.slice(5), r.verdi])) },
+			{ app: "Karmøy Fiskevann", format: 4, eksportert: nå.toISOString(), fangster, erfaringer, egneSoner, toppbesok, egneTurer, mål: Object.fromEntries(målRader.map((r) => [r.nokkel.slice(5), r.verdi])) },
 			null,
 			2,
 		),
@@ -54,7 +55,7 @@ export async function eksporterBackup({ toast }) {
 		[
 			"Backup av fiskedagboka fra Karmøy Fiskevann.",
 			"",
-			"fiskedagbok.json – fangster, erfaringer, egne sonemerkinger, toppbesøk og sesongmål (brukes ved gjenoppretting i appen)",
+			"fiskedagbok.json – fangster, erfaringer, egne sonemerkinger, toppbesøk, egne turer og sesongmål (brukes ved gjenoppretting i appen)",
 			"karmoy.sqlite3   – hele SQLite-databasen (kan åpnes med f.eks. DB Browser for SQLite)",
 			"bilder/          – bildene (JPEG)",
 			"",
@@ -70,18 +71,19 @@ export async function eksporterBackup({ toast }) {
 	await settMeta("sist_backup", new Date().toISOString());
 	await oppdaterBackupVarsel();
 	if (!$("#logg").hidden) await visMinLogg();
-	toast(`Backup laget: ${fangster.length} fangster, ${erfaringer.length} erfaringer, ${egneSoner.length} egne sonemerkinger, ${toppbesok.length} toppbesøk, ${bilder.length} bilder.`, 6000);
+	toast(`Backup laget: ${fangster.length} fangster, ${erfaringer.length} erfaringer, ${egneSoner.length} egne sonemerkinger, ${toppbesok.length} toppbesøk, ${egneTurer.length} egne turer, ${bilder.length} bilder.`, 6000);
 }
 
 const FANGST_KOL = ["id", "vann_id", "vann_navn", "dato", "art", "vekt_gram", "lengde_cm", "redskap", "vaer_vind", "lat", "lng", "bilde_filnavn", "notat", "opprettet"];
 const EGEN_SONE_KOL = ["vann_id", "sone", "kilde", "opprettet"];
 const TOPPBESØK_KOL = ["id", "topp_id", "topp_navn", "dato", "notat", "opprettet"];
+const EGEN_TUR_KOL = ["id", "navn", "punkter", "linje", "km", "opprettet"];
 const ERFARING_KOL = ["id", "vann_id", "vann_navn", "dato", "tittel", "tekst", "vindretning_tips", "bilde_filnavn", "opprettet"];
 const TRYGT_FILNAVN = /^[a-z0-9_-]+\.(jpe?g|png|webp)$/i;
 
 /**
  * Gjenoppretter fra en backup-zip (spør først). Tabeller som mangler i eldre backuper (egne
- * sonemerkinger, toppbesøk, sesongmål), beholdes. `påEndring` oppdaterer det som vises etterpå.
+ * sonemerkinger, toppbesøk, egne turer, sesongmål), beholdes. `påEndring` oppdaterer det som vises etterpå.
  */
 export async function importerBackup(fil, { toast, påEndring }) {
 	const JSZip = await lastJSZip();
@@ -94,16 +96,19 @@ export async function importerBackup(fil, { toast, påEndring }) {
 	const egneSoner = Array.isArray(data.egneSoner) ? data.egneSoner : null;
 	// Toppbesøk kom med format 3; eldre backuper har dem ikke, og da beholdes dagens besøk
 	const toppbesok = Array.isArray(data.toppbesok) ? data.toppbesok : null;
+	// Egne turer kom med format 4; eldre backuper har dem ikke, og da beholdes dagens turer
+	const egneTurer = Array.isArray(data.egneTurer) ? data.egneTurer : null;
 	// Sesongmål kom senere; eldre backuper har dem ikke, og da beholdes dagens mål
 	const mål = data.mål && typeof data.mål === "object" ? Object.entries(data.mål).filter(([år, v]) => /^\d{4}$/.test(år) && typeof v === "string") : null;
 	const [{ n }] = await query(
-		"SELECT (SELECT COUNT(*) FROM fangster) + (SELECT COUNT(*) FROM erfaringer)" + (egneSoner ? " + (SELECT COUNT(*) FROM egne_soner)" : "") + (toppbesok ? " + (SELECT COUNT(*) FROM toppbesok)" : "") + " AS n",
+		"SELECT (SELECT COUNT(*) FROM fangster) + (SELECT COUNT(*) FROM erfaringer)" + (egneSoner ? " + (SELECT COUNT(*) FROM egne_soner)" : "") + (toppbesok ? " + (SELECT COUNT(*) FROM toppbesok)" : "") + (egneTurer ? " + (SELECT COUNT(*) FROM egne_turer)" : "") + " AS n",
 	);
 	if (
 		!confirm(
 			`Gjenopprette ${data.fangster.length} fangster, ${data.erfaringer.length} erfaringer` +
 				(egneSoner ? `, ${egneSoner.length} egne sonemerkinger` : "") +
 				(toppbesok ? `, ${toppbesok.length} toppbesøk` : "") +
+				(egneTurer ? `, ${egneTurer.length} egne turer` : "") +
 				` fra ${visDato(data.eksportert?.slice(0, 10))}?` +
 				(n ? `\n\nDette erstatter de ${n} oppføringene som ligger på denne enheten nå.` : ""),
 		)
@@ -126,6 +131,7 @@ export async function importerBackup(fil, { toast, påEndring }) {
 		...data.erfaringer.map((r) => ins("erfaringer", ERFARING_KOL, r)),
 		...(egneSoner ? [{ sql: "DELETE FROM egne_soner" }, ...egneSoner.map((r) => ins("egne_soner", EGEN_SONE_KOL, r))] : []),
 		...(toppbesok ? [{ sql: "DELETE FROM toppbesok" }, ...toppbesok.map((r) => ins("toppbesok", TOPPBESØK_KOL, r))] : []),
+		...(egneTurer ? [{ sql: "DELETE FROM egne_turer" }, ...egneTurer.map((r) => ins("egne_turer", EGEN_TUR_KOL, r))] : []),
 		...(mål ? [{ sql: "DELETE FROM meta WHERE nokkel GLOB 'maal:*'" }, ...mål.map(([år, v]) => ({ sql: "INSERT INTO meta (nokkel, verdi) VALUES (?, ?)", bind: [`maal:${år}`, v] }))] : []),
 	]);
 	// Rydd bort bilder som ikke hører til den gjenopprettede loggen
@@ -136,7 +142,7 @@ export async function importerBackup(fil, { toast, påEndring }) {
 	await settMeta("sist_backup", nå);
 	await oppdaterBackupVarsel();
 	toast(
-		`Gjenopprettet ${data.fangster.length} fangster, ${data.erfaringer.length} erfaringer` + (egneSoner ? `, ${egneSoner.length} sonemerkinger` : "") + (toppbesok ? `, ${toppbesok.length} toppbesøk` : "") + ".",
+		`Gjenopprettet ${data.fangster.length} fangster, ${data.erfaringer.length} erfaringer` + (egneSoner ? `, ${egneSoner.length} sonemerkinger` : "") + (toppbesok ? `, ${toppbesok.length} toppbesøk` : "") + (egneTurer ? `, ${egneTurer.length} egne turer` : "") + ".",
 		6000,
 	);
 	await påEndring();

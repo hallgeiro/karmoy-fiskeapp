@@ -1,4 +1,4 @@
-// Tegnforklaringen: radene for vannstatus (filtre), tilleggene sjøfiske, turstier og topper, artsmenyen og
+// Tegnforklaringen: radene for vannstatus (filtre), tilleggene sjøfiske og topper, turlista, artsmenyen og
 // teksten «Viser X av Y vann». Flyttet fra app.js (plans/rydding.md, steg 4); app.js holder filtrene
 // og tegner kartet, her lages HTML-en og valgene lagres.
 
@@ -32,7 +32,7 @@ export function lagreSett(nøkkel, sett) {
 	}
 }
 
-/** Én rad som slår et tillegg av og på (sjøfiske, turstier, topper); ikke gjennomstreket når den er av. */
+/** Én rad som slår et tillegg av og på (sjøfiske, topper); ikke gjennomstreket når den er av. */
 function tilleggRad(klasse, data, på, pin, navn, info) {
 	return `<li class="${klasse}"><button type="button" ${data} aria-pressed="${på}">
 		<span class="pin ${pin}"></span>
@@ -44,7 +44,7 @@ function tilleggRad(klasse, data, på, pin, navn, info) {
  * Lista i tegnforklaringen: statusradene med antall vann (`antall` per rad-id), hjelpeteksten og
  * tilleggene. `skjulte` er radene som er skjult i kartet.
  */
-export function tegnforklaringHtml({ rader, antall, skjulte, visSjø, antallSjø, visTurer, visTopper = false, antallTopper = 0 }) {
+export function tegnforklaringHtml({ rader, antall, skjulte, visSjø, antallSjø, visTopper = false, antallTopper = 0 }) {
 	const status = rader
 		.map(
 			(r) => `<li><button type="button" data-filter="${r.id}" aria-pressed="${!skjulte.has(r.id)}">
@@ -53,12 +53,13 @@ export function tegnforklaringHtml({ rader, antall, skjulte, visSjø, antallSjø
 					<span class="filter-tegn" aria-hidden="true"></span></button></li>`,
 		)
 		.join("");
-	// Sjøfiske, turstier og topper er tillegg (av som standard), ikke filtre på vannene
+	// Sjøfiske og topper er tillegg (av som standard), ikke filtre på vannene
 	return (
 		status +
 		`<li class="legend-hint">Trykk på en rad for å skjule eller vise den på kartet.</li>` +
 		tilleggRad("legend-sjo", "data-sjo", visSjø, "pin-sjo", "Sjøfiske fra land", `Tillegg: kommunens sjøfiskeplasser${antallSjø ? ` (${antallSjø})` : ""}`) +
-		tilleggRad("legend-tur", "data-tur", visTurer, "pin-tur", "Turstier", "Tillegg: kommunens turkart og Kartverkets ruter (vises når du zoomer inn)") +
+		// Turer er ikke et lag i kartet: du velger én i turlista (eieren 2026-12-21)
+		`<li class="legend-tur"><button type="button" data-vis-turliste><span class="pin pin-tur"></span><span>Turer<small>Velg en tur i lista, eller lag din egen</small></span></button></li>` +
 		tilleggRad("legend-topp", "data-topp", visTopper, "pin-topp", "Topper og topptelling", `Tillegg: navngitte topper fra Kartverket${antallTopper ? ` (${antallTopper})` : ""}, merk dem du har vært på`)
 	);
 }

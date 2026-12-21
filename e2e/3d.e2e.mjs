@@ -64,11 +64,15 @@ test("3D viser rutevalget som er valgt i kartet og flyr veien", async ({ page })
 	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
 });
 
-test("3D viser en tursti fra kartet med navn og hele ruta", async ({ page }) => {
+test("3D viser en tur fra turlista med navn og hele ruta", async ({ page }) => {
 	await page.goto("/3d.html?tur=0");
-	await expect(page.locator("#vann-status")).toContainText("Merket sti", { timeout: 60000 });
+	await expect(page.locator("#vann-status")).toContainText("Merket tur", { timeout: 60000 });
 	await expect(page.locator("#vann-navn")).toHaveText("Fotvatnet rundt");
 	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#tur-0");
+	// En rute som deler stibiten med andre, valgt i lista
+	await page.goto("/3d.html?tur=236&rute=6");
+	await expect(page.locator("#vann-navn")).toHaveText("Per Evan stien", { timeout: 60000 });
+	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#tur-236-6");
 });
 
 test("3D viser en topp fra kartet med navn og høyde", async ({ page }) => {
