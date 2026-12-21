@@ -9,10 +9,12 @@
  * kildetabellen i DESIGN.md.
  */
 
+import { SERVER_TIDEVANN_OMRÅDE, VÆRPUNKT } from "../public/kommune.js";
+
 // ---------- Oppsett ----------
 
-/** Ett punkt midt på Karmøy, som i public/varsel.js (STED). */
-const VÆR_STED = { lat: 59.27, lng: 5.28 };
+/** Ett punkt midt i kommunen, det samme som appen bruker (STED i public/varsel.js). */
+const VÆR_STED = VÆRPUNKT;
 const VÆR_URL = "https://api.open-meteo.com/v1/forecast";
 /** I dag og de to neste dagene, og i går for trykkendringer (samme spørring som appen brukte). */
 const VÆR_SPØRRING = { hourly: "surface_pressure,temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation", wind_speed_unit: "ms", timezone: "auto", timeformat: "unixtime", past_days: "1", forecast_days: "3" };
@@ -26,8 +28,8 @@ const DØGN_MS = 24 * 3600 * 1000;
 /** Fra i går til tre døgn fram (hele døgn i UTC), så i dag og i morgen alltid er med. */
 const TIDEVANN_FØR_DØGN = 1;
 const TIDEVANN_ETTER_DØGN = 3;
-/** Karmøy med margin; tidevann for andre steder hentes ikke. */
-const OMRÅDE = { vest: 4.5, sør: 58.9, øst: 6.0, nord: 59.7 };
+/** Kommunen med margin (kommune.js); tidevann for andre steder hentes ikke. */
+const OMRÅDE = SERVER_TIDEVANN_OMRÅDE;
 /** Posisjonen rundes til to desimaler (om lag 1 km), så plasser nær hverandre deler svar. */
 const POSISJON_DESIMALER = 2;
 

@@ -7,11 +7,12 @@
 import { artSvg } from "./arter.js";
 import { MELDT_KILDE, meldteArter, meldtMerke, sammeArt } from "./deling.js";
 import { esc } from "./felles.js";
+import { KILDER } from "./kommune.js";
 
 // ---------- Kilder ----------
 export const SJØ_KILDER = {
-	fiskekart: "https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf",
-	kommunen: "https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/",
+	fiskekart: KILDER.fiskekart,
+	kommunen: KILDER.fritidsfiske,
 	minstemål: "https://www.fiskeridir.no/fritidsfiske/minstemaal",
 	fritidsfiske: "https://www.fiskeridir.no/fritidsfiske",
 };

@@ -20,6 +20,32 @@ vist når «Sjøfiske fra land» var på (`medArter`); nå vises de alltid. PR #
 
 **Testet:** vitest og Playwright grønne, Chromium 320, 390 og 1400 px lys uten konsollfeil; fire knapper
 får plass på én linje på 320 px. **Ikke testet:** telefon og iPad. **Ikke bekreftet av eieren.**
+## Start her neste sesjon: Oppsummering 2026-12-21 (konfigurasjonsfil og veiledning for ny kommune)
+
+**Gren `claude/project-thread-97pw6q`, v1.0.426, PR #135** (om den er slått sammen: se GitHub). Eieren
+2026-12-21: «Håper at alt dette blir dokumentert skikkelig slik at det kan gjenbrukes i en eventuell
+annen kommune», og så: «Slå sammen i en konfigurasjonsfil, dokumenter alt godt».
+- **`public/kommune.js` (ny):** navn, kommunenummer, kartområde, startutsnitt, værpunkt, områdene i
+  serverdelen, importboksen, soner, kjøpesteder, grunneierlag, kommunens lenker og stikartet.
+  Leses av `felles.js`, `app.js`, `3d.js`, `varsel.js`, `regler.js`, `sjofiske.js`, `turer.js`,
+  `veivalg.js`, `merker.js`, `backup.js`, `worker/*.js` og de fire dataskriptene. De gamle navnene
+  (`KARMØY_OMRÅDE`, `STED`, `KJØPESTEDER`, `TUR_KILDER` …) finnes fortsatt og peker dit, så andre
+  økter som bruker dem, ikke får konflikt.
+- **Kjøpesteder og grunneierlag står nå bare ett sted.** Før sto de både i `regler.js` og i
+  `hent-vann.mjs`.
+- **Ny fil [ny-kommune.md](ny-kommune.md):** kilder og lisenser, skriptene bak hver datafil,
+  tabell over `kommune.js`, det som fortsatt står andre steder, Cloudflare (Worker, D1,
+  hurtigbuffer, `ADMIN_NOKKEL`, Esri-nøklene), godkjenningssiden og erfaringene fra haugalandet-fiskeapp.
+- **Testet:** vitest 230 (6 nye i `test/kommune.spec.mjs`), Playwright 76, Chromium 390 px og 1400 px
+  i lyst tema med «Regler & kort» åpen, ingen konsollfeil. Verdiene skriptene og Workeren bruker, er
+  sammenlignet før og etter og er like (boksen skrives nå `5` i stedet for `5.0`, samme tall).
+- **Ikke testet:** dataskriptene er ikke kjørt mot nett etter endringen, og `seed.sql` er ikke laget
+  på nytt (ingen verdier er endret). Ikke prøvd med tomme soner eller `STIKART_WMS = null`. Ikke
+  testet på telefon. Oppskriften i veiledningen er ikke prøvd fra start til slutt.
+- **Ikke flyttet, med vilje:** `CHECK (sone IN …)` i `db-worker.js` (brukerskjema), vannlistene i
+  `hent-vann.mjs`, turforslagene, sjøfiskeskriptet (Python), faste tekster i HTML og manifest.
+- **Lærdom:** nye Karmøy-spesifikke verdier skal i `kommune.js` (regel øverst i CLAUDE.md).
+  `kommune.js` må være uten importer, ellers kan ikke Node og Workeren lese den.
 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (stedsnavn på punktene i egne turer)
 
@@ -76,6 +102,9 @@ nærmeste vinner.
 fiskekort, forbud og ukjent fiskerett under, og «Sjøfiske fra land». Artsmenyen viser bare artene for
 valgene som er på. Fanen «Kart» er fjernet (eieren valgte «Fjern fanen Kart» 2026-12-21), og «Topper og
 topptelling» ligger øverst i turlista (`#turliste-valg`). v1.0.371; PR-nummer og om den er live: se GitHub.
+
+**Tillegg:** PR #128 er slått sammen og live som v1.0.372 (ikonet ble en fisk, eieren). Artsmenyen heter
+«Arter sjø», «Arter ferskvann» eller «Alle arter» etter valget (`artMenyTittel`, v1.0.420, eieren).
 
 **Testet:** vitest og Playwright grønne, Chromium 390 px og 1400 px lys uten konsollfeil (med testenes
 falske kartbilder). **Ikke testet:** telefon og iPad, mørkt tema bare gjennom Playwright-testene.
