@@ -11,6 +11,11 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   lengden appen fant og lengden kilden oppgir.
 
   På mobil får hele turen nå plass over infoboksen (menyen nederst ble ikke regnet med før).
+- **2026.12.21** (v1.0.301):
+  Saltvannsartene vises nå i «Fiskearter» i kartfanen når «Sjøfiske fra land» er på: lyr, sei,
+  leppefisk, flyndre, sjøørret, torsk, makrell, laks, steinbit og horngjel, under egen overskrift med
+  antall plasser. Velger du en art, viser kartet bare sjøplassene der kommunens tekst nevner den (og
+  bare vann med valgte ferskvannsarter). Er sjøfiske av, påvirker en valgt sjøart ikke ferskvannene.
 
 - **2026.12.21** (v1.0.297):
   Turene er ryddet opp. Kartet viser ingen turer før du velger en: trykk «Turer» (veiskiltet til høyre,

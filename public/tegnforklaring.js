@@ -71,14 +71,22 @@ export function artTelling(vann) {
 	return [...perArt].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], "nb"));
 }
 
-/** Artsmenyen: én knapp per art med tegning og antall vann. */
-export function artListeHtml(arter, valgte) {
-	return arter
-		.map(
-			([a, n]) => `<button type="button" data-art="${esc(a)}" aria-pressed="${valgte.has(a)}">
-				${artSvg(a, 40)}<span>${esc(a)}<small>(${n})</small></span><span class="filter-tegn" aria-hidden="true"></span></button>`,
-		)
-		.join("");
+/** Én knapp i artsmenyen med tegning og antall steder. */
+function artKnapp([a, n], valgte) {
+	return `<button type="button" data-art="${esc(a)}" aria-pressed="${valgte.has(a)}">
+				${artSvg(a, 40)}<span>${esc(a)}<small>(${n})</small></span><span class="filter-tegn" aria-hidden="true"></span></button>`;
+}
+
+/**
+ * Artsmenyen: én knapp per art med tegning og antall vann. Med `sjøArter` (når «Sjøfiske fra land»
+ * er på) kommer fisken kommunens tekst nevner ved sjøplassene etter ferskvannsartene, under egne
+ * overskrifter, med antall plasser.
+ */
+export function artListeHtml(arter, valgte, sjøArter = []) {
+	const fersk = arter.map((art) => artKnapp(art, valgte)).join("");
+	if (!sjøArter.length) return fersk;
+	return `<h3 class="art-gruppe">Ferskvann <small>(antall vann)</small></h3>${fersk}
+		<h3 class="art-gruppe">Sjøfiske fra land <small>(antall plasser)</small></h3>${sjøArter.map((art) => artKnapp(art, valgte)).join("")}`;
 }
 
 /** Teksten på artsmenyen: «Alle», én eller to arter, eller «3 valgt». */
@@ -87,7 +95,12 @@ export function artSammendrag(valgte) {
 	return valgte.size <= 2 ? [...valgte].join(", ") : `${valgte.size} valgt`;
 }
 
-/** «Viser X av Y vann» med «Vis alle» når et filter er på. */
-export function filterStatusHtml(synlige, totalt, medArter) {
-	return `Viser ${synlige} av ${totalt} vann${medArter ? " (vann uten kjente arter skjules)" : ""}. <button type="button" class="lenke-knapp" data-filter-alle>Vis alle</button>`;
+/**
+ * «Viser X av Y vann» med «Vis alle» når et filter er på. Med `sjø` ({ synlige, totalt }) og artsfilter
+ * står også sjøplassene der (artsfilteret gjelder dem; statusradene gjelder bare vannene).
+ */
+export function filterStatusHtml(synlige, totalt, medArter, sjø = null) {
+	const vann = `${synlige} av ${totalt} vann`;
+	const tekst = medArter && sjø ? `${vann} og ${sjø.synlige} av ${sjø.totalt} sjøplasser (steder uten kjente arter skjules)` : `${vann}${medArter ? " (vann uten kjente arter skjules)" : ""}`;
+	return `Viser ${tekst}. <button type="button" class="lenke-knapp" data-filter-alle>Vis alle</button>`;
 }

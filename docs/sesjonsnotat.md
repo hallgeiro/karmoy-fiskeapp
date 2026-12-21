@@ -32,6 +32,14 @@ som er forskjøvet av slide-up-animasjonen). Stedsnavn av typen «… i sjø» k
 gangveien (finner ikke land). komoot.com og dnt.no er stengt fra skyøkta; den innebygde nettleseren
 på eierens maskin kunne lese dnt.no. Leaflet-linjer med kant: tegn alle kantene før fargen, ellers
 blir lange turer stiplet der bitene møtes.
+## Start her neste sesjon: Oppsummering 2026-12-21 (sjøarter i artsmenyen)
+
+**Claude: si dette til Hallgeir først, kort.** Eieren: «Saltvannsartene viser ikke i kartfanen når jeg
+velger sjøfiske». Artsmenyen («Fiskearter» i Kart/Tegnforklaring) hadde bare ferskvannsarter. Nå får
+sjøartene (fra `arterVedPlassen`, kommunens tekst) egen overskrift når sjøfiske er på, og filteret
+skjuler sjøplasser uten valgt art (`brukSjøFilter`, `aktiveArter` i `public/app.js`). Gren
+`claude/project-thread-dcb8d9`, v1.0.301 (PR #113). Testet i Chromium (390 px og bred skjerm, lyst tema).
+**Ikke bekreftet av eieren, ikke testet på iPad eller telefon.**
 
 ## Tidligere: Oppsummering 2026-12-18 kveld (slutt på tur- og toppøkta)
 
