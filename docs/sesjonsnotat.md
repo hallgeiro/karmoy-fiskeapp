@@ -8,7 +8,15 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (fangstrapporter og varsler)
+## Start her neste sesjon: Oppsummering 2026-12-21 (rettinger fra brukerne)
+
+**Live:** fangstrapporter og varsler (PR #115, v1.0.330). Godkjenningssiden virker (bekreftet av eieren).
+**Gren `claude/project-thread-h36xe3`, v331:** «Meld feil eller mangel» i infoboksen (`/api/retting`,
+`/api/rettinger`), godkjenning på `/godkjenn.html`, boksen «Rettet av brukere». Testet: vitest 179,
+Playwright for deling, Chromium 390 px og bred lys. Ikke testet på telefon. Neste: D statistikk for
+eieren (plans/serverdel-videre.md).
+
+## Tidligere 2026-12-21: fangstrapporter og varsler
 
 **Live:** serverdelen (PR #114, v1.0.307): `/api/arter` svarer, D1-tabellene er laget, `/api/admin/*`
 svarer 401 uten riktig nøkkel. Eieren har lagt inn `ADMIN_NOKKEL` (2026-12-21). **Bekreftet av eieren:**

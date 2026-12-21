@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v331):
+  Meld feil eller mangel: nederst under «Info» for et vann eller en sjøplass kan du skrive hva som er
+  feil eller mangler (navn, arter, parkering og adkomst, fiskekortsone eller annet). Appens eier leser
+  og godkjenner rettingen før den vises for alle, i en egen boks merket «Rettet av brukere» ved siden
+  av kommunens tekst. Ikke skriv navn eller telefonnummer.
+
 - **2026.12.21** (v1.0.329):
   Fangstrapporter og varsler om forhold. Avkrysningen i loggskjemaet heter nå «Del fangsten med andre»
   og gjelder alle arter i lista: bare art, sted og dag sendes, og infoboksen viser «Fått her siste 7

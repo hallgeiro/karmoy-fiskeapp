@@ -42,6 +42,16 @@ function artKort(a) {
 		${knapper(`data-type="art" data-sted="${esc(a.sted)}" data-art="${esc(a.art)}"`)}</div>`;
 }
 
+const RETTINGSFELT = { navn: "Navn", arter: "Arter", adkomst: "Parkering og adkomst", sone: "Fiskekortsone eller fiskerett", annet: "Annet" };
+
+function rettingKort(r) {
+	return `<div class="kort"><h3>${esc(RETTINGSFELT[r.felt] ?? r.felt)} – ${esc(r.stedsnavn)}</h3>
+		<p>${esc(r.tekst)}</p>
+		<p class="muted">Meldt ${esc(visDato(r.mottatt.slice(0, 10)))}.
+		<a href="/#${r.sted.startsWith("sjo-") ? esc(r.sted) : `vann-${esc(r.sted)}`}" target="_blank" rel="noopener">Se stedet</a></p>
+		${knapper(`data-type="retting" data-id="${r.id}"`)}</div>`;
+}
+
 function turKort(t, i) {
 	return `<div class="kort"><h3>${esc(t.navn)}</h3>
 		<p class="muted">${t.km.toLocaleString("nb", { maximumFractionDigits: 1 })} km, ${t.punkter.length} punkter: ${esc(t.punkter.map((p) => p.navn).join(" – "))}. Meldt ${esc(visDato(t.dato))}.</p>
@@ -76,6 +86,7 @@ async function last() {
 	visStatus("");
 	for (const m of kart.splice(0)) m.remove();
 	$("#arter").innerHTML = data.arter.length ? data.arter.map(artKort).join("") : `<p class="muted">Ingen arter venter.</p>`;
+	$("#rettinger").innerHTML = data.rettinger.length ? data.rettinger.map(rettingKort).join("") : `<p class="muted">Ingen rettinger venter.</p>`;
 	$("#turer").innerHTML = data.turer.length ? data.turer.map(turKort).join("") : `<p class="muted">Ingen turer venter.</p>`;
 	data.turer.forEach((t, i) => tegnTurkart($(`[data-turkart="${i}"]`), t));
 	const slett = (type, id, tekst) => `<button type="button" class="lenkeknapp" data-slett data-type="${type}" data-id="${id}">${tekst}</button>`;
@@ -87,7 +98,7 @@ async function last() {
 		: `<li class="muted">Ingen ennå.</li>`;
 	$("#vurderte").innerHTML = data.vurderte.length
 		? data.vurderte
-				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${v.type === "tur" ? "tur" : "art"}: ${esc(v.navn)}
+				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${{ tur: "tur", art: "art", retting: "retting" }[v.type] ?? esc(v.type)}: ${esc(v.navn)}
 				<small class="muted">${esc(visDato(v.vurdert?.slice(0, 10)))}</small>
 				<button type="button" class="lenkeknapp" data-angre data-type="${v.type}" data-nokkel="${esc(v.id)}">${v.status === "godkjent" ? "Skjul igjen" : "Angre"}</button></li>`)
 				.join("")
@@ -119,7 +130,7 @@ document.addEventListener("click", (e) => {
 	if (angre) {
 		const { type, nokkel } = angre.dataset;
 		// «Skjul igjen» og «Angre» sender saken tilbake til «venter»
-		if (type === "tur") return vurder({ type, id: Number(nokkel), status: "venter" });
+		if (type !== "art") return vurder({ type, id: Number(nokkel), status: "venter" });
 		const [sted, art] = nokkel.split("|");
 		return vurder({ type, sted, art, status: "venter" });
 	}

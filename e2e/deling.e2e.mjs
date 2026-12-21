@@ -95,3 +95,25 @@ test("infoboksen viser varsler og fangstrapport, og forhold kan meldes", async (
 	await expect.poll(() => meldt.length).toBe(1);
 	expect(meldt[0].varsel).toEqual({ sted: AKSNES, stedsnavn: "Aksnesvatnet", type: "is" });
 });
+
+test("godkjente rettinger vises merket, og feil kan meldes fra infoboksen", async ({ page }) => {
+	await page.route("**/api/rettinger", (r) => r.fulfill({ json: { steder: { [AKSNES]: [{ id: 1, felt: "adkomst", tekst: "Bommen er stengt om vinteren.", dato: "2026-12-20" }] } } }));
+	await page.route("**/api/retting", (r) => {
+		meldt.push({ retting: r.request().postDataJSON() });
+		return r.fulfill({ status: 201, json: { ok: true, status: "venter" } });
+	});
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect.poll(() => page.evaluate(() => localStorage.getItem("fellesRettinger"))).toContain("Bommen");
+	await page.goto(`/#vann-${AKSNES}`);
+	await page.reload();
+	const blokk = page.locator("[data-rettinger]");
+	await expect(blokk.locator(".rettinger-boks")).toContainText("Parkering og adkomst: Bommen er stengt om vinteren.");
+	await expect(blokk.locator(".rettinger-boks")).toContainText("ikke kommunens opplysninger");
+	await blokk.locator("summary").click();
+	await blokk.locator("[name=retting_felt]").selectOption("arter");
+	await blokk.locator("[name=retting_tekst]").fill("Det er også gjedde her.");
+	await blokk.locator("[data-send-retting]").click();
+	await expect.poll(() => meldt.length).toBe(1);
+	expect(meldt[0].retting).toEqual({ sted: AKSNES, stedsnavn: "Aksnesvatnet", felt: "arter", tekst: "Det er også gjedde her." });
+});

@@ -2,7 +2,7 @@
 // et sted, varsler om forhold (is, vannstand, sti, parkering) og turer du har laget. Bare det du selv velger å dele, sendes til serverdelen
 // (worker/index.js); eieren godkjenner før noe vises for andre. Resten av loggen blir på enheten.
 import { silhuettNøkkel } from "./arter.js";
-import { esc } from "./felles.js";
+import { esc, visDato } from "./felles.js";
 
 // ---------- Oppsett ----------
 
@@ -11,6 +11,8 @@ const API = "/api";
 const ARTER_LAGER = "fellesArter";
 /** Fangstrapporter og varsler (siste henting); vises bare når de er ferske nok. */
 const NÅ_LAGER = "fellesNaa";
+/** Godkjente rettinger (siste henting). */
+const RETTINGER_LAGER = "fellesRettinger";
 /** Artsmeldinger som ikke er sendt ennå (uten nett). */
 const KØ_LAGER = "delingsKø";
 const MAKS_KØ = 100;
@@ -215,6 +217,62 @@ export async function meldVarsel({ sted, stedsnavn, type }) {
 	}
 }
 
+// ---------- Rettinger av vann og plasser ----------
+
+/** Hva en retting kan gjelde; samme nøkler som RETTINGSFELT i worker/index.js. */
+export const RETTINGSFELT = {
+	navn: "Navn",
+	arter: "Arter",
+	adkomst: "Parkering og adkomst",
+	sone: "Fiskekortsone eller fiskerett",
+	annet: "Annet",
+};
+const MAKS_RETTING = 500;
+
+let fellesRettinger = les(RETTINGER_LAGER, { steder: {} }).steder ?? {};
+
+/** Henter godkjente rettinger. Feiler stille uten nett; da brukes forrige kopi. */
+export async function hentRettinger() {
+	try {
+		const { ok, data } = await api("/rettinger");
+		if (!ok || typeof data?.steder !== "object") return false;
+		fellesRettinger = data.steder;
+		skriv(RETTINGER_LAGER, data);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Godkjente rettinger for et sted, og et skjema for å melde feil eller mangel. Rettingene står i en
+ * egen boks merket «Rettet av brukere», ved siden av kildens tekst (regelen «ikke gjett data»).
+ */
+export function rettingerHtml(stedId) {
+	const godkjente = fellesRettinger[stedId] ?? [];
+	const boks = godkjente.length
+		? `<div class="rettinger-boks"><strong>Rettet av brukere</strong> <small class="muted">godkjent av appens eier – ikke kommunens opplysninger</small>
+			<ul>${godkjente.map((r) => `<li><b>${esc(RETTINGSFELT[r.felt] ?? r.felt)}:</b> ${esc(r.tekst)} <small class="muted">${esc(visDato(r.dato))}</small></li>`).join("")}</ul></div>`
+		: "";
+	return `${boks}<details class="meld-retting"><summary>Meld feil eller mangel her …</summary>
+		<p class="muted">Appens eier leser alle rettinger og godkjenner dem før de vises for andre. Ikke skriv navn eller telefonnummer.</p>
+		<label class="felt">Gjelder <select name="retting_felt">${Object.entries(RETTINGSFELT).map(([k, navn]) => `<option value="${k}">${esc(navn)}</option>`).join("")}</select></label>
+		<label class="felt">Hva er feil, eller hva mangler? <textarea name="retting_tekst" rows="3" maxlength="${MAKS_RETTING}"></textarea></label>
+		<button type="button" class="secondary" data-send-retting>Send rettingen</button></details>`;
+}
+
+/** Sender en retting. Krever nett. */
+export async function meldRetting({ sted, stedsnavn, felt, tekst }) {
+	if (!String(tekst ?? "").trim()) return { ok: false, melding: "Skriv hva som er feil eller mangler." };
+	try {
+		const { ok, data } = await api("/retting", { method: "POST", body: JSON.stringify({ sted, stedsnavn, felt, tekst }) });
+		if (!ok) return { ok: false, melding: data?.feil ?? "Rettingen ble ikke sendt." };
+		return { ok: true, melding: "Takk! Rettingen vises når appens eier har godkjent den." };
+	} catch {
+		return { ok: false, melding: "Fikk ikke kontakt med serveren. Prøv igjen når du har nett." };
+	}
+}
+
 // ---------- Turer ----------
 
 /**
@@ -251,8 +309,8 @@ export async function hentFellesTurer() {
 export function startDeling(påNyeArter = () => {}) {
 	const oppdater = async () => {
 		if (iKø()) await sendKø();
-		const [arter, nå] = await Promise.all([hentFellesArter(), hentNå()]);
-		if (arter || nå) påNyeArter();
+		const [arter, nå, rettinger] = await Promise.all([hentFellesArter(), hentNå(), hentRettinger()]);
+		if (arter || nå || rettinger) påNyeArter();
 	};
 	addEventListener("online", oppdater);
 	return oppdater();

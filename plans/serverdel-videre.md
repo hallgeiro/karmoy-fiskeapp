@@ -20,7 +20,7 @@ uten nett; alt her er tillegg.
   annet hinder. Ingen fritekst. Vises med en gang (eieren 2026-12-21) og forsvinner etter 3 dager
   (is: 7). Merke i kartet og øverst i infoboksen. Eieren kan skjule på godkjenningssiden.
 
-## C. Rettinger av vann og plasser
+## C. Rettinger av vann og plasser – GJORT (v331)
 - «Meld feil» i infoboksen: navn, arter, adkomst/parkering eller fiskekortsone (erstatter etter hvert
   «Merk som del av fiskekortsone», som i dag bare er din egen merking). Fritekst er lov her, siden
   eieren godkjenner. Godkjente rettinger vises merket «Rettet av brukere» til de er tatt inn i
@@ -47,5 +47,6 @@ uten nett; alt her er tillegg.
 - Private fiskeplasser forlater telefonen bare kryptert, og bare når brukeren velger det.
 
 ## Spørsmål til eieren underveis
-- C: Skal rettinger av fiskekortsone vises for alle før de er bekreftet av kommunen?
+- C: Rettinger av fiskekortsone vises når eieren har godkjent dem, alltid merket «Rettet av brukere».
+  «Merk som del av fiskekortsone» er fortsatt bare din egen merking.
 - H: R2-bøtte trengs (lages i Cloudflare-kontoen).

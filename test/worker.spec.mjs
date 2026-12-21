@@ -134,6 +134,25 @@ describe("varsler om forhold", () => {
 	});
 });
 
+describe("rettinger", () => {
+	const RETT = { sted: "s123643", stedsnavn: "Aksnesvatnet", felt: "adkomst", tekst: "Bommen ved\nparkeringen er stengt <b>" };
+	it("vises først når eieren har godkjent dem, uten HTML", async () => {
+		const env = lagEnv();
+		expect((await kall(env, "POST", "/api/retting", RETT)).status).toBe(201);
+		expect((await (await kall(env, "GET", "/api/rettinger")).json()).steder).toEqual({});
+		const { rettinger } = await (await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).json();
+		expect(rettinger).toMatchObject([{ felt: "adkomst", stedsnavn: "Aksnesvatnet", tekst: "Bommen ved parkeringen er stengt b" }]);
+		await kall(env, "POST", "/api/admin/vurder", { type: "retting", id: rettinger[0].id, status: "godkjent" }, { nøkkel: NØKKEL });
+		const { steder } = await (await kall(env, "GET", "/api/rettinger")).json();
+		expect(steder.s123643).toMatchObject([{ felt: "adkomst", tekst: "Bommen ved parkeringen er stengt b" }]);
+	});
+	it("avviser ukjente felt og for lang tekst", async () => {
+		const env = lagEnv();
+		expect((await kall(env, "POST", "/api/retting", { ...RETT, felt: "pris" })).status).toBe(400);
+		expect((await kall(env, "POST", "/api/retting", { ...RETT, tekst: "x".repeat(501) })).status).toBe(400);
+	});
+});
+
 describe("turer", () => {
 	it("en innmeldt tur vises først når eieren har godkjent den", async () => {
 		const env = lagEnv();

@@ -12,7 +12,7 @@ import { lagVeivalg } from "/veivalg.js";
 import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
-import { fellesNåHtml, hentFellesTurer, hentNå, meldTur, meldVarsel, startDeling } from "/deling.js";
+import { fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, rettingerHtml, startDeling } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml } from "/tegnforklaring.js";
@@ -1284,7 +1284,28 @@ function oppdaterFellesNå() {
 	const åpen = el.querySelector("details")?.open;
 	el.innerHTML = fellesNåHtml(åpentVann.id, kjenteArter(åpentVann));
 	if (åpen) el.querySelector("details").open = true;
+	// Rettinger tegnes bare på nytt når skjemaet er lukket, så ingen tekst du skriver forsvinner
+	const rett = $("#sheet-content [data-rettinger]");
+	if (rett && !rett.querySelector("details")?.open) rett.innerHTML = rettingerHtml(åpentVann.id);
 }
+
+document.addEventListener("click", async (e) => {
+	const send = e.target.closest("[data-send-retting]");
+	if (!send || !åpentVann) return;
+	const skjema = send.closest(".meld-retting");
+	send.disabled = true;
+	const svar = await meldRetting({
+		sted: åpentVann.id,
+		stedsnavn: åpentVann.navn,
+		felt: skjema.querySelector("[name=retting_felt]").value,
+		tekst: skjema.querySelector("[name=retting_tekst]").value,
+	});
+	toast(svar.melding);
+	send.disabled = false;
+	if (!svar.ok) return;
+	skjema.querySelector("[name=retting_tekst]").value = "";
+	skjema.open = false;
+});
 
 document.addEventListener("click", async (e) => {
 	const knapp = e.target.closest("[data-meld-forhold]");

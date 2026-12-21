@@ -80,6 +80,7 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 | `GET /api/arter` | Godkjente arter per sted med antall meldinger og siste dag. Kopi i `localStorage`. |
 | `GET /api/naa` | Fangstrapporter siste 7 dager per sted og art (ikke avviste arter; appen viser bare kjente eller godkjente arter) og varsler som gjelder. Mellomlagres 60 s. |
 | `POST /api/varsel` | Varsel om forhold: is (7 d), høy vannstand (3 d), stengt sti (3 d), full parkering (1 d), annet hinder (3 d). Faste valg, vises med en gang (eieren 2026-12-21); samme varsel teller opp og forlenges. |
+| `POST /api/retting`, `GET /api/rettinger` | Feil eller mangel ved et sted: felt (navn, arter, adkomst, sone, annet) og fritekst ≤ 500 tegn uten HTML, 5 per IP per døgn. Godkjennes av eieren; vises i boksen «Rettet av brukere» ved siden av kildens tekst. Kopi i `localStorage`. |
 | `POST /api/tur`, `GET /api/turer` | En tur fra «Mine turer»: navn, punktenes navn og posisjon, linja, km. |
 | `GET /api/admin/venter`, `POST /api/admin/vurder` | Eierens godkjenningsside `godkjenn.html`, med nøkkelen `ADMIN_NOKKEL` (Bearer). |
 
