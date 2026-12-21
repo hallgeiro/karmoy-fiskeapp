@@ -8,6 +8,24 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Start her neste sesjon: Oppsummering 2026-12-21 (kveld: «Fly veien» på lange ruter)
+
+**Claude: si dette til Hallgeir først, kort.** Kalstø-saken er undersøkt og to feil er rettet
+(v1.0.467; PR-nummer og om den er live: se GitHub): «Fortsett» hentet hele veien bak kameraet på nytt
+og lot kameraet krype i 10 % fart, og kartbilder ble glemt før kameraet kom fram. Detaljer og målinger:
+`plans/3d-fly-veien.md` («Lange ruter»).
+
+**Testet:** vitest og Playwright. Målt på den publiserte siden i Claudes nettleser på eierens maskin
+(før rettingen) og i Chromium med falske kartbilder (før og etter). **Ikke testet:** telefon og
+jobb-PC. **Ikke bekreftet av eieren:** at det er blitt bra, og om flyturen hadde stoppet (og
+«Fortsett» var brukt) da det ble tregt. Uten stopp fløy den jevnt 20 km i målingen, så er det
+fortsatt tregt uten «Fortsett», er årsaken en annen: mistenk nattlyset (lages i appen om natta, ett
+bilde per kartbilde) eller tregt nett, og mål på eierens enhet.
+
+**Lærdom:** `performance.getEntriesByType("resource")` på den publiserte siden viser hvilke
+kartbilder som hentes når, og hvilke som hentes to ganger; slik ble begge feilene funnet. Skjermbilde
+av Claudes nettleserrute stopper flyturen (siden blir skjult et øyeblikk).
+
 ## Start her neste sesjon: Oppsummering 2026-12-21 (slutt på økta)
 
 **Første oppgave neste økt (eieren 2026-12-21):** «I starten på neste sesjon ønsker jeg å bruke Fable
@@ -15,7 +33,8 @@ til å gå gjennom hele appen for å se hva som bør forbedres både backend og 
 sammen». Start økta med en slik gjennomgang med Fable (frontend i `public/`, serverdelen i `worker/`,
 skriptene, testene og strukturen), og legg fram en prioritert liste før noe endres.
 
-**Åpen sak rett etter gjennomgangen (eieren 2026-12-21, etter v1.0.453):** «Testet til Kalstø,
+**Kalstø-saken under er undersøkt og rettet i v1.0.467 (se oppsummeringen over); venter på at eieren
+prøver.** Opprinnelig sak (eieren 2026-12-21, etter v1.0.453): «Testet til Kalstø,
 hastigheten går fra bra til veldig sakte, stopper nesten opp. Bildet viser bare en grå stripe nederst,
 vi tar det i neste økt». «Fly veien» til Kalstø går altså fra god fart til nesten stopp, og
 flyfotoet er uskarpt med en lys grå stripe nederst (skjermbilde fra eierens PC, Chrome/Edge på

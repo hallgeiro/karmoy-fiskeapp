@@ -20,7 +20,7 @@ import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
 import { TUR_FARGE, TUR_KANT, forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteLinje, ruteNr, turNavn, turSomGeojson } from "/turer.js";
 import { TOPP_BESØKT_FARGE, TOPP_FARGE, TOPP_MIN_ZOOM, lastTopper, toppTekst, topperSomGeojson, visTopperValgt } from "/topper.js";
-import { lagTerrengFlis } from "/terreng.js";
+import { FLIS_TIDSFRIST_MS, lagTerrengFlis } from "/terreng.js";
 import { fartFor, fliserLangs, lagFlisKø, lagFlisminne, sonerFor } from "/flislast.js";
 import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, GLITTER_TID_MAKS, GLITTER_TID_MIN, GLITTER_VENT_MAKS, glitterSkala, måkePause, slippMåke } from "/sjopynt.js";
@@ -53,7 +53,7 @@ const TERRENG_PROTOKOLL = "terreng";
  */
 const FLYFOTO_PROTOKOLL = "flyfoto";
 /** Så mange flyfoto-bilder holdes i minnet (ca. 10 kB hver). */
-const FLYFOTO_HUSK = 600;
+const FLYFOTO_HUSK = 1200;
 /**
  * Lysprikkene lages ned til zoom 16, så de er skarpe også nært (husene ligger fortsatt på et
  * rutenett med ca. 40 m mellom mulige hus); dypere zoom forstørrer dem.
@@ -365,7 +365,7 @@ async function hentNattlys(params) {
 }
 
 const flyfotoMinne = lagFlisminne(async (z, x, y) => {
-	const svar = await fetch(ESRI_FLYFOTO_URL.replace("{z}", z).replace("{x}", x).replace("{y}", y));
+	const svar = await fetch(ESRI_FLYFOTO_URL.replace("{z}", z).replace("{x}", x).replace("{y}", y), { signal: AbortSignal.timeout(FLIS_TIDSFRIST_MS) });
 	if (!svar.ok) throw new Error(`Flyfoto ${svar.status}`);
 	return svar.arrayBuffer();
 }, FLYFOTO_HUSK);
@@ -676,6 +676,14 @@ const VEI_TERRENG_SONER = [
 const VEI_HENT_FRAM_S = 30;
 const VEI_HENT_SAMTIDIG = 10;
 /**
+ * Høyst så mange kartbilder og høydefliser hentes foran kameraet, under halvparten av det minnene
+ * rommer (FLYFOTO_HUSK og HUSK_FLISER i terreng.js). Minnet glemmer det som lengst har ligget urørt,
+ * og det er bildene kameraet snart kommer til: på bred skjerm ble 420 av 1871 bilder glemt og hentet
+ * på nytt på veien Skudeneshavn–Kalstø (målt 2026-12-21).
+ */
+const VEI_FLYFOTO_FORAN = 500;
+const VEI_TERRENG_FORAN = 150;
+/**
  * Full fart når bildene er hentet så mange sekunder foran kameraet. Henger nettet etter, sakker
  * kameraet gradvis (over VEI_FART_MYK_MS) ned mot VEI_MIN_FART av farten i stedet for å fly over
  * tomme ruter.
@@ -804,12 +812,17 @@ let veiSted = null;
 let veiKøer = [];
 let veiRaf = null;
 
-/** Køene som henter flyfoto og høyder langs `p` før kameraet kommer dit, inn i de samme minnene som kartet leser fra. */
-function lagVeiKøer(p, kurs) {
+/**
+ * Køene som henter flyfoto og høyder langs `p` før kameraet kommer dit, inn i de samme minnene som
+ * kartet leser fra. Kameraet begynner ved punkt `fraSteg`, og bare veien derfra hentes. Før hentet
+ * «Fortsett» hele veien fra starten på nytt (2179 kartbilder etter 20 km til Kalstø), og kameraet
+ * krøp i minstefart til køen hadde tatt igjen kameraet («stopper nesten opp», eieren 2026-12-21).
+ */
+function lagVeiKøer(p, kurs, fraSteg) {
 	const forhold = window.innerWidth / window.innerHeight;
 	return [
-		lagFlisKø(fliserLangs(p, kurs, sonerFor(VEI_FLYFOTO_SONER, forhold)), (f) => flyfotoMinne.hent(f.z, f.x, f.y), VEI_HENT_SAMTIDIG),
-		lagFlisKø(fliserLangs(p, kurs, sonerFor(VEI_TERRENG_SONER, forhold)), (f) => lagTerrengFlis(TERRENG_URL, f.z, f.x, f.y), VEI_HENT_SAMTIDIG),
+		lagFlisKø(fliserLangs(p, kurs, sonerFor(VEI_FLYFOTO_SONER, forhold), fraSteg), (f) => flyfotoMinne.hent(f.z, f.x, f.y), VEI_HENT_SAMTIDIG, VEI_FLYFOTO_FORAN),
+		lagFlisKø(fliserLangs(p, kurs, sonerFor(VEI_TERRENG_SONER, forhold), fraSteg), (f) => lagTerrengFlis(TERRENG_URL, f.z, f.x, f.y), VEI_HENT_SAMTIDIG, VEI_TERRENG_FORAN),
 	];
 }
 
@@ -837,10 +850,10 @@ function startVeiFly({ fortsett = false } = {}) {
 	let u = fortsett && veiPause?.rute === rute ? Math.min(veiPause.u, sist) : 0;
 	veiPause = null;
 	veiSted = { rute, u };
-	const køer = lagVeiKøer(p, kurs);
+	const køer = lagVeiKøer(p, kurs, Math.floor(u));
 	veiKøer = køer;
 	const stegPerSek = () => FART[fart].veiMps / VEI_STEG_M;
-	const hentFram = () => køer.forEach((kø) => kø.fram(Math.ceil(u + stegPerSek() * VEI_HENT_FRAM_S)));
+	const hentFram = () => køer.forEach((kø) => kø.fram(Math.ceil(u + stegPerSek() * VEI_HENT_FRAM_S), Math.floor(u)));
 	hentFram();
 	let andel = 1;
 	let forrige = null;

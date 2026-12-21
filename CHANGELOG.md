@@ -4,6 +4,19 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.467):
+  «Fly veien» på lange ruter (Kalstø): «Fortsett» etter en stopp underveis hentet kartbildene for hele
+  veien fra starten på nytt før den kom til bildene foran kameraet. Etter 20 km var det over 2000
+  bilder, og imens krøp kameraet i minstefart over uklar bakke («stopper nesten opp», eieren). Nå
+  hentes bare veien videre fra der kameraet står, så turen fortsetter i full fart.
+
+  Kartbildene som hentes på forhånd, ble på bred skjerm og i høy fart glemt før kameraet kom fram
+  (420 av 1871 på veien Skudeneshavn–Kalstø) og måtte hentes på nytt. Nå hentes aldri flere foran
+  kameraet enn minnet rommer, og minnet er større.
+
+  Et kartbilde eller en høydeflis som ikke får svar innen 15 sekunder, gis opp, så én forespørsel som
+  henger ikke kan holde flyturen igjen. Om natta ble alle kartrutene som nattlyset bruker til å finne
+  vann, liggende i minnet (ca. 150 MB etter 20 km); nå huskes de 150 siste.
 - **2026.12.21** (v1.0.465):
   Bare dokumentasjon: sesjonsnotatet oppsummerer hele økta 2026-12-21 (turdelen, serverdelen,
   sjøarter, «Fly veien», mellomlagring, fiskeknappen, infoboksen, `kommune.js`, Bokn og Google 3D),
