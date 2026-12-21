@@ -1116,6 +1116,8 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .prikk-tur { display: inline-block; flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: 2px; background: var(--tur); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
 /* Dine egne turer: hul prikk, så de ikke ligner Kartverkets ruter */
 .prikk-egen { background: var(--surface); border: 3px solid var(--tur); box-shadow: none; }
+/* Turforslag (regnet ut av appen): stiplet ring */
+.prikk-forslag { background: var(--tur-bg); border: 2px dashed var(--tur); box-shadow: none; }
 .tur-fakta { font-weight: 600; margin: 4px 0 2px; }
 .tur-vedlikehold { margin: 0 0 8px; font-size: 0.9rem; }
 .tur-andre { font-size: 0.9rem; color: var(--muted); }

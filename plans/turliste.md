@@ -1,6 +1,7 @@
 # Turliste: ingen turer i kartet før du velger en, og dine egne turer
 
-> **Status: PÅGÅR – 2026-12-21.** Del A og B er gjort (v1.0.297). Del C (tur fra beskrivelse) er neste steg.
+> **Status: PÅGÅR – 2026-12-21.** Del A og B er gjort (v1.0.297), turforslagene (del E) i v1.0.299.
+> Del C (tur fra beskrivelse) er neste steg.
 > Del D (turer for alle) venter på serverdelen i [felles-artsmeldinger.md](felles-artsmeldinger.md).
 
 ## Hva eieren ønsker (2026-12-21)
@@ -66,6 +67,23 @@ UT.no uten åpen lisens; appen lenker til siden.
 Lengder og beskrivelser over er eierens tekst (fra et nettsøk), ikke sjekket mot en kilde. Komoot
 (`komoot.com/guide/664210/vandring-rundt-karmy`) har spor, men de er brukernes innhold uten åpen
 lisens; appen lenker bare dit. Siden kunne ikke åpnes fra skyøkta (nettet stenger komoot.com).
+
+## E. Turforslag regnet ut av appen – GJORT (v1.0.299)
+
+Eieren 2026-12-21 («ok gjør det da»): regn ut de kjente turene selv, fra Kartverkets stedsnavn og
+stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
+- `npm run turforslag:regn` (`scripts/regn-turforslag.mjs`, appen må kjøre med `npm run dev`): slår opp
+  stedene i SSR og regner gangveien som en gåtur i Chromium. Skriver `public/data/turforslag.json`
+  (punkter, linje, km, kilde, beskrivelse, oppgitt lengde).
+- I turlista mellom dine turer og Kartverkets, med stiplet ring. Infoboksen sier «Ca. 6 km én vei ·
+  oppgitt 6,1 km» og under «Om traseen og kilden» at traseen er regnet av appen og kan avvike.
+- Med nå: Martasetrå fra Vea (6,0 km, DNT oppgir 6,1), Dalsvatnet fra Burmavegen (1,4 km, DNT 1,1),
+  Søre Sålefjell fra Sørstokke (2,5 km én vei; oppgitt 6,3 km tur/retur).
+- Ikke med: Dueglåp (Dueglåp og Taravika er navn i sjøen, gangveien fant ikke land), kyststien
+  Åkrasanden–Stavasanden (gangveien gikk gjennom boligfeltet, ikke langs sjøen), Ilsvatn fra
+  idrettsanlegget, Åkramarka (Speiderplassen), Syreneset fort og Spannavarden/Tronefjell (startstedet
+  eller målet finnes ikke som navn i SSR), Visnes (0,4 km), Rambaskårsfjellet og Fotvatnet (finnes
+  fra Kartverket). Karmøymarsjen venter (eieren).
 
 ## D. Turer for alle – VENTER (krever server)
 

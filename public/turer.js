@@ -93,6 +93,24 @@ export async function lastTurer() {
 	return lastet;
 }
 
+let forslag = null;
+
+/**
+ * Turforslagene ({ regnet, kilde, turer }) fra /data/turforslag.json (`npm run turforslag:regn`):
+ * kjente turer der appen har regnet gangveien gjennom stedene selv. Null uten nett og lagret kopi.
+ */
+export async function lastTurforslag() {
+	if (forslag) return forslag;
+	try {
+		const svar = await fetch("/data/turforslag.json");
+		if (!svar.ok) return null;
+		forslag = await svar.json();
+	} catch {
+		return null;
+	}
+	return forslag;
+}
+
 /** Rutene som stibit nr. `i` hører til; navngitte først. */
 export function ruterFor(data, i) {
 	return data.ruter.filter((r) => r.deler.includes(i)).sort((a, b) => (a.navn === null) - (b.navn === null));
@@ -224,6 +242,13 @@ export function turInfoHtml(data, i, nr = -1) {
 		${andre.length ? `<p class="tur-andre">Også del av ${andre.map((r) => `<button type="button" class="chip-knapp" data-tur-rute="${data.ruter.indexOf(r)}">${esc(r.navn)}</button>`).join(" ")}</p>` : ""}`;
 }
 
+/** «Ca. 6 km én vei · oppgitt 6,1 km» for et turforslag. */
+export function forslagFakta(t) {
+	const oppgitt = t.oppgitt ? ` · oppgitt ${km(t.oppgitt.km)}${t.oppgitt.tur_retur ? " tur/retur" : ""}` : "";
+	const rundtur = t.punkter.length > 1 && t.punkter[0].navn === t.punkter.at(-1).navn;
+	return `Ca. ${km(t.km)}${rundtur ? " rundtur" : " én vei"}${oppgitt}`;
+}
+
 /** Kilden og lenkene til flere turer, sammenfoldet nederst i infoboksen for en tursti. */
 export function turKildeHtml(data, norgeskart) {
 	return `<details class="tur-mer">
@@ -248,10 +273,11 @@ export function turLenkerHtml() {
 }
 
 /**
- * Turlista: dine egne turer (tabellen egne_turer, `egne`), så Kartverkets navngitte ruter. Knappene
- * har `data-egen-tur` (id), `data-tur-del` og `data-tur-rute` (stibit og rutenummer) og `data-ny-tur`.
+ * Turlista: dine egne turer (tabellen egne_turer, `egne`), turforslagene (`forslag`, se lastTurforslag)
+ * og Kartverkets navngitte ruter. Knappene har `data-egen-tur` (id), `data-forslag` (id),
+ * `data-tur-del` og `data-tur-rute` (stibit og rutenummer) og `data-ny-tur`.
  */
-export function turlisteHtml(data, egne) {
+export function turlisteHtml(data, egne, forslag = null) {
 	const mine = egne.length
 		? `<ul class="turliste">${egne
 				.map((t) => `<li><button type="button" data-egen-tur="${t.id}"><span class="prikk-tur prikk-egen"></span><span><strong>${esc(t.navn)}</strong><small>${km(t.km)} · din egen tur</small></span></button></li>`)
@@ -263,9 +289,17 @@ export function turlisteHtml(data, egne) {
 				.join("")}</ul>
 			<p class="muted">Rutene som lag og foreninger har meldt inn til <a href="${TUR_KILDER.turrutebasen}" target="_blank" rel="noopener">Kartverkets turrutebase</a>. Mange stier på Karmøy er ikke med; se <a href="${TUR_KILDER.kommunekart}" target="_blank" rel="noopener">kommunens turkart</a>, <a href="${TUR_KILDER.utno}" target="_blank" rel="noopener">UT.no</a>, <a href="${TUR_KILDER.dnt}" target="_blank" rel="noopener">DNTs turtips</a> og <a href="${TUR_KILDER.komoot}" target="_blank" rel="noopener">Komoot</a>.</p>`
 		: `<p class="muted">Turene hentes fra nettet. Prøv igjen når du har dekning.</p>`;
+	const forslagHtml = forslag?.turer.length
+		? `<h3>Turforslag</h3>
+			<ul class="turliste">${forslag.turer
+				.map((t) => `<li><button type="button" data-forslag="${esc(t.id)}"><span class="prikk-tur prikk-forslag"></span><span><strong>${esc(t.navn)}</strong><small>${forslagFakta(t)}</small></span></button></li>`)
+				.join("")}</ul>
+			<p class="muted">Kjente turer fra DNT og andre. Traseen er regnet ut av appen gjennom stedene, ikke turens eget spor.</p>`
+		: "";
 	return `<h3>Mine turer</h3>
 		${mine}
 		<div class="actions"><button type="button" data-ny-tur>Lag ny tur</button></div>
+		${forslagHtml}
 		<h3>Merkede turer (Kartverket)</h3>
 		${merkede}`;
 }

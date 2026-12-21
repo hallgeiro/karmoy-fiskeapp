@@ -56,6 +56,7 @@ Byggeverktøy (kjøres av utvikler)
 ├── scripts/hent-vann.mjs     Vann + arter, kobler mot kommunens lister → public/data/seed.sql
 ├── scripts/hent-sjofiske.py  Sjøfiskeplassene fra kommunens kart (PDF) → public/data/sjofiske.json
 ├── scripts/hent-turer.mjs    Turstier fra Kartverkets turrutebase → public/data/turer.json
+├── scripts/regn-turforslag.mjs  Turforslag: stedsnavn (SSR) + gangvei i Chromium → public/data/turforslag.json
 ├── scripts/hent-topper.mjs   Topper fra SSR, høyde fra Kartverkets terrengmodell → public/data/topper.json
 ├── scripts/vendor-*.mjs      Kopierer SQLite WASM og MapLibre til public/vendor
 ├── scripts/statisk-server.mjs  Lokal server for nettlesertestene
@@ -206,6 +207,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 | Flo og fjære (sjøplasser) | [Kartverkets vannstandstjeneste](https://vannstand.kartverket.no/tideapi_no.html), hentes i nettleseren (`public/tidevann.js`); plassens koordinater sendes til Kartverket | CC BY 4.0 |
 | Turer (turlista, kart og 3D) | [Kartverkets turrutebase](https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63) (WFS `wfs.geonorge.no/skwms1/wfs.turogfriluftsruter`, typen `app:Fotrute`), hentet med `npm run tur:hent` (`scripts/hent-turer.mjs` → `public/data/turer.json`), filtrert på kommunegrensa fra Kartverkets kommuneinfo. Kodene for gradering og «rute følger» fra WFS-skjemaet (DescribeFeatureType, lest 2026-12-18) | CC BY 4.0 |
 | Topper (tillegg, kart og 3D) | Navn og punkt fra [Kartverkets stedsnavnregister (SSR)](https://www.kartverket.no/api-og-data/stedsnavndata), høyde fra Kartverkets høydedata-API (`ws.geonorge.no/hoydedata`, terrengmodell dtm1), hentet med `npm run topp:hent` | CC BY 4.0 |
+| Turforslag (turlista) | Kjente turer fra DNT Haugesund Turistforening og eierens liste. Bare navn og stedene i beskrivelsen brukes; stedene slås opp i Kartverkets stedsnavn (SSR), og gangveien regnes av appen (`npm run turforslag:regn` → `public/data/turforslag.json`). Sporene fra UT.no og Komoot kopieres ikke | SSR: CC BY 4.0. Beskrivelsene er korte og skrevet om |
 | Kommunens turkart (gåturen; ikke vist i kartet siden v1.0.297) | Karmøy kommune, WMS `wms.gisline.no/wms-Karmoy`, laget `Turstier` (Norkart GISLINE), samme stier som kommunekart.com. Bilder i EPSG:3857, CORS `*`. Gåturen leser pikslene som sti (`stiFliser` i `gangvei.js`). Ingen navn (GetFeatureInfo svarer tomt) | Eieren 2026-12-18: «Kommunens turkart kan brukes»; vises bare med nett |
 | Veien til vannet (kart og 3D) | Esri ArcGIS routing (`route-api.arcgis.com`), egen nøkkel `ESRI_RUTE_NØKKEL` i `public/nokler.js` (bare Routing, referrer). Startstedet sendes til Esri. Rutevalg: 17 ruter i ett kall per trykk (midten og åtte retninger 600 m og 1,5 km ut), 20 000 ruter gratis i måneden. Gangtiden i terrenget: [DNTs tommelfingerregel](https://www.dnt.no/en/Trips/Tips-and-tricks/articles/calculate-walking-time-on-a-mountain-hike/) 3,5 km/t | Esris vilkår; ruter lagres ikke |
 | Kartbibliotek | [Leaflet](https://leafletjs.com/) 1.9 | BSD-2 |

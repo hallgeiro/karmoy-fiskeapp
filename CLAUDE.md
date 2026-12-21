@@ -25,6 +25,7 @@ npm run vann:hent      # hent vann (Overpass → SSR) og arter (GBIF) → public
 npm run sjo:hent       # sjøfiskeplassene fra kommunens fiskekart (Python, pdfplumber) → public/data/sjofiske.json
 npm run tur:hent       # turstiene fra Kartverkets turrutebase (WFS) → public/data/turer.json
 npm run topp:hent      # toppene fra Kartverkets stedsnavn og høydedata → public/data/topper.json
+npm run turforslag:regn # turforslagene: stedsnavn (SSR) + gangvei (krever npm run dev) → public/data/turforslag.json
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)
 npm run vendor:sqlite  # kopier SQLite WASM fra node_modules til public/vendor/sqlite
 npm run vendor:maplibre # kopier MapLibre (3D-prototypen) til public/vendor/maplibre

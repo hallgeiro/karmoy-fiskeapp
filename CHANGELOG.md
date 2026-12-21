@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.299):
+  Turforslag i turlista: Martasetrå fra Vea, Dalsvatnet fra Burmavegen og Søre Sålefjell fra
+  Sørstokke. Dette er kjente turer (DNT og andre), men sporene deres brukes ikke: appen har funnet
+  stedene i Kartverkets stedsnavn og regnet gangveien selv, så traseen kan avvike. Infoboksen viser
+  lengden appen fant og lengden kilden oppgir.
+
 - **2026.12.21** (v1.0.297):
   Turene er ryddet opp. Kartet viser ingen turer før du velger en: trykk «Turer» (veiskiltet til høyre,
   eller «Turer» i tegnforklaringen) og velg i lista. Da tegnes bare den turen, i én farge, i kartet og i

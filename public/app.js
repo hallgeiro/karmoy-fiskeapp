@@ -18,7 +18,7 @@ import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, l
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { TOPP_MIN_ZOOM, lagreVisTopper, lastTopper, toppInfoHtml, toppTekst, visTopperValgt } from "/topper.js";
-import { TUR_FARGE, TUR_KANT, lastTurer, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn } from "/turer.js";
+import { TUR_FARGE, TUR_KANT, forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn } from "/turer.js";
 import {
 	antallFor, erfaringerHtml, fangsterHtml, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -477,8 +477,9 @@ async function visRinger(v) {
 // ---------- Turer: turlista, Kartverkets ruter og dine egne (se turer.js) ----------
 // Kartet viser ingen turer før du velger en i turlista (eieren 2026-12-21); da tegnes bare den.
 let turData = null;
+let turforslag = null;
 let turLag = null;
-/** Den åpne turen: { del, nr } for en rute fra Kartverket, { egen: id } for din egen, eller null. */
+/** Den åpne turen: { del, nr } for en rute fra Kartverket, { egen: id } for din egen, { forslag: id }, eller null. */
 let valgtTur = null;
 /** Radene i egne_turer, med `punkter` og `linje` lest fra JSON. */
 let egneTurer = [];
@@ -517,8 +518,9 @@ async function lastEgneTurer() {
 /** Fyller turlista: dine egne turer og Kartverkets navngitte ruter. */
 async function visTurliste() {
 	turData ??= await lastTurer();
+	turforslag ??= await lastTurforslag();
 	await lastEgneTurer();
-	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer);
+	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag);
 }
 
 /** Klargjør infoboksen for en tur: lukker vann, topper og paneler. */
@@ -597,6 +599,33 @@ function åpneEgenTur(id) {
 	history.replaceState(null, "", location.pathname);
 }
 
+/** Åpner et turforslag: kjent tur der appen har regnet gangveien gjennom stedene (turforslag.json). */
+function åpneForslag(id) {
+	const t = turforslag?.turer.find((x) => x.id === id);
+	if (!t) return;
+	tømInfoboks();
+	valgtTur = { forslag: id };
+	tegnTur([t.linje]);
+	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}`;
+	const kilde = t.kilde.lenke ? `<a href="${esc(t.kilde.lenke)}" target="_blank" rel="noopener">${esc(t.kilde.navn)}</a>` : esc(t.kilde.navn);
+	visTurArk(
+		`<h2><span class="prikk-tur prikk-forslag"></span>${esc(t.navn)}</h2>
+		<p class="tur-fakta">${forslagFakta(t)} · ${gangtidTekst(t.km)}</p>
+		<p>${esc(t.beskrivelse)}</p>
+		<div class="actions">
+			<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+			<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
+			<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
+		</div>
+		<details class="tur-mer">
+			<summary>Om traseen og kilden</summary>
+			<p class="muted">Turen er fra ${kilde}. Sporet derfra brukes ikke. Appen har funnet ${t.punkter.map((p) => esc(p.navn)).join(" → ")} i Kartverkets stedsnavn og regnet gangveien mellom dem i Kartverkets kart, så traseen kan avvike fra den kjente turen. Høydeforskjeller er ikke med.</p>
+		</details>`,
+		t.linje,
+	);
+	history.replaceState(null, "", `#forslag-${id}`);
+}
+
 /** Lagrer gåturen som en egen tur med navnet `navn`, og åpner den. */
 async function lagreGåtur(navn) {
 	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann }) => ({ lng, lat, navn, id, vann }));
@@ -619,6 +648,8 @@ document.addEventListener("click", async (e) => {
 	if (rute) return åpneTur(Number(rute.dataset.turDel ?? valgtTur?.del), Number(rute.dataset.turRute));
 	const egen = e.target.closest("[data-egen-tur]");
 	if (egen) return åpneEgenTur(Number(egen.dataset.egenTur));
+	const forslag = e.target.closest("[data-forslag]");
+	if (forslag) return åpneForslag(forslag.dataset.forslag);
 	if (e.target.closest("[data-ny-tur]")) {
 		lukkAlt();
 		vei.skjul();
@@ -1329,6 +1360,8 @@ async function init() {
 	if (tur) turData ??= await lastTurer();
 	if (tur && turData?.deler[Number(tur[1])]) åpneTur(Number(tur[1]), tur[2] ? Number(tur[2]) : -1);
 	if (location.hash === "#turer") veksle("#turliste");
+	const forslag = location.hash.match(/^#forslag-([a-z0-9-]+)$/);
+	if (forslag && (turforslag ??= await lastTurforslag())) åpneForslag(forslag[1]);
 	// Fra 3D eller Min logg: vis toppene og åpne toppen
 	const topp = location.hash.match(/^#topp-(t\d+)$/);
 	if (topp && !visTopper) {
