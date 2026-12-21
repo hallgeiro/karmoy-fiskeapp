@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.309):
+- **2026.12.21** (v1.0.319):
   Fangstrapporter og varsler om forhold. Avkrysningen i loggskjemaet heter nå «Del fangsten med andre»
   og gjelder alle arter i lista: bare art, sted og dag sendes, og infoboksen viser «Fått her siste 7
   dager» for vannet eller sjøplassen. En art som er ny for stedet, vises først når appens eier har
@@ -17,6 +17,8 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   Godkjenningssiden sier nå fra når nøkkelen ikke er lagt inn i Cloudflare, i stedet for bare «Feil
   nøkkel», og mellomrom eller linjeskift som følger med når nøkkelen limes inn, teller ikke.
+
+- **2026.12.21** (v1.0.309):
   Turforslag i turlista: Martasetrå fra Vea, Dalsvatnet fra Burmavegen, Søre Sålefjell fra
   Sørstokke, Dueglåp fra Langåker (rundtur om Taravika) og kyststien Åkrasanden–Stavasanden. Dette
   er kjente turer (DNT og andre), men sporene deres brukes ikke: appen har funnet stedene i
