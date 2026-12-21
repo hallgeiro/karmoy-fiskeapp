@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.352):
+  Bare dokumentasjon: Google-kart er vurdert for 3D og «Fly veien» og ikke tatt inn. Appen bruker
+  samme kart som før. Funnene står i `plans/mindre.md`.
+
 - **2026.12.21** (v1.0.350):
   Turer du lager selv, deles med alle når du er appens eier: på en enhet der nøkkelen fra
   godkjenningssiden er lagt inn, sendes alle turene i «Mine turer» med en gang (og nye når de lagres),

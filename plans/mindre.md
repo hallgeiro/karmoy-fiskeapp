@@ -18,6 +18,16 @@
 - **Liv ved sjøfiskeplassene (eieren 2026-12-18):** rullende bølger og brenning langs stranden ble
   prøvd og tatt bort (v1.0.226: «ser ikke bra ut»). Igjen er solglitter (3D) og små måker som av og til seiler over (begge) –
   FERDIG (v1.0.224, `public/sjopynt.js`).
+- **Google-kart i 3D og «Fly veien» (vurdert 2026-12-21, eieren: behold dagens kart):** prøvd med
+  Googles 3D-kart (Maps JavaScript API) på veien til Kalstø, før/etter-bilde i prosjektfilene
+  (`google-3d/for-etter-mobil.png`). Flyfotoet er klart skarpere enn Esri på nært hold, men Karmøy har
+  ikke ekte 3D-hus og -trær hos Google; det er flyfoto på terreng, som i dag. Ikke tatt inn fordi det
+  krever Google Cloud-konto med betalingskort, ikke kan lagres for bruk uten nett, Google Maps-logo og
+  kildetekst må vises, og sol, vær, topper og merker i 3D (MapLibre) måtte bygges på nytt. Priser
+  16.12.2026 (<https://developers.google.com/maps/billing-and-pricing/pricing>): 3D-kart 5 000
+  visninger gratis per måned, så 7 USD per 1 000; fotorealistiske 3D-fliser 1 000 gratis, så 6 USD
+  per 1 000; satellittfliser 100 000 gratis, så 0,60 USD per 1 000. Mulig senere: Google som valgfritt
+  «skarpt flyfoto»-lag (ikke prøvd).
 - **Strigvatn / Strigvatnet:** stedsnavnregisteret har to oppføringer ca. 300 m fra hverandre;
   markøren «Strigvatnet» ligger i det lange vannet ved Vaulen, mens kartets eget navn står ved
   det andre. Sjekk hvilken som er riktig, og om den andre skal fjernes eller få et `punkt`.
