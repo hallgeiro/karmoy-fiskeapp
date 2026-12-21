@@ -17,6 +17,13 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   Godkjenningssiden sier nå fra når nøkkelen ikke er lagt inn i Cloudflare, i stedet for bare «Feil
   nøkkel», og mellomrom eller linjeskift som følger med når nøkkelen limes inn, teller ikke.
+  Turforslag i turlista: Martasetrå fra Vea, Dalsvatnet fra Burmavegen, Søre Sålefjell fra
+  Sørstokke, Dueglåp fra Langåker (rundtur om Taravika) og kyststien Åkrasanden–Stavasanden. Dette
+  er kjente turer (DNT og andre), men sporene deres brukes ikke: appen har funnet stedene i
+  Kartverkets stedsnavn og regnet gangveien selv, så traseen kan avvike. Infoboksen viser lengden
+  appen fant og lengden kilden oppgir.
+
+  På mobil får hele turen nå plass over infoboksen (menyen nederst ble ikke regnet med før).
 
 - **2026.12.21** (v1.0.306):
   Del arter og turer med andre. Får du en art der den ikke er registrert fra før (f.eks. sei på en

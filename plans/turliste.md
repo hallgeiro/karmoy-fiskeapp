@@ -1,7 +1,7 @@
 # Turliste: ingen turer i kartet før du velger en, og dine egne turer
 
-> **Status: PÅGÅR – 2026-12-21.** Del A og B er gjort (v1.0.297), del D (turer for alle) i v1.0.306.
-> Del C (tur fra beskrivelse) er neste steg.
+> **Status: PÅGÅR – 2026-12-21.** Del A og B er gjort (v1.0.297), del D (turer for alle) i v1.0.306 og
+> turforslagene (del E) i v1.0.309. Del C (tur fra beskrivelse) er neste steg.
 
 ## Hva eieren ønsker (2026-12-21)
 
@@ -66,6 +66,26 @@ UT.no uten åpen lisens; appen lenker til siden.
 Lengder og beskrivelser over er eierens tekst (fra et nettsøk), ikke sjekket mot en kilde. Komoot
 (`komoot.com/guide/664210/vandring-rundt-karmy`) har spor, men de er brukernes innhold uten åpen
 lisens; appen lenker bare dit. Siden kunne ikke åpnes fra skyøkta (nettet stenger komoot.com).
+
+## E. Turforslag regnet ut av appen – GJORT (v1.0.309)
+
+Eieren 2026-12-21 («ok gjør det da»): regn ut de kjente turene selv, fra Kartverkets stedsnavn og
+stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
+- `npm run turforslag:regn` (`scripts/regn-turforslag.mjs`, appen må kjøre med `npm run dev`): slår opp
+  stedene i SSR og regner gangveien som en gåtur i Chromium. Skriver `public/data/turforslag.json`
+  (punkter, linje, km, kilde, beskrivelse, oppgitt lengde).
+- I turlista mellom dine turer og Kartverkets, med dobbel ring. Infoboksen sier «Ca. 6 km én vei ·
+  oppgitt 6,1 km» og under «Om traseen og kilden» at traseen er regnet av appen og kan avvike.
+- Med nå: Martasetrå fra Vea (6,0 km, DNT oppgir 6,1), Dalsvatnet fra Burmavegen (1,4 km, DNT 1,1),
+  Søre Sålefjell fra Sørstokke (2,5 km én vei; oppgitt 6,3 km tur/retur), Dueglåp fra Langåker
+  (3,8 km rundtur om Taravika) og kyststien Åkrasanden–Stavasanden (4,3 km).
+- Dueglåp og Taravika er navn i sjøen («Vik i sjø»); eieren: «legg Dueglåp på nærmeste sted som er på
+  land». Skriptet leter i ringer etter land i Kartverkets kart (Dueglåp flyttet 30 m).
+- Kyststien går delvis gjennom boligfeltet, ikke langs sjøen hele veien; eieren ville likevel ha den med.
+- Ikke med: Ilsvatn fra
+  idrettsanlegget, Åkramarka (Speiderplassen), Syreneset fort og Spannavarden/Tronefjell (startstedet
+  eller målet finnes ikke som navn i SSR), Visnes (0,4 km), Rambaskårsfjellet og Fotvatnet (finnes
+  fra Kartverket). Karmøymarsjen venter (eieren).
 
 ## D. Turer for alle – GJORT (v1.0.306)
 

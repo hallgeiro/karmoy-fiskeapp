@@ -67,6 +67,14 @@ test("turer: ingen i kartet før du velger en i turlista, så bare den", async (
 	await expect(page.locator("#sheet-content h2")).toHaveText("Gamle kjerkeveg");
 	await page.click("#sheet .sheet-close");
 	await expect(turstreker).toHaveCount(0);
+	// Turforslag: regnet ut av appen, med kilden
+	await page.click("#turer-knapp");
+	await expect(page.locator("#turliste-content [data-forslag]")).toHaveCount(5);
+	await page.click("#turliste-content [data-forslag='martasetra-fra-vea']");
+	await expect(page.locator("#sheet-content h2")).toHaveText("Martasetrå fra Vea");
+	await expect(page.locator("#sheet-content .tur-fakta")).toContainText("oppgitt 6,1 km");
+	await expect(turstreker).toHaveCount(1);
+	expect(page.url()).toContain("#forslag-martasetra-fra-vea");
 	// Fra 3D («tilbake») åpnes turen direkte
 	await page.goto("/#tur-0");
 	await page.reload();
