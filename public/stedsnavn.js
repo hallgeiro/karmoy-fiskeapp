@@ -27,7 +27,9 @@ function retningOrd(fra, til) {
 
 /**
  * Navnet på punktet ut fra treffene i SSR-svaret (`svar.navn`): nærmeste sted, alene når punktet
- * ligger på stedet, ellers med retningen fra stedet («sør for Strigvatnet»). Null uten treff.
+ * ligger på stedet, ellers med retningen fra stedet («sør for Strigvatnet»). Gir
+ * { navn, sted: { navn, lng, lat } } der `sted` er stedet navnet kommer fra (vises i kartet), eller
+ * null uten treff.
  */
 export function navnFraTreff(punkt, svar) {
 	const treff = (svar?.navn ?? [])
@@ -36,13 +38,15 @@ export function navnFraTreff(punkt, svar) {
 	if (!treff) return null;
 	const navn = (treff.stedsnavn.find((n) => n.skrivemåtestatus === "godkjent og prioritert") ?? treff.stedsnavn[0]).skrivemåte;
 	const sted = treff.representasjonspunkt;
-	if (treff.meterFraPunkt <= PÅ_STEDET_M || !sted) return navn;
-	return `${retningOrd({ lng: sted.øst, lat: sted.nord }, punkt)} for ${navn}`;
+	if (!sted) return { navn, sted: null };
+	const her = { navn, lng: sted.øst, lat: sted.nord };
+	if (treff.meterFraPunkt <= PÅ_STEDET_M) return { navn, sted: her };
+	return { navn: `${retningOrd(her, punkt)} for ${navn}`, sted: her };
 }
 
 /**
- * Slår opp nærmeste stedsnavn for punktet { lng, lat } hos Kartverket. Gir null uten nett, ved feil
- * eller når det ikke er noe navn innen SØK_RADIUS_M. `hent` kan byttes ut i testene.
+ * Slår opp nærmeste stedsnavn for punktet { lng, lat } hos Kartverket (se navnFraTreff). Gir null
+ * uten nett, ved feil eller når det ikke er noe navn innen SØK_RADIUS_M. `hent` kan byttes ut i testene.
  */
 export async function stedVed(punkt, hent = fetch) {
 	const q = new URLSearchParams({ nord: punkt.lat.toFixed(5), ost: punkt.lng.toFixed(5), koordsys: "4258", radius: String(SØK_RADIUS_M), treffPerSide: "20", side: "1" });

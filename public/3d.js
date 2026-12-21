@@ -1207,7 +1207,7 @@ async function visGåtur3d(punkter, fly, navn = "Gåtur") {
 	if (!tur.etapper.some(Boolean)) return visMelding("Fant ingen gangvei for turen. Sjekk nettet og prøv igjen.", MELDING_MS);
 	visMelding("");
 	// Punkter uten eget navn får nærmeste stedsnavn fra Kartverket (eieren 2026-12-21)
-	const navnene = await Promise.all(punkter.map(async (p) => (erNummerNavn(p.navn) ? ((await stedVed(p)) ?? p.navn) : p.navn)));
+	const navnene = await Promise.all(punkter.map(async (p) => (erNummerNavn(p.navn) ? ((await stedVed(p))?.navn ?? p.navn) : p.navn)));
 	visGåturLinje({ linje: tur.linje, tekst: gåturTekst(tur), navn, status: navnene.join(" → ") }, fly);
 }
 

@@ -570,8 +570,22 @@ const TUR_MAKS_ZOOM = 16;
 /** Infoboksen for en tur er lav på mobil, så turen synes over den (se .sheet-tur i style.css). */
 const SHEET_TUR = "sheet-tur";
 
-/** Tegner linjene ([lng, lat]) til den valgte turen; uten linjer er kartet fritt for turer. */
-function tegnTur(linjer) {
+/**
+ * Stedsnavnene punktene i en egen tur er oppkalt etter («sør for Strigvatnet»), som etiketter der
+ * stedene ligger. Kartet viser ikke alle navnene selv (eieren 2026-12-21). Hvert navn vises én gang.
+ */
+function stedEtiketter(punkter) {
+	const steder = new Map(punkter.filter((p) => p.sted).map((p) => [p.sted.navn, p.sted]));
+	return [...steder.values()].map((s) =>
+		L.marker([s.lat, s.lng], { icon: L.divIcon({ className: "sted-etikett", html: `<span>${esc(s.navn)}</span>`, iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: 2900 }),
+	);
+}
+
+/**
+ * Tegner linjene ([lng, lat]) til den valgte turen; uten linjer er kartet fritt for turer. Med
+ * `punkter` (en egen tur) vises også stedsnavnene punktene er oppkalt etter.
+ */
+function tegnTur(linjer, punkter = []) {
 	turLag?.remove();
 	turLag = null;
 	if (!linjer?.length) return;
@@ -580,6 +594,7 @@ function tegnTur(linjer) {
 	turLag = L.layerGroup([
 		...ll.map((l) => L.polyline(l, { color: TUR_KANT, weight: TUR_BREDDE + 4, opacity: 0.9, interactive: false })),
 		...ll.map((l) => L.polyline(l, { color: TUR_FARGE, weight: TUR_BREDDE, interactive: false })),
+		...stedEtiketter(punkter),
 	]).addTo(map);
 }
 
@@ -698,7 +713,7 @@ function åpneEgenTur(id) {
 	if (!t) return;
 	tømInfoboks();
 	valgtTur = { egen: id };
-	tegnTur([t.linje]);
+	tegnTur([t.linje], t.punkter);
 	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
 	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
 	visTurArk(
@@ -730,7 +745,7 @@ function åpneForslag(id) {
 	if (!t) return;
 	tømInfoboks();
 	valgtTur = { forslag: id };
-	tegnTur([t.linje]);
+	tegnTur([t.linje], t.punkter);
 	// 3D viser traseen som står i forslaget, ikke en ny utregning fra start og mål
 	const til3d = `/3d.html?forslag=${encodeURIComponent(t.id)}`;
 	const kilde = t.kilde.lenke ? `<a href="${esc(t.kilde.lenke)}" target="_blank" rel="noopener">${esc(t.kilde.navn)}</a>` : esc(t.kilde.navn);
@@ -759,7 +774,7 @@ function åpneFellesTur(id) {
 	tømInfoboks();
 	valgtTur = { felles: id };
 	tell("tur", `f${id}`);
-	tegnTur([t.linje]);
+	tegnTur([t.linje], t.punkter);
 	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
 	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
 	visTurArk(
@@ -803,7 +818,7 @@ async function delEgenTur(knapp) {
 
 /** Lagrer gåturen som en egen tur med navnet `navn`, og åpner den. */
 async function lagreGåtur(navn) {
-	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann }) => ({ lng, lat, navn, id, vann }));
+	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann, sted }) => ({ lng, lat, navn, id, vann, sted }));
 	const verdier = [navn, JSON.stringify(punkter), JSON.stringify(gåtur.linje), gåtur.km];
 	// En tur som ble åpnet med «Forleng eller endre turen», lagres over den gamle
 	const endret = endrerTur?.id ?? null;
@@ -894,9 +909,9 @@ function gåturTrykk({ lng, lat }) {
 	const punkt = { lng, lat, navn: `Punkt ${gåtur.punkter.length + 1}` };
 	leggTilGåtur(punkt);
 	// Punktet får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «sør for Strigvatnet»
-	stedVed(punkt).then((navn) => {
-		if (!navn || !gåtur.punkter.includes(punkt)) return;
-		punkt.navn = navn;
+	stedVed(punkt).then((treff) => {
+		if (!treff || !gåtur.punkter.includes(punkt)) return;
+		Object.assign(punkt, { navn: treff.navn, sted: treff.sted ?? undefined });
 		tegnGåtur();
 	});
 	// Ligger en topp like ved, spør appen om det var den du mente
@@ -968,7 +983,7 @@ function tegnGåtur() {
 		}
 		deler.push(L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "gatur-punkt", html: `<span>${i + 1}</span>`, iconSize: [26, 26] }), interactive: false, keyboard: false, zIndexOffset: 3000 }));
 	});
-	gåturLag = L.layerGroup(deler).addTo(map);
+	gåturLag = L.layerGroup([...deler, ...stedEtiketter(gåtur.punkter)]).addTo(map);
 
 	const n = gåtur.punkter.length;
 	const navn = gåtur.punkter.map((p) => esc(p.navn)).join(" → ");

@@ -200,12 +200,15 @@ test("lag egen tur: punktene får navn etter nærmeste stedsnavn, og navnene fø
 	await page.mouse.click(200, 300);
 	await page.mouse.click(260, 340);
 	await expect(page.locator("#gatur-boks")).toContainText("sør for Vaulen → sør for Vaulen", { timeout: 30000 });
+	// Stedet navnene kommer fra, står som etikett i kartet (én gang)
+	await expect(page.locator(".sted-etikett")).toHaveText("Vaulen");
 	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
 	await expect(page.locator("#gatur-boks a[data-se-3d]")).toHaveAttribute("href", /%2Cs%25C3%25B8r%2520for%2520Vaulen~/);
 	await page.click("[data-gatur-lagre]");
 	await page.fill("#gatur-navn", "Vaulen rundt");
 	await page.click("[data-gatur-lagre-skjema] button[type=submit]");
 	await expect(page.locator("#sheet-content a[data-se-3d]").first()).toHaveAttribute("href", /&navn=Vaulen%20rundt&fly=1$/);
+	await expect(page.locator(".sted-etikett")).toHaveText("Vaulen");
 });
 
 test("lag egen tur: angre og fjern turen", async ({ page }) => {

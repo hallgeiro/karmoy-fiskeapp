@@ -10,6 +10,9 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   innen 500 meter, beholder punktet nummeret. Posisjonen til punktet sendes til Kartverket for å
   finne navnet (står under «© Kilder»).
 
+  Stedsnavnene som brukes, står som små etiketter i kartet der stedene ligger, mens turen vises.
+  Kartet viser ikke alle navnene selv, så «sørøst for Buavassdalen» var vanskelig å forstå uten.
+
   3D viser navnet på turen din og stedsnavnene øverst, ikke «Gåtur» og «Punkt → Punkt → Punkt».
   Turer du har lagret før, får stedsnavn i 3D når du åpner dem.
 - **2026.12.21** (v1.0.384):
