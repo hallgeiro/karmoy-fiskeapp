@@ -34,7 +34,11 @@ test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ p
 	await expect(page.locator("#sheet-content .actions")).not.toContainText("Veibeskrivelse");
 	await expect(page.locator("#sheet-content .kjor-lenke a")).toHaveAttribute("href", /google\.com\/maps\/dir\/\?api=1&destination=[\d.]+,[\d.]+&travelmode=driving$/);
 	// Veivalget står rett under stedsnavnet, og «Gode tider» under fiskene i Info-fanen (eieren 2026-12-21)
-	await expect(page.locator("#sheet-content h2 + .vei-valg")).toBeVisible();
+	await expect(page.locator("#sheet-content .ark-tittel + .vei-valg")).toBeVisible();
+	// Knappene står på én linje, og 3D-knappen står ved navnet (eieren 2026-12-21)
+	const topper = await page.locator("#sheet-content .vei-valg .vei-knapper button").evaluateAll((k) => k.map((e) => Math.round(e.getBoundingClientRect().top)));
+	expect(new Set(topper).size).toBe(1);
+	await expect(page.locator("#sheet-content .ark-tittel a[data-se-3d]")).toHaveAttribute("href", new RegExp(`^/3d\\.html\\?vann=${BUADAL}`));
 	await expect(page.locator("#sheet-content .arter-blokk + .ft-kort")).toBeVisible();
 	await page.click("[data-vei-fra='sist']");
 	const boks = page.locator("#rute-boks");
@@ -217,6 +221,53 @@ test("lag egen tur: punktene får navn etter nærmeste stedsnavn, og navnene fø
 	await expect(page.locator(".sted-etikett")).toHaveText("Vaulen");
 });
 
+test("lag egen tur: et punkt kan få eget navn, og en ny tur fra samme sted får navnet", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
+	// Midt i kartet, så punktene ligger på Karmøy. Det andre punktet kan treffe et vann, så navnet på det sjekkes ikke
+	const midt = page.viewportSize().width / 2;
+	await page.mouse.click(midt + 5, 300);
+	await page.mouse.click(midt + 65, 340);
+	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
+	await page.click("[data-gatur-navngi='0']");
+	await expect(page.locator("#gatur-boks")).toContainText("Navn på punkt 1");
+	await page.fill("#punkt-navn", "Parkeringsplassen");
+	await page.click("[data-gatur-navn-skjema] button[type=submit]");
+	await expect(page.locator("#gatur-boks .rute-tittel")).toContainText(/Parkeringsplassen → [^→]+$/);
+	await expect(page.locator(".eget-sted")).toHaveText("Parkeringsplassen");
+	// Navnet følger med til 3D
+	await expect(page.locator("#gatur-boks a[data-se-3d]")).toHaveAttribute("href", /%2CParkeringsplassen~/, { timeout: 30000 });
+	// Et trykk like ved stedet (ikke på merket) går til stedet og får navnet
+	await page.waitForTimeout(1200);
+	const merke = await page.locator(".gatur-punkt").first().boundingBox();
+	await page.mouse.click(merke.x + merke.width / 2, merke.y + merke.height / 2 + 18);
+	await expect(page.locator("#gatur-boks .rute-tittel")).toContainText(/Parkeringsplassen → [^→]+ → Parkeringsplassen/);
+	// Stedet huskes til neste tur
+	await page.click("[data-gatur-avslutt]");
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
+	await expect(page.locator(".eget-sted")).toHaveText("Parkeringsplassen");
+	await page.click("[data-gatur-avslutt]");
+	await expect(page.locator(".eget-sted")).toHaveCount(0);
+});
+
+test("topp: «Lag tur hit» lar deg velge start, og turen går til toppen", async ({ page }) => {
+	await page.goto("/#topp-t668011");
+	await expect(page.locator("#sheet-content h2")).toHaveText("Søre Sålefjell");
+	await page.waitForTimeout(2500);
+	const merke = await page.locator(".topp-marker.selected").boundingBox();
+	await page.click("[data-tur-til-topp]");
+	await expect(page.locator("#sheet")).toBeHidden();
+	await expect(page.locator("#gatur-boks")).toContainText("Tur til Søre Sålefjell");
+	await expect(page.locator("#gatur-boks")).toContainText("Turen går til Søre Sålefjell.");
+	await page.mouse.click(merke.x - 120, merke.y + 200);
+	await expect(page.locator("#gatur-boks .rute-tittel")).toContainText("Punkt 1 → Søre Sålefjell", { timeout: 30000 });
+	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
+});
+
 test("lag egen tur: angre og fjern turen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
@@ -305,6 +356,8 @@ test("fangst kan logges på en sjøplass, med varsel under minstemålet", async 
 	await page.goto("/#sjo-27");
 	await page.reload();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Hemnesmoloen");
+	// Fiskene vises med figurer også når «Sjøfiske fra land» er av (eieren 2026-12-21)
+	await expect(page.locator("#sheet-content [data-sjo-arter] .arter li svg")).toHaveCount(3);
 	await page.click("#sheet-content [data-ny='fangst']");
 	const form = page.locator("#skjema form");
 	await expect(form.locator("select[name=vann_id]")).toHaveValue("sjo-27");

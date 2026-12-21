@@ -16,6 +16,27 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   Stopper du «Fly veien» underveis, står det «Fortsett» i panelet. Den flyr videre derfra du stoppet;
   «Fly veien» under «Veien» begynner fra starten som før.
+- **2026.12.21** (v1.0.442):
+  Egne navn på punktene i «Lag egen tur»: trykk på et punktnavn i boksen og skriv ditt eget, f.eks.
+  «Parkeringsplassen». Stedet huskes på enheten og er med i backup. Når du lager en ny tur, står
+  stedene dine i kartet; et trykk på et av dem, eller like ved, legger stedet til i turen med navnet.
+  «Glem stedet» fjerner det igjen.
+
+  Tur til en topp: hver topp har knappen «Lag tur hit». Trykk så i kartet der du starter (eller på et av
+  stedene dine), og appen regner gangveien til toppen. Turen kan lagres og flys i 3D som andre egne turer.
+- **2026.12.21** (v1.0.437):
+  Plan, ingen endring i appen: «Flytt til ny telefon» skal mellomlagre i EU i stedet for i Nord-Amerika
+  (`plans/overforing-eu.md`). Ikke gjort ennå.
+
+- **2026.12.21** (v1.0.433):
+  Knappene under «Vis veien hit» står nå på én linje, også på mobil. Tekstene er kortere: «Fra meg»,
+  «Fra sist», «Velg i kart» og «Skjul».
+
+  Ved siden av stedsnavnet i infoboksen for vann og sjøfiskeplasser står en liten «3D»-knapp. Den
+  erstatter «Se i 3D» nederst i infoboksen.
+
+  Sjøfiskeplassene viser nå alltid fiskene som nevnes der, med figurer slik som for ferskvann. Før
+  kom de bare fram når «Sjøfiske fra land» var slått på.
 
 - **2026.12.21** (v1.0.426):
   Alt som er laget for Karmøy, er samlet i én konfigurasjonsfil, `public/kommune.js`: navn,

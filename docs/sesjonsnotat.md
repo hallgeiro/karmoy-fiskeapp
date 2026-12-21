@@ -25,6 +25,43 @@ måles i skyøkta (3D uten skjermkort, 4 bilder i sekundet). **Ikke bekreftet av
 om et bilde først når det skal vises. `page.route` i Playwright slår av nettleserens hurtigbuffer, så
 forhåndshenting til hurtigbufferen kan ikke måles der; minnet i appen kan. Esri svarte fint fra
 skyøkta med `Referer` satt til nettstedet.
+## Start her neste sesjon: Oppsummering 2026-12-21 (egne navn på punkter, «Lag tur hit» på topper)
+
+**Claude: si dette til Hallgeir først, kort.** I «Lag egen tur» kan punktene få egne navn (trykk på
+navnet i boksen), og stedene huskes i `egne_steder` og brukes i nye turer (v1.0.442). Hver topp har
+«Lag tur hit»: du velger start, turen går til toppen. Om det er live: se GitHub. PR #136 (stedsnavn fra
+Kartverket, v1.0.408) er live.
+
+**Testet:** vitest og Playwright (390 px lys og bred mørk). **Ikke testet:** iPhone, og backup og
+gjenoppretting med `egne_steder` (bare koden er skrevet, ingen test). **Ikke bekreftet av eieren:** egne
+navn, «Lag tur hit», stedsnavnene, knip-zoom på iPhone og «Fra meg» til en tur.
+
+**Lærdom:** Faste trykk i kartet i e2e-testene treffer lett et vannmerke på 390 px; bruk regex for
+navnet på punkter som ikke er poenget med testen. Et sted du har navngitt, slås ikke sammen med et vann
+eller en topp: de har navn fra før og kan ikke få eget.
+
+## Oppsummering 2026-12-21 (stedsnavn på punktene i egne turer)
+## Start her neste sesjon: Oppsummering 2026-12-21 (plan: Flytt til ny telefon lagres i EU)
+
+Eieren: «Jeg ønsker lagring i Europa», og like etter: «Planlegg dette, men vi tar det ikke nå». Planen
+står i [plans/overforing-eu.md](../plans/overforing-eu.md). **Ingenting er endret i appen**: bøtta
+`karmoy-fiskeapp-overforing` ligger fortsatt i Nord-Amerika. **Venter på eieren:** si fra når det skal
+gjøres, og lag da bøtta `karmoy-fiskeapp-overforing-eu` med EU-jurisdiksjon i dashbordet (Claude kan
+ikke velge sted). Bindingen byttes først når bøtta finnes, ellers feiler publiseringen.
+
+## Oppsummering 2026-12-21 (Google som liten kjørelenke)
+## Start her neste sesjon: Oppsummering 2026-12-21 (veiknapper på én linje, 3D ved navnet)
+
+**Claude: si dette til Hallgeir først, kort.** PR #132 (v1.0.396) er slått sammen og lå live (versjon.json
+sjekket): «Vis veien hit» rett under stedsnavnet, Google som liten lenke, «Gode tider i dag» under fiskene
+i Info-fanen (eieren valgte det til slutt). Etterpå ba eieren om «alle knappene på en linje» (lest som
+knappene under «Vis veien hit»; tekstene er derfor korte: «Fra meg», «Fra sist», «Velg i kart», «Skjul»,
+full tekst i `aria-label`) og en liten 3D-knapp ved stedsnavnet (`knapp3dHtml` i `public/infoboks.js`;
+«Se i 3D» nederst er fjernet). Eieren så at sjøfiskeplassen i bildet manglet fiskefigurer: de ble bare
+vist når «Sjøfiske fra land» var på (`medArter`); nå vises de alltid. PR #138; om den er live: se GitHub.
+
+**Testet:** vitest og Playwright grønne, Chromium 320, 390 og 1400 px lys uten konsollfeil; fire knapper
+får plass på én linje på 320 px. **Ikke testet:** telefon og iPad. **Ikke bekreftet av eieren.**
 ## Start her neste sesjon: Oppsummering 2026-12-21 (konfigurasjonsfil og veiledning for ny kommune)
 
 **Gren `claude/project-thread-97pw6q`, v1.0.426, PR #135** (om den er slått sammen: se GitHub). Eieren
