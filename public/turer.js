@@ -273,11 +273,12 @@ export function turLenkerHtml() {
 }
 
 /**
- * Turlista: dine egne turer (tabellen egne_turer, `egne`), turforslagene (`forslag`, se lastTurforslag)
- * og Kartverkets navngitte ruter. Knappene har `data-egen-tur` (id), `data-forslag` (id),
+ * Turlista: dine egne turer (tabellen egne_turer, `egne`), turforslagene (`forslag`, se lastTurforslag),
+ * turer brukerne har delt (`felles`, deling.js) og Kartverkets navngitte ruter. Knappene har
+ * `data-egen-tur` (id), `data-forslag` (id), `data-felles-tur` (id),
  * `data-tur-del` og `data-tur-rute` (stibit og rutenummer) og `data-ny-tur`.
  */
-export function turlisteHtml(data, egne, forslag = null) {
+export function turlisteHtml(data, egne, forslag = null, felles = []) {
 	const mine = egne.length
 		? `<ul class="turliste">${egne
 				.map((t) => `<li><button type="button" data-egen-tur="${t.id}"><span class="prikk-tur prikk-egen"></span><span><strong>${esc(t.navn)}</strong><small>${km(t.km)} · din egen tur</small></span></button></li>`)
@@ -296,10 +297,18 @@ export function turlisteHtml(data, egne, forslag = null) {
 				.join("")}</ul>
 			<p class="muted">Kjente turer fra DNT og andre. Traseen er regnet ut av appen gjennom stedene, ikke turens eget spor.</p>`
 		: "";
+	// Turer andre har laget og delt, godkjent av eieren (deling.js): egen prikk, aldri lik Kartverkets
+	const delte = felles.length
+		? `<h3>Meldt av brukere</h3><ul class="turliste">${felles
+				.map((t) => `<li><button type="button" data-felles-tur="${t.id}"><span class="prikk-tur prikk-felles"></span><span><strong>${esc(t.navn)}</strong><small>${km(t.km)} · meldt av en bruker</small></span></button></li>`)
+				.join("")}</ul>
+			<p class="muted">Turer andre har laget i appen og delt. Appens eier har sett på dem, men de er ikke merkede stier.</p>`
+		: "";
 	return `<h3>Mine turer</h3>
 		${mine}
 		<div class="actions"><button type="button" data-ny-tur>Lag ny tur</button></div>
 		${forslagHtml}
+		${delte}
 		<h3>Merkede turer (Kartverket)</h3>
 		${merkede}`;
 }

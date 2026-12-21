@@ -51,6 +51,7 @@ const SHELL_FILES = [
 	"/infoboks.js",
 	"/tegnforklaring.js",
 	"/backup.js",
+	"/deling.js",
 	"/gatur.js",
 	"/tidevann.js",
 	"/data/sjofiske.json",
@@ -102,6 +103,8 @@ self.addEventListener("fetch", (e) => {
 		return;
 	}
 	if (url.origin !== self.location.origin) return;
+	// Serverdelen (worker/index.js): alltid nettet; deling.js tar vare på en kopi selv
+	if (url.pathname.startsWith("/api/")) return;
 
 	// Sjøfiskeplassene, turstiene og turforslagene er små filer og lagres som appfilene (de er ikke i SQLite)
 	if (url.pathname.startsWith("/data/") && url.pathname !== SJØ_DATA && url.pathname !== TUR_DATA && url.pathname !== TOPP_DATA && url.pathname !== FORSLAG_DATA) return;

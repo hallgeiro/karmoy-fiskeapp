@@ -1,8 +1,9 @@
 # Felles artsmeldinger: arter brukerne har fått, synlige for alle
 
-> **Status: FORSLAG – 2026-12-18.** Eieren: «Hvis vi får en sei på en lyrplass så kan den bare legges
-> inn, ikke bare på egen erfaring men generelt.» Krever at appen får en liten server for første gang.
-> Eieren bestemmer før noe bygges.
+> **Status: FERDIG (v1.0.306) – 2026-12-21.** Eieren sa ja til serverdelen 2026-12-21 (Cloudflare
+> Worker + D1 på eget abonnement), med godkjenning av eieren før noe vises, og innlogging med hemmelig
+> nøkkel. Se «Slik ble det» nederst. Opprinnelig: «Hvis vi får en sei på en lyrplass så kan den bare
+> legges inn, ikke bare på egen erfaring men generelt.»
 
 ## Hva eieren ønsker
 
@@ -83,3 +84,17 @@ Ingen ekstra tjenester eller nøkler.
 2. Bare sjøplassene, eller også ferskvannene?
 3. Terskel: vises en art etter 2 meldinger, eller vil du godkjenne nye arter selv først?
 4. Skal deling være av som standard (anbefalt) eller på?
+
+## Slik ble det (2026-12-21, v1.0.306)
+
+Svar på spørsmålene over: 1) alternativ A, server; 2) både sjøplasser og ferskvann; 3) eieren godkjenner
+hver ny art per sted (ikke terskel på to meldinger); 4) av som standard.
+
+- Avkrysningen vises i loggskjemaet bare når arten er ny for stedet (ikke i kommunens, GBIFs eller
+  godkjente lister) og er en av artene i skjemaets liste. Sendes: art, sted-id, stedsnavn, dag.
+- `worker/index.js`: `POST /api/art`, `GET /api/arter`, godkjenning per (sted, art) i `stedsarter`.
+  Ingen enhets-id (trengs ikke når eieren godkjenner); fartsgrense per hash av IP og dag.
+- Visning: «Meldt av brukere (n)» etter kildenes arter i «Arter i vannet» og ved sjøplassene, før
+  «Din fangst». Forklaring under lista.
+- Eierens side: `/godkjenn.html` med nøkkelen `ADMIN_NOKKEL` (hemmelighet i Cloudflare-panelet).
+- Arkitektur og grenser: DESIGN.md, «Serverdelen».

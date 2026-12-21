@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import { håndter, sjekkArt, sjekkTur } from "../worker/index.js";
+import { lagD1 } from "./hjelp/d1.mjs";
+
+const NÅ = new Date("2026-12-21T10:00:00Z");
+const NØKKEL = "hemmelig-test-nokkel";
+const lagEnv = () => ({ DB: lagD1(), ADMIN_NOKKEL: NØKKEL });
+
+function kall(env, metode, sti, kropp, { ip = "1.2.3.4", nøkkel, origin } = {}) {
+	const hoder = { "CF-Connecting-IP": ip, "Content-Type": "application/json" };
+	if (nøkkel) hoder.Authorization = `Bearer ${nøkkel}`;
+	if (origin) hoder.Origin = origin;
+	const req = new Request(`https://karmoyfiske.hallgeirolsen.com${sti}`, { method: metode, headers: hoder, body: kropp === undefined ? undefined : JSON.stringify(kropp) });
+	return håndter(req, env, NÅ);
+}
+
+const SEI = { art: "sei", sted: "sjo-5", stedsnavn: "Sandve", dag: "2026-12-20" };
+const TUR = {
+	navn: "Rundt Fotvatnet",
+	punkter: [{ lng: 5.2, lat: 59.3, navn: "Start", vann: "s1" }, { lng: 5.21, lat: 59.31 }],
+	linje: [[5.2, 59.3], [5.205, 59.305], [5.21, 59.31]],
+	km: 1.4,
+};
+
+describe("sjekkArt og sjekkTur", () => {
+	it("godtar en vanlig melding og retter skrivemåten av arten", () => {
+		expect(sjekkArt(SEI, NÅ)).toEqual({ art: "Sei", sted: "sjo-5", stedsnavn: "Sandve", dag: "2026-12-20" });
+	});
+	it("avviser ukjent art, sted, dato fram i tid og for gamle datoer", () => {
+		expect(() => sjekkArt({ ...SEI, art: "Hai" }, NÅ)).toThrow("Ukjent art");
+		expect(() => sjekkArt({ ...SEI, sted: "../x" }, NÅ)).toThrow("Ukjent sted");
+		expect(() => sjekkArt({ ...SEI, dag: "2026-12-22" }, NÅ)).toThrow("innen siste år");
+		expect(() => sjekkArt({ ...SEI, dag: "2025-01-01" }, NÅ)).toThrow("innen siste år");
+	});
+	it("tar bort HTML-tegn og styretegn fra navn", () => {
+		expect(sjekkArt({ ...SEI, stedsnavn: "<b>Sandve</b>\n" }, NÅ).stedsnavn).toBe("b Sandve /b");
+	});
+	it("sender bare navn og posisjon for punktene, og avviser turer utenfor Karmøy", () => {
+		const t = sjekkTur(TUR);
+		expect(t.punkter).toEqual([{ lng: 5.2, lat: 59.3, navn: "Start" }, { lng: 5.21, lat: 59.31, navn: "Punkt 2" }]);
+		expect(() => sjekkTur({ ...TUR, linje: [[10.7, 59.9], [10.8, 59.9]] })).toThrow("utenfor Karmøy");
+		expect(() => sjekkTur({ ...TUR, km: 500 })).toThrow("Lengden");
+		expect(() => sjekkTur({ ...TUR, navn: "x".repeat(61) })).toThrow("for lang");
+	});
+});
+
+describe("artsmeldinger", () => {
+	it("vises ikke før eieren har godkjent, og så for alle med antall meldinger", async () => {
+		const env = lagEnv();
+		expect((await kall(env, "POST", "/api/art", SEI)).status).toBe(201);
+		expect((await kall(env, "POST", "/api/art", { ...SEI, dag: "2026-12-19" }, { ip: "5.6.7.8" })).status).toBe(201);
+		expect(await (await kall(env, "GET", "/api/arter")).json()).toEqual({ steder: {} });
+
+		const venter = await (await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).json();
+		expect(venter.arter).toMatchObject([{ sted: "sjo-5", art: "Sei", stedsnavn: "Sandve", antall: 2, forst: "2026-12-19", sist: "2026-12-20" }]);
+
+		expect((await kall(env, "POST", "/api/admin/vurder", { type: "art", sted: "sjo-5", art: "Sei", status: "godkjent" }, { nøkkel: NØKKEL })).status).toBe(200);
+		const arter = await (await kall(env, "GET", "/api/arter")).json();
+		expect(arter.steder).toEqual({ "sjo-5": [{ art: "Sei", antall: 2, sist: "2026-12-20" }] });
+	});
+
+	it("avviste arter vises ikke, selv om de meldes igjen", async () => {
+		const env = lagEnv();
+		await kall(env, "POST", "/api/art", SEI);
+		await kall(env, "POST", "/api/admin/vurder", { type: "art", sted: "sjo-5", art: "Sei", status: "avvist" }, { nøkkel: NØKKEL });
+		const svar = await (await kall(env, "POST", "/api/art", SEI)).json();
+		expect(svar.status).toBe("avvist");
+		expect((await (await kall(env, "GET", "/api/arter")).json()).steder).toEqual({});
+		expect((await (await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).json()).arter).toEqual([]);
+	});
+
+	it("har fartsgrense per IP-adresse og lagrer ikke IP-en", async () => {
+		const env = lagEnv();
+		const statuser = [];
+		for (let i = 0; i < 31; i++) statuser.push((await kall(env, "POST", "/api/art", SEI)).status);
+		expect(statuser.slice(0, 30).every((s) => s === 201)).toBe(true);
+		expect(statuser[30]).toBe(429);
+		expect((await kall(env, "POST", "/api/art", SEI, { ip: "9.9.9.9" })).status).toBe(201);
+		const alt = JSON.stringify(env.DB.sql.prepare("SELECT * FROM teller").all());
+		expect(alt).not.toContain("1.2.3.4");
+	});
+
+	it("avviser skriving fra andre nettsider", async () => {
+		const env = lagEnv();
+		expect((await kall(env, "POST", "/api/art", SEI, { origin: "https://ondsinnet.example" })).status).toBe(403);
+	});
+});
+
+describe("turer", () => {
+	it("en innmeldt tur vises først når eieren har godkjent den", async () => {
+		const env = lagEnv();
+		const { id } = await (await kall(env, "POST", "/api/tur", TUR)).json();
+		expect((await (await kall(env, "GET", "/api/turer")).json()).turer).toEqual([]);
+		await kall(env, "POST", "/api/admin/vurder", { type: "tur", id, status: "godkjent" }, { nøkkel: NØKKEL });
+		const { turer } = await (await kall(env, "GET", "/api/turer")).json();
+		expect(turer).toMatchObject([{ id, navn: "Rundt Fotvatnet", km: 1.4, linje: TUR.linje }]);
+		expect(turer[0].punkter[0]).not.toHaveProperty("vann");
+	});
+
+	it("gir 400 med forklaring for ugyldige turer", async () => {
+		const res = await kall(lagEnv(), "POST", "/api/tur", { ...TUR, punkter: [] });
+		expect(res.status).toBe(400);
+		expect((await res.json()).feil).toMatch(/punkter/);
+	});
+});
+
+describe("eierens sider", () => {
+	it("krever riktig nøkkel, og virker ikke uten at nøkkelen er satt", async () => {
+		const env = lagEnv();
+		expect((await kall(env, "GET", "/api/admin/venter")).status).toBe(401);
+		expect((await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: "feil" })).status).toBe(401);
+		expect((await kall({ DB: env.DB }, "GET", "/api/admin/venter", undefined, { nøkkel: "" })).status).toBe(401);
+		expect((await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).status).toBe(200);
+	});
+	it("ukjente adresser gir 404", async () => {
+		expect((await kall(lagEnv(), "GET", "/api/finnes-ikke")).status).toBe(404);
+	});
+});

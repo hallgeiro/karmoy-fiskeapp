@@ -2,7 +2,7 @@
 // Alt kjører i nettleseren: data ligger i SQLite i OPFS (se db-worker.js).
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
-import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
+import { KARMØY_OMRÅDE, STATUS, esc, visDato } from "/felles.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { måkePause, slippMåke } from "/sjopynt.js";
@@ -12,6 +12,7 @@ import { lagVeivalg } from "/veivalg.js";
 import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
+import { hentFellesTurer, meldTur, startDeling } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml } from "/tegnforklaring.js";
@@ -508,6 +509,17 @@ let turLag = null;
 let valgtTur = null;
 /** Radene i egne_turer, med `punkter` og `linje` lest fra JSON. */
 let egneTurer = [];
+/** Godkjente turer fra brukerne (deling.js); tom uten nett. */
+let fellesTurer = [];
+/** Id-ene til egne turer du har sendt inn, så knappen ikke tilbys igjen (bare på denne enheten). */
+const DELTE_TURER = "delteTurer";
+const delteTurer = () => {
+	try {
+		return JSON.parse(localStorage.getItem(DELTE_TURER)) ?? [];
+	} catch {
+		return [];
+	}
+};
 const TUR_BREDDE = 5;
 /** Korte turer zoomes ikke lenger inn enn dette (Kartverkets kart blir uskarpt over zoom 17). */
 const TUR_MAKS_ZOOM = 16;
@@ -545,7 +557,12 @@ async function visTurliste() {
 	turData ??= await lastTurer();
 	turforslag ??= await lastTurforslag();
 	await lastEgneTurer();
-	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag);
+	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, fellesTurer);
+	// Turene fra brukerne kommer fra nettet; lista tegnes på nytt når de er hentet
+	const nye = await hentFellesTurer();
+	if (JSON.stringify(nye) === JSON.stringify(fellesTurer)) return;
+	fellesTurer = nye;
+	$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, fellesTurer);
 }
 
 /** Klargjør infoboksen for en tur: lukker vann, topper og paneler. */
@@ -621,6 +638,11 @@ function åpneEgenTur(id) {
 			<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
 			<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
 		</div>
+		${
+			delteTurer().includes(t.id)
+				? `<p class="muted">Du har sendt turen til godkjenning. Den vises under «Meldt av brukere» i turlista når appens eier har godkjent den.</p>`
+				: `<p class="muted del-tur-tekst">Er turen fin for andre? Du kan dele den med alle. Navnet, punktene og linja sendes; ikke start turen hjemme hos deg. Appens eier godkjenner før den vises. <button type="button" class="lenke-knapp" data-del-egen-tur="${t.id}">Del turen med alle</button></p>`
+		}
 		<p class="muted">Gangveien er regnet ut fra Kartverkets kart; et forslag, ikke en merket rute. <button type="button" class="lenke-knapp" data-slett-egen-tur="${t.id}">Slett turen</button></p>`,
 		t.linje,
 	);
@@ -654,6 +676,54 @@ function åpneForslag(id) {
 	history.replaceState(null, "", `#forslag-${id}`);
 }
 
+/** Åpner en tur som brukerne har meldt inn og eieren godkjent (deling.js). */
+function åpneFellesTur(id) {
+	const t = fellesTurer.find((x) => x.id === id);
+	if (!t) return;
+	tømInfoboks();
+	valgtTur = { felles: id };
+	tegnTur([t.linje]);
+	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}`;
+	const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
+	visTurArk(
+		`<h2><span class="prikk-tur prikk-felles"></span>${esc(t.navn)}</h2>
+		<p class="tur-fakta">Ca. ${km} km · ${gangtidTekst(t.km)}</p>
+		<div class="badge badge-meldt">Meldt av en bruker – ikke en merket sti fra Kartverket</div>
+		<p class="muted">${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
+		<div class="actions">
+			<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+			<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
+			<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
+		</div>
+		<p class="muted">Laget i appen av en bruker og godkjent av appens eier ${esc(visDato(t.dato))}. Gangveien er regnet ut fra Kartverkets kart; sjekk terrenget selv.</p>`,
+		t.linje,
+	);
+	history.replaceState(null, "", location.pathname);
+}
+
+/** Sender en egen tur til godkjenning (to trykk: først forklaring, så sending). */
+async function delEgenTur(knapp) {
+	const t = egneTurer.find((x) => x.id === Number(knapp.dataset.delEgenTur));
+	if (!t) return;
+	if (!knapp.dataset.bekreft) {
+		knapp.dataset.bekreft = "1";
+		knapp.textContent = "Trykk igjen for å sende";
+		return;
+	}
+	knapp.disabled = true;
+	knapp.textContent = "Sender …";
+	const svar = await meldTur(t);
+	toast(svar.melding);
+	if (!svar.ok) {
+		knapp.disabled = false;
+		delete knapp.dataset.bekreft;
+		knapp.textContent = "Del turen med alle";
+		return;
+	}
+	localStorage.setItem(DELTE_TURER, JSON.stringify([...delteTurer(), t.id]));
+	knapp.closest("p").textContent = "Du har sendt turen til godkjenning. Den vises under «Meldt av brukere» i turlista når appens eier har godkjent den.";
+}
+
 /** Lagrer gåturen som en egen tur med navnet `navn`, og åpner den. */
 async function lagreGåtur(navn) {
 	const punkter = gåtur.punkter.map(({ lng, lat, navn, id, vann }) => ({ lng, lat, navn, id, vann }));
@@ -678,6 +748,10 @@ document.addEventListener("click", async (e) => {
 	if (egen) return åpneEgenTur(Number(egen.dataset.egenTur));
 	const forslag = e.target.closest("[data-forslag]");
 	if (forslag) return åpneForslag(forslag.dataset.forslag);
+	const felles = e.target.closest("[data-felles-tur]");
+	if (felles) return åpneFellesTur(Number(felles.dataset.fellesTur));
+	const del = e.target.closest("[data-del-egen-tur]");
+	if (del) return delEgenTur(del);
 	if (e.target.closest("[data-ny-tur]")) {
 		lukkAlt();
 		vei.skjul();
@@ -1384,6 +1458,8 @@ async function init() {
 	sjøPlasser = await lastSjøplasser();
 	const åpne = (v, fane) => (v.sjø ? åpneSjø(v, fane) : åpneVann(v, fane));
 	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, åpneTopp: (id) => åpneToppId(id), toast, lagring: info.lagring, påEndring, visSjø: () => visSjø });
+	// Godkjente arter fra brukerne (vises med eget merke) og artsmeldinger som venter på nett
+	startDeling();
 	oppdaterBackupVarsel();
 
 	await tegnSjø();
