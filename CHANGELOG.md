@@ -42,6 +42,11 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   «Gode tider i dag» er flyttet ned i fanen «Info», rett under fiskene som finnes i vannet.
 
+- **2026.12.21** (v1.0.420):
+  Artsmenyen under fiskeikonet heter nå «Arter sjø» når bare sjøfiske er valgt, «Arter ferskvann»
+  når bare ferskvannsfiske er valgt, og «Alle arter» når begge er på. Før sto det «Fiskearter Alle»
+  uansett. Velger du arter, står de etter tittelen som før.
+
 - **2026.12.21** (v1.0.384):
   «Lag egen tur» spør nå om du mente toppen når du trykker like ved en (innen ca. 250 meter):
   «Mente du toppen Søre Sålefjell, ca. 132 moh.? Gå til toppen». Trykker du på knappen, går turen
