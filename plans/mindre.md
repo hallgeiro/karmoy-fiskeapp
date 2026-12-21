@@ -2,6 +2,9 @@
 
 > **Status: SAMLELISTE – 2026-11-20.** Små ting som er sett, men ikke prioritert.
 
+- **Grovt flyfoto uten nett (2026-12-21):** Sentinel-2 cloudless (EOX, 2016-utgaven CC BY 4.0, 10 m
+  per piksel) som reserve når Esri ikke kan nås. Vann og jorder synes, stier og hus ikke. Ikke bestemt.
+
 - **Små animasjoner (eieren sa ja til alle 2026-12-18, gjøres i denne rekkefølgen, kort video
   til eieren før sammenslåing; av ved redusert bevegelse):**
   1. ~~Fangst i håven~~ – FERDIG (v1.0.175, `visHåv` i `public/logg.js`).

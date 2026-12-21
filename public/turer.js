@@ -21,21 +21,12 @@ export const TUR_UTEN_NAVN_FARGE = "#8a6a4f";
  * Kommunens turkart: laget «Turstier» i Karmøy kommunes kartbildetjeneste (Norkart GISLINE WMS),
  * samme stier som i kommunekart.com. Eieren 2026-12-18: «Kommunens turkart kan brukes». Bare bilder
  * (ingen navn), men det dekker hele Karmøy, også vest og sør der Turrutebasen nesten ikke har stier.
- * Tjenesten sender CORS (*), så bildene kan leses i gangveien. Vises ikke i kartet (eieren 2026-12-21),
- * men gåturen bruker stiene.
+ * Vises ikke i kartet (eieren 2026-12-21), men gåturen bruker stiene. Bildene hentes via vår Worker,
+ * som lager WMS-adressen og mellomlagrer bildet (worker/fliser.js): tjenesten tegner hvert bilde på
+ * nytt og ber nettleseren om ikke å lagre dem.
  */
-const KOMMUNE_TURKART_WMS = "https://wms.gisline.no/wms-Karmoy";
-const KOMMUNE_TURKART_LAG = "Turstier";
-const WEB_MERCATOR_HALV = 20037508.342789244;
-const FLIS = 256;
-const wmsAdresse = (bbox) =>
-	`${KOMMUNE_TURKART_WMS}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${KOMMUNE_TURKART_LAG}&STYLES=&SRS=EPSG:3857&BBOX=${bbox}&WIDTH=${FLIS}&HEIGHT=${FLIS}&FORMAT=image/png&TRANSPARENT=true`;
-/** Adressen til kommunens turkart for kartflis z/x/y (Web Mercator, som Kartverkets fliser). */
 export function kommuneTurkartFlis(z, x, y) {
-	const størrelse = (2 * WEB_MERCATOR_HALV) / 2 ** z;
-	const vest = -WEB_MERCATOR_HALV + x * størrelse;
-	const nord = WEB_MERCATOR_HALV - y * størrelse;
-	return wmsAdresse(`${vest},${nord - størrelse},${vest + størrelse},${nord}`);
+	return `/fliser/turstier/${z}/${x}/${y}.png`;
 }
 
 export const TUR_KILDER = {

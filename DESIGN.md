@@ -93,7 +93,7 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
   og tellingen slettes etter to dager. Bildene, vekt, mål, notater og GPS-punktet fra loggen sendes aldri.
 - **Drift:** tabellene lages av Workeren selv (`CREATE TABLE IF NOT EXISTS`), så Workers Builds
   publiserer som før uten migreringssteg. D1-databasen er den gamle `karmoy-fiskevann-db`.
-  Bare `/api/*` går til Workeren (`run_worker_first`); alt annet er statiske filer som før.
+  Bare `/api/*` og `/fliser/*` går til Workeren (`run_worker_first`); alt annet er statiske filer som før.
 - **Tester:** `test/worker.spec.mjs` kjører Workeren mot en liten D1-etterligning på `node:sqlite`.
   Lokalt: `npm run dev` gir en lokal D1; nøkkelen settes i `.dev.vars` (`ADMIN_NOKKEL="…"`).
 
@@ -127,12 +127,38 @@ rulles tilbake slik at forrige vanndata beholdes og appen fortsatt virker.
 - Skrives av workeren med `createSyncAccessHandle` (virker også i Safari).
 - `<input type="file" accept="image/*">` uten `capture`, så mobilen tilbyr både kamera og galleri.
 
+### Kartbilder via Workeren (siden v1.0.346)
+`GET /fliser/<kilde>/<z>/<x>/<y>.png` (`worker/fliser.js`) henter kartbildet fra kilden første gang og
+lagrer det i Cloudflares hurtigbuffer (`caches.default`, per datasenter), og svarer med
+`Cache-Control: max-age` så telefonen beholder det like lenge. Eieren spurte 2026-12-21 om vi burde
+lage vårt eget kart; vanndata, sjøplasser, turer, topper og turforslag var allerede egne filer, så
+gevinsten lå i kartbildene. Målt 2026-12-21: NASA og kommunens stikart ber nettleseren om aldri å
+lagre bildene, høydedataene ligger i USA, og stikartet tegnes på nytt for hvert bilde (ca. 0,7 s).
+
+| Kilde | Levetid | Merknad |
+|---|---|---|
+| `topo` – Kartverkets topografiske kart | 30 døgn | Kartverket selv sier 4 døgn; kartet endres sjelden |
+| `terreng` – Terrain Tiles (AWS) | 365 døgn | Endres ikke |
+| `nattlys` – NASA GIBS VIIRS | 365 døgn | Ferdig bilde fra 2016; maks zoom 8 |
+| `turstier` – kommunens WMS | 30 døgn | Workeren lager WMS-adressen fra z/x/y |
+
+- **Ikke Esri:** flyfotoet hentes fortsatt rett fra Esri og lagres ikke, verken i Cloudflare eller på
+  telefonen; vi har ikke funnet at vilkårene tillater det. Frie flyfoto (Sentinel-2 cloudless) er
+  10 m per piksel, for grovt; Norge i bilder er bare for Norge digitalt-partnere (sjekket 2026-12-21).
+- **Ikke en åpen mellomstasjon:** bare kjente kilder og gyldige z/x/y; bilder utenfor Karmøy med
+  margin (4,0–6,8 Ø, 58,5–60,2 N) over zoom 8 sendes videre til kilden (302) uten å lagres. Bare svar
+  som er bilder lagres; feil gir 502 uten lagring.
+- **Kostnad:** hvert kartbilde er én Worker-forespørsel. Gratisplanen har 100 000 per døgn.
+- **Tester:** `test/fliser.spec.mjs`; nettlesertestene svarer selv på `/fliser/*` (`e2e/hjelp.mjs`),
+  for testserveren har ikke Workeren.
+
 ### Service worker (offline)
 - App-filer: **nettet først** (ny versjon vises med en gang), lagret kopi uten nett. Svarer nettet
   ikke innen 1,5 s når appen åpnes, startes hele appen fra lagret kopi (`TREG_NETT_MS` i `sw.js`).
 - Vann-data: sjekkes ved oppstart, men har appen vann fra før, ventes det høyst 3 s
   (`SEED_TIDSFRIST` i `db-worker.js`); ellers brukes de lagrede.
-- Kartfliser fra Kartverket: lagret først, maks 800 fliser, beholdes ved app-oppdateringer.
+- Kartbilder fra `/fliser/` (kart, høyder, nattlys, stier): lagret først, maks 1500, beholdes ved
+  app-oppdateringer (`tiles-v2`; `tiles-v1` med bilder rett fra Kartverket slettes). Esris flyfoto lagres ikke.
 - `/data/seed.sql` går rett til nettet; uten nett bruker workeren data som allerede ligger i SQLite.
 - Siden lastes på nytt én gang når en ny versjon tar over (ikke mens et skjema er åpent).
 
@@ -217,7 +243,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 
 | Hva | Kilde | Lisens |
 |---|---|---|
-| Kartgrunnlag | [Kartverket](https://www.kartverket.no/) – topografisk kart (cache.kartverket.no) | CC BY 4.0 |
+| Kartgrunnlag | [Kartverket](https://www.kartverket.no/) – topografisk kart (cache.kartverket.no, mellomlagret via `/fliser/topo`) | CC BY 4.0 |
 | Vann og tjern (navn og punkt) | [Kartverkets stedsnavnregister (SSR)](https://www.kartverket.no/api-og-data/stedsnavndata), ws.geonorge.no | CC BY 4.0 |
 | Omriss av vann (når tilgjengelig) | [OpenStreetMap-bidragsytere](https://www.openstreetmap.org/copyright) via Overpass | ODbL 1.0 |
 | Fiskevann, soner, forbud, adkomst, arter | Karmøy kommune og Karmøy Jeger Fisker og Naturvernforening: [Tur- og fiskekart for Karmøy kommune](https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf) (2. opplag) | Kommunens publikasjon |
