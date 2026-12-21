@@ -484,3 +484,19 @@ test("merkene er små når hele Karmøy vises, og får full størrelse når du z
 		.toBe("full");
 	await expect.poll(bredde).toBeGreaterThan(liten * 1.5);
 });
+
+test("«Henter vannene …» vises mens appen starter og forsvinner når vannene er tegnet", async ({ page }) => {
+	// Holder vanndataene tilbake, så oppstarten varer lenge nok til at meldingen kan ses
+	let slipp;
+	const vent = new Promise((løs) => (slipp = løs));
+	await page.route("**/data/seed.sql", async (r) => {
+		await vent;
+		await r.continue();
+	});
+	await page.goto("/");
+	await expect(page.locator("#laster")).toBeVisible();
+	await expect(page.locator("#laster")).toHaveText("Henter vannene …");
+	slipp();
+	await ventPåVann(page);
+	await expect(page.locator("#laster")).toHaveCount(0);
+});

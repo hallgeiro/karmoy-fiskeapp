@@ -1027,6 +1027,9 @@ function tilVann(r) {
 	};
 }
 
+/** Tar bort «Henter vannene …» (index.html) når vannene er tegnet, eller når oppstarten har feilet. */
+const skjulLaster = () => $("#laster")?.remove();
+
 async function init() {
 	visRegler(null);
 	if (location.hash === "#regler") åpnePanel("#regler");
@@ -1035,6 +1038,7 @@ async function init() {
 	try {
 		info = await klar;
 	} catch (e) {
+		skjulLaster();
 		toast(`Databasen kunne ikke starte: ${e.message}`, 8000);
 		return;
 	}
@@ -1054,6 +1058,7 @@ async function init() {
 	await lastEgneSoner().catch(() => {});
 	await lastFisket().catch(() => {});
 	leggTilVann(vann.reverse());
+	skjulLaster();
 	$("#vis-fisket").checked = visFisket;
 	$("#vis-fisket").addEventListener("change", (e) => {
 		visFisket = e.target.checked;
