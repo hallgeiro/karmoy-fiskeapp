@@ -35,6 +35,7 @@
 import { svarFlis } from "./fliser.js";
 import { svarOverføring } from "./overforing.js";
 import { svarVær } from "./vaer.js";
+import { SERVER_TUR_OMRÅDE } from "../public/kommune.js";
 
 // ---------- Grenser ----------
 
@@ -48,8 +49,8 @@ export const LOVLIGE_ARTER = [
  * «sjo-12» (sjofiske.json).
  */
 const STED_ID = /^(s\d{1,10}|sjo-\d{1,3}|k\d{1,3}-[a-z0-9æøå-]{1,40})$/;
-/** Litt romsligere enn KARMØY_OMRÅDE i public/felles.js: [[vest, sør], [øst, nord]]. */
-const OMRÅDE = [[4.8, 58.9], [5.9, 59.7]];
+/** Turer må ligge innenfor dette, [[vest, sør], [øst, nord]] (public/kommune.js). */
+const OMRÅDE = SERVER_TUR_OMRÅDE;
 const MAKS_NAVN = 60;
 const MAKS_PUNKTER = 40;
 const MAKS_LINJEPUNKTER = 8000;

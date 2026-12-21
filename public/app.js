@@ -4,6 +4,7 @@ import { hindreSidezoom } from "/sidezoom.js";
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc, visDato } from "/felles.js";
+import { KART_STARTUTSNITT, SONER } from "/kommune.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { hentOverføring, lesKode, sendOverføring, slettOverføring } from "/overforing.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
@@ -33,10 +34,7 @@ const $ = (sel) => document.querySelector(sel);
 // Leaflet-polygoner trenger ekte farger, ikke CSS-variabler
 const cssFarge = (v) => getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)).trim();
 
-const KARMOY_BOUNDS = [
-	[59.1, 5.1],
-	[59.45, 5.45],
-];
+const KARMOY_BOUNDS = KART_STARTUTSNITT;
 
 let map;
 const lag = new Map(); // id → { vann, marker, flate }
@@ -217,7 +215,6 @@ function initMap() {
 // (ukjent_grunneier), og vises tydelig som «din egen merking».
 let egne = new Map(); // vann_id → { sone, kilde, opprettet }
 let alleVann = [];
-const SONER = ["Vest-Karmøy", "Øst-Karmøy", "Avaldsnes", "Fastlandet/Fosen"];
 const egenSone = (v) => (v.status === "ukjent_grunneier" ? egne.get(v.id) : undefined);
 
 async function lastEgneSoner() {

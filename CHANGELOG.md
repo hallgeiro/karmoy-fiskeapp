@@ -17,6 +17,15 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Stopper du «Fly veien» underveis, står det «Fortsett» i panelet. Den flyr videre derfra du stoppet;
   «Fly veien» under «Veien» begynner fra starten som før.
 
+  Alt som er laget for Karmøy, er samlet i én konfigurasjonsfil, `public/kommune.js`: navn,
+  kommunenummer, kartområde, værpunkt, fiskekortsoner, kjøpesteder, grunneierlag, kommunens lenker og
+  stikartet. Appen, serverdelen og skriptene som henter vann, turer og topper leser derfra, så
+  kjøpestedene ikke lenger står to steder. Appen ser ut og virker som før.
+
+  Ny veiledning for å sette opp appen for en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md).
+  Den samler datakildene med lisenser, skriptene som lager vann, sjøplasser, turer og topper,
+  oppsettet i Cloudflare (Worker, D1, mellomlagring, `ADMIN_NOKKEL`), godkjenningssiden, hva som står
+  i konfigurasjonsfila, og hva som fortsatt må byttes andre steder.
 - **2026.12.21** (v1.0.400):
   Punktene i «Lag egen tur» får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «Vaulen» eller
   «sør for Strigvatnet», i stedet for «Punkt 1», «Punkt 2». Uten nett, eller når det ikke er noe navn

@@ -33,6 +33,7 @@ const SHELL_FILES = [
 	"/style.css",
 	"/app.js",
 	"/felles.js",
+	"/kommune.js",
 	"/sidezoom.js",
 	"/nokler.js",
 	"/overforing.js",
