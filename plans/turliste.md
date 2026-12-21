@@ -86,6 +86,9 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
   land», og så «helt i grensen med land og hav». Skriptet leter i ringer etter land i Kartverkets kart
   (zoom 17) og halverer avstanden til strandkanten er funnet på en halv meter (Dueglåp ca. 20 m fra navnet).
 - Kyststien går delvis gjennom boligfeltet, ikke langs sjøen hele veien; eieren ville likevel ha den med.
+- Avstikker ved punkt underveis (eieren 2026-12-21, speiderplass-turen): `kuttAvstikker` i gatur.js tar
+  bort stykket der etappen inn til punktet og etappen ut følger samme vei (minst 20 m, innen 10 m). Ikke
+  for vann. Årsaken er antatt ut fra beskrivelsen; eierens lagrede tur er ikke sett.
 - Gåtur-knappen i kartet er fjernet (eieren 2026-12-21): «Lag egen tur» i turlista starter det samme.
 - 3D åpner et turforslag med `?forslag=<id>` og viser traseen fra turforslag.json. Egne og delte turer
   regnes fortsatt på nytt i 3D fra punktene (`?gatur=`); de har ikke via-punkter.

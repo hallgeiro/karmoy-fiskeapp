@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.357):
+  «Lag egen tur» lager ikke lenger en blindvei ved et punkt underveis. Trykket du litt utenfor stien,
+  gikk turen inn til punktet og samme vei ut igjen. Nå går den rett forbi på stien. Til et vann går
+  turen fortsatt helt fram til vannkanten. Turer som alt er lagret, endres ikke; lag turen på nytt for
+  å få den uten avstikkeren.
+
 - **2026.12.21** (v1.0.355):
   Knappen for gåtur (den gående figuren) er tatt bort fra kartet. Det samme gjør du nå fra Turer med
   «Lag egen tur»: trykk i kartet der du vil gå, se lengden, fly turen i 3D og lagre den med navn.
