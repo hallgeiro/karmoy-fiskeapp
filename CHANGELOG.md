@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.523):
+  Bare dokumentasjon: planen for den felles appen for Haugalandet har fått med det nye navnet og
+  domenene `turogfisk.no` og `turogfisk.com`.
+
 - **2026.12.22** (v1.0.517):
   Bare dokumentasjon: alt som gjenstår, står nå i én liste, `plans/README.md`, med lenker til
   planene. Den gamle gjøremålslista (`plans/todo.md`) er slettet, og sesjonsnotatet og
