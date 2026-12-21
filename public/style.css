@@ -394,6 +394,10 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	background: transparent; color: var(--accent); border: 1px solid var(--border);
 }
 .vei-valg .muted { font-size: 0.8rem; }
+/* Appens egen vei er hovedvalget: første knapp er fylt, Google er bare en liten lenke under */
+.vei-valg .vei-knapper button[data-vei-fra="posisjon"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.kjor-lenke { margin: 6px 0 0; font-size: 0.85rem; }
+.kjor-lenke a { color: var(--accent); }
 .actions a {
 	flex: 1 1 140px;
 	text-align: center;

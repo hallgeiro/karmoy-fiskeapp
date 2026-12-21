@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.373):
+  «Vis veien hit» er nå hovedvalget i infoboksen for vann og sjøfiskeplasser: «Fra min posisjon» er
+  den fylte knappen. Den store knappen «Veibeskrivelse» (Google Maps) er borte. Under veivalget står
+  i stedet en liten lenke, «Kjør hit i Google Maps», til når du vil kjøre bil med stemmenavigasjon.
+
 - **2026.12.21** (v1.0.371):
   Fiske har fått eget ikon (en fisk) oppe til høyre i kartet, nest øverst. Der velger du
   «Ferskvannsfiske» og «Sjøfiske fra land» hver for seg. Fiskekort, fiskeforbud og ukjent fiskerett

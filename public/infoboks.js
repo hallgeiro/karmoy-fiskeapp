@@ -44,12 +44,18 @@ function fanerHtml(etikett, infoNavn, info) {
 }
 
 /**
+ * Liten lenke til Google Maps for å kjøre bil med stemmenavigasjon. Appens egen vei («Vis veien hit»)
+ * er hovedvalget (eieren 2026-12-21); Google får bare målet, ikke hvor du er.
+ */
+const kjørLenkeHtml = ({ lat, lng }) =>
+	`<p class="kjor-lenke"><a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving" target="_blank" rel="noopener">Kjør hit i Google Maps</a></p>`;
+
+/**
  * Infoboksen for et vann: status fra kommunen (eller din egen merking `egen`), arter, kjøp av
- * fiskekort, adkomst, «Vis veien hit» (`veiValg`, HTML) og knapperaden med «Se i 3D» (`se3d`).
+ * fiskekort, adkomst, «Vis veien hit» (`veiValg`, HTML), kjørelenken til Google Maps og knapperaden med «Se i 3D» (`se3d`).
  */
 export function vannArkHtml(v, { egen, veiValg, se3d }) {
 	const s = STATUS[v.status];
-	const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`;
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=14&lat=${v.lat}&lon=${v.lng}&markerLat=${v.lat}&markerLon=${v.lng}`;
 	const areal = v.areal_m2 ? (v.areal_m2 >= 100_000 ? `${(v.areal_m2 / 1e6).toLocaleString("nb", { maximumFractionDigits: 2 })} km²` : `${(v.areal_m2 / 1000).toLocaleString("nb", { maximumFractionDigits: 1 })} daa`) : null;
 
@@ -96,8 +102,8 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 			${areal ? `<dt>Areal</dt><dd>${areal}</dd>` : ""}
 		</dl>
 		${veiValg}
+		${kjørLenkeHtml(v)}
 		<div class="actions">
-			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
 			<a href="${esc(se3d)}" class="secondary" data-se-3d>Se i 3D</a>
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
@@ -122,14 +128,13 @@ const rettingBlokk = (id) => `<section class="rettinger" aria-label="Rettinger f
 
 /** Infoboksen for en sjøfiskeplass: flo og fjære, kommunens tekst og regler, veien og knapperaden. */
 export function sjøArkHtml(p, { medArter, veiValg, se3d }) {
-	const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${p.lat}&lon=${p.lng}&markerLat=${p.lat}&markerLon=${p.lng}`;
 	const info = `
 		<section class="sjo-tidevann" aria-label="Flo og fjære"><h3>Flo og fjære</h3><div data-tidevann><p class="muted">Henter fra Kartverket …</p></div></section>
 		${sjøInfoHtml(p, { medArter })}
 		${veiValg}
+		${kjørLenkeHtml(p)}
 		<div class="actions">
-			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
 			<a href="${esc(se3d)}" class="secondary" data-se-3d>Se i 3D</a>
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>

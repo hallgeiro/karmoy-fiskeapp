@@ -30,6 +30,9 @@ test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ p
 		(r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ routes: { features: [rute([5.2622, 59.2682], 7.4), rute([5.2622, 59.2682], 7.4), rute([5.2337, 59.2423], 19)] } }) }),
 	);
 	await page.goto(`/#vann-${BUADAL}`);
+	// Appens egen vei er hovedvalget; Google er bare en liten lenke for bilkjøring (eieren 2026-12-21)
+	await expect(page.locator("#sheet-content .actions")).not.toContainText("Veibeskrivelse");
+	await expect(page.locator("#sheet-content .kjor-lenke a")).toHaveAttribute("href", /google\.com\/maps\/dir\/\?api=1&destination=[\d.]+,[\d.]+&travelmode=driving$/);
 	await page.click("[data-vei-fra='sist']");
 	const boks = page.locator("#rute-boks");
 	await expect(boks).toBeVisible();

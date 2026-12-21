@@ -8,6 +8,19 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Start her neste sesjon: Oppsummering 2026-12-21 (Google som liten kjørelenke)
+
+**Claude: si dette til Hallgeir først, kort.** Eieren spurte om vi trenger Googles veibeskrivelse når
+appen har sin egen, og sa ja til forslaget: appens «Vis veien hit» er hovedvalget («Fra min posisjon»
+er den fylte knappen), og den store knappen «Veibeskrivelse» er byttet ut med en liten lenke under
+veivalget, «Kjør hit i Google Maps» (`kjørLenkeHtml` i `public/infoboks.js`, vann og sjøfiskeplasser).
+v1.0.373; PR-nummer og om den er live: se GitHub.
+
+**Testet:** vitest og Playwright grønne (60), Chromium 390 px og 1400 px lys uten konsollfeil (med
+testenes falske kartbilder). **Ikke testet:** telefon og iPad, og at lenken åpner Google Maps-appen med
+kjørerute. **Ikke bekreftet av eieren.** Lenken går til vannets eller plassens punkt, ikke til en
+parkeringsplass; appen har ingen kilde for parkeringspunkt.
+
 ## Start her neste sesjon: Oppsummering 2026-12-21 (fiske som eget ikon, uten fanen Kart)
 
 **Claude: si dette til Hallgeir først, kort.** Fiske har eget ikon (fylt fisk; eieren ville ha fisk, ikke krok) oppe til høyre, nest øverst. Panelet
