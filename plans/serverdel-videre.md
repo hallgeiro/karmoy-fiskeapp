@@ -67,6 +67,7 @@ uten nett; alt her er tillegg.
   kode på tolv tegn via PBKDF2) og lastes opp til R2-bøtta `karmoy-fiskeapp-overforing`. På ny
   telefon: skriv koden, så hentes, låses opp og gjenopprettes loggen, og kopien slettes. Høyst 24 timer.
 - Bøtta ligger i Nord-Amerika (ENAM), der Cloudflare la den; innholdet er kryptert.
+  Eieren ønsker lagring i Europa: se [overforing-eu.md](overforing-eu.md) (planlagt, ikke gjort).
 - Ikke gjort: løpende synk mellom enheter, og QR-kode for koden.
 
 ### Opprinnelig plan

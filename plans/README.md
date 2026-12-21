@@ -27,4 +27,5 @@ Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen
 | [Sjøfiske fra land: velg ferskvann eller sjø](sjofiske.md) | Pågår: plassene og tillegget ferdig (v1.0.187) |
 | [Felles artsmeldinger: arter brukerne får, synlige for alle](felles-artsmeldinger.md) | Ferdig (v1.0.306), med serverdel og eierens godkjenning |
 | [Serverdelen videre: fangstrapporter, varsler, rettinger, statistikk, synk](serverdel-videre.md) | FERDIG (v1.0.401): A–E, G og H gjort, F droppet |
+| [Flytt til ny telefon: lagring i EU](overforing-eu.md) | Planlagt – eieren lager bøtta først |
 | Flere kommuner på Haugalandet | Flyttet til eget repo, [haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp) |
