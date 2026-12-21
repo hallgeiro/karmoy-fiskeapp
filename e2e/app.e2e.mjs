@@ -34,7 +34,11 @@ test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ p
 	await expect(page.locator("#sheet-content .actions")).not.toContainText("Veibeskrivelse");
 	await expect(page.locator("#sheet-content .kjor-lenke a")).toHaveAttribute("href", /google\.com\/maps\/dir\/\?api=1&destination=[\d.]+,[\d.]+&travelmode=driving$/);
 	// Veivalget står rett under stedsnavnet, og «Gode tider» under fiskene i Info-fanen (eieren 2026-12-21)
-	await expect(page.locator("#sheet-content h2 + .vei-valg")).toBeVisible();
+	await expect(page.locator("#sheet-content .ark-tittel + .vei-valg")).toBeVisible();
+	// Knappene står på én linje, og 3D-knappen står ved navnet (eieren 2026-12-21)
+	const topper = await page.locator("#sheet-content .vei-valg .vei-knapper button").evaluateAll((k) => k.map((e) => Math.round(e.getBoundingClientRect().top)));
+	expect(new Set(topper).size).toBe(1);
+	await expect(page.locator("#sheet-content .ark-tittel a[data-se-3d]")).toHaveAttribute("href", new RegExp(`^/3d\\.html\\?vann=${BUADAL}`));
 	await expect(page.locator("#sheet-content .arter-blokk + .ft-kort")).toBeVisible();
 	await page.click("[data-vei-fra='sist']");
 	const boks = page.locator("#rute-boks");
@@ -318,6 +322,7 @@ test("ferskvannsfiske og sjøfiske er hvert sitt valg under fiskeikonet, og arte
 	await expect(page.locator("[data-filter]")).toHaveCount(0);
 	await expect(page.locator("#art-liste [data-art='ørret']")).toHaveCount(0);
 	await expect(page.locator("#art-liste [data-art='Lyr']")).toBeVisible();
+	await expect(page.locator("#art-meny-tittel")).toHaveText("Arter sjø");
 	// Valget huskes, og bare ferskvann gir bare ferskvannsartene
 	await page.reload();
 	await expect(page.locator(".sjo-marker")).toHaveCount(96);
@@ -351,6 +356,8 @@ test("fangst kan logges på en sjøplass, med varsel under minstemålet", async 
 	await page.goto("/#sjo-27");
 	await page.reload();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Hemnesmoloen");
+	// Fiskene vises med figurer også når «Sjøfiske fra land» er av (eieren 2026-12-21)
+	await expect(page.locator("#sheet-content [data-sjo-arter] .arter li svg")).toHaveCount(3);
 	await page.click("#sheet-content [data-ny='fangst']");
 	const form = page.locator("#skjema form");
 	await expect(form.locator("select[name=vann_id]")).toHaveValue("sjo-27");

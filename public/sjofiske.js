@@ -7,11 +7,12 @@
 import { artSvg } from "./arter.js";
 import { MELDT_KILDE, meldteArter, meldtMerke, sammeArt } from "./deling.js";
 import { esc } from "./felles.js";
+import { KILDER } from "./kommune.js";
 
 // ---------- Kilder ----------
 export const SJØ_KILDER = {
-	fiskekart: "https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf",
-	kommunen: "https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/",
+	fiskekart: KILDER.fiskekart,
+	kommunen: KILDER.fritidsfiske,
 	minstemål: "https://www.fiskeridir.no/fritidsfiske/minstemaal",
 	fritidsfiske: "https://www.fiskeridir.no/fritidsfiske",
 };
@@ -129,13 +130,13 @@ export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
 
 /**
  * Infoteksten for en sjøfiskeplass (uten veivalg og knapper, som legges til i app.js). Fiskene vises
- * bare med `medArter`, dvs. når «Sjøfiske fra land» er slått på (eieren 2026-12-18); dine egne arter
- * fylles inn etterpå i [data-sjo-arter] (app.js, fra loggen). `etterArter` er HTML som skal stå rett
+ * alltid, slik som for ferskvann (eieren 2026-12-21; før bare når «Sjøfiske fra land» var på); dine
+ * egne arter fylles inn etterpå i [data-sjo-arter] (app.js, fra loggen). `etterArter` er HTML som skal stå rett
  * under fiskene («Gode tider i dag»).
  */
-export function sjøInfoHtml(p, { medArter = false, etterArter = "" } = {}) {
+export function sjøInfoHtml(p, { etterArter = "" } = {}) {
 	return `<div class="badge badge-sjo">≈ Sjøfiskeplass nr. ${esc(p.nr)} i kommunens tur- og fiskekart</div>
-		${medArter ? `<div data-sjo-arter>${sjøArterHtml(p)}</div>` : ""}
+		<div data-sjo-arter>${sjøArterHtml(p)}</div>
 		${etterArter}
 		${p.annet ? `<p class="sjo-annet">${esc(p.annet)}</p>` : ""}
 		<dl>

@@ -4,6 +4,7 @@ import { hindreSidezoom } from "/sidezoom.js";
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc, visDato } from "/felles.js";
+import { KART_STARTUTSNITT, SONER } from "/kommune.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { hentOverføring, lesKode, sendOverføring, slettOverføring } from "/overforing.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
@@ -17,7 +18,7 @@ import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { erEier, fellesNåHtml, hentFellesTurer, hentNå, meldRetting, meldTur, meldVarsel, oppdaterToppliste, rettingerHtml, slettDeltTur, startDeling, tell, topplisteMeg } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { eksporterBackup, importerBackup, lagBackup } from "/backup.js";
-import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
+import { artListeHtml, artMenyTittel, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { stedVed } from "/stedsnavn.js";
@@ -33,10 +34,7 @@ const $ = (sel) => document.querySelector(sel);
 // Leaflet-polygoner trenger ekte farger, ikke CSS-variabler
 const cssFarge = (v) => getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)).trim();
 
-const KARMOY_BOUNDS = [
-	[59.1, 5.1],
-	[59.45, 5.45],
-];
+const KARMOY_BOUNDS = KART_STARTUTSNITT;
 
 let map;
 const lag = new Map(); // id → { vann, marker, flate }
@@ -75,16 +73,20 @@ const vei = lagVeivalg({
 	førStartvalg: () => lukkVann(),
 });
 
-/** Knappene «Vis veien hit» i infoboksen: fra posisjonen din, sist valgte sted eller et sted i kartet. */
+/**
+ * Knappene «Vis veien hit» i infoboksen: fra posisjonen din, sist valgte sted eller et sted i kartet.
+ * Tekstene er korte så alle (inntil fire) får plass på én linje på mobil (eieren 2026-12-21); den
+ * fulle teksten står i `aria-label` og `title`.
+ */
 function veiValgHtml(v) {
 	const sist = lesStartsted();
 	return `<section class="vei-valg" aria-label="Vis veien hit">
 		<h3>Vis veien hit</h3>
 		<div class="vei-knapper">
-			<button type="button" data-vei-fra="posisjon">Fra min posisjon</button>
-			${sist ? `<button type="button" data-vei-fra="sist">Fra sist valgte sted</button>` : ""}
-			<button type="button" data-vei-fra="kart">Velg sted i kartet</button>
-			${ruteVannId === v.id ? `<button type="button" class="sekundær" data-vei-skjul>Skjul veien</button>` : ""}
+			<button type="button" data-vei-fra="posisjon" aria-label="Fra min posisjon" title="Fra min posisjon">Fra meg</button>
+			${sist ? `<button type="button" data-vei-fra="sist" aria-label="Fra sist valgte sted" title="Fra sist valgte sted">Fra sist</button>` : ""}
+			<button type="button" data-vei-fra="kart" aria-label="Velg sted i kartet" title="Velg sted i kartet">Velg i kart</button>
+			${ruteVannId === v.id ? `<button type="button" class="sekundær" data-vei-skjul aria-label="Skjul veien" title="Skjul veien">Skjul</button>` : ""}
 		</div>
 		<p class="muted">Kjørerute fra Esri. Startstedet sendes til Esri for å regne ut veien.</p>
 	</section>`;
@@ -217,7 +219,6 @@ function initMap() {
 // (ukjent_grunneier), og vises tydelig som «din egen merking».
 let egne = new Map(); // vann_id → { sone, kilde, opprettet }
 let alleVann = [];
-const SONER = ["Vest-Karmøy", "Øst-Karmøy", "Avaldsnes", "Fastlandet/Fosen"];
 const egenSone = (v) => (v.status === "ukjent_grunneier" ? egne.get(v.id) : undefined);
 
 async function lastEgneSoner() {
@@ -378,6 +379,7 @@ function visTegnforklaring(vann) {
 	const iMenyen = new Set([...ferskArter, ...sjøArter].map(([a]) => a));
 	aktiveArter = new Set([...valgteArter].filter((a) => iMenyen.has(a)));
 	$("#art-liste").innerHTML = artListeHtml(ferskArter, aktiveArter, sjøArter);
+	$("#art-meny-tittel").textContent = artMenyTittel(visFersk, visSjø);
 	$("#art-sammendrag").textContent = artSammendrag(aktiveArter);
 
 	// Statusradene teller bare som filter når ferskvannsfiske er på (ellers vises de ikke)
@@ -1259,17 +1261,16 @@ function åpneSjø(p, fane = "info") {
 	const forrige = valgtId;
 	valgtId = p.id;
 	oppfrisk(forrige);
-	$("#sheet-content").innerHTML = sjøArkHtml(p, { medArter: visSjø, veiValg: veiValgHtml(p), se3d: lenke3d(p) });
+	$("#sheet-content").innerHTML = sjøArkHtml(p, { veiValg: veiValgHtml(p), se3d: lenke3d(p) });
 	visFane(fane);
 	oppdaterAntall(p);
 	hentNå().then((ny) => ny && åpentVann === p && oppdaterFellesNå());
 	// Arter du har logget her, med i fiskelisten (merket «Din fangst»)
-	if (visSjø)
-		query("SELECT DISTINCT art FROM fangster WHERE vann_id = ?", [p.id]).then((rader) => {
-			const el = $("#sheet-content [data-sjo-arter]");
-			if (!el || åpentVann !== p || !rader.length) return;
-			el.innerHTML = sjøArterHtml(p, rader.map((r) => r.art));
-		});
+	query("SELECT DISTINCT art FROM fangster WHERE vann_id = ?", [p.id]).then((rader) => {
+		const el = $("#sheet-content [data-sjo-arter]");
+		if (!el || åpentVann !== p || !rader.length) return;
+		el.innerHTML = sjøArterHtml(p, rader.map((r) => r.art));
+	});
 	tidevann = null;
 	hentTidevann(p).then((data) => {
 		const el = $("#sheet-content [data-tidevann]");

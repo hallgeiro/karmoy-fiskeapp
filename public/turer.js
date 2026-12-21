@@ -4,6 +4,7 @@
 // Brukes av app.js (Leaflet), 3d.js (MapLibre) og gatur.js (stiene i gangveien).
 
 import { esc } from "./felles.js";
+import { KILDER } from "./kommune.js";
 
 // ---------- Konstanter ----------
 
@@ -32,13 +33,12 @@ export function kommuneTurkartFlis(z, x, y) {
 export const TUR_KILDER = {
 	turrutebasen: "https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63",
 	merkehandboka: "https://www.merkehandboka.no/",
-	kommunekart: "https://kommunekart.com/klient/karm%C3%B8y/turstier",
-	utno: "https://ut.no/utforsker/kommune/17396/karmy/turforslag",
-	kommunen: "https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/",
-	/** Eieren 2026-12-21; brukernes spor uten åpen lisens, så bare lenke. */
-	komoot: "https://www.komoot.com/guide/664210/vandring-rundt-karmy",
-	/** Haugesund Turistforening (DNT): lette og barnevennlige turer på Karmøy; sporene ligger på UT.no. */
-	dnt: "https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/turtips-karmoy/",
+	// De lokale lenkene står i kommune.js
+	kommunekart: KILDER.kommunekart,
+	utno: KILDER.utno,
+	kommunen: KILDER.utPåTur,
+	komoot: KILDER.komoot,
+	dnt: KILDER.dnt,
 };
 
 /**

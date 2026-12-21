@@ -6,6 +6,7 @@ hvilke vann der grunneier må spørres. I tillegg har den en personlig fiskedagb
 fangster, bilder og erfaringer.
 
 Live: <https://karmoyfiske.hallgeirolsen.com>
+Sette opp appen for en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md).
 Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](plans/README.md).
 
 ---
@@ -43,6 +44,7 @@ Nettleser – kartet (index.html)
 ├── godkjenn.html/.js      Eierens godkjenningsside (nøkkelen ADMIN_NOKKEL)
 ├── topper.js              Topper og topptelling (tillegg, også i 3D; besøk i tabellen toppbesok)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
+├── kommune.js             Konfigurasjonen for kommunen: navn, område, soner, kjøpesteder, lenker (leses også av worker/ og scripts/)
 ├── arter.js, felles.js, nokler.js
 ├── db.js  ──postMessage──▶ db-worker.js
 │                            └── SQLite WASM (OPFS)  ← /data/seed.sql (vann)
@@ -231,8 +233,9 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 - **Bunnmeny:** «Min logg», «Fisketider», «Regler & kort». Fanen «Kart» (tegnforklaringen) ble fjernet i v1.0.371 da fiske fikk eget ikon (eieren 2026-12-21).
 - **Infoboks for et vann:** advarsel øverst ved forbud, «+ Logg fangst», faner
   «Info & fiskekort», «Erfaringer (n)», «Fangster (n)». Info-fanen viser arter med silhuetter,
-  status, grunneierlag, Vipps/kjøpesteder, adkomst og knappene Se i 3D, Norgeskart, «© Kilder» og
-  Kommunens fiskekart. «Vis veien hit» (appens egen vei, hovedvalget, små knapper) står rett under
+  status, grunneierlag, Vipps/kjøpesteder, adkomst og knappene Norgeskart, «© Kilder» og
+  Kommunens fiskekart. En liten «3D»-knapp står ved siden av stedsnavnet. «Vis veien hit» (appens
+  egen vei, hovedvalget, små knapper på én linje: «Fra meg», «Fra sist», «Velg i kart», «Skjul») står rett under
   stedsnavnet med den lille lenken «Kjør hit i Google Maps» under (bilkjøring med stemmenavigasjon),
   og «Gode tider i dag» står i Info-fanen under fiskefigurene (eieren 2026-12-21).
 - **Fiskesilhuetter:** egne tegninger (inline SVG) for ørret, røye, laks/sjøørret, gjedde, abbor,

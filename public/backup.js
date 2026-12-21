@@ -5,6 +5,7 @@
 import { alleBilder, slettBilde } from "/bilder.js";
 import { batch, eksporterDb, lagreBildefil, query } from "/db.js";
 import { visDato } from "/felles.js";
+import { APP_NAVN } from "/kommune.js";
 import { beOmVarigLagring, oppdaterBackupVarsel, settMeta, visMinLogg } from "/logg.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -43,7 +44,7 @@ export async function lagBackup() {
 	zip.file(
 		"fiskedagbok.json",
 		JSON.stringify(
-			{ app: "Karmøy Fiskevann", format: 4, eksportert: nå.toISOString(), fangster, erfaringer, egneSoner, toppbesok, egneTurer, egneSteder, mål: Object.fromEntries(målRader.map((r) => [r.nokkel.slice(5), r.verdi])) },
+			{ app: APP_NAVN, format: 4, eksportert: nå.toISOString(), fangster, erfaringer, egneSoner, toppbesok, egneTurer, egneSteder, mål: Object.fromEntries(målRader.map((r) => [r.nokkel.slice(5), r.verdi])) },
 			null,
 			2,
 		),
@@ -54,7 +55,7 @@ export async function lagBackup() {
 	zip.file(
 		"LES-MEG.txt",
 		[
-			"Backup av fiskedagboka fra Karmøy Fiskevann.",
+			`Backup av fiskedagboka fra ${APP_NAVN}.`,
 			"",
 			"fiskedagbok.json – fangster, erfaringer, egne sonemerkinger, toppbesøk, egne turer, egne steder og sesongmål (brukes ved gjenoppretting i appen)",
 			"karmoy.sqlite3   – hele SQLite-databasen (kan åpnes med f.eks. DB Browser for SQLite)",
