@@ -52,6 +52,7 @@ Nettleser – kartet (index.html)
 ├── kommune.js             Konfigurasjonen for kommunen: navn, område, soner, kjøpesteder, lenker (leses også av worker/ og scripts/)
 ├── arter.js, felles.js, nokler.js, sidezoom.js
 ├── db.js  ──postMessage──▶ db-worker.js
+│                            ├── skjema.js  Brukerens tabeller som nummererte endringer
 │                            └── SQLite WASM (OPFS)  ← /data/seed.sql (vann)
 ├── sw.js                  Service worker (offline); /data/sjofiske.json, /data/turer.json, /data/topper.json
 └── versjon.json           Versjon/dato, skrives ved publisering
@@ -63,6 +64,7 @@ Nettleser – 3D (3d.html, krever nett)
 └── terreng.js, nattlys.js Rettede høydefliser og nattlys
 
 Cloudflare Worker (worker/index.js, bare /api/*)
+├── worker/skjema.js        Tabellene i D1 som nummererte endringer
 └── D1 karmoy-fiskevann-db  Artsmeldinger, arter per sted, turer, fartsgrense (ingen IP lagres)
 
 Byggeverktøy (kjøres av utvikler)
@@ -115,6 +117,11 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 ### SQLite i nettleseren (OPFS)
 - `@sqlite.org/sqlite-wasm` kjører i en egen Web Worker (`db-worker.js`) og lagrer i
   nettleserens Origin Private File System (OPFS).
+- **Endringer av tabellene er nummererte** (`public/skjema.js` på enheten, `worker/skjema.js` i D1).
+  Appen kjører de endringene databasen mangler ved oppstart, én transaksjon per endring, og husker
+  nummeret i `PRAGMA user_version` (enheten) eller tabellen `skjemaversjon` (D1). Endring 1 er
+  tabellene slik de var 2026-12-21. En publisert endring røres aldri; `test/skjema.spec.mjs` vokter
+  det med fingeravtrykk.
 - Lagring i prioritert rekkefølge: `opfs` → `opfs-sahpool` → minne (f.eks. privat vindu).
 - `opfs` krever SharedArrayBuffer, og dermed headerne i `public/_headers`:
   `Cross-Origin-Opener-Policy: same-origin` og `Cross-Origin-Embedder-Policy: require-corp`.

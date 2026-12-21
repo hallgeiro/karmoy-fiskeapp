@@ -274,7 +274,7 @@ historikk og kommentarer.
 | Hvor | Hva |
 |---|---|
 | `public/logg.js` (`ARTER`), `public/sjofiske.js` (`SJØ_ARTER`), `worker/index.js` (`LOVLIGE_ARTER`) | Artslista: Workeren godtar bare navnene i loggskjemaet. Nye arter må også tegnes i `public/arter.js` |
-| `public/db-worker.js` | `CHECK (sone IN (…))` i tabellen `egne_soner` gjentar `SONER`. Den er ikke flyttet, fordi skjemaet for brukerdata ikke skal endres uten grunn i en app som er i bruk. I en ny app: bytt sonene der også |
+| `public/skjema.js` | `CHECK (sone IN (…))` i tabellen `egne_soner` (endring 1) gjentar `SONER`. Den er ikke flyttet, fordi skjemaet for brukerdata ikke skal endres uten grunn i en app som er i bruk. I en ny app: bytt sonene der også |
 
 **Nøkler**
 

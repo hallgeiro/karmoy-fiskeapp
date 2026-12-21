@@ -4,6 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.483):
+  Ingen synlig endring i appen. Tabellene i databasene (loggen på telefonen og det delte på
+  serveren) kan nå endres trygt. Før ble tabellene bare laget hvis de manglet, så en endring i en
+  tabell som allerede fantes, ville aldri nådd telefonene. Nå er endringene nummererte
+  (`public/skjema.js` og `worker/skjema.js`): appen kjører dem den mangler når den starter, én om
+  gangen, og ruller tilbake en endring som feiler. Første endring er tabellene slik de er i dag, så
+  ingenting flyttes eller skrives om nå. En test stopper den som prøver å endre en endring som
+  allerede er publisert.
+
 - **2026.12.21** (v1.0.479):
   Appen rydder sjeldnere i de lagrede kartbildene. Før listet den opp alle lagrede bilder (opptil
   1 500) hver gang et nytt kartbilde ble lagret, for å se om noen måtte slettes. Nå skjer det høyst
