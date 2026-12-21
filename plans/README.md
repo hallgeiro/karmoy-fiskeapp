@@ -15,7 +15,7 @@ Slik holdes den ved like:
   trenger mer enn et par linjer).
 - Bokstavene (B2, F6 …) er de samme som i [gjennomgangen](gjennomgang.md).
 
-Sist gått gjennom: 2026-12-21 (v1.0.515).
+Sist gått gjennom: 2026-12-22 (v1.0.517).
 
 ## Neste oppgave
 
@@ -53,7 +53,7 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 
 | Plan | Det som gjenstår |
 |---|---|
-| [Grensesnitt og hastighet: fem forbedringer](grensesnitt.md) | Punkt 4 (Fisketider viser svaret først) ligger i pull request 160. Punkt 5 (ryddigere topp på mobil) er planlagt. Punkt 1–3 er ferdige (v1.0.508, v1.0.510, v1.0.513). |
+| [Grensesnitt og hastighet: fem forbedringer](grensesnitt.md) | Punkt 4 (Fisketider viser svaret først) ligger i pull request 160. Punkt 1, 2, 3 og 5 er ferdige (v1.0.508–v1.0.515). |
 | [Turliste](turliste.md) | Del C: lag en tur fra en beskrivelse (stedsnavn i rekkefølge). A, B, D og E er ferdige. |
 | [Bedre rute til vannet](rutevalg.md) | Del D: velg innsteg selv. Venter på eieren. |
 | [Sjøfiske fra land](sjofiske.md) | Tidevann i Fisketider for sjøplassene. Resten er ferdig. |
@@ -66,6 +66,8 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 ## Fra gjennomgangen av hele appen
 
 Det som er gjort, med versjoner, står i [gjennomgang.md](gjennomgang.md). Dette gjenstår, og kan vente.
+S5, B7, F7, T4 og F4 er under arbeid i en annen tråd 2026-12-22 (sesjonsnotatet); sjekk GitHub før du
+starter på dem.
 
 **Sikkerhet og server**
 - [ ] **B2.** Adressen til overføringen i «Flytt til ny telefon» er ett SHA-256 av koden. Lag den med

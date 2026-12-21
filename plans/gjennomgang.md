@@ -42,10 +42,10 @@ hva som er gjort; det som gjenstår, står i [README.md](README.md). Bokstavene 
 - [x] **D1. Sesjonsnotatet kortet ned** (v1.0.506): 1 058 → rundt 130 linjer. De to nyeste
       oppsummeringene står igjen; resten ligger uendret i `docs/arkiv/sesjonsnotat-2026-12.md`.
 
-- [x] **D2. DESIGN.md har alle filene** (v1.0.473 og v1.0.515): arkitekturoversikten nevner nå også
+- [x] **D2. DESIGN.md har alle filene** (v1.0.473 og v1.0.517): arkitekturoversikten nevner nå også
       delene av Workeren, `404.html` og `_headers`, og avsnittet «Fjernet» sier ikke lenger at
       D1-databasen kan slettes.
-- [x] **D3. Én liste over det som gjenstår** (v1.0.515): [README.md](README.md). `todo.md` er
+- [x] **D3. Én liste over det som gjenstår** (v1.0.517): [README.md](README.md). `todo.md` er
       slettet, og `mindre.md` og sesjonsnotatet viser dit.
 
 ## Gjenstår
@@ -56,4 +56,4 @@ under «Gjort» over, med versjon.
 
 - **S4** er valgt av eieren 2026-12-21: én felles kodebase for Karmøy og Haugalandet, med en
   `kommune.js` per kommune. Den står som neste oppgave i lista.
-- **D2** (DESIGN.md manglet filer) og **D3** (flere lister over det som gjenstår) er gjort i v1.0.515.
+- **D2** (DESIGN.md manglet filer) og **D3** (flere lister over det som gjenstår) er gjort i v1.0.517.
