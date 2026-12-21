@@ -2,6 +2,7 @@
 // Egen side (/3d.html?vann=<id>) som ikke påvirker appen. Krever nett: flisene fra Esri og AWS
 // lagres ikke for bruk uten nett (Esris vilkår), og service workeren rører dem ikke.
 // Plan og valg: plans/3d-visning.md.
+import { kobleFeilfanger } from "/feilfanger.js";
 import { hindreSidezoom } from "/sidezoom.js";
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 import { lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
@@ -30,6 +31,7 @@ import { ferskVarsel, værVed } from "/varsel.js";
 const $ = (sel) => document.querySelector(sel);
 
 hindreSidezoom();
+kobleFeilfanger({ vis: visMelding, tell });
 
 // ---------- Konstanter ----------
 const TIDSSONE = "Europe/Oslo";

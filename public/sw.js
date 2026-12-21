@@ -6,7 +6,7 @@
 //   rett til nettet; uten nett bruker workeren det som allerede er lagret.
 // - Kartbilder fra /fliser/ (Kartverket, høyder, nattlys og kommunens stier via Workeren, se
 //   worker/fliser.js): lagres etter hvert som du ser på dem (maks MAX_TILES). Esris flyfoto lagres ikke.
-const VERSION = "v35";
+const VERSION = "v36";
 const NETT_TIDSFRIST = 4000;
 const SJØ_DATA = "/data/sjofiske.json";
 const TUR_DATA = "/data/turer.json";
@@ -38,6 +38,7 @@ const SHELL_FILES = [
 	"/style.css",
 	"/app.js",
 	"/felles.js",
+	"/feilfanger.js",
 	"/kommune.js",
 	"/sidezoom.js",
 	"/nokler.js",

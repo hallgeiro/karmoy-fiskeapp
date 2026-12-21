@@ -2,7 +2,7 @@
 
 > **Status: PÅGÅR – 2026-12-21.** Eieren ba om en gjennomgang av frontend, backend og struktur og
 > valgte de tre første rådene («Ta de tre oppgavene du foreslår først»), og samme kveld B1, F1,
-> B4+F3, F2 og F5. Resten venter på at eieren velger.
+> B4+F3, F2 og F5 (alle gjort). Resten venter på at eieren velger.
 
 Hele gjennomgangen med begrunnelser står i dokumentet «Gjennomgang av Karmøy Fiskevann: hva bør
 forbedres» (<https://claude.ai/artifact/BKSXTbQ66HiH6NyAmAwpoW>, eierens konto). Denne fila er
@@ -29,13 +29,14 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [x] **F2. Test som feiler når en fil mangler i `SHELL_FILES`** (v1.0.485,
       `test/offline-liste.spec.mjs`). Fant `data/turforslag.json`, som er lagt inn. 3D-siden er
       ikke med i lista (den lagres når den åpnes) og følges ikke av testen.
+- [x] **F5. Felles feilfanger** (v1.0.487, `public/feilfanger.js`): melding til brukeren, og
+      tellingen «feil» med filnavnet på statistikksiden. Feil i databasens worker og i service
+      workeren fanges ikke (de har egne kontekster).
 
 ## Gjenstår, i anbefalt rekkefølge
 
 - [ ] **B3. Godkjenningssiden:** fartsgrense på feil nøkkel, Content-Security-Policy og
       `X-Content-Type-Options` i `public/_headers`.
-- [ ] **F5. Feil på brukernes telefoner er usynlige.** Felles feilfanger, melding til brukeren og
-      en anonym telling («feil») på statistikksiden.
 - [ ] **B8. `not_found_handling: single-page-application`** gir forsiden med status 200 for filer
       som mangler. Appen bruker bare `#`-adresser. Må prøves på den publiserte siden.
 - [ ] **D1. Sesjonsnotatet er nær 1 000 linjer** med 17 «Start her neste sesjon». Behold den
