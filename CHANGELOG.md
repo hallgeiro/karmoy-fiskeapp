@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.381):
+- **2026.12.21** (v1.0.395):
   Artsmenyen under fiskeikonet heter nå «Arter sjø» når bare sjøfiske er valgt, «Arter ferskvann»
   når bare ferskvannsfiske er valgt, og «Alle arter» når begge er på. Før sto det «Fiskearter Alle»
   uansett. Velger du arter, står de etter tittelen som før.
