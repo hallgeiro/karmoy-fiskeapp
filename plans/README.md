@@ -43,6 +43,17 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       v1.0.150 og mangler alt som kom senere. Det som må til, står i
       [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 9 og 11 (HTML-titler, teksten i «Regler & kort», datafiler per kommune, testene).
 
+      **Første nye kommune: Bokn** (eieren 2026-12-22). Dette er gjort for Bokn fra før, i
+      Haugalandet-appen (PR 1–6 og 9 der, ikke publisert): 36 vann fra Kartverkets stedsnavn
+      (kommune 1145), arter fra GBIF i 9 av dem, forumtips om fiskekort som beskrivelse, og
+      kommunens svar på e-post (2026-12-21): fiskekort pålagt i Vatnalandsvatnet (kontakt:
+      grunneier, navn og telefon i svaret), fiskeforbud i Torlandsvatnet (drikkevann), favorittvann
+      nær vei (Vatnalandsvatnet, Boknabergvatnet, Arsvatnet, Hognalandsvatnet). Resten er «Kontakt
+      grunneier». Bokn har ikke sjøfiske, turer, topper eller serverdel ennå. Åpne spørsmål før Bokn
+      publiseres: om navnet og telefonnummeret til selgeren kan vises offentlig, og at kommunen
+      nevner 46 vann mens Kartverket har navn på 35. Hvordan det ble bygget, står i
+      [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 9.
+
 ## Venter på eieren
 
 Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.

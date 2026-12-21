@@ -24,6 +24,10 @@ til fiskekort i de andre kommunene er ikke avklart.
 Se «Neste oppgave» i [../plans/README.md](../plans/README.md) og avsnitt 9 og 11 i
 [ny-kommune.md](ny-kommune.md).
 
+**Bokn er første nye kommune** (eieren 2026-12-22). Det som er gjort for Bokn fra før, står under
+«Neste oppgave» i `plans/README.md`. Haugalandet-repoet er ikke koblet til denne økta; koble det
+til (`add_repo`) for å hente vannlista og kommunens svar derfra.
+
 **Det som gjenstår og det som venter på eieren, står ett sted:**
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
