@@ -12,6 +12,9 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   Tur til en topp: hver topp har knappen «Lag tur hit». Trykk så i kartet der du starter (eller på et av
   stedene dine), og appen regner gangveien til toppen. Turen kan lagres og flys i 3D som andre egne turer.
+- **2026.12.21** (v1.0.437):
+  Plan, ingen endring i appen: «Flytt til ny telefon» skal mellomlagre i EU i stedet for i Nord-Amerika
+  (`plans/overforing-eu.md`). Ikke gjort ennå.
 
 - **2026.12.21** (v1.0.433):
   Knappene under «Vis veien hit» står nå på én linje, også på mobil. Tekstene er kortere: «Fra meg»,
