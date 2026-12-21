@@ -15,9 +15,10 @@ til `docs/arkiv/` (uendret, nyeste øverst).
 `kommune.js` per kommune (S4 i gjennomgangen). Den starter når trådene som pågår, er ferdige.
 Eieren 2026-12-22: alle kommunene på Haugalandet skal kunne velges i appen, og bare dataene for den
 valgte kommunen skal lastes («Bruk erfaringene fra karmøy»). Kommunene er Karmøy, Haugesund,
-Tysvær, Bokn, Vindafjord, Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen. Appen skal få et nytt
-felles navn som ikke er bestemt, så navnet må stå ett sted. Adressen og kildene til fiskekort i de
-andre kommunene er ikke avklart.
+Tysvær, Bokn, Vindafjord, Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen. Eieren har registrert
+`turogfisk.no` og `turogfisk.com` hos Domeneshop, så appen blir «Tur og Fisk» (skrivemåten er ikke
+bekreftet; navnet må stå ett sted). Å koble domenet til Cloudflare er et steg i oppgaven. Kildene
+til fiskekort i de andre kommunene er ikke avklart.
 Se «Neste oppgave» i [../plans/README.md](../plans/README.md) og avsnitt 9 og 11 i
 [ny-kommune.md](ny-kommune.md).
 
