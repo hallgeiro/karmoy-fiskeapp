@@ -63,7 +63,6 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 
 | Plan | Det som gjenstår |
 |---|---|
-| [Grensesnitt og hastighet: fem forbedringer](grensesnitt.md) | Punkt 4 (Fisketider viser svaret først) ligger i pull request 160. Punkt 1, 2, 3 og 5 er ferdige (v1.0.508–v1.0.515). |
 | [Turliste](turliste.md) | Del C: lag en tur fra en beskrivelse (stedsnavn i rekkefølge). A, B, D og E er ferdige. |
 | [Bedre rute til vannet](rutevalg.md) | Del D: velg innsteg selv. Venter på eieren. |
 | [Sjøfiske fra land](sjofiske.md) | Tidevann i Fisketider for sjøplassene. Resten er ferdig. |
@@ -133,6 +132,7 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
 | [Lys fra bebyggelse om natta i 3D](3d-nattlys.md) | v1.0.89, simulerte lysprikker |
 | [Fly veien i 3D](3d-fly-veien.md) | v1.0.94; skarp og jevn hele veien og «Fortsett» (v1.0.452); lange ruter (v1.0.467) |
 | [Rydding: dele store filer, veien ett sted](rydding.md) | v1.0.278; runde 2 (v1.0.473): `app.js` delt; runde 3 (v1.0.502): `3d.js` delt |
+| [Grensesnitt og hastighet: fem forbedringer](grensesnitt.md) | v1.0.508–515 (merker, oppstart, «Henter vannene …», toppen på mobil); v1.0.525: Fisketider viser svaret først |
 | [Turer og topper: turstier, gåtur A–B, 3D](turer.md) | v1.0.287 |
 | [Felles artsmeldinger](felles-artsmeldinger.md) | v1.0.306, med serverdel og eierens godkjenning |
 | [Serverdelen videre](serverdel-videre.md) | v1.0.401: A–E, G og H gjort, F droppet |
