@@ -3,10 +3,16 @@
 import { defineConfig } from "@playwright/test";
 
 const PORT = 8788;
+/**
+ * «Tester» på GitHub deler nettlesertestene i to (E2E_DEL): «3d» er 3D-testene, som er trege uten
+ * skjermkort, og «app» er alle de andre filene, så en ny testfil kommer med uten at arbeidsflyten endres.
+ */
+const TRE_D = "3d.e2e.mjs";
+const DEL = { "3d": { testMatch: TRE_D }, app: { testMatch: "*.e2e.mjs", testIgnore: TRE_D } }[process.env.E2E_DEL] ?? { testMatch: "*.e2e.mjs" };
 
 export default defineConfig({
 	testDir: "e2e",
-	testMatch: "*.e2e.mjs",
+	...DEL,
 	timeout: 60000,
 	// Testene i en fil er uavhengige av hverandre (ny side og nytt lager for hver), så de kan gå side om side
 	fullyParallel: true,
