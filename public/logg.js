@@ -370,15 +370,20 @@ export function åpneFangstSkjema(vann, rad = null) {
 	form.vann_id.addEventListener("change", oppdaterSjø);
 	oppdaterSjø();
 
-	// Ny art for stedet: tilby å dele den med alle (deling.js), av som standard (eieren 2026-12-21)
+	// Del fangsten med andre (eieren 2026-12-21), av som standard: art, sted og dag til fangstrapporten.
+	// En art som er ny for stedet, går i tillegg til eierens godkjenning.
 	const delArt = $(".del-art", form);
+	let nyHer = false;
 	const oppdaterDeling = () => {
 		const art = delbarArt(form.art.value);
 		const v = ctx.vann.get(form.vann_id.value);
-		const kjente = v ? (v.sjø ? arterVedPlassen(v) : v.arter ?? []) : [];
-		delArt.hidden = !(art && v && nyArtHer(art, v.id, kjente));
+		delArt.hidden = !(art && v);
 		if (delArt.hidden) return (form.del_art.checked = false);
-		$("span", delArt).textContent = `Del med andre: ${art.toLowerCase()} er ikke registrert ${v.sjø ? "på" : "i"} ${v.navn} fra før. Bare art, sted og dag sendes, og appens eier godkjenner før den vises for alle.`;
+		const kjente = v.sjø ? arterVedPlassen(v) : v.arter ?? [];
+		nyHer = nyArtHer(art, v.id, kjente);
+		$("span", delArt).textContent = `Del fangsten med andre: bare art, sted og dag sendes, og den vises i «Fått her siste 7 dager».${
+			nyHer ? ` ${art} er ikke registrert ${v.sjø ? "på" : "i"} ${v.navn} fra før; appens eier godkjenner arten før den vises.` : ""
+		}`;
 	};
 	for (const felt of [form.vann_id, form.art]) felt.addEventListener("input", oppdaterDeling);
 	form.vann_id.addEventListener("change", oppdaterDeling);
@@ -460,8 +465,8 @@ export function åpneFangstSkjema(vann, rad = null) {
 			await slettBilde(bildeInfo.slett).catch(() => {});
 			$("#skjema").close();
 			const deles = form.del_art.checked && !delArt.hidden && v.id;
-			ctx.toast(`${redigerer ? "Fangsten er oppdatert." : `Fangst lagret: ${art}${v.navn ? ` i ${v.navn}` : ""}.`}${deles ? " Arten sendes til godkjenning." : ""}`);
-			if (deles) meldArt({ art: delbarArt(art), sted: v.id, stedsnavn: v.navn, dag: form.dato.value.slice(0, 10) });
+			ctx.toast(`${redigerer ? "Fangsten er oppdatert." : `Fangst lagret: ${art}${v.navn ? ` i ${v.navn}` : ""}.`}${deles ? (nyHer ? " Arten sendes til godkjenning." : " Fangsten er delt.") : ""}`);
+			if (deles) meldArt({ art: delbarArt(art), sted: v.id, stedsnavn: v.navn, dag: form.dato.value.slice(0, 10), ny: nyHer });
 			await ctx.påEndring({ fane: "fangster" });
 		} catch (err) {
 			if (bildeInfo?.nytt) await slettBilde(bildeInfo.bilde).catch(() => {}); // ikke la et bilde bli liggende uten rad

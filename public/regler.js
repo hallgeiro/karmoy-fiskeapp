@@ -100,7 +100,8 @@ export function reglerHtml(lagring) {
 			<li><h3>🏡 Andre vann</h3>
 				<p class="pins-forklaring"><span class="pin pin-ukjent"></span> Gule/grå vann er ikke med i fiskekartet. Fiskeretten tilhører grunneier – spør om lov før du fisker.</p></li>
 			<li><h3>🤝 Del arter og turer med andre</h3>
-				<p>Loggen din blir på telefonen. Får du en art der den ikke er registrert fra før, kan du krysse av for å dele den: da sendes bare art, sted og dag. En tur under «Mine turer» kan deles med navnet, punktene og linja. Ingenting deles uten at du velger det, og appens eier godkjenner før det vises for alle, merket «Meldt av brukere». Ingen konto, navn eller IP-adresse lagres.</p></li>
+				<p>Loggen din blir på telefonen. Når du logger en fangst, kan du krysse av for å dele den: da sendes bare art, sted og dag, og den vises for alle i «Fått her siste 7 dager». Er arten ny for stedet, godkjenner appens eier den før den står i artslista. En tur under «Mine turer» kan deles med navnet, punktene og linja; den godkjennes også først.</p>
+				<p>Under «Meld forhold her» i infoboksen kan du melde is, høy vannstand, stengt sti, full parkering eller annet hinder. Varselet vises for alle med en gang og forsvinner etter noen dager. Alt fra andre er merket «Meldt av brukere». Ingenting deles uten at du velger det, og ingen konto, navn eller IP-adresse lagres.</p></li>
 		</ul>
 		<div class="actions"><button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder og lisenser</button></div>
 		<p class="kilde">Vann og kartdata: OpenStreetMap-bidragsytere (ODbL) og Kartverket. Fiskevann-data er ${LAGRING[lagring] ?? "ikke lastet"}.

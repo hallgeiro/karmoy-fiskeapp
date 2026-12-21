@@ -12,7 +12,7 @@ import { lagVeivalg } from "/veivalg.js";
 import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
-import { hentFellesTurer, meldTur, startDeling } from "/deling.js";
+import { fellesNåHtml, hentFellesTurer, hentNå, meldTur, meldVarsel, startDeling } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { eksporterBackup, importerBackup } from "/backup.js";
 import { artListeHtml, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml } from "/tegnforklaring.js";
@@ -957,6 +957,7 @@ function åpneSjø(p, fane = "info") {
 	$("#sheet-content").innerHTML = sjøArkHtml(p, { medArter: visSjø, veiValg: veiValgHtml(p), se3d: lenke3d(p) });
 	visFane(fane);
 	oppdaterAntall(p);
+	hentNå().then((ny) => ny && åpentVann === p && oppdaterFellesNå());
 	// Arter du har logget her, med i fiskelisten (merket «Din fangst»)
 	if (visSjø)
 		query("SELECT DISTINCT art FROM fangster WHERE vann_id = ?", [p.id]).then((rader) => {
@@ -1187,6 +1188,8 @@ function åpneVann(v, fane = "info") {
 	$("#sheet-content").innerHTML = vannArkHtml(v, { egen: egenSone(v), veiValg: veiValgHtml(v), se3d: lenke3d(v) });
 	visFane(fane);
 	oppdaterAntall(v);
+	// Ferske varsler og fangstrapport (mellomlagres i ett minutt)
+	hentNå().then((ny) => ny && åpentVann === v && oppdaterFellesNå());
 
 	const sheet = $("#sheet");
 	sheet.hidden = false;
@@ -1267,6 +1270,30 @@ document.addEventListener("click", (e) => {
 	if (!e.target.closest("[data-se-3d]") || navigator.onLine) return;
 	e.preventDefault();
 	toast("«Se i 3D» krever nett. Det vanlige kartet virker uten nett.");
+});
+
+// ---------- Meldt av brukere nå: varsler og fangstrapport i infoboksen (deling.js) ----------
+
+/** Kjente arter for et vann eller en sjøplass (kildenes), så rapporten ikke viser ugodkjente arter. */
+const kjenteArter = (v) => (v.sjø ? arterVedPlassen(v) : v.arter ?? []);
+
+/** Tegner blokken på nytt for stedet som er åpent (etter ny henting eller et nytt varsel). */
+function oppdaterFellesNå() {
+	const el = $("#sheet-content [data-felles-naa]");
+	if (!el || !åpentVann) return;
+	const åpen = el.querySelector("details")?.open;
+	el.innerHTML = fellesNåHtml(åpentVann.id, kjenteArter(åpentVann));
+	if (åpen) el.querySelector("details").open = true;
+}
+
+document.addEventListener("click", async (e) => {
+	const knapp = e.target.closest("[data-meld-forhold]");
+	if (!knapp || !åpentVann) return;
+	knapp.disabled = true;
+	const svar = await meldVarsel({ sted: åpentVann.id, stedsnavn: åpentVann.navn, type: knapp.dataset.meldForhold });
+	toast(svar.melding);
+	knapp.disabled = false;
+	if (svar.ok) oppdaterFellesNå();
 });
 
 // Fangstlogg: faner, «+ Logg fangst», «+ Ny erfaring», backup
@@ -1458,8 +1485,8 @@ async function init() {
 	sjøPlasser = await lastSjøplasser();
 	const åpne = (v, fane) => (v.sjø ? åpneSjø(v, fane) : åpneVann(v, fane));
 	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, åpneTopp: (id) => åpneToppId(id), toast, lagring: info.lagring, påEndring, visSjø: () => visSjø });
-	// Godkjente arter fra brukerne (vises med eget merke) og artsmeldinger som venter på nett
-	startDeling();
+	// Godkjente arter, fangstrapporter og varsler fra brukerne, og delte fangster som venter på nett
+	startDeling(oppdaterFellesNå);
 	oppdaterBackupVarsel();
 
 	await tegnSjø();

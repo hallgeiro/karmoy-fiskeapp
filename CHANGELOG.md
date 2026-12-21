@@ -8,12 +8,27 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   «Fly veien» og «Fly turen» går jevnt igjen. Forrige versjon lot kameraet vente underveis når
   kartbildene ikke var lastet, men det skjer nesten hele tiden mens kameraet flyr, så turen gikk i rykk
   og napp. Nå venter det bare før start, til kartet er klart der turen begynner.
+- **2026.12.21** (v1.0.329):
+  Fangstrapporter og varsler om forhold. Avkrysningen i loggskjemaet heter nå «Del fangsten med andre»
+  og gjelder alle arter i lista: bare art, sted og dag sendes, og infoboksen viser «Fått her siste 7
+  dager» for vannet eller sjøplassen. En art som er ny for stedet, vises først når appens eier har
+  godkjent den.
+
+  Under «Meld forhold her» i infoboksen kan du melde is på vannet, høy vannstand, stengt sti, full
+  parkering eller annet hinder. Varselet vises for alle med en gang, merket med hvor mange som har meldt
+  det, og forsvinner av seg selv etter én til sju dager. Appens eier kan skjule varsler og slette
+  rapporter på godkjenningssiden.
+
+  Godkjenningssiden sier nå fra når nøkkelen ikke er lagt inn i Cloudflare, i stedet for bare «Feil
+  nøkkel», og mellomrom eller linjeskift som følger med når nøkkelen limes inn, teller ikke.
 
 - **2026.12.21** (v1.0.320):
   «Fly veien» i 3D starter ikke før kartet er ferdig lastet der turen begynner. Før startet flyturen
   mens flyfoto og terreng fortsatt var rutete og uklare. Nå står kameraet stille over startpunktet med
   «Laster kartet …» nederst til bildene er kommet (høyst 12 sekunder), og underveis venter det litt ved
   neste punkt når kartbildene henger etter, i stedet for å fly over tomme ruter.
+
+- **2026.12.21** (v1.0.316):
   Dueglåp i turforslaget ligger nå helt i strandkanten, der land og sjø møtes i Kartverkets kart
   (før et stykke inn på land).
 
