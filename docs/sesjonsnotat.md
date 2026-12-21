@@ -14,9 +14,9 @@ oppdatert.
 appen har sin egen, og sa ja til forslaget: appens «Vis veien hit» er hovedvalget («Fra min posisjon»
 er den fylte knappen), og den store knappen «Veibeskrivelse» er byttet ut med en liten lenke under
 veivalget, «Kjør hit i Google Maps» (`kjørLenkeHtml` i `public/infoboks.js`, vann og sjøfiskeplasser).
-v1.0.373; PR-nummer og om den er live: se GitHub.
+v1.0.377, PR #132; om den er live: se GitHub.
 
-**Testet:** vitest og Playwright grønne (60), Chromium 390 px og 1400 px lys uten konsollfeil (med
+**Testet:** vitest og Playwright grønne (62), Chromium 390 px og 1400 px lys uten konsollfeil (med
 testenes falske kartbilder). **Ikke testet:** telefon og iPad, og at lenken åpner Google Maps-appen med
 kjørerute. **Ikke bekreftet av eieren.** Lenken går til vannets eller plassens punkt, ikke til en
 parkeringsplass; appen har ingen kilde for parkeringspunkt.
