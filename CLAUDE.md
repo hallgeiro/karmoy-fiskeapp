@@ -2,9 +2,10 @@
 
 **Karmøy Fiskevann** er en kart-app (PWA) for ferskvannsfiske i Karmøy kommune.
 Alt kjører i nettleseren: Leaflet-kart, SQLite WASM i OPFS i en egen Web Worker,
-service worker for offline. Cloudflare serverer bare statiske filer fra `public/`
-(ingen server-API, ingen database på server). Brukerens fangster, bilder og
-erfaringer ligger bare på brukerens enhet.
+service worker for offline. Cloudflare serverer statiske filer fra `public/`, og en liten
+Worker (`worker/index.js`, D1) tar bare imot arter og turer brukeren velger å dele; eieren
+godkjenner dem på `/godkjenn.html`. Brukerens fangster, bilder og erfaringer ligger bare på
+brukerens enhet.
 
 - Status, hva som venter, lærdom og oppstartsprompt: [docs/sesjonsnotat.md](docs/sesjonsnotat.md). **Les først.**
 - Arkitektur, valg og kilder: [DESIGN.md](DESIGN.md). Les den før større endringer.

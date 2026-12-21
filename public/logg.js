@@ -5,7 +5,8 @@ import { query, run } from "/db.js";
 import { bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { beregnMerker, målFremdrift, statistikk, årMedData, årsoppsummering } from "/merker.js";
-import { SJØ_ARTER, underMinstemål } from "/sjofiske.js";
+import { SJØ_ARTER, arterVedPlassen, underMinstemål } from "/sjofiske.js";
+import { meldArt, nyArtHer } from "/deling.js";
 import { lastTopper, toppTelling } from "/topper.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
@@ -27,6 +28,8 @@ const lokalNå = () => {
 };
 const MÅNEDER = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"];
 const tall = (v) => (v === "" || v == null ? null : Number(String(v).replace(",", ".")));
+/** Arten slik serveren kjenner den (samme liste som LOVLIGE_ARTER i worker/index.js), ellers null. */
+const delbarArt = (art) => [...ARTER, ...SJØ_ARTER].find((a) => a.toLowerCase() === String(art ?? "").trim().toLowerCase()) ?? null;
 const datalist = (id, verdier) => `<datalist id="${id}">${verdier.map((v) => `<option value="${esc(v)}">`).join("")}</datalist>`;
 
 // ---------- Fangst i håven (animasjon) ----------
@@ -330,6 +333,7 @@ export function åpneFangstSkjema(vann, rad = null) {
 		<label class="felt">Tidspunkt <input type="datetime-local" name="dato" value="${redigerer ? verdi("dato") : lokalNå()}" required></label>
 		<label class="felt">Art <input name="art" list="arter" required autocomplete="off" placeholder="f.eks. Ørret" value="${verdi("art")}"></label>
 		${datalist("arter", ARTER)}${datalist("arter-sjo", SJØ_ARTER)}
+		<label class="bryter del-art" hidden><input type="checkbox" name="del_art"> <span></span></label>
 		<div class="to-felt">
 			<label class="felt">Vekt (gram) <input type="number" name="vekt_gram" inputmode="numeric" min="1" step="1" placeholder="450" value="${verdi("vekt_gram")}"></label>
 			<label class="felt">Lengde (cm) <input type="number" name="lengde_cm" inputmode="decimal" min="1" step="0.5" placeholder="32" value="${verdi("lengde_cm")}"></label>
@@ -365,6 +369,20 @@ export function åpneFangstSkjema(vann, rad = null) {
 	for (const felt of [form.vann_id, form.art, form.lengde_cm]) felt.addEventListener("input", oppdaterSjø);
 	form.vann_id.addEventListener("change", oppdaterSjø);
 	oppdaterSjø();
+
+	// Ny art for stedet: tilby å dele den med alle (deling.js), av som standard (eieren 2026-12-21)
+	const delArt = $(".del-art", form);
+	const oppdaterDeling = () => {
+		const art = delbarArt(form.art.value);
+		const v = ctx.vann.get(form.vann_id.value);
+		const kjente = v ? (v.sjø ? arterVedPlassen(v) : v.arter ?? []) : [];
+		delArt.hidden = !(art && v && nyArtHer(art, v.id, kjente));
+		if (delArt.hidden) return (form.del_art.checked = false);
+		$("span", delArt).textContent = `Del med andre: ${art.toLowerCase()} er ikke registrert ${v.sjø ? "på" : "i"} ${v.navn} fra før. Bare art, sted og dag sendes, og appens eier godkjenner før den vises for alle.`;
+	};
+	for (const felt of [form.vann_id, form.art]) felt.addEventListener("input", oppdaterDeling);
+	form.vann_id.addEventListener("change", oppdaterDeling);
+	oppdaterDeling();
 
 	const status = $(".gps-status", form);
 	/** Vis lagret posisjon med «Fjern»-knapp. nøyaktighet (meter) kjennes bare for en ny GPS-måling. */
@@ -441,7 +459,9 @@ export function åpneFangstSkjema(vann, rad = null) {
 			await merkEndret();
 			await slettBilde(bildeInfo.slett).catch(() => {});
 			$("#skjema").close();
-			ctx.toast(redigerer ? "Fangsten er oppdatert." : `Fangst lagret: ${art}${v.navn ? ` i ${v.navn}` : ""}.`);
+			const deles = form.del_art.checked && !delArt.hidden && v.id;
+			ctx.toast(`${redigerer ? "Fangsten er oppdatert." : `Fangst lagret: ${art}${v.navn ? ` i ${v.navn}` : ""}.`}${deles ? " Arten sendes til godkjenning." : ""}`);
+			if (deles) meldArt({ art: delbarArt(art), sted: v.id, stedsnavn: v.navn, dag: form.dato.value.slice(0, 10) });
 			await ctx.påEndring({ fane: "fangster" });
 		} catch (err) {
 			if (bildeInfo?.nytt) await slettBilde(bildeInfo.bilde).catch(() => {}); // ikke la et bilde bli liggende uten rad

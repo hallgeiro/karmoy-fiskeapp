@@ -251,7 +251,7 @@ export function turLenkerHtml() {
  * Turlista: dine egne turer (tabellen egne_turer, `egne`), så Kartverkets navngitte ruter. Knappene
  * har `data-egen-tur` (id), `data-tur-del` og `data-tur-rute` (stibit og rutenummer) og `data-ny-tur`.
  */
-export function turlisteHtml(data, egne) {
+export function turlisteHtml(data, egne, felles = []) {
 	const mine = egne.length
 		? `<ul class="turliste">${egne
 				.map((t) => `<li><button type="button" data-egen-tur="${t.id}"><span class="prikk-tur prikk-egen"></span><span><strong>${esc(t.navn)}</strong><small>${km(t.km)} · din egen tur</small></span></button></li>`)
@@ -263,9 +263,17 @@ export function turlisteHtml(data, egne) {
 				.join("")}</ul>
 			<p class="muted">Rutene som lag og foreninger har meldt inn til <a href="${TUR_KILDER.turrutebasen}" target="_blank" rel="noopener">Kartverkets turrutebase</a>. Mange stier på Karmøy er ikke med; se <a href="${TUR_KILDER.kommunekart}" target="_blank" rel="noopener">kommunens turkart</a>, <a href="${TUR_KILDER.utno}" target="_blank" rel="noopener">UT.no</a>, <a href="${TUR_KILDER.dnt}" target="_blank" rel="noopener">DNTs turtips</a> og <a href="${TUR_KILDER.komoot}" target="_blank" rel="noopener">Komoot</a>.</p>`
 		: `<p class="muted">Turene hentes fra nettet. Prøv igjen når du har dekning.</p>`;
+	// Turer andre har laget og delt, godkjent av eieren (deling.js): egen prikk, aldri lik Kartverkets
+	const delte = felles.length
+		? `<h3>Meldt av brukere</h3><ul class="turliste">${felles
+				.map((t) => `<li><button type="button" data-felles-tur="${t.id}"><span class="prikk-tur prikk-felles"></span><span><strong>${esc(t.navn)}</strong><small>${km(t.km)} · meldt av en bruker</small></span></button></li>`)
+				.join("")}</ul>
+			<p class="muted">Turer andre har laget i appen og delt. Appens eier har sett på dem, men de er ikke merkede stier.</p>`
+		: "";
 	return `<h3>Mine turer</h3>
 		${mine}
 		<div class="actions"><button type="button" data-ny-tur>Lag ny tur</button></div>
+		${delte}
 		<h3>Merkede turer (Kartverket)</h3>
 		${merkede}`;
 }

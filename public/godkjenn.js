@@ -1,0 +1,129 @@
+// Godkjenningssiden (godkjenn.html): eieren ser arter og turer brukerne har meldt inn, og godkjenner
+// eller avviser dem (eieren 2026-12-21). Nøkkelen er hemmeligheten ADMIN_NOKKEL i Cloudflare; den
+// lagres bare i denne nettleseren etter innlogging.
+import { esc, visDato } from "/felles.js";
+import { KARTVERKET_TOPO_URL } from "/vannkart.js";
+
+const NØKKEL_LAGER = "godkjennNokkel";
+const $ = (sel) => document.querySelector(sel);
+
+let nøkkel = localStorage.getItem(NØKKEL_LAGER) ?? "";
+const kart = [];
+
+async function api(sti, valg = {}) {
+	const res = await fetch(`/api/admin${sti}`, {
+		...valg,
+		headers: { "Content-Type": "application/json", Authorization: `Bearer ${nøkkel}` },
+	});
+	const data = await res.json().catch(() => ({}));
+	if (!res.ok) throw Object.assign(new Error(data.feil ?? `Feil ${res.status}`), { status: res.status });
+	return data;
+}
+
+function visStatus(tekst) {
+	$("#status").textContent = tekst;
+}
+
+function visInnlogging(tekst = "") {
+	$("#innlogging").hidden = false;
+	$("#innhold").hidden = true;
+	visStatus(tekst);
+}
+
+const knapper = (data) => `<div class="knapper">
+	<button type="button" data-vurder="godkjent" ${data}>Godkjenn</button>
+	<button type="button" class="sekundær" data-vurder="avvist" ${data}>Avvis</button></div>`;
+
+function artKort(a) {
+	const dager = a.forst === a.sist ? visDato(a.sist) : `${visDato(a.forst)} – ${visDato(a.sist)}`;
+	return `<div class="kort"><h3>${esc(a.art)} i ${esc(a.stedsnavn)}</h3>
+		<p class="muted">${a.antall} ${a.antall === 1 ? "melding" : "meldinger"}, fanget ${esc(dager)}.
+		<a href="/#${a.sted.startsWith("sjo-") ? esc(a.sted) : `vann-${esc(a.sted)}`}" target="_blank" rel="noopener">Se stedet</a></p>
+		${knapper(`data-type="art" data-sted="${esc(a.sted)}" data-art="${esc(a.art)}"`)}</div>`;
+}
+
+function turKort(t, i) {
+	return `<div class="kort"><h3>${esc(t.navn)}</h3>
+		<p class="muted">${t.km.toLocaleString("nb", { maximumFractionDigits: 1 })} km, ${t.punkter.length} punkter: ${esc(t.punkter.map((p) => p.navn).join(" – "))}. Meldt ${esc(visDato(t.dato))}.</p>
+		<div class="turkart" data-turkart="${i}"></div>
+		${knapper(`data-type="tur" data-id="${t.id}"`)}</div>`;
+}
+
+function tegnTurkart(el, t) {
+	const m = L.map(el, { attributionControl: true, scrollWheelZoom: false });
+	L.tileLayer(KARTVERKET_TOPO_URL, { maxZoom: 18, crossOrigin: true, attribution: "© Kartverket" }).addTo(m);
+	const linje = L.polyline(t.linje.map(([lng, lat]) => [lat, lng]), { color: "#d9620b", weight: 4 }).addTo(m);
+	for (const p of t.punkter) L.circleMarker([p.lat, p.lng], { radius: 5, color: "#d9620b", fillColor: "#fff", fillOpacity: 1 }).bindTooltip(esc(p.navn)).addTo(m);
+	m.fitBounds(linje.getBounds(), { padding: [16, 16] });
+	kart.push(m);
+}
+
+async function last() {
+	visStatus("Henter …");
+	let data;
+	try {
+		data = await api("/venter");
+	} catch (e) {
+		if (e.status === 401) {
+			localStorage.removeItem(NØKKEL_LAGER);
+			return visInnlogging(nøkkel ? "Feil nøkkel." : "");
+		}
+		return visStatus(`Klarte ikke hente: ${e.message}`);
+	}
+	localStorage.setItem(NØKKEL_LAGER, nøkkel);
+	$("#innlogging").hidden = true;
+	$("#innhold").hidden = false;
+	visStatus("");
+	for (const m of kart.splice(0)) m.remove();
+	$("#arter").innerHTML = data.arter.length ? data.arter.map(artKort).join("") : `<p class="muted">Ingen arter venter.</p>`;
+	$("#turer").innerHTML = data.turer.length ? data.turer.map(turKort).join("") : `<p class="muted">Ingen turer venter.</p>`;
+	data.turer.forEach((t, i) => tegnTurkart($(`[data-turkart="${i}"]`), t));
+	$("#vurderte").innerHTML = data.vurderte.length
+		? data.vurderte
+				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${v.type === "tur" ? "tur" : "art"}: ${esc(v.navn)}
+				<small class="muted">${esc(visDato(v.vurdert?.slice(0, 10)))}</small>
+				<button type="button" class="lenkeknapp" data-angre data-type="${v.type}" data-nokkel="${esc(v.id)}">${v.status === "godkjent" ? "Skjul igjen" : "Angre"}</button></li>`)
+				.join("")
+		: `<li class="muted">Ingenting ennå.</li>`;
+}
+
+async function vurder(kropp) {
+	try {
+		await api("/vurder", { method: "POST", body: JSON.stringify(kropp) });
+	} catch (e) {
+		return visStatus(`Klarte ikke lagre: ${e.message}`);
+	}
+	await last();
+}
+
+document.addEventListener("click", (e) => {
+	const b = e.target.closest("[data-vurder]");
+	if (b) {
+		b.disabled = true;
+		const { type, sted, art, id } = b.dataset;
+		return vurder(type === "art" ? { type, sted, art, status: b.dataset.vurder } : { type, id: Number(id), status: b.dataset.vurder });
+	}
+	const angre = e.target.closest("[data-angre]");
+	if (angre) {
+		const { type, nokkel } = angre.dataset;
+		// «Skjul igjen» og «Angre» sender saken tilbake til «venter»
+		if (type === "tur") return vurder({ type, id: Number(nokkel), status: "venter" });
+		const [sted, art] = nokkel.split("|");
+		return vurder({ type, sted, art, status: "venter" });
+	}
+});
+
+$("#innlogging").addEventListener("submit", (e) => {
+	e.preventDefault();
+	nøkkel = e.target.nokkel.value.trim();
+	last();
+});
+
+$("#logg-ut").addEventListener("click", () => {
+	localStorage.removeItem(NØKKEL_LAGER);
+	nøkkel = "";
+	visInnlogging("Logget ut.");
+});
+
+if (nøkkel) last();
+else visInnlogging();
