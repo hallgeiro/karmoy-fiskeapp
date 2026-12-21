@@ -1,12 +1,12 @@
-# Gjennomgang av hele appen: det som gjenstår
+# Gjennomgang av hele appen: det som er gjort
 
 > **Status: PÅGÅR – 2026-12-21.** Eieren ba om en gjennomgang av frontend, backend og struktur og
 > valgte de tre første rådene («Ta de tre oppgavene du foreslår først»), og samme kveld B1, F1,
-> B4+F3, F2 og F5 (alle gjort). Resten venter på at eieren velger.
+> B4+F3, F2 og F5 (alle gjort). Resten står i [README.md](README.md).
 
 Hele gjennomgangen med begrunnelser står i dokumentet «Gjennomgang av Karmøy Fiskevann: hva bør
-forbedres» (<https://claude.ai/artifact/BKSXTbQ66HiH6NyAmAwpoW>, eierens konto). Denne fila er
-gjøremålslista. Bokstavene er de samme som i dokumentet.
+forbedres» (<https://claude.ai/artifact/BKSXTbQ66HiH6NyAmAwpoW>, eierens konto). Denne fila viser
+hva som er gjort; det som gjenstår, står i [README.md](README.md). Bokstavene er de samme som i dokumentet.
 
 ## Gjort
 
@@ -41,28 +41,21 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [x] **B9. Eieren ser tallet på det som venter** (v1.0.504): knapp i kartet på enheten med nøkkelen, `GET /api/admin/venter-antall`. Ingen varsling utenfor appen (e-post eller push) er laget.
 - [x] **D1. Sesjonsnotatet kortet ned** (v1.0.506): 1 058 → rundt 130 linjer. De to nyeste
       oppsummeringene står igjen; resten ligger uendret i `docs/arkiv/sesjonsnotat-2026-12.md`.
-- [x] **S5. Utviklingsverktøyene oppdatert** (v1.0.517): `wrangler` 4.176 (`npm audit` melder ingen
+
+- [x] **S5. Utviklingsverktøyene oppdatert** (v1.0.519): `wrangler` 4.176 (`npm audit` melder ingen
       sårbarheter), `typescript` fjernet. `vite` står igjen fordi vitest krever den.
+- [x] **D2. DESIGN.md har alle filene** (v1.0.473 og v1.0.517): arkitekturoversikten nevner nå også
+      delene av Workeren, `404.html` og `_headers`, og avsnittet «Fjernet» sier ikke lenger at
+      D1-databasen kan slettes.
+- [x] **D3. Én liste over det som gjenstår** (v1.0.517): [README.md](README.md). `todo.md` er
+      slettet, og `mindre.md` og sesjonsnotatet viser dit.
 
-## Gjenstår, i anbefalt rekkefølge
+## Gjenstår
 
-Ingenting her nå. Det som står under «Kan vente», venter på at eieren velger.
+Det som gjenstår, står i den felles lista i [README.md](README.md), under «Fra gjennomgangen av hele
+appen», med de samme bokstavene. Hak ikke av her: ta linja bort fra lista der og før punktet inn
+under «Gjort» over, med versjon.
 
-## Kan vente
-
-- [ ] B2. Adressen til overføringen er ett SHA-256 av koden; lag den med PBKDF2 som nøkkelen.
-- [ ] B5. `artsmeldinger` slettes aldri; `/api/turer` sender alle linjene i ett svar.
-- [ ] B6. Minst fire kall til serveren ved oppstart; tellingen kjører fire databasesetninger.
-- [ ] B7. `VARSELTYPER`, `RETTINGSFELT` og artslistene står tre steder.
-- [ ] F4. 3D leser vannene fra `seed.sql`, ikke fra databasen (står også i [todo.md](todo.md)).
-- [ ] F6. Tilgjengelighet: `aria-live` på hele infoboksen, lite fokusflytting, nettleserens dialoger.
-- [ ] F7. Delte turer vises ikke uten nett.
-- [ ] F8. Oppstarten gjør flere ting etter hverandre som kunne gått samtidig.
-- [ ] S2. Kartet og 3D har hver sin tegning av turer, topper, gåtur og ringer (Leaflet og MapLibre). Beregningene er felles fra før (`turer.js`, `topper.js`, `gatur.js`, `ringer.js`); spørringen om besøkte topper ble felles i v1.0.502. Det som står igjen, er selve tegningen, og den er ulik i de to kartbibliotekene.
-- [ ] S3. `worker/index.js` (716 linjer) kan deles etter område.
-- [ ] S4. Valg for eieren: én kodebase for flere kommuner, eller la Haugalandet-appen ligge.
-- [ ] S6. Minst 100 gamle grener på GitHub; PR 10 åpen siden 24.11.
-- [ ] T3. Worker-testene kjører mot en etterligning av D1 (ekte SQLite), ikke Miniflare.
-- [ ] T4. Ingen automatisk sjekk etter publisering.
-- [ ] T5. Leaflet og JSZip i `public/vendor/` mangler versjonsfil og `vendor:`-skript.
-- [ ] D2. DESIGN.md manglet fire filer (rettet i v1.0.473). D3. Tre lister over det som gjenstår.
+- **S4** er valgt av eieren 2026-12-21: én felles kodebase for Karmøy og Haugalandet, med en
+  `kommune.js` per kommune. Den står som neste oppgave i lista.
+- **D2** (DESIGN.md manglet filer) og **D3** (flere lister over det som gjenstår) er gjort i v1.0.517.

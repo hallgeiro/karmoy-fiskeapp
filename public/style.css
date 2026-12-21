@@ -114,6 +114,24 @@ body {
 .round-btn:active { transform: scale(0.95); }
 .round-btn.busy { opacity: 0.6; }
 .round-btn svg[hidden] { display: none; }
+/* På berøringsskjerm zoomer du med to fingre eller dobbelttrykk, så pluss og minus tar bare plass.
+   Med mus og tastatur står de som før. */
+@media (pointer: coarse) { .leaflet-control-zoom { display: none; } }
+/* «Henter vannene …» ved oppstart (index.html). Vises først etter en liten pause, så den ikke
+   blinker når appen starter raskt. */
+.laster {
+	position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 450; margin: 0;
+	display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px;
+	background: var(--surface); box-shadow: var(--shadow); font-weight: 600; white-space: nowrap;
+	opacity: 0; animation: laster-inn 0.2s ease-out 0.4s forwards;
+}
+.laster-hjul {
+	width: 18px; height: 18px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--accent) 25%, transparent);
+	border-top-color: var(--accent); animation: laster-snurr 0.9s linear infinite;
+}
+@keyframes laster-inn { to { opacity: 1; } }
+@keyframes laster-snurr { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .laster-hjul { animation: none; } }
 /* Tittelen vises når appen åpnes og glir bort etter noen sekunder (se app.js) */
 .title-pill { transition: opacity 0.6s ease, transform 0.6s ease; }
 .title-pill.skjult { opacity: 0; transform: translate(-50%, -24px); pointer-events: none; }

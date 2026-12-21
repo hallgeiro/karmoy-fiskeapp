@@ -9,6 +9,20 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   og dermed er de tre alvorlige sårbarhetene `npm audit` meldte (i `ws`, brukt av `miniflare`), borte.
   `typescript` er fjernet fra `package.json` fordi ingenting bruker det. `vite` står igjen: vitest
   krever at den er installert (uten den starter ikke testene).
+- **2026.12.22** (v1.0.517):
+  Bare dokumentasjon: alt som gjenstår, står nå i én liste, `plans/README.md`, med lenker til
+  planene. Den gamle gjøremålslista (`plans/todo.md`) er slettet, og sesjonsnotatet og
+  `plans/mindre.md` viser til lista i stedet for å ha sin egen. Øverst står neste oppgave: én felles
+  kodebase for Karmøy og Haugalandet, der kommunen kan velges i appen. Arkitekturoversikten i `DESIGN.md` nevner nå alle filene, også
+  delene av serveren, og sier ikke lenger at databasen på serveren kan slettes (den er i bruk).
+
+- **2026.12.22** (v1.0.515):
+  På telefon og nettbrett er knappene pluss og minus tatt bort fra kartet. Du zoomer med to fingre
+  eller dobbelttrykk, og knappene tok bare plass. Med mus står de som før.
+
+- **2026.12.21** (v1.0.513):
+  Når appen åpnes, står det «Henter vannene …» midt i kartet til vannene er tegnet. Før var kartet
+  bare tomt mens appen startet. Meldingen vises ikke når appen starter på under et halvt sekund.
 
 - **2026.12.21** (v1.0.510):
   Raskere oppstart: databasen i appen (den største delen, ca. 1,5 MB) hentes nå samtidig med resten
