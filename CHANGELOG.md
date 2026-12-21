@@ -4,9 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.473):
+- **2026.12.21** (v1.0.479):
   Bare dokumentasjon: sesjonsnotatet sier at eieren har bekreftet at «Fly veien» til Kalstø ser bra ut
   etter v1.0.468. Appen er ikke endret.
+- **2026.12.21** (v1.0.473):
   Ingen synlig endring i appen. Opprydding i koden etter gjennomgangen av hele appen: `app.js` var
   blitt dobbelt så stor på tre dager (1 985 linjer) og er delt. Turene i kartet ligger nå i
   `turkart.js`, «Lag egen tur» i `egentur.js`, toppene i `toppkart.js` og knappene for backup og
