@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.454):
+  Ingen endring i appen. Nettlesertesten for «Fortsett» i «Fly veien» kunne feile på GitHubs maskiner
+  fordi «Laster kartet …» varte kortere enn testen rakk å se; nå huskes teksten fra start.
+
 - **2026.12.21** (v1.0.452):
   «Fly veien» i 3D henter nå kartbildene langs veien foran kameraet, så bakken er skarp når kameraet
   kommer dit. Før ba kartet om hvert bilde først i det det skulle vises, og i fart kom det for sent:
