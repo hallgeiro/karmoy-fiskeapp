@@ -3,6 +3,7 @@
 // lagres bare i denne nettleseren etter innlogging.
 import { esc, visDato } from "/felles.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
+import { turNavn } from "/turer.js";
 
 const NØKKEL_LAGER = "godkjennNokkel";
 const $ = (sel) => document.querySelector(sel);
@@ -42,6 +43,16 @@ function artKort(a) {
 		${knapper(`data-type="art" data-sted="${esc(a.sted)}" data-art="${esc(a.art)}"`)}</div>`;
 }
 
+const RETTINGSFELT = { navn: "Navn", arter: "Arter", adkomst: "Parkering og adkomst", sone: "Fiskekortsone eller fiskerett", annet: "Annet" };
+
+function rettingKort(r) {
+	return `<div class="kort"><h3>${esc(RETTINGSFELT[r.felt] ?? r.felt)} – ${esc(r.stedsnavn)}</h3>
+		<p>${esc(r.tekst)}</p>
+		<p class="muted">Meldt ${esc(visDato(r.mottatt.slice(0, 10)))}.
+		<a href="/#${r.sted.startsWith("sjo-") ? esc(r.sted) : `vann-${esc(r.sted)}`}" target="_blank" rel="noopener">Se stedet</a></p>
+		${knapper(`data-type="retting" data-id="${r.id}"`)}</div>`;
+}
+
 function turKort(t, i) {
 	return `<div class="kort"><h3>${esc(t.navn)}</h3>
 		<p class="muted">${t.km.toLocaleString("nb", { maximumFractionDigits: 1 })} km, ${t.punkter.length} punkter: ${esc(t.punkter.map((p) => p.navn).join(" – "))}. Meldt ${esc(visDato(t.dato))}.</p>
@@ -76,8 +87,10 @@ async function last() {
 	visStatus("");
 	for (const m of kart.splice(0)) m.remove();
 	$("#arter").innerHTML = data.arter.length ? data.arter.map(artKort).join("") : `<p class="muted">Ingen arter venter.</p>`;
+	$("#rettinger").innerHTML = data.rettinger.length ? data.rettinger.map(rettingKort).join("") : `<p class="muted">Ingen rettinger venter.</p>`;
 	$("#turer").innerHTML = data.turer.length ? data.turer.map(turKort).join("") : `<p class="muted">Ingen turer venter.</p>`;
 	data.turer.forEach((t, i) => tegnTurkart($(`[data-turkart="${i}"]`), t));
+	lastStatistikk();
 	const slett = (type, id, tekst) => `<button type="button" class="lenkeknapp" data-slett data-type="${type}" data-id="${id}">${tekst}</button>`;
 	$("#varsler").innerHTML = data.varsler.length
 		? data.varsler.map((v) => `<li><strong>${esc(v.navn)}</strong> – ${esc(v.stedsnavn)} <small class="muted">${v.antall} ${v.antall === 1 ? "melding" : "meldinger"}, sist ${esc(visDato(v.sist.slice(0, 10)))}</small> ${slett("varsel", v.id, "Skjul")}</li>`).join("")
@@ -87,11 +100,57 @@ async function last() {
 		: `<li class="muted">Ingen ennå.</li>`;
 	$("#vurderte").innerHTML = data.vurderte.length
 		? data.vurderte
-				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${v.type === "tur" ? "tur" : "art"}: ${esc(v.navn)}
+				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${{ tur: "tur", art: "art", retting: "retting" }[v.type] ?? esc(v.type)}: ${esc(v.navn)}
 				<small class="muted">${esc(visDato(v.vurdert?.slice(0, 10)))}</small>
 				<button type="button" class="lenkeknapp" data-angre data-type="${v.type}" data-nokkel="${esc(v.id)}">${v.status === "godkjent" ? "Skjul igjen" : "Angre"}</button></li>`)
 				.join("")
 		: `<li class="muted">Ingenting ennå.</li>`;
+}
+
+const TELLENAVN = { start: "Appen åpnet", vann: "Vann", sjo: "Sjøplasser", tur: "Turer", "3d": "3D" };
+
+/** Tabell per dag (nyeste øverst) og lista over det som brukes mest. */
+function statistikkHtml(st) {
+	if (!st.perDag.length) return `<p class="muted">Ingen tellinger ennå.</p>`;
+	const dager = [...new Set(st.perDag.map((r) => r.dag))].sort().reverse();
+	const verdi = (dag, hva) => st.perDag.find((r) => r.dag === dag && r.hva === hva)?.antall ?? 0;
+	const typer = Object.keys(TELLENAVN);
+	return `<table class="statistikk-tabell"><thead><tr><th>Dag</th>${typer.map((t) => `<th>${TELLENAVN[t]}</th>`).join("")}</tr></thead>
+		<tbody>${dager.map((d) => `<tr><td>${esc(visDato(d))}</td>${typer.map((t) => `<td>${verdi(d, t)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+		<h3>Mest åpnet</h3><ol>${st.mest.map((m) => `<li>${esc(m.navn)} <small class="muted">${esc(TELLENAVN[m.hva] ?? m.hva)}, ${m.antall}</small></li>`).join("")}</ol>`;
+}
+
+/**
+ * Navn på vann, sjøplasser og turer i statistikken, lest fra appens egne datafiler (bare her på
+ * eierens side). Id-en vises når navnet ikke finnes.
+ */
+async function navnFor(mest) {
+	const hent = (url) => fetch(url).then((r) => (r.ok ? r : Promise.reject())).catch(() => null);
+	const [seed, sjø, turer, felles] = await Promise.all([
+		hent("/data/seed.sql").then((r) => r?.text()),
+		hent("/data/sjofiske.json").then((r) => r?.json()),
+		hent("/data/turer.json").then((r) => r?.json()),
+		hent("/api/turer").then((r) => r?.json()),
+	]);
+	const vann = new Map([...(seed ?? "").matchAll(/VALUES \('([^']+)', '((?:[^']|'')*)'/g)].map(([, id, navn]) => [id, navn.replaceAll("''", "'")]));
+	const plasser = new Map((sjø?.plasser ?? []).map((p) => [p.id, p.navn]));
+	const delte = new Map((felles?.turer ?? []).map((t) => [`f${t.id}`, `${t.navn} (meldt av bruker)`]));
+	const tur = (id) => {
+		if (delte.has(id)) return delte.get(id);
+		const [i, nr] = id.split("-").map(Number);
+		return turer && Number.isInteger(i) ? turNavn(turer, i, nr) : null;
+	};
+	return mest.map((m) => ({ ...m, navn: (m.hva === "vann" ? vann.get(m.id) : m.hva === "sjo" ? plasser.get(m.id) : tur(m.id)) ?? m.navn }));
+}
+
+async function lastStatistikk() {
+	try {
+		const st = await api("/statistikk");
+		st.mest = await navnFor(st.mest);
+		$("#statistikk").innerHTML = statistikkHtml(st);
+	} catch (e) {
+		$("#statistikk").textContent = `Klarte ikke hente statistikken: ${e.message}`;
+	}
 }
 
 async function vurder(kropp) {
@@ -119,7 +178,7 @@ document.addEventListener("click", (e) => {
 	if (angre) {
 		const { type, nokkel } = angre.dataset;
 		// «Skjul igjen» og «Angre» sender saken tilbake til «venter»
-		if (type === "tur") return vurder({ type, id: Number(nokkel), status: "venter" });
+		if (type !== "art") return vurder({ type, id: Number(nokkel), status: "venter" });
 		const [sted, art] = nokkel.split("|");
 		return vurder({ type, sted, art, status: "venter" });
 	}

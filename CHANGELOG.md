@@ -8,6 +8,20 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Nytt turforslag: Syreneset fort fra Syre, 1,6 km én vei. Turen starter ved fylkesveien der
   Kråkebergvegen tar av, går til Syre og på stien vestover til Syreneset. Fortet står ikke som eget navn
   i Kartverkets stedsnavn, så turen ender ytterst på neset.
+- **2026.12.21** (v1.0.350):
+  Turer du lager selv, deles med alle når du er appens eier: på en enhet der nøkkelen fra
+  godkjenningssiden er lagt inn, sendes alle turene i «Mine turer» med en gang (og nye når de lagres),
+  og de står i turlista hos andre under «Meldt av brukere» uten egen godkjenning. Lenken til
+  godkjenningssiden står nederst i «© Kilder», så nøkkelen kan legges inn i selve appen på telefonen.
+
+  Statistikk for appens eier: appen teller hvor ofte den startes og hvilke vann, sjøplasser, turer og
+  3D-visninger som åpnes, uten noe som kan knyttes til deg, og ingenting når nettleseren ber om å ikke
+  bli sporet. Eieren ser tallene for de siste 30 dagene på godkjenningssiden.
+
+  Meld feil eller mangel: nederst under «Info» for et vann eller en sjøplass kan du skrive hva som er
+  feil eller mangler (navn, arter, parkering og adkomst, fiskekortsone eller annet). Appens eier leser
+  og godkjenner rettingen før den vises for alle, i en egen boks merket «Rettet av brukere» ved siden
+  av kommunens tekst. Ikke skriv navn eller telefonnummer.
 
 - **2026.12.21** (v1.0.344):
   Kyststien Åkrasanden–Stavasanden går nå slik Hallgeir har tegnet den: fra Boden på stien rett sør

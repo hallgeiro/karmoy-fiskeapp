@@ -692,6 +692,14 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .meld-forhold p { font-size: 0.82rem; }
 .meld-forhold-valg { display: flex; flex-wrap: wrap; gap: 6px; }
 .meld-forhold-valg button { font: inherit; font-size: 0.85rem; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+/* Rettinger fra brukere (deling.js): egen boks, aldri lik kommunens tekst */
+.rettinger { margin-top: 12px; font-size: 0.9rem; }
+.rettinger-boks { border: 1px dotted var(--fisket); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+.rettinger-boks ul { margin: 4px 0 0; padding-left: 18px; }
+.meld-retting summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; }
+.meld-retting p { font-size: 0.82rem; }
+.meld-retting select, .meld-retting textarea { width: 100%; font: inherit; }
+.meld-retting button { font: inherit; font-size: 0.9rem; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--accent); font-weight: 600; cursor: pointer; }
 /* Artene beveger seg kort når infoboksen åpnes, én etter én (forsinkelsen settes per art i
    --art-vent). Hver art har én fast animasjon, valgt i ANIMASJON i arter.js (eieren 2026-12-16):
    hopp (laks), flue (ørret, abbor), lur (gjedde), bobler (røye, karpe, ål) og svøm (ukjent art).
