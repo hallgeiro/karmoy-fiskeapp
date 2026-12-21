@@ -179,3 +179,48 @@ test("på eierens enhet deles egne turer med alle uten godkjenning", async ({ pa
 	expect(slettet).toEqual([{ nøkkel: "Bearer hemmelig", tur: { navn: "Min runde", linje: FELLES_TUR.linje } }]);
 	expect(await page.evaluate(() => localStorage.getItem("eierSlettedeTurer"))).toBe("[]");
 });
+
+test("felles toppliste: bli med med kallenavn, tallet følger topptellingen, og meld deg av", async ({ page }) => {
+	const sendt = [];
+	let liste = [{ navn: "Fjellgeita", antall: 12 }];
+	await page.route("**/api/toppliste", (r) => {
+		if (r.request().method() === "GET") return r.fulfill({ json: { liste } });
+		const kropp = r.request().postDataJSON();
+		sendt.push(kropp);
+		if (kropp.fjern) liste = liste.filter((x) => x.navn !== "Turgåer");
+		else liste = [...liste.filter((x) => x.navn !== kropp.navn), { navn: kropp.navn, antall: kropp.antall }];
+		return r.fulfill({ status: 201, json: { ok: true, status: kropp.fjern ? "fjernet" : "godkjent" } });
+	});
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#nav-logg");
+	const boks = page.locator("#logg-content [data-toppliste]");
+	await expect(boks.locator("li")).toHaveText(["Fjellgeita 12 topper"]);
+	await boks.locator("summary").click();
+	await expect(boks).toContainText("ikke hvilke topper, når eller hvor du er");
+	await boks.locator("[name=kallenavn]").fill("Turgåer");
+	await boks.locator("[data-toppliste-med]").click();
+	await expect(page.locator("#toast")).toContainText("Du er med på topplisten");
+	expect(sendt).toHaveLength(1);
+	expect(Object.keys(sendt[0]).sort()).toEqual(["antall", "kode", "navn"]);
+	expect(sendt[0]).toMatchObject({ navn: "Turgåer", antall: 0 });
+	expect(sendt[0].kode).toMatch(/^[a-f0-9]{32}$/);
+
+	// Et nytt toppbesøk sender det nye tallet med samme kode
+	await page.goto("/#topp-t547660");
+	await page.reload();
+	await page.click("#sheet-content [data-toppbesok]");
+	await page.click("#skjema button[type=submit]");
+	await expect.poll(() => sendt.length).toBe(2);
+	expect(sendt[1]).toEqual({ kode: sendt[0].kode, navn: "Turgåer", antall: 1 });
+	await page.click("#nav-logg");
+	await expect(page.locator("#logg-content [data-toppliste] li.meg")).toHaveText("Turgåer (deg) 1 topp");
+
+	const av = page.locator("#logg-content [data-toppliste-av]");
+	await av.click();
+	await av.click();
+	await expect(page.locator("#toast")).toContainText("meldt av");
+	expect(sendt[2]).toEqual({ kode: sendt[0].kode, fjern: true });
+	await expect(page.locator("#logg-content [data-toppliste] summary")).toHaveText("Bli med på topplisten …");
+	expect(await page.evaluate(() => localStorage.getItem("topplisteMeg"))).toBeNull();
+});

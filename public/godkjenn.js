@@ -88,6 +88,9 @@ async function last() {
 	for (const m of kart.splice(0)) m.remove();
 	$("#arter").innerHTML = data.arter.length ? data.arter.map(artKort).join("") : `<p class="muted">Ingen arter venter.</p>`;
 	$("#rettinger").innerHTML = data.rettinger.length ? data.rettinger.map(rettingKort).join("") : `<p class="muted">Ingen rettinger venter.</p>`;
+	$("#kallenavn").innerHTML = data.kallenavn?.length
+		? data.kallenavn.map((k) => `<div class="kort"><h3>${esc(k.navn)}</h3><p class="muted">${k.antall} ${k.antall === 1 ? "topp" : "topper"}, meldt ${esc(visDato(k.oppdatert.slice(0, 10)))}.</p>${knapper(`data-type="kallenavn" data-id="${k.id}"`)}</div>`).join("")
+		: `<p class="muted">Ingen kallenavn venter.</p>`;
 	$("#turer").innerHTML = data.turer.length ? data.turer.map(turKort).join("") : `<p class="muted">Ingen turer venter.</p>`;
 	data.turer.forEach((t, i) => tegnTurkart($(`[data-turkart="${i}"]`), t));
 	lastStatistikk();
@@ -100,7 +103,7 @@ async function last() {
 		: `<li class="muted">Ingen ennå.</li>`;
 	$("#vurderte").innerHTML = data.vurderte.length
 		? data.vurderte
-				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${{ tur: "tur", art: "art", retting: "retting" }[v.type] ?? esc(v.type)}: ${esc(v.navn)}
+				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${{ tur: "tur", art: "art", retting: "retting", kallenavn: "kallenavn" }[v.type] ?? esc(v.type)}: ${esc(v.navn)}
 				<small class="muted">${esc(visDato(v.vurdert?.slice(0, 10)))}</small>
 				<button type="button" class="lenkeknapp" data-angre data-type="${v.type}" data-nokkel="${esc(v.id)}">${v.status === "godkjent" ? "Skjul igjen" : "Angre"}</button></li>`)
 				.join("")
