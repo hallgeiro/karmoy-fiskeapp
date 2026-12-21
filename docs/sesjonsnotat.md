@@ -44,7 +44,7 @@ har tittelen «Flyfoto»). Loggskjemaet viser fortsatt ferskvannene når ferskva
 
 **Live:** PR #133 (v1.0.376): vær og flo via serveren; sjekket mot live at `/api/vaer` og
 `/api/tidevann` svarer 200 (Open-Meteo svarer Cloudflare). **F droppet** av eieren (valgkort).
-**Denne grenen (v1.0.377):** H «Flytt til ny telefon» (`public/overforing.js`, `worker/overforing.js`,
+**Denne grenen (v1.0.391):** H «Flytt til ny telefon» (`public/overforing.js`, `worker/overforing.js`,
 R2-bøtta `karmoy-fiskeapp-overforing` laget via Cloudflare-MCP, bindingen `OVERFORING` i
 `wrangler.jsonc`). Testet: vitest, Playwright, og hele flyten i Chromium 390 px mot `wrangler dev` med
 lokal R2. **Ikke testet på telefon, og ikke mellom to ekte enheter.** Planen

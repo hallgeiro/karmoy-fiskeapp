@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.377):
+- **2026.12.21** (v1.0.391):
   Flytt til ny telefon: under «Backup» i Min logg kan du sende loggen og bildene til en ny telefon med
   en kode. Den gamle telefonen krypterer alt før det sendes og viser en kode på tolv tegn; på den nye
   skriver du koden og får alt over. Serveren kan ikke lese innholdet, og kopien slettes når den er

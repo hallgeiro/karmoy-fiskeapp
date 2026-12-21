@@ -26,5 +26,5 @@ Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen
 | [Turliste: velg en tur, dine egne turer](turliste.md) | Pågår: A og B (v1.0.297), D turer for alle (v1.0.306) og E turforslag (v1.0.309) ferdig, C tur fra beskrivelse neste |
 | [Sjøfiske fra land: velg ferskvann eller sjø](sjofiske.md) | Pågår: plassene og tillegget ferdig (v1.0.187) |
 | [Felles artsmeldinger: arter brukerne får, synlige for alle](felles-artsmeldinger.md) | Ferdig (v1.0.306), med serverdel og eierens godkjenning |
-| [Serverdelen videre: fangstrapporter, varsler, rettinger, statistikk, synk](serverdel-videre.md) | FERDIG (v1.0.377): A–E, G og H gjort, F droppet |
+| [Serverdelen videre: fangstrapporter, varsler, rettinger, statistikk, synk](serverdel-videre.md) | FERDIG (v1.0.391): A–E, G og H gjort, F droppet |
 | Flere kommuner på Haugalandet | Flyttet til eget repo, [haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp) |
