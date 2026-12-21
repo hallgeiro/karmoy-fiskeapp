@@ -51,7 +51,9 @@ Nettleser – kartet (index.html)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
 ├── kommune.js             Konfigurasjonen for kommunen: navn, område, soner, kjøpesteder, lenker (leses også av worker/ og scripts/)
 ├── arter.js, felles.js, nokler.js, sidezoom.js
+├── feilfanger.js          Feil ingen kode tok seg av: melding til brukeren og anonym telling (også i 3D)
 ├── db.js  ──postMessage──▶ db-worker.js
+│                            ├── skjema.js  Brukerens tabeller som nummererte endringer
 │                            └── SQLite WASM (OPFS)  ← /data/seed.sql (vann)
 ├── sw.js                  Service worker (offline); /data/sjofiske.json, /data/turer.json, /data/topper.json
 └── versjon.json           Versjon/dato, skrives ved publisering
@@ -63,6 +65,7 @@ Nettleser – 3D (3d.html, krever nett)
 └── terreng.js, nattlys.js Rettede høydefliser og nattlys
 
 Cloudflare Worker (worker/index.js, bare /api/*)
+├── worker/skjema.js        Tabellene i D1 som nummererte endringer
 └── D1 karmoy-fiskevann-db  Artsmeldinger, arter per sted, turer, fartsgrense (ingen IP lagres)
 
 Byggeverktøy (kjøres av utvikler)
@@ -92,9 +95,9 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 | `POST /api/tur`, `GET /api/turer` | En tur fra «Mine turer»: navn, punktenes navn og posisjon, linja, km. Fra eierens enhet (nøkkelen fra godkjenningssiden ligger i `localStorage`) sendes alle egne turer automatisk og godkjennes med en gang; samme navn og linje blir ikke to turer (eieren 2026-12-21). |
 | `POST /api/toppliste`, `GET /api/toppliste` | Felles toppliste: kallenavn (2–20 tegn, unikt) og antall topper, ikke hvilke. Enheten lager en tilfeldig kode (`localStorage`, `topplisteMeg`); serveren lagrer bare en enveis-hash av den og kjenner raden igjen på den. Nytt eller endret kallenavn godkjennes av eieren (fritekst); nytt antall gjelder med en gang. `fjern: true` sletter raden. 30 per IP per døgn. |
 | `GET /api/vaer`, `GET /api/tidevann?lat=…&lon=…` | Værvarselet (Open-Meteo, ett punkt midt på Karmøy) og flo og fjære (Kartverket, posisjon avrundet til to desimaler, bare Karmøy), hentet av Workeren og lagt i Cloudflares hurtigbuffer i 15 min og 6 timer (`worker/vaer.js`, uten D1). Svarene sendes videre uendret. Appen går rett til kilden når serveren ikke svarer. |
-| `PUT`, `GET`, `DELETE /api/overforing/<id>` | Flytt til ny telefon (`worker/overforing.js`, `public/overforing.js`): backup-zipen krypteres på telefonen med AES-GCM, nøkkelen er PBKDF2 (310 000 runder) av en tilfeldig kode på tolv tegn som bare vises på skjermen. `id` er en hash av koden, så serveren ser verken kode eller innhold. Ligger i R2-bøtta `karmoy-fiskeapp-overforing` (bindingen `OVERFORING`) i høyst 24 timer; slettes når den nye telefonen har gjenopprettet, og utløpte ryddes ved neste opplasting. Høyst 95 MB, 5 per IP per døgn, 200 samtidig. |
-| `POST /api/telling` | Telling av bruk: `start`, `vann`, `sjo`, `tur` eller `3d`, med stedets eller turens id. Ingen id for personen, ingen IP eller informasjonskapsler; ikke når nettleseren har «Do Not Track» eller «Global Privacy Control» på. 300 per IP per døgn, slettes etter 400 dager. |
-| `GET /api/admin/statistikk` | Telling per dag siste 30 dager og de mest åpnede stedene, bare for eieren (nøkkel). |
+| `PUT`, `GET`, `DELETE /api/overforing/<id>` | Flytt til ny telefon (`worker/overforing.js`, `public/overforing.js`): backup-zipen krypteres på telefonen med AES-GCM, nøkkelen er PBKDF2 (310 000 runder) av en tilfeldig kode på tolv tegn som bare vises på skjermen. `id` er en hash av koden, så serveren ser verken kode eller innhold. Ligger i R2-bøtta `karmoy-fiskeapp-overforing` (bindingen `OVERFORING`) i høyst 24 timer; slettes når den nye telefonen har gjenopprettet, og utløpte ryddes ved neste opplasting. Opplastingen går som en strøm rett til R2 (leses ikke inn i Workerens minne). Høyst 95 MB, 5 per IP per døgn, 200 samtidig. |
+| `POST /api/telling` | Telling av bruk: `start`, `vann`, `sjo`, `tur` eller `3d`, med stedets eller turens id, og `feil` med navnet på fila feilen kom fra (`public/feilfanger.js`: feil ingen kode tok seg av gir en kort melding til brukeren og telles; nettfeil og støy fra nettleseren hoppes over). Ingen id for personen, ingen IP eller informasjonskapsler; ikke når nettleseren har «Do Not Track» eller «Global Privacy Control» på. 300 per IP per døgn, slettes etter 400 dager. |
+| `GET /api/admin/statistikk` | Telling per dag siste 30 dager, de mest åpnede stedene og feil per fil, bare for eieren (nøkkel). |
 | `POST /api/admin/slett-tur` | Eieren slettet en egen tur i appen: den delte kopien (samme navn og linje) slettes. Uten nett ligger slettingen i kø i `localStorage` (`eierSlettedeTurer`). |
 | `GET /api/admin/venter`, `POST /api/admin/vurder` | Eierens godkjenningsside `godkjenn.html`, med nøkkelen `ADMIN_NOKKEL` (Bearer). |
 
@@ -115,6 +118,11 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 ### SQLite i nettleseren (OPFS)
 - `@sqlite.org/sqlite-wasm` kjører i en egen Web Worker (`db-worker.js`) og lagrer i
   nettleserens Origin Private File System (OPFS).
+- **Endringer av tabellene er nummererte** (`public/skjema.js` på enheten, `worker/skjema.js` i D1).
+  Appen kjører de endringene databasen mangler ved oppstart, én transaksjon per endring, og husker
+  nummeret i `PRAGMA user_version` (enheten) eller tabellen `skjemaversjon` (D1). Endring 1 er
+  tabellene slik de var 2026-12-21. En publisert endring røres aldri; `test/skjema.spec.mjs` vokter
+  det med fingeravtrykk.
 - Lagring i prioritert rekkefølge: `opfs` → `opfs-sahpool` → minne (f.eks. privat vindu).
 - `opfs` krever SharedArrayBuffer, og dermed headerne i `public/_headers`:
   `Cross-Origin-Opener-Policy: same-origin` og `Cross-Origin-Embedder-Policy: require-corp`.

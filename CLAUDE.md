@@ -76,13 +76,19 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
   leser dem derfra.
 
 - **Brukerdata skal aldri røres av vanndata.** `seed.sql` dropper og lager bare
-  `ferskvann`. Lager du en ny brukertabell: legg den i `BRUKERSKJEMA` og
-  `BRUKERTABELLER` i `public/db-worker.js`, og ta den med i backup og
+  `ferskvann`. Lager du en ny brukertabell: legg den som en ny endring i
+  `public/skjema.js` og i `BRUKERTABELLER` i `public/db-worker.js`, og ta den med i backup og
   gjenoppretting i `public/backup.js` (eldre backup uten tabellen skal ikke slette
   den). Ny endring i brukerdata skal kalle `merkEndret()` (backup-påminnelsen).
 
+- **Endre en tabell → ny nummerert endring.** Tabellene på enheten står i `public/skjema.js` og
+  tabellene i D1 i `worker/skjema.js`, som nummererte endringer. Legg en NY endring nederst
+  (`ALTER TABLE …`), og før fingeravtrykket inn i `PUBLISERT` i `test/skjema.spec.mjs`. Endre aldri en
+  endring som er publisert: telefonene og D1 har kjørt den og kjører den ikke igjen.
+
 - **Ny fil i appen → offline-lista.** En ny fil under `public/` som appen laster,
-  skal inn i `SHELL_FILES` i `public/sw.js`.
+  skal inn i `SHELL_FILES` i `public/sw.js`. `test/offline-liste.spec.mjs` følger alt forsiden laster
+  (skript, import, workere og `/data/*.json`) og feiler når noe mangler i lista.
 
 - **Ny datakilde eller nytt bibliotek → kildene.** Oppdater «© Kilder»-panelet i
   `public/index.html` og kildetabellen i `DESIGN.md` med lisens. Kopierte

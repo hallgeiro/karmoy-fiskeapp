@@ -15,7 +15,7 @@
  *   GET  /api/rettinger    – godkjente rettinger per sted
  *   POST /api/toppliste    – bli med på felles toppliste: kallenavn og antall topper (eieren godkjenner kallenavnet)
  *   GET  /api/toppliste    – topplisten: godkjente kallenavn og antall topper
- *   POST /api/telling      – tell en bruk (appen åpnet, vann, sjøplass, tur, 3D) uten å spore personer
+ *   POST /api/telling      – tell en bruk (appen åpnet, vann, sjøplass, tur, 3D) eller en feil i appen, uten å spore personer
  *   GET  /api/admin/statistikk – tellingene siste 30 dager (krever nøkkelen)
  *   GET  /api/admin/venter – det som venter på godkjenning (krever nøkkelen)
  *   POST /api/admin/vurder – godkjenn eller avvis (krever nøkkelen)
@@ -27,13 +27,14 @@
  * Personvern: ingen kontoer, navn eller IP-adresser lagres. Fartsgrensen teller per dag på en
  * enveis-hash av IP-adressen og dagen (tellingen slettes etter to dager).
  *
- * Databasen er D1 (bindingen DB). Tabellene lages første gang Workeren brukes, så publisering via
- * Workers Builds ikke trenger et eget migreringssteg. Nøkkelen er hemmeligheten ADMIN_NOKKEL, som
+ * Databasen er D1 (bindingen DB). Tabellene lages og endres første gang Workeren brukes (nummererte
+ * endringer i worker/skjema.js), så publisering via Workers Builds ikke trenger et eget migreringssteg. Nøkkelen er hemmeligheten ADMIN_NOKKEL, som
  * eieren legger inn i Cloudflare-panelet.
  */
 
 import { svarFlis } from "./fliser.js";
 import { svarOverføring } from "./overforing.js";
+import { oppgraderSkjema } from "./skjema.js";
 import { svarVær } from "./vaer.js";
 import { SERVER_TUR_OMRÅDE } from "../public/kommune.js";
 
@@ -59,7 +60,9 @@ const MAKS_KROPP_BYTE = 400_000;
 /** Meldinger per IP-adresse per døgn. */
 const FARTSGRENSE = { art: 30, tur: 5, varsel: 10, retting: 5, telling: 300, toppliste: 30, overforing: 5 };
 /** Hva som telles (eieren 2026-12-21: statistikk uten å spore personer). */
-export const TELLETYPER = ["start", "vann", "sjo", "tur", "3d"];
+export const TELLETYPER = ["start", "vann", "sjo", "tur", "3d", "feil"];
+/** For «feil» er id-en navnet på fila feilen kom fra (public/feilfanger.js), eller tom. */
+const FEILKILDE = /^[a-z0-9-]{0,40}$/;
 /** Tellingene beholdes så mange dager. */
 const TELLING_DAGER = 400;
 const STATISTIKK_DAGER = 30;
@@ -93,92 +96,13 @@ const MELLOMLAGRING_S = 300;
 
 // ---------- Skjema ----------
 
-const SKJEMA = [
-	`CREATE TABLE IF NOT EXISTS artsmeldinger (
-		id      INTEGER PRIMARY KEY AUTOINCREMENT,
-		sted    TEXT NOT NULL,
-		art     TEXT NOT NULL,
-		dag     TEXT NOT NULL,
-		mottatt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-	)`,
-	`CREATE INDEX IF NOT EXISTS idx_artsmeldinger_sted ON artsmeldinger (sted, art)`,
-	// Én rad per art og sted: eieren godkjenner arten på stedet én gang, ikke hver melding
-	`CREATE TABLE IF NOT EXISTS stedsarter (
-		sted      TEXT NOT NULL,
-		art       TEXT NOT NULL,
-		stedsnavn TEXT NOT NULL,
-		status    TEXT NOT NULL DEFAULT 'venter' CHECK (status IN ('venter', 'godkjent', 'avvist')),
-		vurdert   TEXT,
-		PRIMARY KEY (sted, art)
-	)`,
-	`CREATE TABLE IF NOT EXISTS turer (
-		id      INTEGER PRIMARY KEY AUTOINCREMENT,
-		navn    TEXT NOT NULL,
-		punkter TEXT NOT NULL,
-		linje   TEXT NOT NULL,
-		km      REAL NOT NULL,
-		status  TEXT NOT NULL DEFAULT 'venter' CHECK (status IN ('venter', 'godkjent', 'avvist')),
-		mottatt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-		vurdert TEXT
-	)`,
-	// Navnet på stedet slik appen sendte det sist, til godkjenningssiden
-	`CREATE TABLE IF NOT EXISTS steder (
-		sted TEXT PRIMARY KEY,
-		navn TEXT NOT NULL
-	)`,
-	`CREATE TABLE IF NOT EXISTS varsler (
-		id      INTEGER PRIMARY KEY AUTOINCREMENT,
-		sted    TEXT NOT NULL,
-		type    TEXT NOT NULL,
-		antall  INTEGER NOT NULL DEFAULT 1,
-		mottatt TEXT NOT NULL,
-		sist    TEXT NOT NULL,
-		utloper TEXT NOT NULL
-	)`,
-	`CREATE INDEX IF NOT EXISTS idx_varsler_sted ON varsler (sted, type)`,
-	`CREATE TABLE IF NOT EXISTS rettinger (
-		id      INTEGER PRIMARY KEY AUTOINCREMENT,
-		sted    TEXT NOT NULL,
-		felt    TEXT NOT NULL,
-		tekst   TEXT NOT NULL,
-		status  TEXT NOT NULL DEFAULT 'venter' CHECK (status IN ('venter', 'godkjent', 'avvist')),
-		mottatt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-		vurdert TEXT
-	)`,
-	// Bruk per dag: ingen id for personer, enheter eller IP, bare hva som ble åpnet
-	`CREATE TABLE IF NOT EXISTS telling (
-		dag    TEXT NOT NULL,
-		hva    TEXT NOT NULL,
-		id     TEXT NOT NULL DEFAULT '',
-		antall INTEGER NOT NULL DEFAULT 0,
-		PRIMARY KEY (dag, hva, id)
-	)`,
-	// Felles toppliste: én rad per enhet som er med. `kode` er en enveis-hash av en tilfeldig kode som
-	// bare ligger på enheten, så bare den kan endre raden. Kallenavnet vises først når det er godkjent.
-	`CREATE TABLE IF NOT EXISTS toppliste (
-		id        INTEGER PRIMARY KEY AUTOINCREMENT,
-		kode      TEXT NOT NULL UNIQUE,
-		navn      TEXT NOT NULL,
-		antall    INTEGER NOT NULL,
-		status    TEXT NOT NULL DEFAULT 'venter' CHECK (status IN ('venter', 'godkjent', 'avvist')),
-		oppdatert TEXT NOT NULL,
-		vurdert   TEXT
-	)`,
-	`CREATE TABLE IF NOT EXISTS teller (
-		nokkel TEXT NOT NULL,
-		dag    TEXT NOT NULL,
-		antall INTEGER NOT NULL DEFAULT 0,
-		PRIMARY KEY (nokkel, dag)
-	)`,
-];
-
 const skjemaKlart = new WeakMap();
-/** Lager tabellene én gang per Worker-instans (og per database i testene). */
+/** Kjører endringene databasen mangler (skjema.js), én gang per Worker-instans (og per database i testene). */
 function sikreSkjema(db) {
 	if (!skjemaKlart.has(db))
 		skjemaKlart.set(
 			db,
-			db.batch(SKJEMA.map((sql) => db.prepare(sql))).catch((e) => {
+			oppgraderSkjema(db).catch((e) => {
 				skjemaKlart.delete(db);
 				throw e;
 			}),
@@ -242,12 +166,16 @@ export function sjekkRetting(kropp) {
 	return { sted, stedsnavn, felt, tekst: renTekst(kropp?.tekst, MAKS_RETTING) };
 }
 
-/** Sjekker en telling: fast type, og for vann, sjøplasser og turer en id av kjent form. */
+/** Sjekker en telling: fast type, og for vann, sjøplasser, turer og feil en id av kjent form. */
 export function sjekkTelling(kropp) {
 	const hva = String(kropp?.hva ?? "");
 	if (!TELLETYPER.includes(hva)) throw new Ugyldig("Ukjent telling.");
 	const id = String(kropp?.id ?? "");
 	if (hva === "start" || hva === "3d") return { hva, id: "" };
+	if (hva === "feil") {
+		if (!FEILKILDE.test(id)) throw new Ugyldig("Ukjent id.");
+		return { hva, id };
+	}
 	if (hva === "tur" ? !/^[a-z0-9-]{1,40}$/.test(id) : !STED_ID.test(id)) throw new Ugyldig("Ukjent id.");
 	return { hva, id };
 }
@@ -496,19 +424,20 @@ async function tell(request, env, nå) {
 	return svar({ ok: true }, 202);
 }
 
-/** Eierens statistikk: per dag og de mest brukte vannene, sjøplassene og turene siste 30 dager. */
+/** Eierens statistikk: per dag, de mest brukte vannene, sjøplassene og turene, og feil per fil, siste 30 dager. */
 async function statistikk(_request, env, nå) {
 	const db = env.DB;
 	const fra = dagIDag(new Date(nå.getTime() - (STATISTIKK_DAGER - 1) * 864e5));
-	const [perDag, mest] = await db.batch([
+	const [perDag, mest, feil] = await db.batch([
 		db.prepare("SELECT dag, hva, SUM(antall) AS antall FROM telling WHERE dag >= ? GROUP BY dag, hva ORDER BY dag").bind(fra),
 		db.prepare(
 			`SELECT t.hva, t.id, COALESCE(n.navn, t.id) AS navn, SUM(t.antall) AS antall FROM telling t
 			 LEFT JOIN steder n ON n.sted = t.id WHERE t.dag >= ? AND t.hva IN ('vann', 'sjo', 'tur')
 			 GROUP BY t.hva, t.id ORDER BY antall DESC LIMIT 30`,
 		).bind(fra),
+		db.prepare("SELECT id AS fil, SUM(antall) AS antall, MAX(dag) AS sist FROM telling WHERE dag >= ? AND hva = 'feil' GROUP BY id ORDER BY antall DESC LIMIT 20").bind(fra),
 	]);
-	return svar({ dager: STATISTIKK_DAGER, perDag: perDag.results, mest: mest.results });
+	return svar({ dager: STATISTIKK_DAGER, perDag: perDag.results, mest: mest.results, feil: feil.results });
 }
 
 async function godkjenteArter(_request, env) {

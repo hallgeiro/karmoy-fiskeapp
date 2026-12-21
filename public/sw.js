@@ -6,7 +6,7 @@
 //   rett til nettet; uten nett bruker workeren det som allerede er lagret.
 // - Kartbilder fra /fliser/ (Kartverket, høyder, nattlys og kommunens stier via Workeren, se
 //   worker/fliser.js): lagres etter hvert som du ser på dem (maks MAX_TILES). Esris flyfoto lagres ikke.
-const VERSION = "v34";
+const VERSION = "v36";
 const NETT_TIDSFRIST = 4000;
 const SJØ_DATA = "/data/sjofiske.json";
 const TUR_DATA = "/data/turer.json";
@@ -26,6 +26,11 @@ const SHELL = `shell-${VERSION}`;
 const TILES = "tiles-v2";
 /** Kartbilder fra alle kildene til sammen (ca. 10–40 kB hver). */
 const MAX_TILES = 1500;
+/**
+ * Ryddingen lister alle lagrede kartbilder, og det tar lengre tid jo flere som ligger der. I 3D og
+ * «Fly veien» kommer det mange bilder i sekundet, så det ryddes høyst så ofte (ms).
+ */
+const RYDD_PAUSE_MS = 60_000;
 
 const SHELL_FILES = [
 	"/",
@@ -33,6 +38,7 @@ const SHELL_FILES = [
 	"/style.css",
 	"/app.js",
 	"/felles.js",
+	"/feilfanger.js",
 	"/kommune.js",
 	"/sidezoom.js",
 	"/nokler.js",
@@ -72,9 +78,11 @@ const SHELL_FILES = [
 	"/data/sjofiske.json",
 	"/data/turer.json",
 	"/data/topper.json",
+	"/data/turforslag.json",
 	"/sesong.js",
 	"/vendor/jszip/jszip.min.js",
 	"/db-worker.js",
+	"/skjema.js",
 	"/vendor/sqlite/index.mjs",
 	"/vendor/sqlite/sqlite3.wasm",
 	// SQLite starter hjelpe-workeren med ?vfs=… og leser parameteren fra sin egen URL,
@@ -185,12 +193,25 @@ async function tile(req) {
 		const res = await fetch(req);
 		if (res.ok || res.type === "opaque") {
 			await cache.put(req, res.clone());
-			trim(cache);
+			ryddVedBehov(cache);
 		}
 		return res;
 	} catch {
 		return Response.error();
 	}
+}
+
+let sistRyddet = 0;
+
+/**
+ * Rydder når det er minst RYDD_PAUSE_MS siden sist. Mellom ryddingene kan lageret gå litt over
+ * MAX_TILES. Nettleseren kan stoppe service workeren når som helst; da ryddes det ved neste kartbilde.
+ */
+function ryddVedBehov(cache) {
+	const nå = Date.now();
+	if (nå - sistRyddet < RYDD_PAUSE_MS) return;
+	sistRyddet = nå;
+	trim(cache).catch(() => {});
 }
 
 async function trim(cache) {

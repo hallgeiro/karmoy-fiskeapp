@@ -200,7 +200,12 @@ function lagBøtte() {
 		lager,
 		head: async (k) => lager.get(k) ?? null,
 		get: async (k) => (lager.has(k) ? { ...lager.get(k), body: lager.get(k).bytes } : null),
-		put: async (k, bytes) => void lager.set(k, { key: k, bytes, size: bytes.byteLength, uploaded: new Date() }),
+		put: async (k, kropp) => {
+			const bytes = new Uint8Array(await new Response(kropp).arrayBuffer());
+			const objekt = { key: k, bytes, size: bytes.byteLength, uploaded: new Date() };
+			lager.set(k, objekt);
+			return objekt;
+		},
 		delete: async (k) => void [k].flat().forEach((x) => lager.delete(x)),
 		list: async () => ({ objects: [...lager.values()] }),
 	};

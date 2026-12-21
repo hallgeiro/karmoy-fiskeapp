@@ -91,6 +91,9 @@ test("turer: ingen i kartet før du velger en i turlista, så bare den", async (
 	// Fra 3D («tilbake») åpnes turen direkte
 	await page.goto("/#tur-0");
 	await page.reload();
+	// Appen starter på nytt: vent på vannene som i de andre testene. Uten det feilet testen to ganger
+	// på GitHub (2026-12-21), der oppstarten etter en ny lasting tok over fem sekunder.
+	await ventPåVann(page);
 	await expect(page.locator("#sheet-content h2")).toHaveText("Fotvatnet rundt");
 	await expect(page.locator("#sheet-content .tur-vedlikehold")).toContainText("Friluftsrådet vest");
 	await expect(page.locator("#sheet-content a[href='/3d.html?tur=0']")).toBeVisible();
@@ -234,6 +237,9 @@ test("lag egen tur: et punkt kan få eget navn, og en ny tur fra samme sted får
 	await page.click("[data-gatur-navngi='0']");
 	await expect(page.locator("#gatur-boks")).toContainText("Navn på punkt 1");
 	await page.fill("#punkt-navn", "Parkeringsplassen");
+	// Gangveien blir ferdig regnet ut mens navnet står i feltet: det du har skrevet, skal stå
+	await expect(page.locator('.leaflet-overlay-pane path[stroke="#ff2bd6"]')).not.toHaveCount(0, { timeout: 30000 });
+	await expect(page.locator("#punkt-navn")).toHaveValue("Parkeringsplassen");
 	await page.click("[data-gatur-navn-skjema] button[type=submit]");
 	await expect(page.locator("#gatur-boks .rute-tittel")).toContainText(/Parkeringsplassen → [^→]+$/);
 	await expect(page.locator(".eget-sted")).toHaveText("Parkeringsplassen");
@@ -418,4 +424,34 @@ test("appen starter uten nett fra lagret kopi", async ({ page, context }) => {
 	await expect(page.locator(".toast, [role=status]").filter({ hasText: "frakoblet" }).first()).toBeVisible();
 	// Uten nett feiler hentingen av versjon.json i konsollen; det er ventet
 	feil = feil.filter((f) => !f.includes("ERR_INTERNET_DISCONNECTED"));
+});
+
+test("en feil ingen kode tar seg av, gir en melding og telles med bare filnavnet", async ({ page }) => {
+	const tellinger = [];
+	await page.route("**/api/telling", (rute) => {
+		tellinger.push(JSON.parse(rute.request().postData()));
+		return rute.fulfill({ status: 202, contentType: "application/json", body: "{}" });
+	});
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.evaluate(() => {
+		setTimeout(() => {
+			throw new TypeError("prøvefeil med hemmelig innhold");
+		}, 0);
+	});
+	await expect(page.locator("#toast")).toContainText("Noe gikk galt");
+	// Et løfte som feiler uten at noen tar seg av det, telles også; en nettfeil gjør ikke det
+	await page.evaluate(() => {
+		Promise.reject(new TypeError("Failed to fetch"));
+		Promise.reject(new Error("prøve 2"));
+	});
+	await expect.poll(() => tellinger.filter((t) => t.hva === "feil").length).toBe(2);
+	await page.waitForTimeout(300);
+	const meldt = tellinger.filter((t) => t.hva === "feil");
+	expect(meldt).toHaveLength(2);
+	for (const t of meldt) expect(t.id).toMatch(/^[a-z0-9-]{0,40}$/);
+	expect(JSON.stringify(meldt)).not.toContain("hemmelig");
+	// Feilene over er laget med vilje; bare de skal stå i konsollen
+	expect(feil.every((f) => /prøve|Failed to fetch/.test(f)), feil.join("\n")).toBe(true);
+	feil.length = 0;
 });

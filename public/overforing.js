@@ -14,10 +14,16 @@ const KODE_LENGDE = 12;
 const GRUPPE = 4;
 const PBKDF2_RUNDER = 310_000;
 const IV_BYTE = 12;
+const GCM_MERKE_BYTE = 16;
 /** Faste tekster som skiller adressen fra nøkkelen, så serveren ikke kan regne seg fra den ene til den andre. */
 const ID_MERKE = "karmoy-overforing-id:";
 const NØKKEL_SALT = "karmoy-overforing-nokkel";
 const NETT_TIDSFRIST_MS = 120_000;
+/** Samme grense som MAKS_BYTE i worker/overforing.js, så en for stor logg stoppes før den sendes. */
+const MAKS_BYTE = 95 * 1024 * 1024;
+/** Tregeste linje opplastingen skal tåle (om lag 0,5 Mbit/s); tidsfristen vokser med størrelsen. */
+const TREGESTE_BYTE_PER_SEK = 64 * 1024;
+const FOR_STOR = "Loggen er for stor til å sendes. Bruk «Eksporter backup» og flytt fila selv.";
 
 // ---------- Koden (testes i test/overforing-kode.spec.mjs) ----------
 
@@ -83,7 +89,8 @@ export async function dekrypter(kode, bytes) {
 async function kall(kode, valg) {
 	let svar;
 	try {
-		svar = await fetch(`${API}/${await idFor(kode)}`, { ...valg, signal: AbortSignal.timeout(NETT_TIDSFRIST_MS) });
+		const tidsfrist = NETT_TIDSFRIST_MS + ((valg.body?.byteLength ?? 0) / TREGESTE_BYTE_PER_SEK) * 1000;
+		svar = await fetch(`${API}/${await idFor(kode)}`, { ...valg, signal: AbortSignal.timeout(tidsfrist) });
 	} catch {
 		throw new Error("Fikk ikke kontakt med serveren. Prøv igjen når du har nett.");
 	}
@@ -97,6 +104,8 @@ async function kall(kode, valg) {
  * @returns {Promise<{ kode: string, utløper: string }>}
  */
 export async function sendOverføring(zip) {
+	// Krypteringen legger til IV og kontrollsum (28 byte)
+	if (zip.size + IV_BYTE + GCM_MERKE_BYTE > MAKS_BYTE) throw new Error(FOR_STOR);
 	const kode = nyKode();
 	const kryptert = await krypter(kode, await zip.arrayBuffer());
 	const svar = await kall(kode, { method: "PUT", body: kryptert, headers: { "Content-Type": "application/octet-stream" } });

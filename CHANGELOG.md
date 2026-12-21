@@ -7,6 +7,56 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 - **2026.12.21** (v1.0.479):
   Bare dokumentasjon: sesjonsnotatet sier at eieren har bekreftet at «Fly veien» til Kalstø ser bra ut
   etter v1.0.468. Appen er ikke endret.
+- **2026.12.21** (v1.0.487):
+  Går noe galt i appen som ingen del av den tar seg av, får du nå en kort melding («Noe gikk galt i
+  appen …») i stedet for at appen bare slutter å svare. Det gjelder både kartet og 3D. Eieren ser
+  antall slike feil per dag, og hvilken fil de kom fra, på statistikksiden. Bare filnavnet telles
+  (for eksempel «turkart»): ikke feilmeldingen, ikke noe fra loggen din og ingen id for deg eller
+  telefonen, og ingenting når nettleseren ber om å ikke bli sporet. Nettfeil og støy fra nettleseren
+  hoppes over. «Regler & kort» sier fra om tellingen.
+
+- **2026.12.21** (v1.0.485):
+  Turforslagene («Martasetrå fra Vea» og de andre) virker nå uten nett også første gang. Fila med
+  forslagene manglet i lista over det appen lagrer for bruk uten nett, så den ble først lagret etter
+  at du hadde åpnet turlista med nett. Feilen ble funnet av en ny automatisk test som følger alt
+  forsiden laster og stopper publiseringen når en fil mangler i lista. Det erstatter en regel som
+  måtte huskes for hånd.
+
+- **2026.12.21** (v1.0.483):
+  Ingen synlig endring i appen. Tabellene i databasene (loggen på telefonen og det delte på
+  serveren) kan nå endres trygt. Før ble tabellene bare laget hvis de manglet, så en endring i en
+  tabell som allerede fantes, ville aldri nådd telefonene. Nå er endringene nummererte
+  (`public/skjema.js` og `worker/skjema.js`): appen kjører dem den mangler når den starter, én om
+  gangen, og ruller tilbake en endring som feiler. Første endring er tabellene slik de er i dag, så
+  ingenting flyttes eller skrives om nå. En test stopper den som prøver å endre en endring som
+  allerede er publisert.
+
+- **2026.12.21** (v1.0.479):
+  Appen rydder sjeldnere i de lagrede kartbildene. Før listet den opp alle lagrede bilder (opptil
+  1 500) hver gang et nytt kartbilde ble lagret, for å se om noen måtte slettes. Nå skjer det høyst
+  en gang i minuttet. Målt i Chromium på en PC: å liste 1 500 bilder tar om lag 18 ms, mot 1 ms for
+  å lagre ett bilde, så i 3D og «Fly veien», der det kommer mange bilder i sekundet, slipper appen
+  mesteparten av det arbeidet. Ikke målt på telefon, og ikke målt om selve flyturen går merkbart
+  jevnere.
+
+  Testen «turer: ingen i kartet før du velger en» venter nå på at appen har startet etter en ny
+  lasting, som de andre testene. Den feilet to ganger på GitHub fordi oppstarten der tok over fem
+  sekunder. Hvorfor oppstarten av og til er så treg der, er ikke funnet; lokalt tar den under ett
+  sekund.
+
+- **2026.12.21** (v1.0.476):
+  Rettet: i «Lag egen tur» ble navnet du holdt på å skrive på et punkt, tømt hvis gangveien ble
+  ferdig regnet ut mens du skrev. Da skjedde det ingenting når du trykket «Lagre navnet». Feilen
+  ble funnet fordi testen for dette feilet på GitHub, der maskinen var tregere enn vanlig.
+
+- **2026.12.21** (v1.0.475):
+  «Flytt til ny telefon» tåler nå store logger med mange bilder. Før leste serveren hele den
+  krypterte kopien inn i minnet før den ble lagret, og en stor logg kunne bruke opp
+  serverens minne (128 MB) midt i opplastingen. Nå går kopien som en strøm rett til lageret. Grensen er fortsatt
+  95 MB, men appen sier fra om en for stor logg før den begynner å sende, og en stor logg får
+  lengre tid på seg på treg linje (før ble alt avbrutt etter to minutter). Prøvd med 90 MB mot en
+  lokal utgave av serveren og lageret (Miniflare); ikke prøvd med en så stor logg fra en telefon.
+
 - **2026.12.21** (v1.0.473):
   Ingen synlig endring i appen. Opprydding i koden etter gjennomgangen av hele appen: `app.js` var
   blitt dobbelt så stor på tre dager (1 985 linjer) og er delt. Turene i kartet ligger nå i

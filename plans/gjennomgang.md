@@ -1,8 +1,8 @@
 # Gjennomgang av hele appen: det som gjenstår
 
 > **Status: PÅGÅR – 2026-12-21.** Eieren ba om en gjennomgang av frontend, backend og struktur og
-> valgte de tre første rådene («Ta de tre oppgavene du foreslår først»). Resten venter på at eieren
-> velger.
+> valgte de tre første rådene («Ta de tre oppgavene du foreslår først»), og samme kveld B1, F1,
+> B4+F3, F2 og F5 (alle gjort). Resten venter på at eieren velger.
 
 Hele gjennomgangen med begrunnelser står i dokumentet «Gjennomgang av Karmøy Fiskevann: hva bør
 forbedres» (<https://claude.ai/artifact/BKSXTbQ66HiH6NyAmAwpoW>, eierens konto). Denne fila er
@@ -16,22 +16,27 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
       (v1.0.471, PR 147, `e2e/backup.e2e.mjs`). Ingen feil funnet i appen.
 - [x] **S1. `app.js` delt** (v1.0.473): `turkart.js`, `egentur.js`, `toppkart.js`, `flytt.js`.
       1 985 → 1 105 linjer. Se [rydding.md](rydding.md), runde 2.
+- [x] **B1. Opplastingen til «Flytt til ny telefon» går som en strøm rett til R2** (v1.0.475).
+      Grensen står på 95 MB (Workers tar ikke imot mer), appen stopper en for stor logg før den
+      sendes, og tidsfristen vokser med størrelsen. Prøvd med 90 MB mot Miniflare.
+- [x] **F1. Kartbildene ryddes høyst en gang i minuttet** (v1.0.479, `ryddVedBehov` i `sw.js`).
+      Å liste 1 500 bilder tok om lag 18 ms i Chromium på PC, mot 1 ms for å lagre ett. Virkningen
+      på 3D og «Fly veien» på telefon er ikke målt.
+- [x] **B4 + F3. Nummererte endringer av databasene** (v1.0.483, `public/skjema.js` og
+      `worker/skjema.js`, `test/skjema.spec.mjs`). Bare mekanismen: endring 1 er tabellene som de
+      var. Sonenavnene står fortsatt i en `CHECK` i `egne_soner`; å ta den bort er nå en vanlig
+      nummerert endring (tabellen må bygges på nytt), men er ikke gjort.
+- [x] **F2. Test som feiler når en fil mangler i `SHELL_FILES`** (v1.0.485,
+      `test/offline-liste.spec.mjs`). Fant `data/turforslag.json`, som er lagt inn. 3D-siden er
+      ikke med i lista (den lagres når den åpnes) og følges ikke av testen.
+- [x] **F5. Felles feilfanger** (v1.0.487, `public/feilfanger.js`): melding til brukeren, og
+      tellingen «feil» med filnavnet på statistikksiden. Feil i databasens worker og i service
+      workeren fanges ikke (de har egne kontekster).
 
 ## Gjenstår, i anbefalt rekkefølge
 
-- [ ] **B1. Opplasting til «Flytt til ny telefon» leses helt inn i minnet** (`worker/overforing.js`,
-      opptil 95 MB i en Worker med 128 MB). Send strømmen rett til R2 og sett en lavere grense. Må
-      prøves mot ekte R2 eller Miniflare.
-- [ ] **F1. `trim()` i `public/sw.js` lister alle lagrede kartbilder for hvert nytt bilde.** Rydd
-      høyst en gang i minuttet. Mål om det hjelper på 3D og «Fly veien».
 - [ ] **B3. Godkjenningssiden:** fartsgrense på feil nøkkel, Content-Security-Policy og
       `X-Content-Type-Options` i `public/_headers`.
-- [ ] **B4 + F3. Nummererte endringer av databasene** (D1 og SQLite på enheten). Sonenavnene står
-      i en `CHECK` i `egne_soner` i `db-worker.js`, ikke bare i `kommune.js`.
-- [ ] **F2. Enhetstest som feiler når en fil mangler i `SHELL_FILES`.** `data/turforslag.json`
-      står ikke der i dag.
-- [ ] **F5. Feil på brukernes telefoner er usynlige.** Felles feilfanger, melding til brukeren og
-      en anonym telling («feil») på statistikksiden.
 - [ ] **B8. `not_found_handling: single-page-application`** gir forsiden med status 200 for filer
       som mangler. Appen bruker bare `#`-adresser. Må prøves på den publiserte siden.
 - [ ] **D1. Sesjonsnotatet er nær 1 000 linjer** med 17 «Start her neste sesjon». Behold den
