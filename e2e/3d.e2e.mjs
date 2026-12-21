@@ -89,3 +89,11 @@ test("3D viser en gåtur fra kartet med punktene øverst", async ({ page }) => {
 	await expect(page.locator("#vann-status")).toContainText("Nedre Buadalsvatnet → Punkt");
 	await expect(page.locator("#rute3d")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
 });
+
+test("3D viser et turforslag med traseen fra turlista, ikke en ny utregning", async ({ page }) => {
+	await page.goto("/3d.html?forslag=akrasanden-stavasanden");
+	await expect(page.locator("#vann-navn")).toHaveText("Kyststi Åkrasanden–Stavasanden", { timeout: 60000 });
+	await expect(page.locator("#vann-status")).toContainText("Åkrasanden → Stavasanden");
+	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei");
+	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#forslag-akrasanden-stavasanden");
+});

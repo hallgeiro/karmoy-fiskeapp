@@ -15,7 +15,7 @@ import { lagVeivalg } from "/veivalg.js";
 import { gåturFraAdresse, gåturTekst, lagGåtur } from "/gatur.js";
 import { lagNattlysFlis } from "/nattlys.js";
 import { lastSjøplasser } from "/sjofiske.js";
-import { TUR_FARGE, TUR_KANT, lastTurer, punkterFor, ruteLinje, ruteNr, turNavn, turSomGeojson } from "/turer.js";
+import { TUR_FARGE, TUR_KANT, forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteLinje, ruteNr, turNavn, turSomGeojson } from "/turer.js";
 import { TOPP_BESØKT_FARGE, TOPP_FARGE, TOPP_MIN_ZOOM, lastTopper, toppTekst, topperSomGeojson, visTopperValgt } from "/topper.js";
 import { lagTerrengFlis } from "/terreng.js";
 import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
@@ -1023,6 +1023,7 @@ function lagKart(vann, start) {
 		visTurer3d();
 		visTopper3d();
 		if (startGåtur?.punkter.length > 1) visGåtur3d(startGåtur.punkter, startGåtur.fly);
+		if (startForslag) visForslag3d(startForslag.id, startForslag.fly);
 		// Fra ruteboksen i kartet: vis samme rutevalg, og fly veien med en gang når det er bedt om
 		if (start && startRute) visVeien(startRute.fra, startRute.nr).then((vist) => vist && startRute.fly && startVeiFly());
 	});
@@ -1149,6 +1150,8 @@ function koble() {
 // ---------- Gåtur fra kartet (gatur.js) ----------
 /** Punktene fra kartet (?gatur=…), regnes ut når kartet er lastet. */
 let startGåtur = null;
+/** Turforslaget fra turlista (?forslag=<id>): { id, fly }, eller null. */
+let startForslag = null;
 /** Gåturen som vises, i samme form som en rute ({ vei: linje }) så «Fly veien» kan fly den. */
 let gåturRute = null;
 
@@ -1165,10 +1168,28 @@ async function visGåtur3d(punkter, fly) {
 	tur.ferdig();
 	if (!tur.etapper.some(Boolean)) return visMelding("Fant ingen gangvei for turen. Sjekk nettet og prøv igjen.", MELDING_MS);
 	visMelding("");
-	gåturRute = { vei: tur.linje, første: null, siste: null, tekst: gåturTekst(tur) };
-	$("#vann-navn").textContent = "Gåtur";
-	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${RUTE_FARGE_3D}"></span>${esc(punkter.map((p) => p.navn).join(" → "))}`;
-	document.title = "Gåtur i 3D – Karmøy Fiskevann";
+	visGåturLinje({ linje: tur.linje, tekst: gåturTekst(tur), navn: "Gåtur", status: punkter.map((p) => p.navn).join(" → ") }, fly);
+}
+
+/**
+ * Viser et turforslag fra turlista (?forslag=<id>) med traseen som står i turforslag.json. Den
+ * regnes ikke på nytt fra start og mål: forslaget kan gå via punkter eieren har vist, og da ville
+ * 3D ellers vist en annen vei enn kartet (eieren 2026-12-21).
+ */
+async function visForslag3d(id, fly) {
+	vei.skjul();
+	const t = (await lastTurforslag())?.turer.find((x) => x.id === id);
+	if (!t) return visMelding("Fant ikke turen. Sjekk nettet og prøv igjen.", MELDING_MS);
+	$("#tilbake").href = `/#forslag-${encodeURIComponent(t.id)}`;
+	visGåturLinje({ linje: t.linje, tekst: forslagFakta(t), navn: t.navn, status: t.punkter.map((p) => p.navn).join(" → ") }, fly);
+}
+
+/** Tegner en ferdig gåtur ({ linje, tekst, navn, status }) og flytter kameraet så hele turen synes. */
+function visGåturLinje({ linje, tekst, navn, status }, fly) {
+	gåturRute = { vei: linje, første: null, siste: null, tekst };
+	$("#vann-navn").textContent = navn;
+	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${RUTE_FARGE_3D}"></span>${esc(status)}`;
+	document.title = `${navn} i 3D – Karmøy Fiskevann`;
 	kart.getSource("rute").setData(ruteSomGeojson(gåturRute));
 	visVeiValg();
 	const lng = gåturRute.vei.map((p) => p[0]);
@@ -1287,7 +1308,9 @@ async function start() {
 	const startVann = alleVann.find((v) => v.id === id) ?? sjøPlasser.find((v) => v.id === id) ?? null;
 	if (id && !startVann && alleVann.length) visMelding("Fant ikke vannet. Trykk på et vann i kartet.");
 	if (gatur) startGåtur = { punkter: gåturFraAdresse(gatur, (x) => alleVann.find((v) => v.id === x) ?? sjøPlasser.find((v) => v.id === x)), fly: søk.get("fly") === "1" };
-	if (!id && startTur === null && startTopp === null && !gatur && alleVann.length) visMelding("Trykk på et vann for å se det nærmere.");
+	const forslag = søk.get("forslag");
+	if (forslag) startForslag = { id: forslag, fly: søk.get("fly") === "1" };
+	if (!id && startTur === null && startTopp === null && !gatur && !forslag && alleVann.length) visMelding("Trykk på et vann for å se det nærmere.");
 	valgt = startVann;
 	try {
 		lagKart(alleVann, startVann);

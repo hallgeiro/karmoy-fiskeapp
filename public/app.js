@@ -690,7 +690,8 @@ function åpneForslag(id) {
 	tømInfoboks();
 	valgtTur = { forslag: id };
 	tegnTur([t.linje]);
-	const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}`;
+	// 3D viser traseen som står i forslaget, ikke en ny utregning fra start og mål
+	const til3d = `/3d.html?forslag=${encodeURIComponent(t.id)}`;
 	const kilde = t.kilde.lenke ? `<a href="${esc(t.kilde.lenke)}" target="_blank" rel="noopener">${esc(t.kilde.navn)}</a>` : esc(t.kilde.navn);
 	visTurArk(
 		`<h2><span class="prikk-tur prikk-forslag"></span>${esc(t.navn)}</h2>

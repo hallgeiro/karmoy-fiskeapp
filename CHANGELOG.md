@@ -4,7 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.346):
+- **2026.12.21** (v1.0.354):
+  «Fly turen i 3D» og «Se i 3D» for et turforslag viser nå samme trasé som kartet. Før regnet 3D
+  turen på nytt fra start og mål, så kyststien fulgte den gamle veien om Stavavegen i 3D.
+
   Nytt turforslag: Syreneset fort fra Syre, 1,6 km én vei. Turen starter ved fylkesveien der
   Kråkebergvegen tar av, går til Syre og på stien vestover til Syreneset. Fortet står ikke som eget navn
   i Kartverkets stedsnavn, så turen ender ytterst på neset.
