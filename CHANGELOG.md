@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.515):
+  På telefon og nettbrett er knappene pluss og minus tatt bort fra kartet. Du zoomer med to fingre
+  eller dobbelttrykk, og knappene tok bare plass. Med mus står de som før.
+
 - **2026.12.21** (v1.0.513):
   Når appen åpnes, står det «Henter vannene …» midt i kartet til vannene er tegnet. Før var kartet
   bare tomt mens appen startet. Meldingen vises ikke når appen starter på under et halvt sekund.
