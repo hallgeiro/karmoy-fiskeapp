@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gåturFraAdresse, gåturTekst, gåturTilAdresse, lagGåtur } from "../public/gatur.js";
+import { gåturFraAdresse, gåturTekst, gåturTilAdresse, kuttAvstikker, lagGåtur } from "../public/gatur.js";
 
 const A = { lng: 5.27, lat: 59.22, navn: "Punkt 1" };
 const VANN = { lng: 5.25, lat: 59.2, navn: "Mjåvatnet", id: "s62084", vann: true };
@@ -59,5 +59,42 @@ describe("gåtur fra A til B", () => {
 		expect(p.map((x) => x.navn)).toEqual(["Punkt", "Mjåvatnet", "Hemnesmoloen"]);
 		expect(p[1].vann).toBe(true);
 		expect(p[2].vann).toBe(false);
+	});
+});
+
+describe("avstikker ved et punkt underveis", () => {
+	// 0,001° nord er ca. 111 m. Stien går rett nordover; punktet P ligger ca. 57 m øst for stien.
+	const sti = (lat) => [5.2, lat];
+	const P = [5.201, 59.202];
+	const inn = { linje: [sti(59.2), sti(59.202), P], km: 0.28 };
+	const ut = { linje: [P, sti(59.202), sti(59.204)], km: 0.28 };
+
+	it("kutter stykket inn til punktet og ut igjen", () => {
+		const [a, b] = kuttAvstikker(inn, ut);
+		expect(a.linje.at(-1)).toEqual(b.linje[0]);
+		// Møtepunktet ligger på stien, ikke ute ved punktet
+		expect(Math.abs(a.linje.at(-1)[0] - 5.2)).toBeLessThan(0.0001);
+		expect(a.km + b.km).toBeCloseTo(0.56 - 0.11, 1);
+	});
+
+	it("lar et vanlig hjørne og en tur som går videre være", () => {
+		const videre = { linje: [P, [5.203, 59.202]], km: 0.11 };
+		expect(kuttAvstikker(inn, videre)).toEqual([inn, videre]);
+	});
+
+	it("gåturen bruker kuttet for punkter underveis, men ikke for vann, og angre gir etappen tilbake", async () => {
+		const tur = lagGåtur({
+			tegn: () => {},
+			beregn: async (fra, til) => (til[0] === P[0] ? { ...inn, linje: [fra, sti(59.202), P] } : { ...ut, linje: [fra, sti(59.202), til] }),
+		});
+		tur.start();
+		await tur.leggTil({ lng: 5.2, lat: 59.2, navn: "Punkt 1" });
+		await tur.leggTil({ lng: P[0], lat: P[1], navn: "Punkt 2" });
+		expect(tur.km).toBeCloseTo(0.28, 2);
+		await tur.leggTil({ lng: 5.2, lat: 59.204, navn: "Punkt 3" });
+		expect(tur.km).toBeLessThan(0.5);
+		tur.angre();
+		expect(tur.km).toBeCloseTo(0.28, 2);
+		expect(tur.linje.at(-1)).toEqual(P);
 	});
 });

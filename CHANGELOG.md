@@ -4,6 +4,29 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.384):
+  «Lag egen tur» spør nå om du mente toppen når du trykker like ved en (innen ca. 250 meter):
+  «Mente du toppen Søre Sålefjell, ca. 132 moh.? Gå til toppen». Trykker du på knappen, går turen
+  helt opp til toppen i stedet for å stanse der du traff kartet.
+
+  En lagret tur kan forlenges eller endres: åpne turen og trykk «Forleng eller endre turen». Turen
+  åpnes igjen med punktene sine, så du kan legge til flere, angre de siste og lagre. Endringene
+  lagres over den gamle turen.
+
+  3D: når en tur vises, står «Fly turen» framme ved siden av «Fly rundt». Før lå den som «Fly veien»
+  under knappen «Veien», der den var vanskelig å finne.
+
+  Knip med to fingre zoomer nå bare kartet, ikke hele siden. På iPhone zoomet hele siden når en finger
+  traff en boks eller knapp, så boksen for «Lag egen tur» forsvant helt eller delvis ut av skjermen.
+
+  «Lag egen tur» lager ikke lenger en blindvei ved et punkt underveis. Trykket du litt utenfor stien,
+  gikk turen inn til punktet og samme vei ut igjen. Nå går den rett forbi på stien. Til et vann går
+  turen fortsatt helt fram til vannkanten. Turer som alt er lagret, endres ikke; lag turen på nytt for
+  å få den uten avstikkeren.
+
+  3D: når en tur vises, virker «Veien» også. «Fra meg», «Sist valgte» og «Velg i kartet» viser veien
+  fra stedet og fram til der turen starter, og så hele turen. «Fly veien» flyr først veien og så turen.
+  Før kom meldingen «Velg et vann først». «Skjul» tar bort veien og lar turen stå.
 - **2026.12.21** (v1.0.375):
   Værvarselet og flo og fjære hentes nå via appens egen server, som deler samme svar mellom alle i en
   kort stund (været i 15 minutter, tidevannet i 6 timer). Du merker ingen forskjell, men færre kall går
@@ -38,7 +61,6 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   30 dager (høyder og nattlys i ett år). Før ba NASA og kommunens stikart telefonen om aldri å lagre
   bildene, og stikartet ble tegnet på nytt hver gang. Flyfotoet fra Esri hentes som før og lagres
   ikke, for Esris vilkår tillater ikke det.
-
 - **2026.12.21** (v1.0.355):
   Knappen for gåtur (den gående figuren) er tatt bort fra kartet. Det samme gjør du nå fra Turer med
   «Lag egen tur»: trykk i kartet der du vil gå, se lengden, fly turen i 3D og lagre den med navn.
