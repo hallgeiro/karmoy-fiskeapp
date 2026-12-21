@@ -40,6 +40,9 @@ Playwright grønne. **Ikke bekreftet av eieren, ikke testet på iPad eller telef
 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (turlista)
 
+**Tillegg (start ved hovedveien):** Martasetrå og Dueglåp starter nå ved Vestre Karmøyveg, der Austre
+Veaveg og Taravikvegen tar av (eieren). Martasetrå går rett sør uten avstikkere til vannene (eierens grønne strek). Ny lengde: 3,2 og 2,6 km. Lukk på en tur går nå tilbake til turlista. Kyststien følger eierens tegninger: stien fra Boden rett sør og over dynene ved Stavasanden (3,3 km). Ikke bekreftet av eieren ennå.
+
 **Claude: si dette til Hallgeir først, kort.** Turstidelen er ryddet: kartet viser ingen turer før du
 velger en i turlista, og en gåtur kan lagres som din egen tur. Tre turforslag (DNT-turer) er regnet
 ut av appen fra Kartverkets stedsnavn og stier.
