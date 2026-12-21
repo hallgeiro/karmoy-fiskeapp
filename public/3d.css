@@ -101,6 +101,7 @@
 .panel3d.flyr { padding: 8px 10px; }
 .liten-knapp[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
 .liten-knapp svg[hidden] { display: none; }
+.liten-knapp[hidden] { display: none; }
 .liten-knapp:active { transform: scale(0.97); }
 
 

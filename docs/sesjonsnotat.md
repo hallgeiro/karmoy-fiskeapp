@@ -47,6 +47,8 @@ Playwright grønne. **Ikke bekreftet av eieren, ikke testet på iPad eller telef
 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (turlista)
 
+**Tillegg 2 (ikke bekreftet av eieren):** «Fly turen» står framme i 3D når en tur vises. Sidezoom med to fingre er stoppet på kartsidene (`.kartside` i style.css og sidezoom.js); ikke testet på iPhone, bare i Chromium.
+
 **Tillegg (start ved hovedveien):** Martasetrå og Dueglåp starter nå ved Vestre Karmøyveg, der Austre
 Veaveg og Taravikvegen tar av (eieren). Martasetrå går rett sør uten avstikkere til vannene (eierens grønne strek). Ny lengde: 3,2 og 2,6 km. Lukk på en tur går nå tilbake til turlista. Kyststien følger eierens tegninger: stien fra Boden rett sør og over dynene ved Stavasanden (3,3 km). Syreneset fort fra Syre er nytt turforslag (1,6 km). Bekreftet av eieren: kyststien og Martasetrå («Dette er riktig»). 3D viser turforslag med traseen fra turforslag.json (`?forslag=<id>`), ikke en ny utregning. Gåtur-knappen er fjernet; «Lag egen tur» i turlista gjør det samme. Ikke bekreftet ennå: Syreneset, 3D-rettelsen og fjerningen av gåtur-knappen.
 

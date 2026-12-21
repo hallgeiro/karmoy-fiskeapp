@@ -5,7 +5,7 @@
 // - Fiskevann-data ligger i SQLite/OPFS (db-worker.js), så /data/seed.sql går
 //   rett til nettet; uten nett bruker workeren det som allerede er lagret.
 // - Kartfliser fra Kartverket: lagres etter hvert som du ser på dem (maks MAX_TILES).
-const VERSION = "v27";
+const VERSION = "v28";
 const NETT_TIDSFRIST = 4000;
 const SJØ_DATA = "/data/sjofiske.json";
 const TUR_DATA = "/data/turer.json";
@@ -27,6 +27,7 @@ const SHELL_FILES = [
 	"/style.css",
 	"/app.js",
 	"/felles.js",
+	"/sidezoom.js",
 	"/nokler.js",
 	"/rute.js",
 	"/vannkart.js",

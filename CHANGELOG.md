@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.357):
+  3D: når en tur vises, står «Fly turen» framme ved siden av «Fly rundt». Før lå den som «Fly veien»
+  under knappen «Veien», der den var vanskelig å finne.
+
+  Knip med to fingre zoomer nå bare kartet, ikke hele siden. På iPhone zoomet hele siden når en finger
+  traff en boks eller knapp, så boksen for «Lag egen tur» forsvant helt eller delvis ut av skjermen.
+
 - **2026.12.21** (v1.0.355):
   Knappen for gåtur (den gående figuren) er tatt bort fra kartet. Det samme gjør du nå fra Turer med
   «Lag egen tur»: trykk i kartet der du vil gå, se lengden, fly turen i 3D og lagre den med navn.
