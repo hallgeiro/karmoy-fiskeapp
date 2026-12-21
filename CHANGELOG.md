@@ -16,6 +16,11 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   Knip med to fingre zoomer nå bare kartet, ikke hele siden. På iPhone zoomet hele siden når en finger
   traff en boks eller knapp, så boksen for «Lag egen tur» forsvant helt eller delvis ut av skjermen.
+- **2026.12.21** (v1.0.357):
+  «Lag egen tur» lager ikke lenger en blindvei ved et punkt underveis. Trykket du litt utenfor stien,
+  gikk turen inn til punktet og samme vei ut igjen. Nå går den rett forbi på stien. Til et vann går
+  turen fortsatt helt fram til vannkanten. Turer som alt er lagret, endres ikke; lag turen på nytt for
+  å få den uten avstikkeren.
 
 - **2026.12.21** (v1.0.355):
   Knappen for gåtur (den gående figuren) er tatt bort fra kartet. Det samme gjør du nå fra Turer med
