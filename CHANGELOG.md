@@ -4,9 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.469):
+- **2026.12.21** (v1.0.473):
   Bare dokumentasjon: sesjonsnotatet sier at eieren har bekreftet at «Fly veien» til Kalstø ser bra ut
   etter v1.0.468. Appen er ikke endret.
+- **2026.12.21** (v1.0.469):
   Ingen synlig endring i appen. De automatiske testene («Tester» på GitHub) går nå i flere jobber
   side om side i stedet for én lang: enhetstestene for seg, og nettlesertestene for appen og 3D hver
   for seg på mobil og bred skjerm. Før tok sjekken 17–20 minutter. Samlesjekken `tester` er grønn
