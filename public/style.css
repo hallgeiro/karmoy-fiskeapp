@@ -186,6 +186,16 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 }
 @media (prefers-reduced-motion: reduce) { .vann-marker .pin-forbud { animation: none; } }
 .vann-marker.selected .pin { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Merkene følger zoomen (merkeTrinn i app.js): små når hele Karmøy vises, så de ikke dekker
+   hverandre. Det valgte vannet har alltid full størrelse. Sjøplassene er små fra før. */
+.vann-marker .pin:not(.pin-sjo), .vann-marker.fisket::after { transition: transform 0.15s ease-out; }
+#map[data-merker="liten"] .vann-marker:not(.selected) .pin:not(.pin-sjo) { transform: scale(0.55); }
+#map[data-merker="liten"] .vann-marker:not(.selected) .pin-ukjent { transform: scale(0.75); }
+#map[data-merker="liten"] .vann-marker:not(.selected).fisket::after { transform: scale(0.6); }
+#map[data-merker="middels"] .vann-marker:not(.selected) .pin:not(.pin-sjo) { transform: scale(0.78); }
+#map[data-merker="middels"] .vann-marker:not(.selected).fisket::after { transform: scale(0.8); }
+#map[data-merker="liten"] .vann-marker:not(.selected) .pin-forbud { animation: none; }
+@media (prefers-reduced-motion: reduce) { .vann-marker .pin:not(.pin-sjo), .vann-marker.fisket::after { transition: none; } }
 /* Ringer i vannet (visRinger i app.js): ujevne ringer brer seg ut fra markøren og et par andre
    steder i vannet når et vann åpnes. --sted-vent forsinker hvert sted. */
 .vann-ringer { pointer-events: none; }
