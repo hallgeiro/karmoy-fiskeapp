@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.434):
+- **2026.12.21** (v1.0.452):
   «Fly veien» i 3D henter nå kartbildene langs veien foran kameraet, så bakken er skarp når kameraet
   kommer dit. Før ba kartet om hvert bilde først i det det skulle vises, og i fart kom det for sent:
   bakken ble uklar eller tom («grå ruter underveis»). Går nettet tregt, sakker kameraet farten til
@@ -16,6 +16,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   Stopper du «Fly veien» underveis, står det «Fortsett» i panelet. Den flyr videre derfra du stoppet;
   «Fly veien» under «Veien» begynner fra starten som før.
+
 - **2026.12.21** (v1.0.442):
   Egne navn på punktene i «Lag egen tur»: trykk på et punktnavn i boksen og skriv ditt eget, f.eks.
   «Parkeringsplassen». Stedet huskes på enheten og er med i backup. Når du lager en ny tur, står
