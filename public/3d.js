@@ -8,6 +8,7 @@ import { lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
 import { tell } from "/deling.js";
 import { REGN_MIN_MM, gråere, klokke, lysFor, nattlysStyrke, regnFlis, skyggeStyrke, solTekst, værIkon, værTekst } from "/3d-lys.js";
 import { KARMØY_OMRÅDE, STATUS, esc, målAv, visDato } from "/felles.js";
+import { APP_NAVN, KART_SENTRUM } from "/kommune.js";
 import { ESRI_FLYFOTO_URL, ESRI_RUTE_NØKKEL } from "/nokler.js";
 import {
 	RUTE_KANT, avstandM, heleLinja, hentRutevalg, hovedKurs, jevnePunkter, mykKurs, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
@@ -50,7 +51,7 @@ const TERRENG_PROTOKOLL = "terreng";
  * rutenett med ca. 40 m mellom mulige hus); dypere zoom forstørrer dem.
  */
 const NATTLYS_MAKS_ZOOM = 16;
-const KARMØY_SENTRUM = [5.25, 59.28];
+const KARMØY_SENTRUM = KART_SENTRUM;
 const NABO_RADIUS_M = 4000;
 const NABO_MAKS = 8;
 const NABO_MIN_ZOOM = 13;
@@ -455,7 +456,7 @@ function visValgt(v) {
 	$("#vann-navn").textContent = v ? v.navn : "Se i 3D";
 	const statusTekst = (x) => (x.sjø ? `Sjøfiskeplass nr. ${x.nr} – gratis fra land` : (STATUS[x.status] ?? STATUS.ukjent_grunneier).forklaring);
 	$("#vann-status").innerHTML = v ? `<span class="status-prikk" style="background:${esc(fargeFor(v))}"></span>${esc(statusTekst(v))}` : "Trykk på et vann";
-	document.title = v ? `${v.navn} i 3D – Karmøy Fiskevann` : "Se i 3D – Karmøy Fiskevann";
+	document.title = v ? `${v.navn} i 3D – ${APP_NAVN}` : `Se i 3D – ${APP_NAVN}`;
 	// Tilbake til kartet med samme vann åpent (app.js åpner #vann-<id>)
 	$("#tilbake").href = !v ? "/" : v.sjø ? `/#${encodeURIComponent(v.id)}` : `/#vann-${encodeURIComponent(v.id)}`;
 	markør?.remove();
@@ -1230,7 +1231,7 @@ function visGåturLinje({ linje, tekst, navn, status }, fly) {
 	tur3d = gåturRute = { vei: linje, første: null, siste: null, tekst, iRuteLag: true };
 	$("#vann-navn").textContent = navn;
 	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${RUTE_FARGE_3D}"></span>${esc(status)}`;
-	document.title = `${navn} i 3D – Karmøy Fiskevann`;
+	document.title = `${navn} i 3D – ${APP_NAVN}`;
 	kart.getSource("rute").setData(ruteSomGeojson(gåturRute));
 	visVeiValg();
 	const lng = gåturRute.vei.map((p) => p[0]);
@@ -1266,7 +1267,7 @@ async function visTurer3d() {
 	$("#vann-navn").textContent = navn;
 	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${TUR_FARGE}"></span>Merket tur · Kartverket`;
 	$("#tilbake").href = `/#tur-${startTur}${nr >= 0 && nr !== ruteNr(data, startTur) ? `-${nr}` : ""}`;
-	document.title = `${navn} i 3D – Karmøy Fiskevann`;
+	document.title = `${navn} i 3D – ${APP_NAVN}`;
 	// «Fly veien» flyr langs turen, satt sammen til én linje
 	tur3d = gåturRute = { vei: ruteLinje(data, startTur, nr), første: null, siste: null, tekst: navn, iRuteLag: false };
 	visVeiValg();
@@ -1312,7 +1313,7 @@ async function visTopper3d() {
 	$("#vann-navn").textContent = t.navn;
 	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${besøkte.has(t.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>${esc(t.type)}${t.moh == null ? "" : ` · ca. ${t.moh} moh.`}${besøkte.has(t.id) ? " · du har vært her" : ""}`;
 	$("#tilbake").href = `/#topp-${encodeURIComponent(t.id)}`;
-	document.title = `${t.navn} i 3D – Karmøy Fiskevann`;
+	document.title = `${t.navn} i 3D – ${APP_NAVN}`;
 	const el = document.createElement("div");
 	el.className = "markør3d toppmerke3d";
 	el.innerHTML = `<span class="navn">▲ ${esc(toppTekst(t))}</span><span class="stang"></span><span class="fot" style="background:${besøkte.has(t.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>`;

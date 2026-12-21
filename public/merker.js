@@ -3,6 +3,8 @@
 // En fisketur er en dag (YYYY-MM-DD) der brukeren har logget minst én fangst eller erfaring.
 // Alt regnes ut fra brukerens egen logg på enheten; ingenting sendes noe sted.
 
+import { KOMMUNE_NAVN } from "./kommune.js";
+
 const dag = (s) => String(s ?? "").slice(0, 10);
 const time = (s) => Number(String(s ?? "").slice(11, 13));
 
@@ -80,7 +82,7 @@ export const MERKER = [
 	{ id: "tre-arter", ikon: "🔍", navn: "Artsjeger", tekst: "Fang 3 ulike arter", felt: "arter", mål: 3 },
 	{ id: "kilofisk", ikon: "⚖️", navn: "Kilofisk", tekst: "En fisk på minst 1 kg", felt: "kilofisk", mål: 1 },
 	{ id: "fem-vann", ikon: "🧭", navn: "Utforsker", tekst: "Fisk i 5 ulike vann", felt: "vann", mål: 5 },
-	{ id: "tjue-vann", ikon: "🗺️", navn: "Karmøy-kjenner", tekst: "Fisk i 20 ulike vann", felt: "vann", mål: 20 },
+	{ id: "tjue-vann", ikon: "🗺️", navn: `${KOMMUNE_NAVN}-kjenner`, tekst: "Fisk i 20 ulike vann", felt: "vann", mål: 20 },
 	{ id: "alle-soner", ikon: "🎫", navn: "Alle soner", tekst: "Fisk i alle 4 fiskekortsonene", felt: "soner", mål: 4 },
 	{ id: "sesong", ikon: "🍂", navn: "Hele sesongen", tekst: "Fisketurer i 6 ulike måneder samme år", felt: "måneder", mål: 6 },
 	{ id: "ukerekke", ikon: "🔥", navn: "På rad", tekst: "Fisketur 4 uker på rad", felt: "ukerekke", mål: 4 },

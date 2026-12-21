@@ -37,3 +37,7 @@
   om lydkart: regn når varselet har regn, vind etter vindstyrken og bølgeskvulp nær vann og sjø
   (Web Audio, lydfiler med fri lisens, av/på-knapp). Ta opp igjen bare hvis eieren ber om det.
 - **Turer og topper:** flyttet til egen plan, [turer.md](turer.md).
+- **Én konfigurasjonsfil for kommunen: gjort (v1.0.426, eieren 2026-12-21: «Slå sammen i en
+  konfigurasjonsfil»).** `public/kommune.js` leses av appen, Workeren og dataskriptene. Det som
+  gjenstår før to kommuner kan dele samme kode (HTML-titler, teksten i «Regler & kort», vannlister
+  per kommune, testene), står i [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 11. Ikke bestemt.

@@ -34,6 +34,7 @@ være utdatert. Sjekk alltid med kommunen eller grunneier før du fisker.
 | [DESIGN.md](DESIGN.md) | Arkitektur, valg, hvordan vanndataene lages, kilder og lisenser |
 | [CHANGELOG.md](CHANGELOG.md) | Endringer, nyeste øverst |
 | [CLAUDE.md](CLAUDE.md) | Regler og kontekst for videre utvikling (også med Claude) |
+| [docs/ny-kommune.md](docs/ny-kommune.md) | Veiledning for å sette opp appen for en annen kommune: kilder, skript, Cloudflare, hva som er Karmøy |
 | [docs/sesjonsnotat.md](docs/sesjonsnotat.md) | Status nå, hva som venter, lærdom og oppstartsprompt for neste økt |
 
 ## Utvikling
