@@ -388,7 +388,7 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 
 .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 /* «Vis veien hit» i infoboksen */
-.vei-valg { margin-top: 14px; }
+.vei-valg { margin-top: 8px; }
 .vei-valg h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 6px; }
 .vei-knapper { display: flex; flex-wrap: wrap; gap: 8px; }
 .vei-knapper button,
@@ -397,7 +397,14 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	display: flex; align-items: center; justify-content: center; padding: 9px 10px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer;
 	background: transparent; color: var(--accent); border: 1px solid var(--border);
 }
-.vei-valg .muted { font-size: 0.8rem; }
+.vei-valg .muted { font-size: 0.75rem; margin: 4px 0 0; }
+/* Veivalget står rett under stedsnavnet og er derfor lavere enn knappene ellers (eieren 2026-12-21) */
+.vei-valg .vei-knapper { gap: 6px; }
+.vei-valg .vei-knapper button { flex-basis: 96px; padding: 7px 8px; border-radius: 8px; font-size: 0.85rem; }
+/* Appens egen vei er hovedvalget: første knapp er fylt, Google er bare en liten lenke under */
+.vei-valg .vei-knapper button[data-vei-fra="posisjon"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.kjor-lenke { margin: 2px 0 10px; font-size: 0.8rem; }
+.kjor-lenke a { color: var(--accent); }
 .actions a {
 	flex: 1 1 140px;
 	text-align: center;
