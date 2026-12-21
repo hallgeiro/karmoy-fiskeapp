@@ -86,6 +86,9 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
   land», og så «helt i grensen med land og hav». Skriptet leter i ringer etter land i Kartverkets kart
   (zoom 17) og halverer avstanden til strandkanten er funnet på en halv meter (Dueglåp ca. 20 m fra navnet).
 - Kyststien går delvis gjennom boligfeltet, ikke langs sjøen hele veien; eieren ville likevel ha den med.
+- Ved Stavasanden går kyststien rett over dynene fra hjørnet ved Stavavegen, slik eieren tegnet den
+  (2026-12-21). Skriptet har `via` (punkt uten navn) og `rett` (rett strek i stedet for gangvei) for slike
+  stykker der kartet ikke har sti.
 - Ikke med: Ilsvatn fra
   idrettsanlegget, Åkramarka (Speiderplassen), Syreneset fort og Spannavarden/Tronefjell (startstedet
   eller målet finnes ikke som navn i SSR), Visnes (0,4 km), Rambaskårsfjellet og Fotvatnet (finnes

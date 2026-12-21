@@ -21,7 +21,7 @@ programvare-GL) hang kartbildene fortsatt litt etter underveis; på telefonen er
 ## Start her neste sesjon: Oppsummering 2026-12-21 (turlista)
 
 **Tillegg (start ved hovedveien):** Martasetrå og Dueglåp starter nå ved Vestre Karmøyveg, der Austre
-Veaveg og Taravikvegen tar av (eieren). Ny lengde: 4,3 og 2,6 km. Lukk på en tur går nå tilbake til turlista. Ikke bekreftet av eieren ennå.
+Veaveg og Taravikvegen tar av (eieren). Ny lengde: 4,3 og 2,6 km. Lukk på en tur går nå tilbake til turlista. Kyststien går rett over dynene ved Stavasanden (eierens røde strek). Ikke bekreftet av eieren ennå.
 
 **Claude: si dette til Hallgeir først, kort.** Turstidelen er ryddet: kartet viser ingen turer før du
 velger en i turlista, og en gåtur kan lagres som din egen tur. Tre turforslag (DNT-turer) er regnet

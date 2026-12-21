@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.325):
+  Kyststien Åkrasanden–Stavasanden går nå rett over sanddynene ned til Stavasanden, slik Hallgeir har
+  vist traseen, i stedet for ned til Stavavegen og opp igjen (4,2 km).
+
 - **2026.12.21** (v1.0.324):
   Turforslagene Martasetrå fra Vea og Dueglåp fra Langåker starter nå ved hovedveien (Vestre Karmøyveg),
   der veien inn mot Vea og Taravika tar av, i stedet for midt i garden. Lengdene er regnet på nytt:
