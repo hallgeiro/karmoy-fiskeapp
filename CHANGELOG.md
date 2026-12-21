@@ -8,7 +8,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Bare dokumentasjon: alt som gjenstår, står nå i én liste, `plans/README.md`, med lenker til
   planene. Den gamle gjøremålslista (`plans/todo.md`) er slettet, og sesjonsnotatet og
   `plans/mindre.md` viser til lista i stedet for å ha sin egen. Øverst står neste oppgave: én felles
-  kodebase for Karmøy og Haugalandet. Arkitekturoversikten i `DESIGN.md` nevner nå alle filene, også
+  kodebase for Karmøy og Haugalandet, der kommunen kan velges i appen. Arkitekturoversikten i `DESIGN.md` nevner nå alle filene, også
   delene av serveren, og sier ikke lenger at databasen på serveren kan slettes (den er i bruk).
 
 - **2026.12.22** (v1.0.515):

@@ -20,7 +20,12 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 ## Neste oppgave
 
 - [ ] **S4. Én felles kodebase for Karmøy og Haugalandet, med en `kommune.js` per kommune**
-      (eieren 2026-12-21: «Ja»). Starter når trådene som pågår nå, er ferdige. Haugalandet-appen
+      (eieren 2026-12-21: «Ja»). Starter når trådene som pågår nå, er ferdige.
+      **Alle kommunene på Haugalandet skal kunne velges i appen** (eieren 2026-12-22: «Da ønsker jeg
+      det. Bruk erfaringene fra karmøy»). Bare dataene for den valgte kommunen lastes, pluss en liten
+      liste over kommunene, så appen ikke blir tyngre enn nå. Å vise hele Haugalandet på én gang er
+      ikke bestilt; blir det aktuelt, hentes vannene etter hvert som kartet flyttes. Hvilke kommuner
+      som regnes med, og hvilke kilder hver av dem har, må avklares før start. Haugalandet-appen
       ([haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp)) er en kopi fra
       v1.0.150 og mangler alt som kom senere. Det som må til, står i
       [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 9 og 11 (HTML-titler, teksten i «Regler & kort», datafiler per kommune, testene).
