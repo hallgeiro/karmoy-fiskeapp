@@ -246,7 +246,8 @@ export function lagEgenTur({ map, toast, turkart, toppkart, lukkAlt, skjulVei })
 		const navn = gåtur.punkter.map((p, i) => (p.id || p.topp ? esc(p.navn) : `<button type="button" class="punkt-navn" data-gatur-navngi="${i}" title="Gi stedet et eget navn">${esc(p.navn)}</button>`)).join(" → ");
 		if (navngir !== null && !gåtur.punkter[navngir]) navngir = null;
 		if (navngir !== null) {
-			boks.innerHTML = navngiSkjemaHtml(navngir);
+			// Gangveien kan bli ferdig regnet ut mens du skriver: da skal ikke skjemaet tegnes på nytt og tømmes
+			if (!boks.querySelector(`[data-gatur-navn-skjema="${navngir}"]`)) boks.innerHTML = navngiSkjemaHtml(navngir);
 			boks.hidden = false;
 			return;
 		}
