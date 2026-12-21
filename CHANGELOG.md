@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.485):
+  Turforslagene («Martasetrå fra Vea» og de andre) virker nå uten nett også første gang. Fila med
+  forslagene manglet i lista over det appen lagrer for bruk uten nett, så den ble først lagret etter
+  at du hadde åpnet turlista med nett. Feilen ble funnet av en ny automatisk test som følger alt
+  forsiden laster og stopper publiseringen når en fil mangler i lista. Det erstatter en regel som
+  måtte huskes for hånd.
+
 - **2026.12.21** (v1.0.483):
   Ingen synlig endring i appen. Tabellene i databasene (loggen på telefonen og det delte på
   serveren) kan nå endres trygt. Før ble tabellene bare laget hvis de manglet, så en endring i en

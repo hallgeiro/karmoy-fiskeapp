@@ -87,7 +87,8 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
   endring som er publisert: telefonene og D1 har kjørt den og kjører den ikke igjen.
 
 - **Ny fil i appen → offline-lista.** En ny fil under `public/` som appen laster,
-  skal inn i `SHELL_FILES` i `public/sw.js`.
+  skal inn i `SHELL_FILES` i `public/sw.js`. `test/offline-liste.spec.mjs` følger alt forsiden laster
+  (skript, import, workere og `/data/*.json`) og feiler når noe mangler i lista.
 
 - **Ny datakilde eller nytt bibliotek → kildene.** Oppdater «© Kilder»-panelet i
   `public/index.html` og kildetabellen i `DESIGN.md` med lisens. Kopierte
