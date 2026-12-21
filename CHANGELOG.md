@@ -4,6 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.497):
+  Godkjenningssiden er sikrere. Etter 20 forsøk med feil nøkkel fra samme sted på ett døgn stoppes
+  alle forsøk derfra til neste dag, også med riktig nøkkel, så nøkkelen ikke kan gjettes ved å
+  prøve seg fram. Kommer du selv borti det, virker siden igjen dagen etter, eller med en gang fra
+  et annet nett (for eksempel mobilnett). Siden laster nå bare appens egne skript, kan ikke vises
+  inne i en annen nettside og sender ikke adressen sin videre. Hele appen ber nettleseren om ikke
+  å gjette filtyper. Rettet samtidig: ved feil nøkkel ble «Henter …» stående i stedet for
+  meldingen «Feil nøkkel.».
+
 - **2026.12.21** (v1.0.495):
   Bare dokumentasjon: sesjonsnotatet sier at eieren har bekreftet at «Fly veien» til Kalstø ser bra ut
   etter v1.0.468. Appen er ikke endret.

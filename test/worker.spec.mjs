@@ -174,6 +174,31 @@ describe("statistikk", () => {
 	});
 });
 
+describe("eierens nøkkel kan ikke gjettes ved å prøve seg fram", () => {
+	const venter = (env, valg) => kall(env, "GET", "/api/admin/venter", undefined, valg);
+
+	it("stopper alle forsøk fra samme IP etter 20 feil nøkler, også med riktig nøkkel", async () => {
+		const env = lagEnv();
+		for (let i = 0; i < 20; i++) expect((await venter(env, { nøkkel: `gjett-${i}` })).status).toBe(401);
+		const stoppet = await venter(env, { nøkkel: "gjett-21" });
+		expect(stoppet.status).toBe(429);
+		expect((await stoppet.json()).feil).toContain("For mange forsøk");
+		expect((await venter(env, { nøkkel: NØKKEL })).status).toBe(429);
+		// En annen IP (eieren hjemme) er ikke berørt, og dagen etter er grensen borte
+		expect((await venter(env, { nøkkel: NØKKEL, ip: "9.9.9.9" })).status).toBe(200);
+		const iMorgen = new Request("https://karmoyfiske.hallgeirolsen.com/api/admin/venter", { headers: { "CF-Connecting-IP": "1.2.3.4", Authorization: `Bearer ${NØKKEL}` } });
+		expect((await håndter(iMorgen, env, new Date(NÅ.getTime() + 864e5))).status).toBe(200);
+	});
+
+	it("teller ikke kall uten nøkkel, og riktig nøkkel bruker ikke opp forsøk", async () => {
+		const env = lagEnv();
+		for (let i = 0; i < 25; i++) expect((await venter(env)).status).toBe(401);
+		for (let i = 0; i < 25; i++) expect((await venter(env, { nøkkel: NØKKEL })).status).toBe(200);
+		// IP-adressen lagres ikke: bare en hash
+		expect(JSON.stringify(env.DB.sql.prepare("SELECT * FROM teller").all())).not.toContain("1.2.3.4");
+	});
+});
+
 describe("felles toppliste", () => {
 	const KODE = "a".repeat(32);
 	const ANNEN = "b".repeat(32);

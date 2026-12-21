@@ -107,6 +107,11 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 - **Mot søppel:** fast artsliste (samme som loggskjemaet), sted-id må ha riktig form, navn ≤ 60 tegn
   uten HTML, turer innenfor Karmøy (≤ 40 punkter, ≤ 8000 linjepunkter, ≤ 100 km), POST bare fra
   appens egen side, 30 arter og 5 turer per IP per døgn, og stopp ved 300 som venter.
+- **Eierens nøkkel:** 20 forsøk med feil nøkkel per IP per døgn (telles i `teller` som resten av
+  fartsgrensene); deretter svarer `/api/admin/*` 429 derfra til neste dag, også med riktig nøkkel.
+  `/godkjenn` har Content-Security-Policy (bare egne skript og kall), `X-Frame-Options: DENY` og
+  `Referrer-Policy: no-referrer` i `public/_headers`. Cloudflare sender `/godkjenn.html` videre til
+  `/godkjenn`, så reglene står for begge.
 - **Personvern:** ingen kontoer eller navn. Fartsgrensen teller på en hash av IP, dag og nøkkelen,
   og tellingen slettes etter to dager. Bildene, vekt, mål, notater og GPS-punktet fra loggen sendes aldri.
 - **Drift:** tabellene lages av Workeren selv (`CREATE TABLE IF NOT EXISTS`), så Workers Builds

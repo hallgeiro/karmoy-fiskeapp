@@ -306,3 +306,34 @@ test("flytt til ny telefon: loggen sendes kryptert med en kode og hentes med sam
 	expect(feil.filter((f) => !f.startsWith("Failed to load resource"))).toEqual([]);
 	feil.length = 0;
 });
+
+test("godkjenningssiden virker med strenge sikkerhetsregler, og sier fra om feil nøkkel og for mange forsøk", async ({ page }) => {
+	let svar = { status: 401, json: { feil: "Feil nøkkel." } };
+	await page.route("**/api/admin/venter", (r) => r.fulfill(svar));
+	await page.route("**/api/admin/statistikk", (r) => r.fulfill({ json: { dager: 30, perDag: [{ dag: "2026-12-21", hva: "start", antall: 3 }], mest: [], feil: [{ fil: "turkart", antall: 2, sist: "2026-12-21" }] } }));
+	const side = await page.goto("/godkjenn.html");
+	const hoder = side.headers();
+	expect(hoder["content-security-policy"]).toContain("script-src 'self'");
+	expect(hoder["content-security-policy"]).toContain("frame-ancestors 'none'");
+	expect(hoder["x-content-type-options"]).toBe("nosniff");
+	expect(hoder["referrer-policy"]).toBe("no-referrer");
+
+	await page.fill("#innlogging [name=nokkel]", "gjetning");
+	await page.click("#innlogging button");
+	await expect(page.locator("#status")).toHaveText("Feil nøkkel.");
+	svar = { status: 429, json: { feil: "For mange forsøk med feil nøkkel herfra i dag. Prøv igjen i morgen." } };
+	await page.fill("#innlogging [name=nokkel]", "gjetning 2");
+	await page.click("#innlogging button");
+	await expect(page.locator("#status")).toContainText("For mange forsøk");
+
+	// Riktig nøkkel: innholdet, kartet over en tur (Leaflet) og statistikken tegnes uten brudd på reglene
+	svar = { json: { arter: [], turer: [{ ...FELLES_TUR, mottatt: "2026-12-21T10:00:00Z" }], rettinger: [], kallenavn: [], varsler: [], rapporter: [], vurderte: [] } };
+	await page.fill("#innlogging [name=nokkel]", "hemmelig");
+	await page.click("#innlogging button");
+	await expect(page.locator("#turer .kort h3")).toContainText("Rundt Aksnesvatnet");
+	await expect(page.locator("#turer .leaflet-container")).toBeVisible();
+	await expect(page.locator("#statistikk")).toContainText("turkart.js");
+	// 401 og 429 over står i konsollen som nettfeil; brudd på sikkerhetsreglene skal ikke gjøre det
+	expect(feil.filter((f) => /Content Security Policy|Refused to/i.test(f))).toEqual([]);
+	feil.length = 0;
+});

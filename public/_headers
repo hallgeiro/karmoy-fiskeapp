@@ -1,3 +1,17 @@
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
+  X-Content-Type-Options: nosniff
+
+# Godkjenningssiden har eierens nøkkel: bare appens egne skript og kall, ingen innramming, og
+# adressen sendes ikke videre. Stilene i siden og i Leaflet står i HTML-en, derfor 'unsafe-inline' for stil.
+# Cloudflare sender /godkjenn.html videre til /godkjenn, så reglene står for begge adressene.
+/godkjenn
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+
+/godkjenn.html
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
