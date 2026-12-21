@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.506):
+  Bare dokumentasjon: sesjonsnotatet er kortet ned fra over 1 000 til rundt 130 linjer. Eldre
+  oppsummeringer ligger uendret i `docs/arkiv/sesjonsnotat-2026-12.md`.
+
 - **2026.12.21** (v1.0.504):
   For appens eier: på enheten der nøkkelen er lagt inn, får kartet en rund knapp med hake nederst i
   knapperaden. Den åpner godkjenningssiden og viser et rødt tall når noe venter (nye arter, turer,

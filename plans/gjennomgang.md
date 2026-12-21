@@ -39,11 +39,12 @@ gjøremålslista. Bokstavene er de samme som i dokumentet.
 - [x] **B8. Adresser som ikke finnes, gir `public/404.html` med status 404** (v1.0.499,
       `not_found_handling: 404-page`). Testserveren gjør det samme.
 - [x] **B9. Eieren ser tallet på det som venter** (v1.0.504): knapp i kartet på enheten med nøkkelen, `GET /api/admin/venter-antall`. Ingen varsling utenfor appen (e-post eller push) er laget.
+- [x] **D1. Sesjonsnotatet kortet ned** (v1.0.506): 1 058 → rundt 130 linjer. De to nyeste
+      oppsummeringene står igjen; resten ligger uendret i `docs/arkiv/sesjonsnotat-2026-12.md`.
 
 ## Gjenstår, i anbefalt rekkefølge
 
-- [ ] **D1. Sesjonsnotatet er nær 1 000 linjer** med 17 «Start her neste sesjon». Behold den
-      nyeste og flytt resten til `docs/arkiv/`.
+Ingenting her nå. Det som står under «Kan vente», venter på at eieren velger.
 
 ## Kan vente
 

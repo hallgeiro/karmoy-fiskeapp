@@ -45,7 +45,8 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
 - **Oppsummering ved hver pause og slutt på økta:** skriv «Oppsummering <dato>» øverst under
   «Start her neste sesjon» i `docs/sesjonsnotat.md`: hva som er live (med PR-numre), hva som
   venter på eieren, hva som ikke er testet, neste steg og lærdom. Hold oppstartsprompten nederst
-  i notatet oppdatert.
+  i notatet oppdatert. Hold notatet kort: behold de to nyeste oppsummeringene og flytt eldre
+  uendret til `docs/arkiv/` (nyeste øverst).
 - **Hjelpetekst i appen:** endres noe synlig, oppdater «Regler & kort» eller guiden i Fisketider
   i samme pull request når teksten der blir feil.
 - **Skriv aldri at noe er gjort, testet eller dokumentert uten at det er det.** Skriv «virker live»
