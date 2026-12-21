@@ -39,6 +39,10 @@
 		<button id="turer-knapp" class="round-btn" aria-label="Turer" title="Turer" aria-controls="turliste" aria-expanded="false">
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2v20 M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 5h7l2 2.5-2 2.5h-7z M12 12H5l-2 2.5L5 17h7z" fill="currentColor"/></svg>
 		</button>
+		<a id="godkjenn-knapp" class="round-btn" href="/godkjenn.html" aria-label="Godkjenning" title="Godkjenning" hidden>
+			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			<span id="godkjenn-tall" class="knapp-tall" hidden></span>
+		</a>
 	</div>
 
 	<section id="legend" class="legend" hidden aria-labelledby="legend-title">
@@ -139,7 +143,7 @@
 			<dd><a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> (BSD-2), <a href="https://sqlite.org/wasm" target="_blank" rel="noopener">SQLite WASM</a> (Apache-2.0),
 				<a href="https://stuk.github.io/jszip/" target="_blank" rel="noopener">JSZip</a> (MIT), <a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a> (BSD-3, 3D).</dd>
 		</dl>
-		<p class="muted">For appens eier: <a href="/godkjenn.html">godkjenning</a>. Turer du lager på en enhet der nøkkelen er lagt inn, deles med alle med en gang.</p>
+		<p class="muted">For appens eier: <a href="/godkjenn.html">godkjenning</a>. På en enhet der nøkkelen er lagt inn, deles turer du lager med alle med en gang, og kartet får en knapp med tallet på det som venter på godkjenning.</p>
 		<p class="muted">Opplysningene kan være utdatert. Sjekk alltid kommunens fiskekart og grunneier før du fisker.</p>
 		<p class="muted versjon-detaljer" id="versjon-detaljer"></p>
 	</section>

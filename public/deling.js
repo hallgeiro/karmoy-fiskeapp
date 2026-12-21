@@ -453,6 +453,40 @@ export async function slettDeltTur({ navn, linje }) {
 	}
 }
 
+// ---------- Eieren: det som venter på godkjenning ----------
+
+/** Nøkkelen serveren sist avviste. Den prøves ikke igjen: hvert forsøk med feil nøkkel telles på serveren. */
+const AVVIST_NØKKEL_LAGER = "godkjennNokkelAvvist";
+const HTTP_FEIL_NØKKEL = 401;
+
+/**
+ * Hvor mye som venter på godkjenning, for knappen på kartet hos eieren.
+ * @returns {Promise<{ antall: number, maks: number } | null>} null når enheten ikke har nøkkelen,
+ *   nøkkelen er avvist, eller serveren ikke svarer.
+ */
+export async function hentVenterAntall() {
+	if (!erEier()) return null;
+	try {
+		const nøkkel = localStorage.getItem(EIER_NØKKEL).trim();
+		if (localStorage.getItem(AVVIST_NØKKEL_LAGER) === nøkkel) return null;
+		const { ok, status, data } = await api("/admin/venter-antall", { headers: { Authorization: `Bearer ${nøkkel}` } });
+		if (status === HTTP_FEIL_NØKKEL) localStorage.setItem(AVVIST_NØKKEL_LAGER, nøkkel);
+		return ok && Number.isInteger(data?.antall) && Number.isInteger(data?.maks) ? { antall: data.antall, maks: data.maks } : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Teksten til knappen: tallet som vises (tomt når ingenting venter) og hele forklaringen for
+ * skjermleser og verktøytips. Sier fra når køen er full, for da avvises nye innmeldinger.
+ */
+export function venterTekst({ antall, maks }) {
+	if (antall <= 0) return { tall: "", tekst: "Godkjenning: ingenting venter" };
+	if (antall >= maks) return { tall: String(antall), tekst: `Godkjenning: ${antall} venter. Køen er full, nye innmeldinger avvises til du har ryddet.` };
+	return { tall: String(antall), tekst: `Godkjenning: ${antall} venter` };
+}
+
 /** Godkjente turer fra brukerne: [{ id, navn, km, punkter, linje, dato }]. Tom liste uten nett. */
 export async function hentFellesTurer() {
 	try {
