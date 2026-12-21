@@ -9,11 +9,22 @@ under «Start her neste sesjon» ved hver pause og slutt på økta, og hold opps
 oppdatert. Hold notatet kort: når en ny oppsummering skrives, flyttes alt eldre enn de to nyeste
 til `docs/arkiv/` (uendret, nyeste øverst).
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (natt: fem punkter til, runde 3)
+## Start her neste sesjon
+
+**Neste oppgave (eieren 2026-12-21: «Ja»):** én felles kodebase for Karmøy og Haugalandet, med en
+`kommune.js` per kommune (S4 i gjennomgangen). Den starter når trådene som pågår, er ferdige.
+Se «Neste oppgave» i [../plans/README.md](../plans/README.md) og avsnitt 9 og 11 i
+[ny-kommune.md](ny-kommune.md).
+
+**Det som gjenstår og det som venter på eieren, står ett sted:**
+[../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
+hva som ble gjort, testet og lært i hver økt.
+
+## Oppsummering 2026-12-21 (natt: fem punkter til, runde 3)
 
 **Claude: si dette til Hallgeir først, kort.** Eieren sa ja til fem punkter til fra gjennomgangen
 (B3, B8, S1/S2 for 3D, B9 og D1). Alle fem er gjort, hver i sin PR. Resten av funnene står i
-`plans/gjennomgang.md` under «Kan vente» og **venter på at eieren velger**.
+`plans/README.md` under «Fra gjennomgangen av hele appen».
 
 **Gjort (PR-numre):**
 - **B3, PR 154 (v1.0.497–498):** godkjenningssiden. Etter 20 forsøk med feil nøkkel fra samme
@@ -113,7 +124,8 @@ Lim inn dette i en ny økt:
 
 > Les `CLAUDE.md` og `docs/sesjonsnotat.md` i `hallgeiro/karmoy-fiskeapp`, og si kort hva som er
 > live, hva som venter på meg og hva du foreslår som neste steg. Følg arbeidsmåten i `CLAUDE.md`.
-> Gjennomgangen av hele appen er gjort; det som gjenstår, står i `plans/gjennomgang.md`.
+> Alt som gjenstår og venter på meg, står i `plans/README.md` (én liste). Neste oppgave er én felles
+> kodebase for Karmøy og Haugalandet.
 > Eldre oppsummeringer og lærdom: `docs/arkiv/`. 3D-siden: `public/3d.js` og `public/3d-*.js`.
 > Karmøy-spesifikke verdier: `public/kommune.js` (veiledning: `docs/ny-kommune.md`).
 > Animasjoner og fisketegninger: `public/arter.js` (tegninger og `ANIMASJON`), `public/ringer.js`
@@ -126,5 +138,4 @@ Lim inn dette i en ny økt:
 > `public/overforing.js`, `public/godkjenn.html`; se DESIGN.md «Serverdelen». Tabellene endres bare
 > med en ny nummerert endring: `public/skjema.js` (enheten) og `worker/skjema.js` (D1). Feil i appen
 > fanges av `public/feilfanger.js`. Kartbilder via
-> Workeren (`/fliser/`): `worker/fliser.js`. Planer som venter: `plans/turliste.md` (del C: tur fra
-> beskrivelse, Karmøymarsjen), `plans/overforing-eu.md` og `plans/mindre.md`.
+> Workeren (`/fliser/`): `worker/fliser.js`. Planer som venter: se `plans/README.md`.
