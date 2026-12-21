@@ -15,7 +15,8 @@ brukerens enhet.
   **Ny Karmøy-spesifikk verdi → legg den i `kommune.js`**, ikke som konstant i fila der den brukes,
   og før den inn i tabellen i veiledningen (avsnitt 6). Ny datakilde eller hemmelighet: avsnitt 4 og 7.
 - Endringer: [CHANGELOG.md](CHANGELOG.md).
-- Planlagte forbedringer: [plans/](plans/README.md) – én fil per plan med statuslinje øverst.
+- Planlagte forbedringer og alt som gjenstår: [plans/README.md](plans/README.md) – den ene lista, med
+  lenker til én fil per plan (statuslinje øverst).
 - Live: <https://karmoyfiske.hallgeirolsen.com>
 - Språk i appen, kodekommentarer og dokumentasjon: norsk bokmål.
 
@@ -44,7 +45,8 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
 - **Dokumenter underveis, i samme commit som endringen** (CHANGELOG, plans, DESIGN.md).
 - **Oppsummering ved hver pause og slutt på økta:** skriv «Oppsummering <dato>» øverst under
   «Start her neste sesjon» i `docs/sesjonsnotat.md`: hva som er live (med PR-numre), hva som
-  venter på eieren, hva som ikke er testet, neste steg og lærdom. Hold oppstartsprompten nederst
+  venter på eieren (nytt føres i `plans/README.md`, notatet lenker dit), hva som ikke er testet,
+  neste steg og lærdom. Hold oppstartsprompten nederst
   i notatet oppdatert. Hold notatet kort: behold de to nyeste oppsummeringene og flytt eldre
   uendret til `docs/arkiv/` (nyeste øverst).
 - **Hjelpetekst i appen:** endres noe synlig, oppdater «Regler & kort» eller guiden i Fisketider
@@ -95,9 +97,11 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
   `public/index.html` og kildetabellen i `DESIGN.md` med lisens. Kopierte
   biblioteker i `public/vendor/` får lisensfil og versjon ved siden av seg.
 
-- **Planer – hold status oppdatert.** Når en plan i `plans/` gjennomføres, sett
-  statuslinja til `FERDIG (vX.Y.N)` og oppdater tabellen i `plans/README.md`.
-  Nye ideer som ikke gjøres nå, får en egen fil eller en linje i `plans/mindre.md`.
+- **Planer – hold status oppdatert, og bare én liste.** `plans/README.md` er den ene lista over det
+  som gjenstår og det som venter på eieren. Når noe er gjort, ta linja bort der og sett statuslinja
+  i planfila til `FERDIG (vX.Y.N)`. Nye ideer som ikke gjøres nå, får en linje i `plans/README.md`
+  (og en egen planfil når de trenger mer plass). Lag ikke en egen liste i sesjonsnotatet eller i en
+  planfil: lenk til `plans/README.md`.
 
 - **Ikke gjett data.** Står det ikke i en kilde (kommunens fiskekart eller
   nettside, Kartverket, GBIF), skal appen si at det ikke er kjent – ikke finne

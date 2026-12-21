@@ -27,10 +27,59 @@ oppsummering, og ingenting er flyttet til arkivet her).
   klokkeslett uten å stoppe tidtakerne i appen.
 
 ## Start her neste sesjon: Oppsummering 2026-12-21 (natt: fem punkter til, runde 3)
+## Start her neste sesjon
 
-**Claude: si dette til Hallgeir først, kort.** Eieren sa ja til fem punkter til fra gjennomgangen
-(B3, B8, S1/S2 for 3D, B9 og D1). Alle fem er gjort, hver i sin PR. Resten av funnene står i
-`plans/gjennomgang.md` under «Kan vente» og **venter på at eieren velger**.
+**Neste oppgave (eieren 2026-12-21: «Ja»):** én felles kodebase for Karmøy og Haugalandet, med en
+`kommune.js` per kommune (S4 i gjennomgangen). Den starter når trådene som pågår, er ferdige.
+Eieren 2026-12-22: alle kommunene på Haugalandet skal kunne velges i appen, og bare dataene for den
+valgte kommunen skal lastes («Bruk erfaringene fra karmøy»). Kommunene er Karmøy, Haugesund,
+Tysvær, Bokn, Vindafjord, Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen. Appen skal få et nytt
+felles navn som ikke er bestemt, så navnet må stå ett sted. Adressen og kildene til fiskekort i de
+andre kommunene er ikke avklart.
+Se «Neste oppgave» i [../plans/README.md](../plans/README.md) og avsnitt 9 og 11 i
+[ny-kommune.md](ny-kommune.md).
+
+**Det som gjenstår og det som venter på eieren, står ett sted:**
+[../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
+hva som ble gjort, testet og lært i hver økt.
+
+## Oppsummering 2026-12-22 (natt: grensesnitt og hastighet)
+
+**Claude: si dette til Hallgeir først, kort.** Eieren ba om fem forslag til bedre grensesnitt og
+hastighet og sa ja til alle. Fire er gjort i denne tråden (punkt 1, 2, 3 og 5 i
+`plans/grensesnitt.md`). Punkt 4 (Fisketider: svaret først) gjøres i en egen tråd, PR 160. En tredje
+tråd gjør S5, B7, F7, T4 og F4 fra gjennomgangen. **Sjekk GitHub for hva de to andre trådene har
+slått sammen.**
+
+**Gjort (PR-numre):**
+- **Punkt 1, PR 159 (v1.0.508–509):** vannmerkene følger zoomen (`merkeTrinn` i `app.js`,
+  `#map[data-merker]` i `style.css`). Små når hele Karmøy vises, full størrelse fra zoom 12,5.
+- **Punkt 2, PR 161 (v1.0.510–512):** `public/db-start.js` starter databasen samtidig med resten.
+  Målt med etterlignet 4G: vannene synlige etter 2,8 s mot 3,6 s. Å hente Fisketider først ved
+  åpning ga ingen målbar forskjell og ble ikke tatt med.
+- **Punkt 3, PR 163 (v1.0.513–514):** «Henter vannene …» ved oppstart.
+- **Punkt 5 (denne PR-en, v1.0.515):** pluss og minus skjules på berøringsskjerm. Versjonen ble
+  ikke flyttet; tittelen glir alt bort etter fire sekunder.
+
+**Sjekket på den publiserte siden:** v1.0.512 var ute med `db-start.js` og merkestørrelsene, og
+forsiden tegnet vannene uten feil i konsollen. Punkt 3 og 5: ikke sjekket ute da dette ble skrevet.
+**Testet lokalt:** vitest (284) og Playwright for appen (84, mobil og bred).
+**Ikke testet:** telefon, for noe av dette. Hastigheten er bare målt lokalt med etterlignet nett
+(testserveren komprimerer ikke). 3D-testene er bare kjørt i «Tester» for disse endringene.
+**Ikke bekreftet av eieren:** noe av dette. **Spør eieren** om merkene er passe store på telefonen,
+og om han savner pluss og minus (uten dem kan en ikke zoome ut med én hånd).
+
+**Lærdom:**
+- Mål før du optimaliserer. Antakelsen var at 42 JavaScript-filer var problemet; målingen viste at
+  databasen (1,5 MB) startet for sent. Å utsette Fisketider ga ingenting.
+- Skjermbilder tatt rett etter oppstart viser tittelen med versjonen; den glir bort etter fire
+  sekunder. Forslaget om å flytte versjonen bygde på et slikt bilde og var feil.
+- Tekst med `backtick` i et Python-skript inne i en heredoc uten anførselstegn rundt merket blir
+  kjørt av skallet. Bruk `<<'EOF'`.
+- Flere tråder samtidig: PR-numrene og versjonene flytter seg. Les commit-tallet på nytt rett før
+  CHANGELOG skrives.
+
+## Forrige: Oppsummering 2026-12-21 (natt: fem punkter til fra gjennomgangen, runde 3)
 
 **Gjort (PR-numre):**
 - **B3, PR 154 (v1.0.497–498):** godkjenningssiden. Etter 20 forsøk med feil nøkkel fra samme
@@ -52,8 +101,8 @@ oppsummering, og ingenting er flyttet til arkivet her).
 **Sjekket på den publiserte siden:** v1.0.498, 501 og 503 var ute etter hver sammenslåing.
 `/godkjenn` svarer med sikkerhetsreglene, tre kall med feil nøkkel ga 401, en adresse og en fil som
 ikke finnes gir 404 med «Fant ikke siden», forsiden og `/godkjenn` gir 200, og `/3d-felles.js` og
-`/3d-turer.js` serveres. **B9 på den publiserte siden: se GitHub og `versjon.json`; ikke skrevet
-inn her fordi notatet ble skrevet før sammenslåingen.**
+`/3d-turer.js` serveres. B9 (v1.0.505) er også ute: forsiden har knappen, og
+`/api/admin/venter-antall` svarer 401 uten nøkkel. 3D-siden åpnet Aksnesvatnet uten feil etter delingen.
 **Testet lokalt:** vitest (284), Playwright for appen (78, mobil og bred) og 3D (11, mobil og bred),
 uten feil i konsollen. Skjermbilde av eierens knapp på 390 px og bred skjerm.
 **Ikke testet:** telefon; godkjenningssiden og eierens knapp med den ekte nøkkelen; at grensen på 20
@@ -77,46 +126,6 @@ av sikkerhetsreglene på `/godkjenn` (ufarlig om den gjør det).
   (`no-undef`) finne navn som mangler import. eslint er ikke installert i prosjektet; det ble kjørt
   fra en midlertidig mappe.
 
-## Forrige: Oppsummering 2026-12-21 (sent: fem punkter fra gjennomgangen, runde 2)
-
-**Gjort (PR-numre):**
-- **B1, PR 149 (v1.0.475–478):** opplastingen til «Flytt til ny telefon» går som en strøm rett til
-  R2. Appen stopper en for stor logg før den sendes, og tidsfristen vokser med størrelsen.
-  I samme PR: rettet at navnet du skrev på et punkt i «Lag egen tur», ble tømt når gangveien ble
-  ferdig regnet ut (funnet av testen på GitHub).
-- **F1, PR 150 (v1.0.479–482):** kartbildene ryddes høyst en gang i minuttet (`ryddVedBehov`).
-- **B4 + F3, PR 151 (v1.0.483–484):** nummererte endringer av databasene, `public/skjema.js`
-  (`PRAGMA user_version`) og `worker/skjema.js` (tabellen `skjemaversjon`). Endring 1 er tabellene
-  som de var. Ny regel i CLAUDE.md: endre en tabell = ny endring nederst + fingeravtrykk i
-  `test/skjema.spec.mjs`.
-- **F2, PR 152 (v1.0.485–486):** `test/offline-liste.spec.mjs` vokter `SHELL_FILES`. Den fant
-  `/data/turforslag.json`, som er lagt inn.
-- **F5, PR 153 (v1.0.487–488, sjekket ute):** `public/feilfanger.js` i kartet og 3D:
-  melding til brukeren og tellingen «feil» med bare filnavnet. Statistikksiden viser feil per fil.
-
-**Sjekket på den publiserte siden:** v1.0.478, 482 og 484 var ute etter hver sammenslåing. 3 MB ble
-lastet opp til, hentet fra og slettet på den publiserte serveren (ekte R2), og kom likt tilbake.
-`/api/turer` svarte 200 etter at de nummererte endringene kom ut (D1 fra før nummereringen).
-**Testet lokalt:** vitest (276), Playwright for appen (72, mobil og bred), én 3D-test med
-feilfangeren, 90 MB opplasting mot Miniflare, D1 i Miniflare fra før nummereringen.
-**Ikke testet:** telefon; en stor logg fra en telefon; at kartbildene faktisk slettes når lageret
-er fullt (koden for slettingen er ikke endret); virkningen av F1 på 3D og «Fly veien»; turforslag
-uten nett på telefon.
-**Ikke bekreftet av eieren:** noe av dette.
-
-**Lærdom:**
-- `git add -A` tar med filer som ikke er sporet, også fra arbeid som ligger i `git stash` for en
-  annen endring. Tre filer havnet i PR 149 ved en feil og ble tatt ut igjen i neste commit. Bruk
-  `git add <filer>` når flere endringer lages side om side.
-- `CHANGELOG.md` slås sammen med `merge=union`: ved `cherry-pick` kan overskriften på en eldre
-  oppføring bli byttet. Sjekk versjonene i de tre øverste overskriftene etter hver flytting.
-- Testen «turer: ingen i kartet før du velger en» feilet to ganger på GitHub (bred skjerm) fordi
-  oppstarten etter en ny lasting tok over fem sekunder. Den venter nå på vannene. **Årsaken til
-  den trege oppstarten er ikke funnet** (lokalt under ett sekund); mistanke, ikke bekreftet: den
-  forrige sidens database-worker holder OPFS-filene et øyeblikk.
-- Artefaktene fra GitHub Actions kan ikke lastes ned fra Claudes miljø (blob-lageret er sperret);
-  les jobbloggen med `gh api repos/…/actions/jobs/<id>/logs`.
-
 ## Eldre oppsummeringer
 
 Alt før dette (gjennomgangen av hele appen, «Fly veien», turer og topper, serverdelen, animasjonene
@@ -130,7 +139,9 @@ Lim inn dette i en ny økt:
 
 > Les `CLAUDE.md` og `docs/sesjonsnotat.md` i `hallgeiro/karmoy-fiskeapp`, og si kort hva som er
 > live, hva som venter på meg og hva du foreslår som neste steg. Følg arbeidsmåten i `CLAUDE.md`.
-> Gjennomgangen av hele appen er gjort; det som gjenstår, står i `plans/gjennomgang.md`.
+> Alt som gjenstår og venter på meg, står i `plans/README.md` (én liste). Neste oppgave er én felles
+> kodebase for Karmøy og Haugalandet.
+> Grensesnitt og hastighet: `plans/grensesnitt.md`.
 > Eldre oppsummeringer og lærdom: `docs/arkiv/`. 3D-siden: `public/3d.js` og `public/3d-*.js`.
 > Karmøy-spesifikke verdier: `public/kommune.js` (veiledning: `docs/ny-kommune.md`).
 > Animasjoner og fisketegninger: `public/arter.js` (tegninger og `ANIMASJON`), `public/ringer.js`
@@ -143,5 +154,4 @@ Lim inn dette i en ny økt:
 > `public/overforing.js`, `public/godkjenn.html`; se DESIGN.md «Serverdelen». Tabellene endres bare
 > med en ny nummerert endring: `public/skjema.js` (enheten) og `worker/skjema.js` (D1). Feil i appen
 > fanges av `public/feilfanger.js`. Kartbilder via
-> Workeren (`/fliser/`): `worker/fliser.js`. Planer som venter: `plans/turliste.md` (del C: tur fra
-> beskrivelse, Karmøymarsjen), `plans/overforing-eu.md` og `plans/mindre.md`.
+> Workeren (`/fliser/`): `worker/fliser.js`. Planer som venter: se `plans/README.md`.

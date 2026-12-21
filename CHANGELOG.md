@@ -13,6 +13,30 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   Panelet har fått en myk kant nederst som viser at det står mer under, så en avkuttet linje ikke
   ser ut som om den ligger bak bunnmenyen.
+- **2026.12.22** (v1.0.517):
+  Bare dokumentasjon: alt som gjenstår, står nå i én liste, `plans/README.md`, med lenker til
+  planene. Den gamle gjøremålslista (`plans/todo.md`) er slettet, og sesjonsnotatet og
+  `plans/mindre.md` viser til lista i stedet for å ha sin egen. Øverst står neste oppgave: én felles
+  kodebase for Karmøy og Haugalandet, der kommunen kan velges i appen. Arkitekturoversikten i `DESIGN.md` nevner nå alle filene, også
+  delene av serveren, og sier ikke lenger at databasen på serveren kan slettes (den er i bruk).
+
+- **2026.12.22** (v1.0.515):
+  På telefon og nettbrett er knappene pluss og minus tatt bort fra kartet. Du zoomer med to fingre
+  eller dobbelttrykk, og knappene tok bare plass. Med mus står de som før.
+
+- **2026.12.21** (v1.0.513):
+  Når appen åpnes, står det «Henter vannene …» midt i kartet til vannene er tegnet. Før var kartet
+  bare tomt mens appen startet. Meldingen vises ikke når appen starter på under et halvt sekund.
+
+- **2026.12.21** (v1.0.510):
+  Raskere oppstart: databasen i appen (den største delen, ca. 1,5 MB) hentes nå samtidig med resten
+  av appen. Før startet den først når alle de andre filene var hentet. I en måling med etterlignet
+  mobilnett kom vannene i kartet etter 2,8 sekunder mot 3,6 før. Ikke målt på telefon.
+
+- **2026.12.21** (v1.0.508):
+  Mindre trengsel i kartet: når hele Karmøy vises, er merkene for vannene små, så de ikke dekker
+  hverandre. De vokser når du zoomer inn, og har full størrelse som før når du er nær. Vannet du har
+  valgt, vises alltid i full størrelse.
 
 - **2026.12.21** (v1.0.506):
   Bare dokumentasjon: sesjonsnotatet er kortet ned fra over 1 000 til rundt 130 linjer. Eldre

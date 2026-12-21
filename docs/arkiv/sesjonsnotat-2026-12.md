@@ -5,6 +5,46 @@ notatet over 1 000 linjer). Teksten er uendret bortsett fra lenkene og at oversk
 sier «Start her neste sesjon». Nyeste øverst. Tabellen «Status nå» nederst ble sist oppdatert ved
 v1.0.154; se [../../CHANGELOG.md](../../CHANGELOG.md) for det som er kommet etterpå.
 
+## Oppsummering 2026-12-21 (sent: fem punkter fra gjennomgangen, runde 2)
+
+**Gjort (PR-numre):**
+- **B1, PR 149 (v1.0.475–478):** opplastingen til «Flytt til ny telefon» går som en strøm rett til
+  R2. Appen stopper en for stor logg før den sendes, og tidsfristen vokser med størrelsen.
+  I samme PR: rettet at navnet du skrev på et punkt i «Lag egen tur», ble tømt når gangveien ble
+  ferdig regnet ut (funnet av testen på GitHub).
+- **F1, PR 150 (v1.0.479–482):** kartbildene ryddes høyst en gang i minuttet (`ryddVedBehov`).
+- **B4 + F3, PR 151 (v1.0.483–484):** nummererte endringer av databasene, `public/skjema.js`
+  (`PRAGMA user_version`) og `worker/skjema.js` (tabellen `skjemaversjon`). Endring 1 er tabellene
+  som de var. Ny regel i CLAUDE.md: endre en tabell = ny endring nederst + fingeravtrykk i
+  `test/skjema.spec.mjs`.
+- **F2, PR 152 (v1.0.485–486):** `test/offline-liste.spec.mjs` vokter `SHELL_FILES`. Den fant
+  `/data/turforslag.json`, som er lagt inn.
+- **F5, PR 153 (v1.0.487–488, sjekket ute):** `public/feilfanger.js` i kartet og 3D:
+  melding til brukeren og tellingen «feil» med bare filnavnet. Statistikksiden viser feil per fil.
+
+**Sjekket på den publiserte siden:** v1.0.478, 482 og 484 var ute etter hver sammenslåing. 3 MB ble
+lastet opp til, hentet fra og slettet på den publiserte serveren (ekte R2), og kom likt tilbake.
+`/api/turer` svarte 200 etter at de nummererte endringene kom ut (D1 fra før nummereringen).
+**Testet lokalt:** vitest (276), Playwright for appen (72, mobil og bred), én 3D-test med
+feilfangeren, 90 MB opplasting mot Miniflare, D1 i Miniflare fra før nummereringen.
+**Ikke testet:** telefon; en stor logg fra en telefon; at kartbildene faktisk slettes når lageret
+er fullt (koden for slettingen er ikke endret); virkningen av F1 på 3D og «Fly veien»; turforslag
+uten nett på telefon.
+**Ikke bekreftet av eieren:** noe av dette.
+
+**Lærdom:**
+- `git add -A` tar med filer som ikke er sporet, også fra arbeid som ligger i `git stash` for en
+  annen endring. Tre filer havnet i PR 149 ved en feil og ble tatt ut igjen i neste commit. Bruk
+  `git add <filer>` når flere endringer lages side om side.
+- `CHANGELOG.md` slås sammen med `merge=union`: ved `cherry-pick` kan overskriften på en eldre
+  oppføring bli byttet. Sjekk versjonene i de tre øverste overskriftene etter hver flytting.
+- Testen «turer: ingen i kartet før du velger en» feilet to ganger på GitHub (bred skjerm) fordi
+  oppstarten etter en ny lasting tok over fem sekunder. Den venter nå på vannene. **Årsaken til
+  den trege oppstarten er ikke funnet** (lokalt under ett sekund); mistanke, ikke bekreftet: den
+  forrige sidens database-worker holder OPFS-filene et øyeblikk.
+- Artefaktene fra GitHub Actions kan ikke lastes ned fra Claudes miljø (blob-lageret er sperret);
+  les jobbloggen med `gh api repos/…/actions/jobs/<id>/logs`.
+
 ## Oppsummering 2026-12-21 (gjennomgang av hele appen, tre første råd gjort)
 
 **Claude: si dette til Hallgeir først, kort.** Gjennomgangen av hele appen (frontend, backend,

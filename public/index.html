@@ -11,6 +11,7 @@
 	<link rel="apple-touch-icon" href="/icons/icon-192.png" />
 	<meta name="apple-mobile-web-app-capable" content="yes" />
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+	<script src="/db-start.js"></script>
 	<link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
 	<link rel="stylesheet" href="/style.css" />
 </head>
@@ -178,6 +179,8 @@
 	<section id="rute-boks" class="rute-boks" aria-label="Veien til vannet" aria-live="polite" hidden></section>
 	<section id="gatur-boks" class="rute-boks gatur-boks" aria-label="Gåtur" aria-live="polite" hidden></section>
 
+	<!-- Står i HTML-en, så den vises før skriptene er hentet; app.js tar den bort når vannene er tegnet -->
+	<p id="laster" class="laster" role="status"><span class="laster-hjul" aria-hidden="true"></span>Henter vannene …</p>
 	<div id="toast" class="toast" role="status" hidden></div>
 
 	<script src="/vendor/leaflet/leaflet.js"></script>

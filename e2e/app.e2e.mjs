@@ -493,3 +493,41 @@ test("en adresse som ikke finnes, gir «Fant ikke siden» med status 404, ikke f
 	expect(feil.every((f) => f.includes("404")), feil.join("\n")).toBe(true);
 	feil.length = 0;
 });
+
+test("merkene er små når hele Karmøy vises, og får full størrelse når du zoomer inn", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator("#map")).toHaveAttribute("data-merker", "liten");
+	const bredde = () => page.locator(".vann-marker .pin-fiskekort").first().evaluate((el) => el.getBoundingClientRect().width);
+	const liten = await bredde();
+	// Ett trykk om gangen: Leaflet tar ikke imot et nytt mens kartet zoomer
+	await expect
+		.poll(async () => {
+			await page.evaluate(() => document.querySelector(".leaflet-control-zoom-in").click());
+			return page.locator("#map").getAttribute("data-merker");
+		})
+		.toBe("full");
+	await expect.poll(bredde).toBeGreaterThan(liten * 1.5);
+});
+
+test("«Henter vannene …» vises mens appen starter og forsvinner når vannene er tegnet", async ({ page }) => {
+	// Holder vanndataene tilbake, så oppstarten varer lenge nok til at meldingen kan ses
+	let slipp;
+	const vent = new Promise((løs) => (slipp = løs));
+	await page.route("**/data/seed.sql", async (r) => {
+		await vent;
+		await r.continue();
+	});
+	await page.goto("/");
+	await expect(page.locator("#laster")).toBeVisible();
+	await expect(page.locator("#laster")).toHaveText("Henter vannene …");
+	slipp();
+	await ventPåVann(page);
+	await expect(page.locator("#laster")).toHaveCount(0);
+});
+
+test("pluss og minus i kartet vises med mus, ikke på berøringsskjerm", async ({ page, hasTouch }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator(".leaflet-control-zoom")).toBeVisible({ visible: !hasTouch });
+});

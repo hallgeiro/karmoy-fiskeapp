@@ -160,9 +160,19 @@ document.addEventListener("click", (e) => {
 
 // ---------- Kart ----------
 const KARTLAG_NØKKEL = "kartlag";
+/** Under dette zoomtrinnet vises hele Karmøy: merkene tegnes små, så de ikke dekker hverandre. */
+const MERKER_SMÅ_UNDER = 11;
+/** Fra dette zoomtrinnet er vannene langt nok fra hverandre til at merkene har full størrelse. */
+const MERKER_FULL_FRA = 12.5;
+const merkeTrinn = (zoom) => (zoom < MERKER_SMÅ_UNDER ? "liten" : zoom < MERKER_FULL_FRA ? "middels" : "full");
+
 /** Lager Leaflet-kartet med Kartverkets kart eller flyfoto og knappen som bytter mellom dem. */
 function initMap() {
 	const map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: KARMØY_OMRÅDE.map(([lng, lat]) => [lat, lng]), minZoom: 9 }).fitBounds(KARMOY_BOUNDS);
+	// Størrelsen på vannmerkene følger zoomen (style.css: #map[data-merker])
+	const settMerkeTrinn = () => (map.getContainer().dataset.merker = merkeTrinn(map.getZoom()));
+	map.on("zoomend", settMerkeTrinn);
+	settMerkeTrinn();
 
 	// Kartverkets topografiske kart (CC BY 4.0), mellomlagret via vår Worker (worker/fliser.js).
 	// Kildene vises bak knappen «© Kilder» ved kartknappene (se index.html)
@@ -1017,6 +1027,9 @@ function tilVann(r) {
 	};
 }
 
+/** Tar bort «Henter vannene …» (index.html) når vannene er tegnet, eller når oppstarten har feilet. */
+const skjulLaster = () => $("#laster")?.remove();
+
 async function init() {
 	visRegler(null);
 	if (location.hash === "#regler") åpnePanel("#regler");
@@ -1025,6 +1038,7 @@ async function init() {
 	try {
 		info = await klar;
 	} catch (e) {
+		skjulLaster();
 		toast(`Databasen kunne ikke starte: ${e.message}`, 8000);
 		return;
 	}
@@ -1044,6 +1058,7 @@ async function init() {
 	await lastEgneSoner().catch(() => {});
 	await lastFisket().catch(() => {});
 	leggTilVann(vann.reverse());
+	skjulLaster();
 	$("#vis-fisket").checked = visFisket;
 	$("#vis-fisket").addEventListener("change", (e) => {
 		visFisket = e.target.checked;
