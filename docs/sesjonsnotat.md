@@ -9,7 +9,23 @@ under «Start her neste sesjon» ved hver pause og slutt på økta, og hold opps
 oppdatert. Hold notatet kort: når en ny oppsummering skrives, flyttes alt eldre enn de to nyeste
 til `docs/arkiv/` (uendret, nyeste øverst).
 
-## Start her neste sesjon: Oppsummering 2026-12-22 (natt: grensesnitt og hastighet)
+## Start her neste sesjon
+
+**Neste oppgave (eieren 2026-12-21: «Ja»):** én felles kodebase for Karmøy og Haugalandet, med en
+`kommune.js` per kommune (S4 i gjennomgangen). Den starter når trådene som pågår, er ferdige.
+Eieren 2026-12-22: alle kommunene på Haugalandet skal kunne velges i appen, og bare dataene for den
+valgte kommunen skal lastes («Bruk erfaringene fra karmøy»). Kommunene er Karmøy, Haugesund,
+Tysvær, Bokn, Vindafjord, Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen. Appen skal få et nytt
+felles navn som ikke er bestemt, så navnet må stå ett sted. Adressen og kildene til fiskekort i de
+andre kommunene er ikke avklart.
+Se «Neste oppgave» i [../plans/README.md](../plans/README.md) og avsnitt 9 og 11 i
+[ny-kommune.md](ny-kommune.md).
+
+**Det som gjenstår og det som venter på eieren, står ett sted:**
+[../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
+hva som ble gjort, testet og lært i hver økt.
+
+## Oppsummering 2026-12-22 (natt: grensesnitt og hastighet)
 
 **Claude: si dette til Hallgeir først, kort.** Eieren ba om fem forslag til bedre grensesnitt og
 hastighet og sa ja til alle. Fire er gjort i denne tråden (punkt 1, 2, 3 og 5 i
@@ -105,7 +121,8 @@ Lim inn dette i en ny økt:
 
 > Les `CLAUDE.md` og `docs/sesjonsnotat.md` i `hallgeiro/karmoy-fiskeapp`, og si kort hva som er
 > live, hva som venter på meg og hva du foreslår som neste steg. Følg arbeidsmåten i `CLAUDE.md`.
-> Gjennomgangen av hele appen er gjort; det som gjenstår, står i `plans/gjennomgang.md`.
+> Alt som gjenstår og venter på meg, står i `plans/README.md` (én liste). Neste oppgave er én felles
+> kodebase for Karmøy og Haugalandet.
 > Grensesnitt og hastighet: `plans/grensesnitt.md`.
 > Eldre oppsummeringer og lærdom: `docs/arkiv/`. 3D-siden: `public/3d.js` og `public/3d-*.js`.
 > Karmøy-spesifikke verdier: `public/kommune.js` (veiledning: `docs/ny-kommune.md`).
@@ -119,5 +136,4 @@ Lim inn dette i en ny økt:
 > `public/overforing.js`, `public/godkjenn.html`; se DESIGN.md «Serverdelen». Tabellene endres bare
 > med en ny nummerert endring: `public/skjema.js` (enheten) og `worker/skjema.js` (D1). Feil i appen
 > fanges av `public/feilfanger.js`. Kartbilder via
-> Workeren (`/fliser/`): `worker/fliser.js`. Planer som venter: `plans/turliste.md` (del C: tur fra
-> beskrivelse, Karmøymarsjen), `plans/overforing-eu.md` og `plans/mindre.md`.
+> Workeren (`/fliser/`): `worker/fliser.js`. Planer som venter: se `plans/README.md`.

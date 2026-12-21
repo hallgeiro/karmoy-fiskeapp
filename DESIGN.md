@@ -46,17 +46,20 @@ Nettleser – kartet (index.html)
 ├── sjofiske.js, tidevann.js, sjopynt.js   Sjøfiske fra land (tillegg)
 ├── turer.js               Turlista og turene fra Kartverket; bare valgt tur vises (kart og 3D)
 ├── deling.js              Deling med andre: artsmeldinger (kø uten nett), godkjente arter og turer
-├── godkjenn.html/.js      Eierens godkjenningsside (nøkkelen ADMIN_NOKKEL)
+├── godkjenn.html, godkjenn.js  Eierens godkjenningsside (egen side, nøkkelen ADMIN_NOKKEL)
 ├── topper.js              Topper og topptelling (tillegg, også i 3D; besøk i tabellen toppbesok)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
 ├── kommune.js             Konfigurasjonen for kommunen: navn, område, soner, kjøpesteder, lenker (leses også av worker/ og scripts/)
-├── arter.js, felles.js, nokler.js, sidezoom.js
+├── arter.js               Fisketegningene (inline SVG) og animasjonene deres
+├── felles.js, nokler.js   Det kartet og 3D deler (esc, statusnavn, kartområdet); offentlige nøkler (Esri)
+├── sidezoom.js            Hindrer at hele siden zoomes med to fingre i Safari
 ├── feilfanger.js          Feil ingen kode tok seg av: melding til brukeren og anonym telling (også i 3D)
 ├── db-start.js            Starter db-worker.js med en gang siden lastes (før modulene); db.js tar over
 ├── db.js  ──postMessage──▶ db-worker.js
 │                            ├── skjema.js  Brukerens tabeller som nummererte endringer
 │                            └── SQLite WASM (OPFS)  ← /data/seed.sql (vann)
 ├── sw.js                  Service worker (offline); /data/sjofiske.json, /data/turer.json, /data/topper.json
+├── 404.html, _headers     Siden for adresser som ikke finnes; svarhodene (COOP/COEP, reglene for /godkjenn)
 └── versjon.json           Versjon/dato, skrives ved publisering
 
 Nettleser – 3D (3d.html, krever nett)
@@ -71,9 +74,14 @@ Nettleser – 3D (3d.html, krever nett)
 ├── 3d-lys.js              Lys, skygger, sol- og værtekst og regn (rene beregninger)
 └── terreng.js, nattlys.js Rettede høydefliser og nattlys
 
-Cloudflare Worker (worker/index.js, bare /api/*)
+Cloudflare Worker (worker/index.js, bare /api/* og /fliser/*)
+├── worker/index.js         Alle /api/-adressene: deling, godkjenning, varsler, rettinger, toppliste, telling
 ├── worker/skjema.js        Tabellene i D1 som nummererte endringer
-└── D1 karmoy-fiskevann-db  Artsmeldinger, arter per sted, turer, fartsgrense (ingen IP lagres)
+├── worker/vaer.js          Værvarsel og flo og fjære hentet én gang og mellomlagret (/api/vaer, /api/tidevann)
+├── worker/overforing.js    «Flytt til ny telefon»: kryptert kopi i R2 i høyst 24 timer (/api/overforing)
+├── worker/fliser.js        Kartbilder mellomlagret i Cloudflare (/fliser/)
+├── D1 karmoy-fiskevann-db  Artsmeldinger, arter per sted, turer, varsler, rettinger, toppliste, telling, fartsgrense (ingen IP lagres)
+└── R2 karmoy-fiskeapp-overforing  Krypterte kopier til «Flytt til ny telefon»
 
 Byggeverktøy (kjøres av utvikler)
 ├── scripts/hent-vann.mjs     Vann + arter, kobler mot kommunens lister → public/data/seed.sql
@@ -81,7 +89,7 @@ Byggeverktøy (kjøres av utvikler)
 ├── scripts/hent-turer.mjs    Turstier fra Kartverkets turrutebase → public/data/turer.json
 ├── scripts/regn-turforslag.mjs  Turforslag: stedsnavn (SSR) + gangvei i Chromium → public/data/turforslag.json
 ├── scripts/hent-topper.mjs   Topper fra SSR, høyde fra Kartverkets terrengmodell → public/data/topper.json
-├── scripts/vendor-*.mjs      Kopierer SQLite WASM og MapLibre til public/vendor
+├── scripts/vendor-sqlite.mjs, vendor-maplibre.mjs  Kopierer SQLite WASM og MapLibre til public/vendor
 ├── scripts/statisk-server.mjs  Lokal server for nettlesertestene
 └── scripts/versjon.mjs       Skriver public/versjon.json
 ```
@@ -122,8 +130,8 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
   `/godkjenn`, så reglene står for begge.
 - **Personvern:** ingen kontoer eller navn. Fartsgrensen teller på en hash av IP, dag og nøkkelen,
   og tellingen slettes etter to dager. Bildene, vekt, mål, notater og GPS-punktet fra loggen sendes aldri.
-- **Drift:** tabellene lages av Workeren selv (`CREATE TABLE IF NOT EXISTS`), så Workers Builds
-  publiserer som før uten migreringssteg. D1-databasen er den gamle `karmoy-fiskevann-db`.
+- **Drift:** tabellene lages av Workeren selv (de nummererte endringene i `worker/skjema.js`), så
+  Workers Builds publiserer som før uten migreringssteg. D1-databasen er den gamle `karmoy-fiskevann-db`.
   Bare `/api/*` og `/fliser/*` går til Workeren (`run_worker_first`); alt annet er statiske filer som før.
 - **Tester:** `test/worker.spec.mjs` kjører Workeren mot en liten D1-etterligning på `node:sqlite`.
   Lokalt: `npm run dev` gir en lokal D1; nøkkelen settes i `.dev.vars` (`ADMIN_NOKKEL="…"`).
@@ -405,9 +413,9 @@ Ellers sier appen at det ikke er kjent.
 **Cloudflare Worker med API og D1-database (v1.0.1–v1.0.5).** Første versjon hadde fiskeplasser
 i sjøen, værmelding fra MET (`api.met.no`) og fangstdagbok på server, med et Hono-API og D1.
 Den ble erstattet i v1.0.6 da appen ble flyttet helt til nettleseren. Koden finnes i
-git-historikken; D1-databasen `karmoy-fiskevann-db` finnes fortsatt i Cloudflare-kontoen, men
-brukes ikke, og kan slettes med `npx wrangler d1 delete karmoy-fiskevann-db`. Sjøfiskeplasser og
-værmelding er ikke med i dagens app.
+git-historikken. D1-databasen `karmoy-fiskevann-db` **er i bruk igjen** siden v1.0.306 (serverdelen
+for det brukerne deler) og må ikke slettes. Sjøfiskeplasser kom tilbake som tillegg i v1.0.187
+(fra kommunens fiskekart) og værvarsel i Fisketider (Open-Meteo, ikke MET).
 
 ## 9. Utvikling
 
