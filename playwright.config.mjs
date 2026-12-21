@@ -8,6 +8,8 @@ export default defineConfig({
 	testDir: "e2e",
 	testMatch: "*.e2e.mjs",
 	timeout: 60000,
+	// Testene i en fil er uavhengige av hverandre (ny side og nytt lager for hver), så de kan gå side om side
+	fullyParallel: true,
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
 	use: {

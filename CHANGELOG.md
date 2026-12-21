@@ -7,6 +7,11 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 - **2026.12.21** (v1.0.469):
   Bare dokumentasjon: sesjonsnotatet sier at eieren har bekreftet at «Fly veien» til Kalstø ser bra ut
   etter v1.0.468. Appen er ikke endret.
+  Ingen synlig endring i appen. De automatiske testene («Tester» på GitHub) går nå i flere jobber
+  side om side i stedet for én lang: enhetstestene for seg, og nettlesertestene for appen og 3D hver
+  for seg på mobil og bred skjerm. Før tok sjekken 17–20 minutter. Samlesjekken `tester` er grønn
+  bare når alle jobbene er det. En ny push til samme pull request avbryter kjøringen som er i gang.
+
 - **2026.12.21** (v1.0.467):
   «Fly veien» på lange ruter (Kalstø): «Fortsett» etter en stopp underveis hentet kartbildene for hele
   veien fra starten på nytt før den kom til bildene foran kameraet. Etter 20 km var det over 2000
