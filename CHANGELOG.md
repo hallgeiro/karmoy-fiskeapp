@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.436):
+- **2026.12.21** (v1.0.442):
   Egne navn på punktene i «Lag egen tur»: trykk på et punktnavn i boksen og skriv ditt eget, f.eks.
   «Parkeringsplassen». Stedet huskes på enheten og er med i backup. Når du lager en ny tur, står
   stedene dine i kartet; et trykk på et av dem, eller like ved, legger stedet til i turen med navnet.

@@ -11,7 +11,7 @@ oppdatert.
 ## Start her neste sesjon: Oppsummering 2026-12-21 (egne navn på punkter, «Lag tur hit» på topper)
 
 **Claude: si dette til Hallgeir først, kort.** I «Lag egen tur» kan punktene få egne navn (trykk på
-navnet i boksen), og stedene huskes i `egne_steder` og brukes i nye turer (v1.0.436). Hver topp har
+navnet i boksen), og stedene huskes i `egne_steder` og brukes i nye turer (v1.0.442). Hver topp har
 «Lag tur hit»: du velger start, turen går til toppen. Om det er live: se GitHub. PR #136 (stedsnavn fra
 Kartverket, v1.0.408) er live.
 
