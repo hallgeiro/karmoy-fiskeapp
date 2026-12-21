@@ -8,6 +8,14 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
+## Start her neste sesjon: Oppsummering 2026-12-21 (kildeteksten i 3D starter lukket)
+
+Eieren syntes infoteksten som dukker opp en liten stund i 3D var blitt for stor. Det var MapLibres
+kildetekst, som sto åpen til kartet var ferdig lastet. Den lukkes nå straks kartet lages (`public/3d.js`,
+v1.0.368); ⓘ åpner den. Kildene må fortsatt finnes (Esri, Kartverket og Open-Meteo krever navngiving),
+så teksten er ikke fjernet. Testet: vitest og Playwright, 390 px og bred skjerm, ingen konsollfeil.
+**Ikke bekreftet av eieren, ikke testet på telefon.** Om PR-en er slått sammen: se GitHub.
+
 ## Start her neste sesjon: Oppsummering 2026-12-21 (sletting av eierens delte turer)
 
 **Live:** PR #120 (v1.0.351): rettinger, statistikk og eierens turer for alle. **Bekreftet:** eieren la

@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.368):
+  Den lange kildeteksten nederst i 3D ligger ikke lenger åpen mens kartet lastes. Den dekket en stor
+  del av skjermen hver gang 3D åpnet. Kildene står der fortsatt: trykk ⓘ nede til høyre i 3D, eller
+  «© Kilder» i appen.
+
 - **2026.12.21** (v1.0.366):
   Når appens eier sletter en av sine egne turer, forsvinner den delte kopien hos andre også (med en
   gang, eller når telefonen får nett igjen). Før ble en slettet eller rettet tur stående to ganger i
