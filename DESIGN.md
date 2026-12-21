@@ -122,6 +122,7 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 | `egne_soner` | Brukerens egen merking «dette vannet hører til sone X» | Brukeren |
 | `toppbesok` | Topper brukeren har vært på (topptellingen) | Brukeren |
 | `egne_turer` | Gåturer brukeren har lagret med navn (punkter og gangvei som JSON, km); vises i turlista | Brukeren |
+| `egne_steder` | Navn brukeren har gitt punkter i «Lag egen tur» (navn, lng, lat); nye turer som starter der eller går innom, får navnet | Brukeren |
 | `meta` | Dataversjon, sist endret, sist backup | Appen |
 
 **Beskyttelse av brukerdata:** `seed.sql` dropper og lager bare `ferskvann` på nytt.

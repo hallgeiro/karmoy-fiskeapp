@@ -8,7 +8,22 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (stedsnavn på punktene i egne turer)
+## Start her neste sesjon: Oppsummering 2026-12-21 (egne navn på punkter, «Lag tur hit» på topper)
+
+**Claude: si dette til Hallgeir først, kort.** I «Lag egen tur» kan punktene få egne navn (trykk på
+navnet i boksen), og stedene huskes i `egne_steder` og brukes i nye turer (v1.0.409). Hver topp har
+«Lag tur hit»: du velger start, turen går til toppen. Om det er live: se GitHub. PR #136 (stedsnavn fra
+Kartverket, v1.0.408) er live.
+
+**Testet:** vitest og Playwright (390 px lys og bred mørk). **Ikke testet:** iPhone, og backup og
+gjenoppretting med `egne_steder` (bare koden er skrevet, ingen test). **Ikke bekreftet av eieren:** egne
+navn, «Lag tur hit», stedsnavnene, knip-zoom på iPhone og «Fra meg» til en tur.
+
+**Lærdom:** Faste trykk i kartet i e2e-testene treffer lett et vannmerke på 390 px; bruk regex for
+navnet på punkter som ikke er poenget med testen. Et sted du har navngitt, slås ikke sammen med et vann
+eller en topp: de har navn fra før og kan ikke få eget.
+
+## Oppsummering 2026-12-21 (stedsnavn på punktene i egne turer)
 
 **Claude: si dette til Hallgeir først, kort.** Punktene i «Lag egen tur» får navn fra Kartverkets
 stedsnavn (`public/stedsnavn.js`, v1.0.400; om den er live: se GitHub), og 3D viser turens navn og

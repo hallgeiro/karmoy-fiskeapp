@@ -95,7 +95,15 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
   navnet alene, ellers «<retning> for <navn>». Veinavn hoppes over. Navnene følger med til 3D i `?gatur=`
   («lng,lat,navn») sammen med `&navn=<turens navn>`; punkter uten navn slås opp i 3D. Stedet navnet kommer
   fra lagres på punktet (`sted`) og vises som etikett i kartet (`stedEtiketter`), ikke i 3D. Ord som
-  «parkeringsplass» finnes ikke i SSR og gjettes ikke; egne navn på punkter er ikke laget.
+  «parkeringsplass» finnes ikke i SSR og gjettes ikke.
+- Egne navn på punktene (eieren 2026-12-21: «Egne navn for punktene ønsker jeg, og at de blir tatt vare på
+  dersom nye ruter starter fra samme sted eller går via navn jeg har lagret», v1.0.409): punktnavnene i
+  boksen er knapper. Navnet lagres i brukertabellen `egne_steder` (med i backup). Mens en tur lages, vises
+  stedene som etiketter; et trykk på etiketten, eller innen 40 m / 24 px fra stedet, gir punktet stedets
+  posisjon og navn. Vann og topper kan ikke få eget navn.
+- Tur fra et sted til en topp (eieren 2026-12-21: «kombinere toppene som er registrert med turene»,
+  v1.0.409): «Lag tur hit» i arket for en topp starter «Lag egen tur» med toppen som mål (`turMålVenter`);
+  første trykk er starten, og toppen legges til som punkt to. Flere punkter kan legges til etterpå.
 - 3D, veien til en tur (eieren 2026-12-21: «Fra meg viser hele veien fra meg og til turen og deretter hele
   turen»): uten valgt vann er målet første punkt i turen (`turMål`, som en sjøplass: ett mål). `tur3d`
   holder turen mens veien vises, så «Skjul» lar turen stå. Gjelder gåtur, turforslag og merket tur.

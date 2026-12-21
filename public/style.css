@@ -1222,6 +1222,28 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 	white-space: nowrap;
 	box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent);
 }
+/* Stedene dine (egne navn) kan trykkes mens du lager en tur */
+/* Navnet ditt står over punktet, så tallmerket ikke dekker det */
+.sted-etikett.eget-sted span,
+.sted-etikett.ved-punkt span {
+	transform: translate(-50%, calc(-100% - 16px));
+}
+.sted-etikett.eget-sted span {
+	font-style: normal;
+	cursor: pointer;
+	box-shadow: 0 0 0 2px var(--accent);
+}
+/* Punktnavnene i boksen for turen er knapper: trykk for å gi stedet et eget navn */
+.rute-boks .punkt-navn {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline dotted;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
 .gatur-punkt span {
 	display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
 	background: #e2559f; color: #fff; border: 2px solid #fff; font: 700 13px/1 system-ui, sans-serif;

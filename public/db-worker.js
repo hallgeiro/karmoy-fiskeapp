@@ -92,8 +92,17 @@ CREATE TABLE IF NOT EXISTS egne_turer (
 	linje     TEXT NOT NULL,     -- JSON: gangveien [[lng, lat], …], så turen vises uten å regnes ut igjen
 	km        REAL NOT NULL,
 	opprettet TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+-- Dine egne steder: navn du har gitt punkter i «Lag egen tur» (public/app.js). Nye turer som starter
+-- ved eller går innom stedet, får navnet.
+CREATE TABLE IF NOT EXISTS egne_steder (
+	id        INTEGER PRIMARY KEY AUTOINCREMENT,
+	navn      TEXT NOT NULL,
+	lng       REAL NOT NULL,
+	lat       REAL NOT NULL,
+	opprettet TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );`;
-const BRUKERTABELLER = /\b(fangster|erfaringer|egne_soner|toppbesok|egne_turer|meta)\b/i;
+const BRUKERTABELLER = /\b(fangster|erfaringer|egne_soner|toppbesok|egne_turer|egne_steder|meta)\b/i;
 
 // Feil i SQLites hjelpe-workere håndteres av SQLite selv (den faller tilbake til
 // annen lagring). Ikke la dem boble opp til siden som «databasen feilet».
