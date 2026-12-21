@@ -327,6 +327,24 @@ export async function meldTur({ navn, punkter, linje, km }) {
 	}
 }
 
+/**
+ * Fjerner den delte kopien av en tur eieren har slettet hos seg (samme navn og linje). Bare fra
+ * eierens enhet. @returns {Promise<boolean>} true når serveren har svart at det er gjort.
+ */
+export async function slettDeltTur({ navn, linje }) {
+	if (!erEier()) return false;
+	try {
+		const { ok } = await api("/admin/slett-tur", {
+			method: "POST",
+			headers: { Authorization: `Bearer ${localStorage.getItem(EIER_NØKKEL).trim()}` },
+			body: JSON.stringify({ navn, linje }),
+		});
+		return ok;
+	} catch {
+		return false;
+	}
+}
+
 /** Godkjente turer fra brukerne: [{ id, navn, km, punkter, linje, dato }]. Tom liste uten nett. */
 export async function hentFellesTurer() {
 	try {

@@ -15,6 +15,10 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Fanen «Kart» i bunnmenyen er fjernet, siden fiskevalgene nå ligger under fiskeikonet. «Topper og
   topptelling» er flyttet øverst i turlista (turikonet). Den blå prikken som viser at et filter er
   på, står nå på fiskeikonet.
+- **2026.12.21** (v1.0.366):
+  Når appens eier sletter en av sine egne turer, forsvinner den delte kopien hos andre også (med en
+  gang, eller når telefonen får nett igjen). Før ble en slettet eller rettet tur stående to ganger i
+  turlista hos andre.
 
 - **2026.12.21** (v1.0.362):
   Kartet, 3D-terrenget, nattlyset og stiene til gåturen lastes raskere. Bildene hentes nå via appens
