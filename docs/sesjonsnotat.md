@@ -11,7 +11,7 @@ oppdatert.
 ## Start her neste sesjon: Oppsummering 2026-12-21 (stedsnavn på punktene i egne turer)
 
 **Claude: si dette til Hallgeir først, kort.** Punktene i «Lag egen tur» får navn fra Kartverkets
-stedsnavn (`public/stedsnavn.js`, v1.0.389; om den er live: se GitHub), og 3D viser turens navn og
+stedsnavn (`public/stedsnavn.js`, v1.0.400; om den er live: se GitHub), og 3D viser turens navn og
 stedsnavnene i stedet for «Gåtur» og «Punkt → Punkt». PR #127 (v1.0.388) er live: toppforslag, «Forleng
 eller endre turen», «Fly turen», knip-zoom, avstikker og «Fra meg» til en tur i 3D.
 
