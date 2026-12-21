@@ -10,6 +10,8 @@ brukerens enhet.
 - Status, hva som venter, lærdom og oppstartsprompt: [docs/sesjonsnotat.md](docs/sesjonsnotat.md). **Les først.**
 - Arkitektur, valg og kilder: [DESIGN.md](DESIGN.md). Les den før større endringer.
 - Hva appen er og hvordan man prøver den: [README.md](README.md).
+- Gjenbruk i en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md). Legger du til en ny
+  Karmøy-spesifikk konstant, datakilde eller hemmelighet, før den inn i sjekklista der.
 - Endringer: [CHANGELOG.md](CHANGELOG.md).
 - Planlagte forbedringer: [plans/](plans/README.md) – én fil per plan med statuslinje øverst.
 - Live: <https://karmoyfiske.hallgeirolsen.com>

@@ -27,4 +27,4 @@ Når en plan er gjennomført, settes status til FERDIG med versjon, og endringen
 | [Sjøfiske fra land: velg ferskvann eller sjø](sjofiske.md) | Pågår: plassene og tillegget ferdig (v1.0.187) |
 | [Felles artsmeldinger: arter brukerne får, synlige for alle](felles-artsmeldinger.md) | Ferdig (v1.0.306), med serverdel og eierens godkjenning |
 | [Serverdelen videre: fangstrapporter, varsler, rettinger, statistikk, synk](serverdel-videre.md) | Pågår: A–E og G gjort; F (Esri-ruter) venter på eierens valg, H synkronisering gjenstår |
-| Flere kommuner på Haugalandet | Flyttet til eget repo, [haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp) |
+| Flere kommuner på Haugalandet | Flyttet til eget repo, [haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp). Veiledning for ny kommune: [docs/ny-kommune.md](../docs/ny-kommune.md) |

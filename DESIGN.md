@@ -6,6 +6,7 @@ hvilke vann der grunneier må spørres. I tillegg har den en personlig fiskedagb
 fangster, bilder og erfaringer.
 
 Live: <https://karmoyfiske.hallgeirolsen.com>
+Sette opp appen for en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md).
 Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](plans/README.md).
 
 ---

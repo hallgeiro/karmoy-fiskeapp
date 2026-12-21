@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.389):
+  Ny veiledning for å sette opp appen for en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md).
+  Den samler datakildene med lisenser, skriptene som lager vann, sjøplasser, turer og topper,
+  oppsettet i Cloudflare (Worker, D1, mellomlagring, `ADMIN_NOKKEL`), godkjenningssiden og en
+  sjekkliste over alt som er laget for Karmøy. Ingenting i selve appen er endret.
+
 - **2026.12.21** (v1.0.384):
   «Lag egen tur» spør nå om du mente toppen når du trykker like ved en (innen ca. 250 meter):
   «Mente du toppen Søre Sålefjell, ca. 132 moh.? Gå til toppen». Trykker du på knappen, går turen

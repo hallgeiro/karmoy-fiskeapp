@@ -8,7 +8,23 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (egen tur til topp, «Fly turen», zoom)
+## Start her neste sesjon: Oppsummering 2026-12-21 (veiledning for ny kommune)
+
+**Bare dokumentasjon, ingen kode endret** (gren `claude/project-thread-97pw6q`, v1.0.389; PR-nummer og
+om den er slått sammen: se GitHub). Eieren 2026-12-21: «Håper at alt dette blir dokumentert skikkelig
+slik at det kan gjenbrukes i en eventuell annen kommune».
+- Ny fil [ny-kommune.md](ny-kommune.md): hva som er felles og hva som er Karmøy, kilder og lisenser,
+  skriptene bak hver datafil, sjekkliste over konstantene som må byttes, Cloudflare (Worker, D1,
+  hurtigbuffer, `ADMIN_NOKKEL`, Esri-nøklene), godkjenningssiden og erfaringene fra haugalandet-fiskeapp.
+- Lenket fra README, DESIGN og CLAUDE.md. Forslaget om én konfigurasjonsfil for kommunen står i
+  `plans/mindre.md`; det er ikke bestemt og ikke gjort.
+- **Ikke testet:** oppskriften er ikke prøvd fra start til slutt. Den er lest ut av koden (v1.0.388)
+  og notatene. Menynavnene i Cloudflare er sjekket mot Cloudflares dokumentasjon, ikke i panelet.
+  At andre kommuner har et stikart hos Norkart (`wms.gisline.no`), er en antakelse.
+- **Hold den ved like:** en ny Karmøy-spesifikk konstant, datakilde eller hemmelighet skal inn i
+  avsnitt 4, 6 eller 7 i veiledningen (regel lagt til øverst i CLAUDE.md).
+
+## Tidligere 2026-12-21: egen tur til topp, «Fly turen», zoom
 
 **Claude: si dette til Hallgeir først, kort.** Én pull request fra `claude/project-thread-a3y15c` samler
 fem ting (v1.0.384; om den er live: se GitHub): (1) «Lag egen tur» spør «Mente du toppen …? Gå til

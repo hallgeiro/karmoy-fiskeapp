@@ -37,3 +37,7 @@
   om lydkart: regn når varselet har regn, vind etter vindstyrken og bølgeskvulp nær vann og sjø
   (Web Audio, lydfiler med fri lisens, av/på-knapp). Ta opp igjen bare hvis eieren ber om det.
 - **Turer og topper:** flyttet til egen plan, [turer.md](turer.md).
+- **Én konfigurasjonsfil for kommunen (forslag 2026-12-21, ikke bestemt):** kommunenummer, område,
+  værpunkt, soner, kjøpesteder og kildelenker står i rundt 25 filer. Samles de i én fil som appen,
+  skriptene og Workeren leser, blir en ny kommune en ny konfigurasjon i stedet for en kopi av repoet.
+  Se [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 6 og 11. Gjøres når eieren vil ha en app til.
