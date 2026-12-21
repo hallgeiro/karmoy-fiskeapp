@@ -15,7 +15,7 @@ svarer 401 uten riktig nøkkel. Eieren har lagt inn `ADMIN_NOKKEL` (2026-12-21).
 eieren** at godkjenningssiden virker med nøkkelen. Byggesjekken «Workers Builds» feiler på alle
 grener (også før denne økta); bare main publiseres, og den gikk bra.
 
-**Gren `claude/project-thread-h36xe3`, v1.0.319 (PR #115):** fangstrapporter («Fått her siste 7 dager») og
+**Gren `claude/project-thread-h36xe3`, v1.0.323 (PR #115):** fangstrapporter («Fått her siste 7 dager») og
 varsler om forhold (`/api/naa`, `/api/varsel`), vist med en gang (eieren valgte det). Plan:
 `plans/serverdel-videre.md`; eieren vil ha alle delene (C–H) – C rettinger er neste. Testet: vitest 175,
 Playwright for deling, Chromium 390 px og bred lys mot `wrangler dev`. Ikke testet på telefon.
