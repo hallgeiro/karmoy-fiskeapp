@@ -16,6 +16,13 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   ikke lenger som oppgitt lengde) og Dueglåp 2,6 km rundtur.
 
   Lukker du en tur (× eller Esc), kommer du tilbake til turlista i stedet for helt ut til kartet.
+- **2026.12.21** (v1.0.333):
+  «Fly veien» og «Fly turen» går jevnt igjen. Forrige versjon lot kameraet vente underveis når
+  kartbildene ikke var lastet, men det skjer nesten hele tiden mens kameraet flyr, så turen gikk i rykk
+  og napp. Nå venter det bare før start, til kartet er klart der turen begynner.
+
+  Svingene i «Fly veien» og «Fly turen» er mykere: kameraet snur gradvis over noen hundre meter i
+  stedet for brått i ett steg.
 
 - **2026.12.21** (v1.0.329):
   Fangstrapporter og varsler om forhold. Avkrysningen i loggskjemaet heter nå «Del fangsten med andre»
