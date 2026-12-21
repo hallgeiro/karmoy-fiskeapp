@@ -247,6 +247,24 @@ export function hovedKurs(punkter, seFram, terskel) {
 }
 
 /**
+ * Gjør svingene i en kursliste (grader, én per punkt) myke: hver kurs blir gjennomsnittet av kursene
+ * `bredde` steg før og etter, så en sving fordeles jevnt over flere steg i stedet for å skje i ett
+ * (eieren 2026-12-21: «retningsendring … veldig brått»). Kursene «rulles ut» først, så et hopp fra
+ * 350° til 10° regnes som 20° og ikke 340°.
+ */
+export function mykKurs(kurs, bredde) {
+	const ut = [kurs[0]];
+	for (let i = 1; i < kurs.length; i++) ut.push(ut[i - 1] + (((kurs[i] - kurs[i - 1] + 540) % 360) - 180));
+	return ut.map((_, i) => {
+		const fra = Math.max(0, i - bredde);
+		const til = Math.min(ut.length - 1, i + bredde);
+		let sum = 0;
+		for (let j = fra; j <= til; j++) sum += ut[j];
+		return ((sum / (til - fra + 1)) % 360 + 360) % 360;
+	});
+}
+
+/**
  * Punkter med jevn avstand (`stegM` meter) langs en linje av [lng, lat], med første og siste
  * punkt. Brukes til «Fly veien», så kameraet beveger seg like fort langs hele veien.
  */
