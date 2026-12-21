@@ -11,7 +11,7 @@ oppdatert.
 ## Start her neste sesjon: Oppsummering 2026-12-21 (rettinger fra brukerne)
 
 **Live:** fangstrapporter og varsler (PR #115, v1.0.330). Godkjenningssiden virker (bekreftet av eieren).
-**Gren `claude/project-thread-h36xe3`, v331:** «Meld feil eller mangel» i infoboksen (`/api/retting`,
+**Gren `claude/project-thread-h36xe3`, v1.0.337 (PR #120):** «Meld feil eller mangel» i infoboksen (`/api/retting`,
 `/api/rettinger`), godkjenning på `/godkjenn.html`, boksen «Rettet av brukere». Testet: vitest 179,
 Playwright for deling, Chromium 390 px og bred lys. Ikke testet på telefon. Neste: D statistikk for
 eieren (plans/serverdel-videre.md).
@@ -28,7 +28,6 @@ varsler om forhold (`/api/naa`, `/api/varsel`), vist med en gang (eieren valgte 
 `plans/serverdel-videre.md`; eieren vil ha alle delene (C–H) – C rettinger er neste. Testet: vitest 175,
 Playwright for deling, Chromium 390 px og bred lys mot `wrangler dev`. Ikke testet på telefon.
 
-## Tidligere 2026-12-21: turlista
 ## Start her neste sesjon: Oppsummering 2026-12-21 (skarpt kart før «Fly veien»)
 
 **Claude: si dette til Hallgeir først, kort.** Eieren: «Fly veien» til Kalstø startet mens 3D-kartet var

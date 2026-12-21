@@ -4,11 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v331):
+- **2026.12.21** (v1.0.337):
   Meld feil eller mangel: nederst under «Info» for et vann eller en sjøplass kan du skrive hva som er
   feil eller mangler (navn, arter, parkering og adkomst, fiskekortsone eller annet). Appens eier leser
   og godkjenner rettingen før den vises for alle, i en egen boks merket «Rettet av brukere» ved siden
   av kommunens tekst. Ikke skriv navn eller telefonnummer.
+
 - **2026.12.21** (v1.0.333):
   «Fly veien» og «Fly turen» går jevnt igjen. Forrige versjon lot kameraet vente underveis når
   kartbildene ikke var lastet, men det skjer nesten hele tiden mens kameraet flyr, så turen gikk i rykk
