@@ -912,7 +912,8 @@ function stoppVeiFly({ framme = false } = {}) {
 	if (!flyrVeien()) return;
 	$("#fly-veien").setAttribute("aria-pressed", "false");
 	$("#fly-veien").textContent = "Fly veien";
-	veiPause = !framme && veiSted?.u > 0 ? { ...veiSted } : null;
+	// Også stoppet før kameraet rakk å flytte seg (mens kartet lastet): da fortsetter det fra starten
+	veiPause = !framme && veiSted ? { ...veiSted } : null;
 	veiSted = null;
 	veiRunde++;
 	cancelAnimationFrame(veiRaf);

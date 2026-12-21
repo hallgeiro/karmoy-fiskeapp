@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.21** (v1.0.454):
+  «Fortsett» i «Fly veien» står nå også i panelet når du stopper før kameraet har begynt å fly
+  (mens kartet lastes); da begynner den fra starten.
+
+  Nettlesertesten for «Fortsett» kunne feile på GitHubs maskiner fordi «Laster kartet …» varte kortere
+  enn testen rakk å se; nå huskes teksten fra start. Testene på GitHub får 30 minutter i stedet for
+  20, fordi 3D-testene uten skjermkort tok nesten hele tiden.
+
 - **2026.12.21** (v1.0.452):
   «Fly veien» i 3D henter nå kartbildene langs veien foran kameraet, så bakken er skarp når kameraet
   kommer dit. Før ba kartet om hvert bilde først i det det skulle vises, og i fart kom det for sent:
