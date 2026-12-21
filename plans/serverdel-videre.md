@@ -41,8 +41,12 @@ uten nett; alt her er tillegg.
 - Sletter eieren en egen tur, slettes den delte kopien også (`POST /api/admin/slett-tur`, kø uten nett).
   Appen har ingen redigering av turer; «rette» betyr å lage ny og slette den gamle.
 
-## E. Felles toppliste
-- Valgfritt: antall topper du har vært på, med et kallenavn du velger. Ingen posisjon.
+## E. Felles toppliste – GJORT
+- Valgfritt: antall topper du har vært på, med et kallenavn du velger. Ingen posisjon, og ikke hvilke
+  topper. I Min logg under topptellingen («Bli med på topplisten …»). Kallenavnet er fritekst og
+  godkjennes av eieren på godkjenningssiden («Kallenavn som venter»); tallet sendes på nytt når
+  topptellingen endres. Avmelding sletter raden på serveren. Tellingen er brukerens egen og sjekkes
+  ikke (står i appen).
 
 ## F. Esri-ruter via serveren
 - `POST /api/rute` henter ruta fra Esri med nøkkelen som hemmelighet i Cloudflare, så den ikke ligger

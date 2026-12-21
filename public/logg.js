@@ -6,7 +6,7 @@ import { bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { beregnMerker, målFremdrift, statistikk, årMedData, årsoppsummering } from "/merker.js";
 import { SJØ_ARTER, arterVedPlassen, underMinstemål } from "/sjofiske.js";
-import { meldArt, nyArtHer } from "/deling.js";
+import { hentToppliste, meldArt, meldAvToppliste, meldToppliste, nyArtHer, oppdaterToppliste, topplisteHtml } from "/deling.js";
 import { lastTopper, toppTelling } from "/topper.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
@@ -715,6 +715,40 @@ function topptellingHtml({ besøkt, totalt, liste }) {
 		}`;
 }
 
+/** Tegner «Felles toppliste» i Min logg på nytt (etter henting, påmelding eller avmelding). */
+function tegnToppliste() {
+	const el = $("#logg-content [data-toppliste]");
+	if (el && !el.querySelector("details[open]")) el.outerHTML = topplisteHtml(Number(el.dataset.toppliste));
+}
+
+document.addEventListener("click", async (e) => {
+	const med = e.target.closest("[data-toppliste-med]");
+	const av = e.target.closest("[data-toppliste-av]");
+	if (!med && !av) return;
+	const seksjon = (med ?? av).closest("[data-toppliste]");
+	const antall = Number(seksjon.dataset.toppliste);
+	let svar;
+	if (med) {
+		const navn = seksjon.querySelector("[name=kallenavn]").value.trim();
+		if (navn.length < 2) return ctx.toast("Skriv et kallenavn på minst to tegn.");
+		med.disabled = true;
+		svar = await meldToppliste({ navn, antall });
+		med.disabled = false;
+	} else {
+		// To trykk, så du ikke melder deg av ved et uhell
+		if (!av.dataset.bekreft) {
+			av.dataset.bekreft = "1";
+			av.textContent = "Trykk igjen for å melde deg av";
+			return;
+		}
+		svar = await meldAvToppliste();
+	}
+	ctx.toast(svar.melding);
+	if (!svar.ok) return;
+	await hentToppliste();
+	seksjon.outerHTML = topplisteHtml(antall);
+});
+
 export async function visMinLogg() {
 	const el = $("#logg-content");
 	const [fangster, erfaringer, toppbesøk, toppData] = await Promise.all([
@@ -803,7 +837,7 @@ export async function visMinLogg() {
 		<h3>Vann du har fisket i</h3>
 		<p class="vann-samling"><b>${stat.fiskedeVann}</b> av ${stat.antallVann} vann <span class="muted">· vises med lilla ring på kartet</span></p>
 		<div class="fremdrift" aria-hidden="true"><span style="width:${Math.round((stat.fiskedeVann / Math.max(1, stat.antallVann)) * 100)}%"></span></div>
-		${topptelling ? topptellingHtml(topptelling) : ""}
+		${topptelling ? topptellingHtml(topptelling) + topplisteHtml(topptelling.besøkt) : ""}
 		<h3>Merker <span class="muted">${antallMerker} av ${merker.length}</span></h3>
 		<ul class="merker">${merker
 			.map((m) => [m, feiring(m.id)])
@@ -852,6 +886,8 @@ export async function visMinLogg() {
 	visLagringsinfo($(".lagring-info", el));
 	visBackupStatus($(".backup-status", el));
 	visVarigLagring($(".varig-lagring", el));
+	// Topplisten kommer fra nettet: send tallet ditt om det er endret, og tegn lista når den er hentet
+	if (topptelling) oppdaterToppliste(topptelling.besøkt).then(hentToppliste).then((ny) => ny && tegnToppliste());
 }
 
 async function visBackupStatus(el) {

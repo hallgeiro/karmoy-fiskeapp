@@ -21,7 +21,16 @@ falske kartbilder). **Ikke testet:** telefon og iPad, mørkt tema bare gjennom P
 **Ikke bekreftet av eieren.** Hintet om flyfoto som sto nederst i tegnforklaringen, er fjernet (knappen
 har tittelen «Flyfoto»). Loggskjemaet viser fortsatt ferskvannene når ferskvannsfiske er av.
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (sletting av eierens delte turer)
+## Start her neste sesjon: Oppsummering 2026-12-21 (felles toppliste)
+
+**Live:** PR #125 (v1.0.367): sletting av eierens egen tur fjerner den delte kopien. Ikke bekreftet av
+eieren. **Denne grenen (v1.0.373):** E felles toppliste: `POST/GET /api/toppliste`, «Felles toppliste» i
+Min logg (`topplisteHtml` i `deling.js`, klikk i `logg.js`, `synkToppliste` i `app.js`), «Kallenavn som
+venter» på godkjenningssiden. Testet: vitest, Playwright (390 px lys og bred mørk). **Ikke testet på
+telefon.** Neste: F Esri-ruter via serveren (eieren må legge Esri-nøkkelen inn som hemmelighet), G vær
+og flo via serveren, H synkronisering til ny telefon.
+
+## Tidligere 2026-12-21: sletting av eierens delte turer
 
 **Live:** PR #120 (v1.0.351): rettinger, statistikk og eierens turer for alle. **Bekreftet:** eieren la
 inn nøkkelen på mobilen, og to turer kom inn som delt (sett i `/api/turer`). Eieren laget
