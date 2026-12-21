@@ -95,3 +95,74 @@ test("infoboksen viser varsler og fangstrapport, og forhold kan meldes", async (
 	await expect.poll(() => meldt.length).toBe(1);
 	expect(meldt[0].varsel).toEqual({ sted: AKSNES, stedsnavn: "Aksnesvatnet", type: "is" });
 });
+
+test("godkjente rettinger vises merket, og feil kan meldes fra infoboksen", async ({ page }) => {
+	await page.route("**/api/rettinger", (r) => r.fulfill({ json: { steder: { [AKSNES]: [{ id: 1, felt: "adkomst", tekst: "Bommen er stengt om vinteren.", dato: "2026-12-20" }] } } }));
+	await page.route("**/api/retting", (r) => {
+		meldt.push({ retting: r.request().postDataJSON() });
+		return r.fulfill({ status: 201, json: { ok: true, status: "venter" } });
+	});
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect.poll(() => page.evaluate(() => localStorage.getItem("fellesRettinger"))).toContain("Bommen");
+	await page.goto(`/#vann-${AKSNES}`);
+	await page.reload();
+	const blokk = page.locator("[data-rettinger]");
+	await expect(blokk.locator(".rettinger-boks")).toContainText("Parkering og adkomst: Bommen er stengt om vinteren.");
+	await expect(blokk.locator(".rettinger-boks")).toContainText("ikke kommunens opplysninger");
+	await blokk.locator("summary").click();
+	await blokk.locator("[name=retting_felt]").selectOption("arter");
+	await blokk.locator("[name=retting_tekst]").fill("Det er også gjedde her.");
+	await blokk.locator("[data-send-retting]").click();
+	await expect.poll(() => meldt.length).toBe(1);
+	expect(meldt[0].retting).toEqual({ sted: AKSNES, stedsnavn: "Aksnesvatnet", felt: "arter", tekst: "Det er også gjedde her." });
+});
+
+test("bruk telles uten personopplysninger, og ikke når nettleseren ber om å slippe sporing", async ({ page, context }) => {
+	const tellinger = [];
+	await context.route("**/api/telling", (r) => {
+		tellinger.push(JSON.parse(r.request().postData()));
+		return r.fulfill({ status: 201, json: { ok: true } });
+	});
+	await page.goto(`/#vann-${AKSNES}`);
+	await ventPåVann(page);
+	await expect.poll(() => tellinger.map((t) => t.hva)).toEqual(expect.arrayContaining(["start", "vann"]));
+	expect(tellinger.find((t) => t.hva === "vann").id).toBe(AKSNES);
+	expect(Object.keys(tellinger[0]).sort()).toEqual(["hva", "id"]);
+
+	const side = await context.newPage();
+	await side.addInitScript(() => Object.defineProperty(navigator, "globalPrivacyControl", { value: true }));
+	const før = tellinger.length;
+	await side.goto(`/#vann-${AKSNES}`);
+	await ventPåVann(side);
+	await side.waitForTimeout(500);
+	expect(tellinger.length).toBe(før);
+});
+
+test("på eierens enhet deles egne turer med alle uten godkjenning", async ({ page }) => {
+	const sendt = [];
+	await page.route("**/api/tur", (r) => {
+		sendt.push({ nøkkel: r.request().headers().authorization, tur: r.request().postDataJSON() });
+		return r.fulfill({ status: 201, json: { ok: true, id: 9, status: "godkjent" } });
+	});
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.evaluate(async (t) => {
+		const { run } = await import("/db.js");
+		await run("INSERT INTO egne_turer (navn, punkter, linje, km) VALUES (?, ?, ?, ?)", [t.navn, JSON.stringify(t.punkter), JSON.stringify(t.linje), t.km]);
+	}, { ...FELLES_TUR, navn: "Min runde" });
+	expect(sendt).toEqual([]); // ikke eier ennå
+	await page.evaluate(() => localStorage.setItem("godkjennNokkel", "hemmelig"));
+	await page.reload();
+	await ventPåVann(page);
+	await expect.poll(() => sendt.length).toBe(1);
+	expect(sendt[0].nøkkel).toBe("Bearer hemmelig");
+	expect(sendt[0].tur.navn).toBe("Min runde");
+	// Delt én gang: neste oppstart sender ikke turen igjen
+	await page.reload();
+	await ventPåVann(page);
+	await page.click("#turer-knapp");
+	await page.locator("[data-egen-tur]", { hasText: "Min runde" }).click();
+	await expect(page.locator("#sheet-content")).toContainText("Turen er delt med alle");
+	expect(sendt.length).toBe(1);
+});
