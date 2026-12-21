@@ -28,14 +28,19 @@ Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](pla
 
 ```
 Nettleser – kartet (index.html)
-├── app.js                 Oppstart, Leaflet-kartet, lagene, panelene og hendelsene
+├── app.js                 Oppstart, Leaflet-kartet, vannene, filtrene, infoboksen for vann og sjøplass, panelene
+├── turkart.js             Turene i kartet: turlista, åpne en tur, dine egne og delte turer
+├── egentur.js             «Lag egen tur» i kartet (flyten i gatur.js), egne navn på punkter (egne_steder)
+├── toppkart.js            Toppene i kartet, infoboksen for en topp og «Jeg har vært her»
+├── flytt.js               Knappene for backup, gjenoppretting og «Flytt til ny telefon» (dialogen)
 ├── infoboks.js            HTML for infoboksen til et vann og en sjøplass
 ├── tegnforklaring.js      Fiskepanelet (fiskeikonet): valgene, filtrene og artsmenyen
 ├── regler.js              «Regler & kort», kjøpesteder og grunneierlag
 ├── veivalg.js             Veien hit: rutevalg, «Annen rute», startsted (også i 3D)
 ├── rute.js, gangvei.js    Esri-ruter og gangvei utenom vann (Kartverkets kart)
+├── gatur.js, stedsnavn.js Gåtur fra A til B gjennom flere punkter (også i 3D); stedsnavn ved et punkt (SSR)
 ├── logg.js                Fangstlogg, erfaringer, Min logg, mål og merker
-├── backup.js              Backup og gjenoppretting (zip)
+├── backup.js, overforing.js  Backup og gjenoppretting (zip); kryptering og sending til ny telefon
 ├── merker.js, bilder.js   Statistikk og merker; bilder i OPFS
 ├── fisketider.js          Fisketider (huggtabell.js, astro.js, varsel.js, sesong.js)
 ├── sjofiske.js, tidevann.js, sjopynt.js   Sjøfiske fra land (tillegg)
@@ -45,7 +50,7 @@ Nettleser – kartet (index.html)
 ├── topper.js              Topper og topptelling (tillegg, også i 3D; besøk i tabellen toppbesok)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
 ├── kommune.js             Konfigurasjonen for kommunen: navn, område, soner, kjøpesteder, lenker (leses også av worker/ og scripts/)
-├── arter.js, felles.js, nokler.js
+├── arter.js, felles.js, nokler.js, sidezoom.js
 ├── db.js  ──postMessage──▶ db-worker.js
 │                            └── SQLite WASM (OPFS)  ← /data/seed.sql (vann)
 ├── sw.js                  Service worker (offline); /data/sjofiske.json, /data/turer.json, /data/topper.json

@@ -1,0 +1,60 @@
+# Gjennomgang av hele appen: det som gjenstår
+
+> **Status: PÅGÅR – 2026-12-21.** Eieren ba om en gjennomgang av frontend, backend og struktur og
+> valgte de tre første rådene («Ta de tre oppgavene du foreslår først»). Resten venter på at eieren
+> velger.
+
+Hele gjennomgangen med begrunnelser står i dokumentet «Gjennomgang av Karmøy Fiskevann: hva bør
+forbedres» (<https://claude.ai/artifact/BKSXTbQ66HiH6NyAmAwpoW>, eierens konto). Denne fila er
+gjøremålslista. Bokstavene er de samme som i dokumentet.
+
+## Gjort
+
+- [x] **T2. «Tester» i jobber side om side** (v1.0.469 og v1.0.471, PR 146 og 147). Fra 17–20
+      minutter til 9,5 med fire nettleserjobber; 3D ble så delt i to jobber per skjermstørrelse.
+- [x] **T1. Tester for backup, gjenoppretting og «Flytt til ny telefon» med hele loggen**
+      (v1.0.471, PR 147, `e2e/backup.e2e.mjs`). Ingen feil funnet i appen.
+- [x] **S1. `app.js` delt** (v1.0.473): `turkart.js`, `egentur.js`, `toppkart.js`, `flytt.js`.
+      1 985 → 1 105 linjer. Se [rydding.md](rydding.md), runde 2.
+
+## Gjenstår, i anbefalt rekkefølge
+
+- [ ] **B1. Opplasting til «Flytt til ny telefon» leses helt inn i minnet** (`worker/overforing.js`,
+      opptil 95 MB i en Worker med 128 MB). Send strømmen rett til R2 og sett en lavere grense. Må
+      prøves mot ekte R2 eller Miniflare.
+- [ ] **F1. `trim()` i `public/sw.js` lister alle lagrede kartbilder for hvert nytt bilde.** Rydd
+      høyst en gang i minuttet. Mål om det hjelper på 3D og «Fly veien».
+- [ ] **B3. Godkjenningssiden:** fartsgrense på feil nøkkel, Content-Security-Policy og
+      `X-Content-Type-Options` i `public/_headers`.
+- [ ] **B4 + F3. Nummererte endringer av databasene** (D1 og SQLite på enheten). Sonenavnene står
+      i en `CHECK` i `egne_soner` i `db-worker.js`, ikke bare i `kommune.js`.
+- [ ] **F2. Enhetstest som feiler når en fil mangler i `SHELL_FILES`.** `data/turforslag.json`
+      står ikke der i dag.
+- [ ] **F5. Feil på brukernes telefoner er usynlige.** Felles feilfanger, melding til brukeren og
+      en anonym telling («feil») på statistikksiden.
+- [ ] **B8. `not_found_handling: single-page-application`** gir forsiden med status 200 for filer
+      som mangler. Appen bruker bare `#`-adresser. Må prøves på den publiserte siden.
+- [ ] **D1. Sesjonsnotatet er nær 1 000 linjer** med 17 «Start her neste sesjon». Behold den
+      nyeste og flytt resten til `docs/arkiv/`.
+
+## Kan vente
+
+- [ ] B2. Adressen til overføringen er ett SHA-256 av koden; lag den med PBKDF2 som nøkkelen.
+- [ ] B5. `artsmeldinger` slettes aldri; `/api/turer` sender alle linjene i ett svar.
+- [ ] B6. Minst fire kall til serveren ved oppstart; tellingen kjører fire databasesetninger.
+- [ ] B7. `VARSELTYPER`, `RETTINGSFELT` og artslistene står tre steder.
+- [ ] B9. Eieren får ikke beskjed når noe venter på godkjenning.
+- [ ] F4. 3D leser vannene fra `seed.sql`, ikke fra databasen (står også i [todo.md](todo.md)).
+- [ ] F6. Tilgjengelighet: `aria-live` på hele infoboksen, lite fokusflytting, nettleserens dialoger.
+- [ ] F7. Delte turer vises ikke uten nett.
+- [ ] F8. Oppstarten gjør flere ting etter hverandre som kunne gått samtidig.
+- [ ] S2. Kartet og 3D har hver sin utgave av turer, topper, gåtur og ringer.
+- [ ] S3. `worker/index.js` (716 linjer) kan deles etter område.
+- [ ] S4. Valg for eieren: én kodebase for flere kommuner, eller la Haugalandet-appen ligge.
+- [ ] S5. `typescript` og `vite` i `package.json` brukes ikke direkte; `npm audit` melder tre
+      alvorlige i `wrangler`/`miniflare` (bare utviklingsverktøy).
+- [ ] S6. Minst 100 gamle grener på GitHub; PR 10 åpen siden 24.11.
+- [ ] T3. Worker-testene kjører mot en etterligning av D1 (ekte SQLite), ikke Miniflare.
+- [ ] T4. Ingen automatisk sjekk etter publisering.
+- [ ] T5. Leaflet og JSZip i `public/vendor/` mangler versjonsfil og `vendor:`-skript.
+- [ ] D2. DESIGN.md manglet fire filer (rettet i v1.0.473). D3. Tre lister over det som gjenstår.
