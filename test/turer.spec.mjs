@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TUR_FARGE, TUR_UTEN_NAVN_FARGE, navngitteRuter, ruteDeler, ruteFakta, ruteLinje, ruteNr, turFarge, turlisteHtml, turNavn } from "../public/turer.js";
+import { TUR_FARGE, TUR_UTEN_NAVN_FARGE, forslagFakta, navngitteRuter, ruteDeler, ruteFakta, ruteLinje, ruteNr, turFarge, turlisteHtml, turNavn } from "../public/turer.js";
 
 /** Tre biter av en rundtur, lagret i tilfeldig rekkefølge og retning, og én bit uten navn. */
 const DATA = {
@@ -70,5 +70,22 @@ describe("turlista og valgt rute", () => {
 		expect(html).toContain("&lt;b&gt;Min&lt;/b&gt;");
 		expect(html).toContain('data-tur-rute="1"');
 		expect(turlisteHtml(null, [])).toContain("Ingen ennå");
+	});
+});
+
+describe("turforslag", () => {
+	const punkt = (navn) => ({ navn, lng: 5, lat: 59 });
+	it("sier om turen er én vei eller rundtur, og hva kilden oppgir", () => {
+		expect(forslagFakta({ km: 6, oppgitt: { km: 6.1, tur_retur: false }, punkter: [punkt("Vea"), punkt("Martasetrå")] })).toBe("Ca. 6 km én vei · oppgitt 6,1 km");
+		expect(forslagFakta({ km: 2.5, oppgitt: { km: 6.3, tur_retur: true }, punkter: [punkt("A"), punkt("B")] })).toBe("Ca. 2,5 km én vei · oppgitt 6,3 km tur/retur");
+		expect(forslagFakta({ km: 3, oppgitt: null, punkter: [punkt("A"), punkt("B"), punkt("A")] })).toBe("Ca. 3 km rundtur");
+	});
+
+	it("står mellom dine turer og Kartverkets i lista", () => {
+		const html = turlisteHtml(DELT, [], { turer: [{ id: "x-y", navn: "Til Y", km: 1, oppgitt: null, punkter: [punkt("X"), punkt("Y")] }] });
+		expect(html.indexOf("Mine turer")).toBeLessThan(html.indexOf("Turforslag"));
+		expect(html.indexOf("Turforslag")).toBeLessThan(html.indexOf("Merkede turer"));
+		expect(html).toContain('data-forslag="x-y"');
+		expect(turlisteHtml(DELT, [], null)).not.toContain("Turforslag");
 	});
 });

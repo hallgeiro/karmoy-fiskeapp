@@ -8,7 +8,30 @@ Reglene for dette notatet står i [../CLAUDE.md](../CLAUDE.md): skriv «Oppsumme
 under «Start her neste sesjon» ved hver pause og slutt på økta, og hold oppstartsprompten nederst
 oppdatert.
 
-## Start her neste sesjon: Oppsummering 2026-12-21 (serverdel for arter og turer)
+## Start her neste sesjon: Oppsummering 2026-12-21 (turlista)
+
+**Claude: si dette til Hallgeir først, kort.** Turstidelen er ryddet: kartet viser ingen turer før du
+velger en i turlista, og en gåtur kan lagres som din egen tur. Tre turforslag (DNT-turer) er regnet
+ut av appen fra Kartverkets stedsnavn og stier.
+
+**Live:** turliste, bare valgt tur i kartet og 3D, kortere infoboks, Mine turer (PR #111, v1.0.298).
+Turforslagene (5 turer) og mobilplassering: PR #112. **Ikke bekreftet av eieren.**
+**Ikke testet:** iPad og ekte telefon. Testet: vitest (157), Playwright, Chromium 390 px og bred, lys.
+
+**Eierens valg 2026-12-21:** «Ta bort de turene som ligger på kartet, turer må velges før de viser.»
+Karmøymarsjen: «Vent». Turer for alle er laget av en annen økt (del D i plans/turliste.md, v1.0.306). Komoot og DNT: bare lenker; sporene kopieres ikke. Rutene har nå én farge (snudd fra
+18.12, siden bare én tur vises om gangen).
+
+**Neste steg:** «Lag tur fra beskrivelse» (del C i plans/turliste.md): stedsnavn i rekkefølge → SSR →
+gåtur → lagre. Endre navn på egne turer. Flere turforslag når start/mål finnes i SSR.
+
+**Lærdom:** Infoboksen på mobil ligger over menyen nederst, og kartet går under begge: regn
+`flyToBounds`-padding fra `sheet.offsetTop`, ikke `offsetHeight` (og ikke `getBoundingClientRect`,
+som er forskjøvet av slide-up-animasjonen). Stedsnavn av typen «… i sjø» kan ikke brukes som mål i
+gangveien (finner ikke land). komoot.com og dnt.no er stengt fra skyøkta; den innebygde nettleseren
+på eierens maskin kunne lese dnt.no. Leaflet-linjer med kant: tegn alle kantene før fargen, ellers
+blir lange turer stiplet der bitene møtes.
+## Oppsummering 2026-12-21 (serverdel for arter og turer)
 
 **Claude: si dette til Hallgeir først, kort.** Appen har fått sin første serverdel (Cloudflare Worker +
 D1): brukerne kan dele nye arter på et sted og egne turer, og eieren godkjenner på `/godkjenn.html`.
@@ -38,7 +61,7 @@ Andre ideer eieren har fått forklart: synkronisering av logg og turer med kode,
 **Lærdom:** `.bryter` har `display: flex`, så `hidden` må overstyres (`.del-art[hidden]`). Vann-id-er er
 `s123…` og to `k3-…` (seed.sql), sjøplasser `sjo-N`. Shallow clone gir feil commit-tall; kjør
 `git fetch --unshallow` før versjonen i CHANGELOG.
-## Start her neste sesjon: Oppsummering 2026-12-21 (sjøarter i artsmenyen)
+## Oppsummering 2026-12-21 (sjøarter i artsmenyen)
 
 **Claude: si dette til Hallgeir først, kort.** Eieren: «Saltvannsartene viser ikke i kartfanen når jeg
 velger sjøfiske». Artsmenyen («Fiskearter» i Kart/Tegnforklaring) hadde bare ferskvannsarter. Nå får
@@ -613,6 +636,10 @@ Lim inn dette i en ny økt:
 > live, hva som venter på meg og hva du foreslår som neste steg. Følg arbeidsmåten i `CLAUDE.md`.
 > Animasjoner og fisketegninger: `public/arter.js` (tegninger og `ANIMASJON`), `public/ringer.js`
 > (ringer og fiskevak), `public/sjopynt.js` (måker og solglitter), `public/logg.js` (håv, merker,
+> rekord) og fiske-delen av `public/style.css`. Turer og topper: `public/turer.js` (turlista),
+> «Turer» i `public/app.js`, `public/gatur.js`, `public/gangvei.js`, `public/topper.js` og
+> `scripts/regn-turforslag.mjs`. Planer som venter: `plans/turliste.md` (C: tur fra beskrivelse),
+> `plans/felles-artsmeldinger.md` og nr. 5–6 i `plans/mindre.md`.
 > rekord) og fiske-delen av `public/style.css`. Turer og topper: `public/turer.js`, `public/gatur.js`,
 > `public/gangvei.js`, `public/topper.js` (plans/turer.md er ferdig). Planer som venter:
 > nr. 5–6 i `plans/mindre.md`. Serverdelen (deling av arter og turer, eierens godkjenning):
