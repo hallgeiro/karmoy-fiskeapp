@@ -1,0 +1,31 @@
+{
+	"hentet": "2026-12-22",
+	"kilde": "https://www.frivest.no/lokalt/haugesund",
+	"områder": [
+		{
+			"id": "fr-eivindsvatnet",
+			"navn": "Eivindsvatnet",
+			"lat": 59.4190483,
+			"lng": 5.301085,
+			"lenke": "https://www.frivest.no/lokalt/haugesund/eivindsvatnet",
+			"nevnerFiske": true
+		},
+		{
+			"id": "fr-kvalsvik",
+			"navn": "Kvalsvik",
+			"lat": 59.435049,
+			"lng": 5.2432067,
+			"lenke": "https://www.frivest.no/lokalt/haugesund/kvalsvik"
+		},
+		{
+			"id": "fr-lotestranda",
+			"navn": "Lotestranda",
+			"lat": 59.4405859,
+			"lng": 5.0893158,
+			"lenke": "https://www.frivest.no/lokalt/haugesund/lotestranda"
+		}
+	],
+	"utenPosisjon": [
+		"Vibrandsøy"
+	]
+}

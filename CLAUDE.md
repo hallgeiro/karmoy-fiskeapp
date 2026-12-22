@@ -37,6 +37,7 @@ npm run vann:hent      # hent vann (Overpass → SSR) og arter (GBIF) → public
 npm run sjo:hent       # sjøfiskeplassene fra kommunens fiskekart (Python, pdfplumber) → public/data/karmoy/sjofiske.json
 npm run tur:hent       # turstiene fra Kartverkets turrutebase (WFS) → public/data/<kommune>/turer.json
 npm run topp:hent      # toppene fra Kartverkets stedsnavn og høydedata → public/data/<kommune>/topper.json
+npm run friluft:hent   # friluftsområdene fra Friluftsrådet Vest (kommunene med FRILUFT_SIDE) → public/data/<kommune>/friluft.json
 npm run sok:lag        # søkeregisteret for hver klar kommune (etter vann:hent og topp:hent) → public/data/<kommune>/sok.json
 npm run turforslag:regn # turforslagene: stedsnavn (SSR) + gangvei (krever npm run dev) → public/data/karmoy/turforslag.json
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)
@@ -158,8 +159,9 @@ publiserer aldri med `npm run deploy`. Foreslå det heller ikke.
    (build: `node scripts/versjon.mjs`, deploy: `npx wrangler deploy`).
 6. Etter sammenslåing: GitHub-sjekken **«Publisert og svarer»** på commiten i `main`
    (`.github/workflows/etter-publisering.yml`, `scripts/sjekk-publisert.mjs`) venter til den nye
-   versjonen er ute og spør forsiden, serveren og et kartbilde. Grønn = versjonen er ute og svarer;
-   rød = se loggen og si fra til eieren. Sjekken ser ikke på det du endret: sjekk en endret fil selv
+   versjonen er ute og spør forsiden, serveren og et kartbilde. En spørring som feiler, prøves på nytt
+   i inntil to minutter, fordi Cloudflare legger versjonen ut litt etter litt. Grønn = versjonen er
+   ute og svarer; rød = se loggen og si fra til eieren. Sjekken ser ikke på det du endret: sjekk en endret fil selv
    på <https://karmoyfiske.hallgeirolsen.com> med `?sjekk=<tall>` bak adressen for å komme
    rundt hurtigbufring. Byggestatus står i GitHub-sjekken «Workers Builds». Be eieren laste
    appen på nytt (PWA-en må lukkes helt på mobil).

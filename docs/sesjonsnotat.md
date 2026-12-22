@@ -33,7 +33,7 @@ flyttet til arkivet her).
   Tysvær. Alt vises, ruta kommer fra Esri, og kameraet flyr. Høydene stemmer (Helgedalsnuten 1440 moh.
   i Etne, Høgenut 966 moh. i Vindafjord). På Utsira fløy kameraet hele veien fram og gikk over i «Fly
   rundt». En gåtur fra Helgedalsnuten ned til Svartavatnet (430 m ned) ble fløyet lokalt uten feil.
-- **Rettet (v1.0.597; om den er live: se GitHub):** flyfotoet i 3D hadde `maxzoom: 19`, men Esri
+- **Rettet (v1.0.608; om den er live: se GitHub):** flyfotoet i 3D hadde `maxzoom: 19`, men Esri
   svarer 404 på nivå 19 på alle 30 stedene som ble prøvd i de åtte kommunene (også Karmøy), så
   kartet ble uklart med «Noen kartbilder lastes ikke» ved full zoom. Nå `FLYFOTO_MAKS_ZOOM = 18`.
   `fitBounds` for turer, gåturer og veien stopper på zoom 16 (`HELE_RUTA_MAKS_ZOOM`); stibit 0 i
@@ -48,7 +48,33 @@ flyttet til arkivet her).
   rutenøkkelen er låst til adressen. `tilstand.kart` nås med `import("/3d-felles.js")` i siden.
   Lokalt gir `npx wrangler dev` ekte kartbilder (`/fliser/`); testserveren har dem ikke.
 
+## Fra en parallell tråd 2026-12-22: sjekken «Publisert og svarer» ble rød uten grunn
+
+Laget i tråden «Rett sjekken etter publisering» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Gjort (v1.0.598; om den er live: se GitHub):** `scripts/sjekk-publisert.mjs` venter til den nye
+  versjonen er sett tre ganger på rad, og prøver en spørring som feiler, på nytt hvert tiende sekund
+  i inntil to minutter. Loggen viser hva som ble prøvd på nytt («etter N forsøk»).
+- **Årsaken, lest i loggene:** etter PR 168 var `versjon.json` ny mens `/` og `/kommuner.js` var
+  gamle; etter PR 172 ga `/data/etne/seed.sql` 404 i samme sekund som versjonen kom ut. Begge ble
+  grønne ved ny kjøring uten endringer.
+- **Testet:** `npx vitest run` (nye tester for begge tilfellene og for en fil som faktisk mangler),
+  og skriptet kjørt mot den publiserte appen med `--uten-versjon`.
+- **Ikke testet:** en ekte utrulling der serverne er uenige; det viser seg først ved de neste
+  sammenslåingene. Playwright er ikke kjørt lokalt (ingenting i `public/` er endret); den går i
+  «Tester» på pull requesten.
+- **Lærdom:** `versjon.json` med ny versjon betyr ikke at alle filene er ute på alle serverne. En
+  sjekk rett etter publisering må tåle noen sekunder med blandede svar.
+
 ## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
+
+- **Friluftsområder (v1.0.605; om den er live: se GitHub):** eieren spurte om sjøfiske utenfor
+  Karmøy. Ingen liste over sjøfiskeplasser ble funnet, og eieren valgte å vise Friluftsrådet Vests
+  områder som friluftsområder og å spørre Friluftsrådet om mer. 27 områder i seks kommuner
+  (`npm run friluft:hent`, `FRILUFT_SIDE`). Testet med vitest og Playwright og sett på i Chromium
+  (390 px lyst, 1280 px mørkt). **Ikke testet:** telefon. **Ikke bekreftet av eieren.** Det som
+  gjenstår, står i [../plans/README.md](../plans/README.md).
 
 Laget i tråden «Legg inn Vindafjord, Etne og Tysvær» mens andre tråder tok Haugesund, Sveio og
 Utsira og søk på tvers (derfor ikke en full oppsummering, og ingenting er flyttet til arkivet her).
@@ -61,8 +87,8 @@ Utsira og søk på tvers (derfor ikke en full oppsummering, og ingenting er flyt
   Privatpersonene sidene oppgir som selgere, er ikke med. Det som gjenstår, står i
   [../plans/README.md](../plans/README.md).
 - **Testet lokalt:** vitest og Playwright (mobil lys, bred mørk), skjermbilder i lyst tema med
-  Kartverkets kart på 390 px og bred skjerm, uten feil i konsollen. **Ikke testet:** telefon, 3D i
-  de tre kommunene. **Ikke bekreftet av eieren:** noe av dette.
+  Kartverkets kart på 390 px og bred skjerm, uten feil i konsollen. **Bekreftet av eieren 2026-12-22
+  (v1.0.594, PR 172):** «Ser veldig bra ut på mobil». **Ikke testet:** 3D i de tre kommunene.
 - **Lærdom:** står i [ny-kommune.md](ny-kommune.md), avsnitt 10 («Erfaringer fra Vindafjord, Etne
   og Tysvær»).
 ## Fra en parallell tråd 2026-12-22: kildeteksten i 3D starter lukket

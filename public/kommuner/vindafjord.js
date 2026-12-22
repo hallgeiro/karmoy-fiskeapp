@@ -139,6 +139,9 @@ export const STIKART_WMS = null;
 /** Appen har ingen kilde for sjøfiskeplasser i Vindafjord. */
 export const SJØFISKE = false;
 
+/** Friluftsrådet Vests side med de offentlige friluftsområdene i kommunen (kilden til friluft.json), eller null. */
+export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/vindafjord";
+
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Turforslag på UT.no", kort: "UT.no", lenke: KILDER.utno }];
 

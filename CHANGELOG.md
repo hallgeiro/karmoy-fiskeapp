@@ -4,13 +4,31 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.597):
+- **2026.12.22** (v1.0.608):
   **3D er prøvd i de sju nye kommunene, og tre feil er rettet.** Vann, topper, merkede turer og «Fly
   veien» virker i Bokn, Haugesund, Sveio, Utsira, Vindafjord, Etne og Tysvær, også høyt til fjells.
   Flyfotoet i 3D ble uklart med meldingen «Noen kartbilder lastes ikke» når du zoomet helt inn:
   kartet ba om et nivå Esri ikke har. Nå forstørres det dypeste nivået som finnes, som i det vanlige
   kartet. En kort stibit (noen titalls meter) åpnes ikke lenger helt innpå, så du ser hvor den
   ligger. På Utsira åpner 3D nær nok til at øya fyller skjermen i stedet for å være en prikk i havet.
+
+- **2026.12.22** (v1.0.605):
+  **Friluftsområder i kartet** i Bokn, Haugesund, Sveio, Tysvær, Vindafjord og Etne: 27 offentlige
+  områder som Friluftsrådet Vest forvalter, som rosa firkanter. Trykk på en for navnet og lenke til
+  Friluftsrådets side om området. De kan slås av under fiskeikonet. Appen har ikke funnet noen liste
+  over sjøfiskeplasser i disse kommunene, så områdene er ikke merket som fiskeplasser: de er steder
+  der alle kan komme til sjøen eller vannet. Merket står der Friluftsrådets veibeskrivelse ender,
+  ofte ved parkeringen. 16 områder uten veibeskrivelse, mest holmer, vises ikke. «Regler & kort»
+  forklarer merket og viser minstemålene i sjøen.
+
+  Bare dokumentasjon: eieren har sett på Vindafjord, Etne og Tysvær på mobil, og notatene sier det.
+
+- **2026.12.22** (v1.0.598):
+  **Sjekken «Publisert og svarer» blir ikke lenger rød uten grunn.** Ingenting er endret i appen.
+  Sjekken ble rød to ganger 22.12. (etter PR 168 og PR 172) fordi den spurte mens Cloudflare ennå
+  la ut den nye versjonen: noen servere svarte med nye filer og andre med gamle. Nå venter den til
+  den nye versjonen er sett tre ganger på rad, og en spørring som feiler, prøves på nytt hvert tiende
+  sekund i inntil to minutter. Mangler en fil fortsatt da, blir sjekken rød som før.
 
 - **2026.12.22** (v1.0.595):
   Appen kobles til den nye adressen **turogfisk.no**. Den gamle adressen virker som før, og loggen

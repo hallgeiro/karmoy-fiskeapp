@@ -1,0 +1,45 @@
+{
+	"hentet": "2026-12-22",
+	"kilde": "https://www.frivest.no/lokalt/etne",
+	"områder": [
+		{
+			"id": "fr-honsvika",
+			"navn": "Honsvika",
+			"lat": 59.6575622,
+			"lng": 5.9080205,
+			"lenke": "https://www.frivest.no/lokalt/etne/honsvika"
+		},
+		{
+			"id": "fr-marlhus",
+			"navn": "Marlhus",
+			"lat": 59.8210061,
+			"lng": 6.2360285,
+			"lenke": "https://www.frivest.no/lokalt/etne/marlhus"
+		},
+		{
+			"id": "fr-osnes",
+			"navn": "Osnes",
+			"lat": 59.649985,
+			"lng": 5.900684,
+			"lenke": "https://www.frivest.no/lokalt/etne/osnes",
+			"nevnerFiske": true
+		},
+		{
+			"id": "fr-peparen",
+			"navn": "Peparen",
+			"lat": 59.7335648,
+			"lng": 5.9300942,
+			"lenke": "https://www.frivest.no/lokalt/etne/peparen"
+		},
+		{
+			"id": "fr-sandvik",
+			"navn": "Sandvik",
+			"lat": 59.6879367,
+			"lng": 5.8016236,
+			"lenke": "https://www.frivest.no/lokalt/etne/sandvik"
+		}
+	],
+	"utenPosisjon": [
+		"Taraldsøya"
+	]
+}

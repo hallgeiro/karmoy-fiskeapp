@@ -25,9 +25,16 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       [docs/domene.md](../docs/domene.md). **Ikke avklart:** hvilket domene som blir hovedadressen.
 - [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`,
       `regn-turforslag.mjs` og `worker/fliser.js` er skrevet for Karmøy.
-- [ ] **«Publisert og svarer» kan spørre for tidlig:** etter PR 168 var `versjon.json` ny mens
-      forsiden og `/kommuner.js` fortsatt var gamle i noen sekunder, så sjekken ble rød og grønn ved
-      ny kjøring. Kan løses ved at `sjekk-publisert.mjs` prøver en gang til etter en kort pause.
+      **Sjøfiske, lett etter 2026-12-22:** ingen av de sju andre kommunene har et fiskekart som Karmøys
+      (søk). Kartverkets «Tilgjengelighet» (WFS, `FriluftFiskeplassBrygge`) har ingen plasser i disse
+      kommunene utenom én brygge i Vindafjord. Friluftsrådet Vest (frivest.no) har 43 områdesider med
+      koordinater for kommunene; bare Osnes i Etne nevner stangfiske. Fiskebrosjyren deres fra 2013 er
+      fjernet fra nettstedet og ikke lest. **Gjort (v1.0.605):** de 27 områdene med veibeskrivelse
+      vises som «Friluftsområder» i seks kommuner, ikke som fiskeplasser. **Gjenstår:** eieren spør
+      Friluftsrådet Vest om brosjyren eller en liste over sjøfiskeplasser (utkast til e-post er laget
+      i tråden), og om teksten deres kan brukes. 16 områder uten veibeskrivelse (mest holmer) vises
+      ikke: de står i `utenPosisjon` i `friluft.json`. Karmøy (8 områder hos Friluftsrådet) og Utsira
+      (ingen) har ikke laget. Områdene er ikke med i søket og ikke i 3D. Ikke prøvd på telefon.
 - [ ] **«Finn kommunen der jeg er»** (v1.0.557) og **søket i alle kommunene** (v1.0.578) er ikke
       prøvd på en ekte telefon. Søket dekker vann og topper, ikke turer og sjøfiskeplasser.
 - [ ] **Etne: hvilke vann hører til Sørfjellet og Midtre Etnefjell?** Kildene (v1.0.593) sier at
@@ -40,13 +47,14 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 - [ ] **Tysvær har ingen kilde for fiskekort:** alle vann står som «kontakt grunneier». Et spørsmål
       til kommunen, slik det ble gjort for Bokn, er raskeste vei. Vigdarvatnet (delvis i Tysvær ifølge
       Inatur) vises ikke på Tysvær-kartet, fordi Kartverket fører det under Sveio og Haugesund.
-- [ ] **Vindafjord, Etne og Tysvær er ikke prøvd på telefon.** 3D er prøvd i Chromium uten
-      skjermkort (v1.0.597), ikke på telefon. Kartet
+- [ ] **Vindafjord, Etne og Tysvær:** eieren har sett på de tre kommunene på mobil 2026-12-22
+      («Ser veldig bra ut på mobil»). 3D er prøvd i Chromium uten skjermkort (v1.0.608), ikke på
+      telefon. Kartet
       åpner med hele kommunen, som er smått på mobil i de store kommunene; et tettere startutsnitt
       (kommunesenteret) kan vurderes. `HAUG_MAKS` (50 hauger) og utvalget av topper er valgt for
       Karmøy: Vindafjord får 590 topper og Tysvær 567, mest åser.
 - [ ] **Kommunevalget er ikke prøvd på en ekte telefon**, og 3D i de sju nye kommunene heller ikke
-      (prøvd i Chromium uten skjermkort, v1.0.597).
+      (prøvd i Chromium uten skjermkort, v1.0.608).
 - [ ] **Veien til et vann på en øy uten bilvei** (Røvær i Haugesund, og Utsira fra fastlandet): Esri
       stopper ved nærmeste bilvei på en annen øy, og appen viser resten som «rett linje over vann –
       gå rundt» med gangtid (Kalvatjørn på Røvær: 5,1 km over sjøen, «1 t 30 min å gå»). Teksten er

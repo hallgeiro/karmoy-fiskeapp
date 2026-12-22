@@ -74,6 +74,9 @@ export const STIKART_WMS = null;
 /** Appen har ingen kilde for sjøfiskeplasser på Utsira. */
 export const SJØFISKE = false;
 
+/** Friluftsrådet Vest har ingen områdesider for Utsira (sett 2026-12-22). */
+export const FRILUFT_SIDE = null;
+
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Utsira kommune", kort: "kommunens nettsted", lenke: UTSIRA_KOMMUNE }];
 

@@ -97,6 +97,9 @@ export const STIKART_WMS = null;
 /** Appen har ingen kilde for sjøfiskeplasser i Haugesund. */
 export const SJØFISKE = false;
 
+/** Friluftsrådet Vests side med de offentlige friluftsområdene i kommunen (kilden til friluft.json), eller null. */
+export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/haugesund";
+
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Kommunen: Tur og friluftsliv", kort: "kommunens side om tur og friluftsliv", lenke: KILDER.utPåTur }];
 

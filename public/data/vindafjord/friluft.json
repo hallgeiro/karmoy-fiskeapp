@@ -1,0 +1,67 @@
+{
+	"hentet": "2026-12-22",
+	"kilde": "https://www.frivest.no/lokalt/vindafjord",
+	"områder": [
+		{
+			"id": "fr-gardavika",
+			"navn": "Gardavika",
+			"lat": 59.667637,
+			"lng": 5.5757562,
+			"lenke": "https://www.frivest.no/lokalt/vindafjord/gardavika"
+		},
+		{
+			"id": "fr-kvaloy",
+			"navn": "Kvaløy",
+			"lat": 59.4770394,
+			"lng": 6.0357559,
+			"lenke": "https://www.frivest.no/lokalt/vindafjord/kvaloy"
+		},
+		{
+			"id": "fr-lie",
+			"navn": "Lie",
+			"lat": 59.4748197,
+			"lng": 5.5408226,
+			"lenke": "https://www.frivest.no/lokalt/vindafjord/lie"
+		},
+		{
+			"id": "fr-likvika",
+			"navn": "Likvika",
+			"lat": 59.4996233,
+			"lng": 5.595089,
+			"lenke": "https://www.frivest.no/lokalt/vindafjord/likvika"
+		},
+		{
+			"id": "fr-olalia",
+			"navn": "Olalia",
+			"lat": 59.6097102,
+			"lng": 5.8798389,
+			"lenke": "https://www.frivest.no/lokalt/vindafjord/olalia"
+		},
+		{
+			"id": "fr-otertong",
+			"navn": "Otertong",
+			"lat": 59.488607,
+			"lng": 5.6222809,
+			"lenke": "https://www.frivest.no/lokalt/vindafjord/otertong"
+		},
+		{
+			"id": "fr-skjeljavika",
+			"navn": "Skjeljavika",
+			"lat": 59.5711538,
+			"lng": 5.5681703,
+			"lenke": "https://www.frivest.no/lokalt/vindafjord/skjeljavika"
+		},
+		{
+			"id": "fr-vedvika",
+			"navn": "Vedvika",
+			"lat": 59.6699819,
+			"lng": 5.6295012,
+			"lenke": "https://www.frivest.no/lokalt/vindafjord/vedvika"
+		}
+	],
+	"utenPosisjon": [
+		"Eikås",
+		"Glopsøya",
+		"Romsa"
+	]
+}

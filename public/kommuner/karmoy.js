@@ -148,6 +148,9 @@ export const STIKART_WMS = { adresse: "https://wms.gisline.no/wms-Karmoy", lag: 
 /** Om kommunen har sjøfiskeplasser (public/data/<id>/sjofiske.json). Uten vises ikke valget «Sjøfiske fra land». */
 export const SJØFISKE = true;
 
+/** Karmøy viser kommunens sjøfiskeplasser; Friluftsrådet Vests områder er ikke lagt inn her. */
+export const FRILUFT_SIDE = null;
+
 /** Lenkene under turlista, i rekkefølge. Bare lenker; ingen spor kopieres. */
 export const TURLENKER = [
 	{ navn: "Kommunens turkart", kort: "kommunens turkart", lenke: KILDER.kommunekart },
