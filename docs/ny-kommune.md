@@ -113,6 +113,7 @@ Tabellen under sier hva som følger med til en ny kommune.
 | Kommunens tur- og fiskekart (PDF) og nettside | Godkjente vann, soner, forbud, adkomst, kjøpesteder, sjøplasser | Kommunens publikasjon | **Karmøy.** Finn kommunens egen kilde |
 | Kommunens stikart, WMS `wms.gisline.no/wms-Karmoy`, laget «Turstier» | Gåturen leser stiene | Eieren 2026-12-18: «Kommunens turkart kan brukes» | **Karmøy.** Se under |
 | DNT Haugesund Turistforening, Komoot, eierens liste | Navn og steder i turforslagene | Bare navn og steder brukes; spor kopieres ikke | **Karmøy, Haugesund og Sveio.** Ny liste |
+| Kommunens turside og turkart, WMS `wms.gisline.no/wms-vindafjord` (Norkart GISLINE) | Kommunens turer i turlista: fakta fra siden, traseen lest ut av kartbildene | WMS: «Fees: none, AccessConstraints: none». Fra siden brukes bare fakta og lenke | **Vindafjord.** Se «Kommunens turer» under |
 | NJFF, SNL, Lovdata, Fiskeridirektoratet | Regler, årstid, minstemål | Henvisning med lenke | Landsdekkende, men sjekk fylket (minstemål gjelder sør for 62° N) |
 
 **Kommunens stikart.** Mange kommuner bruker Norkart og har en tilsvarende tjeneste på
@@ -146,6 +147,7 @@ Karmøy. `sjo:hent` er skrevet for Karmøy.
 | `friluft.json` | `npm run friluft:hent` | `scripts/hent-friluft.mjs` | Nett: frivest.no. Bare når `FRILUFT_SIDE` er satt |
 | `topper.json` | `npm run topp:hent` | `scripts/hent-topper.mjs` | Nett: SSR og høydedata |
 | `sok.json` | `npm run sok:lag` | `scripts/lag-sok.mjs` | Ingenting (leser `seed.sql` og `topper.json` for alle klare kommuner) |
+| `kommuneturer.json` | `npm run kommunetur:hent` | `scripts/hent-kommuneturer.py` | Python med numpy, Pillow, scipy og scikit-image, programmet tesseract med norsk språkpakke. Nett: kommunens side, kommunekart.com, wms.gisline.no, SSR. Bare når `KOMMUNETURER` er `true` |
 | `turforslag.json` | `npm run turforslag:regn` | `scripts/regn-turforslag.mjs` | `npm run dev` i et annet vindu, Chromium |
 
 Kjør dem i denne rekkefølgen. Sjøfiskeskriptet leser koordinatene til ferskvannene fra
@@ -215,6 +217,21 @@ beskrivelsen. Turer som starter på en parkeringsplass uten navn i SSR, kan ikke
 peker ut starten. Der stiene ligger i Kartverkets turrutebase, treffer utregningen godt (Nipastien i
 Sveio: 12,6 km mot kildens 12,5). Legg også en «Turforslag»-linje med `data-bare-kommune="<id>"` i «© Kilder».
 
+### Kommunens turer: `scripts/hent-kommuneturer.py` → `kommuneturer.json`
+
+Skrevet for Vindafjord (eieren 2026-12-22). Kommunen beskriver 125 turer på nettsiden, delt inn i ni
+bygder, og viser stiene i et turkart som bare er bilder (WMS). Skriptet leser navn, lengde, tid og
+vanskegrad fra siden, setter stibildene sammen til et nett, finner turmålet som tekst i turkartet
+(tesseract) eller i SSR, og velger som start det P-merket som gir en lengde nærmest kommunens. Bare
+turer innenfor 15 % av kommunens lengde skrives ut; resten står i loggen fra kjøringen og i
+[plans/vindafjord-kommuneturer.md](../plans/vindafjord-kommuneturer.md). Alt som hentes, mellomlagres
+(`--mellomlager`), så en ny kjøring går på under ett minutt.
+
+En annen kommune med samme slags turkart (Norkart GISLINE, `wms.gisline.no/wms-<kommune>`) må ha sine
+egne lagnavn, bygder, sideoppsett og symbolmaler: konstantene står øverst i skriptet, og `les_turer`
+er skrevet for oppsettet på Vindafjords sider. Se over resultatet mot kartet før det publiseres; de
+første forsøkene valgte feil mål for om lag halvparten av turene.
+
 ### Andre skript
 
 | Skript | Hva |
@@ -268,6 +285,7 @@ laster den ene kommunefila og gir alt videre. Resten av koden importerer bare fr
 | `STIKART_WMS` | Kommunens stikart (adresse og lag), eller `null` | `gatur.js`, `turer.js`; `worker/fliser.js` leser Karmøys |
 | `SJØFISKE` | Om kommunen har sjøfiskeplasser (`sjofiske.json`). Karmøys er fra kommunens fiskekart; de andre er skrevet for hånd fra kilder som nevner fiske, med `kilde`, `lenke` og eventuelt `regel` per plass og id fra `sjo-101` (se kildetabellen i DESIGN.md; `forslag: true` er et sted uten kilde for fiske og vises i oransje) | `app.js`, `regler.js`, `sjofiske.js`, tegnforklaringen |
 | `TEKST.sjøregler` | Reglene for fiske i sjøen i kommunen (100-metersonen, vårfredning, fredningssoner), hver med `tekst`, `kildeNavn` og `kildeLenke`. `null` gir Karmøys tekst fra kommunens side, og raden i tegnforklaringen sier da «Kommunens sjøfiskeplasser» | `sjofiske.js`, `regler.js`, `app.js` |
+| `KOMMUNETURER` | Om kommunen har sine egne turer i turlista (`kommuneturer.json`, én nedtrekk per bygd). Bare Vindafjord | `turer.js` (`lastKommuneturer`), `turkart.js`, `3d-turer.js` |
 | `FRILUFT_SIDE` | Friluftsrådet Vests side med områdene i kommunen, eller `null`. Kilden til `friluft.json` og bryteren for «Friluftsområder» | `friluft.js`, `app.js`, `regler.js`, `kommunevalg.js`, `hent-friluft.mjs` |
 | `TEKST` | Tekstene som er ulike fra kommune til kommune («Regler & kort», infoboksen). `fiskekortMerke` er én tekst, eller én per kortordning (`{ <sone>: tekst }`, Haugesund) | `regler.js`, `infoboks.js`, `app.js` |
 
@@ -301,6 +319,7 @@ historikk og kommentarer.
 | `scripts/kommuner/<id>.mjs` | `GODKJENTE_VANN`, `FORBUDSVANN`, `USIKRE_VANN`, `SAMME_VANN`, `BESKRIVELSER` | Store lister som bare importen trenger; appen skal ikke laste dem ned |
 | `scripts/hent-vann.mjs` | `STANDARD_ADVARSEL`, `GBIF_ARTER` | Felles for kommunene |
 | `scripts/kommuner/<id>.mjs` | `TURFORSLAG`, `TURFORSLAG_KILDER` (lista over turforslag, med hjelpepunkter) | Bare `regn-turforslag.mjs` trenger dem |
+| `scripts/hent-kommuneturer.py` | Adressene til Vindafjords turside og turkart, lagnavn, bygder, symbolmal og grenser | Python, og skrevet for akkurat den siden og det kartet |
 | `scripts/hent-sjofiske.py` | Adressen til PDF-en, farger og mål i kartet | Python, og skrevet for akkurat den PDF-en |
 | `scripts/hent-topper.mjs` | `HAUG_MAKS` og `TOPP_TYPER` | Et valg om utvalget, ikke om kommunen |
 

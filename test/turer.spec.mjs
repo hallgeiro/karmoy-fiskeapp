@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { KOMMUNER } from "../public/kommuner.js";
-import { TUR_FARGE, TUR_UTEN_NAVN_FARGE, forslagFakta, navngitteRuter, ruteDeler, ruteFakta, ruteLinje, ruteNr, turFarge, turlisteHtml, turNavn } from "../public/turer.js";
+import { TUR_FARGE, TUR_UTEN_NAVN_FARGE, forslagFakta, kommuneturLengde, kommuneturOppgitt, navngitteRuter, ruteDeler, ruteFakta, ruteLinje, ruteNr, turFarge, turlisteHtml, turNavn } from "../public/turer.js";
 
 /** Tre biter av en rundtur, lagret i tilfeldig rekkefølge og retning, og én bit uten navn. */
 const DATA = {
@@ -89,6 +89,70 @@ describe("turforslag", () => {
 		expect(html.indexOf("Turforslag")).toBeLessThan(html.indexOf("Merkede turer"));
 		expect(html).toContain('data-forslag="x-y"');
 		expect(turlisteHtml(DELT, [], null)).not.toContain("Turforslag");
+	});
+});
+
+describe("kommunens turer (kommuneturer.json)", () => {
+	const tur = (ekstra) => ({ id: "v-olen-a", gruppe: "olen", navn: "A", moh: 538, gradering: "B", tilrettelagt: false, tid: "3 timer", oppgitt: { km: 7, slag: "rundtur" }, km: 6.4, rundtur: true, mål: "A", linje: [[5.8, 59.6], [5.81, 59.61]], ...ekstra });
+	const KOMMUNE = {
+		kilde: { navn: "Vindafjord kommune", lenke: "https://www.vindafjord.kommune.no/turar/", kart: "https://kommunekart.com/klient/vindafjord/turkart" },
+		antall_hos_kommunen: 5,
+		grupper: [{ id: "olen", navn: "Ølen", lenke: "https://x/olen/" }, { id: "bjoa", navn: "Bjoa", lenke: "https://x/bjoa/" }, { id: "vats", navn: "Vats", lenke: "https://x/vats/" }],
+		turer: [tur(), tur({ id: "v-olen-b", navn: "<b>B</b>", rundtur: false, km: 2.6, gradering: null, oppgitt: { km: 5.2, slag: "tr" } }), tur({ id: "v-vats-c", gruppe: "vats", navn: "C" })],
+	};
+
+	it("skiller lengden appen har målt, fra det kommunen oppgir", () => {
+		expect(kommuneturLengde(tur())).toBe("Ca. 6,4 km rundtur");
+		expect(kommuneturLengde(tur({ rundtur: false, km: 2.6 }))).toBe("Ca. 2,6 km én vei");
+		expect(kommuneturOppgitt(tur())).toBe("Kommunen oppgir 7 km · 3 timer · Blå – middels · 538 moh.");
+		expect(kommuneturOppgitt(tur({ oppgitt: { km: 5.2, slag: "tr" }, tid: null, gradering: null, moh: null, tilrettelagt: true }))).toBe("Kommunen oppgir 5,2 km tur/retur · tilrettelagt");
+		expect(kommuneturOppgitt(tur({ oppgitt: { km: 3, slag: "en_vei" }, tid: null, gradering: "G", moh: null }))).toBe("Kommunen oppgir 3 km én vei · Grønn – enkel");
+	});
+
+	it("står i turlista med én nedtrekk per bygd som har turer, i kommunens rekkefølge", () => {
+		const html = turlisteHtml(DELT, [], null, [], KOMMUNE);
+		expect(html).toContain("Turer fra Vindafjord kommune");
+		expect(html.match(/<details class="tur-gruppe">/g)).toHaveLength(2);
+		expect(html.indexOf("Ølen")).toBeLessThan(html.indexOf("Vats"));
+		expect(html).not.toContain("Bjoa");
+		expect(html).toContain("2 turer");
+		expect(html).toContain("1 tur<");
+		expect(html).toContain('data-forslag="v-olen-b"');
+		expect(html).toContain("&lt;b&gt;B&lt;/b&gt;");
+		expect(html).toContain("3 av 5 turer er med");
+		expect(html.indexOf("Mine turer")).toBeLessThan(html.indexOf("Turer fra Vindafjord kommune"));
+		expect(html.indexOf("Turer fra Vindafjord kommune")).toBeLessThan(html.indexOf("Merkede turer"));
+		expect(turlisteHtml(DELT, [], null, [], null)).not.toContain("tur-gruppe");
+	});
+
+	const DATA_ROT = new URL("../public/data/", import.meta.url).pathname;
+	const filer = readdirSync(DATA_ROT).map((id) => `${DATA_ROT}${id}/kommuneturer.json`).filter((f) => existsSync(f));
+	it.each(filer)("%s har turer med gruppe, lengde og en linje inne i kommunen", async (fil) => {
+		const data = JSON.parse(readFileSync(fil, "utf8"));
+		const id = fil.split("/").at(-2);
+		const { IMPORT_BOKS } = await import(`../public/kommuner/${id}.js`);
+		expect(data.kilde.lenke).toMatch(/^https:\/\//);
+		expect(data.kilde.kart).toMatch(/^https:\/\//);
+		expect(data.turer.length).toBeGreaterThan(0);
+		expect(data.antall_hos_kommunen).toBeGreaterThanOrEqual(data.turer.length);
+		const grupper = new Map(data.grupper.map((g) => [g.id, g]));
+		for (const g of data.grupper) expect(g.lenke, g.navn).toMatch(/^https:\/\//);
+		expect(new Set(data.turer.map((t) => t.id)).size).toBe(data.turer.length);
+		for (const t of data.turer) {
+			expect(grupper.has(t.gruppe), t.navn).toBe(true);
+			expect(t.navn, t.id).toBeTruthy();
+			expect(t.mål, t.id).toBeTruthy();
+			expect(t.km, t.id).toBeGreaterThan(0);
+			expect(["tr", "rundtur", "en_vei"], t.id).toContain(t.oppgitt.slag);
+			expect([null, "G", "B", "R"], t.id).toContain(t.gradering);
+			expect(t.linje.length, t.id).toBeGreaterThan(1);
+			// Lengden skal stemme med kommunens innen 15 % (MAKS_AVVIK i scripts/hent-kommuneturer.py), med avrunding
+			const sammenlign = t.oppgitt.slag === "tr" ? 2 * t.km : t.km;
+			expect(Math.abs(sammenlign / t.oppgitt.km - 1), t.id).toBeLessThan(0.2);
+			for (const [lng, lat] of t.linje) {
+				expect(lng >= IMPORT_BOKS.vest && lng <= IMPORT_BOKS.øst && lat >= IMPORT_BOKS.sør && lat <= IMPORT_BOKS.nord, `${t.id} ${lng},${lat}`).toBe(true);
+			}
+		}
 	});
 });
 

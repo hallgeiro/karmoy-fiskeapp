@@ -8,7 +8,7 @@ import { APP_NAVN } from "/kommune.js";
 import { ruteSomGeojson } from "/rute.js";
 import { erNummerNavn, stedVed } from "/stedsnavn.js";
 import { besøkteTopper, lastTopper, TOPP_BESØKT_FARGE, TOPP_FARGE, topperSomGeojson, toppTekst, visTopperValgt } from "/topper.js";
-import { forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteLinje, ruteNr, TUR_FARGE, turNavn, turSomGeojson } from "/turer.js";
+import { forslagFakta, kommuneturLengde, lastKommuneturer, lastTurer, lastTurforslag, punkterFor, ruteLinje, ruteNr, TUR_FARGE, turNavn, turSomGeojson } from "/turer.js";
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 
 // ---------- Gåtur fra kartet (gatur.js) ----------
@@ -33,7 +33,8 @@ export async function visGåtur3d(punkter, fly, navn = "Gåtur") {
 }
 
 /**
- * Viser et turforslag fra turlista (?forslag=<id>) med traseen som står i turforslag.json. Den
+ * Viser et turforslag eller en av kommunens turer fra turlista (?forslag=<id>) med traseen som står i
+ * turforslag.json eller kommuneturer.json. Den
  * regnes ikke på nytt fra start og mål: forslaget kan gå via punkter eieren har vist, og da ville
  * 3D ellers vist en annen vei enn kartet (eieren 2026-12-21).
  */
@@ -41,8 +42,11 @@ export async function visForslag3d(id, fly) {
 	tilstand.tur3d = null;
 	vei.skjul();
 	const t = (await lastTurforslag())?.turer.find((x) => x.id === id);
-	if (!t) return visMelding("Fant ikke turen. Sjekk nettet og prøv igjen.", MELDING_MS);
-	$("#tilbake").href = `/#forslag-${encodeURIComponent(t.id)}`;
+	// Kommunens turer (kommuneturer.json) åpnes på samme måte og har traseen fra kommunens turkart
+	const fraKommunen = t ? null : (await lastKommuneturer())?.turer.find((x) => x.id === id);
+	if (!t && !fraKommunen) return visMelding("Fant ikke turen. Sjekk nettet og prøv igjen.", MELDING_MS);
+	$("#tilbake").href = `/#forslag-${encodeURIComponent(id)}`;
+	if (fraKommunen) return visGåturLinje({ linje: fraKommunen.linje, tekst: kommuneturLengde(fraKommunen), navn: fraKommunen.navn, status: fraKommunen.rundtur ? `Rundtur om ${fraKommunen.mål}` : `Til ${fraKommunen.mål}` }, fly);
 	visGåturLinje({ linje: t.linje, tekst: forslagFakta(t), navn: t.navn, status: t.punkter.map((p) => p.navn).join(" → ") }, fly);
 }
 

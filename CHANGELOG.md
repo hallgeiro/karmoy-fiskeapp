@@ -7,6 +7,17 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 - **2026.12.22** (v1.0.665):
   **Fisk og kart har byttet plass.** I knapperaden oppe til høyre i kartet står knappen for kart og
   flyfoto nå over fiskeknappen. Rekkefølgen er: min posisjon, kart eller flyfoto, fiske og turer.
+- **2026.12.22** (v1.0.671):
+  **Turene fra Vindafjord kommune er med i turlista.** Velg Vindafjord og trykk på turknappen: under
+  «Turer fra Vindafjord kommune» står bygdene slik kommunen deler dem inn (Ølen, Ølensvåg, Bjoa,
+  Vikebygd, Skjold, Vats, Sandeid, Vikedal og Imsland), og hver bygd åpnes som en nedtrekk. Trykk på en
+  tur for å se den i kartet, med lengde, kommunens tid og vanskegrad, lenke til kommunens beskrivelse
+  og «Fly turen i 3D». 72 av kommunens 125 turer er med. Kommunens turkart er bare bilder, så appen har
+  lest stiene ut av det og valgt starten selv: P-merket i turkartet som gir en tur så lang som kommunen
+  oppgir. Starten og traseen er derfor omtrentlige, og appen sier det. Turer der appen ikke fant stien,
+  eller der lengden ikke stemte med kommunens, er ikke med; de står i
+  [plans/vindafjord-kommuneturer.md](plans/vindafjord-kommuneturer.md). Turene er sett over mot kartet,
+  men ingen av dem er gått.
 
 - **2026.12.22** (v1.0.663):
   **Fly nærmere terrenget i 3D.** Mens kameraet flyr en tur eller veien til et vann, står det en ny

@@ -4,7 +4,7 @@
 // Brukes av app.js (Leaflet), 3d.js (MapLibre) og gatur.js (stiene i gangveien).
 
 import { esc } from "./felles.js";
-import { DATA_MAPPE, I_KOMMUNEN, STIKART_WMS, TURLENKER } from "./kommune.js";
+import { DATA_MAPPE, I_KOMMUNEN, KOMMUNETURER, STIKART_WMS, TURLENKER } from "./kommune.js";
 
 // ---------- Konstanter ----------
 
@@ -96,6 +96,26 @@ export async function lastTurforslag() {
 		return null;
 	}
 	return forslag;
+}
+
+let kommuneturer = null;
+
+/**
+ * Kommunens egne turer ({ hentet, kilde, antall_hos_kommunen, grupper, turer }) fra
+ * /data/<kommune>/kommuneturer.json (`npm run kommunetur:hent`): turene kommunen beskriver på nettsiden
+ * sin, med traseen lest ut av kommunens turkart. Null for kommuner uten (KOMMUNETURER) og uten nett.
+ */
+export async function lastKommuneturer() {
+	if (!KOMMUNETURER) return null;
+	if (kommuneturer) return kommuneturer;
+	try {
+		const svar = await fetch(`${DATA_MAPPE}/kommuneturer.json`);
+		if (!svar.ok) return null;
+		kommuneturer = await svar.json();
+	} catch {
+		return null;
+	}
+	return kommuneturer;
 }
 
 /** Rutene som stibit nr. `i` hører til; navngitte først. */
@@ -236,6 +256,50 @@ export function forslagFakta(t) {
 	return `Ca. ${km(t.km)}${rundtur ? " rundtur" : " én vei"}${oppgitt}`;
 }
 
+/** Hvordan kommunen oppgir lengden på en tur (oppgitt.slag i kommuneturer.json). */
+const OPPGITT_SLAG = { tr: " tur/retur", rundtur: "", en_vei: " én vei" };
+
+/** «Ca. 2,6 km én vei» eller «Ca. 6,4 km rundtur» for en av kommunens turer: lengden appen har målt i turkartet. */
+export function kommuneturLengde(t) {
+	return `Ca. ${km(t.km)}${t.rundtur ? " rundtur" : " én vei"}`;
+}
+
+/**
+ * Alt kommunen oppgir om turen, på én linje: «Kommunen oppgir 5,2 km tur/retur · 2 timer · Blå – middels
+ * · 538 moh.». Det kommunen ikke oppgir, står ikke.
+ */
+export function kommuneturOppgitt(t) {
+	const deler = [`Kommunen oppgir ${km(t.oppgitt.km)}${OPPGITT_SLAG[t.oppgitt.slag] ?? ""}`];
+	if (t.tid) deler.push(esc(t.tid));
+	if (GRADERING[t.gradering]) deler.push(GRADERING[t.gradering]);
+	if (t.tilrettelagt) deler.push("tilrettelagt");
+	if (t.moh) deler.push(`${t.moh} moh.`);
+	return deler.join(" · ");
+}
+
+/**
+ * Kommunens turer i turlista, delt inn som hos kommunen: én nedtrekk per gruppe (bygd), og bare
+ * gruppene som har turer (eieren 2026-12-22: «samme inndeling som dem med nedtrekk»).
+ */
+function kommuneturerHtml(data) {
+	if (!data?.turer.length) return "";
+	const grupper = data.grupper
+		.map((g) => ({ ...g, turer: data.turer.filter((t) => t.gruppe === g.id) }))
+		.filter((g) => g.turer.length)
+		.map(
+			(g) => `<details class="tur-gruppe">
+				<summary>${esc(g.navn)} <small>${g.turer.length} ${g.turer.length === 1 ? "tur" : "turer"}</small></summary>
+				<ul class="turliste">${g.turer
+					.map((t) => `<li><button type="button" data-forslag="${esc(t.id)}"><span class="prikk-tur prikk-kommune"></span><span><strong>${esc(t.navn)}</strong><small>${[kommuneturLengde(t), GRADERING[t.gradering]].filter(Boolean).join(" · ")}</small></span></button></li>`)
+					.join("")}</ul>
+			</details>`,
+		)
+		.join("");
+	return `<h3>Turer fra ${esc(data.kilde.navn)}</h3>
+		${grupper}
+		<p class="muted">Turene <a href="${esc(data.kilde.lenke)}" target="_blank" rel="noopener">kommunen beskriver</a>, delt inn som der. Appen har lest stien ut av kommunens turkart; starten er P-merket i kartet og er omtrentlig. ${data.turer.length} av ${data.antall_hos_kommunen} turer er med: de der appen fant stien og lengden stemmer med kommunens.</p>`;
+}
+
 /** Kilden og lenkene til flere turer, sammenfoldet nederst i infoboksen for en tursti. */
 export function turKildeHtml(data, norgeskart) {
 	return `<details class="tur-mer">
@@ -264,11 +328,12 @@ function andreTurkilderHtml() {
 
 /**
  * Turlista: dine egne turer (tabellen egne_turer, `egne`), turforslagene (`forslag`, se lastTurforslag),
- * turer brukerne har delt (`felles`, deling.js) og Kartverkets navngitte ruter. Knappene har
- * `data-egen-tur` (id), `data-forslag` (id), `data-felles-tur` (id),
+ * kommunens turer (`kommune`, se lastKommuneturer), turer brukerne har delt (`felles`, deling.js) og
+ * Kartverkets navngitte ruter. Knappene har
+ * `data-egen-tur` (id), `data-forslag` (id til et turforslag eller en av kommunens turer), `data-felles-tur` (id),
  * `data-tur-del` og `data-tur-rute` (stibit og rutenummer) og `data-ny-tur`.
  */
-export function turlisteHtml(data, egne, forslag = null, felles = []) {
+export function turlisteHtml(data, egne, forslag = null, felles = [], kommune = null) {
 	const mine = egne.length
 		? `<ul class="turliste">${egne
 				.map((t) => `<li><button type="button" data-egen-tur="${t.id}"><span class="prikk-tur prikk-egen"></span><span><strong>${esc(t.navn)}</strong><small>${km(t.km)} · din egen tur</small></span></button></li>`)
@@ -298,6 +363,7 @@ export function turlisteHtml(data, egne, forslag = null, felles = []) {
 		${mine}
 		<div class="actions"><button type="button" data-ny-tur>Lag egen tur</button></div>
 		${forslagHtml}
+		${kommuneturerHtml(kommune)}
 		${delte}
 		<h3>Merkede turer (Kartverket)</h3>
 		${merkede}`;

@@ -102,6 +102,9 @@ export const SJØFISKE = true;
 /** Friluftsrådet Vests side med de offentlige friluftsområdene i kommunen (kilden til friluft.json), eller null. */
 export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/haugesund";
 
+/** Kommunens egne turer i turlista (kommuneturer.json, se Vindafjord): ikke hentet for denne kommunen. */
+export const KOMMUNETURER = false;
+
 /** Lenkene under turlista. */
 export const TURLENKER = [
 	{ navn: "DNT: 8 fine turer i Haugesund", kort: "DNTs turtips", lenke: KILDER.dnt },
