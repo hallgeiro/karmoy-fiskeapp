@@ -20,8 +20,8 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 ## Neste oppgave
 
 - [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** `turogfisk.no` er lagt inn i `wrangler.jsonc`
-      (v1.0.595) og er hovedadressen i koden (v1.0.608; eieren 2026-12-22: «Turogfisk.no virker»).
-      Meldingen på den gamle adressen er laget (v1.0.608). Gjenstår hos eieren: videresending fra
+      (v1.0.595) og er hovedadressen i koden (v1.0.613; eieren 2026-12-22: «Turogfisk.no virker»).
+      Meldingen på den gamle adressen er laget (v1.0.613). Gjenstår hos eieren: videresending fra
       `.com`, Esri-rutenøkkelen og flytting av egen logg. Ikke bestemt: når den gamle adressen skal
       sende videre (fase 3). Koden er klar (`APP_ADRESSE` i
       `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
