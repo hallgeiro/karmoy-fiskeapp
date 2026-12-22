@@ -206,9 +206,12 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
       når eieren ønsker det. Grensene mellom vest, øst, nord og fastlandet på Karmøy er appens egne
       (`LANDSDELER` i `public/kommuner/karmoy.js`) og er ikke sett over av eieren.
 
-- [ ] **Utseendet (v1.0.686) er ikke prøvd på en ekte telefon.** Emoji står igjen i merkene i Min logg,
-      årsoppsummeringen, varslene om forhold, erfaringskortene og 3D-siden. `3d.css` og godkjenningssiden
-      bruker ikke de felles størrelsene og radiene ennå. Se [design.md](design.md).
+- [ ] **Utseendet (v1.0.686) er ikke prøvd på en ekte telefon** (eieren 2026-12-23: «Legg resten i to do
+      listen»). Se [design.md](design.md).
+- [ ] **Strekikoner der det fortsatt er emoji:** merkene i Min logg (`merker.js`), årsoppsummeringen,
+      varslene om forhold (`lister.js`), erfaringskortene og 3D-siden. Bruk `ikon()` fra `public/ikoner.js`.
+- [ ] **3D-siden og godkjenningssiden** bruker ikke de felles skriftstørrelsene, radiene og
+      trykkhøyden (`--tekst-*`, `--radius-*`, `--trykk-min`) ennå: `3d.css` og `godkjenn.html`.
 - [ ] **Dupp i Fisketider** som vipper i de beste timene (animasjon nr. 5, eieren sa ja 2026-12-18).
 - [ ] **Måke som glir over infoboksen** (animasjon nr. 6), med riktig måkesilhuett.
 - [ ] **Grovt flyfoto uten nett** (Sentinel-2 cloudless) som reserve når Esri ikke kan nås. Ikke bestemt.
