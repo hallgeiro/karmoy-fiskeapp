@@ -144,6 +144,7 @@ Karmøy. `sjo:hent` og `turforslag:regn` er skrevet for Karmøy.
 | `sjofiske.json` | `npm run sjo:hent` | `scripts/hent-sjofiske.py` | Python, kommunens PDF, Kartverkets kart |
 | `turer.json` | `npm run tur:hent` | `scripts/hent-turer.mjs` | Nett: WFS og kommuneinfo |
 | `topper.json` | `npm run topp:hent` | `scripts/hent-topper.mjs` | Nett: SSR og høydedata |
+| `sok.json` | `npm run sok:lag` | `scripts/lag-sok.mjs` | Ingenting (leser `seed.sql` og `topper.json` for alle klare kommuner) |
 | `turforslag.json` | `npm run turforslag:regn` | `scripts/regn-turforslag.mjs` | `npm run dev` i et annet vindu, Chromium |
 
 Kjør dem i denne rekkefølgen. Sjøfiskeskriptet leser koordinatene til ferskvannene fra
@@ -490,7 +491,8 @@ Slik ble Bokn lagt til. `<id>` er små bokstaver uten æøå (`tysvaer`), og st�
    stå som «kontakt grunneier» med kildens ord i `BESKRIVELSER`. Et vann på grensa (Vigdarvatnet)
    kommer med i begge kommunene. Har kommunen ikke
    sjøfiske, trengs ingen `sjofiske.json`.
-5. **Slå kommunen på:** `klar: true` og `værpunkt` i `KOMMUNER` i `public/kommuner.js`. Legg
+5. **Slå kommunen på:** `klar: true` og `værpunkt` i `KOMMUNER` i `public/kommuner.js`. Kjør
+   `npm run sok:lag` (søkeregisteret; må kjøres etter at `klar` er satt). Legg
    `/kommuner/<id>.js` i `SHELL_FILES` i `public/sw.js` (og øk `VERSION` der), og `<id>` i `FILER`
    i `test/kommune.spec.mjs`.
 6. **Kildene:** en linje i kildetabellen i `DESIGN.md`; `KILDE_FISKEKORT` i kommunefila vises i

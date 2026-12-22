@@ -34,6 +34,22 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   sjøfiskeplasser i kartet eller turforslag ennå. Navn og telefonnummer til privatpersoner vises ikke.
 
   De største vannene (Kartverkets type «innsjø», som Vigdarvatnet) manglet i importen og er nå med.
+- **2026.12.22** (v1.0.578):
+  **Søk i alle kommunene.** Kommunevalget (kommunenavnet øverst) har fått et søkefelt: skriv navnet
+  på et vann eller en topp, og du får treff fra alle kommunene som er klare. Trykker du på et treff
+  i en annen kommune, bytter appen dit og åpner vannet eller toppen. Søkeregistrene er små og hentes
+  først når du søker, så appen starter like raskt som før.
+
+- **2026.12.22** (v1.0.572):
+  Planene: hjelpeside med bruksanvisning er ført opp som gjøremål. Ingen endring i appen.
+
+- **2026.12.22** (v1.0.570):
+  Planene: nattlig kopi av databasen er ført opp som gjøremål. Ingen endring i appen.
+
+- **2026.12.22** (v1.0.567):
+  Den lange kildeteksten nederst i 3D ligger ikke lenger åpen mens kartet lastes. Den dekket en stor
+  del av skjermen hver gang 3D åpnet. Kildene står der fortsatt: trykk ⓘ nede til høyre i 3D, eller
+  «© Kilder» i appen.
 
 - **2026.12.22** (v1.0.557):
   Kommunevalget har fått knappen **«Finn kommunen der jeg er»**. Den bruker posisjonen din til å

@@ -25,8 +25,6 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       [Fiskekort på Haugalandet](https://claude.ai/artifact/CqrsWJ5Unvdweu9cHw7nNs) (søketreff der må
       sjekkes før de føres inn; Tysvær har ingen offisiell kilde, Utsira har bare sjøfiske).
       Kommunene kan lages i hver sin gren samtidig.
-- [ ] **Søk på tvers av kommunene** (eieren 2026-12-22: «Ja ta begge»). Skal ikke laste alle
-      kommunenes data ved oppstart: et lite søkeregister per kommune, hentet når brukeren søker.
 - [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** Koden er klar (`APP_ADRESSE` i
       `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
       [docs/domene.md](../docs/domene.md). **Ikke avklart:** hvilket domene som blir hovedadressen.
@@ -35,7 +33,8 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 - [ ] **«Publisert og svarer» kan spørre for tidlig:** etter PR 168 var `versjon.json` ny mens
       forsiden og `/kommuner.js` fortsatt var gamle i noen sekunder, så sjekken ble rød og grønn ved
       ny kjøring. Kan løses ved at `sjekk-publisert.mjs` prøver en gang til etter en kort pause.
-- [ ] **«Finn kommunen der jeg er»** (v1.0.557) er ikke prøvd på en ekte telefon.
+- [ ] **«Finn kommunen der jeg er»** (v1.0.557) og **søket i alle kommunene** (v1.0.578) er ikke
+      prøvd på en ekte telefon. Søket dekker vann og topper, ikke turer og sjøfiskeplasser.
 - [ ] **3D-siden er ikke sett på for Bokn**, og kommunevalget er ikke prøvd på en ekte telefon.
 
 Gjort: **S4** (én felles kodebase med kommunevalg, «Tur og Fisk», Bokn som første nye kommune),
@@ -102,8 +101,15 @@ S5, B7, F7, T4 og F4 er gjort (se gjennomgang.md).
 - [ ] **B5.** `artsmeldinger` slettes aldri, og `/api/turer` sender alle linjene i ett svar.
 - [ ] **B6.** Minst fire kall til serveren ved oppstart; tellingen kjører fire databasesetninger.
 - [ ] **S3.** `worker/index.js` (716 linjer) kan deles etter område.
+- [ ] **Nattlig kopi av databasen** (eieren 2026-12-22). Delte turer, artsmeldinger, varsler og
+      rettinger ligger i D1, og appen har ingen egen kopi. Lagre en kopi hver natt, også utenfor
+      Cloudflare (Droplet-skriptet i Samler, `proxy/kopi/`, kan utvides). Bør gjøres før Tur og Fisk
+      får flere brukere.
 
 **Appen**
+- [ ] **Hjelpeside med bruksanvisning** (eieren 2026-12-22), som i Filmtip og Samler. Forklarer kart
+      og farger, kommunevalg, fiskedagbok, backup, deling, turer og 3D. Viktig når flere kommuner gir
+      nye brukere. Holdes oppdatert når noe synlig endres.
 - [ ] **F6.** Tilgjengelighet: `aria-live` på hele infoboksen, lite fokusflytting, nettleserens dialoger.
 - [ ] **F8.** Oppstarten gjør flere ting etter hverandre som kunne gått samtidig. Databasen startes
       tidligere siden v1.0.510; resten er ikke sett på.

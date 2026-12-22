@@ -21,6 +21,14 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: kildeteksten i 3D starter lukket
+
+Eieren syntes infoteksten som dukker opp en liten stund i 3D var blitt for stor. Det var MapLibres
+kildetekst, som sto åpen til kartet var ferdig lastet. Den lukkes nå straks kartet lages (`public/3d.js`,
+v1.0.567, PR 129); ⓘ åpner den. Kildene må fortsatt finnes (Esri, Kartverket og Open-Meteo krever
+navngiving), så teksten er ikke fjernet. Testet: vitest og Playwright, 390 px og bred skjerm, ingen
+konsollfeil. **Ikke bekreftet av eieren, ikke testet på telefon.**
+
 ## Fra en parallell tråd 2026-12-22: Fisketider viser svaret først (punkt 4)
 
 Laget i en egen tråd mens hovedøkta arbeidet med kartet og oppstarten (derfor ikke en full
@@ -109,11 +117,13 @@ svaret fra bokn som at de andre vannene er fri til å fiske i»); domenene koble
 
 **Etterpå samme dag:** PR 168 ble slått sammen etter eierens ja (v1.0.556 er ute; ikke bekreftet av
 eieren på telefon). «Finn kommunen der jeg er» i kommunevalget (v1.0.557, `public/kommunepunkt.js`)
-er laget i en egen pull request; prøvd i Chromium med falsk posisjon, ikke på telefon. De seks
+er laget i en egen pull request; prøvd i Chromium med falsk posisjon, ikke på telefon. Søk i alle
+kommunene (v1.0.578, `public/sok.js`, `scripts/lag-sok.mjs`, `npm run sok:lag`) er også en egen
+pull request; prøvd i Chromium, ikke på telefon. De seks
 andre kommunene legges inn i to andre tråder.
 
 **Neste steg:** de seks andre kommunene (kilder: «Fiskekort på Haugalandet», se `plans/README.md`),
-søk på tvers av kommunene, og domenene.
+og domenene.
 
 **Lærdom:**
 - `await` øverst i en modul (`kommune.js`) gjør at `app.js` kan kjøre **etter** `load`. Kode som

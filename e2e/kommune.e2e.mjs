@@ -247,3 +247,34 @@ test("Utsira viser drikkevannet som usikkert (oransje), og turene på øya", asy
 	await page.locator("#turer-knapp").click();
 	await expect(page.locator("#turliste")).toContainText("Vikingløypa");
 });
+
+test("søket finner et vann i en annen kommune, bytter dit og åpner vannet", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	// Registrene hentes ikke før brukeren søker
+	const hentet = () => page.evaluate(() => performance.getEntriesByType("resource").filter((r) => r.name.endsWith("/sok.json")).length);
+	expect(await hentet()).toBe(0);
+	await page.locator("#kommune-knapp").click();
+	await page.locator("#kommunesøk").fill("vatnaland");
+	const treff = page.locator(".søketreff button");
+	await expect(treff).toHaveCount(1);
+	await expect(treff).toContainText("Vatnalandsvatnet");
+	await expect(treff).toContainText("Vann · Bokn");
+	// Ett register per klar kommune
+	expect(await hentet()).toBe(KOMMUNER.filter((k) => k.klar).length);
+	await treff.click();
+	await expect(page.locator("#kommune-knapp")).toContainText("Bokn");
+	await ventPåBokn(page);
+	await expect(page.locator("#sheet-content")).toContainText("Vatnalandsvatnet");
+});
+
+test("søket åpner et vann i kommunen som alt er valgt", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.locator("#kommune-knapp").click();
+	await page.locator("#kommunesøk").fill("aksnesv");
+	await page.locator(".søketreff button", { hasText: "Aksnesvatnet" }).first().click();
+	await ventPåVann(page);
+	await expect(page).toHaveURL(new RegExp(`#vann-${AKSNES}$`));
+	await expect(page.locator("#kommune-knapp")).toContainText("Karmøy");
+});

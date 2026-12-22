@@ -260,6 +260,9 @@ function lagKart(vann, start) {
 		// Forbeholdet sto før nederst i panelet; nå ligger det sammen med kildene bak ⓘ
 		attributionControl: { compact: true, customAttribution: `Krever nett. Høyder er forsterket ×${TERRENG_FORSTERKNING.toLocaleString("nb")} for å synes bedre. Vær: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).` },
 	});
+	// MapLibre åpner kildeteksten når kartet lages og lar den stå til kartet røres. Den er lang og
+	// dekket kartet mens det lastet (eieren 2026-12-21), så den lukkes med en gang; ⓘ åpner den.
+	tilstand.kart.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
 	tilstand.kart.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
 	// Fargelaget for lysstyrke og fargetone ligger rett over kartbildet og under markøren
 	const fargelag = document.createElement("div");
@@ -284,8 +287,6 @@ function lagKart(vann, start) {
 	});
 	tilstand.kart.once("load", () => {
 		tilstand.stilKlar = true;
-		// Kildeteksten starter åpen i MapLibre; lukk den så den ikke dekker kartet (ⓘ åpner den)
-		tilstand.kart.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
 		visValgt(start);
 		oppdaterSol();
 		visTurer3d();

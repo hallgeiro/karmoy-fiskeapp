@@ -72,6 +72,7 @@ Nettleser – kartet (index.html)
 ├── kommuner/<id>.js       Alt som gjelder én kommune: navn, område, soner, kjøpesteder, lenker, tekster
 ├── kommune.js             Laster den valgte kommunen og gir den videre (leses også av worker/ og scripts/)
 ├── kommunepunkt.js        Hvilken kommune et punkt ligger i (Kartverkets kommuneinfo), til forslaget i kommunevalget
+├── sok.js                 Søk etter vann og topper i alle kommunene; registrene (/data/<id>/sok.json) hentes først når brukeren søker
 ├── kommunevalg.js         Kommuneknappen i tittelen, lista over kommuner og tekstene som følger kommunen
 ├── arter.js               Fisketegningene (inline SVG) og animasjonene deres
 ├── felles.js, nokler.js   Det kartet og 3D deler (esc, statusnavn, kartområdet); offentlige nøkler (Esri)
@@ -110,6 +111,7 @@ Cloudflare Worker (worker/index.js, bare /api/* og /fliser/*)
 
 Byggeverktøy (kjøres av utvikler)
 ├── scripts/hent-vann.mjs     Vann + arter, kobler mot kommunens lister → public/data/<kommune>/seed.sql (vannlistene: scripts/kommuner/<id>.mjs)
+├── scripts/lag-sok.mjs       Søkeregisteret per kommune (navn og id fra seed.sql og topper.json) → public/data/<kommune>/sok.json
 ├── scripts/hent-sjofiske.py  Sjøfiskeplassene fra kommunens kart (PDF) → public/data/karmoy/sjofiske.json
 ├── scripts/hent-turer.mjs    Turstier fra Kartverkets turrutebase → public/data/<kommune>/turer.json
 ├── scripts/regn-turforslag.mjs  Turforslag: stedsnavn (SSR) + gangvei i Chromium → public/data/karmoy/turforslag.json
