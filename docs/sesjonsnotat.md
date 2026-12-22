@@ -35,8 +35,8 @@ Utsira og søk på tvers (derfor ikke en full oppsummering, og ingenting er flyt
   Privatpersonene sidene oppgir som selgere, er ikke med. Det som gjenstår, står i
   [../plans/README.md](../plans/README.md).
 - **Testet lokalt:** vitest og Playwright (mobil lys, bred mørk), skjermbilder i lyst tema med
-  Kartverkets kart på 390 px og bred skjerm, uten feil i konsollen. **Ikke testet:** telefon, 3D i
-  de tre kommunene. **Ikke bekreftet av eieren:** noe av dette.
+  Kartverkets kart på 390 px og bred skjerm, uten feil i konsollen. **Bekreftet av eieren 2026-12-22
+  (v1.0.594, PR 172):** «Ser veldig bra ut på mobil». **Ikke testet:** 3D i de tre kommunene.
 - **Lærdom:** står i [ny-kommune.md](ny-kommune.md), avsnitt 10 («Erfaringer fra Vindafjord, Etne
   og Tysvær»).
 ## Fra en parallell tråd 2026-12-22: kildeteksten i 3D starter lukket

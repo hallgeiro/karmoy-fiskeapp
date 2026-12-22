@@ -39,7 +39,8 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 - [ ] **Tysvær har ingen kilde for fiskekort:** alle vann står som «kontakt grunneier». Et spørsmål
       til kommunen, slik det ble gjort for Bokn, er raskeste vei. Vigdarvatnet (delvis i Tysvær ifølge
       Inatur) vises ikke på Tysvær-kartet, fordi Kartverket fører det under Sveio og Haugesund.
-- [ ] **Vindafjord, Etne og Tysvær er ikke prøvd på telefon**, og 3D er ikke sett på der. Kartet
+- [ ] **3D er ikke sett på for Vindafjord, Etne og Tysvær.** (Eieren har sett på de tre kommunene på
+      mobil 2026-12-22: «Ser veldig bra ut på mobil».) Kartet
       åpner med hele kommunen, som er smått på mobil i de store kommunene; et tettere startutsnitt
       (kommunesenteret) kan vurderes. `HAUG_MAKS` (50 hauger) og utvalget av topper er valgt for
       Karmøy: Vindafjord får 590 topper og Tysvær 567, mest åser.
