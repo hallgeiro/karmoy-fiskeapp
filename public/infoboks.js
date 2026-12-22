@@ -44,12 +44,22 @@ function fanerHtml(etikett, infoNavn, info) {
 }
 
 /**
- * Infoboksen for et vann: status fra kommunen (eller din egen merking `egen`), arter, kjøp av
- * fiskekort, adkomst, «Vis veien hit» (`veiValg`, HTML) og knapperaden med «Se i 3D» (`se3d`).
+ * Liten lenke til Google Maps for å kjøre bil med stemmenavigasjon. Appens egen vei («Vis veien hit»)
+ * er hovedvalget (eieren 2026-12-21); Google får bare målet, ikke hvor du er.
+ */
+const kjørLenkeHtml = ({ lat, lng }) =>
+	`<p class="kjor-lenke"><a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving" target="_blank" rel="noopener">Kjør hit i Google Maps</a></p>`;
+
+/** Liten 3D-knapp ved siden av stedsnavnet (eieren 2026-12-21); erstatter «Se i 3D» i knapperaden. Står utenfor overskriften, så navnet leses alene. */
+const knapp3dHtml = (se3d) => `<a href="${esc(se3d)}" class="knapp-3d" data-se-3d aria-label="Se i 3D" title="Se i 3D">3D</a>`;
+
+/**
+ * Infoboksen for et vann: «Vis veien hit» (`veiValg`, HTML) og kjørelenken til Google Maps rett under
+ * navnet (eieren 2026-12-21), så arter, «Gode tider i dag» under fiskefigurene, status fra kommunen
+ * (eller din egen merking `egen`), kjøp av fiskekort, adkomst og knapperaden. 3D-knappen (`se3d`) står ved navnet.
  */
 export function vannArkHtml(v, { egen, veiValg, se3d }) {
 	const s = STATUS[v.status];
-	const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`;
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=14&lat=${v.lat}&lon=${v.lng}&markerLat=${v.lat}&markerLon=${v.lng}`;
 	const areal = v.areal_m2 ? (v.areal_m2 >= 100_000 ? `${(v.areal_m2 / 1e6).toLocaleString("nb", { maximumFractionDigits: 2 })} km²` : `${(v.areal_m2 / 1000).toLocaleString("nb", { maximumFractionDigits: 1 })} daa`) : null;
 
@@ -89,16 +99,14 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 	}</section>`;
 	const info = `
 		${arter}
+		${s.forbud ? "" : fisketidKortHtml(v)}
 		${s.forbud ? "" : status}
 		${v.beskrivelse ? `<p>${esc(v.beskrivelse)}</p>` : ""}
 		<dl>
 			${v.adkomst ? `<dt>Parkering og adkomst</dt><dd>${esc(v.adkomst)}<br><small class="muted">Fra kommunens fiskekart – kan være utdatert.</small></dd>` : ""}
 			${areal ? `<dt>Areal</dt><dd>${areal}</dd>` : ""}
 		</dl>
-		${veiValg}
 		<div class="actions">
-			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
-			<a href="${esc(se3d)}" class="secondary" data-se-3d>Se i 3D</a>
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
 			<a href="${KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
@@ -107,8 +115,9 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 
 	return `
 		${s.forbud ? status : ""}
-		<h2>${esc(v.navn)}</h2>
-		${s.forbud ? "" : fisketidKortHtml(v)}
+		<div class="ark-tittel"><h2>${esc(v.navn)}</h2>${knapp3dHtml(se3d)}</div>
+		${veiValg}
+		${kjørLenkeHtml(v)}
 		${s.forbud ? "" : `<button type="button" class="knapp-stor logg-hurtig" data-ny="fangst">+ Logg fangst</button>`}
 		${s.forbud ? "" : fellesNåBlokk(v.id, v.arter)}
 		${fanerHtml("Om vannet", "Info &amp; fiskekort", info)}`;
@@ -120,17 +129,13 @@ const fellesNåBlokk = (id, kjente) => `<section class="felles-naa" aria-label="
 /** Godkjente rettinger og «Meld feil eller mangel» (deling.js); fylles på nytt i app.js. */
 const rettingBlokk = (id) => `<section class="rettinger" aria-label="Rettinger fra brukere" data-rettinger>${rettingerHtml(id)}</section>`;
 
-/** Infoboksen for en sjøfiskeplass: flo og fjære, kommunens tekst og regler, veien og knapperaden. */
-export function sjøArkHtml(p, { medArter, veiValg, se3d }) {
-	const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+/** Infoboksen for en sjøfiskeplass: veien under navnet, flo og fjære, kommunens tekst og regler og knapperaden. */
+export function sjøArkHtml(p, { veiValg, se3d }) {
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${p.lat}&lon=${p.lng}&markerLat=${p.lat}&markerLon=${p.lng}`;
 	const info = `
 		<section class="sjo-tidevann" aria-label="Flo og fjære"><h3>Flo og fjære</h3><div data-tidevann><p class="muted">Henter fra Kartverket …</p></div></section>
-		${sjøInfoHtml(p, { medArter })}
-		${veiValg}
+		${sjøInfoHtml(p, { etterArter: fisketidKortHtml(p) })}
 		<div class="actions">
-			<a href="${gmaps}" target="_blank" rel="noopener">Veibeskrivelse</a>
-			<a href="${esc(se3d)}" class="secondary" data-se-3d>Se i 3D</a>
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
@@ -138,8 +143,9 @@ export function sjøArkHtml(p, { medArter, veiValg, se3d }) {
 		${rettingBlokk(p.id)}`;
 	// Samme faner og loggknapp som for vannene (eieren 2026-12-18: «Ta loggføring neste»)
 	return `
-		<h2>${esc(p.navn)}</h2>
-		${fisketidKortHtml(p)}
+		<div class="ark-tittel"><h2>${esc(p.navn)}</h2>${knapp3dHtml(se3d)}</div>
+		${veiValg}
+		${kjørLenkeHtml(p)}
 		<button type="button" class="knapp-stor logg-hurtig" data-ny="fangst">+ Logg fangst</button>
 		${fellesNåBlokk(p.id, arterVedPlassen(p))}
 		${fanerHtml("Om plassen", "Info &amp; regler", info)}`;

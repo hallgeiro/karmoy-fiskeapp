@@ -9,8 +9,8 @@
 // importert. Er den ny, importeres fila i én transaksjon. Uten nett brukes det
 // som allerede ligger i databasen.
 //
-// Brukerens egne data (fangster, erfaringer) ligger i egne tabeller som seed.sql
-// aldri rører: seed.sql erstatter bare tabellen ferskvann, og workeren nekter å
+// Brukerens egne data (fangster, erfaringer) ligger i egne tabeller (skjema.js, nummererte
+// endringer) som seed.sql aldri rører: seed.sql erstatter bare tabellen ferskvann, og workeren nekter å
 // kjøre en seed-fil som nevner brukertabellene. Bildene ligger som filer i
 // OPFS-mappa /bilder; databasen lagrer bare filnavnet.
 //
@@ -22,6 +22,7 @@
 //                 { id, type: "eksporter-db" }             → { id, bytes }  (Uint8Array)
 // Meldinger ut:   { type: "klar", lagring, sqlite, dataVersjon, importert, frakoblet, tregtNett }
 //                 { id, feil } ved feil
+import { oppgraderSkjema } from "/skjema.js";
 import sqlite3InitModule from "/vendor/sqlite/index.mjs";
 
 const DB_FIL = "/karmoy.sqlite3";
@@ -35,65 +36,8 @@ const SEED_TIDSFRIST = 3000;
 let db;
 let sqlite3;
 
-/** Brukerens tabeller. Opprettes hvis de mangler – slettes eller endres aldri automatisk. */
-const BRUKERSKJEMA = `
-CREATE TABLE IF NOT EXISTS fangster (
-	id            INTEGER PRIMARY KEY AUTOINCREMENT,
-	vann_id       TEXT,              -- ferskvann.id (OSM-id); kan bli foreldreløs hvis vannet forsvinner fra datasettet
-	vann_navn     TEXT,              -- navnet da fangsten ble logget, så den kan vises uansett
-	dato          TEXT NOT NULL,     -- lokal tid, 'YYYY-MM-DDTHH:MM'
-	art           TEXT NOT NULL,
-	vekt_gram     INTEGER CHECK (vekt_gram IS NULL OR vekt_gram > 0),
-	lengde_cm     REAL    CHECK (lengde_cm IS NULL OR lengde_cm > 0),
-	redskap       TEXT,
-	vaer_vind     TEXT,
-	lat           REAL,              -- fiskeplass fra GPS, hvis brukeren ville
-	lng           REAL,
-	bilde_filnavn TEXT,              -- fil i OPFS-mappa /bilder
-	notat         TEXT,
-	opprettet     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
-CREATE INDEX IF NOT EXISTS idx_fangster_vann ON fangster (vann_id, dato DESC);
-CREATE INDEX IF NOT EXISTS idx_fangster_dato ON fangster (dato DESC);
-CREATE TABLE IF NOT EXISTS erfaringer (
-	id               INTEGER PRIMARY KEY AUTOINCREMENT,
-	vann_id          TEXT,
-	vann_navn        TEXT,
-	dato             TEXT NOT NULL,  -- 'YYYY-MM-DD'
-	tittel           TEXT NOT NULL,
-	tekst            TEXT,
-	vindretning_tips TEXT,
-	bilde_filnavn    TEXT,
-	opprettet        TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
-CREATE INDEX IF NOT EXISTS idx_erfaringer_vann ON erfaringer (vann_id, dato DESC);
--- Brukerens egen merking: «dette vannet hører til fiskekortsone X». Ikke bekreftet av kommunen.
-CREATE TABLE IF NOT EXISTS egne_soner (
-	vann_id   TEXT PRIMARY KEY,
-	sone      TEXT NOT NULL CHECK (sone IN ('Vest-Karmøy', 'Øst-Karmøy', 'Avaldsnes', 'Fastlandet/Fosen')),
-	kilde     TEXT,              -- hvor brukeren har det fra, f.eks. «Avklart med grunneierlaget»
-	opprettet TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
--- Topptellingen: topper brukeren har vært på (public/topper.js). topp_id er id-en i data/topper.json.
-CREATE TABLE IF NOT EXISTS toppbesok (
-	id        INTEGER PRIMARY KEY AUTOINCREMENT,
-	topp_id   TEXT NOT NULL,
-	topp_navn TEXT,              -- navnet da besøket ble lagret, så det kan vises uansett
-	dato      TEXT NOT NULL,     -- 'YYYY-MM-DD'
-	notat     TEXT,
-	opprettet TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
-CREATE INDEX IF NOT EXISTS idx_toppbesok_topp ON toppbesok (topp_id, dato DESC);
--- Dine egne turer (turlista): en gåtur lagret med navn (public/app.js, lagreGåtur).
-CREATE TABLE IF NOT EXISTS egne_turer (
-	id        INTEGER PRIMARY KEY AUTOINCREMENT,
-	navn      TEXT NOT NULL,
-	punkter   TEXT NOT NULL,     -- JSON: [{ lng, lat, navn, id?, vann? }] som i gåturen (gatur.js)
-	linje     TEXT NOT NULL,     -- JSON: gangveien [[lng, lat], …], så turen vises uten å regnes ut igjen
-	km        REAL NOT NULL,
-	opprettet TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);`;
-const BRUKERTABELLER = /\b(fangster|erfaringer|egne_soner|toppbesok|egne_turer|meta)\b/i;
+/** Navnene på brukerens tabeller (skjema.js). En seed.sql som nevner dem, kjøres ikke. */
+const BRUKERTABELLER = /\b(fangster|erfaringer|egne_soner|toppbesok|egne_turer|egne_steder|meta)\b/i;
 
 // Feil i SQLites hjelpe-workere håndteres av SQLite selv (den faller tilbake til
 // annen lagring). Ikke la dem boble opp til siden som «databasen feilet».
@@ -174,7 +118,7 @@ const klar = (async () => {
 	const åpnet = await åpne();
 	db = åpnet.db;
 	sqlite3 = åpnet.sqlite3;
-	db.exec(BRUKERSKJEMA);
+	oppgraderSkjema(db);
 	const status = await oppdaterData();
 	return { lagring: åpnet.lagring, sqlite: åpnet.sqlite3.version.libVersion, ...status };
 })();

@@ -2,8 +2,11 @@
 // lysprikkene i 3D unna vann og til å la veien slutte ved strandkanten i stedet for midt i vannet
 // (eieren 2026-12-16). Vi har ikke omriss av vannene, men kartet tegner vann i lyse blåtoner.
 
-/** Kartverkets topografiske kart; {z}/{y}/{x}, samme som i app.js. */
-export const KARTVERKET_TOPO_URL = "https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png";
+/**
+ * Kartverkets topografiske kart, hentet via vår egen Worker, som mellomlagrer bildene i Cloudflare
+ * (worker/fliser.js). Samme kart som i app.js.
+ */
+export const KARTVERKET_TOPO_URL = "/fliser/topo/{z}/{x}/{y}.png";
 const FLIS_PX = 256;
 /**
  * Punktene rundt et sted (piksler) som sjekkes. Ringen på 5 piksler gjør at navn og tall som står
@@ -147,6 +150,11 @@ async function hentPiksler(url) {
  * ett nytt forsøk. En feil huskes ikke, så neste gang ruta trengs, hentes den på nytt.
  */
 const kartRuter = new Map();
+/**
+ * Så mange kartruter huskes (ca. 260 kB hver). Før ble alle husket: om natta lager «Fly veien» en
+ * nattlys-flis for hvert kartbilde, og etter 20 km lå 573 kartruter (ca. 150 MB) i minnet.
+ */
+const HUSK_KARTRUTER = 150;
 export function hentKartPiksler(z, x, y, urlMal = KARTVERKET_TOPO_URL) {
 	// `urlMal` er en mal med {z}/{x}/{y}, eller en funksjon (z, x, y) → adresse (WMS med bbox)
 	const nøkkel = `${typeof urlMal === "string" ? urlMal : urlMal.name}|${z}/${x}/${y}`;
@@ -162,8 +170,14 @@ export function hentKartPiksler(z, x, y, urlMal = KARTVERKET_TOPO_URL) {
 		});
 		løfte.then((data) => data || kartRuter.delete(nøkkel));
 		kartRuter.set(nøkkel, løfte);
+		if (kartRuter.size > HUSK_KARTRUTER) kartRuter.delete(kartRuter.keys().next().value);
+		return løfte;
 	}
-	return kartRuter.get(nøkkel);
+	// Sist brukt bakerst, så den ikke glemmes først
+	const løfte = kartRuter.get(nøkkel);
+	kartRuter.delete(nøkkel);
+	kartRuter.set(nøkkel, løfte);
+	return løfte;
 }
 
 /** Om punktet [lng, lat] er åpent vann (uten myr) på zoom z; null hvis kartet ikke kan hentes. */

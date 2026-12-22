@@ -13,6 +13,7 @@
 
 	/* Status for vann. Rød (--danger) er reservert for forbud. */
 	--status-fiskekort: #1f8a4c;
+	--fersk: #4a9bd1;
 	--sjo: #1d4e89;
 	--sjo-bg: #e3edf8;
 	--tur: #d9620b;
@@ -41,6 +42,7 @@
 		--warn-bg: #3a2c0c;
 		--warn-text: #ffd98a;
 		--status-fiskekort: #3fbf75;
+		--fersk: #8cc8ee;
 		--sjo: #6aa6e8;
 		--sjo-bg: #16263a;
 		--tur: #f08a3c;
@@ -56,6 +58,10 @@
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
+/* Kartsidene: knip med to fingre skal zoome kartet, ikke hele siden. På iPhone zoomet siden når en
+   finger traff en boks eller knapp, og boksen forsvant ut av skjermen (eieren 2026-12-21).
+   Rulling i panelene virker som før. iPhone-reserven står i sidezoom.js. */
+.kartside { touch-action: pan-x pan-y; }
 body {
 	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 	background: var(--bg);
@@ -108,6 +114,24 @@ body {
 .round-btn:active { transform: scale(0.95); }
 .round-btn.busy { opacity: 0.6; }
 .round-btn svg[hidden] { display: none; }
+/* På berøringsskjerm zoomer du med to fingre eller dobbelttrykk, så pluss og minus tar bare plass.
+   Med mus og tastatur står de som før. */
+@media (pointer: coarse) { .leaflet-control-zoom { display: none; } }
+/* «Henter vannene …» ved oppstart (index.html). Vises først etter en liten pause, så den ikke
+   blinker når appen starter raskt. */
+.laster {
+	position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 450; margin: 0;
+	display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px;
+	background: var(--surface); box-shadow: var(--shadow); font-weight: 600; white-space: nowrap;
+	opacity: 0; animation: laster-inn 0.2s ease-out 0.4s forwards;
+}
+.laster-hjul {
+	width: 18px; height: 18px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--accent) 25%, transparent);
+	border-top-color: var(--accent); animation: laster-snurr 0.9s linear infinite;
+}
+@keyframes laster-inn { to { opacity: 1; } }
+@keyframes laster-snurr { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .laster-hjul { animation: none; } }
 /* Tittelen vises når appen åpnes og glir bort etter noen sekunder (se app.js) */
 .title-pill { transition: opacity 0.6s ease, transform 0.6s ease; }
 .title-pill.skjult { opacity: 0; transform: translate(-50%, -24px); pointer-events: none; }
@@ -134,21 +158,21 @@ body {
 	overflow-y: auto;
 }
 .legend h2 { font-size: 0.85rem; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-.legend ul { list-style: none; margin: 0; padding: 0; }
-.legend li { margin: 2px 0; font-size: 0.95rem; font-weight: 600; }
-.legend li button[data-filter], .legend li button[data-sjo], .legend li button[data-vis-turliste], .legend li button[data-topp], .art-liste button[data-art] {
+.legend ul, .valgliste { list-style: none; margin: 0; padding: 0; }
+:is(.legend, .valgliste) li { margin: 2px 0; font-size: 0.95rem; font-weight: 600; }
+:is(.legend, .valgliste) li button[data-filter], :is(.legend, .valgliste) li button[data-fersk], :is(.legend, .valgliste) li button[data-sjo], :is(.legend, .valgliste) li button[data-topp], .art-liste button[data-art] {
 	display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 6px;
 	border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-.legend li button[data-filter]:hover, .legend li button[data-sjo]:hover, .legend li button[data-vis-turliste]:hover, .legend li button[data-topp]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.legend li button[aria-pressed="false"] { opacity: 0.5; }
-.legend li button[aria-pressed="false"] > span:nth-child(2) { text-decoration: line-through; }
-.legend li .pin { width: 22px; height: 22px; }
+:is(.legend, .valgliste) li button[data-filter]:hover, :is(.legend, .valgliste) li button[data-fersk]:hover, :is(.legend, .valgliste) li button[data-sjo]:hover, :is(.legend, .valgliste) li button[data-topp]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:is(.legend, .valgliste) li button[aria-pressed="false"] { opacity: 0.5; }
+:is(.legend, .valgliste) li button[aria-pressed="false"] > span:nth-child(2) { text-decoration: line-through; }
+:is(.legend, .valgliste) li .pin { width: 22px; height: 22px; }
 .filter-tegn { margin-left: auto; width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--accent); flex: 0 0 auto; }
 button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat; }
 .legend .legend-hint { font-weight: 400; font-size: 0.82rem; color: var(--muted); margin: 8px 0 0; }
 .lenke-knapp { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--accent); text-decoration: underline; cursor: pointer; }
-.legend small { display: block; font-weight: 400; color: var(--muted); font-size: 0.82rem; }
+:is(.legend, .valgliste) small { display: block; font-weight: 400; color: var(--muted); font-size: 0.82rem; }
 
 /* ---------- Markører ---------- */
 .pin {
@@ -180,6 +204,16 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 }
 @media (prefers-reduced-motion: reduce) { .vann-marker .pin-forbud { animation: none; } }
 .vann-marker.selected .pin { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* Merkene følger zoomen (merkeTrinn i app.js): små når hele Karmøy vises, så de ikke dekker
+   hverandre. Det valgte vannet har alltid full størrelse. Sjøplassene er små fra før. */
+.vann-marker .pin:not(.pin-sjo), .vann-marker.fisket::after { transition: transform 0.15s ease-out; }
+#map[data-merker="liten"] .vann-marker:not(.selected) .pin:not(.pin-sjo) { transform: scale(0.55); }
+#map[data-merker="liten"] .vann-marker:not(.selected) .pin-ukjent { transform: scale(0.75); }
+#map[data-merker="liten"] .vann-marker:not(.selected).fisket::after { transform: scale(0.6); }
+#map[data-merker="middels"] .vann-marker:not(.selected) .pin:not(.pin-sjo) { transform: scale(0.78); }
+#map[data-merker="middels"] .vann-marker:not(.selected).fisket::after { transform: scale(0.8); }
+#map[data-merker="liten"] .vann-marker:not(.selected) .pin-forbud { animation: none; }
+@media (prefers-reduced-motion: reduce) { .vann-marker .pin:not(.pin-sjo), .vann-marker.fisket::after { transition: none; } }
 /* Ringer i vannet (visRinger i app.js): ujevne ringer brer seg ut fra markøren og et par andre
    steder i vannet når et vann åpnes. --sted-vent forsinker hvert sted. */
 .vann-ringer { pointer-events: none; }
@@ -291,6 +325,13 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	cursor: pointer;
 }
 .sheet h2 { margin: 4px 40px 4px 0; font-size: 1.3rem; }
+/* Stedsnavnet med 3D-knappen ved siden av; plass til lukkeknappen til høyre */
+.ark-tittel { display: flex; align-items: center; gap: 8px; margin: 4px 40px 4px 0; }
+.ark-tittel h2 { margin: 0; min-width: 0; }
+.knapp-3d {
+	flex: none; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border);
+	font-size: 0.78rem; font-weight: 700; line-height: 1.5; color: var(--accent); text-decoration: none;
+}
 .sheet .zone { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.92rem; margin-bottom: 12px; }
 .sheet .zone .pin { width: 14px; height: 14px; border-width: 2px; }
 .sheet dl { margin: 0; }
@@ -327,10 +368,14 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 /* Sjøfiske fra land (tillegg): mørkeblå, firkantet med runde hjørner, så den ikke forveksles med vannene */
 .pin-sjo { background: var(--sjo); border-radius: 5px; transform: rotate(45deg); }
 .vann-marker .pin-sjo { width: 14px; height: 14px; border-width: 2px; }
-.legend li .pin-sjo { width: 15px; height: 15px; border-width: 2px; margin: 0 3.5px; }
-/* Sjøfiske er et tillegg som er av til du slår det på: ikke gjennomstreket som et skjult filter */
-.legend li button:is([data-sjo], [data-tur], [data-topp])[aria-pressed="false"] { opacity: 1; }
-.legend li button:is([data-sjo], [data-tur], [data-topp])[aria-pressed="false"] > span:nth-child(2) { text-decoration: none; }
+:is(.legend, .valgliste) li .pin-sjo { width: 15px; height: 15px; border-width: 2px; margin: 0 3.5px; }
+/* Ferskvannsfiske: lyseblå og rund som et vann. Statusradene under er rykket inn med en strek til venstre */
+.pin-fersk { background: var(--fersk); }
+.legend .legend-under { margin-left: 16px; padding-left: 8px; border-left: 2px solid var(--border); }
+.legend .legend-hint.legend-under { margin-top: 0; padding-top: 6px; padding-bottom: 4px; }
+/* Ferskvannsfiske, sjøfiske og topper er valg som slås av og på: ikke gjennomstreket som et skjult filter */
+:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-tur], [data-topp])[aria-pressed="false"] { opacity: 1; }
+:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-tur], [data-topp])[aria-pressed="false"] > span:nth-child(2) { text-decoration: none; }
 .badge-sjo { background: var(--sjo-bg); color: var(--sjo); }
 .sjo-annet { font-weight: 600; }
 .sjo-regler h3 { margin: 14px 0 4px; font-size: 1rem; }
@@ -378,7 +423,7 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 
 .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 /* «Vis veien hit» i infoboksen */
-.vei-valg { margin-top: 14px; }
+.vei-valg { margin-top: 8px; }
 .vei-valg h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 0 0 6px; }
 .vei-knapper { display: flex; flex-wrap: wrap; gap: 8px; }
 .vei-knapper button,
@@ -387,7 +432,14 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	display: flex; align-items: center; justify-content: center; padding: 9px 10px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer;
 	background: transparent; color: var(--accent); border: 1px solid var(--border);
 }
-.vei-valg .muted { font-size: 0.8rem; }
+.vei-valg .muted { font-size: 0.75rem; margin: 4px 0 0; }
+/* Veivalget står rett under stedsnavnet og er derfor lavere enn knappene ellers (eieren 2026-12-21) */
+.vei-valg .vei-knapper { gap: 6px; flex-wrap: nowrap; }
+.vei-valg .vei-knapper button { flex: 1 1 0; min-width: 0; padding: 7px 4px; border-radius: 8px; font-size: 0.82rem; }
+/* Appens egen vei er hovedvalget: første knapp er fylt, Google er bare en liten lenke under */
+.vei-valg .vei-knapper button[data-vei-fra="posisjon"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.kjor-lenke { margin: 2px 0 10px; font-size: 0.8rem; }
+.kjor-lenke a { color: var(--accent); }
 .actions a {
 	flex: 1 1 140px;
 	text-align: center;
@@ -419,6 +471,18 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .rute-boks p { margin: 0 0 6px; }
 .rute-boks .rute-detalj { color: var(--muted); font-size: 0.84rem; }
 .rute-boks .vei-knapper :is(button, a) { padding: 7px 10px; }
+/* «Mente du toppen …?» under en egen tur: knappen står i selve spørsmålet */
+.rute-boks .topp-forslag { color: var(--text); }
+.rute-boks .topp-knapp {
+	margin-left: 4px;
+	padding: 5px 10px;
+	border: 1px solid var(--accent);
+	border-radius: 10px;
+	background: var(--accent);
+	color: var(--surface);
+	font: inherit;
+	font-weight: 600;
+}
 /* «Fly veien i 3D» er hovedvalget i ruteboksen */
 .rute-boks .vei-knapper a { background: var(--accent); color: var(--surface); border-color: var(--accent); }
 /* Meldinger legger seg øverst mens ruteboksen står nederst */
@@ -696,6 +760,14 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .rettinger { margin-top: 12px; font-size: 0.9rem; }
 .rettinger-boks { border: 1px dotted var(--fisket); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
 .rettinger-boks ul { margin: 4px 0 0; padding-left: 18px; }
+.overforing h3 { margin: 16px 0 8px; }
+.overforing-kode { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.6rem; font-weight: 700; letter-spacing: 0.06em; text-align: center; padding: 12px; margin: 8px 0; border: 2px dashed var(--accent); border-radius: 10px; user-select: all; }
+.toppliste-rader li.meg { font-weight: 700; }
+.toppliste-med { margin: 10px 0; }
+.toppliste-med summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; }
+.toppliste-med p { font-size: 0.82rem; }
+.toppliste-med input { width: 100%; font: inherit; padding: 8px 10px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: inherit; }
+.toppliste-med button { font: inherit; font-size: 0.9rem; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--accent); font-weight: 600; cursor: pointer; }
 .meld-retting summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; }
 .meld-retting p { font-size: 0.82rem; }
 .meld-retting select, .meld-retting textarea { width: 100%; font: inherit; }
@@ -901,8 +973,17 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 	width: 18px; height: 18px; border-radius: 50%; background: var(--danger); color: #fff;
 	font: 800 12px/18px system-ui, sans-serif; text-align: center; box-shadow: 0 0 0 2px var(--surface);
 }
-.bottom-nav button.har-filter::after {
-	content: ""; position: absolute; top: 6px; right: calc(50% - 22px);
+.round-btn { position: relative; }
+.round-btn[hidden] { display: none; }
+/* Eierens knapp til godkjenningssiden, med tallet på det som venter */
+.knapp-tall {
+	position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box;
+	border-radius: 10px; background: var(--danger); color: #fff; font: 800 12px/20px system-ui, sans-serif; text-align: center;
+	box-shadow: 0 0 0 2px var(--surface);
+}
+.knapp-tall[hidden] { display: none; }
+.round-btn.har-filter::after {
+	content: ""; position: absolute; top: 2px; right: 2px;
 	width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface);
 }
 .backup-varsel { display: flex; gap: 8px; align-items: flex-start; background: var(--danger-bg); color: var(--danger); border-radius: 10px; padding: 10px 12px; font-weight: 600; margin: 4px 0 8px; }
@@ -973,7 +1054,38 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 @media (min-width: 720px) {
 	#fisketider { width: min(1040px, calc(100vw - 32px)); }
 }
+/* Panelet ruller. En myk kant nederst viser at det står mer under, så en avkuttet linje ikke ser ut
+   som om den ligger bak bunnmenyen. Kanten tar plassen til arkets vanlige luft nederst. */
+#fisketider { padding-bottom: 0; }
+#fisketider::after {
+	content: ""; display: block; position: sticky; bottom: 0; height: 28px; pointer-events: none;
+	background: linear-gradient(to bottom, color-mix(in srgb, var(--surface) 0%, transparent), var(--surface) 85%);
+}
 .ft-sted { display: grid; gap: 8px; margin: 6px 0 4px; }
+/* Svaret øverst: én stor linje med det beste vinduet (fisketider.js: svarHtml) */
+.ft-svar { margin: 10px 0 4px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--status-fiskekort) 13%, var(--surface)); }
+.ft-svar p { margin: 0; }
+.ft-svar-tittel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.ft-svar-nå { padding: 1px 8px; border-radius: 999px; background: var(--ft-nå); color: #fff; letter-spacing: 0.02em; }
+.ft-svar-tid { font-size: clamp(1.9rem, 9vw, 2.5rem); font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ft-svar-grunn { font-size: 1rem; }
+.ft-svar-mer { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid color-mix(in srgb, var(--status-fiskekort) 30%, transparent); font-size: 0.9rem; }
+.ft-svar-mer li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 8px; margin: 3px 0; }
+.ft-svar-etikett { color: var(--muted); }
+.ft-svar-vindu { display: block; }
+.ft-svar-vindu b { font-variant-numeric: tabular-nums; }
+/* «Vis detaljer»: tidslinja, døgnfiguren og tabellen */
+.ft-detaljer { margin: 8px 0 4px; }
+.ft-detaljer > summary {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 46px; padding: 4px 14px; cursor: pointer; list-style: none;
+	border: 1px solid var(--border); border-radius: 12px; color: var(--accent); font-weight: 600;
+}
+.ft-detaljer > summary::-webkit-details-marker { display: none; }
+.ft-detaljer > summary::before { content: "▸"; transition: transform 0.15s; }
+.ft-detaljer[open] > summary::before { transform: rotate(90deg); }
+.ft-detaljer > summary small { color: var(--muted); font-weight: 400; font-size: 0.82rem; }
+.ft-detaljer .ft-når-åpen, .ft-detaljer[open] .ft-når-lukket { display: none; }
+.ft-detaljer[open] .ft-når-åpen { display: inline; }
 .ft-status { margin: 0; font-size: 0.9rem; }
 .ft-status[hidden] { display: none; }
 .ft-tittel { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
@@ -1138,7 +1250,7 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .sjo-tidevann .muted { font-size: 0.82rem; }
 
 /* ---------- Turer (turlista og den valgte turen, turer.js) ---------- */
-.legend li .pin.pin-tur { width: 22px; height: 10px; border-width: 2px; border-radius: 5px; background: var(--tur); }
+:is(.legend, .valgliste) li .pin.pin-tur { width: 22px; height: 10px; border-width: 2px; border-radius: 5px; background: var(--tur); }
 .prikk-tur { display: inline-block; flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; vertical-align: 2px; background: var(--tur); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
 /* Dine egne turer: hul prikk, så de ikke ligner Kartverkets ruter */
 .prikk-egen { background: var(--surface); border: 3px solid var(--tur); box-shadow: none; }
@@ -1170,21 +1282,56 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 /* ---------- Gåtur (gatur.js) ---------- */
 /* Turboksen ligger over ruteboksen når begge vises */
 .gatur-boks { z-index: 551; }
+/* Stedsnavnet et punkt i en egen tur er oppkalt etter, der stedet ligger */
+.sted-etikett span {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	padding: 1px 6px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--surface) 85%, transparent);
+	color: var(--text);
+	font-size: 0.78rem;
+	font-style: italic;
+	font-weight: 600;
+	white-space: nowrap;
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent);
+}
+/* Stedene dine (egne navn) kan trykkes mens du lager en tur */
+/* Navnet ditt står over punktet, så tallmerket ikke dekker det */
+.sted-etikett.eget-sted span,
+.sted-etikett.ved-punkt span {
+	transform: translate(-50%, calc(-100% - 16px));
+}
+.sted-etikett.eget-sted span {
+	font-style: normal;
+	cursor: pointer;
+	box-shadow: 0 0 0 2px var(--accent);
+}
+/* Punktnavnene i boksen for turen er knapper: trykk for å gi stedet et eget navn */
+.rute-boks .punkt-navn {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline dotted;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
 .gatur-punkt span {
 	display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
 	background: #e2559f; color: #fff; border: 2px solid #fff; font: 700 13px/1 system-ui, sans-serif;
 	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
-#gatur-knapp[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 
 /* ---------- Topper og topptelling (topper.js) ----------
    Brun trekant som stiene i kommunens turkart; gull når du har vært der (din egen telling). */
 .topp-marker { background: none; border: 0; }
-.topp-marker span, .legend li .pin.pin-topp, .prikk-topp {
+.topp-marker span, :is(.legend, .valgliste) li .pin.pin-topp, .prikk-topp {
 	display: block; width: 18px; height: 16px; border: 0; border-radius: 0; box-shadow: none;
 	background: #fff; clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
-.topp-marker span::after, .legend li .pin.pin-topp::after, .prikk-topp::after {
+.topp-marker span::after, :is(.legend, .valgliste) li .pin.pin-topp::after, .prikk-topp::after {
 	content: ""; display: block; width: 100%; height: 100%; background: #6d4c2f;
 	clip-path: polygon(50% 22%, 86% 90%, 14% 90%);
 }

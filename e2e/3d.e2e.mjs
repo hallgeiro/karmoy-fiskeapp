@@ -34,6 +34,19 @@ test("3D viser vannet, panelet og været", async ({ page }) => {
 	await expect(page.locator(".regn3d")).toBeVisible();
 });
 
+test("3D viser din egen sonemerking fra kartet, tydelig merket som din egen", async ({ page }) => {
+	const BREKKEVATNET = "s605741";
+	await page.goto(`/#vann-${BREKKEVATNET}`);
+	await page.click("[data-merk-sone]");
+	await page.selectOption("#skjema-innhold select[name=sone]", "Avaldsnes");
+	await page.click("#skjema-innhold button[type=submit]");
+	await expect(page.locator("#sheet-content .badge-egen")).toBeVisible();
+	await page.goto(`/3d.html?vann=${BREKKEVATNET}`);
+	await expect(page.locator("#vann-status")).toHaveText("Din egen merking: Avaldsnes – ikke bekreftet av kommunen", { timeout: 60000 });
+	await expect(page.locator("#vann-status .status-prikk")).toHaveClass(/egen/);
+	await expect(page.locator(".markør3d .fot")).toHaveClass(/egen/);
+});
+
 test("«Fly rundt» folder sammen panelet, og Stopp gir det tilbake", async ({ page }) => {
 	await åpne3d(page);
 	await page.click("#fly-rundt");
@@ -64,6 +77,26 @@ test("3D viser rutevalget som er valgt i kartet og flyr veien", async ({ page })
 	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
 });
 
+test("3D: «Fortsett» etter stopp underveis i «Fly veien»", async ({ page }) => {
+	const rute = { attributes: { Total_Kilometers: 5, Total_TravelTime: 7.4 }, geometry: { paths: [[[5.307, 59.282], [5.2622, 59.2682]]] } };
+	await page.context().route(
+		(url) => url.hostname === "route-api.arcgis.com",
+		(r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ routes: { features: [rute] } }) }),
+	);
+	await page.goto(`/3d.html?vann=${BUADAL}&fra=5.307%2C59.282&rute=0&fly=1`);
+	// Flyturen er i gang (først venter den på kartbildene). Testen venter ikke på at kameraet flytter
+	// seg: uten skjermkort på GitHub kunne det ta over et minutt, og «Fortsett» virker uansett.
+	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true", { timeout: 60000 });
+	await expect(page.locator(".panel3d")).toHaveClass(/flyr/);
+	await expect(page.locator("#fortsett-fly")).toBeHidden();
+	await page.locator("#stopp-flyging").click();
+	await expect(page.locator(".panel3d")).not.toHaveClass(/flyr/);
+	await expect(page.locator("#fortsett-fly")).toBeVisible();
+	await page.locator("#fortsett-fly").click();
+	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
+	await expect(page.locator(".panel3d")).toHaveClass(/flyr/);
+});
+
 test("3D viser en tur fra turlista med navn og hele ruta", async ({ page }) => {
 	await page.goto("/3d.html?tur=0");
 	await expect(page.locator("#vann-status")).toContainText("Merket tur", { timeout: 60000 });
@@ -88,4 +121,52 @@ test("3D viser en gåtur fra kartet med punktene øverst", async ({ page }) => {
 	await expect(page.locator("#vann-navn")).toHaveText("Gåtur", { timeout: 60000 });
 	await expect(page.locator("#vann-status")).toContainText("Nedre Buadalsvatnet → Punkt");
 	await expect(page.locator("#rute3d")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+});
+
+test("3D viser en egen tur med turens navn og stedsnavn på punktene", async ({ page }) => {
+	// Falskt svar fra Kartverkets stedsnavn: «Vaulen» ligger 300 m nord for hvert punkt
+	await page.context().route(
+		(url) => url.hostname === "ws.geonorge.no",
+		(r) => {
+			const q = new URL(r.request().url()).searchParams;
+			const sted = { meterFraPunkt: 300, navneobjekttype: "Vann", stedstatus: "aktiv", representasjonspunkt: { nord: Number(q.get("nord")) + 0.0027, øst: Number(q.get("ost")) }, stedsnavn: [{ skrivemåte: "Vaulen", skrivemåtestatus: "godkjent og prioritert" }] };
+			r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ navn: [sted] }) });
+		},
+	);
+	await page.goto(`/3d.html?gatur=5.26000,59.27000,Parkeringen~5.30000,59.28000&navn=${encodeURIComponent("Min tur")}`);
+	await expect(page.locator("#vann-navn")).toHaveText("Min tur", { timeout: 60000 });
+	await expect(page.locator("#vann-status")).toContainText("Parkeringen → sør for Vaulen");
+});
+
+test("3D viser et turforslag med traseen fra turlista, ikke en ny utregning", async ({ page }) => {
+	await page.goto("/3d.html?forslag=akrasanden-stavasanden");
+	await expect(page.locator("#vann-navn")).toHaveText("Kyststi Åkrasanden–Stavasanden", { timeout: 60000 });
+	await expect(page.locator("#vann-status")).toContainText("Åkrasanden → Stavasanden");
+	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei");
+	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#forslag-akrasanden-stavasanden");
+	// «Fly turen» står framme, ikke under «Veien»
+	await page.click("#fly-turen");
+	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("3D: «Fra meg» når en tur vises gir veien til turen og så hele turen", async ({ page }) => {
+	const rute = { attributes: { Total_Kilometers: 5, Total_TravelTime: 7.4 }, geometry: { paths: [[[5.307, 59.282], [5.1905, 59.2495]]] } };
+	await page.context().route(
+		(url) => url.hostname === "route-api.arcgis.com",
+		(r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ routes: { features: [rute] } }) }),
+	);
+	await page.context().grantPermissions(["geolocation"]);
+	await page.context().setGeolocation({ longitude: 5.307, latitude: 59.282 });
+	await page.goto("/3d.html?forslag=akrasanden-stavasanden");
+	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei", { timeout: 60000 });
+	await page.click("#vei-knapp");
+	await page.click("[data-vei-fra='posisjon']");
+	await expect(page.locator("#rute3d")).toContainText("Kjøring ca. 7 min (5,0 km)", { timeout: 60000 });
+	await expect(page.locator("#rute3d")).toContainText("Så turen: Ca. 3,3 km én vei");
+	await expect(page.locator("#fly-turen")).toBeHidden();
+	// «Skjul» tar bort veien; turen står igjen
+	await page.click("#skjul-veien");
+	await expect(page.locator("#rute3d")).not.toContainText("Kjøring");
+	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei");
+	await expect(page.locator("#fly-turen")).toBeVisible();
 });

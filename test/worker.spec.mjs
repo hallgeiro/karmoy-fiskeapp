@@ -160,11 +160,83 @@ describe("statistikk", () => {
 		await kall(env, "POST", "/api/telling", { hva: "vann", id: "s123643" }, { ip: "8.8.8.8" });
 		await kall(env, "POST", "/api/telling", { hva: "vann", id: "s123643" });
 		expect((await kall(env, "POST", "/api/telling", { hva: "spor", id: "x" })).status).toBe(400);
+		// Feil i appen: bare navnet på fila, aldri fri tekst
+		await kall(env, "POST", "/api/telling", { hva: "feil", id: "turkart" });
+		await kall(env, "POST", "/api/telling", { hva: "feil", id: "turkart" });
+		await kall(env, "POST", "/api/telling", { hva: "feil", id: "" });
+		expect((await kall(env, "POST", "/api/telling", { hva: "feil", id: "TypeError: Ola sin fangst" })).status).toBe(400);
 		expect((await kall(env, "GET", "/api/admin/statistikk")).status).toBe(401);
 		const st = await (await kall(env, "GET", "/api/admin/statistikk", undefined, { nøkkel: NØKKEL })).json();
-		expect(st.perDag).toEqual([{ dag: "2026-12-21", hva: "start", antall: 1 }, { dag: "2026-12-21", hva: "vann", antall: 2 }]);
+		expect(st.perDag).toEqual([{ dag: "2026-12-21", hva: "feil", antall: 3 }, { dag: "2026-12-21", hva: "start", antall: 1 }, { dag: "2026-12-21", hva: "vann", antall: 2 }]);
+		expect(st.feil).toEqual([{ fil: "turkart", antall: 2, sist: "2026-12-21" }, { fil: "", antall: 1, sist: "2026-12-21" }]);
 		expect(st.mest).toEqual([{ hva: "vann", id: "s123643", navn: "s123643", antall: 2 }]);
 		expect(Object.keys(env.DB.sql.prepare("SELECT * FROM telling").all()[0])).toEqual(["dag", "hva", "id", "antall"]);
+	});
+});
+
+describe("eierens nøkkel kan ikke gjettes ved å prøve seg fram", () => {
+	const venter = (env, valg) => kall(env, "GET", "/api/admin/venter", undefined, valg);
+
+	it("stopper alle forsøk fra samme IP etter 20 feil nøkler, også med riktig nøkkel", async () => {
+		const env = lagEnv();
+		for (let i = 0; i < 20; i++) expect((await venter(env, { nøkkel: `gjett-${i}` })).status).toBe(401);
+		const stoppet = await venter(env, { nøkkel: "gjett-21" });
+		expect(stoppet.status).toBe(429);
+		expect((await stoppet.json()).feil).toContain("For mange forsøk");
+		expect((await venter(env, { nøkkel: NØKKEL })).status).toBe(429);
+		// En annen IP (eieren hjemme) er ikke berørt, og dagen etter er grensen borte
+		expect((await venter(env, { nøkkel: NØKKEL, ip: "9.9.9.9" })).status).toBe(200);
+		const iMorgen = new Request("https://karmoyfiske.hallgeirolsen.com/api/admin/venter", { headers: { "CF-Connecting-IP": "1.2.3.4", Authorization: `Bearer ${NØKKEL}` } });
+		expect((await håndter(iMorgen, env, new Date(NÅ.getTime() + 864e5))).status).toBe(200);
+	});
+
+	it("teller ikke kall uten nøkkel, og riktig nøkkel bruker ikke opp forsøk", async () => {
+		const env = lagEnv();
+		for (let i = 0; i < 25; i++) expect((await venter(env)).status).toBe(401);
+		for (let i = 0; i < 25; i++) expect((await venter(env, { nøkkel: NØKKEL })).status).toBe(200);
+		// IP-adressen lagres ikke: bare en hash
+		expect(JSON.stringify(env.DB.sql.prepare("SELECT * FROM teller").all())).not.toContain("1.2.3.4");
+	});
+});
+
+describe("felles toppliste", () => {
+	const KODE = "a".repeat(32);
+	const ANNEN = "b".repeat(32);
+	const liste = async (env) => (await (await kall(env, "GET", "/api/toppliste")).json()).liste;
+
+	it("kallenavnet vises først når eieren har godkjent det; nytt antall gjelder med en gang", async () => {
+		const env = lagEnv();
+		const svar = await kall(env, "POST", "/api/toppliste", { kode: KODE, navn: "Fjellgeita", antall: 3 });
+		expect(svar.status).toBe(201);
+		expect((await svar.json()).status).toBe("venter");
+		expect(await liste(env)).toEqual([]);
+		const { kallenavn } = await (await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).json();
+		expect(kallenavn).toMatchObject([{ navn: "Fjellgeita", antall: 3 }]);
+		await kall(env, "POST", "/api/admin/vurder", { type: "kallenavn", id: kallenavn[0].id, status: "godkjent" }, { nøkkel: NØKKEL });
+		expect(await liste(env)).toEqual([{ navn: "Fjellgeita", antall: 3 }]);
+		expect((await (await kall(env, "POST", "/api/toppliste", { kode: KODE, navn: "Fjellgeita", antall: 5 })).json()).status).toBe("godkjent");
+		expect(await liste(env)).toEqual([{ navn: "Fjellgeita", antall: 5 }]);
+		// Nytt kallenavn må godkjennes på nytt
+		expect((await (await kall(env, "POST", "/api/toppliste", { kode: KODE, navn: "Geita", antall: 5 })).json()).status).toBe("venter");
+		expect(await liste(env)).toEqual([]);
+	});
+
+	it("et kallenavn kan bare brukes av én, sorteres etter antall, og avmelding fjerner raden", async () => {
+		const env = lagEnv();
+		await kall(env, "POST", "/api/toppliste", { kode: KODE, navn: "Eier", antall: 2 }, { nøkkel: NØKKEL });
+		expect((await kall(env, "POST", "/api/toppliste", { kode: ANNEN, navn: "eier", antall: 9 })).status).toBe(409);
+		await kall(env, "POST", "/api/toppliste", { kode: ANNEN, navn: "Toppen", antall: 9 }, { nøkkel: NØKKEL });
+		expect(await liste(env)).toEqual([{ navn: "Toppen", antall: 9 }, { navn: "Eier", antall: 2 }]);
+		expect((await (await kall(env, "POST", "/api/toppliste", { kode: ANNEN, fjern: true })).json()).status).toBe("fjernet");
+		expect(await liste(env)).toEqual([{ navn: "Eier", antall: 2 }]);
+	});
+
+	it("avviser ugyldig kode, for kort kallenavn, HTML og umulige antall", async () => {
+		const env = lagEnv();
+		for (const kropp of [{ kode: "x", navn: "Ola", antall: 1 }, { kode: KODE, navn: "A", antall: 1 }, { kode: KODE, navn: "Ola", antall: -1 }, { kode: KODE, navn: "Ola", antall: 5000 }, { kode: KODE, navn: "x".repeat(21), antall: 1 }])
+			expect((await kall(env, "POST", "/api/toppliste", kropp)).status).toBe(400);
+		await kall(env, "POST", "/api/toppliste", { kode: KODE, navn: "<b>Ola</b>", antall: 1 }, { nøkkel: NØKKEL });
+		expect((await liste(env))[0].navn).not.toMatch(/[<>]/);
 	});
 });
 
@@ -192,10 +264,34 @@ describe("turer", () => {
 		expect((await (await kall(env, "POST", "/api/tur", { ...TUR, navn: "Annen" }, { nøkkel: "feil" })).json()).status).toBe("venter");
 	});
 
+	it("når eieren sletter en egen tur, forsvinner den delte kopien; andre kan ikke slette", async () => {
+		const env = lagEnv();
+		await kall(env, "POST", "/api/tur", TUR, { nøkkel: NØKKEL });
+		const slett = { navn: TUR.navn, linje: TUR.linje };
+		expect((await kall(env, "POST", "/api/admin/slett-tur", slett, { nøkkel: "feil" })).status).toBe(401);
+		expect((await (await kall(env, "GET", "/api/turer")).json()).turer).toHaveLength(1);
+		expect(await (await kall(env, "POST", "/api/admin/slett-tur", slett, { nøkkel: NØKKEL })).json()).toMatchObject({ ok: true, slettet: 1 });
+		expect((await (await kall(env, "GET", "/api/turer")).json()).turer).toEqual([]);
+	});
+
 	it("gir 400 med forklaring for ugyldige turer", async () => {
 		const res = await kall(lagEnv(), "POST", "/api/tur", { ...TUR, punkter: [] });
 		expect(res.status).toBe(400);
 		expect((await res.json()).feil).toMatch(/punkter/);
+	});
+});
+
+describe("tallet til eierens knapp", () => {
+	it("teller arter, turer, rettinger og kallenavn som venter, og krever nøkkelen", async () => {
+		const env = lagEnv();
+		const antall = async () => (await kall(env, "GET", "/api/admin/venter-antall", undefined, { nøkkel: NØKKEL })).json();
+		expect(await antall()).toEqual({ antall: 0, maks: 300 });
+		expect((await kall(env, "POST", "/api/art", SEI)).status).toBe(201);
+		expect((await kall(env, "POST", "/api/tur", TUR)).status).toBe(201);
+		expect(await antall()).toEqual({ antall: 2, maks: 300 });
+		expect((await kall(env, "POST", "/api/admin/vurder", { type: "art", sted: "sjo-5", art: "Sei", status: "godkjent" }, { nøkkel: NØKKEL })).status).toBe(200);
+		expect(await antall()).toEqual({ antall: 1, maks: 300 });
+		expect((await kall(env, "GET", "/api/admin/venter-antall")).status).toBe(401);
 	});
 });
 

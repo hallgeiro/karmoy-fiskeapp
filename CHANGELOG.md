@@ -7,6 +7,352 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 - **2026.12.21** (v1.0.352):
   Bare dokumentasjon: Google-kart er vurdert for 3D og «Fly veien» og ikke tatt inn. Appen bruker
   samme kart som før. Funnene står i `plans/mindre.md`.
+- **2026.12.22** (v1.0.549):
+  Bare dokumentasjon: sesjonsnotatet har fått oppsummeringen av S5, B7, F7, T4 og F4 (PR 162).
+  Den eldste oppsummeringen er flyttet uendret til `docs/arkiv/sesjonsnotat-2026-12.md`.
+
+- **2026.12.22** (v1.0.545):
+  Fisketider viser svaret først: én stor linje øverst med det beste vinduet som ikke er over, for
+  eksempel «Best i dag 08:49 til 10:52», med grunnen under. Er dagens beste over, står det «Best
+  resten av dagen», og er alt over i dag, gjelder linja i morgen. Under står de andre gode tidene
+  samme dag og det beste vinduet hver av de to neste dagene. Tidslinja, døgnfiguren, forklaringen og
+  tabellen for tre dager ligger nå bak «Vis detaljer». Guiden nederst forklarer den nye linja.
+
+  Panelet har fått en myk kant nederst som viser at det står mer under, så en avkuttet linje ikke
+  ser ut som om den ligger bak bunnmenyen.
+
+- **2026.12.22** (v1.0.537):
+  3D viser nå vannene fra appens egen database på telefonen, akkurat som kartet. Har du selv merket et
+  vann som del av en fiskekortsone, ser du det også i 3D: prikken er hvit med stiplet grønn kant (ikke
+  grønn som kommunens fiskekortvann), og under navnet står «Din egen merking: … – ikke bekreftet av
+  kommunen».
+
+  Turer andre har delt («Meldt av brukere» i turlista), vises nå også uten nett. Appen husker lista
+  fra sist den hadde dekning.
+
+  Bak kulissene: lista over arter, varseltyper og hva en retting kan gjelde står nå ett sted
+  (`public/lister.js`) i stedet for tre, så de ikke kan bli ulike i appen, på godkjenningssiden og på
+  serveren. Etter hver publisering sjekker GitHub automatisk at den nye versjonen er ute, og at
+  forsiden, serveren og kartbildene svarer (sjekken «Publisert og svarer»).
+
+  Utviklingsverktøy (ingenting i appen er endret): `wrangler` er oppdatert fra 4.165 til 4.176,
+  og dermed er de tre alvorlige sårbarhetene `npm audit` meldte (i `ws`, brukt av `miniflare`), borte.
+  `typescript` er fjernet fra `package.json` fordi ingenting bruker det. `vite` står igjen: vitest
+  krever at den er installert (uten den starter ikke testene).
+- **2026.12.22** (v1.0.523):
+  Bare dokumentasjon: planen for den felles appen for Haugalandet har fått med det nye navnet og
+  domenene `turogfisk.no` og `turogfisk.com`.
+
+- **2026.12.22** (v1.0.517):
+  Bare dokumentasjon: alt som gjenstår, står nå i én liste, `plans/README.md`, med lenker til
+  planene. Den gamle gjøremålslista (`plans/todo.md`) er slettet, og sesjonsnotatet og
+  `plans/mindre.md` viser til lista i stedet for å ha sin egen. Øverst står neste oppgave: én felles
+  kodebase for Karmøy og Haugalandet, der kommunen kan velges i appen. Arkitekturoversikten i `DESIGN.md` nevner nå alle filene, også
+  delene av serveren, og sier ikke lenger at databasen på serveren kan slettes (den er i bruk).
+
+- **2026.12.22** (v1.0.515):
+  På telefon og nettbrett er knappene pluss og minus tatt bort fra kartet. Du zoomer med to fingre
+  eller dobbelttrykk, og knappene tok bare plass. Med mus står de som før.
+
+- **2026.12.21** (v1.0.513):
+  Når appen åpnes, står det «Henter vannene …» midt i kartet til vannene er tegnet. Før var kartet
+  bare tomt mens appen startet. Meldingen vises ikke når appen starter på under et halvt sekund.
+
+- **2026.12.21** (v1.0.510):
+  Raskere oppstart: databasen i appen (den største delen, ca. 1,5 MB) hentes nå samtidig med resten
+  av appen. Før startet den først når alle de andre filene var hentet. I en måling med etterlignet
+  mobilnett kom vannene i kartet etter 2,8 sekunder mot 3,6 før. Ikke målt på telefon.
+
+- **2026.12.21** (v1.0.508):
+  Mindre trengsel i kartet: når hele Karmøy vises, er merkene for vannene små, så de ikke dekker
+  hverandre. De vokser når du zoomer inn, og har full størrelse som før når du er nær. Vannet du har
+  valgt, vises alltid i full størrelse.
+
+- **2026.12.21** (v1.0.506):
+  Bare dokumentasjon: sesjonsnotatet er kortet ned fra over 1 000 til rundt 130 linjer. Eldre
+  oppsummeringer ligger uendret i `docs/arkiv/sesjonsnotat-2026-12.md`.
+
+- **2026.12.21** (v1.0.504):
+  For appens eier: på enheten der nøkkelen er lagt inn, får kartet en rund knapp med hake nederst i
+  knapperaden. Den åpner godkjenningssiden og viser et rødt tall når noe venter (nye arter, turer,
+  rettinger og kallenavn). Er køen full (300), sier knappen at nye innmeldinger avvises. Appen spør
+  når den åpnes og når den hentes fram igjen, høyst hvert tiende minutt. Andre ser ikke knappen.
+
+- **2026.12.21** (v1.0.502):
+  Bare opprydding i koden, ingenting skal se annerledes ut: fila bak 3D-siden (1 500 linjer) er delt i
+  sju mindre filer (felles tilstand, sol og vær, kartbildene, ringer, veien og kameraet, turer og
+  topper), slik hovedfila for kartet ble delt tidligere. Kartet og 3D spør nå også databasen om hvilke
+  topper du har vært på, med samme kode.
+
+- **2026.12.21** (v1.0.500):
+  Bare testene: prøvedataene for flo og fjære startet en time fram i tid, så tre nettlesertester
+  feilet mellom kl. 23 og 24 (ingen tider «i dag»). De starter nå elleve timer tilbake, slik kilden gjør.
+
+- **2026.12.21** (v1.0.499):
+  En adresse som ikke finnes, gir nå en vanlig «Fant ikke siden» med lenke til kartet. Før fikk du
+  forsiden uansett hva du skrev, også når appen ba om en fil som manglet. Da kunne forsiden bli
+  lagret som om den var den fila, og feilen ble vanskelig å oppdage. Appen selv bruker bare
+  adresser med #, så ingenting i den er endret.
+
+- **2026.12.21** (v1.0.497):
+  Godkjenningssiden er sikrere. Etter 20 forsøk med feil nøkkel fra samme sted på ett døgn stoppes
+  alle forsøk derfra til neste dag, også med riktig nøkkel, så nøkkelen ikke kan gjettes ved å
+  prøve seg fram. Kommer du selv borti det, virker siden igjen dagen etter, eller med en gang fra
+  et annet nett (for eksempel mobilnett). Siden laster nå bare appens egne skript, kan ikke vises
+  inne i en annen nettside og sender ikke adressen sin videre. Hele appen ber nettleseren om ikke
+  å gjette filtyper. Rettet samtidig: ved feil nøkkel ble «Henter …» stående i stedet for
+  meldingen «Feil nøkkel.».
+
+- **2026.12.21** (v1.0.495):
+  Bare dokumentasjon: sesjonsnotatet sier at eieren har bekreftet at «Fly veien» til Kalstø ser bra ut
+  etter v1.0.468. Appen er ikke endret.
+- **2026.12.21** (v1.0.487):
+  Går noe galt i appen som ingen del av den tar seg av, får du nå en kort melding («Noe gikk galt i
+  appen …») i stedet for at appen bare slutter å svare. Det gjelder både kartet og 3D. Eieren ser
+  antall slike feil per dag, og hvilken fil de kom fra, på statistikksiden. Bare filnavnet telles
+  (for eksempel «turkart»): ikke feilmeldingen, ikke noe fra loggen din og ingen id for deg eller
+  telefonen, og ingenting når nettleseren ber om å ikke bli sporet. Nettfeil og støy fra nettleseren
+  hoppes over. «Regler & kort» sier fra om tellingen.
+
+- **2026.12.21** (v1.0.485):
+  Turforslagene («Martasetrå fra Vea» og de andre) virker nå uten nett også første gang. Fila med
+  forslagene manglet i lista over det appen lagrer for bruk uten nett, så den ble først lagret etter
+  at du hadde åpnet turlista med nett. Feilen ble funnet av en ny automatisk test som følger alt
+  forsiden laster og stopper publiseringen når en fil mangler i lista. Det erstatter en regel som
+  måtte huskes for hånd.
+
+- **2026.12.21** (v1.0.483):
+  Ingen synlig endring i appen. Tabellene i databasene (loggen på telefonen og det delte på
+  serveren) kan nå endres trygt. Før ble tabellene bare laget hvis de manglet, så en endring i en
+  tabell som allerede fantes, ville aldri nådd telefonene. Nå er endringene nummererte
+  (`public/skjema.js` og `worker/skjema.js`): appen kjører dem den mangler når den starter, én om
+  gangen, og ruller tilbake en endring som feiler. Første endring er tabellene slik de er i dag, så
+  ingenting flyttes eller skrives om nå. En test stopper den som prøver å endre en endring som
+  allerede er publisert.
+
+- **2026.12.21** (v1.0.479):
+  Appen rydder sjeldnere i de lagrede kartbildene. Før listet den opp alle lagrede bilder (opptil
+  1 500) hver gang et nytt kartbilde ble lagret, for å se om noen måtte slettes. Nå skjer det høyst
+  en gang i minuttet. Målt i Chromium på en PC: å liste 1 500 bilder tar om lag 18 ms, mot 1 ms for
+  å lagre ett bilde, så i 3D og «Fly veien», der det kommer mange bilder i sekundet, slipper appen
+  mesteparten av det arbeidet. Ikke målt på telefon, og ikke målt om selve flyturen går merkbart
+  jevnere.
+
+  Testen «turer: ingen i kartet før du velger en» venter nå på at appen har startet etter en ny
+  lasting, som de andre testene. Den feilet to ganger på GitHub fordi oppstarten der tok over fem
+  sekunder. Hvorfor oppstarten av og til er så treg der, er ikke funnet; lokalt tar den under ett
+  sekund.
+
+- **2026.12.21** (v1.0.476):
+  Rettet: i «Lag egen tur» ble navnet du holdt på å skrive på et punkt, tømt hvis gangveien ble
+  ferdig regnet ut mens du skrev. Da skjedde det ingenting når du trykket «Lagre navnet». Feilen
+  ble funnet fordi testen for dette feilet på GitHub, der maskinen var tregere enn vanlig.
+
+- **2026.12.21** (v1.0.475):
+  «Flytt til ny telefon» tåler nå store logger med mange bilder. Før leste serveren hele den
+  krypterte kopien inn i minnet før den ble lagret, og en stor logg kunne bruke opp
+  serverens minne (128 MB) midt i opplastingen. Nå går kopien som en strøm rett til lageret. Grensen er fortsatt
+  95 MB, men appen sier fra om en for stor logg før den begynner å sende, og en stor logg får
+  lengre tid på seg på treg linje (før ble alt avbrutt etter to minutter). Prøvd med 90 MB mot en
+  lokal utgave av serveren og lageret (Miniflare); ikke prøvd med en så stor logg fra en telefon.
+
+- **2026.12.21** (v1.0.473):
+  Ingen synlig endring i appen. Opprydding i koden etter gjennomgangen av hele appen: `app.js` var
+  blitt dobbelt så stor på tre dager (1 985 linjer) og er delt. Turene i kartet ligger nå i
+  `turkart.js`, «Lag egen tur» i `egentur.js`, toppene i `toppkart.js` og knappene for backup og
+  «Flytt til ny telefon» i `flytt.js`. `app.js` er 1 105 linjer. Mindre filer gir færre kollisjoner
+  når flere ting endres samtidig. Det som gjenstår etter gjennomgangen, står i
+  `plans/gjennomgang.md`.
+
+- **2026.12.21** (v1.0.471):
+  Ingen synlig endring i appen. Nye automatiske tester for det som beskytter loggen din
+  (`e2e/backup.e2e.mjs`): backup og gjenoppretting gir tilbake alle fangster, erfaringer, egne
+  sonemerkinger, toppbesøk, egne turer, egne steder, sesongmål og bilder; en eldre backup beholder
+  det den ikke kjenner til; loggen står urørt når du svarer nei eller fila er feil; og «Flytt til ny
+  telefon» går gjennom den ekte serverkoden med hele loggen og bildene, også når koden er utløpt.
+
+  «Tester» på GitHub: 3D-testene er delt i to jobber per skjermstørrelse med én test om gangen (to
+  3D-sider samtidig på samme maskin gikk dobbelt så tregt), og nye testfiler kommer med av seg selv.
+
+- **2026.12.21** (v1.0.469):
+  Ingen synlig endring i appen. De automatiske testene («Tester» på GitHub) går nå i flere jobber
+  side om side i stedet for én lang: enhetstestene for seg, og nettlesertestene for appen og 3D hver
+  for seg på mobil og bred skjerm. Før tok sjekken 17–20 minutter. Samlesjekken `tester` er grønn
+  bare når alle jobbene er det. En ny push til samme pull request avbryter kjøringen som er i gang.
+
+- **2026.12.21** (v1.0.467):
+  «Fly veien» på lange ruter (Kalstø): «Fortsett» etter en stopp underveis hentet kartbildene for hele
+  veien fra starten på nytt før den kom til bildene foran kameraet. Etter 20 km var det over 2000
+  bilder, og imens krøp kameraet i minstefart over uklar bakke («stopper nesten opp», eieren). Nå
+  hentes bare veien videre fra der kameraet står, så turen fortsetter i full fart.
+
+  Kartbildene som hentes på forhånd, ble på bred skjerm og i høy fart glemt før kameraet kom fram
+  (420 av 1871 på veien Skudeneshavn–Kalstø) og måtte hentes på nytt. Nå hentes aldri flere foran
+  kameraet enn minnet rommer, og minnet er større.
+
+  Et kartbilde eller en høydeflis som ikke får svar innen 15 sekunder, gis opp, så én forespørsel som
+  henger ikke kan holde flyturen igjen. Om natta ble alle kartrutene som nattlyset bruker til å finne
+  vann, liggende i minnet (ca. 150 MB etter 20 km); nå huskes de 150 siste.
+- **2026.12.21** (v1.0.465):
+  Bare dokumentasjon: sesjonsnotatet oppsummerer hele økta 2026-12-21 (turdelen, serverdelen,
+  sjøarter, «Fly veien», mellomlagring, fiskeknappen, infoboksen, `kommune.js`, Bokn og Google 3D),
+  hva som gjenstår, og at neste økt starter med en gjennomgang av hele appen. Appen er ikke endret.
+- **2026.12.21** (v1.0.457):
+  Ingen endring i appen. Nettlesertesten for «Fortsett» i «Fly veien» venter ikke lenger på at
+  kameraet har begynt å fly: uten skjermkort på GitHubs maskiner kunne det ta over et minutt, og
+  testen feilet første gang.
+
+- **2026.12.21** (v1.0.454):
+  «Fortsett» i «Fly veien» står nå også i panelet når du stopper før kameraet har begynt å fly
+  (mens kartet lastes); da begynner den fra starten.
+
+  Nettlesertesten for «Fortsett» kunne feile på GitHubs maskiner fordi «Laster kartet …» varte kortere
+  enn testen rakk å se; nå huskes teksten fra start. Testene på GitHub får 30 minutter i stedet for
+  20, fordi 3D-testene uten skjermkort tok nesten hele tiden.
+
+- **2026.12.21** (v1.0.452):
+  «Fly veien» i 3D henter nå kartbildene langs veien foran kameraet, så bakken er skarp når kameraet
+  kommer dit. Før ba kartet om hvert bilde først i det det skulle vises, og i fart kom det for sent:
+  bakken ble uklar eller tom («grå ruter underveis»). Går nettet tregt, sakker kameraet farten til
+  bildene er hentet, i stedet for å fly over tomme ruter.
+
+  Kameraet følger veien i én jevn bevegelse med myke svinger. Før gikk det i rette steg på 150 meter
+  med en liten stans mellom hvert. Om dagen lager appen heller ikke lenger nattlys-bildene, som ikke
+  synes i dagslys og tok tid mens kameraet fløy.
+
+  Stopper du «Fly veien» underveis, står det «Fortsett» i panelet. Den flyr videre derfra du stoppet;
+  «Fly veien» under «Veien» begynner fra starten som før.
+
+- **2026.12.21** (v1.0.442):
+  Egne navn på punktene i «Lag egen tur»: trykk på et punktnavn i boksen og skriv ditt eget, f.eks.
+  «Parkeringsplassen». Stedet huskes på enheten og er med i backup. Når du lager en ny tur, står
+  stedene dine i kartet; et trykk på et av dem, eller like ved, legger stedet til i turen med navnet.
+  «Glem stedet» fjerner det igjen.
+
+  Tur til en topp: hver topp har knappen «Lag tur hit». Trykk så i kartet der du starter (eller på et av
+  stedene dine), og appen regner gangveien til toppen. Turen kan lagres og flys i 3D som andre egne turer.
+- **2026.12.21** (v1.0.437):
+  Plan, ingen endring i appen: «Flytt til ny telefon» skal mellomlagre i EU i stedet for i Nord-Amerika
+  (`plans/overforing-eu.md`). Ikke gjort ennå.
+
+- **2026.12.21** (v1.0.433):
+  Knappene under «Vis veien hit» står nå på én linje, også på mobil. Tekstene er kortere: «Fra meg»,
+  «Fra sist», «Velg i kart» og «Skjul».
+
+  Ved siden av stedsnavnet i infoboksen for vann og sjøfiskeplasser står en liten «3D»-knapp. Den
+  erstatter «Se i 3D» nederst i infoboksen.
+
+  Sjøfiskeplassene viser nå alltid fiskene som nevnes der, med figurer slik som for ferskvann. Før
+  kom de bare fram når «Sjøfiske fra land» var slått på.
+
+- **2026.12.21** (v1.0.426):
+  Alt som er laget for Karmøy, er samlet i én konfigurasjonsfil, `public/kommune.js`: navn,
+  kommunenummer, kartområde, værpunkt, fiskekortsoner, kjøpesteder, grunneierlag, kommunens lenker og
+  stikartet. Appen, serverdelen og skriptene som henter vann, turer og topper leser derfra, så
+  kjøpestedene ikke lenger står to steder. Appen ser ut og virker som før.
+
+  Ny veiledning for å sette opp appen for en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md).
+  Den samler datakildene med lisenser, skriptene som lager vann, sjøplasser, turer og topper,
+  oppsettet i Cloudflare (Worker, D1, mellomlagring, `ADMIN_NOKKEL`), godkjenningssiden, hva som står
+  i konfigurasjonsfila, og hva som fortsatt må byttes andre steder.
+
+- **2026.12.21** (v1.0.400):
+  Punktene i «Lag egen tur» får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «Vaulen» eller
+  «sør for Strigvatnet», i stedet for «Punkt 1», «Punkt 2». Uten nett, eller når det ikke er noe navn
+  innen 500 meter, beholder punktet nummeret. Posisjonen til punktet sendes til Kartverket for å
+  finne navnet (står under «© Kilder»).
+
+  Stedsnavnene som brukes, står som små etiketter i kartet der stedene ligger, mens turen vises.
+  Kartet viser ikke alle navnene selv, så «sørøst for Buavassdalen» var vanskelig å forstå uten.
+
+  3D viser navnet på turen din og stedsnavnene øverst, ikke «Gåtur» og «Punkt → Punkt → Punkt».
+  Turer du har lagret før, får stedsnavn i 3D når du åpner dem.
+- **2026.12.21** (v1.0.401):
+  Flytt til ny telefon: under «Backup» i Min logg kan du sende loggen og bildene til en ny telefon med
+  en kode. Den gamle telefonen krypterer alt før det sendes og viser en kode på tolv tegn; på den nye
+  skriver du koden og får alt over. Serveren kan ikke lese innholdet, og kopien slettes når den er
+  hentet, og uansett etter 24 timer. Loggen blir liggende på den gamle telefonen også.
+
+- **2026.12.21** (v1.0.395):
+  «Vis veien hit» står nå rett under stedsnavnet i infoboksen for vann og sjøfiskeplasser, med mindre
+  knapper enn før. «Fra min posisjon» er den fylte knappen. Den store knappen «Veibeskrivelse»
+  (Google Maps) er borte. Under veivalget står i stedet en liten lenke, «Kjør hit i Google Maps», til
+  når du vil kjøre bil med stemmenavigasjon.
+
+  «Gode tider i dag» er flyttet ned i fanen «Info», rett under fiskene som finnes i vannet.
+
+- **2026.12.21** (v1.0.420):
+  Artsmenyen under fiskeikonet heter nå «Arter sjø» når bare sjøfiske er valgt, «Arter ferskvann»
+  når bare ferskvannsfiske er valgt, og «Alle arter» når begge er på. Før sto det «Fiskearter Alle»
+  uansett. Velger du arter, står de etter tittelen som før.
+
+- **2026.12.21** (v1.0.384):
+  «Lag egen tur» spør nå om du mente toppen når du trykker like ved en (innen ca. 250 meter):
+  «Mente du toppen Søre Sålefjell, ca. 132 moh.? Gå til toppen». Trykker du på knappen, går turen
+  helt opp til toppen i stedet for å stanse der du traff kartet.
+
+  En lagret tur kan forlenges eller endres: åpne turen og trykk «Forleng eller endre turen». Turen
+  åpnes igjen med punktene sine, så du kan legge til flere, angre de siste og lagre. Endringene
+  lagres over den gamle turen.
+
+  3D: når en tur vises, står «Fly turen» framme ved siden av «Fly rundt». Før lå den som «Fly veien»
+  under knappen «Veien», der den var vanskelig å finne.
+
+  Knip med to fingre zoomer nå bare kartet, ikke hele siden. På iPhone zoomet hele siden når en finger
+  traff en boks eller knapp, så boksen for «Lag egen tur» forsvant helt eller delvis ut av skjermen.
+
+  «Lag egen tur» lager ikke lenger en blindvei ved et punkt underveis. Trykket du litt utenfor stien,
+  gikk turen inn til punktet og samme vei ut igjen. Nå går den rett forbi på stien. Til et vann går
+  turen fortsatt helt fram til vannkanten. Turer som alt er lagret, endres ikke; lag turen på nytt for
+  å få den uten avstikkeren.
+
+  3D: når en tur vises, virker «Veien» også. «Fra meg», «Sist valgte» og «Velg i kartet» viser veien
+  fra stedet og fram til der turen starter, og så hele turen. «Fly veien» flyr først veien og så turen.
+  Før kom meldingen «Velg et vann først». «Skjul» tar bort veien og lar turen stå.
+- **2026.12.21** (v1.0.375):
+  Værvarselet og flo og fjære hentes nå via appens egen server, som deler samme svar mellom alle i en
+  kort stund (været i 15 minutter, tidevannet i 6 timer). Du merker ingen forskjell, men færre kall går
+  til Open-Meteo og Kartverket. Svarer ikke serveren, henter appen rett fra kilden som før.
+
+- **2026.12.21** (v1.0.373):
+  Felles toppliste i Min logg, under «Topper du har vært på»: se hvem som har vært på flest topper, og
+  bli med selv med et kallenavn du velger. Bare kallenavnet og antall topper sendes, ikke hvilke
+  topper, når eller hvor du er. Appens eier godkjenner kallenavnet før det vises, tallet følger
+  topptellingen din av seg selv, og du kan melde deg av når du vil.
+
+- **2026.12.21** (v1.0.371):
+  Fiske har fått eget ikon (en fisk) oppe til høyre i kartet, nest øverst. Der velger du
+  «Ferskvannsfiske» og «Sjøfiske fra land» hver for seg. Fiskekort, fiskeforbud og ukjent fiskerett
+  ligger som valg under ferskvannsfiske. «Fiskearter» viser bare artene for det du har valgt: bare
+  sjøarter når bare sjøfiske er på, bare ferskvannsarter når bare ferskvannsfiske er på, og begge
+  når begge er på. Slår du av ferskvannsfiske, skjules vannene i kartet; åpner du et vann fra loggen
+  eller en lenke, slås det på igjen.
+
+  Fanen «Kart» i bunnmenyen er fjernet, siden fiskevalgene nå ligger under fiskeikonet. «Topper og
+  topptelling» er flyttet øverst i turlista (turikonet). Den blå prikken som viser at et filter er
+  på, står nå på fiskeikonet.
+
+- **2026.12.21** (v1.0.366):
+  Når appens eier sletter en av sine egne turer, forsvinner den delte kopien hos andre også (med en
+  gang, eller når telefonen får nett igjen). Før ble en slettet eller rettet tur stående to ganger i
+  turlista hos andre.
+
+- **2026.12.21** (v1.0.362):
+  Kartet, 3D-terrenget, nattlyset og stiene til gåturen lastes raskere. Bildene hentes nå via appens
+  egen server, som lagrer dem i Cloudflare første gang noen ser dem, og telefonen får beholde dem i
+  30 dager (høyder og nattlys i ett år). Før ba NASA og kommunens stikart telefonen om aldri å lagre
+  bildene, og stikartet ble tegnet på nytt hver gang. Flyfotoet fra Esri hentes som før og lagres
+  ikke, for Esris vilkår tillater ikke det.
+- **2026.12.21** (v1.0.355):
+  Knappen for gåtur (den gående figuren) er tatt bort fra kartet. Det samme gjør du nå fra Turer med
+  «Lag egen tur»: trykk i kartet der du vil gå, se lengden, fly turen i 3D og lagre den med navn.
+
+  «Fly turen i 3D» og «Se i 3D» for et turforslag viser nå samme trasé som kartet. Før regnet 3D
+  turen på nytt fra start og mål, så kyststien fulgte den gamle veien om Stavavegen i 3D.
+
+  Nytt turforslag: Syreneset fort fra Syre, 1,6 km én vei. Turen starter ved fylkesveien der
+  Kråkebergvegen tar av, går til Syre og på stien vestover til Syreneset. Fortet står ikke som eget navn
+  i Kartverkets stedsnavn, så turen ender ytterst på neset.
 
 - **2026.12.21** (v1.0.350):
   Turer du lager selv, deles med alle når du er appens eier: på en enhet der nøkkelen fra

@@ -16,10 +16,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { forenkleLinje, punktIRing } from "./hent-vann.mjs";
+import { IMPORT_BOKS, KOMMUNENR } from "../public/kommune.js";
 
-const KOMMUNENR = "1149";
 /** Samme boks som hent-vann.mjs (Karmøy med fastlandsdelen), som lat,lng,lat,lng i EPSG:4258. */
-const BOKS = "59.04,5.0,59.47,5.5";
+const BOKS = `${IMPORT_BOKS.sør},${IMPORT_BOKS.vest},${IMPORT_BOKS.nord},${IMPORT_BOKS.øst}`;
 const WFS_URL = `https://wfs.geonorge.no/skwms1/wfs.turogfriluftsruter?service=WFS&version=2.0.0&request=GetFeature&typeNames=app:Fotrute&bbox=${BOKS},urn:ogc:def:crs:EPSG::4258`;
 const GRENSE_URL = `https://ws.geonorge.no/kommuneinfo/v1/kommuner/${KOMMUNENR}/omrade?utkoordsys=4258`;
 /** Linjene forenkles med denne toleransen; kartet viser dem ikke skarpere enn et par meter. */

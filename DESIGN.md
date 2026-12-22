@@ -6,6 +6,7 @@ hvilke vann der grunneier må spørres. I tillegg har den en personlig fiskedagb
 fangster, bilder og erfaringer.
 
 Live: <https://karmoyfiske.hallgeirolsen.com>
+Sette opp appen for en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md).
 Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](plans/README.md).
 
 ---
@@ -27,35 +28,62 @@ Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](pla
 
 ```
 Nettleser – kartet (index.html)
-├── app.js                 Oppstart, Leaflet-kartet, lagene, panelene og hendelsene
+├── app.js                 Oppstart, Leaflet-kartet, vannene, filtrene, infoboksen for vann og sjøplass, panelene
+├── turkart.js             Turene i kartet: turlista, åpne en tur, dine egne og delte turer
+├── egentur.js             «Lag egen tur» i kartet (flyten i gatur.js), egne navn på punkter (egne_steder)
+├── toppkart.js            Toppene i kartet, infoboksen for en topp og «Jeg har vært her»
+├── flytt.js               Knappene for backup, gjenoppretting og «Flytt til ny telefon» (dialogen)
 ├── infoboks.js            HTML for infoboksen til et vann og en sjøplass
-├── tegnforklaring.js      Tegnforklaringen, filtrene og artsmenyen
+├── tegnforklaring.js      Fiskepanelet (fiskeikonet): valgene, filtrene og artsmenyen
 ├── regler.js              «Regler & kort», kjøpesteder og grunneierlag
 ├── veivalg.js             Veien hit: rutevalg, «Annen rute», startsted (også i 3D)
 ├── rute.js, gangvei.js    Esri-ruter og gangvei utenom vann (Kartverkets kart)
+├── gatur.js, stedsnavn.js Gåtur fra A til B gjennom flere punkter (også i 3D); stedsnavn ved et punkt (SSR)
 ├── logg.js                Fangstlogg, erfaringer, Min logg, mål og merker
-├── backup.js              Backup og gjenoppretting (zip)
+├── backup.js, overforing.js  Backup og gjenoppretting (zip); kryptering og sending til ny telefon
 ├── merker.js, bilder.js   Statistikk og merker; bilder i OPFS
 ├── fisketider.js          Fisketider (huggtabell.js, astro.js, varsel.js, sesong.js)
 ├── sjofiske.js, tidevann.js, sjopynt.js   Sjøfiske fra land (tillegg)
 ├── turer.js               Turlista og turene fra Kartverket; bare valgt tur vises (kart og 3D)
 ├── deling.js              Deling med andre: artsmeldinger (kø uten nett), godkjente arter og turer
-├── godkjenn.html/.js      Eierens godkjenningsside (nøkkelen ADMIN_NOKKEL)
+├── godkjenn.html, godkjenn.js  Eierens godkjenningsside (egen side, nøkkelen ADMIN_NOKKEL)
 ├── topper.js              Topper og topptelling (tillegg, også i 3D; besøk i tabellen toppbesok)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
-├── arter.js, felles.js, nokler.js
+├── kommune.js             Konfigurasjonen for kommunen: navn, område, soner, kjøpesteder, lenker (leses også av worker/ og scripts/)
+├── arter.js               Fisketegningene (inline SVG) og animasjonene deres
+├── felles.js, nokler.js   Det kartet og 3D deler (esc, statusnavn, kartområdet); offentlige nøkler (Esri)
+├── sidezoom.js            Hindrer at hele siden zoomes med to fingre i Safari
+├── lister.js              Artene som kan logges og deles, varseltypene og rettingsfeltene: ett sted for appen, godkjenningssiden og worker/
+├── feilfanger.js          Feil ingen kode tok seg av: melding til brukeren og anonym telling (også i 3D)
+├── db-start.js            Starter db-worker.js med en gang siden lastes (før modulene); db.js tar over
 ├── db.js  ──postMessage──▶ db-worker.js
+│                            ├── skjema.js  Brukerens tabeller som nummererte endringer
 │                            └── SQLite WASM (OPFS)  ← /data/seed.sql (vann)
 ├── sw.js                  Service worker (offline); /data/sjofiske.json, /data/turer.json, /data/topper.json
+├── 404.html, _headers     Siden for adresser som ikke finnes; svarhodene (COOP/COEP, reglene for /godkjenn)
 └── versjon.json           Versjon/dato, skrives ved publisering
 
 Nettleser – 3D (3d.html, krever nett)
-├── 3d.js                  MapLibre-kartet, valgt vann, veien, «Fly rundt» og «Fly veien»
+├── 3d.js                  Oppstart, MapLibre-kartet og stilen, valgt vann og dine fangster
+├── 3d-felles.js           Tilstanden delene deler (`tilstand`), felles konstanter, meldingen øverst
+├── 3d-vann.js             Vannene fra databasen på enheten, med brukerens egne soner (rene funksjoner)
+├── 3d-himmel.js           Sol, himmel, skygger, vær og regn for klokkeslettet i panelet
+├── 3d-fliser.js           Protokollene for nattlys, flyfoto og høyder
+├── 3d-ringer.js           Ringer, fiskevak, solglitter og måker
+├── 3d-fly.js              Veien til vannet, «Fly veien», «Fly rundt», «Spill av dagen» og farten
+├── 3d-turer.js            Gåtur, turforslag, merkede turer og topper
+├── flislast.js            Kartbildene langs veien hentes foran kameraet i «Fly veien» (bare i minnet)
 ├── 3d-lys.js              Lys, skygger, sol- og værtekst og regn (rene beregninger)
 └── terreng.js, nattlys.js Rettede høydefliser og nattlys
 
-Cloudflare Worker (worker/index.js, bare /api/*)
-└── D1 karmoy-fiskevann-db  Artsmeldinger, arter per sted, turer, fartsgrense (ingen IP lagres)
+Cloudflare Worker (worker/index.js, bare /api/* og /fliser/*)
+├── worker/index.js         Alle /api/-adressene: deling, godkjenning, varsler, rettinger, toppliste, telling
+├── worker/skjema.js        Tabellene i D1 som nummererte endringer
+├── worker/vaer.js          Værvarsel og flo og fjære hentet én gang og mellomlagret (/api/vaer, /api/tidevann)
+├── worker/overforing.js    «Flytt til ny telefon»: kryptert kopi i R2 i høyst 24 timer (/api/overforing)
+├── worker/fliser.js        Kartbilder mellomlagret i Cloudflare (/fliser/)
+├── D1 karmoy-fiskevann-db  Artsmeldinger, arter per sted, turer, varsler, rettinger, toppliste, telling, fartsgrense (ingen IP lagres)
+└── R2 karmoy-fiskeapp-overforing  Krypterte kopier til «Flytt til ny telefon»
 
 Byggeverktøy (kjøres av utvikler)
 ├── scripts/hent-vann.mjs     Vann + arter, kobler mot kommunens lister → public/data/seed.sql
@@ -63,7 +91,7 @@ Byggeverktøy (kjøres av utvikler)
 ├── scripts/hent-turer.mjs    Turstier fra Kartverkets turrutebase → public/data/turer.json
 ├── scripts/regn-turforslag.mjs  Turforslag: stedsnavn (SSR) + gangvei i Chromium → public/data/turforslag.json
 ├── scripts/hent-topper.mjs   Topper fra SSR, høyde fra Kartverkets terrengmodell → public/data/topper.json
-├── scripts/vendor-*.mjs      Kopierer SQLite WASM og MapLibre til public/vendor
+├── scripts/vendor-sqlite.mjs, vendor-maplibre.mjs  Kopierer SQLite WASM og MapLibre til public/vendor
 ├── scripts/statisk-server.mjs  Lokal server for nettlesertestene
 └── scripts/versjon.mjs       Skriver public/versjon.json
 ```
@@ -82,9 +110,14 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 | `POST /api/varsel` | Varsel om forhold: is (7 d), høy vannstand (3 d), stengt sti (3 d), full parkering (1 d), annet hinder (3 d). Faste valg, vises med en gang (eieren 2026-12-21); samme varsel teller opp og forlenges. |
 | `POST /api/retting`, `GET /api/rettinger` | Feil eller mangel ved et sted: felt (navn, arter, adkomst, sone, annet) og fritekst ≤ 500 tegn uten HTML, 5 per IP per døgn. Godkjennes av eieren; vises i boksen «Rettet av brukere» ved siden av kildens tekst. Kopi i `localStorage`. |
 | `POST /api/tur`, `GET /api/turer` | En tur fra «Mine turer»: navn, punktenes navn og posisjon, linja, km. Fra eierens enhet (nøkkelen fra godkjenningssiden ligger i `localStorage`) sendes alle egne turer automatisk og godkjennes med en gang; samme navn og linje blir ikke to turer (eieren 2026-12-21). |
-| `POST /api/telling` | Telling av bruk: `start`, `vann`, `sjo`, `tur` eller `3d`, med stedets eller turens id. Ingen id for personen, ingen IP eller informasjonskapsler; ikke når nettleseren har «Do Not Track» eller «Global Privacy Control» på. 300 per IP per døgn, slettes etter 400 dager. |
-| `GET /api/admin/statistikk` | Telling per dag siste 30 dager og de mest åpnede stedene, bare for eieren (nøkkel). |
+| `POST /api/toppliste`, `GET /api/toppliste` | Felles toppliste: kallenavn (2–20 tegn, unikt) og antall topper, ikke hvilke. Enheten lager en tilfeldig kode (`localStorage`, `topplisteMeg`); serveren lagrer bare en enveis-hash av den og kjenner raden igjen på den. Nytt eller endret kallenavn godkjennes av eieren (fritekst); nytt antall gjelder med en gang. `fjern: true` sletter raden. 30 per IP per døgn. |
+| `GET /api/vaer`, `GET /api/tidevann?lat=…&lon=…` | Værvarselet (Open-Meteo, ett punkt midt på Karmøy) og flo og fjære (Kartverket, posisjon avrundet til to desimaler, bare Karmøy), hentet av Workeren og lagt i Cloudflares hurtigbuffer i 15 min og 6 timer (`worker/vaer.js`, uten D1). Svarene sendes videre uendret. Appen går rett til kilden når serveren ikke svarer. |
+| `PUT`, `GET`, `DELETE /api/overforing/<id>` | Flytt til ny telefon (`worker/overforing.js`, `public/overforing.js`): backup-zipen krypteres på telefonen med AES-GCM, nøkkelen er PBKDF2 (310 000 runder) av en tilfeldig kode på tolv tegn som bare vises på skjermen. `id` er en hash av koden, så serveren ser verken kode eller innhold. Ligger i R2-bøtta `karmoy-fiskeapp-overforing` (bindingen `OVERFORING`) i høyst 24 timer; slettes når den nye telefonen har gjenopprettet, og utløpte ryddes ved neste opplasting. Opplastingen går som en strøm rett til R2 (leses ikke inn i Workerens minne). Høyst 95 MB, 5 per IP per døgn, 200 samtidig. |
+| `POST /api/telling` | Telling av bruk: `start`, `vann`, `sjo`, `tur` eller `3d`, med stedets eller turens id, og `feil` med navnet på fila feilen kom fra (`public/feilfanger.js`: feil ingen kode tok seg av gir en kort melding til brukeren og telles; nettfeil og støy fra nettleseren hoppes over). Ingen id for personen, ingen IP eller informasjonskapsler; ikke når nettleseren har «Do Not Track» eller «Global Privacy Control» på. 300 per IP per døgn, slettes etter 400 dager. |
+| `GET /api/admin/statistikk` | Telling per dag siste 30 dager, de mest åpnede stedene og feil per fil, bare for eieren (nøkkel). |
+| `POST /api/admin/slett-tur` | Eieren slettet en egen tur i appen: den delte kopien (samme navn og linje) slettes. Uten nett ligger slettingen i kø i `localStorage` (`eierSlettedeTurer`). |
 | `GET /api/admin/venter`, `POST /api/admin/vurder` | Eierens godkjenningsside `godkjenn.html`, med nøkkelen `ADMIN_NOKKEL` (Bearer). |
+| `GET /api/admin/venter-antall` | `{ antall, maks }`: tallet på knappen i kartet hos eieren (`hentVenterAntall` i `deling.js`). En nøkkel serveren avviser, prøves ikke igjen fra appen, siden feil nøkler telles (20 per døgn). |
 
 - **Godkjenning:** en art godkjennes per sted én gang (tabellen `stedsarter`); nye meldinger av
   samme art der teller bare med. Turer godkjennes én og én. Avviste vises aldri; «Skjul igjen»
@@ -92,17 +125,27 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 - **Mot søppel:** fast artsliste (samme som loggskjemaet), sted-id må ha riktig form, navn ≤ 60 tegn
   uten HTML, turer innenfor Karmøy (≤ 40 punkter, ≤ 8000 linjepunkter, ≤ 100 km), POST bare fra
   appens egen side, 30 arter og 5 turer per IP per døgn, og stopp ved 300 som venter.
+- **Eierens nøkkel:** 20 forsøk med feil nøkkel per IP per døgn (telles i `teller` som resten av
+  fartsgrensene); deretter svarer `/api/admin/*` 429 derfra til neste dag, også med riktig nøkkel.
+  `/godkjenn` har Content-Security-Policy (bare egne skript og kall), `X-Frame-Options: DENY` og
+  `Referrer-Policy: no-referrer` i `public/_headers`. Cloudflare sender `/godkjenn.html` videre til
+  `/godkjenn`, så reglene står for begge.
 - **Personvern:** ingen kontoer eller navn. Fartsgrensen teller på en hash av IP, dag og nøkkelen,
   og tellingen slettes etter to dager. Bildene, vekt, mål, notater og GPS-punktet fra loggen sendes aldri.
-- **Drift:** tabellene lages av Workeren selv (`CREATE TABLE IF NOT EXISTS`), så Workers Builds
-  publiserer som før uten migreringssteg. D1-databasen er den gamle `karmoy-fiskevann-db`.
-  Bare `/api/*` går til Workeren (`run_worker_first`); alt annet er statiske filer som før.
+- **Drift:** tabellene lages av Workeren selv (de nummererte endringene i `worker/skjema.js`), så
+  Workers Builds publiserer som før uten migreringssteg. D1-databasen er den gamle `karmoy-fiskevann-db`.
+  Bare `/api/*` og `/fliser/*` går til Workeren (`run_worker_first`); alt annet er statiske filer som før.
 - **Tester:** `test/worker.spec.mjs` kjører Workeren mot en liten D1-etterligning på `node:sqlite`.
   Lokalt: `npm run dev` gir en lokal D1; nøkkelen settes i `.dev.vars` (`ADMIN_NOKKEL="…"`).
 
 ### SQLite i nettleseren (OPFS)
 - `@sqlite.org/sqlite-wasm` kjører i en egen Web Worker (`db-worker.js`) og lagrer i
   nettleserens Origin Private File System (OPFS).
+- **Endringer av tabellene er nummererte** (`public/skjema.js` på enheten, `worker/skjema.js` i D1).
+  Appen kjører de endringene databasen mangler ved oppstart, én transaksjon per endring, og husker
+  nummeret i `PRAGMA user_version` (enheten) eller tabellen `skjemaversjon` (D1). Endring 1 er
+  tabellene slik de var 2026-12-21. En publisert endring røres aldri; `test/skjema.spec.mjs` vokter
+  det med fingeravtrykk.
 - Lagring i prioritert rekkefølge: `opfs` → `opfs-sahpool` → minne (f.eks. privat vindu).
 - `opfs` krever SharedArrayBuffer, og dermed headerne i `public/_headers`:
   `Cross-Origin-Opener-Policy: same-origin` og `Cross-Origin-Embedder-Policy: require-corp`.
@@ -118,6 +161,7 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 | `egne_soner` | Brukerens egen merking «dette vannet hører til sone X» | Brukeren |
 | `toppbesok` | Topper brukeren har vært på (topptellingen) | Brukeren |
 | `egne_turer` | Gåturer brukeren har lagret med navn (punkter og gangvei som JSON, km); vises i turlista | Brukeren |
+| `egne_steder` | Navn brukeren har gitt punkter i «Lag egen tur» (navn, lng, lat); nye turer som starter der eller går innom, får navnet | Brukeren |
 | `meta` | Dataversjon, sist endret, sist backup | Appen |
 
 **Beskyttelse av brukerdata:** `seed.sql` dropper og lager bare `ferskvann` på nytt.
@@ -130,12 +174,38 @@ rulles tilbake slik at forrige vanndata beholdes og appen fortsatt virker.
 - Skrives av workeren med `createSyncAccessHandle` (virker også i Safari).
 - `<input type="file" accept="image/*">` uten `capture`, så mobilen tilbyr både kamera og galleri.
 
+### Kartbilder via Workeren (siden v1.0.362)
+`GET /fliser/<kilde>/<z>/<x>/<y>.png` (`worker/fliser.js`) henter kartbildet fra kilden første gang og
+lagrer det i Cloudflares hurtigbuffer (`caches.default`, per datasenter), og svarer med
+`Cache-Control: max-age` så telefonen beholder det like lenge. Eieren spurte 2026-12-21 om vi burde
+lage vårt eget kart; vanndata, sjøplasser, turer, topper og turforslag var allerede egne filer, så
+gevinsten lå i kartbildene. Målt 2026-12-21: NASA og kommunens stikart ber nettleseren om aldri å
+lagre bildene, høydedataene ligger i USA, og stikartet tegnes på nytt for hvert bilde (ca. 0,7 s).
+
+| Kilde | Levetid | Merknad |
+|---|---|---|
+| `topo` – Kartverkets topografiske kart | 30 døgn | Kartverket selv sier 4 døgn; kartet endres sjelden |
+| `terreng` – Terrain Tiles (AWS) | 365 døgn | Endres ikke |
+| `nattlys` – NASA GIBS VIIRS | 365 døgn | Ferdig bilde fra 2016; maks zoom 8 |
+| `turstier` – kommunens WMS | 30 døgn | Workeren lager WMS-adressen fra z/x/y |
+
+- **Ikke Esri:** flyfotoet hentes fortsatt rett fra Esri og lagres ikke, verken i Cloudflare eller på
+  telefonen; vi har ikke funnet at vilkårene tillater det. Frie flyfoto (Sentinel-2 cloudless) er
+  10 m per piksel, for grovt; Norge i bilder er bare for Norge digitalt-partnere (sjekket 2026-12-21).
+- **Ikke en åpen mellomstasjon:** bare kjente kilder og gyldige z/x/y; bilder utenfor Karmøy med
+  margin (4,0–6,8 Ø, 58,5–60,2 N) over zoom 8 sendes videre til kilden (302) uten å lagres. Bare svar
+  som er bilder lagres; feil gir 502 uten lagring.
+- **Kostnad:** hvert kartbilde er én Worker-forespørsel. Gratisplanen har 100 000 per døgn.
+- **Tester:** `test/fliser.spec.mjs`; nettlesertestene svarer selv på `/fliser/*` (`e2e/hjelp.mjs`),
+  for testserveren har ikke Workeren.
+
 ### Service worker (offline)
 - App-filer: **nettet først** (ny versjon vises med en gang), lagret kopi uten nett. Svarer nettet
   ikke innen 1,5 s når appen åpnes, startes hele appen fra lagret kopi (`TREG_NETT_MS` i `sw.js`).
 - Vann-data: sjekkes ved oppstart, men har appen vann fra før, ventes det høyst 3 s
   (`SEED_TIDSFRIST` i `db-worker.js`); ellers brukes de lagrede.
-- Kartfliser fra Kartverket: lagret først, maks 800 fliser, beholdes ved app-oppdateringer.
+- Kartbilder fra `/fliser/` (kart, høyder, nattlys, stier): lagret først, maks 1500, beholdes ved
+  app-oppdateringer (`tiles-v2`; `tiles-v1` med bilder rett fra Kartverket slettes). Esris flyfoto lagres ikke.
 - `/data/seed.sql` går rett til nettet; uten nett bruker workeren data som allerede ligger i SQLite.
 - Siden lastes på nytt én gang når en ny versjon tar over (ikke mens et skjema er åpent).
 
@@ -195,12 +265,16 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 ## 4. Brukergrensesnitt
 
 - **Kart:** Kartverkets topografiske kart (Leaflet), markører farget etter status, «Min posisjon».
-- **Fisketider:** egen knapp i bunnmenyen (`fisketider.js`). Tabell for i dag og de to neste dagene (`ANTALL_DAGER`) + døgnfigur (SVG) for valgt dag. Stedet er fast (Karmøy, 59.27 N 5.28 Ø; konstanten `STED`), ingen stedssøk. Varselet bufres i `fisketider-varsel` (maks 3 døgn gammelt) slik at appen virker offline. Reglene (grålys −45/+65 min, skumring −65/+45, trykkperioder ≥ 1 hPa på 3 t, månens hovedperioder ±1 t, biperioder ±30 min, kaldt vann ved døgnsnitt < 5 °C → midt på dagen 11:00–14:30) ligger som navngitte konstanter øverst i `huggtabell.js`.
-- **Bunnmeny:** «Kart» (tegnforklaring som også er filter: trykk på en statusrad for å skjule den, velg arter for å vise bare vann med arten; valget huskes i localStorage, ikke i databasen; og «Vis mine fangstpunkt»), «Min logg», «Regler & kort».
+- **Fisketider:** egen knapp i bunnmenyen (`fisketider.js`). Øverst står svaret: én stor linje med det beste vinduet som ikke er over (`besteNå` i `huggtabell.js`; «Best i dag», «Best resten av dagen» når dagens beste er passert, «Best i morgen» når alt er over), de andre vinduene samme dag og det beste vinduet de neste dagene. Resten ligger bak «Vis detaljer» (`<details>`, lukket til brukeren åpner det; døgnfiguren tegnes først da, fordi den måler sin egen bredde). Tabell for i dag og de to neste dagene (`ANTALL_DAGER`) + døgnfigur (SVG) for valgt dag. Stedet er fast (Karmøy, 59.27 N 5.28 Ø; konstanten `STED`), ingen stedssøk. Varselet bufres i `fisketider-varsel` (maks 3 døgn gammelt) slik at appen virker offline. Reglene (grålys −45/+65 min, skumring −65/+45, trykkperioder ≥ 1 hPa på 3 t, månens hovedperioder ±1 t, biperioder ±30 min, kaldt vann ved døgnsnitt < 5 °C → midt på dagen 11:00–14:30) ligger som navngitte konstanter øverst i `huggtabell.js`.
+- **Fiskeikonet (fylt fisk, oppe til høyre i kartet, nest øverst):** åpner fiskepanelet. «Ferskvannsfiske» (på som standard, `vis-ferskvann`) og «Sjøfiske fra land» (av som standard) er hvert sitt valg (eieren 2026-12-21). Statusradene ligger under ferskvannsfiske og er også filter: trykk på en rad for å skjule den. Artsmenyen viser bare artene for valgene som er på. Valgene huskes i localStorage, ikke i databasen. Her ligger også «Marker vann jeg har fisket i» og «Vis mine fangstpunkt». Turikonet åpner turlista, med «Topper og topptelling» øverst.
+- **Bunnmeny:** «Min logg», «Fisketider», «Regler & kort». Fanen «Kart» (tegnforklaringen) ble fjernet i v1.0.371 da fiske fikk eget ikon (eieren 2026-12-21).
 - **Infoboks for et vann:** advarsel øverst ved forbud, «+ Logg fangst», faner
   «Info & fiskekort», «Erfaringer (n)», «Fangster (n)». Info-fanen viser arter med silhuetter,
-  status, grunneierlag, Vipps/kjøpesteder, adkomst og knappene Veibeskrivelse, Norgeskart,
-  «© Kilder» og Kommunens fiskekart.
+  status, grunneierlag, Vipps/kjøpesteder, adkomst og knappene Norgeskart, «© Kilder» og
+  Kommunens fiskekart. En liten «3D»-knapp står ved siden av stedsnavnet. «Vis veien hit» (appens
+  egen vei, hovedvalget, små knapper på én linje: «Fra meg», «Fra sist», «Velg i kart», «Skjul») står rett under
+  stedsnavnet med den lille lenken «Kjør hit i Google Maps» under (bilkjøring med stemmenavigasjon),
+  og «Gode tider i dag» står i Info-fanen under fiskefigurene (eieren 2026-12-21).
 - **Fiskesilhuetter:** egne tegninger (inline SVG) for ørret, røye, laks/sjøørret, gjedde, abbor,
   ål og karpe, pluss en generell fisk. Størrelse: gjedde og laks 100 %, middels arter 60 %,
   karpe 40 %. Under hver art: nyeste år med funn i GBIF, eller «Fiskekartet».
@@ -220,7 +294,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 
 | Hva | Kilde | Lisens |
 |---|---|---|
-| Kartgrunnlag | [Kartverket](https://www.kartverket.no/) – topografisk kart (cache.kartverket.no) | CC BY 4.0 |
+| Kartgrunnlag | [Kartverket](https://www.kartverket.no/) – topografisk kart (cache.kartverket.no, mellomlagret via `/fliser/topo`) | CC BY 4.0 |
 | Vann og tjern (navn og punkt) | [Kartverkets stedsnavnregister (SSR)](https://www.kartverket.no/api-og-data/stedsnavndata), ws.geonorge.no | CC BY 4.0 |
 | Omriss av vann (når tilgjengelig) | [OpenStreetMap-bidragsytere](https://www.openstreetmap.org/copyright) via Overpass | ODbL 1.0 |
 | Fiskevann, soner, forbud, adkomst, arter | Karmøy kommune og Karmøy Jeger Fisker og Naturvernforening: [Tur- og fiskekart for Karmøy kommune](https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf) (2. opplag) | Kommunens publikasjon |
@@ -238,6 +312,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 | Flo og fjære (sjøplasser) | [Kartverkets vannstandstjeneste](https://vannstand.kartverket.no/tideapi_no.html), hentes i nettleseren (`public/tidevann.js`); plassens koordinater sendes til Kartverket | CC BY 4.0 |
 | Turer (turlista, kart og 3D) | [Kartverkets turrutebase](https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63) (WFS `wfs.geonorge.no/skwms1/wfs.turogfriluftsruter`, typen `app:Fotrute`), hentet med `npm run tur:hent` (`scripts/hent-turer.mjs` → `public/data/turer.json`), filtrert på kommunegrensa fra Kartverkets kommuneinfo. Kodene for gradering og «rute følger» fra WFS-skjemaet (DescribeFeatureType, lest 2026-12-18) | CC BY 4.0 |
 | Topper (tillegg, kart og 3D) | Navn og punkt fra [Kartverkets stedsnavnregister (SSR)](https://www.kartverket.no/api-og-data/stedsnavndata), høyde fra Kartverkets høydedata-API (`ws.geonorge.no/hoydedata`, terrengmodell dtm1), hentet med `npm run topp:hent` | CC BY 4.0 |
+| Navn på punktene i «Lag egen tur» (kart og 3D) | Nærmeste stedsnavn fra [Kartverkets stedsnavnregister (SSR)](https://www.kartverket.no/api-og-data/stedsnavndata), `ws.geonorge.no/stedsnavn/v1/punkt`; punktets posisjon sendes dit | CC BY 4.0 |
 | Turforslag (turlista) | Kjente turer fra DNT Haugesund Turistforening og eierens liste. Bare navn og stedene i beskrivelsen brukes; stedene slås opp i Kartverkets stedsnavn (SSR), og gangveien regnes av appen (`npm run turforslag:regn` → `public/data/turforslag.json`). Sporene fra UT.no og Komoot kopieres ikke | SSR: CC BY 4.0. Beskrivelsene er korte og skrevet om |
 | Kommunens turkart (gåturen; ikke vist i kartet siden v1.0.297) | Karmøy kommune, WMS `wms.gisline.no/wms-Karmoy`, laget `Turstier` (Norkart GISLINE), samme stier som kommunekart.com. Bilder i EPSG:3857, CORS `*`. Gåturen leser pikslene som sti (`stiFliser` i `gangvei.js`). Ingen navn (GetFeatureInfo svarer tomt) | Eieren 2026-12-18: «Kommunens turkart kan brukes»; vises bare med nett |
 | Veien til vannet (kart og 3D) | Esri ArcGIS routing (`route-api.arcgis.com`), egen nøkkel `ESRI_RUTE_NØKKEL` i `public/nokler.js` (bare Routing, referrer). Startstedet sendes til Esri. Rutevalg: 17 ruter i ett kall per trykk (midten og åtte retninger 600 m og 1,5 km ut), 20 000 ruter gratis i måneden. Gangtiden i terrenget: [DNTs tommelfingerregel](https://www.dnt.no/en/Trips/Tips-and-tricks/articles/calculate-walking-time-on-a-mountain-hike/) 3,5 km/t | Esris vilkår; ruter lagres ikke |
@@ -340,9 +415,9 @@ Ellers sier appen at det ikke er kjent.
 **Cloudflare Worker med API og D1-database (v1.0.1–v1.0.5).** Første versjon hadde fiskeplasser
 i sjøen, værmelding fra MET (`api.met.no`) og fangstdagbok på server, med et Hono-API og D1.
 Den ble erstattet i v1.0.6 da appen ble flyttet helt til nettleseren. Koden finnes i
-git-historikken; D1-databasen `karmoy-fiskevann-db` finnes fortsatt i Cloudflare-kontoen, men
-brukes ikke, og kan slettes med `npx wrangler d1 delete karmoy-fiskevann-db`. Sjøfiskeplasser og
-værmelding er ikke med i dagens app.
+git-historikken. D1-databasen `karmoy-fiskevann-db` **er i bruk igjen** siden v1.0.306 (serverdelen
+for det brukerne deler) og må ikke slettes. Sjøfiskeplasser kom tilbake som tillegg i v1.0.187
+(fra kommunens fiskekart) og værvarsel i Fisketider (Open-Meteo, ikke MET).
 
 ## 9. Utvikling
 

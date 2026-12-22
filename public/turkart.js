@@ -1,0 +1,405 @@
+// Turene i kartet: turlista, Kartverkets ruter, turforslagene, dine egne turer og turene brukerne har
+// delt. Tekstene og dataene ligger i turer.js, delingen i deling.js og «Lag egen tur» i egentur.js.
+// Flyttet ut av app.js (gjennomgangen 2026-12-21), uten endring i hva som skjer.
+import { query, run } from "/db.js";
+import { erEier, hentFellesTurer, lagredeFellesTurer, meldTur, slettDeltTur, tell } from "/deling.js";
+import { esc, visDato } from "/felles.js";
+import { gåturTilAdresse } from "/gatur.js";
+import { merkEndret } from "/logg.js";
+import { gangtidTekst } from "/rute.js";
+import { TUR_FARGE, TUR_KANT, forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn } from "/turer.js";
+
+const $ = (sel) => document.querySelector(sel);
+
+// ---------- Det som huskes på enheten ----------
+/** Id-ene til egne turer du har sendt inn, så knappen ikke tilbys igjen (bare på denne enheten). */
+const DELTE_TURER = "delteTurer";
+const delteTurer = () => {
+	try {
+		return JSON.parse(localStorage.getItem(DELTE_TURER)) ?? [];
+	} catch {
+		return [];
+	}
+};
+/** Egne turer som er delt med alle fra eierens enhet (godkjent med en gang), så de ikke sendes igjen. */
+const EIER_DELTE_TURER = "eierDelteTurer";
+const eierDelteTurer = () => {
+	try {
+		return JSON.parse(localStorage.getItem(EIER_DELTE_TURER)) ?? [];
+	} catch {
+		return [];
+	}
+};
+/** Turer eieren har slettet hos seg, som skal fjernes for alle når det er nett: [{ navn, linje }]. */
+const EIER_SLETTEDE_TURER = "eierSlettedeTurer";
+const eierSlettedeTurer = () => {
+	try {
+		return JSON.parse(localStorage.getItem(EIER_SLETTEDE_TURER)) ?? [];
+	} catch {
+		return [];
+	}
+};
+const TUR_BREDDE = 5;
+/** Korte turer zoomes ikke lenger inn enn dette (Kartverkets kart blir uskarpt over zoom 17). */
+const TUR_MAKS_ZOOM = 16;
+/** Infoboksen for en tur er lav på mobil, så turen synes over den (se .sheet-tur i style.css). */
+export const SHEET_TUR = "sheet-tur";
+
+
+// ---------- Stedsnavn ved punktene ----------
+
+/**
+ * Stedsnavnene punktene i en egen tur er oppkalt etter («sør for Strigvatnet»), som etiketter der
+ * stedene ligger. Kartet viser ikke alle navnene selv (eieren 2026-12-21). Hvert navn vises én gang.
+ */
+export function stedEtiketter(punkter) {
+	// Et punkt med navnet ditt får etiketten på selve punktet
+	const steder = new Map(punkter.filter((p) => p.sted || p.egetNavn).map((p) => (p.egetNavn ? [p.navn, p] : [p.sted.navn, p.sted])));
+	return [...steder.values()].map((s) =>
+		L.marker([s.lat, s.lng], { icon: L.divIcon({ className: s.egetNavn ? "sted-etikett ved-punkt" : "sted-etikett", html: `<span>${esc(s.navn)}</span>`, iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: 2900 }),
+	);
+}
+
+// ---------- Turene i kartet ----------
+
+/**
+ * Lager turene i kartet `map`. Kartet viser ingen turer før du velger en i turlista (eieren
+ * 2026-12-21); da tegnes bare den. Resten av appen gir med det turene trenger derfra:
+ * - `toast(tekst)` viser en kort melding
+ * - `tømInfoboks()` lukker vann, topp og paneler før en tur åpnes
+ * - `lukkAlt()` og `åpnePanel(sel)` lukker alt og åpner et panel
+ * - `nyTur()` starter «Lag egen tur», og `endreTur(id)` åpner en lagret tur der
+ * - `lastEgneSteder()` leser stedene du har gitt navn på nytt
+ * @param {{ map: L.Map, toast: (tekst: string) => void, tømInfoboks: () => void, lukkAlt: () => void, åpnePanel: (sel: string) => void, nyTur: () => void, endreTur: (id: number) => void, lastEgneSteder: () => Promise<void> }} valg
+ */
+export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTur, endreTur, lastEgneSteder }) {
+	let turData = null;
+	let turforslag = null;
+	let turLag = null;
+	/** Den åpne turen: { del, nr } for en rute fra Kartverket, { egen: id } for din egen, { forslag: id }, eller null. */
+	let valgtTur = null;
+	/** Radene i egne_turer, med `punkter` og `linje` lest fra JSON. */
+	let egneTurer = [];
+	/** Godkjente turer fra brukerne (deling.js); uten nett er det kopien fra forrige gang. */
+	let fellesTurer = [];
+	let fellesTurerLest = false;
+
+	/**
+	 * Tegner linjene ([lng, lat]) til den valgte turen; uten linjer er kartet fritt for turer. Med
+	 * `punkter` (en egen tur) vises også stedsnavnene punktene er oppkalt etter.
+	 */
+	function tegnTur(linjer, punkter = []) {
+		turLag?.remove();
+		turLag = null;
+		if (!linjer?.length) return;
+		const ll = linjer.map((l) => l.map(([lng, lat]) => [lat, lng]));
+		// Alle kantene først, så fargen: ellers dekker kanten til neste bit enden av forrige (stiplet)
+		turLag = L.layerGroup([
+			...ll.map((l) => L.polyline(l, { color: TUR_KANT, weight: TUR_BREDDE + 4, opacity: 0.9, interactive: false })),
+			...ll.map((l) => L.polyline(l, { color: TUR_FARGE, weight: TUR_BREDDE, interactive: false })),
+			...stedEtiketter(punkter),
+		]).addTo(map);
+	}
+
+	/** Tar bort turen fra kartet når den ikke lenger er åpen. */
+	function avvelgTur() {
+		$("#sheet").classList.remove(SHEET_TUR);
+		if (valgtTur === null) return;
+		valgtTur = null;
+		tegnTur(null);
+	}
+
+	async function lastEgneTurer() {
+		const rader = await query("SELECT * FROM egne_turer ORDER BY navn COLLATE NOCASE").catch(() => []);
+		egneTurer = rader.map((r) => ({ ...r, punkter: JSON.parse(r.punkter), linje: JSON.parse(r.linje) }));
+		await lastEgneSteder();
+	}
+
+	/** Fyller turlista: dine egne turer og Kartverkets navngitte ruter. */
+	async function visTurliste() {
+		turData ??= await lastTurer();
+		turforslag ??= await lastTurforslag();
+		await lastEgneTurer();
+		// Første gang vises kopien på enheten med en gang, så lista er hel også uten nett
+		if (!fellesTurerLest) fellesTurer = await lagredeFellesTurer();
+		fellesTurerLest = true;
+		$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer());
+		// Turene fra brukerne kommer fra nettet; lista tegnes på nytt når de er hentet
+		const nye = await hentFellesTurer();
+		if (JSON.stringify(nye) === JSON.stringify(fellesTurer)) return;
+		fellesTurer = nye;
+		$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer());
+	}
+
+	/** Delte turer uten dem du har på enheten selv (samme navn og linje), så de ikke står to ganger. */
+	function andresTurer() {
+		const egne = new Set(egneTurer.map((t) => `${t.navn}|${t.linje.length}`));
+		return fellesTurer.filter((t) => !egne.has(`${t.navn}|${t.linje.length}`));
+	}
+
+	/**
+	 * På eierens enhet deles alle egne turer med alle (eieren 2026-12-21: «turer som jeg lager … tas med
+	 * for alle»). Kjøres ved oppstart og når en tur lagres; turer som er delt, sendes ikke igjen.
+	 */
+	async function delEiersTurer() {
+		if (!erEier() || !navigator.onLine) return;
+		// Slettede først, så en rettet tur med samme navn ikke blir stående to ganger
+		for (const t of eierSlettedeTurer()) {
+			if (!(await slettDeltTur(t))) return;
+			localStorage.setItem(EIER_SLETTEDE_TURER, JSON.stringify(eierSlettedeTurer().filter((x) => JSON.stringify(x) !== JSON.stringify(t))));
+		}
+		await lastEgneTurer();
+		const delte = new Set(eierDelteTurer());
+		for (const t of egneTurer.filter((x) => !delte.has(x.id))) {
+			const svar = await meldTur(t);
+			if (svar.status !== "godkjent") return;
+			delte.add(t.id);
+			localStorage.setItem(EIER_DELTE_TURER, JSON.stringify([...delte]));
+		}
+	}
+
+	/** Viser infoboksen for en tur (lav på mobil) og flytter kartet så hele turen synes over eller ved siden av den. */
+	function visTurArk(html, punkter) {
+		$("#sheet-content").innerHTML = html;
+		const sheet = $("#sheet");
+		sheet.classList.add(SHEET_TUR);
+		sheet.hidden = false;
+		sheet.scrollTop = 0;
+		const bred = matchMedia("(min-width: 720px)").matches;
+		// Kartet bak infoboksen og menyen nederst (menyen ligger også over kartet). offsetTop, for
+		// infoboksen glir opp med transform når den åpnes.
+		const under = $("#map").getBoundingClientRect().bottom - sheet.offsetTop;
+		map.flyToBounds(
+			L.latLngBounds(punkter.map(([lng, lat]) => [lat, lng])),
+			// Infoboksen ligger til venstre på bred skjerm og nederst på mobil
+			bred ? { paddingTopLeft: [460, 60], paddingBottomRight: [60, 60], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 } : { paddingTopLeft: [30, 70], paddingBottomRight: [30, under + 30], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 },
+		);
+	}
+
+	/** Åpner ruta som stibit nr. `i` hører til (ruta `nr` når den er valgt i lista) fra Kartverket. */
+	function åpneTur(i, nr = -1) {
+		const n = ruteNr(turData, i, nr);
+		tømInfoboks();
+		valgtTur = { del: i, nr: n };
+		tell("tur", `${i}-${n}`);
+		tegnTur(ruteDeler(turData, i, n).map((d) => turData.deler[d].linje));
+		const punkter = punkterFor(turData, i, n);
+		const midt = punkter[Math.floor(punkter.length / 2)];
+		const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${midt[1]}&lon=${midt[0]}`;
+		// Ruta står i adressen når stibiten også hører til en annen rute
+		const egenRute = n >= 0 && n !== ruteNr(turData, i);
+		const til3d = `/3d.html?tur=${i}${egenRute ? `&amp;rute=${n}` : ""}`;
+		visTurArk(
+			`<h2><span class="prikk-tur"></span>${esc(turNavn(turData, i, n))}</h2>
+			${turInfoHtml(turData, i, n)}
+			<div class="actions">
+				<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
+				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
+			</div>
+			${turKildeHtml(turData, norgeskart)}`,
+			punkter,
+		);
+		history.replaceState(null, "", `#tur-${i}${egenRute ? `-${n}` : ""}`);
+	}
+
+	/** Åpner en egen tur (egne_turer): navnet, lengden og 3D. */
+	function åpneEgenTur(id) {
+		const t = egneTurer.find((x) => x.id === id);
+		if (!t) return;
+		tømInfoboks();
+		valgtTur = { egen: id };
+		tegnTur([t.linje], t.punkter);
+		const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
+		const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
+		visTurArk(
+			`<h2><span class="prikk-tur prikk-egen"></span>${esc(t.navn)}</h2>
+			<p class="tur-fakta">Ca. ${km} km · ${gangtidTekst(t.km)}</p>
+			<p class="muted">Din egen tur${erEier() ? "" : ", lagret bare på denne enheten"}. ${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
+			<div class="actions">
+				<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
+				<button type="button" class="secondary" data-endre-egen-tur="${t.id}">Forleng eller endre turen</button>
+				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
+			</div>
+			${
+				erEier()
+					? `<p class="muted">${eierDelteTurer().includes(t.id) ? "Turen er delt med alle og står i turlista hos andre under «Meldt av brukere»." : "Turen deles med alle når du har nett."} Du er appens eier, så den trenger ikke godkjenning. Sletter du turen, forsvinner den for andre også.</p>`
+					: delteTurer().includes(t.id)
+					? `<p class="muted">Du har sendt turen til godkjenning. Den vises under «Meldt av brukere» i turlista når appens eier har godkjent den.</p>`
+					: `<p class="muted del-tur-tekst">Er turen fin for andre? Du kan dele den med alle. Navnet, punktene og linja sendes; ikke start turen hjemme hos deg. Appens eier godkjenner før den vises. <button type="button" class="lenke-knapp" data-del-egen-tur="${t.id}">Del turen med alle</button></p>`
+			}
+			<p class="muted">Gangveien er regnet ut fra Kartverkets kart; et forslag, ikke en merket rute. <button type="button" class="lenke-knapp" data-slett-egen-tur="${t.id}">Slett turen</button></p>`,
+			t.linje,
+		);
+		history.replaceState(null, "", location.pathname);
+	}
+
+	/** Åpner et turforslag: kjent tur der appen har regnet gangveien gjennom stedene (turforslag.json). */
+	function åpneForslag(id) {
+		const t = turforslag?.turer.find((x) => x.id === id);
+		if (!t) return;
+		tømInfoboks();
+		valgtTur = { forslag: id };
+		tegnTur([t.linje], t.punkter);
+		// 3D viser traseen som står i forslaget, ikke en ny utregning fra start og mål
+		const til3d = `/3d.html?forslag=${encodeURIComponent(t.id)}`;
+		const kilde = t.kilde.lenke ? `<a href="${esc(t.kilde.lenke)}" target="_blank" rel="noopener">${esc(t.kilde.navn)}</a>` : esc(t.kilde.navn);
+		visTurArk(
+			`<h2><span class="prikk-tur prikk-forslag"></span>${esc(t.navn)}</h2>
+			<p class="tur-fakta">${forslagFakta(t)} · ${gangtidTekst(t.km)}</p>
+			<p>${esc(t.beskrivelse)}</p>
+			<div class="actions">
+				<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
+				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
+			</div>
+			<details class="tur-mer">
+				<summary>Om traseen og kilden</summary>
+				<p class="muted">Turen er fra ${kilde}. Sporet derfra brukes ikke. Appen har funnet ${t.punkter.map((p) => esc(p.navn)).join(" → ")} i Kartverkets stedsnavn og regnet gangveien mellom dem i Kartverkets kart, så traseen kan avvike fra den kjente turen. Høydeforskjeller er ikke med.</p>
+			</details>`,
+			t.linje,
+		);
+		history.replaceState(null, "", `#forslag-${id}`);
+	}
+
+	/** Åpner en tur som brukerne har meldt inn og eieren godkjent (deling.js). */
+	function åpneFellesTur(id) {
+		const t = fellesTurer.find((x) => x.id === id);
+		if (!t) return;
+		tømInfoboks();
+		valgtTur = { felles: id };
+		tell("tur", `f${id}`);
+		tegnTur([t.linje], t.punkter);
+		const til3d = `/3d.html?gatur=${encodeURIComponent(gåturTilAdresse(t.punkter))}&amp;navn=${encodeURIComponent(t.navn)}`;
+		const km = t.km.toLocaleString("nb", { maximumFractionDigits: 1 });
+		visTurArk(
+			`<h2><span class="prikk-tur prikk-felles"></span>${esc(t.navn)}</h2>
+			<p class="tur-fakta">Ca. ${km} km · ${gangtidTekst(t.km)}</p>
+			<div class="badge badge-meldt">Meldt av en bruker – ikke en merket sti fra Kartverket</div>
+			<p class="muted">${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
+			<div class="actions">
+				<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
+				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
+			</div>
+			<p class="muted">Laget i appen av en bruker og godkjent av appens eier ${esc(visDato(t.dato))}. Gangveien er regnet ut fra Kartverkets kart; sjekk terrenget selv.</p>`,
+			t.linje,
+		);
+		history.replaceState(null, "", location.pathname);
+	}
+
+	/** Sender en egen tur til godkjenning (to trykk: først forklaring, så sending). */
+	async function delEgenTur(knapp) {
+		const t = egneTurer.find((x) => x.id === Number(knapp.dataset.delEgenTur));
+		if (!t) return;
+		if (!knapp.dataset.bekreft) {
+			knapp.dataset.bekreft = "1";
+			knapp.textContent = "Trykk igjen for å sende";
+			return;
+		}
+		knapp.disabled = true;
+		knapp.textContent = "Sender …";
+		const svar = await meldTur(t);
+		toast(svar.melding);
+		if (!svar.ok) {
+			knapp.disabled = false;
+			delete knapp.dataset.bekreft;
+			knapp.textContent = "Del turen med alle";
+			return;
+		}
+		localStorage.setItem(DELTE_TURER, JSON.stringify([...delteTurer(), t.id]));
+		knapp.closest("p").textContent = "Du har sendt turen til godkjenning. Den vises under «Meldt av brukere» i turlista når appens eier har godkjent den.";
+	}
+
+	/**
+	 * Lagrer en gåtur som en egen tur og åpner den. `endret` er id-en når turen ble åpnet med «Forleng
+	 * eller endre turen» (da lagres den over den gamle), ellers null. `etterSkriving` kjøres når turen
+	 * ligger i databasen (gåturen fjernes fra kartet).
+	 * @param {{ navn: string, punkter: object[], linje: number[][], km: number }} tur
+	 */
+	async function lagre({ navn, punkter, linje, km }, endret, etterSkriving) {
+		const verdier = [navn, JSON.stringify(punkter), JSON.stringify(linje), km];
+		if (endret !== null) await run("UPDATE egne_turer SET navn = ?, punkter = ?, linje = ?, km = ? WHERE id = ?", [...verdier, endret]);
+		else await run("INSERT INTO egne_turer (navn, punkter, linje, km) VALUES (?, ?, ?, ?)", verdier);
+		await merkEndret();
+		etterSkriving();
+		await lastEgneTurer();
+		toast(endret !== null ? "Endringene i turen er lagret." : "Turen er lagret i Turer.");
+		await delEiersTurer();
+		const ny = egneTurer.find((t) => t.id === endret) ?? egneTurer.reduce((a, b) => (b.id > a.id ? b : a));
+		åpneEgenTur(ny.id);
+	}
+
+	/** Åpner ruta fra adressen (#tur-3 eller #tur-3-1); henter turene først. */
+	async function åpneTurFraAdresse(i, nr) {
+		turData ??= await lastTurer();
+		if (turData?.deler[i]) åpneTur(i, nr);
+	}
+
+	/** Åpner turforslaget fra adressen (#forslag-…); henter forslagene først. */
+	async function åpneForslagFraAdresse(id) {
+		if ((turforslag ??= await lastTurforslag())) åpneForslag(id);
+	}
+
+	/** Kartverkets merkede turstier som linjer, til gangveien i «Lag egen tur»; null uten turdata. */
+	async function stier() {
+		return (turData ??= await lastTurer())?.deler.map((d) => d.linje) ?? null;
+	}
+
+	document.addEventListener("click", async (e) => {
+		if (e.target.closest("[data-vis-turliste]")) {
+			lukkAlt();
+			await visTurliste();
+			return åpnePanel("#turliste");
+		}
+		const rute = e.target.closest("[data-tur-rute]");
+		if (rute) return åpneTur(Number(rute.dataset.turDel ?? valgtTur?.del), Number(rute.dataset.turRute));
+		const egen = e.target.closest("[data-egen-tur]");
+		if (egen) return åpneEgenTur(Number(egen.dataset.egenTur));
+		const forslag = e.target.closest("[data-forslag]");
+		if (forslag) return åpneForslag(forslag.dataset.forslag);
+		const felles = e.target.closest("[data-felles-tur]");
+		if (felles) return åpneFellesTur(Number(felles.dataset.fellesTur));
+		const del = e.target.closest("[data-del-egen-tur]");
+		if (del) return delEgenTur(del);
+		if (e.target.closest("[data-ny-tur]")) {
+			return nyTur();
+		}
+		const endre = e.target.closest("[data-endre-egen-tur]");
+		if (endre) return endreTur(Number(endre.dataset.endreEgenTur));
+		const slett = e.target.closest("[data-slett-egen-tur]");
+		if (!slett) return;
+		// To trykk, så turen ikke slettes ved et uhell
+		if (!slett.dataset.bekreft) {
+			slett.dataset.bekreft = "1";
+			slett.textContent = "Trykk igjen for å slette";
+			return;
+		}
+		const id = Number(slett.dataset.slettEgenTur);
+		const tur = egneTurer.find((x) => x.id === id);
+		await run("DELETE FROM egne_turer WHERE id = ?", [id]);
+		await merkEndret();
+		lukkAlt();
+		// På eierens enhet er turen delt med alle: fjern den der også (med en gang, eller når nettet er tilbake)
+		const delt = erEier() && tur && eierDelteTurer().includes(id);
+		if (delt) {
+			localStorage.setItem(EIER_SLETTEDE_TURER, JSON.stringify([...eierSlettedeTurer(), { navn: tur.navn, linje: tur.linje }]));
+			localStorage.setItem(EIER_DELTE_TURER, JSON.stringify(eierDelteTurer().filter((x) => x !== id)));
+			await delEiersTurer();
+		}
+		toast(!delt ? "Turen er slettet." : eierSlettedeTurer().length ? "Turen er slettet. Den fjernes for andre når du har nett." : "Turen er slettet, også for andre.");
+	});
+
+	return {
+		avvelg: avvelgTur,
+		visListe: visTurliste,
+		åpneTurFraAdresse,
+		åpneForslagFraAdresse,
+		delEiersTurer,
+		lagre,
+		stier,
+		/** Den lagrede turen med id-en (slik den sist ble lest), eller undefined. */
+		egen: (id) => egneTurer.find((t) => t.id === id),
+	};
+}

@@ -2,6 +2,7 @@
 // et sted, varsler om forhold (is, vannstand, sti, parkering) og turer du har laget. Bare det du selv velger å dele, sendes til serverdelen
 // (worker/index.js); eieren godkjenner før noe vises for andre. Resten av loggen blir på enheten.
 import { silhuettNøkkel } from "./arter.js";
+import { RETTINGSFELT, VARSELTYPER } from "./lister.js";
 import { esc, visDato } from "./felles.js";
 
 // ---------- Oppsett ----------
@@ -140,15 +141,6 @@ export function sendKø() {
 
 // ---------- Fangstrapporter og varsler om forhold ----------
 
-/** Samme typer og varighet som VARSELTYPER i worker/index.js. */
-export const VARSELTYPER = {
-	is: { navn: "Is på vannet", ikon: "🧊" },
-	vannstand: { navn: "Høy vannstand", ikon: "🌊" },
-	sti: { navn: "Stengt eller vanskelig sti", ikon: "🚧" },
-	parkering: { navn: "Full parkering", ikon: "🅿️" },
-	hinder: { navn: "Annet hinder på veien", ikon: "⚠️" },
-};
-
 let fellesNå = les(NÅ_LAGER, { dager: 7, fangster: {}, varsler: {} });
 
 /**
@@ -221,14 +213,6 @@ export async function meldVarsel({ sted, stedsnavn, type }) {
 
 // ---------- Rettinger av vann og plasser ----------
 
-/** Hva en retting kan gjelde; samme nøkler som RETTINGSFELT i worker/index.js. */
-export const RETTINGSFELT = {
-	navn: "Navn",
-	arter: "Arter",
-	adkomst: "Parkering og adkomst",
-	sone: "Fiskekortsone eller fiskerett",
-	annet: "Annet",
-};
 const MAKS_RETTING = 500;
 
 let fellesRettinger = les(RETTINGER_LAGER, { steder: {} }).steder ?? {};
@@ -273,6 +257,114 @@ export async function meldRetting({ sted, stedsnavn, felt, tekst }) {
 	} catch {
 		return { ok: false, melding: "Fikk ikke kontakt med serveren. Prøv igjen når du har nett." };
 	}
+}
+
+// ---------- Felles toppliste ----------
+
+/** Din plass på topplisten: { kode, navn, antall } (antall sist sendt), eller null når du ikke er med. */
+const TOPPLISTE_MEG = "topplisteMeg";
+/** Topplisten slik den så ut sist den ble hentet: [{ navn, antall }]. */
+const TOPPLISTE_LAGER = "fellesToppliste";
+const MAKS_KALLENAVN = 20;
+/** Så mange vises i Min logg. */
+const TOPPLISTE_VIS = 10;
+
+export const topplisteMeg = () => les(TOPPLISTE_MEG, null);
+
+/** En tilfeldig kode som bare ligger på enheten; serveren kjenner raden din igjen på den. */
+function nyKode() {
+	return [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function sendToppliste(kropp) {
+	const nøkkel = erEier() ? localStorage.getItem(EIER_NØKKEL).trim() : "";
+	return api("/toppliste", { method: "POST", headers: nøkkel ? { Authorization: `Bearer ${nøkkel}` } : {}, body: JSON.stringify(kropp) });
+}
+
+/**
+ * Blir med på topplisten, eller bytter kallenavn. Bare kallenavnet og antall topper sendes. Krever nett.
+ * @returns {Promise<{ ok: boolean, melding: string }>}
+ */
+export async function meldToppliste({ navn, antall }) {
+	const kode = topplisteMeg()?.kode ?? nyKode();
+	try {
+		const { ok, data } = await sendToppliste({ kode, navn, antall });
+		if (!ok) return { ok: false, melding: data?.feil ?? "Det gikk ikke. Prøv igjen senere." };
+		skriv(TOPPLISTE_MEG, { kode, navn: String(navn).trim(), antall });
+		return { ok: true, melding: data.status === "godkjent" ? "Du er med på topplisten." : "Sendt. Du vises på topplisten når kallenavnet er godkjent." };
+	} catch {
+		return { ok: false, melding: "Fikk ikke kontakt med serveren. Prøv igjen når du har nett." };
+	}
+}
+
+/** Melder deg av topplisten: raden slettes på serveren. Krever nett. */
+export async function meldAvToppliste() {
+	const meg = topplisteMeg();
+	if (!meg) return { ok: true, melding: "Du er ikke med." };
+	try {
+		const { ok, data } = await sendToppliste({ kode: meg.kode, fjern: true });
+		if (!ok) return { ok: false, melding: data?.feil ?? "Det gikk ikke. Prøv igjen senere." };
+		localStorage.removeItem(TOPPLISTE_MEG);
+		skriv(TOPPLISTE_LAGER, les(TOPPLISTE_LAGER, []).filter((r) => r.navn !== meg.navn));
+		return { ok: true, melding: "Du er meldt av topplisten." };
+	} catch {
+		return { ok: false, melding: "Fikk ikke kontakt med serveren. Prøv igjen når du har nett." };
+	}
+}
+
+/** Sender det nye antallet når du er med og tallet har endret seg. Feiler stille; prøves igjen senere. */
+export async function oppdaterToppliste(antall) {
+	const meg = topplisteMeg();
+	if (!meg || meg.antall === antall) return;
+	try {
+		const { ok } = await sendToppliste({ kode: meg.kode, navn: meg.navn, antall });
+		if (ok) skriv(TOPPLISTE_MEG, { ...meg, antall });
+	} catch {
+		// Uten nett: tallet sendes neste gang
+	}
+}
+
+/** Henter topplisten og lagrer den. @returns {Promise<boolean>} true når den er hentet. */
+export async function hentToppliste() {
+	try {
+		const { ok, data } = await api("/toppliste", { cache: "no-cache" });
+		if (!ok || !Array.isArray(data?.liste)) return false;
+		skriv(TOPPLISTE_LAGER, data.liste);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * Felles toppliste i Min logg: de som har vært på flest topper, din plass og påmelding. `besøkt` er
+ * antall topper du har vært på (det som sendes når du blir med).
+ */
+export function topplisteHtml(besøkt) {
+	const meg = topplisteMeg();
+	const liste = les(TOPPLISTE_LAGER, []);
+	const plass = meg ? liste.findIndex((r) => r.navn === meg.navn) : -1;
+	const rader = liste
+		.slice(0, TOPPLISTE_VIS)
+		.map((r, i) => `<li${i === plass ? ` class="meg"` : ""}>${esc(r.navn)}${i === plass ? " (deg)" : ""} <span class="muted">${Number(r.antall)} ${Number(r.antall) === 1 ? "topp" : "topper"}</span></li>`)
+		.join("");
+	const utenfor = plass >= TOPPLISTE_VIS ? `<p class="muted">Du er nummer ${plass + 1} med ${Number(liste[plass].antall)} topper.</p>` : "";
+	const status = !meg
+		? `<details class="toppliste-med">
+				<summary>Bli med på topplisten …</summary>
+				<p class="muted">Velg et kallenavn. Bare kallenavnet og hvor mange topper du har vært på (${besøkt}) sendes, ikke hvilke topper, når eller hvor du er. Ikke bruk fullt navn. Appens eier godkjenner kallenavnet før det vises, og tallet oppdateres når du merker nye topper.</p>
+				<input type="text" name="kallenavn" maxlength="${MAKS_KALLENAVN}" autocomplete="off" placeholder="Kallenavn" aria-label="Kallenavn" />
+				<button type="button" data-toppliste-med>Bli med</button>
+			</details>`
+		: `<p class="muted">${
+				plass >= 0 ? `Du er med som «${esc(meg.navn)}».` : besøkt === 0 ? `Du er påmeldt som «${esc(meg.navn)}» og vises når du har merket din første topp.` : `Du er påmeldt som «${esc(meg.navn)}». Du vises når appens eier har godkjent kallenavnet.`
+			} <button type="button" class="lenke-knapp" data-toppliste-av>Meld deg av</button></p>`;
+	return `<section class="toppliste" data-toppliste="${Number(besøkt)}">
+		<h3>Felles toppliste</h3>
+		${rader ? `<ol class="beste-vann toppliste-rader">${rader}</ol>` : `<p class="muted">Ingen er med ennå.</p>`}
+		${utenfor}${status}
+		<p class="muted">Meldt av brukere. Tellingen er hver enkelts egen; ingen sjekker den.</p>
+	</section>`;
 }
 
 // ---------- Statistikk for eieren ----------
@@ -327,13 +419,106 @@ export async function meldTur({ navn, punkter, linje, km }) {
 	}
 }
 
-/** Godkjente turer fra brukerne: [{ id, navn, km, punkter, linje, dato }]. Tom liste uten nett. */
+/**
+ * Fjerner den delte kopien av en tur eieren har slettet hos seg (samme navn og linje). Bare fra
+ * eierens enhet. @returns {Promise<boolean>} true når serveren har svart at det er gjort.
+ */
+export async function slettDeltTur({ navn, linje }) {
+	if (!erEier()) return false;
+	try {
+		const { ok } = await api("/admin/slett-tur", {
+			method: "POST",
+			headers: { Authorization: `Bearer ${localStorage.getItem(EIER_NØKKEL).trim()}` },
+			body: JSON.stringify({ navn, linje }),
+		});
+		return ok;
+	} catch {
+		return false;
+	}
+}
+
+// ---------- Eieren: det som venter på godkjenning ----------
+
+/** Nøkkelen serveren sist avviste. Den prøves ikke igjen: hvert forsøk med feil nøkkel telles på serveren. */
+const AVVIST_NØKKEL_LAGER = "godkjennNokkelAvvist";
+const HTTP_FEIL_NØKKEL = 401;
+
+/**
+ * Hvor mye som venter på godkjenning, for knappen på kartet hos eieren.
+ * @returns {Promise<{ antall: number, maks: number } | null>} null når enheten ikke har nøkkelen,
+ *   nøkkelen er avvist, eller serveren ikke svarer.
+ */
+export async function hentVenterAntall() {
+	if (!erEier()) return null;
+	try {
+		const nøkkel = localStorage.getItem(EIER_NØKKEL).trim();
+		if (localStorage.getItem(AVVIST_NØKKEL_LAGER) === nøkkel) return null;
+		const { ok, status, data } = await api("/admin/venter-antall", { headers: { Authorization: `Bearer ${nøkkel}` } });
+		if (status === HTTP_FEIL_NØKKEL) localStorage.setItem(AVVIST_NØKKEL_LAGER, nøkkel);
+		return ok && Number.isInteger(data?.antall) && Number.isInteger(data?.maks) ? { antall: data.antall, maks: data.maks } : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Teksten til knappen: tallet som vises (tomt når ingenting venter) og hele forklaringen for
+ * skjermleser og verktøytips. Sier fra når køen er full, for da avvises nye innmeldinger.
+ */
+export function venterTekst({ antall, maks }) {
+	if (antall <= 0) return { tall: "", tekst: "Godkjenning: ingenting venter" };
+	if (antall >= maks) return { tall: String(antall), tekst: `Godkjenning: ${antall} venter. Køen er full, nye innmeldinger avvises til du har ryddet.` };
+	return { tall: String(antall), tekst: `Godkjenning: ${antall} venter` };
+}
+
+/**
+ * Kopien av de delte turene ligger i nettleserens hurtiglager (Cache Storage) og ikke i
+ * localStorage: linjene kan være lange (opptil 8 000 punkter per tur), og localStorage har bare
+ * plass til rundt 5 MB. Samme navn står i `keep` i sw.js, ellers sletter service workeren kopien
+ * hver gang appen oppdateres (test/offline-liste.spec.mjs sjekker at navnene er like).
+ */
+export const DELTE_TURER_LAGER = "delte-turer-v1";
+const TURER_ADRESSE = `${API}/turer`;
+
+const turerFra = (data) => (Array.isArray(data?.turer) ? data.turer : null);
+
+/**
+ * De delte turene slik de var sist appen hadde nett: [{ id, navn, km, punkter, linje, dato }].
+ * Tom liste når de aldri er hentet eller nettleseren ikke har hurtiglager.
+ */
+export async function lagredeFellesTurer() {
+	try {
+		const lager = await caches.open(DELTE_TURER_LAGER);
+		const svar = await lager.match(TURER_ADRESSE);
+		return turerFra(svar ? await svar.json() : null) ?? [];
+	} catch {
+		return [];
+	}
+}
+
+/** Legger turene i hurtiglageret. Feiler stille (fullt lager, privat modus): det er bare en kopi. */
+async function lagreFellesTurer(turer) {
+	try {
+		const lager = await caches.open(DELTE_TURER_LAGER);
+		await lager.put(TURER_ADRESSE, new Response(JSON.stringify({ turer }), { headers: { "Content-Type": "application/json" } }));
+	} catch {
+		// Uten kopi vises turene bare med nett, som før
+	}
+}
+
+/**
+ * Godkjente turer fra brukerne. Med nett hentes de fra serveren og lagres på enheten; uten nett
+ * (eller når serveren ikke svarer) kommer kopien fra forrige gang.
+ */
 export async function hentFellesTurer() {
 	try {
 		const { ok, data } = await api("/turer");
-		return ok && Array.isArray(data?.turer) ? data.turer : [];
+		const turer = ok ? turerFra(data) : null;
+		if (!turer) return lagredeFellesTurer();
+		lagreFellesTurer(turer);
+		return turer;
 	} catch {
-		return [];
+		return lagredeFellesTurer();
 	}
 }
 

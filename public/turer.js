@@ -4,6 +4,7 @@
 // Brukes av app.js (Leaflet), 3d.js (MapLibre) og gatur.js (stiene i gangveien).
 
 import { esc } from "./felles.js";
+import { KILDER } from "./kommune.js";
 
 // ---------- Konstanter ----------
 
@@ -21,33 +22,23 @@ export const TUR_UTEN_NAVN_FARGE = "#8a6a4f";
  * Kommunens turkart: laget «Turstier» i Karmøy kommunes kartbildetjeneste (Norkart GISLINE WMS),
  * samme stier som i kommunekart.com. Eieren 2026-12-18: «Kommunens turkart kan brukes». Bare bilder
  * (ingen navn), men det dekker hele Karmøy, også vest og sør der Turrutebasen nesten ikke har stier.
- * Tjenesten sender CORS (*), så bildene kan leses i gangveien. Vises ikke i kartet (eieren 2026-12-21),
- * men gåturen bruker stiene.
+ * Vises ikke i kartet (eieren 2026-12-21), men gåturen bruker stiene. Bildene hentes via vår Worker,
+ * som lager WMS-adressen og mellomlagrer bildet (worker/fliser.js): tjenesten tegner hvert bilde på
+ * nytt og ber nettleseren om ikke å lagre dem.
  */
-const KOMMUNE_TURKART_WMS = "https://wms.gisline.no/wms-Karmoy";
-const KOMMUNE_TURKART_LAG = "Turstier";
-const WEB_MERCATOR_HALV = 20037508.342789244;
-const FLIS = 256;
-const wmsAdresse = (bbox) =>
-	`${KOMMUNE_TURKART_WMS}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${KOMMUNE_TURKART_LAG}&STYLES=&SRS=EPSG:3857&BBOX=${bbox}&WIDTH=${FLIS}&HEIGHT=${FLIS}&FORMAT=image/png&TRANSPARENT=true`;
-/** Adressen til kommunens turkart for kartflis z/x/y (Web Mercator, som Kartverkets fliser). */
 export function kommuneTurkartFlis(z, x, y) {
-	const størrelse = (2 * WEB_MERCATOR_HALV) / 2 ** z;
-	const vest = -WEB_MERCATOR_HALV + x * størrelse;
-	const nord = WEB_MERCATOR_HALV - y * størrelse;
-	return wmsAdresse(`${vest},${nord - størrelse},${vest + størrelse},${nord}`);
+	return `/fliser/turstier/${z}/${x}/${y}.png`;
 }
 
 export const TUR_KILDER = {
 	turrutebasen: "https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63",
 	merkehandboka: "https://www.merkehandboka.no/",
-	kommunekart: "https://kommunekart.com/klient/karm%C3%B8y/turstier",
-	utno: "https://ut.no/utforsker/kommune/17396/karmy/turforslag",
-	kommunen: "https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/",
-	/** Eieren 2026-12-21; brukernes spor uten åpen lisens, så bare lenke. */
-	komoot: "https://www.komoot.com/guide/664210/vandring-rundt-karmy",
-	/** Haugesund Turistforening (DNT): lette og barnevennlige turer på Karmøy; sporene ligger på UT.no. */
-	dnt: "https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/turtips-karmoy/",
+	// De lokale lenkene står i kommune.js
+	kommunekart: KILDER.kommunekart,
+	utno: KILDER.utno,
+	kommunen: KILDER.utPåTur,
+	komoot: KILDER.komoot,
+	dnt: KILDER.dnt,
 };
 
 /**
@@ -283,7 +274,7 @@ export function turlisteHtml(data, egne, forslag = null, felles = []) {
 		? `<ul class="turliste">${egne
 				.map((t) => `<li><button type="button" data-egen-tur="${t.id}"><span class="prikk-tur prikk-egen"></span><span><strong>${esc(t.navn)}</strong><small>${km(t.km)} · din egen tur</small></span></button></li>`)
 				.join("")}</ul>`
-		: `<p class="muted">Ingen ennå. Trykk «Lag ny tur», trykk i kartet der du vil gå, og lagre turen med et navn.</p>`;
+		: `<p class="muted">Ingen ennå. Trykk «Lag egen tur», trykk i kartet der du vil gå, og lagre turen med et navn.</p>`;
 	const merkede = data
 		? `<ul class="turliste">${navngitteRuter(data)
 				.map((r) => `<li><button type="button" data-tur-del="${r.del}" data-tur-rute="${r.nr}"><span class="prikk-tur"></span><span><strong>${esc(r.navn)}</strong><small>${ruteFakta(r)}${r.vedlikehold ? ` · ${esc(r.vedlikehold)}` : ""}</small></span></button></li>`)
@@ -306,7 +297,7 @@ export function turlisteHtml(data, egne, forslag = null, felles = []) {
 		: "";
 	return `<h3>Mine turer</h3>
 		${mine}
-		<div class="actions"><button type="button" data-ny-tur>Lag ny tur</button></div>
+		<div class="actions"><button type="button" data-ny-tur>Lag egen tur</button></div>
 		${forslagHtml}
 		${delte}
 		<h3>Merkede turer (Kartverket)</h3>

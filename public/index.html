@@ -11,10 +11,11 @@
 	<link rel="apple-touch-icon" href="/icons/icon-192.png" />
 	<meta name="apple-mobile-web-app-capable" content="yes" />
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+	<script src="/db-start.js"></script>
 	<link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
 	<link rel="stylesheet" href="/style.css" />
 </head>
-<body>
+<body class="kartside">
 	<div id="map" role="application" aria-label="Kart over ferskvann i Karmøy kommune"></div>
 
 	<header class="title-pill">
@@ -29,6 +30,9 @@
 		<button id="locate" class="round-btn" aria-label="Vis min posisjon" title="Min posisjon">
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
 		</button>
+		<button id="fiske-knapp" class="round-btn" aria-label="Fiske: ferskvann, sjøfiske og arter" title="Fiske" aria-controls="legend" aria-expanded="false">
+			<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M2 12c3.2-4.8 9-5.8 13.2-2.7L21 5.5v13l-5.8-3.8C11 17.8 5.2 16.8 2 12z" fill="currentColor"/><circle cx="7.2" cy="11" r="1.4" fill="var(--surface)"/></svg>
+		</button>
 		<button id="kartlag" class="round-btn" aria-label="Vis flyfoto" title="Flyfoto">
 			<svg class="ikon-flyfoto" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 16l5-5 4 4 3-3 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.8" fill="currentColor"/></svg>
 			<svg class="ikon-kart" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" hidden><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z M9 4v14 M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
@@ -36,22 +40,22 @@
 		<button id="turer-knapp" class="round-btn" aria-label="Turer" title="Turer" aria-controls="turliste" aria-expanded="false">
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2v20 M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 5h7l2 2.5-2 2.5h-7z M12 12H5l-2 2.5L5 17h7z" fill="currentColor"/></svg>
 		</button>
-		<button id="gatur-knapp" class="round-btn" aria-label="Lag en gåtur" title="Gåtur" aria-pressed="false">
-			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="13" cy="4" r="2" fill="currentColor"/><path d="M10 21l2-6 3 3v3 M12 15l-1-5 3-2 2 3 3 1 M11 10l-3 2-1 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-		</button>
+		<a id="godkjenn-knapp" class="round-btn" href="/godkjenn.html" aria-label="Godkjenning" title="Godkjenning" hidden>
+			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+			<span id="godkjenn-tall" class="knapp-tall" hidden></span>
+		</a>
 	</div>
 
 	<section id="legend" class="legend" hidden aria-labelledby="legend-title">
-		<h2 id="legend-title">Tegnforklaring</h2>
+		<h2 id="legend-title">Fiske</h2>
 		<ul id="legend-list"></ul>
 		<details id="art-meny" class="art-meny">
-			<summary><span class="art-meny-tittel">Fiskearter</span> <span id="art-sammendrag">Alle</span></summary>
+			<summary><span id="art-meny-tittel" class="art-meny-tittel">Arter ferskvann</span> <span id="art-sammendrag"></span></summary>
 			<div id="art-liste" class="art-liste" role="group" aria-label="Filtrer på fiskeart"></div>
 		</details>
 		<p id="filter-status" class="legend-hint" aria-live="polite"></p>
 		<label class="bryter"><input type="checkbox" id="vis-fisket"> <span><span class="fisket-tegn" aria-hidden="true"></span> Marker vann jeg har fisket i</span></label>
 		<label class="bryter"><input type="checkbox" id="vis-fangstpunkt"> <span>🐟 Vis mine fangstpunkt</span></label>
-		<p class="legend-hint">Bytt mellom kart og flyfoto med knappen under «Min posisjon» oppe til høyre. Flyfoto vises bare når du har nett.</p>
 	</section>
 
 	<!-- Infoboks for ett vann -->
@@ -82,6 +86,7 @@
 		<div class="sheet-handle" aria-hidden="true"></div>
 		<button class="sheet-close" data-lukk aria-label="Lukk">×</button>
 		<h2 id="turliste-title">Turer</h2>
+		<ul id="turliste-valg" class="valgliste"></ul>
 		<div id="turliste-content"></div>
 	</section>
 
@@ -103,15 +108,15 @@
 			<dt>Sjøfiske fra land</dt>
 			<dd>Sjøfiskeplassene (navn, parkering og adkomst, fisk) er fra kommunens <a href="https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf" target="_blank" rel="noopener">tur- og fiskekart</a>; posisjonen er lest av kartet og rettet mot Kartverkets kystlinje (noen titalls meter). Regler fra <a href="https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/" target="_blank" rel="noopener">Karmøy kommune</a>, minstemål fra <a href="https://www.fiskeridir.no/fritidsfiske/minstemaal" target="_blank" rel="noopener">Fiskeridirektoratet</a> (lest 18.12.2026).</dd>
 			<dt>Flo og fjære (sjøfiske)</dt>
-			<dd><a href="https://vannstand.kartverket.no/tideapi_no.html" target="_blank" rel="noopener">Kartverkets vannstandstjeneste</a> (CC BY 4.0): beregnet tidevann for hver sjøplass. Koordinatene til plassen sendes til Kartverket. Siste svar lagres på telefonen.</dd>
+			<dd><a href="https://vannstand.kartverket.no/tideapi_no.html" target="_blank" rel="noopener">Kartverkets vannstandstjeneste</a> (CC BY 4.0): beregnet tidevann for hver sjøplass. Koordinatene til plassen, avrundet til om lag 1 km, sendes til Kartverket via appens server. Siste svar lagres på telefonen.</dd>
 			<dt>Turer</dt>
-			<dd>Turlista viser merkede fotruter fra <a href="https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63" target="_blank" rel="noopener">Kartverkets turrutebase</a> (© Kartverket, CC BY 4.0): navn, lengde, gradering og hvem som vedlikeholder stien. Stiene meldes inn av lag og foreninger, og ikke alle stier på Karmøy er med. Lagres på telefonen. Kartet viser bare turen du velger. Når gåturen regnes ut, brukes også stiene i <a href="https://kommunekart.com/klient/karm%C3%B8y/turstier" target="_blank" rel="noopener">Karmøy kommunes turkart</a> (kartbilder fra Norkart, laget «Turstier»; eieren har avklart at de kan brukes; bare med nett). Dine egne turer lagres bare på denne enheten. Turforslag fra UT.no vises ikke i appen, bare som lenke.</dd>
+			<dd>Turlista viser merkede fotruter fra <a href="https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63" target="_blank" rel="noopener">Kartverkets turrutebase</a> (© Kartverket, CC BY 4.0): navn, lengde, gradering og hvem som vedlikeholder stien. Stiene meldes inn av lag og foreninger, og ikke alle stier på Karmøy er med. Lagres på telefonen. Kartet viser bare turen du velger. Når gåturen regnes ut, brukes også stiene i <a href="https://kommunekart.com/klient/karm%C3%B8y/turstier" target="_blank" rel="noopener">Karmøy kommunes turkart</a> (kartbilder fra Norkart, laget «Turstier»; eieren har avklart at de kan brukes; bare med nett). Dine egne turer og navnene du gir steder, lagres bare på denne enheten. Turforslag fra UT.no vises ikke i appen, bare som lenke.</dd>
 			<dt>Turforslag</dt>
-			<dd>Kjente turer fra <a href="https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/turtips-karmoy/" target="_blank" rel="noopener">DNT Haugesund Turistforening</a> og andre. Sporene derfra brukes ikke: stedene i beskrivelsen er slått opp i <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister</a> (CC BY 4.0), og appen har regnet gangveien mellom dem som en gåtur (se Gåtur). Traseen kan derfor avvike fra den kjente turen.</dd>
+			<dd>Kjente turer fra <a href="https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/turtips-karmoy/" target="_blank" rel="noopener">DNT Haugesund Turistforening</a> og andre. Sporene derfra brukes ikke: stedene i beskrivelsen er slått opp i <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister</a> (CC BY 4.0), og appen har regnet gangveien mellom dem på samme måte som i «Lag egen tur» (se under). Traseen kan derfor avvike fra den kjente turen.</dd>
 			<dt>Topper (tillegg)</dt>
 			<dd>Navn og plassering fra <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister (SSR)</a> (CC BY 4.0): navn av typene fjell, høyde, ås, hei, berg, varde og haug i Karmøy (bare de 50 høyeste haugene). Høyden er beregnet fra Kartverkets terrengmodell (høydedata, CC BY 4.0) som det høyeste punktet innen 40 m fra navnet, og er omtrentlig. Lagres på telefonen. Hvilke topper du har vært på, lagres bare på denne enheten.</dd>
-			<dt>Gåtur</dt>
-			<dd>Gangveien regnes i telefonen ut fra fargene i Kartverkets topografiske kart (stier, veier, myr og vann) og Kartverkets merkede turstier (CC BY 4.0). Ingenting sendes til noen tjeneste. Det er et forslag ut fra kartet, ikke en merket rute; høydeforskjeller er ikke med. Gangtiden er regnet med 3,5 km/t.</dd>
+			<dt>Lag egen tur (gangvei)</dt>
+			<dd>Gangveien regnes i telefonen ut fra fargene i Kartverkets topografiske kart (stier, veier, myr og vann) og Kartverkets merkede turstier (CC BY 4.0). Punktene du trykker i kartet får navn etter nærmeste stedsnavn (f.eks. «sør for Strigvatnet»): posisjonen til punktet sendes til <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister (SSR)</a> (CC BY 4.0) for å finne navnet. Ellers sendes ingenting til noen tjeneste. Det er et forslag ut fra kartet, ikke en merket rute; høydeforskjeller er ikke med. Gangtiden er regnet med 3,5 km/t.</dd>
 			<dt>Veien til vannet</dt>
 			<dd>Kjørerute fra <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> (ArcGIS routing). Startstedet ditt sendes til Esri for å regne ut veien; veien lagres ikke. Appen henter ruter til flere sider av vannet og viser den raskeste med kjøring og gange regnet sammen; «Annen rute» viser de andre, og «Fly veien i 3D» viser ruta du har valgt i 3D. Det stiplede stykket i terrenget er en rett linje når den ikke krysser vann. Går den over et annet vann, finner appen en gangvei rundt i Kartverkets kart (stier og veier foretrekkes, myr unngås); det er et forslag ut fra kartet, ikke en merket sti, og høydeforskjeller er ikke med. Stykket slutter ved vannkanten i Kartverkets kart. Gangtiden er regnet med 3,5 km/t, som er <a href="https://www.dnt.no/en/Trips/Tips-and-tricks/articles/calculate-walking-time-on-a-mountain-hike/" target="_blank" rel="noopener">DNTs tommelfingerregel</a> for sti, uten pauser og stigning. Uten sti tar det ofte lengre. Vises bare med nett.</dd>
 			<dt>Vann og tjern</dt>
@@ -129,15 +134,17 @@
 			<dt>Årstiden for artene</dt>
 			<dd>Gytetid og beste årstid etter <a href="https://snl.no/" target="_blank" rel="noopener">Store norske leksikon</a> og <a href="https://www.njff.no/fiske/fiske-i-ferskvann" target="_blank" rel="noopener">NJFF – fiske i ferskvann</a>; at ål er fredet, etter innlandsfiskeforskriften på <a href="https://lovdata.no/dokument/SF/forskrift/2009-06-26-851" target="_blank" rel="noopener">Lovdata</a>. Ikke spesielt for Karmøy.</dd>
 			<dt>Meldt av brukere</dt>
-			<dd>Fangster, arter, turer og varsler om forhold som brukerne selv har valgt å dele. Nye arter og turer er godkjent av appens eier; fangstrapporter og varsler vises med en gang og kan fjernes av eieren. De er ikke kommunens, Kartverkets eller GBIFs data. For fangster sendes bare art, sted og dag; for varsler stedet og hva som er meldt; for turer navnet, punktene og linja; for rettinger stedet og teksten du skriver (godkjennes først). Lagres i en database hos Cloudflare (D1) uten konto, navn eller IP-adresse. Godkjente arter lagres også på telefonen.
-				Appen teller også hvor ofte den startes og hvilke vann, sjøplasser, turer og 3D-visninger som åpnes, uten noe som kan knyttes til deg; ingenting telles når nettleseren din ber om å ikke bli sporet. Bare appens eier ser tellingen.</dd>
+			<dd>Fangster, arter, turer og varsler om forhold som brukerne selv har valgt å dele. Nye arter og turer er godkjent av appens eier; fangstrapporter og varsler vises med en gang og kan fjernes av eieren. De er ikke kommunens, Kartverkets eller GBIFs data. For fangster sendes bare art, sted og dag; for varsler stedet og hva som er meldt; for turer navnet, punktene og linja; for rettinger stedet og teksten du skriver (godkjennes først); for topplisten kallenavnet du velger (godkjennes først) og antall topper. Lagres i en database hos Cloudflare (D1) uten konto, navn eller IP-adresse. Godkjente arter lagres også på telefonen.
+				Appen teller også hvor ofte den startes, hvilke vann, sjøplasser, turer og 3D-visninger som åpnes, og hvor ofte noe går galt i appen (bare hvilken del av appen, ikke hva du gjorde), uten noe som kan knyttes til deg; ingenting telles når nettleseren din ber om å ikke bli sporet. Bare appens eier ser tellingen.</dd>
 			<dt>Regler</dt>
 			<dd><a href="https://www.njff.no/fiske/fiskeregler" target="_blank" rel="noopener">NJFF – fiskeregler</a> og Karmøy kommune.</dd>
+			<dt>Flytt til ny telefon</dt>
+			<dd>Bare når du selv velger det: loggen og bildene krypteres på telefonen med en kode som bare vises på skjermen, og ligger hos Cloudflare (R2) til den nye telefonen har hentet dem, høyst 24 timer. Serveren får verken koden eller innholdet i lesbar form.</dd>
 			<dt>Programvare</dt>
 			<dd><a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a> (BSD-2), <a href="https://sqlite.org/wasm" target="_blank" rel="noopener">SQLite WASM</a> (Apache-2.0),
 				<a href="https://stuk.github.io/jszip/" target="_blank" rel="noopener">JSZip</a> (MIT), <a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a> (BSD-3, 3D).</dd>
 		</dl>
-		<p class="muted">For appens eier: <a href="/godkjenn.html">godkjenning</a>. Turer du lager på en enhet der nøkkelen er lagt inn, deles med alle med en gang.</p>
+		<p class="muted">For appens eier: <a href="/godkjenn.html">godkjenning</a>. På en enhet der nøkkelen er lagt inn, deles turer du lager med alle med en gang, og kartet får en knapp med tallet på det som venter på godkjenning.</p>
 		<p class="muted">Opplysningene kan være utdatert. Sjekk alltid kommunens fiskekart og grunneier før du fisker.</p>
 		<p class="muted versjon-detaljer" id="versjon-detaljer"></p>
 	</section>
@@ -154,10 +161,6 @@
 	<dialog id="skjema" aria-label="Skjema"><div id="skjema-innhold"></div></dialog>
 
 	<nav class="bottom-nav" aria-label="Hovedmeny">
-		<button id="nav-legend" aria-controls="legend" aria-expanded="false">
-			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-			<span>Kart</span>
-		</button>
 		<button id="nav-logg" aria-controls="logg" aria-expanded="false">
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12c3-5 9-6 13-3l4-3v12l-4-3c-4 3-10 2-13-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.3" fill="currentColor"/></svg>
 			<span>Min logg</span>
@@ -176,6 +179,8 @@
 	<section id="rute-boks" class="rute-boks" aria-label="Veien til vannet" aria-live="polite" hidden></section>
 	<section id="gatur-boks" class="rute-boks gatur-boks" aria-label="Gåtur" aria-live="polite" hidden></section>
 
+	<!-- Står i HTML-en, så den vises før skriptene er hentet; app.js tar den bort når vannene er tegnet -->
+	<p id="laster" class="laster" role="status"><span class="laster-hjul" aria-hidden="true"></span>Henter vannene …</p>
 	<div id="toast" class="toast" role="status" hidden></div>
 
 	<script src="/vendor/leaflet/leaflet.js"></script>

@@ -16,7 +16,7 @@ Android: meny → «Installer app»), så åpnes den som en app.
   - **Rød** – 15 vann med fiskeforbud (3 med vasspest).
   - **Gul** – andre vann: kontakt grunneier.
 - **Fiskearter** med silhuetter, fra kommunens fiskekart og fiskefunn i GBIF.
-- **Fisketider** – Huggtabell for i dag og to dager fram for et valgt sted: grålysning/skumring, lufttrykk, måne og en døgnfigur. Sol og måne regnes lokalt; lufttrykk fra Open-Meteo.
+- **Fisketider** – Dagens beste vindu på én stor linje øverst («Best i dag 08:49 til 10:52»), og bak «Vis detaljer»: huggtabell for i dag og to dager fram for et valgt sted: grålysning/skumring, lufttrykk, måne og en døgnfigur. Sol og måne regnes lokalt; lufttrykk fra Open-Meteo.
 - **Regler & kort** – barn under 16, fiskekortsonene, smittevern og fiskeravgift.
 - **Fiskedagbok** – logg fangster med bilde og GPS-posisjon, skriv erfaringer per vann,
   se statistikk og tidslinje. Backup til en zip-fil.
@@ -34,6 +34,7 @@ være utdatert. Sjekk alltid med kommunen eller grunneier før du fisker.
 | [DESIGN.md](DESIGN.md) | Arkitektur, valg, hvordan vanndataene lages, kilder og lisenser |
 | [CHANGELOG.md](CHANGELOG.md) | Endringer, nyeste øverst |
 | [CLAUDE.md](CLAUDE.md) | Regler og kontekst for videre utvikling (også med Claude) |
+| [docs/ny-kommune.md](docs/ny-kommune.md) | Veiledning for å sette opp appen for en annen kommune: kilder, skript, Cloudflare, hva som er Karmøy |
 | [docs/sesjonsnotat.md](docs/sesjonsnotat.md) | Status nå, hva som venter, lærdom og oppstartsprompt for neste økt |
 
 ## Utvikling

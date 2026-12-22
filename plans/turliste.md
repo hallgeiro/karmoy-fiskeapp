@@ -86,11 +86,41 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
   land», og så «helt i grensen med land og hav». Skriptet leter i ringer etter land i Kartverkets kart
   (zoom 17) og halverer avstanden til strandkanten er funnet på en halv meter (Dueglåp ca. 20 m fra navnet).
 - Kyststien går delvis gjennom boligfeltet, ikke langs sjøen hele veien; eieren ville likevel ha den med.
+- 3D: «Fly turen» står i knapperaden når en tur vises (eieren fant ikke «Fly veien» under «Veien»).
+- Avstikker ved punkt underveis (eieren 2026-12-21, speiderplass-turen): `kuttAvstikker` i gatur.js tar
+  bort stykket der etappen inn til punktet og etappen ut følger samme vei (minst 20 m, innen 10 m). Ikke
+  for vann. Årsaken er antatt ut fra beskrivelsen; eierens lagrede tur er ikke sett.
+- Navn på punktene (eieren 2026-12-21: «Start parkeringsplass, gå sør for Strigvannet, ankomst Vaulen»):
+  `public/stedsnavn.js` slår opp nærmeste stedsnavn i SSR (`/stedsnavn/v1/punkt`, 500 m). Innen 75 m brukes
+  navnet alene, ellers «<retning> for <navn>». Veinavn hoppes over. Navnene følger med til 3D i `?gatur=`
+  («lng,lat,navn») sammen med `&navn=<turens navn>`; punkter uten navn slås opp i 3D. Stedet navnet kommer
+  fra lagres på punktet (`sted`) og vises som etikett i kartet (`stedEtiketter`), ikke i 3D. Ord som
+  «parkeringsplass» finnes ikke i SSR og gjettes ikke.
+- Egne navn på punktene (eieren 2026-12-21: «Egne navn for punktene ønsker jeg, og at de blir tatt vare på
+  dersom nye ruter starter fra samme sted eller går via navn jeg har lagret», v1.0.442): punktnavnene i
+  boksen er knapper. Navnet lagres i brukertabellen `egne_steder` (med i backup). Mens en tur lages, vises
+  stedene som etiketter; et trykk på etiketten, eller innen 40 m / 24 px fra stedet, gir punktet stedets
+  posisjon og navn. Vann og topper kan ikke få eget navn.
+- Tur fra et sted til en topp (eieren 2026-12-21: «kombinere toppene som er registrert med turene»,
+  v1.0.442): «Lag tur hit» i arket for en topp starter «Lag egen tur» med toppen som mål (`turMålVenter`);
+  første trykk er starten, og toppen legges til som punkt to. Flere punkter kan legges til etterpå.
+- 3D, veien til en tur (eieren 2026-12-21: «Fra meg viser hele veien fra meg og til turen og deretter hele
+  turen»): uten valgt vann er målet første punkt i turen (`turMål`, som en sjøplass: ett mål). `tur3d`
+  holder turen mens veien vises, så «Skjul» lar turen stå. Gjelder gåtur, turforslag og merket tur.
+- Egen tur til en topp (eieren 2026-12-21, Åkrehamn–Søre Sålefjell stanset nedenfor toppen): et trykk
+  innen 250 m fra en topp i topper.json gir «Mente du toppen …? Gå til toppen», som bytter siste punkt
+  med toppen. En lagret tur har «Forleng eller endre turen»: punktene legges inn i «Lag egen tur» igjen,
+  og lagring skriver over turen (UPDATE på samme id).
+- Gåtur-knappen i kartet er fjernet (eieren 2026-12-21): «Lag egen tur» i turlista starter det samme.
+- 3D åpner et turforslag med `?forslag=<id>` og viser traseen fra turforslag.json. Egne og delte turer
+  regnes fortsatt på nytt i 3D fra punktene (`?gatur=`); de har ikke via-punkter.
+- Syreneset fort fra Syre (1,6 km én vei, eieren 2026-12-21): fortet står ikke i SSR, så målet er neset
+  «Syreneset». Start der Kråkebergvegen tar av fra Røyrvikvegen (fv. 4844), via Syre og stien vestover.
 - Kyststien går fra Boden på stien rett sør til Stavavegen og rett over dynene ved Stavasanden, slik eieren tegnet den
   (2026-12-21). Skriptet har `via` (punkt uten navn) og `rett` (rett strek i stedet for gangvei) for slike
   stykker der kartet ikke har sti.
 - Ikke med: Ilsvatn fra
-  idrettsanlegget, Åkramarka (Speiderplassen), Syreneset fort og Spannavarden/Tronefjell (startstedet
+  idrettsanlegget, Åkramarka (Speiderplassen) og Spannavarden/Tronefjell (startstedet
   eller målet finnes ikke som navn i SSR), Visnes (0,4 km), Rambaskårsfjellet og Fotvatnet (finnes
   fra Kartverket). Karmøymarsjen venter (eieren).
 
