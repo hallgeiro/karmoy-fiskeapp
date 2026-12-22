@@ -104,6 +104,13 @@ body {
 }
 .kommuneliste button[aria-pressed="true"] { border: 2px solid var(--status-fiskekort); }
 .kommuneliste button:disabled { opacity: 0.55; cursor: default; }
+.kommuneliste button.her { border: 2px solid var(--status-fritt); }
+.kommuneforslag { margin: 8px 0 0; }
+.finn-kommune {
+	width: 100%; margin-top: 8px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--status-fritt);
+	background: transparent; color: var(--status-fritt); font: inherit; font-weight: 600; cursor: pointer;
+}
+.finn-kommune:disabled { opacity: 0.6; cursor: default; }
 .kommuneliste small { color: var(--muted); font-size: 0.8rem; }
 
 .map-buttons {
