@@ -91,6 +91,10 @@ S5, B7, F7, T4 og F4 er gjort (se gjennomgang.md).
 - [ ] **B5.** `artsmeldinger` slettes aldri, og `/api/turer` sender alle linjene i ett svar.
 - [ ] **B6.** Minst fire kall til serveren ved oppstart; tellingen kjører fire databasesetninger.
 - [ ] **S3.** `worker/index.js` (716 linjer) kan deles etter område.
+- [ ] **Nattlig kopi av databasen** (eieren 2026-12-22). Delte turer, artsmeldinger, varsler og
+      rettinger ligger i D1, og appen har ingen egen kopi. Lagre en kopi hver natt, også utenfor
+      Cloudflare (Droplet-skriptet i Samler, `proxy/kopi/`, kan utvides). Bør gjøres før Tur og Fisk
+      får flere brukere.
 
 **Appen**
 - [ ] **F6.** Tilgjengelighet: `aria-live` på hele infoboksen, lite fokusflytting, nettleserens dialoger.
