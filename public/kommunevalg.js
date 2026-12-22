@@ -5,13 +5,13 @@
 // (public/kommune.js). Loggen er felles og følger med.
 
 import { esc } from "/felles.js";
-import { DATA_MAPPE, I_KOMMUNEN, KILDE_FISKEKORT, KOMMUNE_ID, KOMMUNE_NAVN, SJØFISKE } from "/kommune.js";
+import { DATA_MAPPE, FRILUFT_SIDE, I_KOMMUNEN, KILDE_FISKEKORT, KOMMUNE_ID, KOMMUNE_NAVN, SJØFISKE } from "/kommune.js";
 import { forslagstekst, kommuneVed } from "/kommunepunkt.js";
 import { KOMMUNER, lagreKommunevalg } from "/kommuner.js";
 import { MINSTE_SØK, hentRegistre, søk, treffAdresse } from "/sok.js";
 
 /** Kommunens datafiler utenom vannene (de ligger i SQLite): det service workeren lagrer til bruk uten nett. */
-export const DATAFILER = [...(SJØFISKE ? ["sjofiske"] : []), "turer", "topper", "turforslag"].map((navn) => `${DATA_MAPPE}/${navn}.json`);
+export const DATAFILER = [...(SJØFISKE ? ["sjofiske"] : []), ...(FRILUFT_SIDE ? ["friluft"] : []), "turer", "topper", "turforslag"].map((navn) => `${DATA_MAPPE}/${navn}.json`);
 
 /** Så lenge (ms) venter vi på den nye kommunens vann før vi sier at byttet krever nett. */
 const BYTTE_TIDSFRIST_MS = 8000;
@@ -23,12 +23,14 @@ const BYTTE_TIDSFRIST_MS = 8000;
  *   [data-kommune-navn]   får kommunens navn («Karmøy»)
  *   [data-i-kommunen]     får navnet med preposisjon («på Karmøy», «i Bokn»)
  *   [data-bare-kommune]   fjernes når verdien ikke er den valgte kommunens id
+ *   [data-bare-friluft]   fjernes når kommunen ikke har friluftsområder i kartet (FRILUFT_SIDE)
  *   [data-kilde-fiskekort] får kommunens kilde for fiskekort og forbud
  */
 export function settKommunetekster(rot = document) {
 	for (const el of rot.querySelectorAll("[data-kommune-navn]")) el.textContent = KOMMUNE_NAVN;
 	for (const el of rot.querySelectorAll("[data-i-kommunen]")) el.textContent = I_KOMMUNEN;
 	for (const el of rot.querySelectorAll("[data-bare-kommune]")) if (el.dataset.bareKommune !== KOMMUNE_ID) el.remove();
+	if (!FRILUFT_SIDE) for (const el of rot.querySelectorAll("[data-bare-friluft]")) el.remove();
 	for (const el of rot.querySelectorAll("[data-kilde-fiskekort]")) el.innerHTML = kildeFiskekortHtml();
 	rot.querySelector("#map")?.setAttribute("aria-label", `Kart over ferskvann ${I_KOMMUNEN}`);
 }

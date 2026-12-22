@@ -4,6 +4,17 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.605):
+  **Friluftsområder i kartet** i Bokn, Haugesund, Sveio, Tysvær, Vindafjord og Etne: 27 offentlige
+  områder som Friluftsrådet Vest forvalter, som rosa firkanter. Trykk på en for navnet og lenke til
+  Friluftsrådets side om området. De kan slås av under fiskeikonet. Appen har ikke funnet noen liste
+  over sjøfiskeplasser i disse kommunene, så områdene er ikke merket som fiskeplasser: de er steder
+  der alle kan komme til sjøen eller vannet. Merket står der Friluftsrådets veibeskrivelse ender,
+  ofte ved parkeringen. 16 områder uten veibeskrivelse, mest holmer, vises ikke. «Regler & kort»
+  forklarer merket og viser minstemålene i sjøen.
+
+  Bare dokumentasjon: eieren har sett på Vindafjord, Etne og Tysvær på mobil, og notatene sier det.
+
 - **2026.12.22** (v1.0.598):
   **Sjekken «Publisert og svarer» blir ikke lenger rød uten grunn.** Ingenting er endret i appen.
   Sjekken ble rød to ganger 22.12. (etter PR 168 og PR 172) fordi den spurte mens Cloudflare ennå

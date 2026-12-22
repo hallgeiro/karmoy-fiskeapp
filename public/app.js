@@ -5,7 +5,7 @@ import { hindreSidezoom } from "/sidezoom.js";
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
-import { KART_STARTUTSNITT, KOMMUNE_NAVN, SJØFISKE, SONER, TEKST } from "/kommune.js";
+import { FRILUFT_SIDE, KART_STARTUTSNITT, KOMMUNE_NAVN, SJØFISKE, SONER, TEKST } from "/kommune.js";
 import { DATAFILER, kobleKommunevalg, settKommunetekster } from "/kommunevalg.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
@@ -16,6 +16,7 @@ import { lagVeivalg } from "/veivalg.js";
 import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
+import { FRILUFT_NØKKEL, friluftHtml, lastFriluft } from "/friluft.js";
 import { fellesNåHtml, hentNå, hentVenterAntall, meldRetting, meldVarsel, rettingerHtml, startDeling, tell, venterTekst } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { kobleFlytting } from "/flytt.js";
@@ -401,7 +402,7 @@ function visTegnforklaring(vann) {
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
 	// «Ukjent fiskerett» vises ikke i en kommune der alle vann har status fra kommunen
 	const rader = statusRader(egne.size > 0, { harFritt: antall.fritt > 0, harUsikkert: antall.usikkert > 0, harUkjent: antall.ukjent > 0 || !antall.fritt });
-	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length, harSjø: SJØFISKE });
+	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length, harSjø: SJØFISKE, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length });
 	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
 	const ferskArter = visFersk ? artTelling(vann) : [];
@@ -422,6 +423,7 @@ function visTegnforklaring(vann) {
 
 $("#legend").addEventListener("click", (e) => {
 	if (e.target.closest("[data-sjo]")) return veksleSjø();
+	if (e.target.closest("[data-friluft]")) return veksleFriluft();
 	if (e.target.closest("[data-fersk]")) {
 		settVisFersk(!visFersk);
 		return visTegnforklaring(alleVann);
@@ -631,7 +633,41 @@ async function veksleSjø() {
 	visTegnforklaring(alleVann);
 }
 
-/** Infoboksen for en sjøfiskeplass: kommunens tekst, reglene i sjøen og veien dit. */
+// ---------- Friluftsområder (valg i tegnforklaringen, se friluft.js) ----------
+let visFriluft = Boolean(FRILUFT_SIDE);
+try {
+	// På til brukeren slår det av: kommunene med friluftsområder har ingen sjøfiskeplasser i kartet
+	visFriluft = Boolean(FRILUFT_SIDE) && localStorage.getItem(FRILUFT_NØKKEL) !== "0";
+} catch {
+	/* privat modus */
+}
+let friluftOmråder = [];
+let friluftLag = null;
+const FRILUFT_IKON = () => L.divIcon({ className: "friluft-marker", html: '<span class="pin pin-friluft"></span>', iconSize: [20, 20], iconAnchor: [10, 10] });
+
+/** Viser eller skjuler friluftsområdene i kartet etter `visFriluft`. */
+async function tegnFriluft() {
+	friluftLag?.remove();
+	friluftLag = null;
+	if (!FRILUFT_SIDE) return;
+	if (!friluftOmråder.length) friluftOmråder = await lastFriluft();
+	if (!visFriluft) return;
+	friluftLag = L.layerGroup(
+		friluftOmråder.map((o) => L.marker([o.lat, o.lng], { icon: FRILUFT_IKON(), title: o.navn, keyboard: true, zIndexOffset: 300 }).bindPopup(friluftHtml(o), { maxWidth: 260 })),
+	).addTo(map);
+}
+
+async function veksleFriluft() {
+	visFriluft = !visFriluft;
+	try {
+		localStorage.setItem(FRILUFT_NØKKEL, visFriluft ? "1" : "0");
+	} catch {
+		/* privat modus */
+	}
+	await tegnFriluft();
+	visTegnforklaring(alleVann);
+}
+
 /** Flo og fjære for sjøplassen som er åpen (byttes mellom i dag og i morgen uten ny henting). */
 let tidevann = null;
 document.addEventListener("click", (e) => {
@@ -1106,6 +1142,8 @@ async function init() {
 	oppdaterBackupVarsel();
 
 	await tegnSjø();
+	await tegnFriluft();
+	visTegnforklaring(alleVann);
 	// Fra 3D («tilbake» fra en tur): åpne turen; #turer åpner turlista
 	const tur = location.hash.match(/^#tur-(\d+)(?:-(\d+))?$/);
 	if (tur) await turkart.åpneTurFraAdresse(Number(tur[1]), tur[2] ? Number(tur[2]) : -1);

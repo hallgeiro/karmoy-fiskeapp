@@ -4,8 +4,9 @@
 // står her; det kommunen har oppgitt om fiskekort, smittevern og andre vann, kommer fra TEKST i kommunens fil.
 
 import { esc } from "/felles.js";
-import { GRUNNEIERLAG, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, SALG_PER_SONE, SJØFISKE, SONER, SONE_VISNINGSNAVN, STANDARD_STATUS, TEKST, UTSALG } from "/kommune.js";
-import { sjøReglerHtml } from "/sjofiske.js";
+import { GRUNNEIERLAG, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, SALG_PER_SONE, SJØFISKE, FRILUFT_SIDE, SONER, SONE_VISNINGSNAVN, STANDARD_STATUS, TEKST, UTSALG } from "/kommune.js";
+import { minstemålHtml, sjøReglerHtml } from "/sjofiske.js";
+import { FRILUFT_FORKLARING } from "/friluft.js";
 
 export const KILDER = {
 	njff: "https://www.njff.no/fiske/fiskeregler",
@@ -113,6 +114,10 @@ export function reglerHtml(lagring) {
 			${SJØFISKE ? `<li><h3>🌊 Sjøfiske fra land</h3>
 				${sjøReglerHtml()}
 				<p class="pins-forklaring"><span class="pin pin-sjo"></span> Trykk på fiskeikonet oppe til høyre i kartet og velg «Ferskvannsfiske», «Sjøfiske fra land» eller begge. Artsmenyen under («Arter ferskvann», «Arter sjø» eller «Alle arter») viser artene for det du har valgt, og kartet viser stedene der arten er kjent.</p></li>` : ""}
+			${FRILUFT_SIDE ? `<li><h3>🌲 Friluftsområder og fiske i sjøen</h3>
+				<p class="pins-forklaring"><span class="pin pin-friluft"></span> ${FRILUFT_FORKLARING} Slå dem av og på under fiskeikonet oppe til høyre i kartet.</p>
+				<p>Fiske i sjøen med stang og håndsnøre krever ikke fiskekort. Reglene står hos Fiskeridirektoratet.</p>
+				${minstemålHtml()}</li>` : ""}
 			<li><h3>🐟 Laks og sjøørret</h3>
 				<p>Fiske etter anadrom fisk i elver/vassdrag krever statlig fiskeravgift (for personer over 18 år) i tillegg til eget fiskekort.</p></li>
 			${TEKST.andreVann ? `<li><h3>🏡 Andre vann</h3>

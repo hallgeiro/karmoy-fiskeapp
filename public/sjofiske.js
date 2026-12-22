@@ -62,7 +62,15 @@ export function sjøReglerHtml() {
 	return `<p><strong>Gratis fra land og båt</strong> med stang eller håndsnøre i sjøen. Ikke fiskekort.</p>
 		<p><strong>Laks, sjøørret og sjørøye:</strong> fisk minst 100 m fra grensa mellom elv og sjø, og fra båt
 		bare med stang eller håndsnøre. <a href="${SJØ_KILDER.kommunen}" target="_blank" rel="noopener">Kilde: Karmøy kommune</a></p>
-		<p><strong>Minstemål</strong> (Fiskeridirektoratet, sør for 62° N): ${MINSTEMÅL.map(([art, mål]) => `${art} ${mål}`).join(", ")}.
+		${minstemålHtml()}`;
+}
+
+/**
+ * Minstemålene i sjøen med lenker til Fiskeridirektoratet. Gjelder hele landet sør for 62° N, så de
+ * vises også i kommunene uten sjøfiskeplasser i kartet (ved friluftsområdene i «Regler & kort»).
+ */
+export function minstemålHtml() {
+	return `<p><strong>Minstemål</strong> (Fiskeridirektoratet, sør for 62° N): ${MINSTEMÅL.map(([art, mål]) => `${art} ${mål}`).join(", ")}.
 		Ikke minstemål på makrell, sei og lyr.
 		<a href="${SJØ_KILDER.minstemål}" target="_blank" rel="noopener">Alle minstemål</a> ·
 		<a href="${SJØ_KILDER.fritidsfiske}" target="_blank" rel="noopener">Regler for fritidsfiske</a></p>`;
