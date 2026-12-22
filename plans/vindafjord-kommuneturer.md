@@ -1,6 +1,6 @@
 # Turene fra Vindafjord kommunes turkart
 
-> **Status: PÅGÅR – 2026-12-22.** 72 av 125 turer er med i turlista (v1.0.664). 53 gjenstår, se tabellen.
+> **Status: PÅGÅR – 2026-12-22.** 72 av 125 turer er med i turlista (v1.0.665). 53 gjenstår, se tabellen.
 
 Eieren 2026-12-22: «https://kommunekart.com/klient/vindafjord/turkart turene her kan de legges inn? Og
 anta at start er nærmest vei» og «Bruk gjerne samme inndeling som dem med nedtrekk».
