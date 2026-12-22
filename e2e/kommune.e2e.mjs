@@ -2,6 +2,7 @@
 // og fritt fiske slik kommunen har svart, uten det som bare gjelder Karmøy.
 import { expect, test } from "@playwright/test";
 import { falskeTjenester, samleFeil, ventPåVann } from "./hjelp.mjs";
+import { KOMMUNER } from "../public/kommuner.js";
 
 /** Vatnalandsvatnet (fiskekort), Torlandsvatnet (drikkevann) og Boknabergvatnet (fritt fiske) i Bokn. */
 const VATNALAND = "s365076";
@@ -45,8 +46,10 @@ test("velgeren viser de åtte kommunene, og de som ikke er klare, kan ikke velge
 	await page.locator("#kommune-knapp").click();
 	await expect(page.locator(".kommuneliste li")).toHaveCount(8);
 	await expect(page.locator('[data-velg-kommune="karmoy"]')).toHaveAttribute("aria-pressed", "true");
-	await expect(page.locator(".kommuneliste button:disabled")).toHaveCount(6);
-	await expect(page.locator(".kommuneliste button:disabled").first()).toContainText("Kommer");
+	const ikkeKlare = KOMMUNER.filter((k) => !k.klar);
+	await expect(page.locator(".kommuneliste button:disabled")).toHaveCount(ikkeKlare.length);
+	if (ikkeKlare.length) await expect(page.locator(".kommuneliste button:disabled").first()).toContainText("Kommer");
+	for (const id of ["haugesund", "sveio", "utsira"]) await expect(page.locator(`[data-velg-kommune="${id}"]`)).toBeEnabled();
 	await page.locator("#skjema [data-avbryt]").click();
 	await expect(page.locator("#skjema")).not.toHaveAttribute("open", "");
 });

@@ -111,7 +111,8 @@ async function hentOverpass() {
 // Brukes når Overpass ikke svarer (eller med --kilde ssr). Data © Kartverket, CC BY 4.0.
 
 const SSR_URL = "https://ws.geonorge.no/stedsnavn/v1/navn";
-const SSR_TYPER = new Set(["Vann", "Tjern", "Gruppe av vann", "Gruppe av tjern", "Del av vann"]);
+// «Innsjø» er Kartverkets type for de største vannene (Vigdarvatnet); uten den mangler de helt.
+const SSR_TYPER = new Set(["Innsjø", "Vann", "Tjern", "Gruppe av vann", "Gruppe av tjern", "Del av vann"]);
 
 async function hentSsr() {
 	console.error(`Henter vann og tjern fra Kartverkets stedsnavnregister …`);

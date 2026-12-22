@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lesPosisjon, svarVær, tidevannKilde, værKilde } from "../worker/vaer.js";
+import { KOMMUNER } from "../public/kommuner.js";
 
 const ADRESSE = "https://karmoyfiske.hallgeirolsen.com";
 const NÅ = new Date("2026-12-21T10:30:00Z");
@@ -90,7 +91,8 @@ describe("vær per kommune", () => {
 	it("avviser kommuner som ikke finnes eller ikke er klare", async () => {
 		const { svarVær, værKommune } = await import("../worker/vaer.js");
 		expect(værKommune(new URL("https://x.test/api/vaer?kommune=oslo"))).toBeNull();
-		expect(værKommune(new URL("https://x.test/api/vaer?kommune=haugesund"))).toBeNull();
+		// Kommunene som ennå står som «kommer» (ingen når alle åtte er klare)
+		for (const k of KOMMUNER.filter((x) => !x.klar)) expect(værKommune(new URL(`https://x.test/api/vaer?kommune=${k.id}`)), k.navn).toBeNull();
 		const svar = await svarVær(new Request("https://x.test/api/vaer?kommune=oslo"));
 		expect(svar.status).toBe(400);
 	});
