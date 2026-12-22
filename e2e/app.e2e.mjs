@@ -351,6 +351,8 @@ test("sjøplassene er med i loggskjemaet bare når sjøfiske er slått på", asy
 	await expect(page.locator("#skjema select[name=vann_id] optgroup")).toHaveCount(0);
 	await expect(page.locator("#skjema select[name=vann_id] option[value='sjo-27']")).toHaveCount(0);
 	await page.click("#skjema [data-avbryt]");
+	// På mobil ligger loggen over fiskeknappen (tredje i knapperaden fra v1.0.675): lukk den først
+	await page.click("#logg [data-lukk]");
 	await page.click("#fiske-knapp");
 	await page.click("[data-sjo]");
 	await page.click("#nav-logg");
