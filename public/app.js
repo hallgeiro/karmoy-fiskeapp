@@ -9,6 +9,7 @@ import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { FRILUFT_SIDE, KART_STARTUTSNITT, KOMMUNE_ID, KOMMUNE_NAVN, SJØFISKE, SONER, TEKST } from "/kommune.js";
 import { DATAFILER, kobleKommunevalg, settKommunetekster } from "/kommunevalg.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
+import { lagFlyfotoLag } from "/flyfotolag.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
@@ -199,10 +200,8 @@ function initMap() {
 	});
 	// Flyfoto fra Esri World Imagery (Kartverkets «Norge i bilder» er bare for Norge digitalt-partnere).
 	// Nøkkelen og vilkårene står i nokler.js.
-	const flyfoto = L.tileLayer(ESRI_FLYFOTO_URL, {
-		maxZoom: 18,
-		crossOrigin: true,
-	});
+	// Sjø og innsjøer er nesten svarte i flyfotoet; laget gir dem farge (flyfotolag.js).
+	const flyfoto = lagFlyfotoLag(L, ESRI_FLYFOTO_URL, KARTVERKET_TOPO_URL, { maxZoom: 18 });
 	const kartlag = { Kart: kart, Flyfoto: flyfoto };
 	let valgt = "Kart";
 	try {

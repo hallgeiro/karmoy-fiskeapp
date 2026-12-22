@@ -23,6 +23,30 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: blått vann i flyfotoet og i 3D
+
+Laget i tråden «Gjør vannet i 3D realistisk» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Gjort (v1.0.681; om den er live: se GitHub):** eieren skrev «Er det mulig å ha realistiske effekter
+  i vann, i dag er det sort fra flyfoto» og «Ikke bare i 3d men også på flyfoto». Flyfotoet får farget
+  vannflate før det vises (`public/vannflate.js`): vannet finnes i Kartverkets kart (fargene, som for
+  nattlyset), fargen legges på med «screen» så alt som er lysere enn den, står igjen, og tre
+  bølgemønstre ligger fast i terrenget. I 3D skjer det i flyfoto-protokollen (`public/3d-fliser.js`),
+  så bildene «Fly veien» henter på forhånd, er ferdige; i kartet i et eget Leaflet-lag
+  (`public/flyfotolag.js`). Kartet har ikke flere lag å tegne enn før.
+- **Testet:** enhetstester (`test/vannflate.spec.mjs`) og en nettlesertest for flyfotokartet (blått der
+  kartet har vann, urørt over land) på mobilbredde og bred skjerm. Sett på med ekte kartbilder
+  (`npx wrangler dev --local`) på mobilbredde: Hemnesmoloen og Nedre Buadalsvatnet i 3D og i kartet,
+  3D på bred skjerm, og «Fly turen» langs Åkrasanden–Stavasanden (like mange bilder på 40 s som før,
+  målt uten skjermkort). **Ikke testet:** telefon, natt og regn i 3D med ekte bilder, de andre
+  kommunene. **Ikke bekreftet av eieren.**
+- **Lærdom:** `ImageBitmap.width` er 0 etter `close()`; les størrelsen først. Skrift i kartet (stedsnavn,
+  dybdetall) er hull i vannet og må tettes, men bare der pikslene kan være skrift: en ren «tetting»
+  malte også holmer blå, og kanten rundt navn som står på land, ble til vann. Fjæra har egen farge i
+  kartet (ca. 214,231,231). Vannet i en kartrute koster rundt 10 ms å finne (målt her), én gang per
+  kartrute.
+
 ## Fra en parallell tråd 2026-12-22: vannliste, toppliste, og fisk og kart har byttet plass
 
 Laget i tråden «Lag liste over vann per kommune» (derfor ikke en full oppsummering, og ingenting er

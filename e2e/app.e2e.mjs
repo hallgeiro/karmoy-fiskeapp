@@ -1,6 +1,6 @@
 // Kartet, infoboksen, Fisketider, Min logg og oppstart uten nett.
 import { expect, test } from "@playwright/test";
-import { falskeTjenester, samleFeil, ventPåVann } from "./hjelp.mjs";
+import { falskeTjenester, lagPng, samleFeil, ventPåVann } from "./hjelp.mjs";
 
 /** Aksnesvatnet: godkjent fiskevann med ørret og gjedde. Grodvatnet har ål (fredet). */
 const AKSNES = "s123643";
@@ -19,6 +19,42 @@ test("kartet viser vannene og versjonen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
 	await expect(page.locator("#versjon")).toContainText(/v1\.0\.\d+/);
+});
+
+test("flyfotoet får blått vann der Kartverkets kart har vann, og står urørt over land", async ({ page }) => {
+	// Flyfotoet er nesten svart (som sjøen hos Esri); kartet er bare vann vest for Karmøy (flis x < 8430 på nivå 14) og land ellers
+	const hoder = { "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" };
+	const bilde = (png) => (rute) => rute.fulfill({ status: 200, contentType: "image/png", headers: hoder, body: png });
+	const vann = lagPng(256, [209, 245, 255, 255]);
+	const land = lagPng(256, [241, 241, 224, 255]);
+	await page.context().route((url) => url.hostname.endsWith("arcgis.com"), bilde(lagPng(256, [2, 12, 10, 255])));
+	await page.context().route(
+		(url) => url.pathname.startsWith("/fliser/topo/"),
+		(rute) => {
+			const [z, x] = new URL(rute.request().url()).pathname.split("/").slice(3).map((d) => Number.parseInt(d, 10));
+			return bilde(x / 2 ** z < 8430 / 2 ** 14 ? vann : land)(rute);
+		},
+	);
+	await page.addInitScript(() => localStorage.setItem("kartlag", "Flyfoto"));
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect.poll(() => page.locator("img.leaflet-tile-loaded").count()).toBeGreaterThan(3);
+	await expect(page.locator("img.leaflet-tile:not(.leaflet-tile-loaded)")).toHaveCount(0);
+	// Midtpikselen i hver flis som er lastet: blå i vest, fortsatt svart i øst
+	const farger = await page.evaluate(() =>
+		[...document.querySelectorAll("img.leaflet-tile-loaded")].map((flis) => {
+			const lerret = new OffscreenCanvas(1, 1).getContext("2d");
+			lerret.drawImage(flis, 128, 128, 1, 1, 0, 0, 1, 1);
+			const { left: venstre, right: høyre } = flis.getBoundingClientRect();
+			return { venstre, høyre, farge: [...lerret.getImageData(0, 0, 1, 1).data] };
+		}),
+	);
+	const blå = farger.filter(({ farge: [r, , b] }) => b > r + 40);
+	const svart = farger.filter(({ farge: [r, g, b] }) => r + g + b < 60);
+	expect(blå.length).toBeGreaterThan(0);
+	expect(svart.length).toBeGreaterThan(0);
+	expect(blå.length + svart.length).toBe(farger.length);
+	expect(Math.max(...blå.map((f) => f.høyre))).toBeLessThanOrEqual(Math.min(...svart.map((f) => f.venstre)) + 1);
 });
 
 test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ page }) => {
