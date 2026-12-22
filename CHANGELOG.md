@@ -15,6 +15,10 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   (100-metersonen, vårfredningen i Ryfylkefjordene og fredningssonene), med lenke til forskriftene.
   Teksten er appens sammendrag av kilden og kan være utdatert, og merket i kartet kan ligge et stykke
   fra der du faktisk fisker. Utsira har fortsatt ingen sjøfiskeplasser i appen.
+  Den gamle adressen (karmoyfiske.hallgeirolsen.com) sender nå rett videre til **turogfisk.no**, i
+  stedet for å vise meldingen om at appen har flyttet. Lenker til et bestemt vann og kommunen du
+  hadde valgt, følger med. Uten nett virker den lagrede appen på den gamle adressen som før. Det
+  som eventuelt er logget på den gamle adressen, følger ikke med.
 
 - **2026.12.22** (v1.0.613):
   Hovedadressen er nå **turogfisk.no**. Den gamle adressen viser samme app og virker som før.

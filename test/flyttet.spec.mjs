@@ -1,25 +1,24 @@
-// Meldingen «Appen har flyttet»: bare på den gamle adressen, og borte en uke etter «Skjul».
+// Den gamle adressen sender videre til den nye, med sti, #-del og valgt kommune.
 import { describe, expect, it } from "vitest";
-import { SKJULT_MS, skalViseFlyttemelding } from "../public/flyttet.js";
+import { nyAdresse } from "../public/flyttet.js";
 import { APP_ADRESSE, GAMLE_ADRESSER } from "../public/kommuner.js";
 
 const GAMMEL = GAMLE_ADRESSER[0];
-const NÅ = Date.UTC(2026, 11, 22);
+const sted = (deler) => ({ origin: GAMMEL, pathname: "/", search: "", hash: "", ...deler });
 
-describe("skalViseFlyttemelding", () => {
-	it("vises på den gamle adressen", () => {
-		expect(skalViseFlyttemelding(GAMMEL, null, NÅ)).toBe(true);
+describe("nyAdresse", () => {
+	it("sender forsiden på den gamle adressen til den nye", () => {
+		expect(nyAdresse(sted({}), null)).toBe(`${APP_ADRESSE}/`);
 	});
 
-	it("vises ikke på den nye adressen eller lokalt", () => {
+	it("tar med stien, #-delen og den valgte kommunen", () => {
+		expect(nyAdresse(sted({ hash: "#vann-s365076" }), "bokn")).toBe(`${APP_ADRESSE}/?kommune=bokn#vann-s365076`);
+		expect(nyAdresse(sted({ pathname: "/3d", search: "?vann=s1" }), "bokn")).toBe(`${APP_ADRESSE}/3d?vann=s1&kommune=bokn`);
+	});
+
+	it("gjør ingenting på den nye adressen eller lokalt", () => {
 		expect(GAMLE_ADRESSER).not.toContain(APP_ADRESSE);
-		expect(skalViseFlyttemelding(APP_ADRESSE, null, NÅ)).toBe(false);
-		expect(skalViseFlyttemelding("http://localhost:8787", null, NÅ)).toBe(false);
-	});
-
-	it("er borte i en uke etter «Skjul», og kommer så igjen", () => {
-		expect(skalViseFlyttemelding(GAMMEL, String(NÅ - 1000), NÅ)).toBe(false);
-		expect(skalViseFlyttemelding(GAMMEL, String(NÅ - SKJULT_MS - 1), NÅ)).toBe(true);
-		expect(skalViseFlyttemelding(GAMMEL, "tull", NÅ)).toBe(true);
+		expect(nyAdresse(sted({ origin: APP_ADRESSE }), "bokn")).toBeNull();
+		expect(nyAdresse(sted({ origin: "http://localhost:8787" }), null)).toBeNull();
 	});
 });

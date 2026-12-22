@@ -234,7 +234,8 @@ laster den ene kommunefila og gir alt videre. Resten av koden importerer bare fr
 |---|---|---|
 | `APP_NAVN` | Appens navn («Tur og Fisk») | Sidetittelen i 3D, backupen, testen |
 | `APP_ADRESSE` | Adressen appen er publisert på | `sjekk-publisert.mjs`; Esri-rutenøkkelen er låst til den. Se [domene.md](domene.md) |
-| `GAMLE_ADRESSER` | Adresser appen lå på før | Meldingen «Appen har flyttet» (`flyttet.js`) |
+| `GAMLE_ADRESSER` | Adresser appen lå på før | Videresendingen til `APP_ADRESSE` (`flyttet.js`) |
+| `KOMMUNE_PARAMETER` | Navnet i adressen når kommunevalget følger med (`?kommune=<id>`) | `flyttet.js`; `db-start.js` tar imot (gjentar navnet) |
 | `TIDSSONE` | Tidssonen for klokkeslett | Fisketider |
 | `KOMMUNER` | Lista: `id`, `navn`, `nr`, `klar`, `værpunkt` | Kommunevalget, forslaget ut fra posisjon (`kommunepunkt.js`), `worker/vaer.js`, `sjekk-publisert.mjs` |
 | `SERVER_TUR_OMRÅDE` | Delte turer må ligge innenfor (hele Haugalandet) | `worker/index.js` |
