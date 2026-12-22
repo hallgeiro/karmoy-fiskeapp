@@ -10,8 +10,8 @@ Detaljene om hvorfor ting er løst som de er, står i [../DESIGN.md](../DESIGN.m
 framgangsmåten.
 
 **Ærlig om status:** avsnitt 10 er fulgt for Bokn (v1.0.555), for Haugesund, Sveio og Utsira
-(v1.0.561) og for Vindafjord, Etne og Tysvær (se erfaringene der): vann, turer og topper er hentet, og appen er prøvd i Chromium på mobilbredde og bred skjerm. Bokn har ikke sjøfiske,
-turforslag eller kommunalt stikart, så de delene er bare prøvd tomme. Å sette opp en helt ny app
+(v1.0.561) og for Vindafjord, Etne og Tysvær (se erfaringene der): vann, turer og topper er hentet, og appen er prøvd i Chromium på mobilbredde og bred skjerm. Bokn har ikke turforslag
+eller kommunalt stikart, så de delene er bare prøvd tomme; sjøfiskeplasser fra kilder som nevner fiske kom i v1.0.620. Å sette opp en helt ny app
 (avsnitt 7) er ikke prøvd fra start til slutt. Der noe er usikkert, står det.
 
 ## Innhold
@@ -260,7 +260,8 @@ laster den ene kommunefila og gir alt videre. Resten av koden importerer bare fr
 | `GRUNNEIERLAG` | Grunneierlaget per sone, `null` der det ikke er oppgitt | `regler.js`, infoboksen |
 | `KILDER`, `TURLENKER`, `KILDE_FISKEKORT` | Kommunens sider, turlenker og kildelinja i «© Kilder» | `regler.js`, `turer.js`, `kommunevalg.js`, importen |
 | `STIKART_WMS` | Kommunens stikart (adresse og lag), eller `null` | `gatur.js`, `turer.js`; `worker/fliser.js` leser Karmøys |
-| `SJØFISKE` | Om kommunen har sjøfiskeplasser | `app.js`, `regler.js`, tegnforklaringen |
+| `SJØFISKE` | Om kommunen har sjøfiskeplasser (`sjofiske.json`). Karmøys er fra kommunens fiskekart; de andre er skrevet for hånd fra kilder som nevner fiske, med `kilde`, `lenke` og eventuelt `regel` per plass og id fra `sjo-101` (se kildetabellen i DESIGN.md) | `app.js`, `regler.js`, `sjofiske.js`, tegnforklaringen |
+| `TEKST.sjøregler` | Reglene for fiske i sjøen i kommunen (100-metersonen, vårfredning, fredningssoner), hver med `tekst`, `kildeNavn` og `kildeLenke`. `null` gir Karmøys tekst fra kommunens side, og raden i tegnforklaringen sier da «Kommunens sjøfiskeplasser» | `sjofiske.js`, `regler.js`, `app.js` |
 | `FRILUFT_SIDE` | Friluftsrådet Vests side med områdene i kommunen, eller `null`. Kilden til `friluft.json` og bryteren for «Friluftsområder» | `friluft.js`, `app.js`, `regler.js`, `kommunevalg.js`, `hent-friluft.mjs` |
 | `TEKST` | Tekstene som er ulike fra kommune til kommune («Regler & kort», infoboksen). `fiskekortMerke` er én tekst, eller én per kortordning (`{ <sone>: tekst }`, Haugesund) | `regler.js`, `infoboks.js`, `app.js` |
 

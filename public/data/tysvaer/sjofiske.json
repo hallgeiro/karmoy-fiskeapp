@@ -1,0 +1,36 @@
+{
+	"lest": "2026-12-22",
+	"plasser": [
+		{
+			"id": "sjo-201",
+			"navn": "Grindeneset",
+			"adkomst": "Parkering ved bautasteinene nær Stemnestaden leirsted, eller ved campingplassen. Merket tursti ut neset.",
+			"annet": "Sjøørret. Fisk fra tuppen av neset og i sundet mellom steinene. Steinete bunn. Best på stille dager.",
+			"lat": 59.43848,
+			"lng": 5.47336,
+			"kilde": "Lokal turblogg",
+			"lenke": "https://bjarnesturblogg.blogspot.com/2019/12/3-fine-fiskeplasser-for-sjrret-i.html",
+			"regel": "Elva fra Aksdalsvatnet munner ut ved Stemnestaden innerst i fjorden: hold 100 m avstand til munningen når elva er stengt for fiske."
+		},
+		{
+			"id": "sjo-202",
+			"navn": "Søvik",
+			"adkomst": "Stor parkeringsplass og turvei, noe bratt (Friluftsrådet Vest).",
+			"annet": "Sjøørret: bloggeren har fått fin fisk her før. Badestrand.",
+			"lat": 59.4297,
+			"lng": 5.5143,
+			"kilde": "Lokal turblogg",
+			"lenke": "https://bjarnesturblogg.blogspot.com/2014/12/ikke-ett-napp-engang.html"
+		},
+		{
+			"id": "sjo-203",
+			"navn": "Straumane",
+			"adkomst": "",
+			"annet": "Omtalt som en kjent fiskeplass for sjøørret. Nordavind står rett inn i straumen.",
+			"lat": 59.32103,
+			"lng": 5.46686,
+			"kilde": "Lokal turblogg",
+			"lenke": "https://bjarnesturblogg.blogspot.com/2022/09/liten-tur-til-straumane.html"
+		}
+	]
+}

@@ -88,8 +88,8 @@ export const STIKART_WMS = null;
 
 // ---------- Det appen viser bare i denne kommunen ----------
 
-/** Appen har ingen kilde for sjøfiskeplasser i Bokn. */
-export const SJØFISKE = false;
+/** Sjøfiskeplassene i Bokn står i public/data/bokn/sjofiske.json, hver med kilde (skrevet for hånd, se DESIGN.md). */
+export const SJØFISKE = true;
 
 /** Friluftsrådet Vests side med de offentlige friluftsområdene i kommunen (kilden til friluft.json), eller null. */
 export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/bokn-kommune";
@@ -128,4 +128,9 @@ export const TEKST = {
 	smittevern: null,
 	andreVann: null,
 	merkSoneEksempel: null,
+	/** «Regler & kort» og infoboksen for en sjøfiskeplass: reglene for fiske i sjøen her, hver med kilde. `null` når kommunen ikke har egne sjøregler i appen. */
+	sjøregler: [
+		{ tekst: "Ved elver og bekker med laks eller sjøørret er alt fiske forbudt de første 100 m fra munningen. Unntaket er stangfiske fra land i den tida elva er åpen for fiske.", kildeNavn: "Forskrift om fiske etter anadrome laksefisk i sjøen § 3", kildeLenke: "https://lovdata.no/dokument/SF/forskrift/2021-03-15-797" },
+		{ tekst: "1. mars–30. april er fiske etter laks og sjøørret forbudt i Ryfylkefjordene innenfor en linje mellom Tungenes og Kårstø. Bokn ligger nær linja, og appen har ikke kontrollert den mot kart: sjekk hos Statsforvalteren før du fisker sjøørret i mars og april.", kildeNavn: "Forskrift om fiske etter anadrome laksefisk i sjøen § 2", kildeLenke: "https://lovdata.no/dokument/SF/forskrift/2021-03-15-797" },
+	],
 };

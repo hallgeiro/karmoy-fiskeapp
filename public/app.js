@@ -402,7 +402,7 @@ function visTegnforklaring(vann) {
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
 	// «Ukjent fiskerett» vises ikke i en kommune der alle vann har status fra kommunen
 	const rader = statusRader(egne.size > 0, { harFritt: antall.fritt > 0, harUsikkert: antall.usikkert > 0, harUkjent: antall.ukjent > 0 || !antall.fritt });
-	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length, harSjø: SJØFISKE, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length });
+	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length, harSjø: SJØFISKE, sjøFraKart: !TEKST.sjøregler, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length });
 	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
 	const ferskArter = visFersk ? artTelling(vann) : [];
@@ -636,7 +636,7 @@ async function veksleSjø() {
 // ---------- Friluftsområder (valg i tegnforklaringen, se friluft.js) ----------
 let visFriluft = Boolean(FRILUFT_SIDE);
 try {
-	// På til brukeren slår det av: kommunene med friluftsområder har ingen sjøfiskeplasser i kartet
+	// På til brukeren slår det av
 	visFriluft = Boolean(FRILUFT_SIDE) && localStorage.getItem(FRILUFT_NØKKEL) !== "0";
 } catch {
 	/* privat modus */

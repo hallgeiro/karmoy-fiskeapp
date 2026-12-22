@@ -4,7 +4,7 @@
 // komme til sjøen eller vannet, men de er ikke en liste over fiskeplasser, og appen sier det.
 
 import { esc } from "./felles.js";
-import { DATA_MAPPE, FRILUFT_SIDE } from "./kommune.js";
+import { DATA_MAPPE, FRILUFT_SIDE, SJØFISKE } from "./kommune.js";
 
 // ---------- Konstanter ----------
 
@@ -33,7 +33,9 @@ export function lastFriluft() {
 
 /** Forklaringen av områdene, til «Regler & kort». */
 export const FRILUFT_FORKLARING =
-	"Offentlige friluftsområder som Friluftsrådet Vest forvalter. Det er ikke en liste over fiskeplasser: appen har ikke funnet noen kilde for sjøfiskeplasser i kommunen. Merket står der Friluftsrådets veibeskrivelse ender, ofte ved parkeringen. Områder uten veibeskrivelse, mest holmer, vises ikke.";
+	"Offentlige friluftsområder som Friluftsrådet Vest forvalter. Det er ikke en liste over fiskeplasser" +
+	(SJØFISKE ? ": plassene der en kilde sier at det fiskes, står under «Sjøfiske fra land»" : ": appen har ikke funnet noen kilde for sjøfiskeplasser i kommunen") +
+	". Merket står der Friluftsrådets veibeskrivelse ender, ofte ved parkeringen. Områder uten veibeskrivelse, mest holmer, vises ikke.";
 
 /** Det lille vinduet i kartet for et område: navnet, hva kilden sier om fiske, og lenka til områdesiden. */
 export function friluftHtml(o) {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { MINSTEMÅL_CM, sjøArterHtml, underMinstemål } from "../public/sjofiske.js";
+import { readFileSync } from "node:fs";
+import { MINSTEMÅL_CM, arterVedPlassen, sjøArterHtml, sjøInfoHtml, underMinstemål } from "../public/sjofiske.js";
+import { KOMMUNER } from "../public/kommuner.js";
 import { SJØ_ARTER } from "../public/lister.js";
 
 describe("sjøfiske", () => {
@@ -33,5 +35,52 @@ describe("sjøArterHtml med arter fra brukerne", () => {
 	});
 	it("tar ikke med en meldt art som kommunen alt nevner", () => {
 		expect(sjøArterHtml(plass, [], [{ art: "Lyr", antall: 1, sist: "2026-12-20" }])).not.toContain("Meldt av brukere");
+	});
+});
+
+describe("sjøfiskeplassene i kommunene", () => {
+	/** Samme mønster som Workeren godtar for en sjøplass (STED_ID i worker/index.js). */
+	const SJØ_ID = /^sjo-\d{1,3}$/;
+	const filer = KOMMUNER.filter((k) => k.klar).flatMap((k) => {
+		try {
+			return [[k.id, JSON.parse(readFileSync(new URL(`../public/data/${k.id}/sjofiske.json`, import.meta.url), "utf8")).plasser]];
+		} catch {
+			return [];
+		}
+	});
+
+	it("har en id som ikke brukes i en annen kommune, siden delte arter og rettinger lagres per id", () => {
+		const alle = filer.flatMap(([, plasser]) => plasser.map((p) => p.id));
+		expect(alle.length).toBeGreaterThan(96);
+		expect(new Set(alle).size).toBe(alle.length);
+		for (const id of alle) expect(id).toMatch(SJØ_ID);
+	});
+
+	it("har kilde med lenke for hver plass utenfor Karmøy, og en posisjon på Haugalandet", () => {
+		for (const [kommune, plasser] of filer) {
+			for (const p of plasser) {
+				expect(p.lat, p.navn).toBeGreaterThan(58.9);
+				expect(p.lat, p.navn).toBeLessThan(60.2);
+				expect(p.lng, p.navn).toBeGreaterThan(4.5);
+				expect(p.lng, p.navn).toBeLessThan(6.8);
+				if (kommune === "karmoy") continue;
+				expect(p.kilde, p.navn).toBeTruthy();
+				expect(p.lenke, p.navn).toMatch(/^https:\/\//);
+				expect(p.annet, p.navn).toBeTruthy();
+			}
+		}
+	});
+
+	it("viser kilden i stedet for nummeret i fiskekartet, og fredningen når plassen har en", () => {
+		const p = { id: "sjo-401", navn: "Otertong", annet: "Sjøørret i vikene.", adkomst: "", kilde: "Vindafjord kommune: Fiske i sjø", lenke: "https://example.no/<x>", regel: "Fredningssone 15. april–15. oktober." };
+		const html = sjøInfoHtml(p);
+		expect(html).toContain("≈ Sjøfiskeplass · Vindafjord kommune: Fiske i sjø");
+		expect(html).not.toContain("nr.");
+		expect(html).toContain('class="sjo-sone"');
+		expect(html).toContain("https://example.no/&lt;x&gt;");
+		expect(html).toContain("Fra det kilden sier om plassen.");
+		expect(arterVedPlassen(p)).toEqual(["Sjøørret"]);
+		// Karmøys plasser er som før
+		expect(sjøInfoHtml({ id: "sjo-1", nr: 1, navn: "A", annet: "", adkomst: "" })).toContain("Sjøfiskeplass nr. 1 i kommunens tur- og fiskekart");
 	});
 });

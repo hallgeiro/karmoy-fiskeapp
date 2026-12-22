@@ -23,13 +23,17 @@ const BYTTE_TIDSFRIST_MS = 8000;
  *   [data-kommune-navn]   får kommunens navn («Karmøy»)
  *   [data-i-kommunen]     får navnet med preposisjon («på Karmøy», «i Bokn»)
  *   [data-bare-kommune]   fjernes når verdien ikke er den valgte kommunens id
+ *   [data-ikke-kommune]   fjernes når verdien er den valgte kommunens id
  *   [data-bare-friluft]   fjernes når kommunen ikke har friluftsområder i kartet (FRILUFT_SIDE)
+ *   [data-bare-sjofiske]  fjernes når kommunen ikke har sjøfiskeplasser i kartet (SJØFISKE)
  *   [data-kilde-fiskekort] får kommunens kilde for fiskekort og forbud
  */
 export function settKommunetekster(rot = document) {
 	for (const el of rot.querySelectorAll("[data-kommune-navn]")) el.textContent = KOMMUNE_NAVN;
 	for (const el of rot.querySelectorAll("[data-i-kommunen]")) el.textContent = I_KOMMUNEN;
 	for (const el of rot.querySelectorAll("[data-bare-kommune]")) if (el.dataset.bareKommune !== KOMMUNE_ID) el.remove();
+	for (const el of rot.querySelectorAll("[data-ikke-kommune]")) if (el.dataset.ikkeKommune === KOMMUNE_ID) el.remove();
+	if (!SJØFISKE) for (const el of rot.querySelectorAll("[data-bare-sjofiske]")) el.remove();
 	if (!FRILUFT_SIDE) for (const el of rot.querySelectorAll("[data-bare-friluft]")) el.remove();
 	for (const el of rot.querySelectorAll("[data-kilde-fiskekort]")) el.innerHTML = kildeFiskekortHtml();
 	rot.querySelector("#map")?.setAttribute("aria-label", `Kart over ferskvann ${I_KOMMUNEN}`);

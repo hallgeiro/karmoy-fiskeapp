@@ -1,0 +1,25 @@
+{
+	"lest": "2026-12-22",
+	"plasser": [
+		{
+			"id": "sjo-501",
+			"navn": "Ognasundet, Austre Bokn",
+			"adkomst": "Rasteplassen ved E39 på Austre Bokn.",
+			"annet": "Nedenfor rasteplassen øst for tunnelen. Straumen mellom Ognøy og Austre Bokn går under brua og gir gode forhold for fiske fra land. Horngjel tatt på sluk i juli. Best ved vind fra vest og nordvest, da ligger plassen i le.",
+			"lat": 59.2537,
+			"lng": 5.46289,
+			"kilde": "Lokal turblogg",
+			"lenke": "https://bjarnesturblogg.blogspot.com/2011/07/matauk-pa-austre-bokn.html"
+		},
+		{
+			"id": "sjo-502",
+			"navn": "Frekasundet, Ognøy",
+			"adkomst": "",
+			"annet": "Brosjyren nevner flere fine plasser ved Frekasundet på Ognøy og langs veien til Arsvågen. Den nevner ikke arter.",
+			"lat": 59.27222,
+			"lng": 5.48139,
+			"kilde": "Brosjyren Fritidsfiske (2013), gjengitt i Haugesunds Avis",
+			"lenke": "https://www.h-avis.no/fiske/friluftsliv/hobby/ellen-marie-nektet-a-la-drommelaksen-slippe-unna-og-kastet-seg-oppa-den-her-er-hennes-beste-fisketips/s/5-62-433935"
+		}
+	]
+}

@@ -27,7 +27,13 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       [docs/domene.md](../docs/domene.md).
 - [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`,
       `regn-turforslag.mjs` og `worker/fliser.js` er skrevet for Karmøy.
-      **Sjøfiske, lett etter 2026-12-22:** ingen av de sju andre kommunene har et fiskekart som Karmøys
+      **Sjøfiske, gjort (v1.0.620):** 28 plasser i Haugesund, Tysvær, Sveio, Vindafjord, Bokn og Etne,
+      skrevet for hånd fra kilder som sier at det fiskes der (se kildetabellen i DESIGN.md).
+      **Gjenstår:** Utsira (egen linje under); Hagland i Haugesund, Buavåg i Sveio og fem plasser i
+      Tysvær er i kildene uten sikker posisjon og er ikke lagt inn; sonene er ikke kontrollert mot kart;
+      id-ene vises uten navn i eierens statistikk (`godkjenn.js` leser bare Karmøys `sjofiske.json`);
+      ikke prøvd på telefon.
+      **Sjøfiske, lett etter 2026-12-22 (før v1.0.620):** ingen av de sju andre kommunene har et fiskekart som Karmøys
       (søk). Kartverkets «Tilgjengelighet» (WFS, `FriluftFiskeplassBrygge`) har ingen plasser i disse
       kommunene utenom én brygge i Vindafjord. Friluftsrådet Vest (frivest.no) har 43 områdesider med
       koordinater for kommunene; bare Osnes i Etne nevner stangfiske. Fiskebrosjyren deres fra 2013 er

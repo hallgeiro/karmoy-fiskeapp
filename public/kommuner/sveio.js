@@ -83,8 +83,8 @@ export const STIKART_WMS = null;
 
 // ---------- Det appen viser bare i denne kommunen ----------
 
-/** Appen har ingen kilde for sjøfiskeplasser i Sveio. */
-export const SJØFISKE = false;
+/** Sjøfiskeplassene i Sveio står i public/data/sveio/sjofiske.json, hver med kilde (skrevet for hånd, se DESIGN.md). */
+export const SJØFISKE = true;
 
 /** Friluftsrådet Vests side med de offentlige friluftsområdene i kommunen (kilden til friluft.json), eller null. */
 export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/sveio";
@@ -127,4 +127,9 @@ export const TEKST = {
 	smittevern: null,
 	andreVann: "Gule/grå vann står ikke i grunneierlagets oversikt. Fiskeretten tilhører grunneier – spør om lov før du fisker.",
 	merkSoneEksempel: null,
+	/** «Regler & kort» og infoboksen for en sjøfiskeplass: reglene for fiske i sjøen her, hver med kilde. `null` når kommunen ikke har egne sjøregler i appen. */
+	sjøregler: [
+		{ tekst: "Ved elver og bekker med laks eller sjøørret er alt fiske forbudt de første 100 m fra munningen. Unntaket er stangfiske fra land i den tida elva er åpen for fiske.", kildeNavn: "Forskrift om fiske etter anadrome laksefisk i sjøen § 3", kildeLenke: "https://lovdata.no/dokument/SF/forskrift/2021-03-15-797" },
+		{ tekst: "Forskriften for Vestland har ingen munningsfredningssoner i Sveio.", kildeNavn: "Forskrift om fiske utanfor vassdrag med anadrom laksefisk, Vestland", kildeLenke: "https://lovdata.no/dokument/LF/forskrift/2024-03-18-454" },
+	],
 };

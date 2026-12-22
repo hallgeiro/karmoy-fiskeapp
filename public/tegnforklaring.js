@@ -47,11 +47,12 @@ function tilleggRad(klasse, data, på, pin, navn, info) {
 /**
  * Lista i fiskepanelet: valget «Ferskvannsfiske» med statusradene under (antall vann per rad-id i
  * `antall`; `skjulte` er radene som er skjult i kartet), valget «Sjøfiske fra land» og, i kommunene som har
- * det, valget «Friluftsområder».
+ * det, valget «Friluftsområder». `sjøFraKart` er sann når sjøplassene er fra kommunens eget fiskekart (Karmøy);
+ * ellers er de satt sammen fra kilder som nevner fiske, og raden sier det.
  * Statusradene vises bare når ferskvannsfiske er på (eieren 2026-12-21: «fiskekorten kan være valg
  * under ferskvannsfiske»).
  */
-export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, antallFersk = 0, visSjø, antallSjø, harSjø = true, harFriluft = false, visFriluft = false, antallFriluft = 0 }) {
+export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, antallFersk = 0, visSjø, antallSjø, harSjø = true, sjøFraKart = true, harFriluft = false, visFriluft = false, antallFriluft = 0 }) {
 	const status = rader
 		.map(
 			(r) => `<li class="legend-under"><button type="button" data-filter="${r.id}" aria-pressed="${!skjulte.has(r.id)}">
@@ -64,7 +65,7 @@ export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, an
 	return (
 		tilleggRad("legend-fersk", "data-fersk", visFersk, "pin-fersk", "Ferskvannsfiske", `Vann og tjern${antallFersk ? ` (${antallFersk})` : ""}`) +
 		under +
-		(harSjø ? tilleggRad("legend-sjo", "data-sjo", visSjø, "pin-sjo", "Sjøfiske fra land", `Kommunens sjøfiskeplasser${antallSjø ? ` (${antallSjø})` : ""}`) : "") +
+		(harSjø ? tilleggRad("legend-sjo", "data-sjo", visSjø, "pin-sjo", "Sjøfiske fra land", `${sjøFraKart ? "Kommunens sjøfiskeplasser" : "Plasser der en kilde nevner fiske"}${antallSjø ? ` (${antallSjø})` : ""}`) : "") +
 		(harFriluft ? tilleggRad("legend-friluft", "data-friluft", visFriluft, "pin-friluft", "Friluftsområder", `Offentlige områder fra Friluftsrådet Vest${antallFriluft ? ` (${antallFriluft})` : ""}, ikke en liste over fiskeplasser`) : "")
 	);
 }

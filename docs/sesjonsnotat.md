@@ -23,6 +23,23 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: sjøfiske fra land i seks kommuner til
+
+- **Sjøfiske (v1.0.620; om den er live: se GitHub):** eieren ba om en oversikt over sjøfiske fra land
+  på Haugalandet uten Karmøy, og så «Bruk oversikten til å legge inn sjøfiske i appen». Oversikten
+  er et dokument i prosjektet ([lenke](https://claude.ai/artifact/AgxkuyTX2KbykCvcjRSaHk)). I appen: 28 plasser i seks
+  kommuner, bare der en kilde sier at det fiskes, med kilde, fredningssone og sjøregler per kommune.
+- **Ikke bekreftet av eieren.** Prøvd i Chromium på mobilbredde og bred skjerm (ny test i
+  `e2e/kommune.e2e.mjs`); ikke på telefon. Flo og fjære for de nye plassene er ikke prøvd mot
+  Kartverket (den lokale testserveren har ikke serverdelen).
+- **Ikke kontrollert:** fredningssonene og linja Tungenes–Kårstø er gjengitt etter forskriftsteksten,
+  ikke sett i kart. Hvilke elver som er åpne for fiske, er ikke gått gjennom.
+- **Lærdom:** `www.h-avis.no` og `www.nordsjovegen.no` måtte åpnes i nettverksinnstillingene.
+  Brosjyren Fritidsfiske (2013) lister sjøfiskeplasser kommunevis for tolv kommuner, men er bare kjent
+  gjennom avisas gjengivelse; får eieren tak i den, kan flere plasser legges inn. Appen leser adressen
+  (`#sjo-401`) bare ved oppstart, så en test må laste siden på nytt etter å ha byttet adresse.
+- Det som gjenstår, står i [plans/README.md](../plans/README.md).
+
 ## Fra en parallell tråd 2026-12-22: 3D i de sju nye kommunene
 
 Laget i tråden «Sjekk 3D i de nye kommunene» (derfor ikke en full oppsummering, og ingenting er

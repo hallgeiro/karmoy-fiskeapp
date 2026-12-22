@@ -425,6 +425,7 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 :is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-tur], [data-topp])[aria-pressed="false"] > span:nth-child(2) { text-decoration: none; }
 .badge-sjo { background: var(--sjo-bg); color: var(--sjo); }
 .sjo-annet { font-weight: 600; }
+.sjo-sone { margin: 8px 0; padding: 8px 10px; border-left: 3px solid var(--sjo); background: var(--sjo-bg); font-size: 0.9rem; }
 .sjo-regler h3 { margin: 14px 0 4px; font-size: 1rem; }
 .sjo-regler p { margin: 0 0 8px; font-size: 0.9rem; }
 .legend :is(.legend-sjo, .legend-friluft) { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }

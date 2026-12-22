@@ -94,8 +94,8 @@ export const STIKART_WMS = null;
 
 // ---------- Det appen viser bare i denne kommunen ----------
 
-/** Appen har ingen kilde for sjøfiskeplasser i Haugesund. */
-export const SJØFISKE = false;
+/** Sjøfiskeplassene i Haugesund står i public/data/haugesund/sjofiske.json, hver med kilde (skrevet for hånd, se DESIGN.md). */
+export const SJØFISKE = true;
 
 /** Friluftsrådet Vests side med de offentlige friluftsområdene i kommunen (kilden til friluft.json), eller null. */
 export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/haugesund";
@@ -140,4 +140,9 @@ export const TEKST = {
 	smittevern: null,
 	andreVann: "Gule/grå vann er ikke nevnt i kildene. Fiskeretten tilhører grunneier – spør om lov før du fisker.",
 	merkSoneEksempel: null,
+	/** «Regler & kort» og infoboksen for en sjøfiskeplass: reglene for fiske i sjøen her, hver med kilde. `null` når kommunen ikke har egne sjøregler i appen. */
+	sjøregler: [
+		{ tekst: "Ved elver og bekker med laks eller sjøørret er alt fiske forbudt de første 100 m fra munningen. Unntaket er stangfiske fra land i den tida elva er åpen for fiske.", kildeNavn: "Forskrift om fiske etter anadrome laksefisk i sjøen § 3", kildeLenke: "https://lovdata.no/dokument/SF/forskrift/2021-03-15-797" },
+		{ tekst: "Fredningssone ved Kvaleelva (Kvalsvik) 15. april–15. oktober: et 200 m bredt belte langs land, 500 m nord og sør for munningen. De første 100 m fra munningen er bare stangfiske fra land tillatt, og bare når elva er åpen.", kildeNavn: "Forskrift om fredingssoner og nedsenking av garn i sjø, Rogaland", kildeLenke: "https://lovdata.no/dokument/LF/forskrift/2004-04-29-694" },
+	],
 };
