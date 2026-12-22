@@ -328,8 +328,13 @@ function visPanel() {
 /** Øker ved hver start og stopp; en ventende «moveend» fra en gammel runde gjør da ingenting. */
 let flyRunde = 0;
 export const flyr = () => $("#fly-rundt").getAttribute("aria-pressed") === "true";
-/** Grader per steg i «Fly rundt». Et nytt fartsvalg avbryter steget og begynner et nytt (velgFart). */
-const FLY_STEG_GRADER = 30;
+/**
+ * Grader per steg i «Fly rundt». Et nytt fartsvalg avbryter steget og begynner et nytt (velgFart).
+ * Mellom to steg går det tapt opptil ett bilde, så korte steg (30 grader før) gjorde «Rask» merkbart
+ * tregere enn valgt når bildene kom sakte: målt 6,6 grader per sekund i stedet for 8 ved 1,3 bilder
+ * i sekundet. Steget må være under 180 grader, ellers snur kameraet korteste vei.
+ */
+const FLY_STEG_GRADER = 90;
 /** Sann mens kameraet går i ring; usann mens det først flytter seg på plass over vannet. */
 let flyRoterer = false;
 /**
