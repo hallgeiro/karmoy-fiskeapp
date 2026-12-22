@@ -27,7 +27,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i tråden «Rett sjekken etter publisering» (derfor ikke en full oppsummering, og ingenting er
 flyttet til arkivet her).
 
-- **Gjort (v1.0.595; om den er live: se GitHub):** `scripts/sjekk-publisert.mjs` venter til den nye
+- **Gjort (v1.0.598; om den er live: se GitHub):** `scripts/sjekk-publisert.mjs` venter til den nye
   versjonen er sett tre ganger på rad, og prøver en spørring som feiler, på nytt hvert tiende sekund
   i inntil to minutter. Loggen viser hva som ble prøvd på nytt («etter N forsøk»).
 - **Årsaken, lest i loggene:** etter PR 168 var `versjon.json` ny mens `/` og `/kommuner.js` var
