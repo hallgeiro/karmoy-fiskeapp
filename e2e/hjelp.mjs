@@ -5,7 +5,7 @@ import { deflateSync } from "node:zlib";
 import { crc32 } from "node:zlib";
 
 /** PNG med én farge (RGBA), laget her så testene ikke trenger bildefiler. */
-function lagPng(størrelse, [r, g, b, a]) {
+export function lagPng(størrelse, [r, g, b, a]) {
 	const bit = (type, data) => {
 		const lengde = Buffer.alloc(4);
 		lengde.writeUInt32BE(data.length);

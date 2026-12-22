@@ -40,6 +40,15 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   øverst i infoboksen under «Tur hit». Lukker du toppen, kommer du tilbake til lista. Merkede ruter fra
   Kartverket regnes ikke som tur til en topp, for de har ikke noe oppgitt mål.
 
+- **2026.12.22** (v1.0.681):
+  **Blått vann i flyfotoet og i 3D.** Sjø og innsjøer var nesten svarte i flyfotoet. Nå får de farge:
+  mørkeblått ute på vannet, lysere og grønnere inn mot land, og små bølger og vindstriper. Det
+  flyfotoet faktisk viser, står igjen: sandbunn og grunner, skjær, båter og skum i brenningene synes
+  som før. Gjelder både flyfotokartet og «Se i 3D», også når du flyr veien eller turen. Fargen er lagt
+  på av appen der Kartverkets kart har vann, og er ikke en del av flyfotoet; det står også under
+  «© Kilder». Bølgene står stille: bølger som beveger seg, ville kostet mye batteri og gitt hakking
+  på telefon.
+
 - **2026.12.22** (v1.0.677):
   **Velg et vann fra en liste.** Trykk på fiskeknappen og «Velg vann fra liste»: da får du alle vannene
   i kommunen uten å lete i kartet. Lista er delt i nedtrekk som står lukket, så det ikke blir for mye på
