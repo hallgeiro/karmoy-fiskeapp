@@ -4,10 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.629):
+- **2026.12.22** (v1.0.633):
   **Farten i «Fly rundt» byttes med en gang.** Trykket du på fartsknappen (Sakte, Normal, Rask) mens
   kameraet gikk rundt et vann i 3D, fortsatte det i gammel fart i opptil 15 sekunder før den nye
   farten slo inn, så det så ut som knappen ikke virket. Nå endrer farten seg i det du trykker.
+
+- **2026.12.22** (v1.0.629):
   **Fiskene har fått små tegnefilmer.** Når du åpner et vann eller en sjøfiskeplass, spiller hver art
   en liten film i stedet for den enkle bevegelsen fra før. Hele kroppen svømmer med en bølge fra hode
   til hale, kroppen bøyer og strekker seg, ryggfinnen reiser seg, halen spiles ut, øynene følger med og
