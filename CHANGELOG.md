@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.549):
+  Bare dokumentasjon: sesjonsnotatet har fått oppsummeringen av S5, B7, F7, T4 og F4 (PR 162).
+  Den eldste oppsummeringen er flyttet uendret til `docs/arkiv/sesjonsnotat-2026-12.md`.
+
 - **2026.12.22** (v1.0.545):
   Fisketider viser svaret først: én stor linje øverst med det beste vinduet som ikke er over, for
   eksempel «Best i dag 08:49 til 10:52», med grunnen under. Er dagens beste over, står det «Best
