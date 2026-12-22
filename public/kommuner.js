@@ -27,12 +27,12 @@ export const TIDSSONE = "Europe/Oslo";
 export const KOMMUNER = [
 	{ id: "karmoy", navn: "Karmøy", nr: "1149", klar: true, værpunkt: { lat: 59.27, lng: 5.28 } },
 	{ id: "bokn", navn: "Bokn", nr: "1145", klar: true, værpunkt: { lat: 59.21, lng: 5.44 } },
-	{ id: "haugesund", navn: "Haugesund", nr: "1106", klar: false },
+	{ id: "haugesund", navn: "Haugesund", nr: "1106", klar: true, værpunkt: { lat: 59.43, lng: 5.27 } },
 	{ id: "tysvaer", navn: "Tysvær", nr: "1146", klar: false },
-	{ id: "sveio", navn: "Sveio", nr: "4612", klar: false },
+	{ id: "sveio", navn: "Sveio", nr: "4612", klar: true, værpunkt: { lat: 59.55, lng: 5.36 } },
 	{ id: "vindafjord", navn: "Vindafjord", nr: "1160", klar: false },
 	{ id: "etne", navn: "Etne", nr: "4611", klar: false },
-	{ id: "utsira", navn: "Utsira", nr: "1151", klar: false },
+	{ id: "utsira", navn: "Utsira", nr: "1151", klar: true, værpunkt: { lat: 59.31, lng: 4.89 } },
 ];
 
 /** Kommunen som er valgt når brukeren ikke har valgt selv: den appen startet med. */

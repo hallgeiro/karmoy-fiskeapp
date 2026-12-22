@@ -7,12 +7,13 @@ import { artSvg } from "./arter.js";
 import { esc } from "./felles.js";
 
 /** Radene for vannstatus. «Din egen merking» vises bare når brukeren har merket et vann. */
-export function statusRader(harEgne, { harFritt = false, harUkjent = true } = {}) {
+export function statusRader(harEgne, { harFritt = false, harUsikkert = false, harUkjent = true } = {}) {
 	return [
 		// «Godkjent fiskevann» er ordet i fiskekartet til kommuner med soner; ellers sier kommunen bare at kort er påbudt
 		{ id: "fiskekort", pin: "pin-fiskekort", tekst: "", navn: "Fiskekort", info: harFritt ? "Fiskekort påbudt" : "Godkjent fiskevann" },
 		{ id: "forbud", pin: "pin-forbud", tekst: "!", navn: "Fiskeforbud", info: "Vasspest, drikkevann m.m." },
 		{ id: "fritt", pin: "pin-fritt", tekst: "", navn: "Fritt fiske", info: "Ifølge kommunen", finnes: harFritt },
+		{ id: "usikkert", pin: "pin-usikkert", tekst: "?", navn: "Usikkert", info: "Kildene er uklare – sjekk først", finnes: harUsikkert },
 		{ id: "egen", pin: "pin-egen", tekst: "", navn: "Din egen merking", info: "Ikke bekreftet av kommunen", finnes: harEgne },
 		{ id: "ukjent", pin: "pin-ukjent", tekst: "", navn: "Ukjent fiskerett", info: "Kontakt grunneier", finnes: harUkjent },
 	].filter((r) => r.finnes ?? true);

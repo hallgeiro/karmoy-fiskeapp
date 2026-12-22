@@ -20,6 +20,7 @@
 	--tur-bg: #fdeee2;
 	--status-ukjent: #b59a2e;
 	--status-fritt: #1a6fc4;
+	--status-usikkert: #e8770c;
 	--fisket: #7c3aed;
 	--ok-bg: #e7f5ec;
 	--info-bg: #e8f1fb;
@@ -51,6 +52,7 @@
 		--fisket: #b794f6;
 		--status-ukjent: #cdb45a;
 		--status-fritt: #6fb1ee;
+		--status-usikkert: #f59a3e;
 		--ok-bg: #12301f;
 		--info-bg: #132a40;
 		--info-text: #b9d8f5;
@@ -223,6 +225,8 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .pin-ukjent { background: var(--status-ukjent); border-width: 2px; border-color: #f4f1e6; }
 .pin-fritt { background: var(--status-fritt); border-width: 2px; }
 .vann-marker .pin-fritt { width: 20px; height: 20px; }
+.pin-usikkert { background: var(--status-usikkert); border-width: 2px; }
+.vann-marker .pin-usikkert { width: 24px; height: 24px; }
 .vann-marker .pin-ukjent { width: 14px; height: 14px; }
 .pin-forbud {
 	background: var(--danger) !important;
@@ -392,6 +396,8 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .alert-ukjent .icon { font-weight: 800; font-size: 1.2rem; }
 .alert-fritt { background: var(--info-bg); color: var(--info-text); border-left: 4px solid var(--status-fritt); }
 .alert-fritt .icon { font-weight: 800; font-size: 1.2rem; }
+.alert-usikkert { background: var(--warn-bg); color: var(--warn-text); border-left: 4px solid var(--status-usikkert); }
+.alert-usikkert .icon { font-weight: 800; font-size: 1.2rem; }
 .alert-info { background: var(--info-bg); color: var(--info-text); }
 .alert-info strong { display: inline; }
 .alert .icon { flex: 0 0 auto; }

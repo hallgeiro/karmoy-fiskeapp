@@ -19,8 +19,8 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 
 ## Neste oppgave
 
-- [ ] **De seks andre kommunene på Haugalandet** (Haugesund, Tysvær, Sveio, Vindafjord, Etne,
-      Utsira). De står som «Kommer» i kommunevalget. Framgangsmåten står i
+- [ ] **De andre kommunene på Haugalandet.** Haugesund, Sveio og Utsira er lagt inn (v1.0.561);
+      Tysvær, Vindafjord og Etne lages i en egen tråd. Framgangsmåten står i
       [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 10; kildene til fiskekort i dokumentet
       [Fiskekort på Haugalandet](https://claude.ai/artifact/CqrsWJ5Unvdweu9cHw7nNs) (søketreff der må
       sjekkes før de føres inn; Tysvær har ingen offisiell kilde, Utsira har bare sjøfiske).
@@ -61,6 +61,17 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 - [ ] **Grunneierlag for Avaldsnes og kontaktinfo til grunneierlagene:** kildene oppgir det ikke.
       Legges i `public/kommuner/karmoy.js` hvis eieren skaffer det.
 - [ ] **Esri-nøklene utløper 15.12.2027** (flyfoto og ruter) og må fornyes før det. Se `public/nokler.js`.
+- [ ] **Laugarvatnet på Utsira** er drikkevann ifølge kommunens naturmangfoldplan, men ingen kilde
+      sier at fiske er forbudt. Det er oransje («usikkert») i kartet. Et spørsmål til Utsira kommune
+      avklarer om det skal bli rødt.
+- [ ] **Sjøfiske på Utsira:** kommunen beskriver plasser (moloene i Nordvikvågen og Sørevågen,
+      Spannanes, Helganes) uten koordinater. De står som tekst i «Regler & kort», ikke i kartet.
+- [ ] **Vigdarvassdraget:** grunneierlaget skriver 30 vann, oversikten viser 16. De andre står som
+      «kontakt grunneier». vigdargrunneigarlag.no sender videre til Inatur.
+- [ ] **Haugesund, Sveio og Utsira er ikke prøvd på en ekte telefon**, og 3D-siden er ikke sett på
+      for dem. Ingen av dem har sjøfiskeplasser eller turforslag.
+- [ ] **Vigdarvatnet** står med Kartverkets punkt, som ligger i sørenden (i Haugesund), også når
+      Sveio er valgt. Vannet har ikke omriss i appen.
 - [ ] **Bokn:** kommunen nevner 46 vann, appen viser de 35 som har navn hos Kartverket. Forumtips
       fra 2006–2013 om fiskekort i Boknabergvatnet og Arsvatnet er ikke tatt med, fordi kommunens
       svar fra 2026 sier noe annet. Si fra hvis de skal vises som beskrivelse med årstall.

@@ -2,6 +2,7 @@
 // og fritt fiske slik kommunen har svart, uten det som bare gjelder Karmøy.
 import { expect, test } from "@playwright/test";
 import { falskeTjenester, samleFeil, ventPåVann } from "./hjelp.mjs";
+import { KOMMUNER } from "../public/kommuner.js";
 
 /** Vatnalandsvatnet (fiskekort), Torlandsvatnet (drikkevann) og Boknabergvatnet (fritt fiske) i Bokn. */
 const VATNALAND = "s365076";
@@ -45,8 +46,10 @@ test("velgeren viser de åtte kommunene, og de som ikke er klare, kan ikke velge
 	await page.locator("#kommune-knapp").click();
 	await expect(page.locator(".kommuneliste li")).toHaveCount(8);
 	await expect(page.locator('[data-velg-kommune="karmoy"]')).toHaveAttribute("aria-pressed", "true");
-	await expect(page.locator(".kommuneliste button:disabled")).toHaveCount(6);
-	await expect(page.locator(".kommuneliste button:disabled").first()).toContainText("Kommer");
+	const ikkeKlare = KOMMUNER.filter((k) => !k.klar);
+	await expect(page.locator(".kommuneliste button:disabled")).toHaveCount(ikkeKlare.length);
+	if (ikkeKlare.length) await expect(page.locator(".kommuneliste button:disabled").first()).toContainText("Kommer");
+	for (const id of ["haugesund", "sveio", "utsira"]) await expect(page.locator(`[data-velg-kommune="${id}"]`)).toBeEnabled();
 	await page.locator("#skjema [data-avbryt]").click();
 	await expect(page.locator("#skjema")).not.toHaveAttribute("open", "");
 });
@@ -173,6 +176,78 @@ test("«Finn kommunen der jeg er» merker kommunen i lista uten å bytte selv", 
 	await expect(page.locator("#kommune-knapp")).toContainText("Karmøy");
 });
 
+/** Åpner appen med en kommune valgt fra før og venter til vannene er tegnet. */
+async function åpneKommune(page, id, antallVann, sti = "/") {
+	await page.addInitScript((k) => localStorage.setItem("kommune", k), id);
+	await page.goto(sti);
+	await expect(page.locator(".vann-marker")).toHaveCount(antallVann, { timeout: 30000 });
+}
+
+test("Haugesund viser Haugesundskortet, forbudene og private vann som «kontakt grunneier»", async ({ page }) => {
+	await åpneKommune(page, "haugesund", 50, "/#vann-s244637");
+	await expect(page.locator("#kommune-knapp")).toContainText("Haugesund");
+	await expect(page.locator(".vann-marker .pin-fiskekort")).toHaveCount(5);
+	await expect(page.locator(".vann-marker .pin-forbud")).toHaveCount(7);
+	await expect(page.locator(".vann-marker .pin-fritt")).toHaveCount(0);
+	// Eivindsvatnet: gratis felleskort fra jeger- og fiskerforeningen
+	await expect(page.locator("#sheet-content .badge-fiskekort")).toHaveText("✓ Gratis fiskekort · Haugesundskortet");
+	await expect(page.locator("#sheet-content .grunneierlag")).toContainText("Haugesund og Omegn Jeger- og Fiskerforening");
+	await expect(page.locator("#sheet-content .salg-liste a")).toHaveAttribute("href", /inatur\.no/);
+
+	// Vigdarvatnet har en annen kortordning i samme kommune
+	await page.locator('.vann-marker[title="Vigdarvatnet"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .badge-fiskekort")).toHaveText("✓ Fiskekort påbudt · Vigdarvassdraget");
+	await expect(page.locator("#sheet-content .grunneierlag")).toContainText("Vigdar Grunneigarlag");
+
+	// Toskatjørn: godkjent med kortet (eieren 2026-12-22), og appen sier hva kommunen skriver
+	await page.locator('.vann-marker[title="Toskatjørn"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .badge-fiskekort")).toHaveText("✓ Gratis fiskekort · Haugesundskortet");
+	await expect(page.locator("#sheet-content")).toContainText("Kommunen skriver at Toskatjørn er et privat vann");
+
+	// Privat vann: kontakt grunneier, med kildens ord
+	await page.locator('.vann-marker[title="Sandvatnet"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .alert-ukjent")).toContainText("kontakt grunneier");
+	await expect(page.locator("#sheet-content")).toContainText("Privat vann med grunneiernes egne ordninger");
+	await expect(page.locator("#sheet-content [data-merk-sone]")).toHaveCount(0);
+
+	// Kvalavassdraget er ikke åpnet for fiske
+	await page.locator('.vann-marker[title="Arkavatnet"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .alert-danger")).toContainText("ikke åpnet for fiske");
+	await expect(page.locator("#sheet-content [data-ny=fangst]")).toHaveCount(0);
+});
+
+test("Sveio viser fiskeplassene i Vigdarvassdraget med priser fra Inatur", async ({ page }) => {
+	await åpneKommune(page, "sveio", 200);
+	await expect(page.locator(".vann-marker .pin-fiskekort")).toHaveCount(16);
+	await expect(page.locator(".vann-marker .pin-fritt")).toHaveCount(0);
+	await page.locator('.vann-marker[title="Åsevatnet"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .badge-fiskekort")).toHaveText("✓ Fiskekort påbudt · Vigdarvassdraget");
+	await expect(page.locator("#sheet-content .salg-liste")).toContainText("Dagskort 50 kr");
+	await page.locator("#sheet .sheet-close").click();
+	await page.locator("#nav-regler").click();
+	await expect(page.locator("#regler-content")).toContainText("Fiskekort i Sveio");
+	await expect(page.locator("#regler-content")).toContainText("Fisk over 500 g skal settes tilbake");
+	await expect(page.locator("#regler-content")).not.toContainText("Karmøy");
+});
+
+test("Utsira viser drikkevannet som usikkert (oransje), og turene på øya", async ({ page }) => {
+	await åpneKommune(page, "utsira", 2);
+	await expect(page.locator(".vann-marker .pin-ukjent")).toHaveCount(1);
+	await expect(page.locator(".vann-marker .pin-usikkert")).toHaveCount(1);
+	await expect(page.locator("#legend")).toContainText("Usikkert");
+	await page.locator('.vann-marker[title="Laugarvatnet"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .alert-usikkert")).toContainText("Usikkert – sjekk før du fisker");
+	await expect(page.locator("#sheet-content .alert-usikkert")).toContainText("oppstemt drikkevann");
+	await page.locator("#sheet .sheet-close").click();
+	await page.locator("#nav-regler").click();
+	await expect(page.locator("#regler-content")).toContainText("Ferskvannsfiske på Utsira");
+	await expect(page.locator("#regler-content")).toContainText("Nordvikvågen");
+	await expect(page.locator("#regler-content")).not.toContainText("Grønne vann på kartet krever fiskekort");
+	await page.locator("#regler .sheet-close").click();
+	await page.locator("#turer-knapp").click();
+	await expect(page.locator("#turliste")).toContainText("Vikingløypa");
+});
+
 test("søket finner et vann i en annen kommune, bytter dit og åpner vannet", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
@@ -185,7 +260,8 @@ test("søket finner et vann i en annen kommune, bytter dit og åpner vannet", as
 	await expect(treff).toHaveCount(1);
 	await expect(treff).toContainText("Vatnalandsvatnet");
 	await expect(treff).toContainText("Vann · Bokn");
-	expect(await hentet()).toBe(2);
+	// Ett register per klar kommune
+	expect(await hentet()).toBe(KOMMUNER.filter((k) => k.klar).length);
 	await treff.click();
 	await expect(page.locator("#kommune-knapp")).toContainText("Bokn");
 	await ventPåBokn(page);

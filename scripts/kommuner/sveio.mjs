@@ -1,0 +1,53 @@
+// Vannene i Sveio med status fra kildene, for scripts/hent-vann.mjs (se feltene i karmoy.mjs).
+//
+// Kilden er «Fiske i Vigdarvassdraget» på Inatur (https://www.inatur.no/fiske/50ec7eb5e4b092f33faf50be),
+// lagt ut av Vigdar Grunneigarlag, lest 2026-12-22, med grunneierlagets oversiktskart
+// («vigdarvassdraget oversikt.pdf», vedlagt på siden). Kartet lister 16 «fiskeplasser» med nummer:
+// Vigdarvatnet, Åsevatnet, Mannavatnet, Nordskogvatnet, Hinderlivatnet, Nesevatnet, Haukåsvatnet,
+// Litlavatnet, Bjellandsvatnet, «Liavatent», Eileråsvatnet, Holmavatnet, Stutatrevatnet, Mørkavatnet,
+// Krossvikevatnet og Gullhaugevatnet. Siden sier at vassdraget har 30 vann, at fisk over 500 g skal
+// settes tilbake, og at garnfiske krever egen avtale.
+//
+// Punktene er Kartverkets (SSR), og navnene i appen er Kartverkets skrivemåte («Stutatrævatnet»,
+// «Gulhaugavatnet»). Sveio har to vann som heter Holmavatnet og fem som heter Mørkavatnet: de riktige
+// er lest av oversiktskartet (nr. 12 ved Stutatrævatnet, nr. 14 sør for det, ved Fjon).
+//
+// Kontaktpersonen Inatur oppgir for grunneierlaget, er en privatperson og tas ikke med.
+//
+// Ikke tatt med: Maritjørna–Govatnet (eget kort ifølge mittfiske.no, sist vist for 2022) og
+// Liervatnet og Joavatnet (en privat turblogg skriver at fisket er gratis). Brukerskrevne nettsteder
+// er pekepinn, ikke kilde for status.
+
+/** Kilden slik den står i tekst som vises i appen. */
+const VIGDAR = "Vigdar Grunneigarlag på Inatur, lest 22.12.2026";
+
+export const STATUS_KILDE = "Sveio har ikke fiskekart; status fra Vigdar Grunneigarlags oversikt over fiskeplassene i Vigdarvassdraget (Inatur, desember 2026).";
+
+const SONE = "Vigdarvassdraget";
+
+export const GODKJENTE_VANN = [
+	{
+		nr: 1,
+		navn: "Vigdarvatnet",
+		sone: SONE,
+		punkt: [59.4961, 5.3699],
+		beskrivelse: `Det største vannet i vassdraget, over 7 km², med ørret og røye. Kartverkets punkt for vannet står i sørenden. Vigdarvatnet nås lett fra E39 og fv. 47, med gode parkeringsplasser (${VIGDAR}). Medlemmer av Sveio Jakt, Fiske og Naturvern Forening fisker gratis her med medlemskortet (njff.no, lest 22.12.2026).`,
+	},
+	{ nr: 2, navn: "Åsevatnet", sone: SONE, punkt: [59.5534, 5.34252] },
+	{ nr: 3, navn: "Mannavatnet", sone: SONE, punkt: [59.5444, 5.37151] },
+	{ nr: 4, navn: "Nordskogvatnet", sone: SONE, punkt: [59.55958, 5.33597] },
+	{ nr: 5, navn: "Hinderlivatnet", sone: SONE, punkt: [59.55625, 5.37944] },
+	{ nr: 6, navn: "Nesevatnet", sone: SONE, punkt: [59.55132, 5.44181] },
+	{ nr: 7, navn: "Haukåsvatnet", sone: SONE, punkt: [59.55834, 5.43027] },
+	{ nr: 8, navn: "Litlavatnet", sone: SONE, punkt: [59.49829, 5.41655] },
+	{ nr: 9, navn: "Bjellandsvatnet", sone: SONE, punkt: [59.55345, 5.38333] },
+	{ nr: 10, navn: "Liavatnet", sone: SONE, punkt: [59.55176, 5.41506] },
+	{ nr: 11, navn: "Eileråsvatnet", sone: SONE, punkt: [59.49706, 5.3901] },
+	{ nr: 12, navn: "Holmavatnet", sone: SONE, punkt: [59.52066, 5.41906] },
+	{ nr: 13, navn: "Stutatrevatnet", sone: SONE, punkt: [59.51986, 5.41329] /* SSR «Stutatrævatnet» */ },
+	{ nr: 14, navn: "Mørkavatnet", sone: SONE, punkt: [59.51338, 5.43071] },
+	{ nr: 15, navn: "Krossvikevatnet", sone: SONE, punkt: [59.54139, 5.42688] },
+	{ nr: 16, navn: "Gullhaugevatnet", sone: SONE, punkt: [59.51842, 5.43318] /* SSR «Gulhaugavatnet» */ },
+];
+
+export const FORBUDSVANN = [];
