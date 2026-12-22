@@ -47,12 +47,19 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 - [ ] **Tysvær har ingen kilde for fiskekort:** alle vann står som «kontakt grunneier». Et spørsmål
       til kommunen, slik det ble gjort for Bokn, er raskeste vei. Vigdarvatnet (delvis i Tysvær ifølge
       Inatur) vises ikke på Tysvær-kartet, fordi Kartverket fører det under Sveio og Haugesund.
-- [ ] **3D er ikke sett på for Vindafjord, Etne og Tysvær.** (Eieren har sett på de tre kommunene på
-      mobil 2026-12-22: «Ser veldig bra ut på mobil».) Kartet
+- [ ] **Vindafjord, Etne og Tysvær:** eieren har sett på de tre kommunene på mobil 2026-12-22
+      («Ser veldig bra ut på mobil»). 3D er prøvd i Chromium uten skjermkort (v1.0.608), ikke på
+      telefon. Kartet
       åpner med hele kommunen, som er smått på mobil i de store kommunene; et tettere startutsnitt
       (kommunesenteret) kan vurderes. `HAUG_MAKS` (50 hauger) og utvalget av topper er valgt for
       Karmøy: Vindafjord får 590 topper og Tysvær 567, mest åser.
-- [ ] **3D-siden er ikke sett på for Bokn**, og kommunevalget er ikke prøvd på en ekte telefon.
+- [ ] **Kommunevalget er ikke prøvd på en ekte telefon**, og 3D i de sju nye kommunene heller ikke
+      (prøvd i Chromium uten skjermkort, v1.0.608).
+- [ ] **Veien til et vann på en øy uten bilvei** (Røvær i Haugesund, og Utsira fra fastlandet): Esri
+      stopper ved nærmeste bilvei på en annen øy, og appen viser resten som «rett linje over vann –
+      gå rundt» med gangtid (Kalvatjørn på Røvær: 5,1 km over sjøen, «1 t 30 min å gå»). Teksten er
+      laget for et vann som ligger i veien. Appen vet ikke hva som er sjø; en mulig regel er å si
+      «du trenger båt» og sløyfe gangtiden når det ikke finnes vei på land. Funnet 2026-12-22.
 
 Gjort: **alle de åtte kommunene på Haugalandet** er lagt inn (Haugesund, Sveio og Utsira v1.0.561;
 Tysvær, Vindafjord og Etne v1.0.593); det som gjenstår for hver, står i punktene over. Gjort: **S4** (én felles kodebase med kommunevalg, «Tur og Fisk», Bokn som første nye kommune),

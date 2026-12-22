@@ -170,3 +170,33 @@ test("3D: «Fra meg» når en tur vises gir veien til turen og så hele turen", 
 	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei");
 	await expect(page.locator("#fly-turen")).toBeVisible();
 });
+
+// ---------- Andre kommuner ----------
+
+/** Velger kommunen før siden lastes, slik kommunevalget lagrer den. */
+const velgKommune = (page, id) => page.addInitScript((k) => localStorage.setItem("kommune", k), id);
+/** Kameraets zoom i 3D-kartet. */
+const zoom3d = (page) => page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.getZoom());
+
+test("3D i en liten kommune (Utsira) åpner nærmere enn oversikten for Karmøy, med kommunens vann", async ({ page }) => {
+	await velgKommune(page, "utsira");
+	await page.goto("/3d.html");
+	await expect(page.locator("#melding3d")).toHaveText("Trykk på et vann for å se det nærmere.", { timeout: 60000 });
+	expect(await zoom3d(page)).toBeGreaterThan(11);
+	const LAUGARVATNET = "s366718";
+	await page.goto(`/3d.html?vann=${LAUGARVATNET}`);
+	await expect(page.locator("#vann-navn")).toHaveText("Laugarvatnet", { timeout: 60000 });
+	await expect(page.locator("#vann-status")).toContainText("Usikkert");
+});
+
+test("3D zoomer ikke helt inn på en kort stibit (Etne), og viser fjellvann der", async ({ page }) => {
+	await velgKommune(page, "etne");
+	// Stibit 0 i Etne er noen titalls meter lang
+	await page.goto("/3d.html?tur=0");
+	await expect(page.locator("#vann-status")).toContainText("Merket tur", { timeout: 60000 });
+	await expect.poll(() => page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.isMoving()), { timeout: 30000 }).toBe(false);
+	expect(await zoom3d(page)).toBeLessThanOrEqual(16);
+	const SAUANUTVATNET = "s792406";
+	await page.goto(`/3d.html?vann=${SAUANUTVATNET}`);
+	await expect(page.locator("#vann-navn")).toHaveText("Sauanutvatnet", { timeout: 60000 });
+});

@@ -1,6 +1,6 @@
 // Kameraet i 3D: veien til vannet («Fly veien», rute.js og veivalg.js), «Fly rundt», «Spill av dagen»
 // og fartsvalget. Delt ut av 3d.js (gjennomgangen 2026-12-21).
-import { $, FART, FART_NØKKEL, FART_STANDARD, FLY_TIL_MS, MELDING_MS, MINUTTER_PER_DØGN, NÆRBILDE, TERRENG_URL, tilstand, visMelding } from "/3d-felles.js";
+import { $, FART, FART_NØKKEL, FART_STANDARD, FLY_TIL_MS, HELE_RUTA_MAKS_ZOOM, MELDING_MS, MINUTTER_PER_DØGN, NÆRBILDE, TERRENG_URL, tilstand, visMelding } from "/3d-felles.js";
 import { flyfotoMinne } from "/3d-fliser.js";
 import { oppdaterSol } from "/3d-himmel.js";
 import { esc } from "/felles.js";
@@ -157,6 +157,7 @@ function visRutevalg() {
 		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
 		pitch: FLY_PITCH,
 		bearing: retning([fra.lng, fra.lat], [mål.lng, mål.lat]),
+		maxZoom: HELE_RUTA_MAKS_ZOOM,
 		duration: FLY_TIL_MS,
 	});
 }
