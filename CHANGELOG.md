@@ -4,11 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.570):
+- **2026.12.22** (v1.0.578):
   **Søk i alle kommunene.** Kommunevalget (kommunenavnet øverst) har fått et søkefelt: skriv navnet
   på et vann eller en topp, og du får treff fra alle kommunene som er klare. Trykker du på et treff
   i en annen kommune, bytter appen dit og åpner vannet eller toppen. Søkeregistrene er små og hentes
   først når du søker, så appen starter like raskt som før.
+
 - **2026.12.22** (v1.0.572):
   Planene: hjelpeside med bruksanvisning er ført opp som gjøremål. Ingen endring i appen.
 
