@@ -143,6 +143,11 @@ flyttet til arkivet her).
 
 ## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
 
+- **Friluftsområdene som manglet (v1.0.636; om den er live: se GitHub):** eieren så at ikke alle
+  områdene på Vindafjord kommunes side var med. De 16 uten veibeskrivelse står nå ved stedsnavnet
+  hos Kartverket som omtrentlige (stiplet kant), 43 områder i alt. Testet med vitest og Playwright.
+  **Ikke testet:** telefon. **Ikke bekreftet av eieren.** **Ikke sjekket:** om det går bru til øyene.
+
 - **Friluftsområder (v1.0.605; om den er live: se GitHub):** eieren spurte om sjøfiske utenfor
   Karmøy. Ingen liste over sjøfiskeplasser ble funnet, og eieren valgte å vise Friluftsrådet Vests
   områder som friluftsområder og å spørre Friluftsrådet om mer. 27 områder i seks kommuner

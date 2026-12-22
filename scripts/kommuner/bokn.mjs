@@ -35,3 +35,12 @@ export const SAMME_VANN = { Vatlandsvatnet: "Vatnalandsvatnet" };
 const FAVORITT = `Et av favorittvannene, nær vei (${KOMMUNENS_SVAR}).`;
 /** Vannene kommunen nevner som favoritter nær vei. */
 export const BESKRIVELSER = { Vatnalandsvatnet: FAVORITT, Boknabergvatnet: FAVORITT, Arsvatnet: FAVORITT, Hognalandsvatnet: FAVORITT };
+
+/**
+ * Friluftsområder hos Friluftsrådet Vest uten veibeskrivelse (sett 2026-12-22): stedsnavnet hos
+ * Kartverket som området plasseres ved, så det kan vises i kartet som omtrentlig. `side` er siste
+ * ledd i adressen til områdesiden, `øy` at stedet er en øy eller holme, eller ligger på en.
+ */
+export const FRILUFT_STEDER = [
+	{ side: "nordre-vagholmen", stedsnavn: "Nordre Vågholmen", type: "Holme i sjø", øy: true },
+];

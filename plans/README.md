@@ -51,8 +51,10 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       fjernet fra nettstedet og ikke lest. **Gjort (v1.0.605):** de 27 områdene med veibeskrivelse
       vises som «Friluftsområder» i seks kommuner, ikke som fiskeplasser. **Gjenstår:** eieren spør
       Friluftsrådet Vest om brosjyren eller en liste over sjøfiskeplasser (utkast til e-post er laget
-      i tråden), og om teksten deres kan brukes. 16 områder uten veibeskrivelse (mest holmer) vises
-      ikke: de står i `utenPosisjon` i `friluft.json`. Karmøy (8 områder hos Friluftsrådet) og Utsira
+      i tråden), og om teksten deres kan brukes. De 16 områdene uten veibeskrivelse (mest holmer)
+      står fra v1.0.636 ved stedsnavnet hos Kartverket som omtrentlige (`FRILUFT_STEDER`); Melevika og
+      Nordre Høyeholmen har ikke eget stedsnavn og står på Toftøy og Høyeholmane. Om det går bru til
+      øyene (Toftøy, Vibrandsøy) er ikke sjekket: appen sier «regn med at du trenger båt». Karmøy (8 områder hos Friluftsrådet) og Utsira
       (ingen) har ikke laget. Områdene er ikke med i søket og ikke i 3D. Ikke prøvd på telefon.
 - [ ] **«Finn kommunen der jeg er»** (v1.0.557) og **søket i alle kommunene** (v1.0.578) er ikke
       prøvd på en ekte telefon. Søket dekker vann og topper, ikke turer og sjøfiskeplasser.

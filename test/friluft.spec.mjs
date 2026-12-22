@@ -2,7 +2,7 @@
 // det kilden sier (posisjon i kommunen, lenke til områdesiden, ingen tekst kopiert).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { navnFraTittel, nevnerFiske, områdelenker, posisjonFraSide } from "../scripts/hent-friluft.mjs";
+import { navnFraTittel, nevnerFiske, områdelenker, posisjonFraSide, velgStedsnavn } from "../scripts/hent-friluft.mjs";
 import { KOMMUNER } from "../public/kommuner.js";
 
 const side = (lenke, tekst = "Fin strand.") => `<title>Osnes - Friluftsr&aring;det Vest</title>
@@ -27,6 +27,16 @@ describe("hent-friluft", () => {
 		expect(nevnerFiske(side("", "Gode forhold for stangfiske."))).toBe(true);
 		expect(nevnerFiske(side(""))).toBe(false);
 	});
+	it("velger stedsnavnet med riktig type og feiler når det ikke er nøyaktig ett", () => {
+		const punkt = (nord, øst) => ({ representasjonspunkt: { nord, øst } });
+		const treff = [
+			{ skrivemåte: "Romsa", navneobjekttype: "Øy i sjø", ...punkt(59.676691, 5.738502) },
+			{ skrivemåte: "Romsa", navneobjekttype: "Gard", ...punkt(59.67767, 5.74229) },
+		];
+		expect(velgStedsnavn(treff, { stedsnavn: "Romsa", type: "Øy i sjø" })).toEqual({ lat: 59.67669, lng: 5.7385 });
+		expect(() => velgStedsnavn(treff, { stedsnavn: "Romsa", type: "Vik i sjø" })).toThrow("0 treff");
+		expect(() => velgStedsnavn([...treff, treff[1]], { stedsnavn: "Romsa", type: "Gard" })).toThrow("2 treff");
+	});
 	it("finner områdesidene under kommunens side én gang hver", () => {
 		const html = '<a href="/lokalt/etne/osnes">a</a><a href="/lokalt/etne/osnes">b</a><a href="/lokalt/etne">c</a><a href="/lokalt/sveio/holsvika">d</a>';
 		expect(områdelenker(html, "/lokalt/etne")).toEqual(["/lokalt/etne/osnes"]);
@@ -43,10 +53,13 @@ describe("friluft.json", async () => {
 			expect(data.områder.length).toBeGreaterThan(0);
 			const boks = fil.IMPORT_BOKS;
 			for (const o of data.områder) {
-				expect(Object.keys(o).filter((n) => n !== "nevnerFiske"), o.navn).toEqual(["id", "navn", "lat", "lng", "lenke"]);
+				expect(Object.keys(o).filter((n) => !["nevnerFiske", "omtrentlig", "øy", "merknad"].includes(n)), o.navn).toEqual(["id", "navn", "lat", "lng", "lenke"]);
+				// Øy og merknad hører bare til områder som er plassert ved et stedsnavn
+				if (!o.omtrentlig) expect(o.øy ?? o.merknad, o.navn).toBeUndefined();
 				expect(o.lenke.startsWith(`${fil.FRILUFT_SIDE}/`), o.navn).toBe(true);
 				expect(o.lat > boks.sør && o.lat < boks.nord && o.lng > boks.vest && o.lng < boks.øst, o.navn).toBe(true);
 			}
+			expect(data.utenPosisjon, "alle områdene har et sted").toEqual([]);
 			expect(new Set(data.områder.map((o) => o.id)).size).toBe(data.områder.length);
 		});
 	}
