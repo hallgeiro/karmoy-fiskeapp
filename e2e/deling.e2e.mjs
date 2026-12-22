@@ -81,6 +81,25 @@ test("godkjente turer fra brukerne står i turlista under «Meldt av brukere»",
 	await expect(page.locator("#sheet-content .badge-meldt")).toContainText("ikke en merket sti fra Kartverket");
 });
 
+test("delte turer står i turlista også uten nett, fra kopien på enheten", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#turer-knapp");
+	await expect(page.locator("[data-felles-tur]")).toContainText("Rundt Aksnesvatnet");
+	// Serveren er borte neste gang appen åpnes
+	await page.route("**/api/turer", (r) => r.abort());
+	await page.reload();
+	await ventPåVann(page);
+	await page.click("#turer-knapp");
+	const tur = page.locator("[data-felles-tur]");
+	await expect(tur).toContainText("Rundt Aksnesvatnet");
+	await tur.click();
+	await expect(page.locator("#sheet-content h2")).toHaveText("Rundt Aksnesvatnet");
+	// Nettleseren skriver det avbrutte kallet i konsollen; det er ventet her, alt annet er feil
+	expect(feil.filter((f) => !f.startsWith("Failed to load resource"))).toEqual([]);
+	feil.length = 0;
+});
+
 test("infoboksen viser varsler og fangstrapport, og forhold kan meldes", async ({ page }) => {
 	await page.goto(`/#vann-${AKSNES}`);
 	await ventPåVann(page);

@@ -2,6 +2,7 @@
 // et sted, varsler om forhold (is, vannstand, sti, parkering) og turer du har laget. Bare det du selv velger å dele, sendes til serverdelen
 // (worker/index.js); eieren godkjenner før noe vises for andre. Resten av loggen blir på enheten.
 import { silhuettNøkkel } from "./arter.js";
+import { RETTINGSFELT, VARSELTYPER } from "./lister.js";
 import { esc, visDato } from "./felles.js";
 
 // ---------- Oppsett ----------
@@ -140,15 +141,6 @@ export function sendKø() {
 
 // ---------- Fangstrapporter og varsler om forhold ----------
 
-/** Samme typer og varighet som VARSELTYPER i worker/index.js. */
-export const VARSELTYPER = {
-	is: { navn: "Is på vannet", ikon: "🧊" },
-	vannstand: { navn: "Høy vannstand", ikon: "🌊" },
-	sti: { navn: "Stengt eller vanskelig sti", ikon: "🚧" },
-	parkering: { navn: "Full parkering", ikon: "🅿️" },
-	hinder: { navn: "Annet hinder på veien", ikon: "⚠️" },
-};
-
 let fellesNå = les(NÅ_LAGER, { dager: 7, fangster: {}, varsler: {} });
 
 /**
@@ -221,14 +213,6 @@ export async function meldVarsel({ sted, stedsnavn, type }) {
 
 // ---------- Rettinger av vann og plasser ----------
 
-/** Hva en retting kan gjelde; samme nøkler som RETTINGSFELT i worker/index.js. */
-export const RETTINGSFELT = {
-	navn: "Navn",
-	arter: "Arter",
-	adkomst: "Parkering og adkomst",
-	sone: "Fiskekortsone eller fiskerett",
-	annet: "Annet",
-};
 const MAKS_RETTING = 500;
 
 let fellesRettinger = les(RETTINGER_LAGER, { steder: {} }).steder ?? {};
@@ -487,13 +471,54 @@ export function venterTekst({ antall, maks }) {
 	return { tall: String(antall), tekst: `Godkjenning: ${antall} venter` };
 }
 
-/** Godkjente turer fra brukerne: [{ id, navn, km, punkter, linje, dato }]. Tom liste uten nett. */
+/**
+ * Kopien av de delte turene ligger i nettleserens hurtiglager (Cache Storage) og ikke i
+ * localStorage: linjene kan være lange (opptil 8 000 punkter per tur), og localStorage har bare
+ * plass til rundt 5 MB. Samme navn står i `keep` i sw.js, ellers sletter service workeren kopien
+ * hver gang appen oppdateres (test/offline-liste.spec.mjs sjekker at navnene er like).
+ */
+export const DELTE_TURER_LAGER = "delte-turer-v1";
+const TURER_ADRESSE = `${API}/turer`;
+
+const turerFra = (data) => (Array.isArray(data?.turer) ? data.turer : null);
+
+/**
+ * De delte turene slik de var sist appen hadde nett: [{ id, navn, km, punkter, linje, dato }].
+ * Tom liste når de aldri er hentet eller nettleseren ikke har hurtiglager.
+ */
+export async function lagredeFellesTurer() {
+	try {
+		const lager = await caches.open(DELTE_TURER_LAGER);
+		const svar = await lager.match(TURER_ADRESSE);
+		return turerFra(svar ? await svar.json() : null) ?? [];
+	} catch {
+		return [];
+	}
+}
+
+/** Legger turene i hurtiglageret. Feiler stille (fullt lager, privat modus): det er bare en kopi. */
+async function lagreFellesTurer(turer) {
+	try {
+		const lager = await caches.open(DELTE_TURER_LAGER);
+		await lager.put(TURER_ADRESSE, new Response(JSON.stringify({ turer }), { headers: { "Content-Type": "application/json" } }));
+	} catch {
+		// Uten kopi vises turene bare med nett, som før
+	}
+}
+
+/**
+ * Godkjente turer fra brukerne. Med nett hentes de fra serveren og lagres på enheten; uten nett
+ * (eller når serveren ikke svarer) kommer kopien fra forrige gang.
+ */
 export async function hentFellesTurer() {
 	try {
 		const { ok, data } = await api("/turer");
-		return ok && Array.isArray(data?.turer) ? data.turer : [];
+		const turer = ok ? turerFra(data) : null;
+		if (!turer) return lagredeFellesTurer();
+		lagreFellesTurer(turer);
+		return turer;
 	} catch {
-		return [];
+		return lagredeFellesTurer();
 	}
 }
 

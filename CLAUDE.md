@@ -137,8 +137,11 @@ publiserer aldri med `npm run deploy`. Foreslå det heller ikke.
    `main`.
 5. Cloudflare Workers Builds publiserer automatisk når `main` endres
    (build: `node scripts/versjon.mjs`, deploy: `npx wrangler deploy`).
-6. Etter sammenslåing: sjekk at siden er live, f.eks. `versjon.json` og en endret fil på
-   <https://karmoyfiske.hallgeirolsen.com> med `?sjekk=<tall>` bak adressen for å komme
+6. Etter sammenslåing: GitHub-sjekken **«Publisert og svarer»** på commiten i `main`
+   (`.github/workflows/etter-publisering.yml`, `scripts/sjekk-publisert.mjs`) venter til den nye
+   versjonen er ute og spør forsiden, serveren og et kartbilde. Grønn = versjonen er ute og svarer;
+   rød = se loggen og si fra til eieren. Sjekken ser ikke på det du endret: sjekk en endret fil selv
+   på <https://karmoyfiske.hallgeirolsen.com> med `?sjekk=<tall>` bak adressen for å komme
    rundt hurtigbufring. Byggestatus står i GitHub-sjekken «Workers Builds». Be eieren laste
    appen på nytt (PWA-en må lukkes helt på mobil).
 

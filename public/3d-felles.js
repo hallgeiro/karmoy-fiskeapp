@@ -58,10 +58,20 @@ export const PANEL_SAMMEN_NØKKEL = "3d-panel-sammen";
 export const MELDING_MS = 9000;
 
 
+const PRIKK_KANT = "#ffffff";
+/** Fyllet i prikken til et vann brukeren selv har merket med sone. */
+const EGEN_FYLL = "#ffffff";
 const cssFarge = (navn) => getComputedStyle(document.documentElement).getPropertyValue(navn).trim();
 export const statusFarge = (status) => cssFarge((STATUS[status] ?? STATUS.ukjent_grunneier).cssVar);
 /** Farge for et vann eller en sjøfiskeplass (sjøplassene er mørkeblå, som i kartet). */
-export const fargeFor = (v) => (v.sjø ? cssFarge("--sjo") : statusFarge(v.status));
+export const fargeFor = (v) => (v.sjø ? cssFarge("--sjo") : v.egen ? EGEN_FYLL : statusFarge(v.status));
+/**
+ * Kanten rundt prikken. Brukerens egen merking er snudd (hvit prikk med grønn kant), så den aldri
+ * ser ut som kommunens fiskekortvann (grønn prikk med hvit kant).
+ */
+export const kantFor = (v) => (v.egen ? statusFarge("fiskekort") : PRIKK_KANT);
+/** Stilen til en prikk i HTML (navnelapper og linja under navnet), samme farger som i kartet. */
+export const prikkStil = (v) => `background:${fargeFor(v)};border-color:${kantFor(v)}`;
 
 
 // ---------- Tilstand ----------
