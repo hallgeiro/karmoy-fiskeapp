@@ -4,6 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.623):
+  **Flere sjøfiskeplasser, og oransje forslag.** Fire plasser til har en kilde som sier at noen har
+  fisket der: Skjoldastraumen og Svebakken i Tysvær, svabergene ved Buavåg i Sveio (lyr og småsei) og
+  Ølsvågen i Vindafjord. I tillegg viser kartet seks **forslag** i oransje: Dragavika i Tysvær, Leirvågen,
+  Holsvika og Ryvardsneset i Sveio, og Steinsvikene (Are) og Ognahabn i Bokn. Det er offentlige steder
+  ved sjøen der appen ikke har funnet noen kilde for fiske. Infoboksen sier tydelig at plassen ikke er
+  bekreftet, og tegnforklaringen teller forslagene for seg. Dybden ved forslagene er lest av Kartverkets
+  dybdekurver og er grov. Steder i fredningssoner og havner er ikke foreslått: Kvalen i Haugesund er
+  utelatt fordi neset ligger i fredningssonen ved Kvaleelva. Ikke prøvd på telefon.
+
 - **2026.12.22** (v1.0.620):
   **Sjøfiske fra land i seks kommuner til.** Under fiskeikonet kan du nå slå på «Sjøfiske fra land» også
   i Vindafjord (17 plasser), Haugesund (3), Tysvær (3), Sveio (2), Bokn (2) og Etne (1). Ingen av

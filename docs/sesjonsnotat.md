@@ -29,6 +29,10 @@ hva som ble gjort, testet og lært i hver økt.
   på Haugalandet uten Karmøy, og så «Bruk oversikten til å legge inn sjøfiske i appen». Oversikten
   er et dokument i prosjektet ([lenke](https://claude.ai/artifact/AgxkuyTX2KbykCvcjRSaHk)). I appen: 28 plasser i seks
   kommuner, bare der en kilde sier at det fiskes, med kilde, fredningssone og sjøregler per kommune.
+- **Flere plasser (v1.0.623; om den er live: se GitHub):** eieren skrev «det bør være en måte å finne
+  flere fiskeplasser på». Fire plasser til med kilde og seks oransje forslag uten kilde for fiske
+  (`forslag: true`), med dybde fra Kartverkets dybdekurver. Det som gjenstår, og forslaget om tips fra
+  brukerne (ikke bygd), står i [plans/README.md](../plans/README.md).
 - **Ikke bekreftet av eieren.** Prøvd i Chromium på mobilbredde og bred skjerm (ny test i
   `e2e/kommune.e2e.mjs`); ikke på telefon. Flo og fjære for de nye plassene er ikke prøvd mot
   Kartverket (den lokale testserveren har ikke serverdelen).
@@ -36,7 +40,9 @@ hva som ble gjort, testet og lært i hver økt.
   ikke sett i kart. Hvilke elver som er åpne for fiske, er ikke gått gjennom.
 - **Lærdom:** `www.h-avis.no` og `www.nordsjovegen.no` måtte åpnes i nettverksinnstillingene.
   Brosjyren Fritidsfiske (2013) lister sjøfiskeplasser kommunevis for tolv kommuner, men er bare kjent
-  gjennom avisas gjengivelse; får eieren tak i den, kan flere plasser legges inn. Appen leser adressen
+  gjennom avisas gjengivelse; får eieren tak i den, kan flere plasser legges inn. Høydetjenesten
+  til Kartverket (`ws.geonorge.no/hoydedata/v1/punkt`) svarer med dybde fra dybdekurvene for punkt i
+  sjøen (`terreng: "Havflate"`), og kan brukes til å se hvor det er dypt nær land. Appen leser adressen
   (`#sjo-401`) bare ved oppstart, så en test må laste siden på nytt etter å ha byttet adresse.
 - Det som gjenstår, står i [plans/README.md](../plans/README.md).
 

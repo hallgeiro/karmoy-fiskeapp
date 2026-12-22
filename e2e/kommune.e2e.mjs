@@ -113,6 +113,14 @@ test("Bokn har egne regler og kilder, og ikke sjøfiskekart og soner fra Karmøy
 	await expect(page.locator("#legend-list")).toContainText("Fritt fiske");
 	await expect(page.locator("#legend-list")).toContainText("Sjøfiske fra land");
 	await expect(page.locator("#legend-list")).not.toContainText("Ukjent fiskerett");
+	// Forslagene uten kilde for fiske er oransje og har sin egen linje når sjøfiske er på
+	await expect(page.locator(".legend-forslag")).toHaveCount(0);
+	await page.locator("[data-sjo]").click();
+	await expect(page.locator(".sjo-marker")).toHaveCount(4);
+	await expect(page.locator(".sjo-marker.sjo-forslag")).toHaveCount(2);
+	await expect(page.locator(".legend-forslag")).toContainText("uten kilde for fiske (2)");
+	await expect(page.locator(".legend-sjo")).toContainText("(2)");
+	await page.locator("[data-sjo]").click();
 	// Bare Bokns data er hentet
 	const lastet = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => new URL(r.name).pathname));
 	expect(lastet).toContain("/kommuner/bokn.js");
@@ -379,9 +387,10 @@ test("Vindafjord viser sjøfiskeplassene med kilde og fredningssone, og Utsira h
 	await expect(page.locator(".sjo-marker")).toHaveCount(0);
 	await page.locator("#fiske-knapp").click();
 	await page.locator("[data-sjo]").click();
-	await expect(page.locator(".sjo-marker")).toHaveCount(17);
+	await expect(page.locator(".sjo-marker")).toHaveCount(18);
+	await expect(page.locator(".sjo-forslag")).toHaveCount(0);
 	// Otertong: kommunens plass, arter fra kilden og fredningssonen ved Svendsbøelva
-	await expect(page.locator("#legend-list")).toContainText("Plasser der en kilde nevner fiske (17)");
+	await expect(page.locator("#legend-list")).toContainText("Plasser der en kilde nevner fiske (18)");
 	await page.goto("/#sjo-401");
 	await page.reload();
 	const ark = page.locator("#sheet-content");

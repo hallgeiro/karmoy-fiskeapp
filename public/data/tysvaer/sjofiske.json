@@ -31,6 +31,37 @@
 			"lng": 5.46686,
 			"kilde": "Lokal turblogg",
 			"lenke": "https://bjarnesturblogg.blogspot.com/2022/09/liten-tur-til-straumane.html"
+		},
+		{
+			"id": "sjo-204",
+			"navn": "Skjoldastraumen",
+			"adkomst": "Friluftsområdet Notaflåt ligger i Skjoldastraumen og har sandstrand og toalett (Friluftsrådet Vest).",
+			"annet": "Bloggeren prøvde her i mars 2011 uten napp. Det trange sundet mellom Skjoldafjorden og fjorden utenfor.",
+			"lat": 59.42655,
+			"lng": 5.61945,
+			"kilde": "Lokal turblogg",
+			"lenke": "https://bjarnesturblogg.blogspot.com/2011/03/etter-sjrreten-i-fjordstrka-innafor.html"
+		},
+		{
+			"id": "sjo-205",
+			"navn": "Svebakken, Ålfjorden",
+			"adkomst": "Sti fra E39, der bloggeren parkerte, til Svebakken like sør for Grunnavågen.",
+			"annet": "Forsøkt i januar 2014 uten fangst. Østvendt mot Ålfjorden, ved grensa mot Sveio. Posisjonen er omtrentlig.",
+			"lat": 59.49648,
+			"lng": 5.45895,
+			"kilde": "Lokal turblogg",
+			"lenke": "https://bjarnesturblogg.blogspot.com/2014/01/til-svebakken.html"
+		},
+		{
+			"id": "sjo-206",
+			"navn": "Dragavika",
+			"forslag": true,
+			"adkomst": "Stor parkeringsplass, turvei og toalett.",
+			"annet": "Tilrettelagt friluftsområde med brygge, badestrand og grasslette. Rundt 25–45 m dypt 100–150 m ut mot sørvest og vest. Dybden er lest av Kartverkets dybdekurver og er grov.",
+			"lat": 59.4019,
+			"lng": 5.3872,
+			"kilde": "Friluftsrådet Vest",
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/dragavika"
 		}
 	]
 }
