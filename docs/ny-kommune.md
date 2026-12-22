@@ -159,6 +159,7 @@ Vannene står i `scripts/kommuner/<id>.mjs`:
 |---|---|---|
 | `GODKJENTE_VANN` | 43 vann med nummer, sone, punkt, arter og adkomst | Fra kommunens kilde, eller tom |
 | `FORBUDSVANN`, `STANDARD_ADVARSEL` | 15 forbudsvann med årsak | Fra kommunens kilde, eller tom |
+| `USIKRE_VANN` (valgfri) | Ingen | Vann der kildene er uklare eller uenige: `{ navn, punkt, merknad }`. De blir oransje («usikkert»), og `merknad` sier hva kildene sier |
 | `SAMME_VANN` (valgfri) | Doble navn i SSR som skal bort: `{ Vatlandsvatnet: "Vatnalandsvatnet" }` | Etter første kjøring |
 | `BESKRIVELSER` (valgfri) | Tekst fra kilden per vann | Bare det kilden sier |
 | `GBIF_ARTER` (i `hent-vann.mjs`) | Artene som hentes fra GBIF | Legg til arter som finnes der |
@@ -284,7 +285,7 @@ historikk og kommentarer.
 
 | Hvor | Hva | Hvorfor ikke i `kommune.js` |
 |---|---|---|
-| `scripts/kommuner/<id>.mjs` | `GODKJENTE_VANN`, `FORBUDSVANN`, `SAMME_VANN`, `BESKRIVELSER` | Store lister som bare importen trenger; appen skal ikke laste dem ned |
+| `scripts/kommuner/<id>.mjs` | `GODKJENTE_VANN`, `FORBUDSVANN`, `USIKRE_VANN`, `SAMME_VANN`, `BESKRIVELSER` | Store lister som bare importen trenger; appen skal ikke laste dem ned |
 | `scripts/hent-vann.mjs` | `STANDARD_ADVARSEL`, `GBIF_ARTER` | Felles for kommunene |
 | `scripts/regn-turforslag.mjs` | Lista over turforslag, med hjelpepunkter | Samme grunn |
 | `scripts/hent-sjofiske.py` | Adressen til PDF-en, farger og mål i kartet | Python, og skrevet for akkurat den PDF-en |
@@ -479,7 +480,7 @@ Slik ble Bokn lagt til. `<id>` er små bokstaver uten æøå (`tysvaer`), og st�
    soner). Fyll ut navn, kommunenummer, kartområde, startutsnitt, sentrum og `IMPORT_BOKS`. Uten
    kilde: `SONER = []`, `STANDARD_STATUS = "ukjent_grunneier"`, `SJØFISKE = false`,
    `STIKART_WMS = null`.
-3. **`scripts/kommuner/<id>.mjs`:** `GODKJENTE_VANN` og `FORBUDSVANN` fra kilden, eller tomme lister.
+3. **`scripts/kommuner/<id>.mjs`:** `GODKJENTE_VANN` og `FORBUDSVANN` fra kilden, eller tomme lister. Vann der kildene er uklare, legges i `USIKRE_VANN` (oransje).
 4. **Hent dataene:**
    `npm run vann:hent -- --kommune <id> --kilde ssr`, `npm run tur:hent -- --kommune <id>`,
    `npm run topp:hent -- --kommune <id>`. Les lista skriptet skriver ut over vann som ikke ble

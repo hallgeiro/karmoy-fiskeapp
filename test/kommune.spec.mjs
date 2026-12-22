@@ -189,13 +189,13 @@ describe("Haugesund", () => {
 	const seed = readFileSync(`${ROT}/data/haugesund/seed.sql`, "utf8");
 	const linje = (navn, ved = "") => seed.split("\n").find((l) => l.includes(`'${navn}'`) && l.includes(ved));
 
-	it("har de tre vannene kommunen og foreningen er enige om, og Vigdarvatnet, med fiskekort", () => {
-		for (const navn of ["Eivindsvatnet", "Løkavatnet"]) expect(linje(navn), navn).toContain("'fiskekort', 'Haugesundskortet'");
+	it("har de fire vannene i Haugesundskortet, og Vigdarvatnet, med fiskekort", () => {
+		for (const navn of ["Eivindsvatnet", "Løkavatnet", "Toskatjørn"]) expect(linje(navn), navn).toContain("'fiskekort', 'Haugesundskortet'");
 		// Gåsavatnet sør for Eivindsvatnet er med i kortet; Gåsavatnet ved Førland er det ikke
 		expect(linje("Gåsavatnet", "59.41046")).toContain("'fiskekort', 'Haugesundskortet'");
 		expect(linje("Gåsavatnet", "59.46359")).toContain("'ukjent_grunneier'");
 		expect(linje("Vigdarvatnet")).toContain("'fiskekort', 'Vigdarvassdraget'");
-		expect(seed.match(/, 'fiskekort', '/g).length).toBe(4);
+		expect(seed.match(/, 'fiskekort', '/g).length).toBe(5);
 	});
 
 	it("har forbud i drikkevannene, i Tornesvatnet og i Kvalavassdraget", () => {
@@ -204,9 +204,8 @@ describe("Haugesund", () => {
 		for (const navn of ["Arkavatnet", "Røyrvatnet", "Skeisvatnet", "Urdadalsvatnet"]) expect(linje(navn), navn).toContain("'forbud_annet'");
 	});
 
-	it("viser Toskatjørn som «kontakt grunneier», fordi kommunen kaller det privat og foreningen har det med i kortet", () => {
-		expect(linje("Toskatjørn")).toContain("'ukjent_grunneier'");
-		expect(linje("Toskatjørn")).toContain("Kildene er uenige");
+	it("sier at kommunen kaller Toskatjørn privat, selv om det er godkjent med kortet (eieren 2026-12-22)", () => {
+		expect(linje("Toskatjørn")).toContain("Kommunen skriver at Toskatjørn er et privat vann");
 	});
 
 	it("viser private vann og vann uten kilde som «kontakt grunneier», aldri som fritt fiske", () => {
@@ -225,6 +224,29 @@ describe("Sveio", () => {
 		for (const navn of ["Vigdarvatnet", "Stutatrævatnet", "Gulhaugavatnet", "Åsevatnet"]) expect(kort.some((l) => l.includes(`'${navn}'`)), navn).toBe(true);
 		expect(seed).not.toContain("'fritt'");
 		expect(seed).not.toMatch(/VALUES \('[^']+', '[^']*', 'forbud_/);
+	});
+});
+
+describe("Utsira", () => {
+	const seed = readFileSync(`${ROT}/data/utsira/seed.sql`, "utf8");
+
+	it("viser drikkevannet Laugarvatnet som usikkert (oransje), ikke som forbud eller fritt fiske", () => {
+		const linje = seed.split("\n").find((l) => l.includes("'Laugarvatnet'"));
+		expect(linje).toContain("'usikkert'");
+		expect(linje).toContain("oppstemt drikkevann");
+		expect(seed).not.toMatch(/VALUES \('[^']+', '[^']*', '(forbud_|fritt)/);
+	});
+});
+
+describe("usikre vann", () => {
+	it("finnes bare i kommunene som har USIKRE_VANN i vannlista, og har alltid en forklaring", async () => {
+		for (const k of KOMMUNER.filter((x) => x.klar)) {
+			const seed = readFileSync(`${ROT}/data/${k.id}/seed.sql`, "utf8");
+			const liste = await import(`../scripts/kommuner/${k.id}.mjs`);
+			const usikre = seed.split("\n").filter((l) => /VALUES \('[^']+', '[^']*', 'usikkert'/.test(l));
+			expect(usikre.length, k.navn).toBe((liste.USIKRE_VANN ?? []).length);
+			for (const u of liste.USIKRE_VANN ?? []) expect(u.merknad.length, u.navn).toBeGreaterThan(20);
+		}
 	});
 });
 

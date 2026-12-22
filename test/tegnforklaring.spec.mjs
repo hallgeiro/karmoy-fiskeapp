@@ -68,6 +68,15 @@ describe("tegnforklaringen", () => {
 	});
 });
 
+describe("tegnforklaringen i en kommune med usikre vann", () => {
+	it("viser den oransje raden «Usikkert» bare når kommunen har slike vann", () => {
+		expect(statusRader(false).map((r) => r.id)).not.toContain("usikkert");
+		const rader = statusRader(false, { harUsikkert: true });
+		expect(rader.map((r) => r.id)).toEqual(["fiskekort", "forbud", "usikkert", "ukjent"]);
+		expect(rader.find((r) => r.id === "usikkert").pin).toBe("pin-usikkert");
+	});
+});
+
 describe("tegnforklaringen i en kommune med fritt fiske", () => {
 	it("viser «Fritt fiske» og skjuler «Ukjent fiskerett» og sjøfiske når kommunen ikke har det", () => {
 		const rader = statusRader(false, { harFritt: true, harUkjent: false });

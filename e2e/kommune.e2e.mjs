@@ -186,7 +186,7 @@ async function åpneKommune(page, id, antallVann, sti = "/") {
 test("Haugesund viser Haugesundskortet, forbudene og private vann som «kontakt grunneier»", async ({ page }) => {
 	await åpneKommune(page, "haugesund", 50, "/#vann-s244637");
 	await expect(page.locator("#kommune-knapp")).toContainText("Haugesund");
-	await expect(page.locator(".vann-marker .pin-fiskekort")).toHaveCount(4);
+	await expect(page.locator(".vann-marker .pin-fiskekort")).toHaveCount(5);
 	await expect(page.locator(".vann-marker .pin-forbud")).toHaveCount(7);
 	await expect(page.locator(".vann-marker .pin-fritt")).toHaveCount(0);
 	// Eivindsvatnet: gratis felleskort fra jeger- og fiskerforeningen
@@ -199,10 +199,10 @@ test("Haugesund viser Haugesundskortet, forbudene og private vann som «kontakt 
 	await expect(page.locator("#sheet-content .badge-fiskekort")).toHaveText("✓ Fiskekort påbudt · Vigdarvassdraget");
 	await expect(page.locator("#sheet-content .grunneierlag")).toContainText("Vigdar Grunneigarlag");
 
-	// Toskatjørn: kildene er uenige, så appen sier «kontakt grunneier»
+	// Toskatjørn: godkjent med kortet (eieren 2026-12-22), og appen sier hva kommunen skriver
 	await page.locator('.vann-marker[title="Toskatjørn"]').dispatchEvent("click");
-	await expect(page.locator("#sheet-content .alert-ukjent")).toContainText("kontakt grunneier");
-	await expect(page.locator("#sheet-content")).toContainText("Kildene er uenige om dette vannet");
+	await expect(page.locator("#sheet-content .badge-fiskekort")).toHaveText("✓ Gratis fiskekort · Haugesundskortet");
+	await expect(page.locator("#sheet-content")).toContainText("Kommunen skriver at Toskatjørn er et privat vann");
 
 	// Privat vann: kontakt grunneier, med kildens ord
 	await page.locator('.vann-marker[title="Sandvatnet"]').dispatchEvent("click");
@@ -230,12 +230,14 @@ test("Sveio viser fiskeplassene i Vigdarvassdraget med priser fra Inatur", async
 	await expect(page.locator("#regler-content")).not.toContainText("Karmøy");
 });
 
-test("Utsira har to vann uten opplysninger om fiskerett, og turene på øya", async ({ page }) => {
+test("Utsira viser drikkevannet som usikkert (oransje), og turene på øya", async ({ page }) => {
 	await åpneKommune(page, "utsira", 2);
-	await expect(page.locator(".vann-marker .pin-ukjent")).toHaveCount(2);
+	await expect(page.locator(".vann-marker .pin-ukjent")).toHaveCount(1);
+	await expect(page.locator(".vann-marker .pin-usikkert")).toHaveCount(1);
+	await expect(page.locator("#legend")).toContainText("Usikkert");
 	await page.locator('.vann-marker[title="Laugarvatnet"]').dispatchEvent("click");
-	await expect(page.locator("#sheet-content .alert-ukjent")).toContainText("Spør Utsira kommune eller grunneier");
-	await expect(page.locator("#sheet-content")).toContainText("oppstemt drikkevann");
+	await expect(page.locator("#sheet-content .alert-usikkert")).toContainText("Usikkert – sjekk før du fisker");
+	await expect(page.locator("#sheet-content .alert-usikkert")).toContainText("oppstemt drikkevann");
 	await page.locator("#sheet .sheet-close").click();
 	await page.locator("#nav-regler").click();
 	await expect(page.locator("#regler-content")).toContainText("Ferskvannsfiske på Utsira");

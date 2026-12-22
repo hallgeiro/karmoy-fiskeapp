@@ -62,12 +62,9 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 - [ ] **Grunneierlag for Avaldsnes og kontaktinfo til grunneierlagene:** kildene oppgir det ikke.
       Legges i `public/kommuner/karmoy.js` hvis eieren skaffer det.
 - [ ] **Esri-nøklene utløper 15.12.2027** (flyfoto og ruter) og må fornyes før det. Se `public/nokler.js`.
-- [ ] **Toskatjørn i Haugesund:** kommunen kaller det privat (grunneiers tillatelse), mens jeger- og
-      fiskerforeningen har det med i det gratis Haugesundskortet. Appen viser «kontakt grunneier»
-      med begge kildene. Si fra hvis det skal vises som godkjent med kortet.
 - [ ] **Laugarvatnet på Utsira** er drikkevann ifølge kommunens naturmangfoldplan, men ingen kilde
-      sier at fiske er forbudt. Det står som «kontakt grunneier» med drikkevann i beskrivelsen. Et
-      spørsmål til Utsira kommune avklarer det.
+      sier at fiske er forbudt. Det er oransje («usikkert») i kartet. Et spørsmål til Utsira kommune
+      avklarer om det skal bli rødt.
 - [ ] **Sjøfiske på Utsira:** kommunen beskriver plasser (moloene i Nordvikvågen og Sørevågen,
       Spannanes, Helganes) uten koordinater. De står som tekst i «Regler & kort», ikke i kartet.
 - [ ] **Vigdarvassdraget:** grunneierlaget skriver 30 vann, oversikten viser 16. De andre står som

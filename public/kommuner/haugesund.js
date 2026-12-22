@@ -8,8 +8,8 @@
 // til Vigdarvassdraget, der Vigdar Grunneigarlag selger fiskekort på Inatur (lest samme dag).
 // Haugesund kommunes side «Tur og friluftsliv» har et avsnitt om fiske i ferskvann (sist endret
 // 21.08.2026, lest 2026-12-22): fangstrapport til HOJFF, drikkevannene, vasspest i Skeisvatnet, og at
-// Toskatjørn er privat. Der kildene er uenige (Toskatjørn), viser appen «kontakt grunneier». Vann
-// kildene ikke nevner, vises også som «kontakt grunneier».
+// Toskatjørn er privat. Foreningen har Toskatjørn med i kortet, og eieren har bestemt at det vises
+// som godkjent med kortet (2026-12-22). Vann kildene ikke nevner, vises som «kontakt grunneier».
 
 // ---------- Navn ----------
 
@@ -63,7 +63,7 @@ export const UTSALG = {
 	haugesundskortet: {
 		type: "nett",
 		navn: "Haugesundskortet på Inatur",
-		info: "Gratis fiskekort for Eivindsvatnet, Gåsavatnet og Løkavatnet. Fangstrapport sendes til Haugesund og Omegn Jeger- og Fiskerforening, post@hojff.no.",
+		info: "Gratis fiskekort for Eivindsvatnet, Gåsavatnet, Toskatjørn og Løkavatnet. Fangstrapport sendes til Haugesund og Omegn Jeger- og Fiskerforening, post@hojff.no.",
 		lenke: INATUR_HAUGESUNDSKORTET,
 	},
 	vigdar: {
@@ -102,7 +102,7 @@ export const TURLENKER = [{ navn: "Kommunen: Tur og friluftsliv", kort: "kommune
 
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
-	tekst: "Haugesund kommunes side om fiske i ferskvann, og Haugesund og Omegn Jeger- og Fiskerforening og Vigdar Grunneigarlag slik det står på Inatur (lest 22.12.2026). Vann de ikke nevner, og Toskatjørn, der kildene er uenige, vises som «kontakt grunneier». Kildene:",
+	tekst: "Haugesund kommunes side om fiske i ferskvann, og Haugesund og Omegn Jeger- og Fiskerforening og Vigdar Grunneigarlag slik det står på Inatur (lest 22.12.2026). Vann de ikke nevner, vises som «kontakt grunneier». Kildene:",
 	lenker: [
 		{ navn: "Haugesund kommune", lenke: KILDER.utPåTur },
 		{ navn: "Haugesundskortet", lenke: INATUR_HAUGESUNDSKORTET },
@@ -124,11 +124,11 @@ export const TEKST = {
 	reglerFiskekort: {
 		tittel: "Fiskekort i Haugesund",
 		avsnitt: [
-			"Det selges ikke fiskekort i Haugesund, men kommunen og Haugesund og Omegn Jeger- og Fiskerforening gir gratis tillatelse. Haugesundskortet bestilles på Inatur og gjelder Eivindsvatnet, Gåsavatnet og Løkavatnet. Du kan også kontakte miljøvernrådgiveren i kommunen.",
+			"Det selges ikke fiskekort i Haugesund, men kommunen og Haugesund og Omegn Jeger- og Fiskerforening gir gratis tillatelse. Haugesundskortet bestilles på Inatur og gjelder Eivindsvatnet, Gåsavatnet, Toskatjørn og Løkavatnet. Du kan også kontakte miljøvernrådgiveren i kommunen.",
 			"Uansett hvor du fisker, skal du levere fangstrapport til foreningen på post@hojff.no: hva du fikk, når, hvor mange, størrelse (vekt og lengde) og tilstand.",
 			"Med kortet er bare stang og håndsnøre tillatt, og det er forbudt å bruke levende fisk som agn. Gjedde og suter er satt ut ulovlig: slipp dem ikke ut igjen, og flytt dem aldri til andre vann. Slo og fiskeavfall graves ned eller tas med hjem.",
 			"Fiske er ikke tillatt i Stakkastadvatnet og Krokavatnet (drikkevannskilde og krisedrikkevannskilde) og i Tornesvatnet (vasspest). Kvalavassdraget (Arkavatnet, Røyrvatnet, Skeisvatnet og Urdadalsvatnet) er anadromt vassdrag og er for tiden ikke åpnet for fiske, og Skeisvatnet undersøkes for vasspest.",
-			"Toskatjørn er ifølge kommunen et privat vann der du må ha grunneiers tillatelse, selv om foreningen har det med i Haugesundskortet. Sandvatnet, Kallandsvatnet, Kvernavatnet, Langatjørna og Holmalivatnet er private og har grunneiernes egne ordninger. Vigdarvatnet hører til Vigdarvassdraget, der Vigdar Grunneigarlag selger fiskekort.",
+			"Kommunen kaller Toskatjørn et privat vann der du må ha grunneiers tillatelse; foreningen har det likevel med i Haugesundskortet, og appen viser det som godkjent med kortet. Sandvatnet, Kallandsvatnet, Kvernavatnet, Langatjørna og Holmalivatnet er private og har grunneiernes egne ordninger. Vigdarvatnet hører til Vigdarvassdraget, der Vigdar Grunneigarlag selger fiskekort.",
 		],
 		kildeNavn: `Haugesund kommune og ${HOJFF_PÅ_INATUR}`,
 		kildeLenke: KILDER.utPåTur,

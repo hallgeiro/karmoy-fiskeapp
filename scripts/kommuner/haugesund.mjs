@@ -23,8 +23,9 @@
 // Krokavatnet er drikkevannskilde og krisedrikkevannskilde, og Toskatjørn «er et privat vann, hvor du
 // må ha grunneiers tillatelse for å fiske».
 //
-// Kildene er uenige om Toskatjørn: HOJFF har det med i felleskortet, kommunen kaller det privat. Appen
-// viser det derfor som «kontakt grunneier», med begge kildene i beskrivelsen, og ikke som godkjent.
+// Kildene er uenige om Toskatjørn: HOJFF har det med i felleskortet, kommunen kaller det privat.
+// Eieren 2026-12-22: «Ta med godkjent med kortet». Vannet står derfor som godkjent med
+// Haugesundskortet, og beskrivelsen sier hva kommunen skriver.
 //
 // Ikke tatt med: det en privat turblogg skriver om Førlandsvatnet, Nesavatnet og Breiavatnet (avtale
 // med grunneier, etter en brosjyre fra 2013).
@@ -38,6 +39,12 @@ export const STATUS_KILDE = "Haugesund har ikke fiskekart; status fra Haugesunds
 export const GODKJENTE_VANN = [
 	{ navn: "Eivindsvatnet", sone: "Haugesundskortet", punkt: [59.41752, 5.30824], beskrivelse: `Ørret av varierende størrelse og god bestand av røye. Tre flytebrygger med tilrettelagt adkomst for bevegelseshemmede (${HOJFF}).` },
 	{ navn: "Gåsavatnet", sone: "Haugesundskortet", punkt: [59.41046, 5.31401], beskrivelse: `Ørret av middels god kvalitet (${HOJFF}).` },
+	{
+		navn: "Toskatjørn",
+		sone: "Haugesundskortet",
+		punkt: [59.4115, 5.34915],
+		beskrivelse: `Småfallen ørret og suter. Suter er en fremmed art som er satt ut: får du en, skal den ikke settes ut igjen (${HOJFF}). Kommunen skriver at Toskatjørn er et privat vann der du må ha grunneiers tillatelse (${KOMMUNEN}); foreningen har det likevel med i kortet.`,
+	},
 	{
 		navn: "Løkavatnet",
 		sone: "Haugesundskortet",
@@ -63,7 +70,6 @@ export const FORBUDSVANN = [
 const PRIVAT = `Privat vann med grunneiernes egne ordninger; ikke med i Haugesundskortet (${HOJFF}).`;
 /** Vannene kilden nevner som private. De står som «kontakt grunneier», med kildens ord som beskrivelse. */
 export const BESKRIVELSER = {
-	Toskatjørn: `Kildene er uenige om dette vannet. Kommunen skriver at Toskatjørn er et privat vann der du må ha grunneiers tillatelse for å fiske (${KOMMUNEN}). Jeger- og fiskerforeningen har det med i Haugesundskortet, med småfallen ørret og suter (${HOJFF}). Appen viser derfor «kontakt grunneier». Suter er en fremmed art: får du en, skal den ikke settes ut igjen.`,
 	Sandvatnet: PRIVAT,
 	Kallandsvatnet: PRIVAT,
 	Langatjørna: PRIVAT,

@@ -5,7 +5,7 @@
 // har to vann med navn på øya, og de vises som «kontakt grunneier». Kommunens side «Fisking» (lest
 // 2026-12-22) handler om sjøfiske: moloene i Nordvikvågen og Sørevågen, Spannanes og Helganes.
 // Kommunedelplanen for naturmangfold 2025–2033 (lest samme dag) kaller Laugarvatnet «oppstemt
-// drikkevann», men sier ikke noe om fiske der; det står som beskrivelse, ikke som forbud. Utsira er
+// drikkevann», men sier ikke noe om fiske der; vannet er oransje («usikkert»), ikke rødt. Utsira er
 // først og fremst lagt inn for turene og toppene.
 
 // ---------- Navn ----------
@@ -79,7 +79,7 @@ export const TURLENKER = [{ navn: "Utsira kommune", kort: "kommunens nettsted", 
 
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
-	tekst: "Appen har ikke funnet noen kilde for fiskekort eller forbud i ferskvann på Utsira (søkt 22.12.2026): kommunens side om fisking handler om sjøfiske. Vannene vises som «kontakt grunneier». Kildene:",
+	tekst: "Appen har ikke funnet noen kilde for fiskekort eller forbud i ferskvann på Utsira (søkt 22.12.2026): kommunens side om fisking handler om sjøfiske. Laugarvatnet vises som usikkert (drikkevann ifølge kommunens naturmangfoldplan) og Måkskitmyra som «kontakt grunneier». Kildene:",
 	lenker: [
 		{ navn: "Utsira kommune: Fisking", lenke: UTSIRA_FISKING },
 		{ navn: "Utsira kommune", lenke: UTSIRA_KOMMUNE },
@@ -98,8 +98,8 @@ export const TEKST = {
 	reglerFiskekort: {
 		tittel: "Ferskvannsfiske på Utsira",
 		avsnitt: [
-			"Appen har ikke funnet noen kilde som beskriver ferskvannsfiske eller fiskekort på Utsira. Kartverket har navn på to vann på øya, Laugarvatnet og Måkskitmyra, og de står i kartet uten opplysninger om fiskerett.",
-			"Spør Utsira kommune eller grunneier før du fisker i ferskvann. Laugarvatnet er oppstemt drikkevann.",
+			"Appen har ikke funnet noen kilde som beskriver ferskvannsfiske eller fiskekort på Utsira. Kartverket har navn på to vann på øya, Laugarvatnet og Måkskitmyra.",
+			"Laugarvatnet er oppstemt drikkevann og er oransje i kartet: ingen kilde sier om det er lov å fiske der. Spør Utsira kommune eller grunneier før du fisker i ferskvann.",
 			"Kommunen skriver om sjøfiske: fra de ytterste moloene i Nordvikvågen og Sørevågen kan du få sei, lyr og torsk, og om sommeren av og til makrell. Det er også fiskeplasser i Vestremarka og sørvest på øya, på Spannanes og Helganes; fiskeplassen er skiltet fra Øygarden i Vikingløypa. Appen har ikke disse plassene i kartet ennå.",
 		],
 		kildeNavn: "Utsira kommune: Fisking, lest 22.12.2026",
@@ -107,6 +107,6 @@ export const TEKST = {
 	},
 	reglerFiskekortFot: "Turene og toppene på øya finner du under «Turer».",
 	smittevern: null,
-	andreVann: "Gule/grå vann har appen ingen opplysninger om. Fiskeretten tilhører grunneier – spør om lov før du fisker.",
+	andreVann: "Oransje vann er usikre: les hva kildene sier, og spør først. Gule/grå vann har appen ingen opplysninger om. Fiskeretten tilhører grunneier – spør om lov før du fisker.",
 	merkSoneEksempel: null,
 };

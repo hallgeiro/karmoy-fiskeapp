@@ -60,9 +60,11 @@ Etne (derfor ikke en full oppsummering, og ingenting er flyttet til arkivet her)
 - **Kildene:** Inatur-sidene til HOJFF (Haugesundskortet) og Vigdar Grunneigarlag, med
   grunneierlagets oversiktskart, og Sveio JFNF på njff.no. Alle åpnet og lest 2026-12-22.
   Eieren åpnet kommunenes nettsider underveis: Haugesund kommunes avsnitt «Fiske i ferskvann», Sveio
-  kommunes «Fiskeforvaltning» og Utsira kommunes «Fisking» og naturmangfoldplan er også lest. Der
-  kommunen og foreningen er uenige (Toskatjørn), viser appen «kontakt grunneier»; se
-  `plans/README.md` under «Venter på eieren».
+  kommunes «Fiskeforvaltning» og Utsira kommunes «Fisking» og naturmangfoldplan er også lest. Eieren
+  bestemte 2026-12-22: Toskatjørn vises som godkjent med Haugesundskortet (kommunen kaller det
+  privat, og det står i beskrivelsen), og Laugarvatnet på Utsira er oransje.
+- **Ny felles status `usikkert` (oransje, «?»)** for vann der kildene er uklare: legg vannet i
+  `USIKRE_VANN` i `scripts/kommuner/<id>.mjs` med `merknad`, og kjør importen. Gjelder alle kommuner.
 - **Testet lokalt:** vitest, Playwright (mobil lys og bred mørk; nye tester for de tre kommunene i
   `e2e/kommune.e2e.mjs`), og skjermbilder på 390 px og 1280 px i lyst tema mot `npm run dev`.
   **Ikke testet:** telefon, 3D for de tre kommunene. **Ikke bekreftet av eieren:** noe av dette.

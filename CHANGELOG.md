@@ -8,22 +8,27 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   **Haugesund, Sveio og Utsira** kan nå velges i kommunevalget.
 
   **Haugesund** (50 vann): Haugesundskortet er et gratis fiskekort fra Haugesund og Omegn Jeger- og
-  Fiskerforening for Eivindsvatnet, Gåsavatnet og Løkavatnet, og bestilles på Inatur. Kommunen ber
+  Fiskerforening for Eivindsvatnet, Gåsavatnet, Toskatjørn og Løkavatnet, og bestilles på Inatur. Kommunen ber
   om fangstrapport til foreningen uansett hvor du fisker. Stakkastadvatnet og Krokavatnet
   (drikkevann), Tornesvatnet (vasspest) og de fire vannene i Kvalavassdraget er røde: der er det
-  ikke lov å fiske. Vigdarvatnet har fiskekort fra Vigdar Grunneigarlag. Toskatjørn står som
-  «kontakt grunneier», fordi kommunen kaller det privat mens foreningen har det med i kortet. Det
-  samme gjør vann foreningen kaller private, og vann ingen kilde nevner.
+  ikke lov å fiske. Vigdarvatnet har fiskekort fra Vigdar Grunneigarlag. Kommunen kaller
+  Toskatjørn privat, mens foreningen har det med i kortet: appen viser det som godkjent med kortet
+  og sier hva kommunen skriver. Vann foreningen kaller private, og vann ingen kilde nevner, står som
+  «kontakt grunneier».
 
   **Sveio** (200 vann): de 16 fiskeplassene i Vigdar Grunneigarlags oversikt over Vigdarvassdraget
   er grønne, med lenke til fiskekortet på Inatur og prisene som sto der 22.12.2026. Fisk over 500 g
   skal settes tilbake. Medlemmer av Sveio Jakt, Fiske og Naturvern Forening fisker gratis i
   Vigdarvatnet. De andre vannene står som «kontakt grunneier».
 
-  **Utsira** (2 vann): appen har ikke funnet noen kilde for ferskvannsfiske på øya, så de to vannene
-  Kartverket har navn på, står uten opplysninger om fiskerett. Laugarvatnet er drikkevann ifølge
-  kommunen. «Regler & kort» gjengir det kommunen skriver om sjøfiske fra moloene og på Spannanes.
+  **Utsira** (2 vann): appen har ikke funnet noen kilde for ferskvannsfiske på øya, så Måkskitmyra
+  står uten opplysninger om fiskerett. Laugarvatnet er drikkevann ifølge kommunen og er oransje. «Regler & kort» gjengir det kommunen skriver om sjøfiske fra moloene og på Spannanes.
   Turene og toppene er med.
+
+  **Ny farge: oransje for usikre vann.** Et oransje vann med «?» betyr at kildene er uklare eller
+  uenige. Trykk på vannet for å lese hva de sier, og spør før du fisker. Først ute er Laugarvatnet på
+  Utsira: det er drikkevann, men ingen kilde sier om det er lov å fiske der. Fargen står i
+  tegnforklaringen bare i kommuner som har slike vann.
 
   Alle tre har merkede turer fra Kartverkets turrutebase og topper fra Kartverket. Ingen av dem har
   sjøfiskeplasser i kartet eller turforslag ennå. Navn og telefonnummer til privatpersoner vises ikke.

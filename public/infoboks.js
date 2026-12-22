@@ -74,6 +74,10 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 	else if (v.status === "fritt")
 		status = `<div class="alert alert-fritt"><span class="icon" aria-hidden="true">✓</span><div><strong>${esc(TEKST.frittTittel)}</strong>
 			${esc(TEKST.frittTekst)}</div></div>`;
+	else if (v.status === "usikkert")
+		status = `<div class="alert alert-usikkert"><span class="icon" aria-hidden="true">?</span><div><strong>${esc(s.forklaring)}</strong>
+			${esc(v.advarsel)}</div></div>
+			<div class="alert alert-info"><span class="icon" aria-hidden="true">ℹ</span><div>${BARN_INFO}</div></div>`;
 	else if (egen) {
 		const e = egen;
 		status = `<div class="egen-merking">
