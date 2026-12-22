@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.529):
+- **2026.12.22** (v1.0.537):
   3D viser nå vannene fra appens egen database på telefonen, akkurat som kartet. Har du selv merket et
   vann som del av en fiskekortsone, ser du det også i 3D: prikken er hvit med stiplet grønn kant (ikke
   grønn som kommunens fiskekortvann), og under navnet står «Din egen merking: … – ikke bekreftet av
