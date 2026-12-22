@@ -94,22 +94,17 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 ## Fra gjennomgangen av hele appen
 
 Det som er gjort, med versjoner, står i [gjennomgang.md](gjennomgang.md). Dette gjenstår, og kan vente.
-S5, B7, F7, T4 og F4 er under arbeid i en annen tråd 2026-12-22 (sesjonsnotatet); sjekk GitHub før du
-starter på dem.
+S5, B7, F7, T4 og F4 er gjort (se gjennomgang.md).
 
 **Sikkerhet og server**
 - [ ] **B2.** Adressen til overføringen i «Flytt til ny telefon» er ett SHA-256 av koden. Lag den med
       PBKDF2, som nøkkelen.
 - [ ] **B5.** `artsmeldinger` slettes aldri, og `/api/turer` sender alle linjene i ett svar.
 - [ ] **B6.** Minst fire kall til serveren ved oppstart; tellingen kjører fire databasesetninger.
-- [ ] **B7.** `VARSELTYPER`, `RETTINGSFELT` og artslistene står tre steder.
 - [ ] **S3.** `worker/index.js` (716 linjer) kan deles etter område.
 
 **Appen**
-- [ ] **F4.** 3D leser vannene fra `seed.sql`, ikke fra databasen, så den ser ikke egne soner.
-      En funksjonsendring, ikke bare opprydding.
 - [ ] **F6.** Tilgjengelighet: `aria-live` på hele infoboksen, lite fokusflytting, nettleserens dialoger.
-- [ ] **F7.** Delte turer vises ikke uten nett.
 - [ ] **F8.** Oppstarten gjør flere ting etter hverandre som kunne gått samtidig. Databasen startes
       tidligere siden v1.0.510; resten er ikke sett på.
 - [ ] **S2.** Kartet og 3D har hver sin tegning av turer, topper, gåtur og ringer (Leaflet og
@@ -118,11 +113,8 @@ starter på dem.
       (tabellen må bygges på nytt).
 
 **Tester og drift**
-- [ ] **S5.** `typescript` og `vite` brukes ikke direkte, og `npm audit` melder tre alvorlige i
-      `wrangler`/`miniflare` (bare utviklingsverktøy). Ligger i pull request 162.
 - [ ] **S6.** Minst 100 gamle grener på GitHub.
 - [ ] **T3.** Worker-testene kjører mot en etterligning av D1 (ekte SQLite), ikke Miniflare.
-- [ ] **T4.** Ingen automatisk sjekk etter publisering.
 - [ ] **T5.** Leaflet og JSZip i `public/vendor/` mangler versjonsfil og `vendor:`-skript.
 - [ ] `public/vendor/sqlite/index.mjs` er ikke minifisert (657 kB, 180 kB komprimert). Minifisert
       sparer den ca. 90 kB første gang appen åpnes. Krever esbuild i `npm run vendor:sqlite`.

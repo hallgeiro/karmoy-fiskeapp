@@ -38,14 +38,10 @@ import { svarOverføring } from "./overforing.js";
 import { oppgraderSkjema } from "./skjema.js";
 import { svarVær } from "./vaer.js";
 import { SERVER_TUR_OMRÅDE } from "../public/kommune.js";
+import { LOVLIGE_ARTER, RETTINGSFELT, VARSELTYPER } from "../public/lister.js";
 
 // ---------- Grenser ----------
 
-/** Artene som kan meldes: samme navn som i loggskjemaet (logg.js og SJØ_ARTER i sjofiske.js). */
-export const LOVLIGE_ARTER = [
-	"Ørret", "Røye", "Gjedde", "Abbor", "Sjøørret", "Laks", "Ål", "Karpe",
-	"Lyr", "Sei", "Leppefisk", "Flyndre", "Torsk", "Makrell", "Steinbit", "Horngjel",
-];
 /**
  * Ferskvann har Kartverket-id «s123» eller kommunens «k3-almannamyr» (seed.sql), sjøfiskeplassene
  * «sjo-12» (sjofiske.json).
@@ -67,20 +63,7 @@ const FEILKILDE = /^[a-z0-9-]{0,40}$/;
 /** Tellingene beholdes så mange dager. */
 const TELLING_DAGER = 400;
 const STATISTIKK_DAGER = 30;
-/** Hva en retting kan gjelde (samme liste i public/deling.js, RETTINGSFELT). */
-export const RETTINGSFELT = ["navn", "arter", "adkomst", "sone", "annet"];
 const MAKS_RETTING = 500;
-/**
- * Varsler om forhold: faste valg uten fritekst, vist med en gang (eieren 2026-12-21) og borte etter
- * `dager`. Samme liste i public/deling.js (VARSELTYPER).
- */
-export const VARSELTYPER = {
-	is: { navn: "Is på vannet", dager: 7 },
-	vannstand: { navn: "Høy vannstand", dager: 3 },
-	sti: { navn: "Stengt eller vanskelig sti", dager: 3 },
-	parkering: { navn: "Full parkering", dager: 1 },
-	hinder: { navn: "Annet hinder på veien", dager: 3 },
-};
 /** Fangstrapportene viser så mange dager tilbake. */
 const RAPPORT_DAGER = 7;
 /** Mellomlagring for /api/naa (sekunder): ferske varsler betyr mer enn få kall. */
@@ -163,7 +146,7 @@ function sjekkSted(kropp) {
 export function sjekkRetting(kropp) {
 	const { sted, stedsnavn } = sjekkSted(kropp);
 	const felt = String(kropp?.felt ?? "");
-	if (!RETTINGSFELT.includes(felt)) throw new Ugyldig("Ukjent felt.");
+	if (!Object.hasOwn(RETTINGSFELT, felt)) throw new Ugyldig("Ukjent felt.");
 	return { sted, stedsnavn, felt, tekst: renTekst(kropp?.tekst, MAKS_RETTING) };
 }
 

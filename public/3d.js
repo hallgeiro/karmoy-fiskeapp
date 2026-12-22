@@ -4,16 +4,18 @@
 // Plan og valg: plans/3d-visning.md.
 // Sida er delt i flere filer: 3d-felles.js (tilstand og konstanter), 3d-himmel.js (sol og vær),
 // 3d-fliser.js (kartbildene), 3d-ringer.js, 3d-fly.js (veien og kameraet) og 3d-turer.js.
-import { $, fargeFor, FART, FLY_TIL_MS, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, MELDING_MS, NABO_MAKS, NABO_MIN_ZOOM, NABO_RADIUS_M, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, PANEL_SAMMEN_NØKKEL, statusFarge, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
+import { $, fargeFor, kantFor, prikkStil, FART, FLY_TIL_MS, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, MELDING_MS, NABO_MAKS, NABO_MIN_ZOOM, NABO_RADIUS_M, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, PANEL_SAMMEN_NØKKEL, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
 import { hentFlyfoto, hentNattlys, hentTerreng } from "/3d-fliser.js";
 import { flyr, flyrVeien, lesFart, RUTE_FARGE_3D, RUTE_KANT_3D_OPASITET, ruteFraAdressen, startFly, startTid, startVeiFly, stoppFly, stoppTid, stoppVeiFly, tidRaf, vei, veiFra, velgFart, visVeien, visVeiValg } from "/3d-fly.js";
 import { hentVær, oppdaterSol, REGN_LAG, settNå, snuVindpil } from "/3d-himmel.js";
 import { værTekst } from "/3d-lys.js";
 import { ringerFor, ringerFor3d, visRinger3d } from "/3d-ringer.js";
 import { visForslag3d, visGåtur3d, visTopper3d, visTurer3d } from "/3d-turer.js";
+import { lastVann, statusTekst, vannSomGeojson } from "/3d-vann.js";
+import { klar, query } from "/db.js";
 import { tell } from "/deling.js";
 import { kobleFeilfanger } from "/feilfanger.js";
-import { esc, KARMØY_OMRÅDE, målAv, STATUS, visDato } from "/felles.js";
+import { esc, KARMØY_OMRÅDE, målAv, visDato } from "/felles.js";
 import { gåturFraAdresse } from "/gatur.js";
 import { APP_NAVN } from "/kommune.js";
 import { avstandM, RUTE_KANT } from "/rute.js";
@@ -30,6 +32,9 @@ kobleFeilfanger({ vis: visMelding, tell });
 /** Høyere oppløsning gir lite synlig forskjell, men flere piksler per bilde og mer hakking. */
 const MAKS_PIKSELTETTHET = 1.5;
 
+/** Så lenge venter 3D på databasen med vannene før kartet vises uten dem. */
+const DATABASE_TIDSFRIST_MS = 8000;
+
 const KILDE_FLYFOTO = 'Flyfoto: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Vantor, Earthstar Geographics, GIS User Community';
 const KILDE_NATTLYS =
 	'Nattlys: <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a>, VIIRS Night Lights 2016 (Suomi NPP); lysprikkene er simulert ut fra den';
@@ -38,35 +43,6 @@ const KILDE_TERRENG =
 	'<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen m.fl.</a>), ' +
 	'her <a href="https://www.kartverket.no/" target="_blank" rel="noopener">© Kartverket</a> 10 m terrengmodell (CC BY 4.0)';
 
-// ---------- Vann fra seed.sql ----------
-// Bare de første kolonnene trengs: id, navn, status, sone, lat, lng. seed.sql lages av
-// scripts/hent-vann.mjs med én INSERT per linje i fast kolonnerekkefølge.
-const INSERT_MØNSTER = /VALUES \('([^']+)', '((?:[^']|'')*)', '([a-z_]+)', (?:NULL|'(?:[^']|'')*'), (-?[\d.]+), (-?[\d.]+),/;
-
-/** Leser id, navn, status og punkt for alle vann fra INSERT-linjene i seed.sql. */
-function lesVann(sql) {
-	const vann = [];
-	for (const linje of sql.split("\n")) {
-		const m = INSERT_MØNSTER.exec(linje);
-		if (!m) continue;
-		vann.push({ id: m[1], navn: m[2].replaceAll("''", "'"), status: m[3], lat: Number(m[4]), lng: Number(m[5]) });
-	}
-	return vann;
-}
-
-const vannSomGeojson = (vann) => ({
-	type: "FeatureCollection",
-	features: vann.map((v) => ({
-		type: "Feature",
-		geometry: { type: "Point", coordinates: [v.lng, v.lat] },
-		properties: { id: v.id, navn: v.navn, farge: statusFarge(v.status) },
-	})),
-});
-
-
-
-
-
 // ---------- Tilstand ----------
 let naboMarkører = [];
 
@@ -74,7 +50,7 @@ let naboMarkører = [];
 function lagMarkørElement(v) {
 	const el = document.createElement("div");
 	el.className = "markør3d";
-	el.innerHTML = `<span class="navn">${esc(v.navn)}</span><span class="stang"></span><span class="fot" style="background:${esc(fargeFor(v))}"></span>`;
+	el.innerHTML = `<span class="navn">${esc(v.navn)}</span><span class="stang"></span><span class="fot${v.egen ? " egen" : ""}" style="${esc(prikkStil(v))}"></span>`;
 	return el;
 }
 
@@ -98,7 +74,7 @@ function visNaboer(v) {
 		el.type = "button";
 		el.className = "nabo3d";
 		el.setAttribute("aria-label", `Gå til ${n.navn}`);
-		el.innerHTML = `<span class="status-prikk" style="background:${esc(fargeFor(n))}"></span>${esc(n.navn)}`;
+		el.innerHTML = `<span class="status-prikk${n.egen ? " egen" : ""}" style="${esc(prikkStil(n))}"></span>${esc(n.navn)}`;
 		el.addEventListener("click", (e) => {
 			e.stopPropagation();
 			velgVann(n.id);
@@ -120,7 +96,6 @@ let fangstMarkører = [];
 /** Henter fangstene fra den lokale databasen. Går det ikke (f.eks. ingen lagring), vises ingen. */
 async function hentFangster() {
 	try {
-		const { query } = await import("/db.js");
 		fangster = await query("SELECT id, vann_id, vann_navn, dato, art, vekt_gram, lengde_cm, lat, lng FROM fangster ORDER BY dato DESC");
 	} catch {
 		fangster = [];
@@ -163,8 +138,7 @@ function visFangster(v) {
 function visValgt(v) {
 	tilstand.valgt = v;
 	$("#vann-navn").textContent = v ? v.navn : "Se i 3D";
-	const statusTekst = (x) => (x.sjø ? `Sjøfiskeplass nr. ${x.nr} – gratis fra land` : (STATUS[x.status] ?? STATUS.ukjent_grunneier).forklaring);
-	$("#vann-status").innerHTML = v ? `<span class="status-prikk" style="background:${esc(fargeFor(v))}"></span>${esc(statusTekst(v))}` : "Trykk på et vann";
+	$("#vann-status").innerHTML = v ? `<span class="status-prikk${v.egen ? " egen" : ""}" style="${esc(prikkStil(v))}"></span>${esc(statusTekst(v))}` : "Trykk på et vann";
 	document.title = v ? `${v.navn} i 3D – ${APP_NAVN}` : `Se i 3D – ${APP_NAVN}`;
 	// Tilbake til kartet med samme vann åpent (app.js åpner #vann-<id>)
 	$("#tilbake").href = !v ? "/" : v.sjø ? `/#${encodeURIComponent(v.id)}` : `/#vann-${encodeURIComponent(v.id)}`;
@@ -214,7 +188,7 @@ function lagStil(vann) {
 				maxzoom: NATTLYS_MAKS_ZOOM,
 				attribution: KILDE_NATTLYS,
 			},
-			vann: { type: "geojson", data: vannSomGeojson(vann) },
+			vann: { type: "geojson", data: vannSomGeojson(vann, fargeFor, kantFor) },
 			rute: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Rute: Esri" },
 			turer: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Turstier: © Kartverket (Turrutebasen)" },
 			topper: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Topper: © Kartverket (stedsnavn, høydedata)" },
@@ -261,7 +235,7 @@ function lagStil(vann) {
 				paint: {
 					"circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 9],
 					"circle-color": ["get", "farge"],
-					"circle-stroke-color": "#ffffff",
+					"circle-stroke-color": ["get", "kant"],
 					"circle-stroke-width": 2,
 					"circle-pitch-alignment": "map",
 				},
@@ -438,7 +412,7 @@ function koble() {
 	// Statusfargene er ulike i lys og mørk modus
 	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
 		if (!tilstand.stilKlar) return;
-		tilstand.kart.getSource("vann").setData(vannSomGeojson(tilstand.alleVann));
+		tilstand.kart.getSource("vann").setData(vannSomGeojson(tilstand.alleVann, fargeFor, kantFor));
 		visValgt(tilstand.valgt);
 	});
 }
@@ -448,11 +422,12 @@ async function start() {
 	settNå();
 	if (!navigator.onLine) visMelding("3D-visningen krever nett. Det vanlige kartet virker uten nett.");
 	try {
-		const svar = await fetch("/data/seed.sql");
-		if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
-		tilstand.alleVann = lesVann(await svar.text());
+		// Venter på at databasen er klar (den avviser ved feil), men aldri lenger enn fristen: kartet
+		// skal komme opp også uten vannene
+		await Promise.race([klar, new Promise((_løs, avvis) => setTimeout(() => avvis(new Error("databasen svarer ikke")), DATABASE_TIDSFRIST_MS))]);
+		tilstand.alleVann = await lastVann(query);
 	} catch {
-		visMelding("Fant ikke listen over vann. Sjekk nettet og prøv igjen.");
+		visMelding("Fant ikke listen over vann. Last siden på nytt, eller åpne det vanlige kartet først.");
 	}
 	const søk = new URLSearchParams(location.search);
 	const id = søk.get("vann");

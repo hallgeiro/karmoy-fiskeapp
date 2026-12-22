@@ -42,6 +42,18 @@ hva som er gjort; det som gjenstår, står i [README.md](README.md). Bokstavene 
 - [x] **D1. Sesjonsnotatet kortet ned** (v1.0.506): 1 058 → rundt 130 linjer. De to nyeste
       oppsummeringene står igjen; resten ligger uendret i `docs/arkiv/sesjonsnotat-2026-12.md`.
 
+- [x] **S5. Utviklingsverktøyene oppdatert** (v1.0.537): `wrangler` 4.176 (`npm audit` melder ingen
+      sårbarheter), `typescript` fjernet. `vite` står igjen fordi vitest krever den.
+- [x] **B7. Felles lister ett sted** (v1.0.537): artene, varseltypene og rettingsfeltene står bare i
+      `public/lister.js`, som appen, godkjenningssiden og Workeren leser. `test/lister.spec.mjs` feiler
+      hvis en av listene skrives inn et annet sted igjen.
+- [x] **F7. Delte turer uten nett** (v1.0.537): siste svar fra `/api/turer` lagres i nettleserens
+      hurtiglager (`delte-turer-v1`, beholdes av `sw.js` ved oppdatering) og vises når nettet mangler.
+- [x] **T4. Automatisk sjekk etter publisering** (v1.0.537): `.github/workflows/etter-publisering.yml` og
+      `scripts/sjekk-publisert.mjs`. Sjekken «Publisert og svarer» venter på den nye versjonen og spør
+      forsiden, serveren, godkjenningssiden, en adresse som ikke finnes og et kartbilde.
+- [x] **F4. 3D leser vannene fra databasen** (v1.0.537): `public/3d-vann.js`. 3D viser egne soner med
+      hvit prikk og stiplet grønn kant, og teksten «Din egen merking: … – ikke bekreftet av kommunen».
 - [x] **D2. DESIGN.md har alle filene** (v1.0.473 og v1.0.517): arkitekturoversikten nevner nå også
       delene av Workeren, `404.html` og `_headers`, og avsnittet «Fjernet» sier ikke lenger at
       D1-databasen kan slettes.

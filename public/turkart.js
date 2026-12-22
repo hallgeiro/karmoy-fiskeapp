@@ -2,7 +2,7 @@
 // delt. Tekstene og dataene ligger i turer.js, delingen i deling.js og «Lag egen tur» i egentur.js.
 // Flyttet ut av app.js (gjennomgangen 2026-12-21), uten endring i hva som skjer.
 import { query, run } from "/db.js";
-import { erEier, hentFellesTurer, meldTur, slettDeltTur, tell } from "/deling.js";
+import { erEier, hentFellesTurer, lagredeFellesTurer, meldTur, slettDeltTur, tell } from "/deling.js";
 import { esc, visDato } from "/felles.js";
 import { gåturTilAdresse } from "/gatur.js";
 import { merkEndret } from "/logg.js";
@@ -80,8 +80,9 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 	let valgtTur = null;
 	/** Radene i egne_turer, med `punkter` og `linje` lest fra JSON. */
 	let egneTurer = [];
-	/** Godkjente turer fra brukerne (deling.js); tom uten nett. */
+	/** Godkjente turer fra brukerne (deling.js); uten nett er det kopien fra forrige gang. */
 	let fellesTurer = [];
+	let fellesTurerLest = false;
 
 	/**
 	 * Tegner linjene ([lng, lat]) til den valgte turen; uten linjer er kartet fritt for turer. Med
@@ -119,6 +120,9 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		turData ??= await lastTurer();
 		turforslag ??= await lastTurforslag();
 		await lastEgneTurer();
+		// Første gang vises kopien på enheten med en gang, så lista er hel også uten nett
+		if (!fellesTurerLest) fellesTurer = await lagredeFellesTurer();
+		fellesTurerLest = true;
 		$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer());
 		// Turene fra brukerne kommer fra nettet; lista tegnes på nytt når de er hentet
 		const nye = await hentFellesTurer();

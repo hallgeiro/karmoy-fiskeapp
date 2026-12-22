@@ -53,6 +53,7 @@ Nettleser – kartet (index.html)
 ├── arter.js               Fisketegningene (inline SVG) og animasjonene deres
 ├── felles.js, nokler.js   Det kartet og 3D deler (esc, statusnavn, kartområdet); offentlige nøkler (Esri)
 ├── sidezoom.js            Hindrer at hele siden zoomes med to fingre i Safari
+├── lister.js              Artene som kan logges og deles, varseltypene og rettingsfeltene: ett sted for appen, godkjenningssiden og worker/
 ├── feilfanger.js          Feil ingen kode tok seg av: melding til brukeren og anonym telling (også i 3D)
 ├── db-start.js            Starter db-worker.js med en gang siden lastes (før modulene); db.js tar over
 ├── db.js  ──postMessage──▶ db-worker.js
@@ -65,6 +66,7 @@ Nettleser – kartet (index.html)
 Nettleser – 3D (3d.html, krever nett)
 ├── 3d.js                  Oppstart, MapLibre-kartet og stilen, valgt vann og dine fangster
 ├── 3d-felles.js           Tilstanden delene deler (`tilstand`), felles konstanter, meldingen øverst
+├── 3d-vann.js             Vannene fra databasen på enheten, med brukerens egne soner (rene funksjoner)
 ├── 3d-himmel.js           Sol, himmel, skygger, vær og regn for klokkeslettet i panelet
 ├── 3d-fliser.js           Protokollene for nattlys, flyfoto og høyder
 ├── 3d-ringer.js           Ringer, fiskevak, solglitter og måker
