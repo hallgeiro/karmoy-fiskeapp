@@ -4,8 +4,8 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.681):
-  **Ryddigere utseende, første del** (eieren 2026-12-22: «Ta alle i rekkefølge»).
+- **2026.12.23** (v1.0.686):
+  **Ryddigere utseende: 13 forbedringer** (eieren 2026-12-22: «Ta alle i rekkefølge»).
   Når du åpner et vann, står statusen («Godkjent fiskevann · Sone …», «Fritt fiske», «Usikkert» eller
   «Ikke i fiskekartet») som en merkelapp rett under navnet, ikke halvannen skjerm ned. Forklaringen og
   kjøp av fiskekort står der de sto.
@@ -29,16 +29,26 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   Det som åpnes med et trykk («Meld forhold her», «Meld feil eller mangel her», «Vis detaljer», «Slik
   bruker du Fisketider», «Bli med på topplisten» og artsmenyen), har samme tegnede vinkel som vannlista,
-  ikke nettleserens trekant. Ikke prøvd på en ekte telefon.
+  ikke nettleserens trekant.
 
-- **2026.12.22** (v1.0.679):
-  **Velg en topp fra en liste.** Trykk på turknappen og «Velg topp fra liste»: da får du de navngitte
-  toppene i kommunen med høyde, i nedtrekk som står lukket. Øverst står «Topper med tur»: toppene der
-  appen har en tur som går dit (et turforslag, eller en av turene fra Vindafjord kommune). På Karmøy er
-  resten delt i Vest, Øst, Nord og Fastlandet, og i de andre kommunene etter høyde, med de høyeste
-  først. Du kan søke på navn. Trykk på en topp for å se den i kartet; har appen en tur dit, står den
-  øverst i infoboksen under «Tur hit». Lukker du toppen, kommer du tilbake til lista. Merkede ruter fra
-  Kartverket regnes ikke som tur til en topp, for de har ikke noe oppgitt mål.
+  Fiskepanelet (fiskeknappen i kartet) er et ark nedenfra med håndtak og lukkekryss, som de andre
+  panelene. «Marker vann jeg har fisket i» og «Vis mine fangstpunkt» har samme avkrysning som radene over.
+
+  Knapper og overskrifter har tegnede strekikoner i stedet for emoji, som ser ulike ut fra telefon til
+  telefon: «Finn kommunen der jeg er», «Bruk min posisjon», «Sett mål», rediger og slett i loggen,
+  backup-knappene, overskriftene i «Regler & kort», fangstpunktene i kartet og tittelen. Merkene i Min
+  logg, årsoppsummeringen og varslene om forhold har fortsatt emoji.
+
+  Fisketider, detaljer: klokkeslettene står i vanlig skrift med like brede tall, ikke i
+  skrivemaskinskrift, og timetallene under tidslinjene er mørkere og litt større.
+
+  En tom logg viser «Ingen fangster ennå» i stedet for fire nuller og en tom graf.
+
+  «Regler & kort»: hver fiskekortsone er en gruppe du åpner, så de samme butikkene ikke står etter
+  hverandre for hver sone.
+
+  På bred skjerm er teksten i Fisketider holdt på en linjelengde som er grei å lese; figurene bruker
+  fortsatt hele bredden. Ikke prøvd på en ekte telefon.
 
 - **2026.12.22** (v1.0.681):
   **Blått vann i flyfotoet og i 3D.** Sjø og innsjøer var nesten svarte i flyfotoet. Nå får de farge:
@@ -48,6 +58,15 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   på av appen der Kartverkets kart har vann, og er ikke en del av flyfotoet; det står også under
   «© Kilder». Bølgene står stille: bølger som beveger seg, ville kostet mye batteri og gitt hakking
   på telefon.
+
+- **2026.12.22** (v1.0.679):
+  **Velg en topp fra en liste.** Trykk på turknappen og «Velg topp fra liste»: da får du de navngitte
+  toppene i kommunen med høyde, i nedtrekk som står lukket. Øverst står «Topper med tur»: toppene der
+  appen har en tur som går dit (et turforslag, eller en av turene fra Vindafjord kommune). På Karmøy er
+  resten delt i Vest, Øst, Nord og Fastlandet, og i de andre kommunene etter høyde, med de høyeste
+  først. Du kan søke på navn. Trykk på en topp for å se den i kartet; har appen en tur dit, står den
+  øverst i infoboksen under «Tur hit». Lukker du toppen, kommer du tilbake til lista. Merkede ruter fra
+  Kartverket regnes ikke som tur til en topp, for de har ikke noe oppgitt mål.
 
 - **2026.12.22** (v1.0.677):
   **Velg et vann fra en liste.** Trykk på fiskeknappen og «Velg vann fra liste»: da får du alle vannene

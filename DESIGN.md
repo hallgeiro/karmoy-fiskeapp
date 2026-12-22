@@ -326,7 +326,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 - **Varig lagring:** knapp som ber nettleseren om ikke å slette dataene; viser svaret.
 - **Versjon:** liten tekst under tittelen, f.eks. «v1.0.24 · oppdatert 20.11.2026».
 - Språk: norsk bokmål. Lyst og mørkt tema følger telefonens innstilling.
-- **Utseende (v1.0.681):** fem skriftstørrelser (`--tekst-xs` til `--tekst-xl`: 13, 14, 16, 18 og 21 px) og tre hjørneradier (`--radius-s`, `-m`, `-l`: 8, 12 og 18 px, pluss `--radius-rund`) i `style.css`. Bruk variablene, ikke egne tall. Knapper har tre nivåer: fylt (hovedvalget), ramme med `--knapp-kant` (andre valg) og understreket lenke; grønt bare på «Logg fangst» og «Lagre». Alt som kan trykkes, er minst `--trykk-min` (44 px) høyt. Rødlige flater er forbeholdt fiskeforbud. Plan: [plans/design.md](plans/design.md).
+- **Utseende (v1.0.686):** fem skriftstørrelser (`--tekst-xs` til `--tekst-xl`: 13, 14, 16, 18 og 21 px) og tre hjørneradier (`--radius-s`, `-m`, `-l`: 8, 12 og 18 px, pluss `--radius-rund`) i `style.css`. Bruk variablene, ikke egne tall. Knapper har tre nivåer: fylt (hovedvalget), ramme med `--knapp-kant` (andre valg) og understreket lenke; grønt bare på «Logg fangst» og «Lagre». Alt som kan trykkes, er minst `--trykk-min` (44 px) høyt. Rødlige flater er forbeholdt fiskeforbud. Ikoner i knapper og overskrifter er strekikoner fra `public/ikoner.js` (`ikon(navn)`), ikke emoji. Alle paneler er ark nedenfra (`.sheet`) med håndtak og lukkekryss, og det som åpnes, har en tegnet vinkel. Plan: [plans/design.md](plans/design.md).
 
 ---
 

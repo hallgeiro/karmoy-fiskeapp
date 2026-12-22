@@ -151,7 +151,6 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 | [Turliste](turliste.md) | Del C: lag en tur fra en beskrivelse (stedsnavn i rekkefølge). A, B, D og E er ferdige. |
 | [Bedre rute til vannet](rutevalg.md) | Del D: velg innsteg selv. Venter på eieren. |
 | [Turene fra Vindafjord kommunes turkart](vindafjord-kommuneturer.md) | 53 av kommunens 125 turer er ikke med (ingen lengde å kontrollere mot, turmålet ikke funnet, eller lengden avviker). Turkartet som stikart for gåturen. |
-| [Ryddigere utseende: 13 forbedringer](design.md) | Nr. 7–11 og 13: Fiske-panelet som ark, strekikoner, Fisketider-detaljer, tom logg, Regler & kort i grupper, tekstbredde på bred skjerm. Nr. 1–6 og 12 er ferdige (v1.0.681). Ikke prøvd på telefon. |
 | [Sjøfiske fra land](sjofiske.md) | Tidevann i Fisketider for sjøplassene. Resten er ferdig. |
 | [Flytt til ny telefon: lagring i EU](overforing-eu.md) | Alt. Eieren lager bøtta først. |
 | [Omriss av vann fra OpenStreetMap](osm-omriss.md) | Koden finnes. Importen må kjøres fra en maskin der Overpass svarer. |
@@ -207,6 +206,9 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
       når eieren ønsker det. Grensene mellom vest, øst, nord og fastlandet på Karmøy er appens egne
       (`LANDSDELER` i `public/kommuner/karmoy.js`) og er ikke sett over av eieren.
 
+- [ ] **Utseendet (v1.0.686) er ikke prøvd på en ekte telefon.** Emoji står igjen i merkene i Min logg,
+      årsoppsummeringen, varslene om forhold, erfaringskortene og 3D-siden. `3d.css` og godkjenningssiden
+      bruker ikke de felles størrelsene og radiene ennå. Se [design.md](design.md).
 - [ ] **Dupp i Fisketider** som vipper i de beste timene (animasjon nr. 5, eieren sa ja 2026-12-18).
 - [ ] **Måke som glir over infoboksen** (animasjon nr. 6), med riktig måkesilhuett.
 - [ ] **Grovt flyfoto uten nett** (Sentinel-2 cloudless) som reserve når Esri ikke kan nås. Ikke bestemt.
@@ -228,6 +230,7 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
 | [Lys fra bebyggelse om natta i 3D](3d-nattlys.md) | v1.0.89, simulerte lysprikker |
 | [Fly veien i 3D](3d-fly-veien.md) | v1.0.94; skarp og jevn hele veien og «Fortsett» (v1.0.452); lange ruter (v1.0.467) |
 | [Rydding: dele store filer, veien ett sted](rydding.md) | v1.0.278; runde 2 (v1.0.473): `app.js` delt; runde 3 (v1.0.502): `3d.js` delt |
+| [Ryddigere utseende: 13 forbedringer](design.md) | v1.0.686 |
 | [Grensesnitt og hastighet: fem forbedringer](grensesnitt.md) | v1.0.508–515 (merker, oppstart, «Henter vannene …», toppen på mobil); v1.0.545: Fisketider viser svaret først |
 | [Turer og topper: turstier, gåtur A–B, 3D](turer.md) | v1.0.287 |
 | [Felles artsmeldinger](felles-artsmeldinger.md) | v1.0.306, med serverdel og eierens godkjenning |
