@@ -9,6 +9,12 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Åpner du appen på den gamle adressen, står det nederst at **appen har flyttet til turogfisk.no**,
   med en oppskrift på hvordan du tar med loggen: ta backup i Min logg der, og gjenopprett den på den
   nye adressen. Meldingen kan skjules og kommer igjen etter en uke. På turogfisk.no vises den ikke.
+  **3D er prøvd i de sju nye kommunene, og tre feil er rettet.** Vann, topper, merkede turer og «Fly
+  veien» virker i Bokn, Haugesund, Sveio, Utsira, Vindafjord, Etne og Tysvær, også høyt til fjells.
+  Flyfotoet i 3D ble uklart med meldingen «Noen kartbilder lastes ikke» når du zoomet helt inn:
+  kartet ba om et nivå Esri ikke har. Nå forstørres det dypeste nivået som finnes, som i det vanlige
+  kartet. En kort stibit (noen titalls meter) åpnes ikke lenger helt innpå, så du ser hvor den
+  ligger. På Utsira åpner 3D nær nok til at øya fyller skjermen i stedet for å være en prikk i havet.
 
 - **2026.12.22** (v1.0.605):
   **Friluftsområder i kartet** i Bokn, Haugesund, Sveio, Tysvær, Vindafjord og Etne: 27 offentlige

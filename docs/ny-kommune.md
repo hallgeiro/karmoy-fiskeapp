@@ -249,7 +249,7 @@ laster den ene kommunefila og gir alt videre. Resten av koden importerer bare fr
 | `KOMMUNE_NAVN`, `I_KOMMUNEN` | Navnet, og «på Karmøy» / «i Bokn» | Meldinger, tittelen, kartsøk, toppen av `seed.sql` |
 | `KOMMUNENR` | Kartverkets kommunenummer | Dataskriptene |
 | `KART_OMRÅDE` | Kartets yttergrense | Kartet, 3D, ruter |
-| `KART_STARTUTSNITT` | Utsnittet kartet åpner med | `app.js` |
+| `KART_STARTUTSNITT` | Utsnittet kartet åpner med | `app.js`; 3D uten valgt vann zoomer inn til det i en liten kommune |
 | `KART_SENTRUM` | Midten av kommunen | 3D uten valgt vann |
 | `IMPORT_BOKS` | Boks for Overpass, GBIF og Turrutebasen | `hent-vann.mjs`, `hent-turer.mjs`, `turkart.js` (delte turer) |
 | `SONER`, `SONE_VISNINGSNAVN` | Fiskekortsonene og navnet som vises | Importen, `regler.js`, infoboksen |

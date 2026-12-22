@@ -1,7 +1,7 @@
 // Felles for delene av 3D-siden (3d.js og 3d-*.js): tilstanden de deler, konstanter flere av dem
 // bruker, meldingen øverst og fargene. Delt ut av 3d.js (gjennomgangen 2026-12-21).
 import { STATUS } from "/felles.js";
-import { KART_SENTRUM } from "/kommune.js";
+import { KART_SENTRUM, KART_STARTUTSNITT } from "/kommune.js";
 
 export const $ = (sel) => document.querySelector(sel);
 
@@ -26,6 +26,11 @@ export const TERRENG_PROTOKOLL = "terreng";
  * er klare i det kartet ber om dem. Bare i minnet mens siden er åpen; ingenting lagres (Esris vilkår).
  */
 export const FLYFOTO_PROTOKOLL = "flyfoto";
+/**
+ * Det dypeste nivået Esri har flyfoto på hos oss: nivå 19 ga 404 på alle stedene som ble prøvd i de
+ * åtte kommunene 2026-12-22. Kartet forstørrer nivå 18 når det zoomes lenger inn (som i det vanlige kartet).
+ */
+export const FLYFOTO_MAKS_ZOOM = 18;
 /** Så mange flyfoto-bilder holdes i minnet (ca. 10 kB hver). */
 export const FLYFOTO_HUSK = 1200;
 /**
@@ -40,6 +45,15 @@ export const NABO_MIN_ZOOM = 13;
 /** Et trykk så nær en vann-sirkel (piksler) regnes som treff; sirklene er små på skrå. */
 export const TREFF_PX = 20;
 export const OVERSIKT = { zoom: 10.4, pitch: 45, bearing: 0 };
+/** Kommunens utsnitt som [[vest, sør], [øst, nord]], slik MapLibre vil ha det. */
+export const KOMMUNE_UTSNITT = [[KART_STARTUTSNITT[0][1], KART_STARTUTSNITT[0][0]], [KART_STARTUTSNITT[1][1], KART_STARTUTSNITT[1][0]]];
+/** Luft (piksler) rundt kommunen når oversikten zoomer inn på en liten kommune. */
+export const OVERSIKT_LUFT_PX = 20;
+/**
+ * Når kameraet flyttes så en tur eller en vei synes i sin helhet, zoomer det aldri lenger inn enn
+ * dette. En stibit på noen titalls meter ga ellers zoom 19,5: uklart flyfoto og ingenting rundt.
+ */
+export const HELE_RUTA_MAKS_ZOOM = 16;
 /** Start-kamera: 72° viser himmel og horisont. «Fly rundt» senker vinkelen, se FLY_PITCH. */
 export const NÆRBILDE = { zoom: 14.6, pitch: 72, bearing: 20 };
 export const FLY_TIL_MS = 2500;

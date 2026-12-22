@@ -1,6 +1,6 @@
 // Turer og topper i 3D: gåturen fra kartet, turforslag, merkede turer fra turlista og toppene.
 // Delt ut av 3d.js (gjennomgangen 2026-12-21).
-import { $, FLY_TIL_MS, MELDING_MS, NÆRBILDE, tilstand, visMelding } from "/3d-felles.js";
+import { $, FLY_TIL_MS, HELE_RUTA_MAKS_ZOOM, MELDING_MS, NÆRBILDE, tilstand, visMelding } from "/3d-felles.js";
 import { FLY_PITCH, RUTE_FARGE_3D, startFly, startVeiFly, vei, visVeiValg } from "/3d-fly.js";
 import { esc } from "/felles.js";
 import { gåturTekst, lagGåtur } from "/gatur.js";
@@ -59,6 +59,7 @@ function visGåturLinje({ linje, tekst, navn, status }, fly) {
 	tilstand.kart.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
 		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
 		pitch: FLY_PITCH,
+		maxZoom: HELE_RUTA_MAKS_ZOOM,
 		duration: FLY_TIL_MS,
 	});
 	if (fly) startVeiFly();
@@ -91,6 +92,7 @@ export async function visTurer3d() {
 	tilstand.kart.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
 		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
 		pitch: FLY_PITCH,
+		maxZoom: HELE_RUTA_MAKS_ZOOM,
 		duration: FLY_TIL_MS,
 	});
 	if (tilstand.startTurFly) tilstand.kart.once("moveend", () => startVeiFly());
