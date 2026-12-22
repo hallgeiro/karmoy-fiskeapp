@@ -5,6 +5,7 @@
 // (public/kommune.js). Loggen er felles og følger med.
 
 import { esc } from "/felles.js";
+import { ikon } from "/ikoner.js";
 import { DATA_MAPPE, FRILUFT_SIDE, I_KOMMUNEN, KILDE_FISKEKORT, KOMMUNE_ID, KOMMUNE_NAVN, SJØFISKE } from "/kommune.js";
 import { forslagstekst, kommuneVed } from "/kommunepunkt.js";
 import { KOMMUNER, lagreKommunevalg } from "/kommuner.js";
@@ -185,7 +186,7 @@ export function kobleKommunevalg({ toast }) {
 				<input type="search" id="kommunesøk" autocomplete="off" enterkeyhint="search" placeholder="F.eks. Vatnalandsvatnet"></label>
 			<ul class="kommuneliste søketreff"></ul>
 			<p class="søkestatus muted" role="status" hidden></p>
-			<button type="button" data-finn-kommune class="finn-kommune">📍 Finn kommunen der jeg er</button>
+			<button type="button" data-finn-kommune class="finn-kommune">${ikon("sted")} Finn kommunen der jeg er</button>
 			<p class="kommuneforslag muted" role="status" hidden></p>
 			<ul class="kommuneliste">${kommunelisteHtml()}</ul>
 			<p class="skjema-feil" role="alert" hidden></p>

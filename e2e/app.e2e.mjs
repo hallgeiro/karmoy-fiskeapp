@@ -599,3 +599,31 @@ test("artene i infoboksen spiller hver sin tegnefilm, og står stille med reduse
 	await expect(page.locator("#sheet-content .arter-blokk svg.art-svg[data-film]").first()).toBeVisible();
 	await expect(page.locator("#sheet-content svg.art-svg[data-spiller]")).toHaveCount(0);
 });
+
+test("fiskepanelet er et ark med lukkekryss, tom logg ber om første fangst, og sonene i reglene åpnes én og én", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	// Fiskepanelet: samme ark som de andre panelene, og de to bryterne nederst er appens egen avkrysning
+	await page.click("#fiske-knapp");
+	await expect(page.locator("#legend.sheet")).toBeVisible();
+	await page.locator("#vis-fangstpunkt").check();
+	await expect(page.locator("#vis-fangstpunkt")).toBeChecked();
+	await page.locator("#vis-fangstpunkt").uncheck();
+	await page.click("#legend .sheet-close");
+	await expect(page.locator("#legend")).toBeHidden();
+	// Tom logg: oppfordring i stedet for nuller og tom graf
+	await page.click("#nav-logg");
+	await expect(page.locator("#logg .logg-tom")).toContainText("Ingen fangster ennå");
+	await expect(page.locator("#logg .stat-rad")).toBeHidden();
+	await expect(page.locator("#logg .måned-graf")).toBeHidden();
+	// Regler & kort: de fire sonene på Karmøy står lukket, og kjøpestedene kommer fram når en åpnes
+	await page.click("#nav-regler");
+	const soner = page.locator("#regler .sone-gruppe");
+	await expect(soner).toHaveCount(4);
+	await expect(soner.first().locator(".salg-liste")).toBeHidden();
+	await soner.first().locator("summary").click();
+	await expect(soner.first().locator(".salg-liste")).toContainText("Vipps");
+	// Det som kan trykkes i bunnmenyen og i lista, er minst 44 px høyt
+	const høyde = await page.locator("#nav-regler").evaluate((e) => e.getBoundingClientRect().height);
+	expect(høyde).toBeGreaterThanOrEqual(44);
+});
