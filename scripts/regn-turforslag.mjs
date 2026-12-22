@@ -1,127 +1,42 @@
 #!/usr/bin/env node
 /**
- * Regner ut turforslagene i turlista og skriver public/data/karmoy/turforslag.json (lista er håndplukket for Karmøy).
+ * Regner ut turforslagene i turlista for den valgte kommunen (Karmøy uten valg) og skriver
+ * public/data/<kommune>/turforslag.json.
  *
- *   npm run dev                      # appen må kjøre (gangveien regnes i nettleseren)
- *   npm run turforslag:regn          # slår opp stedene i Kartverkets stedsnavn og regner turene
+ *   npm run dev                                   # appen må kjøre (gangveien regnes i nettleseren)
+ *   npm run turforslag:regn                       # slår opp stedene i Kartverkets stedsnavn og regner turene
+ *   npm run turforslag:regn -- --kommune haugesund
  *
- * Turene er kjente turer på Karmøy som eieren har pekt på (DNT Haugesund Turistforening sine turtips,
- * Komoot og eierens egen liste, 2026-12-21). Sporene derfra har ingen åpen lisens og kopieres ikke.
- * I stedet slås stedene i beskrivelsen opp i Kartverkets stedsnavn (SSR, CC BY 4.0), og gangveien
- * mellom dem regnes som en gåtur (gatur.js: Kartverkets kart, merkede turstier og kommunens turkart).
- * Traseen er derfor et forslag fra appen, ikke turens offisielle spor; appen sier det.
+ * Lista over turer er håndplukket og står i scripts/kommuner/<id>.mjs (TURFORSLAG og
+ * TURFORSLAG_KILDER): kjente turer som eieren har pekt på. Sporene fra kildene har ingen åpen lisens
+ * og kopieres ikke. I stedet slås stedene i beskrivelsen opp i Kartverkets stedsnavn (SSR, CC BY 4.0),
+ * og gangveien mellom dem regnes som en gåtur (gatur.js: Kartverkets kart, merkede turstier og
+ * kommunens turkart). Traseen er derfor et forslag fra appen, ikke turens offisielle spor; appen sier det.
  *
  * Bare turer der start og mål står som navn i SSR, er med. Navn som står i sjøen (Dueglåp og Taravika
- * er «Vik i sjø») flyttes til nærmeste land i Kartverkets kart (`påLand`, eieren 2026-12-21). Resten
- * står i plans/turliste.md.
+ * er «Vik i sjø») flyttes til nærmeste land i Kartverkets kart (`påLand`, eieren 2026-12-21).
  */
 
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
-import { KOMMUNENR } from "../public/kommune.js";
+import { DATA_MAPPE, KOMMUNE_ID, KOMMUNE_NAVN, KOMMUNENR } from "../public/kommune.js";
+
+/** Kommunens liste over turforslag og kildene deres (se feltene i scripts/kommuner/karmoy.mjs). */
+const { TURFORSLAG: TURER = [], TURFORSLAG_KILDER: KILDER = {} } = await import(/* @vite-ignore */ `./kommuner/${KOMMUNE_ID}.mjs`);
+/** Nøkkelen appen husker kommunevalget under (KOMMUNE_NØKKEL i public/kommuner.js). */
+const KOMMUNE_NØKKEL = "kommune";
 
 const SSR_URL = "https://ws.geonorge.no/stedsnavn/v1/navn";
 const SSR_STED_URL = "https://ws.geonorge.no/stedsnavn/v1/sted";
 /** Lengst avstand mellom to veier for at de regnes som et kryss. */
 const KRYSS_MAKS_M = 25;
 const APP_URL = process.env.APP_URL ?? "http://localhost:8787/";
-const UT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", "data", "karmoy", "turforslag.json");
+const UT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", DATA_MAPPE, "turforslag.json");
 const DESIMALER = 5;
 /** Tidsfrist for å regne én tur i nettleseren (lange turer laster mange kartfliser). */
 const REGN_TIDSFRIST_MS = 180_000;
-
-const KILDER = {
-	dnt: { navn: "DNT Haugesund Turistforening, turtips på Karmøy", lenke: "https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/turtips-karmoy/" },
-	komoot: { navn: "Komoot, vandring rundt Karmøy", lenke: "https://www.komoot.com/guide/664210/vandring-rundt-karmy" },
-	eieren: { navn: "Eierens liste over kjente turer (2026-12-21)", lenke: null },
-};
-
-/**
- * Turene starter ved hovedveien, ikke midt i en gard (eieren 2026-12-21): punktet på Vestre Karmøyveg der
- * Austre Veaveg (Vea) og Taravikvegen (Langåker) tar av.
- */
-const VEA_HOVEDVEI = { navn: "Vestre Karmøyveg", type: "Adressenavn", kryss: "Austre Veaveg", vis: "Vestre Karmøyveg ved Vea" };
-const LANGÅKER_HOVEDVEI = { navn: "Vestre Karmøyveg", type: "Adressenavn", kryss: "Taravikvegen", vis: "Vestre Karmøyveg ved Langåker" };
-
-/**
- * Turene. `steder` er stedsnavn i SSR i rekkefølge, med navneobjekttype når navnet finnes flere
- * steder; `vann: true` betyr at turen går til vannkanten (som i gåturen). `oppgitt` er lengden
- * kilden oppgir, `tur_retur` at den gjelder fram og tilbake. `kryss` gjør et adressenavn (en vei) om til
- * punktet der veien møter en annen vei, `vis` er navnet appen viser for punktet. `via` er et punkt
- * [lng, lat] turen skal innom uten å vises som sted; `rett` gjør etappen fram til punktet til en rett
- * strek (der eieren har vist traseen og kartet ikke har sti).
- */
-const TURER = [
-	{
-		id: "martasetra-fra-vea",
-		navn: "Martasetrå fra Vea",
-		kilde: "dnt",
-		beskrivelse: "Fra hovedveien (Vestre Karmøyveg) ved Vea på grusvei og sti sørover mellom Aureivatnet og Søre Brekkevatnet til Martasetrå. DNT oppgir 6,1 km regnet fra Vea.",
-		// DNTs 6,1 km er regnet fra garden Vea; turen starter nå ved hovedveien, så lengden regnes på nytt (eieren 2026-12-21)
-		oppgitt: null,
-		// Rett sør på stien uten avstikkere ned til vannkantene (eierens grønne strek, 2026-12-21)
-		steder: [VEA_HOVEDVEI, { navn: "Martasetrå" }],
-	},
-	{
-		id: "dalsvatnet-fra-burmavegen",
-		navn: "Dalsvatnet fra Burmavegen",
-		kilde: "dnt",
-		beskrivelse: "Stien sør for Stiklevatnet, forbi et lite vann og over gjerdet med gjerdeklyver, fram til Dalsvatnet.",
-		oppgitt: { km: 1.1, tur_retur: false },
-		steder: [{ navn: "Burmavegen", type: "Adressenavn" }, { navn: "Dalsvatnet", vann: true }],
-	},
-	{
-		id: "dueglap-fra-langaker",
-		navn: "Dueglåp fra Langåker",
-		kilde: "eieren",
-		beskrivelse: "Turmål med jettegryter og huler, gått som rundtur fra hovedveien (Vestre Karmøyveg) ved Langåker om Taravika.",
-		oppgitt: null,
-		// Langåker er en gard, ikke et startpunkt: turen starter der Taravikvegen går fra hovedveien (eieren 2026-12-21)
-		steder: [LANGÅKER_HOVEDVEI, { navn: "Taravika", nær: [59.2167, 5.181], påLand: true }, { navn: "Dueglåp", påLand: true }, LANGÅKER_HOVEDVEI],
-	},
-	{
-		id: "sore-salefjell-fra-sorstokke",
-		navn: "Søre Sålefjell fra Sørstokke",
-		kilde: "eieren",
-		beskrivelse: "Populær topp, 132 moh.",
-		oppgitt: { km: 6.3, tur_retur: true },
-		steder: [{ navn: "Sørstokke", type: "Gard" }, { navn: "Søre Sålefjell" }],
-	},
-	{
-		id: "syreneset-fra-syre",
-		navn: "Syreneset fort fra Syre",
-		kilde: "eieren",
-		beskrivelse: "Fra fylkesveien ved Syre langs Kråkebergvegen og på sti vestover til Syreneset fort. Fortet står ikke som eget navn i Kartverkets stedsnavn, så målet er neset.",
-		oppgitt: null,
-		// Start der Kråkebergvegen tar av fra Røyrvikvegen (fv. 4844); fortet selv finnes ikke i SSR (eieren 2026-12-21)
-		steder: [
-			{ navn: "Røyrvikvegen", type: "Adressenavn", kryss: "Kråkebergvegen", vis: "Røyrvikvegen ved Syre" },
-			// Kråkebergvegen til Syre og stien vestover derfra, ikke over jordene
-			{ via: [5.21081, 59.15083] },
-			{ navn: "Syreneset", påLand: true },
-		],
-	},
-	{
-		id: "akrasanden-stavasanden",
-		navn: "Kyststi Åkrasanden–Stavasanden",
-		kilde: "eieren",
-		beskrivelse: "Strandvandring med frisk sjøluft langs vestkysten. Siste stykke går rett over sanddynene ned til Stavasanden.",
-		oppgitt: null,
-		// Eieren tegnet traseen (2026-12-21): fra Boden på stien rett sør til Stavavegen, og fra hjørnet ved
-		// Stavavegen rett over dynene, ikke ned til veien og opp igjen. Punktene er lest av eierens skisser over flyfoto.
-		steder: [
-			{ navn: "Åkrasanden", type: "Strand" },
-			// Fra Boden rett sør på stien langs jordene til Stavavegen, ikke om Søre Liknesveg (eierens grønne strek)
-			{ via: [5.18849, 59.23702] },
-			{ via: [5.18858, 59.23351] },
-			{ via: [5.18538, 59.232] },
-			{ via: [5.18407, 59.23198], rett: true },
-			{ navn: "Stavasanden", type: "Strand", rett: true },
-		],
-	},
-];
 
 /** Leter etter land så langt (meter) fra et navn i sjøen, i ringer med så mange meters mellomrom. */
 const LAND_SØK_M = 600;
@@ -133,7 +48,7 @@ const LAND_ZOOM = 17;
 
 const rund = (n) => Math.round(n * 10 ** DESIMALER) / 10 ** DESIMALER;
 
-/** Slår opp et sted i SSR (bare Karmøy). Med flere treff: riktig type, ellers nærmest `nær`. */
+/** Slår opp et sted i SSR (bare den valgte kommunen). Med flere treff: riktig type, ellers nærmest `nær`. */
 async function finnSted({ navn, type, nær, kryss, vis }) {
 	if (kryss) return finnKryss(navn, kryss, vis ?? navn);
 	const søk = new URLSearchParams({ sok: navn, knr: KOMMUNENR, utkoordsys: "4326", treffPerSide: "20" });
@@ -224,8 +139,11 @@ async function nærmesteLand(side, { navn, lng, lat }) {
 }
 
 async function main() {
+	if (!TURER.length) throw new Error(`Ingen liste over turforslag for ${KOMMUNE_NAVN}: legg TURFORSLAG i scripts/kommuner/${KOMMUNE_ID}.mjs`);
 	const nettleser = await chromium.launch();
 	const side = await nettleser.newPage();
+	// Appen skal regne gangveien i samme kommune som lista gjelder (kommunens turstier og kartutsnitt)
+	await side.addInitScript(([nøkkel, id]) => localStorage.setItem(nøkkel, id), [KOMMUNE_NØKKEL, KOMMUNE_ID]);
 	await side.goto(APP_URL);
 	const turer = [];
 	for (const tur of TURER) {
