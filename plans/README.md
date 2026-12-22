@@ -33,7 +33,8 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       Ølsvågen) og seks oransje forslag uten kilde for fiske (`forslag: true`: friluftsområder ved sjøen
       og Ryvardsneset), med dybde fra Kartverkets dybdekurver (`ws.geonorge.no/hoydedata`).
       **Gjenstår:** Hagland i Haugesund (brosjyren, og Fiskersiden 2020: «rundt fyret på Hagland … fint
-      etter sei og lyr»; Kartverket har ikke noe fyr med det navnet, eieren er spurt) og Aksnes i
+      etter sei og lyr»; Kartverket har ikke noe fyr med det navnet; eieren tror det er Kvalen, som ligger 6 km lenger sør
+      og er lagt inn som forslag i v1.0.633, så Hagland står fortsatt åpent) og Aksnes i
       Tysvær er i kildene uten sikker posisjon og er ikke lagt inn; Ryvarden og Lyngholmen i Sveio er
       nevnt som brukermeldte i en tabell fra eieren 2026-12-22, men ingen kilde for fiske er funnet; brosjyren Fritidsfiske (2013) er fortsatt ikke lest (ligger
       på docplayer.me, som ikke lar seg hente herfra: får eieren tak i PDF-en, kan plassene legges inn);
