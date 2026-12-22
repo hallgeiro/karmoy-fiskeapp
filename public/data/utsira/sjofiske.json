@@ -1,0 +1,45 @@
+{
+	"lest": "2026-12-22",
+	"plasser": [
+		{
+			"id": "sjo-701",
+			"navn": "Moloen i Nordvikvågen",
+			"adkomst": "",
+			"annet": "Fra den ytterste moloen er det gode muligheter for sei, lyr og torsk. I sommermånedene kan du av og til få makrell i havna. Posisjonen er lykta ytterst i vågen og er omtrentlig.",
+			"lat": 59.31404,
+			"lng": 4.88529,
+			"kilde": "Utsira kommune: Fisking",
+			"lenke": "https://utsira.kommune.no/tema/kultur-idrett-og-fritid/friluftsliv/fisking/"
+		},
+		{
+			"id": "sjo-702",
+			"navn": "Moloen i Sørevågen",
+			"adkomst": "",
+			"annet": "Fra den ytterste moloen er det gode muligheter for sei, lyr og torsk. I sommermånedene kan du av og til få makrell i havna. Posisjonen er lest av Kartverkets høydedata og er omtrentlig.",
+			"lat": 59.2972,
+			"lng": 4.8932,
+			"kilde": "Utsira kommune: Fisking",
+			"lenke": "https://utsira.kommune.no/tema/kultur-idrett-og-fritid/friluftsliv/fisking/"
+		},
+		{
+			"id": "sjo-703",
+			"navn": "Spannanes",
+			"adkomst": "Skiltet fra Øygarden i Vikingløypa. Rasteplass ved Øygarden.",
+			"annet": "Et åpent sund på sørvestspissen av Utsira, nær rasteplassen ved Øygarden. Kommunen nevner ikke arter her.",
+			"lat": 59.2973,
+			"lng": 4.86801,
+			"kilde": "Utsira kommune: Fisking",
+			"lenke": "https://utsira.kommune.no/tema/kultur-idrett-og-fritid/friluftsliv/fisking/"
+		},
+		{
+			"id": "sjo-704",
+			"navn": "Helganes",
+			"adkomst": "Skiltet fra Øygarden i Vikingløypa.",
+			"annet": "Samme muligheter som på Spannanes, men litt brattere svaberg. Kommunen nevner ikke arter her.",
+			"lat": 59.30511,
+			"lng": 4.85759,
+			"kilde": "Utsira kommune: Fisking",
+			"lenke": "https://utsira.kommune.no/tema/kultur-idrett-og-fritid/friluftsliv/fisking/"
+		}
+	]
+}

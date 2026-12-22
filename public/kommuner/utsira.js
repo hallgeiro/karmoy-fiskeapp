@@ -3,7 +3,8 @@
 //
 // Appen har ingen kilde for ferskvannsfiske på Utsira (søkt 2026-12-22). Kartverkets stedsnavnregister
 // har to vann med navn på øya, og de vises som «kontakt grunneier». Kommunens side «Fisking» (lest
-// 2026-12-22) handler om sjøfiske: moloene i Nordvikvågen og Sørevågen, Spannanes og Helganes.
+// 2026-12-22) handler om sjøfiske: moloene i Nordvikvågen og Sørevågen, Spannanes og Helganes; de fire
+// står i public/data/utsira/sjofiske.json (eieren 2026-12-22).
 // Kommunedelplanen for naturmangfold 2025–2033 (lest samme dag) kaller Laugarvatnet «oppstemt
 // drikkevann», men sier ikke noe om fiske der; vannet er oransje («usikkert»), ikke rødt. Utsira er
 // først og fremst lagt inn for turene og toppene.
@@ -72,7 +73,7 @@ export const STIKART_WMS = null;
 // ---------- Det appen viser bare i denne kommunen ----------
 
 /** Appen har ingen kilde for sjøfiskeplasser på Utsira. */
-export const SJØFISKE = false;
+export const SJØFISKE = true;
 
 /** Friluftsrådet Vest har ingen områdesider for Utsira (sett 2026-12-22). */
 export const FRILUFT_SIDE = null;
@@ -103,7 +104,7 @@ export const TEKST = {
 		avsnitt: [
 			"Appen har ikke funnet noen kilde som beskriver ferskvannsfiske eller fiskekort på Utsira. Kartverket har navn på to vann på øya, Laugarvatnet og Måkskitmyra.",
 			"Laugarvatnet er oppstemt drikkevann og er oransje i kartet: ingen kilde sier om det er lov å fiske der. Spør Utsira kommune eller grunneier før du fisker i ferskvann.",
-			"Kommunen skriver om sjøfiske: fra de ytterste moloene i Nordvikvågen og Sørevågen kan du få sei, lyr og torsk, og om sommeren av og til makrell. Det er også fiskeplasser i Vestremarka og sørvest på øya, på Spannanes og Helganes; fiskeplassen er skiltet fra Øygarden i Vikingløypa. Appen har ikke disse plassene i kartet ennå.",
+			"Kommunen skriver om sjøfiske: fra de ytterste moloene i Nordvikvågen og Sørevågen kan du få sei, lyr og torsk, og om sommeren av og til makrell. Det er også fiskeplasser i Vestremarka og sørvest på øya, på Spannanes og Helganes; fiskeplassen er skiltet fra Øygarden i Vikingløypa. Moloene, Spannanes og Helganes står i kartet når du slår på «Sjøfiske fra land» under fiskeikonet. Vestremarka er ikke merket, fordi kommunen ikke sier hvor plassene der er.",
 		],
 		kildeNavn: "Utsira kommune: Fisking, lest 22.12.2026",
 		kildeLenke: UTSIRA_FISKING,
@@ -113,5 +114,8 @@ export const TEKST = {
 	andreVann: "Oransje vann er usikre: les hva kildene sier, og spør først. Gule/grå vann har appen ingen opplysninger om. Fiskeretten tilhører grunneier – spør om lov før du fisker.",
 	merkSoneEksempel: null,
 	/** «Regler & kort» og infoboksen for en sjøfiskeplass: reglene for fiske i sjøen her, hver med kilde. `null` når kommunen ikke har egne sjøregler i appen. */
-	sjøregler: null,
+	sjøregler: [
+		{ tekst: "Ved elver og bekker med laks eller sjøørret er alt fiske forbudt de første 100 m fra munningen. Unntaket er stangfiske fra land i den tida elva er åpen for fiske.", kildeNavn: "Forskrift om fiske etter anadrome laksefisk i sjøen § 3", kildeLenke: "https://lovdata.no/dokument/SF/forskrift/2021-03-15-797" },
+		{ tekst: "Skal du ha stor torsk eller mye makrell, må du ut i båt, skriver kommunen. For andre redskaper enn stang viser kommunen til reglene for fritidsfiske i sjø.", kildeNavn: "Utsira kommune: Fisking", kildeLenke: UTSIRA_FISKING },
+	],
 };

@@ -380,7 +380,7 @@ test("Bokn viser friluftsområdene fra Friluftsrådet Vest, og de kan slås av",
 	await expect(page.locator(".friluft-marker")).toHaveCount(3);
 });
 
-test("Vindafjord viser sjøfiskeplassene med kilde og fredningssone, og Utsira har ingen", async ({ page }) => {
+test("Vindafjord viser sjøfiskeplassene med kilde og fredningssone, og Utsira de fire fra kommunen", async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem("kommune", "vindafjord"));
 	await page.goto("/");
 	await expect(page.locator(".vann-marker:not(.sjo-marker)")).toHaveCount(213, { timeout: 30000 });
@@ -402,11 +402,16 @@ test("Vindafjord viser sjøfiskeplassene med kilde og fredningssone, og Utsira h
 	await expect(ark.locator(".sjo-regler")).toContainText("Vikedalselva");
 	await expect(ark.locator(".sjo-regler")).not.toContainText("Karmøy kommune");
 	await expect(ark.locator(".actions a", { hasText: "Kilden" })).toHaveAttribute("href", /vindafjord\.kommune\.no/);
-	// Utsira har ingen sjøfiskeplasser i appen
+	// Utsira: de fire plassene kommunen beskriver
 	await page.addInitScript(() => localStorage.setItem("kommune", "utsira"));
-	await page.goto("/");
+	await page.goto("/#sjo-701");
 	await page.reload();
+	await expect(ark.locator("h2")).toHaveText("Moloen i Nordvikvågen");
+	await expect(ark.locator(".badge-sjo")).toContainText("Utsira kommune");
+	await expect(ark.locator("[data-sjo-arter]")).toContainText("Makrell");
+	await expect(ark.locator(".sjo-regler")).not.toContainText("Tungenes");
+	await page.locator("#sheet .sheet-close").click();
 	await page.locator("#fiske-knapp").click();
-	await expect(page.locator("#legend-list")).toBeVisible();
-	await expect(page.locator("[data-sjo]")).toHaveCount(0);
+	await expect(page.locator("#legend-list")).toContainText("Plasser der en kilde nevner fiske (4)");
+	await expect(page.locator(".sjo-marker")).toHaveCount(4);
 });
