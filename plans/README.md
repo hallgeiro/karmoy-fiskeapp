@@ -58,10 +58,11 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       (ingen) har ikke laget. Områdene er ikke med i søket og ikke i 3D. Ikke prøvd på telefon.
 - [ ] **«Finn kommunen der jeg er»** (v1.0.557) og **søket i alle kommunene** (v1.0.578) er ikke
       prøvd på en ekte telefon. Søket dekker vann og topper, ikke turer og sjøfiskeplasser.
-- [ ] **Etne: hvilke vann hører til Sørfjellet og Midtre Etnefjell?** Kildene (v1.0.593) sier at
-      Etnefjella har fiskekort, men ikke hvilke vann. Med en liste eller et kart over områdene kan
-      fjellvannene merkes grønne i `scripts/kommuner/etne.mjs`. Prisene på etnefjellet.no er ikke
-      datert alle steder. Rullestadvatnet er nevnt av kommunen uten kort.
+- [ ] **Etne: hvilke vann hører til Sørfjellet?** Midtre Etnefjell er lagt inn etter kartet på Inatur
+      (v1.0.638): 18 vann med fiskekort og 11 nær grensa som usikre (oransje), fordi grensa er grovt
+      tegnet og appen bare har ett punkt per vann. Et nøyaktig kart eller en vannliste fra laget kan
+      avklare de 11. Sørfjellet står ikke på Inatur, og kildene sier ikke hvilke vann som hører til.
+      Prisene på etnefjellet.no er ikke datert alle steder. Rullestadvatnet er nevnt av kommunen uten kort.
 - [ ] **Vindafjord:** kommunens liste er fra 13.08.2024 og ifølge kommunen ikke komplett. Elvene
       (laksefiske) er ikke med i appen. Stokkadalsvatnet har fritt fiske bare fra én eiendom og står
       som usikkert (oransje) med forklaring.
