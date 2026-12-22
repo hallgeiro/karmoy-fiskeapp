@@ -12,6 +12,7 @@
 		"sjo:hent": "python3 -I scripts/hent-sjofiske.py",
 		"tur:hent": "NODE_USE_ENV_PROXY=1 node scripts/hent-turer.mjs",
 		"topp:hent": "NODE_USE_ENV_PROXY=1 node scripts/hent-topper.mjs",
+		"sok:lag": "node scripts/lag-sok.mjs",
 		"turforslag:regn": "NODE_USE_ENV_PROXY=1 node scripts/regn-turforslag.mjs",
 		"vendor:sqlite": "node scripts/vendor-sqlite.mjs",
 		"versjon": "node scripts/versjon.mjs",

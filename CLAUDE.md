@@ -37,6 +37,7 @@ npm run vann:hent      # hent vann (Overpass → SSR) og arter (GBIF) → public
 npm run sjo:hent       # sjøfiskeplassene fra kommunens fiskekart (Python, pdfplumber) → public/data/karmoy/sjofiske.json
 npm run tur:hent       # turstiene fra Kartverkets turrutebase (WFS) → public/data/<kommune>/turer.json
 npm run topp:hent      # toppene fra Kartverkets stedsnavn og høydedata → public/data/<kommune>/topper.json
+npm run sok:lag        # søkeregisteret for hver klar kommune (etter vann:hent og topp:hent) → public/data/<kommune>/sok.json
 npm run turforslag:regn # turforslagene: stedsnavn (SSR) + gangvei (krever npm run dev) → public/data/karmoy/turforslag.json
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)
 npm run vendor:sqlite  # kopier SQLite WASM fra node_modules til public/vendor/sqlite
@@ -83,7 +84,8 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
 - **Vanndata – kjør importen på nytt.** Endrer du fiskevann eller forbud i
   `scripts/kommuner/<id>.mjs`, eller soner og kjøpesteder i
   `public/kommuner/<id>.js`, kjør `npm run vann:hent -- --kommune <id>` og commit
-  `public/data/<id>/seed.sql` sammen med endringen. Rediger aldri `seed.sql` for hånd.
+  `public/data/<id>/seed.sql` sammen med endringen. Kjør så `npm run sok:lag` og commit `sok.json`
+  (søkeregisteret; `test/sok.spec.mjs` feiler når det ikke stemmer med dataene). Rediger aldri `seed.sql` for hånd.
   Grunneierlag og kjøpesteder står bare i `public/kommuner/<id>.js`; `regler.js` og importen
   leser dem derfra.
 
@@ -113,7 +115,7 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
   planfil: lenk til `plans/README.md`.
 
 - **Ny kommune → fem steder.** `public/kommuner/<id>.js`, `scripts/kommuner/<id>.mjs`,
-  `public/data/<id>/` (`seed.sql`, `turer.json`, `topper.json`, `turforslag.json`; tom liste der kilden mangler), `klar: true` og
+  `public/data/<id>/` (`seed.sql`, `turer.json`, `topper.json`, `turforslag.json`; tom liste der kilden mangler; `sok.json` lages med `npm run sok:lag`), `klar: true` og
   `værpunkt` i `public/kommuner.js`, og kommunefila i `SHELL_FILES` i `public/sw.js` og i `FILER` i
   `test/kommune.spec.mjs`. Framgangsmåten står i [docs/ny-kommune.md](docs/ny-kommune.md), avsnitt 10.
 

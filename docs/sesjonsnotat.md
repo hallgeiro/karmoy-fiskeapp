@@ -80,11 +80,13 @@ svaret fra bokn som at de andre vannene er fri til å fiske i»); domenene koble
 
 **Etterpå samme dag:** PR 168 ble slått sammen etter eierens ja (v1.0.556 er ute; ikke bekreftet av
 eieren på telefon). «Finn kommunen der jeg er» i kommunevalget (v1.0.557, `public/kommunepunkt.js`)
-er laget i en egen pull request; prøvd i Chromium med falsk posisjon, ikke på telefon. De seks
+er laget i en egen pull request; prøvd i Chromium med falsk posisjon, ikke på telefon. Søk i alle
+kommunene (v1.0.559, `public/sok.js`, `scripts/lag-sok.mjs`, `npm run sok:lag`) er også en egen
+pull request; prøvd i Chromium, ikke på telefon. De seks
 andre kommunene legges inn i to andre tråder.
 
 **Neste steg:** de seks andre kommunene (kilder: «Fiskekort på Haugalandet», se `plans/README.md`),
-søk på tvers av kommunene, og domenene.
+og domenene.
 
 **Lærdom:**
 - `await` øverst i en modul (`kommune.js`) gjør at `app.js` kan kjøre **etter** `load`. Kode som
