@@ -56,37 +56,49 @@ test("«Fly rundt» folder sammen panelet, og Stopp gir det tilbake", async ({ p
 	await expect(page.locator(".panel3d")).not.toHaveClass(/flyr/);
 });
 
-/** Hvor fort kameraet snur seg, i grader per sekund, målt over `ms`. */
-async function graderPerSekund(page, ms) {
-	const peiling = () => page.evaluate(async () => [(await import("/3d-felles.js")).tilstand.kart.getBearing(), performance.now()]);
-	const [fra, start] = await peiling();
-	await page.waitForTimeout(ms);
-	const [til, slutt] = await peiling();
-	return ((((til - fra) % 360) + 360) % 360) / ((slutt - start) / 1000);
+/**
+ * Skriver ned farten (grader per sekund) kameraet blir bedt om å snu seg med, for hvert steg i «Fly
+ * rundt». Farten måles ikke med klokka: uten skjermkort tar et bilde flere sekunder på GitHub, og
+ * da henger det som leses av kartet, langt etter klokka.
+ */
+async function loggRotasjon(page) {
+	await page.evaluate(async () => {
+		const { kart } = (await import("/3d-felles.js")).tilstand;
+		const easeTo = kart.easeTo.bind(kart);
+		window.rotasjon = [];
+		kart.easeTo = (valg, ...resten) => {
+			if (valg.bearing !== undefined) window.rotasjon.push(((valg.bearing - kart.getBearing()) / valg.duration) * 1000);
+			return easeTo(valg, ...resten);
+		};
+	});
 }
+/** Farten i det siste steget kameraet er bedt om, eller null før det første. */
+const sisteRotasjon = (page) => page.evaluate(() => window.rotasjon.at(-1) ?? null);
 
 test("fartsvalget slår inn med en gang mens «Fly rundt» går", async ({ page }) => {
-	const MÅL_MS = 2000;
-	const BYTTE_MÅL_MS = 5000;
+	// Grader per sekund: en runde tar 180 sekunder på «Sakte» og 45 på «Rask» (FART i 3d-felles.js)
+	const SAKTE = 2;
+	const RASK = 8;
 	await åpne3d(page);
+	await loggRotasjon(page);
 	await page.click("#fly-rundt");
 	const fart = page.locator(".flyr-rad [data-fart-syklus]");
 	await expect(fart).toHaveText("Sakte");
-	// Vent til kameraet er på plass over vannet og har begynt å gå rundt
-	await expect.poll(() => graderPerSekund(page, 500), { timeout: 30000 }).toBeGreaterThan(1);
-	const sakte = await graderPerSekund(page, MÅL_MS);
+	// Kameraet flytter seg først på plass over vannet, og begynner så å gå rundt
+	await expect.poll(() => sisteRotasjon(page), { timeout: 30000 }).toBeCloseTo(SAKTE, 5);
+	const stegFør = await page.evaluate(() => window.rotasjon.length);
 	await fart.click();
 	await fart.click();
 	await expect(fart).toHaveText("Rask");
-	// «Rask» er fire ganger så fort som «Sakte». Før gikk kameraet videre i gammel fart til steget var
-	// ferdig (15 sekunder på «Sakte»). Uten skjermkort kommer bildene ujevnt, og farten blir lavere enn
-	// valgt, så den måles over flere sekunder og sammenlignes med god margin.
-	expect(await graderPerSekund(page, BYTTE_MÅL_MS)).toBeGreaterThan(sakte * 2);
+	// Hvert trykk begynner et nytt steg med den nye farten. Før gikk kameraet videre i gammel fart til
+	// steget var ferdig, opptil 15 sekunder på «Sakte».
+	expect(await page.evaluate(() => window.rotasjon.length)).toBeGreaterThanOrEqual(stegFør + 2);
+	expect(await sisteRotasjon(page)).toBeCloseTo(RASK, 5);
 	await fart.click();
 	await expect(fart).toHaveText("Sakte");
-	expect(await graderPerSekund(page, BYTTE_MÅL_MS)).toBeLessThan(sakte * 1.5);
+	expect(await sisteRotasjon(page)).toBeCloseTo(SAKTE, 5);
 	await page.click("#stopp-flyging");
-	expect(await graderPerSekund(page, 500)).toBe(0);
+	expect(await page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.isMoving())).toBe(false);
 });
 
 test("3D åpner en sjøfiskeplass med nabolapper for andre sjøplasser", async ({ page }) => {
