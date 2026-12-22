@@ -67,6 +67,7 @@ async function graderPerSekund(page, ms) {
 
 test("fartsvalget slår inn med en gang mens «Fly rundt» går", async ({ page }) => {
 	const MÅL_MS = 2000;
+	const BYTTE_FRIST_MS = 6000;
 	await åpne3d(page);
 	await page.click("#fly-rundt");
 	const fart = page.locator(".flyr-rad [data-fart-syklus]");
@@ -77,11 +78,13 @@ test("fartsvalget slår inn med en gang mens «Fly rundt» går", async ({ page 
 	await fart.click();
 	await fart.click();
 	await expect(fart).toHaveText("Rask");
-	// «Rask» er fire ganger så fort som «Sakte»; før gikk kameraet videre i gammel fart i opptil 15 sekunder
-	expect(await graderPerSekund(page, MÅL_MS)).toBeGreaterThan(sakte * 2.5);
+	// «Rask» er fire ganger så fort som «Sakte». Før gikk kameraet videre i gammel fart til steget var
+	// ferdig (15 sekunder på «Sakte»). Uten skjermkort kan kartet stå stille et øyeblikk rett etter
+	// byttet, så farten måles flere ganger, men mye kortere enn et steg varte.
+	await expect.poll(() => graderPerSekund(page, MÅL_MS), { timeout: BYTTE_FRIST_MS }).toBeGreaterThan(sakte * 2.5);
 	await fart.click();
 	await expect(fart).toHaveText("Sakte");
-	expect(await graderPerSekund(page, MÅL_MS)).toBeLessThan(sakte * 1.5);
+	await expect.poll(() => graderPerSekund(page, MÅL_MS), { timeout: BYTTE_FRIST_MS }).toBeLessThan(sakte * 1.5);
 	await page.click("#stopp-flyging");
 	expect(await graderPerSekund(page, 500)).toBe(0);
 });
