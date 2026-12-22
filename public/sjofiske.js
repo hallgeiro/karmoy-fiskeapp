@@ -133,9 +133,9 @@ export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
 	].filter(Boolean).join(" ");
 	return `<section class="arter-blokk" aria-label="${tittel}"><h3>${tittel}</h3>
 		<ul class="arter">${[
-			...kommunens.map((a) => `<li>${artSvg(a, 112)}<span>${esc(a)}</span></li>`),
-			...fellesMeldte.map((m) => `<li>${artSvg(m.art, 112)}<span>${esc(m.art)}</span>${meldtMerke(m)}</li>`),
-			...dine.map((a) => `<li>${artSvg(a, 112)}<span>${esc(a)}</span><small class="art-egen">Din fangst</small></li>`),
+			...kommunens.map((a) => `<li>${artSvg(a, 112, { film: true })}<span>${esc(a)}</span></li>`),
+			...fellesMeldte.map((m) => `<li>${artSvg(m.art, 112, { film: true })}<span>${esc(m.art)}</span>${meldtMerke(m)}</li>`),
+			...dine.map((a) => `<li>${artSvg(a, 112, { film: true })}<span>${esc(a)}</span><small class="art-egen">Din fangst</small></li>`),
 		].join("")}</ul>
 		<p class="arter-kilde">${kilde}</p></section>`;
 }

@@ -54,7 +54,7 @@ function visHåv(art) {
 				<path class="haav-skaft" d="M96 92 L170 8"/>
 				<path class="haav-pose" d="M18 92 C22 122 42 144 58 146 C74 144 94 122 98 92 Z"/>
 			</svg>
-			<span class="haav-fisk">${artSvg(art, 64)}</span>
+			<span class="haav-fisk">${artSvg(art, 64, { film: "håv" })}</span>
 			<svg class="haav-foran" viewBox="0 0 200 150">
 				<path class="haav-maske" d="M18 92 C22 122 42 144 58 146 C74 144 94 122 98 92 M30 92 C34 118 46 138 58 146 M44 92 C46 116 52 136 58 146 M58 92 L58 146 M72 92 C70 116 64 136 58 146 M86 92 C82 118 70 138 58 146 M21 106 Q58 112 95 106 M27 120 Q58 126 89 120 M38 134 Q58 139 78 134"/>
 				<ellipse class="haav-ring" cx="58" cy="92" rx="40" ry="6"/>

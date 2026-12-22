@@ -535,3 +535,20 @@ test("pluss og minus i kartet vises med mus, ikke på berøringsskjerm", async (
 	await ventPåVann(page);
 	await expect(page.locator(".leaflet-control-zoom")).toBeVisible({ visible: !hasTouch });
 });
+
+test("artene i infoboksen spiller hver sin tegnefilm, og står stille med redusert bevegelse", async ({ page }) => {
+	await page.goto(`/#vann-${AKSNES}`);
+	const fisk = page.locator("#sheet-content .arter-blokk svg.art-svg[data-film]");
+	await expect(fisk).toHaveCount(2);
+	await expect(page.locator("#sheet-content .arter-blokk svg.art-svg[data-spiller]")).toHaveCount(2);
+	// Kroppen bølger: leddene bak hodet flytter seg fra bilde til bilde
+	const hale = fisk.first().locator(".art-ledd").last();
+	const første = await hale.getAttribute("transform");
+	await expect.poll(() => hale.getAttribute("transform")).not.toBe(første);
+	// Med redusert bevegelse er fisken en vanlig, stillestående tegning
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.goto(`/#vann-${GROD}`);
+	await page.reload();
+	await expect(page.locator("#sheet-content .arter-blokk svg.art-svg[data-film]").first()).toBeVisible();
+	await expect(page.locator("#sheet-content svg.art-svg[data-spiller]")).toHaveCount(0);
+});
