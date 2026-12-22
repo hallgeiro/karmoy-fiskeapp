@@ -8,6 +8,11 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Den lange kildeteksten nederst i 3D ligger ikke lenger åpen mens kartet lastes. Den dekket en stor
   del av skjermen hver gang 3D åpnet. Kildene står der fortsatt: trykk ⓘ nede til høyre i 3D, eller
   «© Kilder» i appen.
+- **2026.12.22** (v1.0.557):
+  Kommunevalget har fått knappen **«Finn kommunen der jeg er»**. Den bruker posisjonen din til å
+  finne kommunen du står i, og merker den i lista. Appen bytter ikke selv; du trykker på kommunen.
+  Er kommunen ikke klar ennå, eller utenfor Haugalandet, står det. Posisjonen sendes til Kartverket
+  bare når du trykker på knappen, og lagres ikke.
 
 - **2026.12.22** (v1.0.555):
   **Appen heter nå Tur og Fisk, og du velger kommune.** Trykk på kommunenavnet øverst (ved siden av
