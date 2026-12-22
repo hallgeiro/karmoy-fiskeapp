@@ -66,6 +66,7 @@ Nettleser – kartet (index.html)
 ├── turer.js               Turlista og turene fra Kartverket; bare valgt tur vises (kart og 3D)
 ├── deling.js              Deling med andre: artsmeldinger (kø uten nett), godkjente arter og turer
 ├── godkjenn.html, godkjenn.js  Eierens godkjenningsside (egen side, nøkkelen ADMIN_NOKKEL)
+├── friluft.js             Friluftsområder fra Friluftsrådet Vest (tillegg i kommunene med FRILUFT_SIDE)
 ├── topper.js              Topper og topptelling (tillegg, også i 3D; besøk i tabellen toppbesok)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
 ├── kommuner.js            Felles: appens navn og adresse, lista over kommunene, serverens områder
@@ -115,6 +116,7 @@ Byggeverktøy (kjøres av utvikler)
 ├── scripts/hent-sjofiske.py  Sjøfiskeplassene fra kommunens kart (PDF) → public/data/karmoy/sjofiske.json
 ├── scripts/hent-turer.mjs    Turstier fra Kartverkets turrutebase → public/data/<kommune>/turer.json
 ├── scripts/regn-turforslag.mjs  Turforslag: stedsnavn (SSR) + gangvei i Chromium → public/data/karmoy/turforslag.json
+├── scripts/hent-friluft.mjs  Friluftsområdene fra områdesidene på frivest.no → public/data/<kommune>/friluft.json
 ├── scripts/hent-topper.mjs   Topper fra SSR, høyde fra Kartverkets terrengmodell → public/data/<kommune>/topper.json
 ├── scripts/vendor-sqlite.mjs, vendor-maplibre.mjs  Kopierer SQLite WASM og MapLibre til public/vendor
 ├── scripts/statisk-server.mjs  Lokal server for nettlesertestene
@@ -292,7 +294,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 
 - **Kart:** Kartverkets topografiske kart (Leaflet), markører farget etter status, «Min posisjon».
 - **Fisketider:** egen knapp i bunnmenyen (`fisketider.js`). Øverst står svaret: én stor linje med det beste vinduet som ikke er over (`besteNå` i `huggtabell.js`; «Best i dag», «Best resten av dagen» når dagens beste er passert, «Best i morgen» når alt er over), de andre vinduene samme dag og det beste vinduet de neste dagene. Resten ligger bak «Vis detaljer» (`<details>`, lukket til brukeren åpner det; døgnfiguren tegnes først da, fordi den måler sin egen bredde). Tabell for i dag og de to neste dagene (`ANTALL_DAGER`) + døgnfigur (SVG) for valgt dag. Stedet er fast (Karmøy, 59.27 N 5.28 Ø; konstanten `STED`), ingen stedssøk. Varselet bufres i `fisketider-varsel` (maks 3 døgn gammelt) slik at appen virker offline. Reglene (grålys −45/+65 min, skumring −65/+45, trykkperioder ≥ 1 hPa på 3 t, månens hovedperioder ±1 t, biperioder ±30 min, kaldt vann ved døgnsnitt < 5 °C → midt på dagen 11:00–14:30) ligger som navngitte konstanter øverst i `huggtabell.js`.
-- **Fiskeikonet (fylt fisk, oppe til høyre i kartet, nest øverst):** åpner fiskepanelet. «Ferskvannsfiske» (på som standard, `vis-ferskvann`) og «Sjøfiske fra land» (av som standard) er hvert sitt valg (eieren 2026-12-21). Statusradene ligger under ferskvannsfiske og er også filter: trykk på en rad for å skjule den. Artsmenyen viser bare artene for valgene som er på. Valgene huskes i localStorage, ikke i databasen. Her ligger også «Marker vann jeg har fisket i» og «Vis mine fangstpunkt». Turikonet åpner turlista, med «Topper og topptelling» øverst.
+- **Fiskeikonet (fylt fisk, oppe til høyre i kartet, nest øverst):** åpner fiskepanelet. «Ferskvannsfiske» (på som standard, `vis-ferskvann`) og «Sjøfiske fra land» (av som standard) er hvert sitt valg (eieren 2026-12-21). Kommunene med `FRILUFT_SIDE` har også «Friluftsområder» (på som standard, `vis-friluft`; eieren 2026-12-22). Statusradene ligger under ferskvannsfiske og er også filter: trykk på en rad for å skjule den. Artsmenyen viser bare artene for valgene som er på. Valgene huskes i localStorage, ikke i databasen. Her ligger også «Marker vann jeg har fisket i» og «Vis mine fangstpunkt». Turikonet åpner turlista, med «Topper og topptelling» øverst.
 - **Bunnmeny:** «Min logg», «Fisketider», «Regler & kort». Fanen «Kart» (tegnforklaringen) ble fjernet i v1.0.371 da fiske fikk eget ikon (eieren 2026-12-21).
 - **Infoboks for et vann:** advarsel øverst ved forbud, «+ Logg fangst», faner
   «Info & fiskekort», «Erfaringer (n)», «Fangster (n)». Info-fanen viser arter med silhuetter,
@@ -344,6 +346,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 | Sjøfiskeplasser (tillegg) | Kommunens tur- og fiskekart (PDF): tabellen og prikkene på kartet, posisjon regnet om mot kjente ferskvann (`scripts/hent-sjofiske.py` → `public/data/sjofiske.json`). Minstemål: Fiskeridirektoratet (lest 2026-12-18) | Kommunens kart; Fiskeridirektoratet (offentlig informasjon) |
 | Flo og fjære (sjøplasser) | [Kartverkets vannstandstjeneste](https://vannstand.kartverket.no/tideapi_no.html), hentes i nettleseren (`public/tidevann.js`); plassens koordinater sendes til Kartverket | CC BY 4.0 |
 | Turer (turlista, kart og 3D) | [Kartverkets turrutebase](https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63) (WFS `wfs.geonorge.no/skwms1/wfs.turogfriluftsruter`, typen `app:Fotrute`), hentet med `npm run tur:hent` (`scripts/hent-turer.mjs` → `public/data/turer.json`), filtrert på kommunegrensa fra Kartverkets kommuneinfo. Kodene for gradering og «rute følger» fra WFS-skjemaet (DescribeFeatureType, lest 2026-12-18) | CC BY 4.0 |
+| Friluftsområder (tillegg, kommunene med `FRILUFT_SIDE`) | Navn, adresse til områdesiden og målet for veibeskrivelsen fra [Friluftsrådet Vest](https://www.frivest.no/lokalt), hentet med `npm run friluft:hent`. Tekst og bilder kopieres ikke | Ingen lisens oppgitt; bare fakta (navn og sted) og lenke |
 | Topper (tillegg, kart og 3D) | Navn og punkt fra [Kartverkets stedsnavnregister (SSR)](https://www.kartverket.no/api-og-data/stedsnavndata), høyde fra Kartverkets høydedata-API (`ws.geonorge.no/hoydedata`, terrengmodell dtm1), hentet med `npm run topp:hent` | CC BY 4.0 |
 | Kommunen brukeren står i («Finn kommunen der jeg er» i kommunevalget) | Kartverkets kommuneinfo, `ws.geonorge.no/kommuneinfo/v1/punkt`; brukerens posisjon sendes dit når knappen trykkes (`public/kommunepunkt.js`) | CC BY 4.0 |
 | Navn på punktene i «Lag egen tur» (kart og 3D) | Nærmeste stedsnavn fra [Kartverkets stedsnavnregister (SSR)](https://www.kartverket.no/api-og-data/stedsnavndata), `ws.geonorge.no/stedsnavn/v1/punkt`; punktets posisjon sendes dit | CC BY 4.0 |

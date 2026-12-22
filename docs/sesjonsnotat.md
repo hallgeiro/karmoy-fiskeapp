@@ -24,6 +24,13 @@ hva som ble gjort, testet og lært i hver økt.
 
 ## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
 
+- **Friluftsområder (v1.0.600; om den er live: se GitHub):** eieren spurte om sjøfiske utenfor
+  Karmøy. Ingen liste over sjøfiskeplasser ble funnet, og eieren valgte å vise Friluftsrådet Vests
+  områder som friluftsområder og å spørre Friluftsrådet om mer. 27 områder i seks kommuner
+  (`npm run friluft:hent`, `FRILUFT_SIDE`). Testet med vitest og Playwright og sett på i Chromium
+  (390 px lyst, 1280 px mørkt). **Ikke testet:** telefon. **Ikke bekreftet av eieren.** Det som
+  gjenstår, står i [../plans/README.md](../plans/README.md).
+
 Laget i tråden «Legg inn Vindafjord, Etne og Tysvær» mens andre tråder tok Haugesund, Sveio og
 Utsira og søk på tvers (derfor ikke en full oppsummering, og ingenting er flyttet til arkivet her).
 

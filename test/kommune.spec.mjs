@@ -81,7 +81,7 @@ const FILER = { karmoy, bokn, haugesund, sveio, utsira, vindafjord, etne, tysvae
 const ROT = new URL("../public", import.meta.url).pathname;
 const FELT = [
 	"KOMMUNE_ID", "KOMMUNE_NAVN", "I_KOMMUNEN", "KOMMUNENR", "KART_OMRÅDE", "KART_STARTUTSNITT", "KART_SENTRUM", "IMPORT_BOKS", "SONER", "SONE_VISNINGSNAVN",
-	"SONEMERKING", "STANDARD_STATUS", "UTSALG", "SALG_PER_SONE", "GRUNNEIERLAG", "KILDER", "STIKART_WMS", "SJØFISKE", "TURLENKER", "KILDE_FISKEKORT", "TEKST",
+	"SONEMERKING", "STANDARD_STATUS", "UTSALG", "SALG_PER_SONE", "GRUNNEIERLAG", "KILDER", "STIKART_WMS", "SJØFISKE", "FRILUFT_SIDE", "TURLENKER", "KILDE_FISKEKORT", "TEKST",
 ];
 
 describe("lista over kommunene (kommuner.js)", () => {
@@ -150,7 +150,7 @@ describe.each(Object.entries(FILER))("innstillingene for %s", (id, fil) => {
 
 	it("har datafilene appen laster, og vannene har bare statuser og soner kommunen bruker", () => {
 		const mappe = `${ROT}/data/${id}`;
-		for (const navn of ["seed.sql", "turer.json", "topper.json", "turforslag.json", ...(fil.SJØFISKE ? ["sjofiske.json"] : [])]) expect(existsSync(`${mappe}/${navn}`), navn).toBe(true);
+		for (const navn of ["seed.sql", "turer.json", "topper.json", "turforslag.json", ...(fil.SJØFISKE ? ["sjofiske.json"] : []), ...(fil.FRILUFT_SIDE ? ["friluft.json"] : [])]) expect(existsSync(`${mappe}/${navn}`), navn).toBe(true);
 		const seed = readFileSync(`${mappe}/seed.sql`, "utf8");
 		expect(seed).toContain(`kommune (${fil.KOMMUNENR})`);
 		const rader = [...seed.matchAll(/VALUES \('[^']+', '(?:[^']|'')*', '([a-z_]+)', (NULL|'[^']*')/g)];

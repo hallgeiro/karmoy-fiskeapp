@@ -1,0 +1,52 @@
+{
+	"hentet": "2026-12-22",
+	"kilde": "https://www.frivest.no/lokalt/tysvaer",
+	"områder": [
+		{
+			"id": "fr-dragavika",
+			"navn": "Dragavika",
+			"lat": 59.4012632,
+			"lng": 5.3868876,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/dragavika"
+		},
+		{
+			"id": "fr-notaflat",
+			"navn": "Notaflåt",
+			"lat": 59.4268959,
+			"lng": 5.6188799,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/notaflat"
+		},
+		{
+			"id": "fr-sovik",
+			"navn": "Søvik",
+			"lat": 59.4299247,
+			"lng": 5.5208114,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/sovik"
+		},
+		{
+			"id": "fr-stakkestad",
+			"navn": "Stakkestad",
+			"lat": 59.4493602,
+			"lng": 5.3961941,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/stakkestad"
+		},
+		{
+			"id": "fr-vassendvik",
+			"navn": "Vassendvik",
+			"lat": 59.4140945,
+			"lng": 5.760638,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/vassendvik"
+		}
+	],
+	"utenPosisjon": [
+		"Austerøy",
+		"Espevikholmane",
+		"Hamnaren",
+		"Longholmen",
+		"Melevika",
+		"Nordre Høyeholmen",
+		"Øynarvågen",
+		"Selvåg",
+		"Vesterøy"
+	]
+}

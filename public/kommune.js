@@ -15,10 +15,10 @@ export { APP_ADRESSE, APP_NAVN, SERVER_FLIS_OMRÅDE, SERVER_TIDEVANN_OMRÅDE, SE
 
 export const {
 	KOMMUNE_ID, KOMMUNE_NAVN, I_KOMMUNEN, KOMMUNENR, KART_OMRÅDE, KART_STARTUTSNITT, KART_SENTRUM, IMPORT_BOKS, SONER, SONE_VISNINGSNAVN,
-	SONEMERKING, STANDARD_STATUS, UTSALG, SALG_PER_SONE, GRUNNEIERLAG, KILDER, STIKART_WMS, SJØFISKE, TURLENKER, KILDE_FISKEKORT, TEKST,
+	SONEMERKING, STANDARD_STATUS, UTSALG, SALG_PER_SONE, GRUNNEIERLAG, KILDER, STIKART_WMS, SJØFISKE, FRILUFT_SIDE, TURLENKER, KILDE_FISKEKORT, TEKST,
 } = valgt;
 
 /** Ett punkt midt i kommunen som værvarselet hentes for (Fisketider og været i 3D). */
 export const VÆRPUNKT = KOMMUNER.find((k) => k.id === id).værpunkt;
-/** Mappa med kommunens datafiler: seed.sql, sjofiske.json, turer.json, topper.json og turforslag.json. */
+/** Mappa med kommunens datafiler: seed.sql, sjofiske.json, friluft.json, turer.json, topper.json og turforslag.json. */
 export const DATA_MAPPE = `/data/${id}`;

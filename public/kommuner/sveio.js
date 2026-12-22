@@ -86,6 +86,9 @@ export const STIKART_WMS = null;
 /** Appen har ingen kilde for sjøfiskeplasser i Sveio. */
 export const SJØFISKE = false;
 
+/** Friluftsrådet Vests side med de offentlige friluftsområdene i kommunen (kilden til friluft.json), eller null. */
+export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/sveio";
+
 /** Lenkene under turlista. Appen har ingen bekreftet turside for Sveio ennå. */
 export const TURLENKER = [];
 
