@@ -25,6 +25,12 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Haugesund»), Sveio (Nipastien) og Etne (hytte til hytte i Etnefjellene). Flerdagersturene i
   Etnefjellene er ikke lagt inn som turforslag: de går over kommunegrensa, og dagsetappene ligger alt i
   lista som merkede turer fra Kartverket.
+- **2026.12.22** (v1.0.648):
+  **Farten i «Fly rundt» byttes med en gang.** Trykket du på fartsknappen (Sakte, Normal, Rask) mens
+  kameraet gikk rundt et vann i 3D, fortsatte det i gammel fart i opptil 15 sekunder før den nye
+  farten slo inn, så det så ut som knappen ikke virket. Nå endrer farten seg i det du trykker.
+  «Rask» holder også farten bedre på en treg telefon: før mistet kameraet litt tid tolv ganger per
+  runde, nå fire.
 
 - **2026.12.22** (v1.0.636):
   **Alle friluftsområdene til Friluftsrådet Vest er med i kartet**, også de 16 som manglet: Eikås,
