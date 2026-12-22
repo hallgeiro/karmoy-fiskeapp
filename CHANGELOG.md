@@ -22,6 +22,9 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   og dermed er de tre alvorlige sårbarhetene `npm audit` meldte (i `ws`, brukt av `miniflare`), borte.
   `typescript` er fjernet fra `package.json` fordi ingenting bruker det. `vite` står igjen: vitest
   krever at den er installert (uten den starter ikke testene).
+- **2026.12.22** (v1.0.523):
+  Bare dokumentasjon: planen for den felles appen for Haugalandet har fått med det nye navnet og
+  domenene `turogfisk.no` og `turogfisk.com`.
 
 - **2026.12.22** (v1.0.517):
   Bare dokumentasjon: alt som gjenstår, står nå i én liste, `plans/README.md`, med lenker til
