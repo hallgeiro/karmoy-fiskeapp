@@ -31,6 +31,18 @@
 			"lng": 5.22998,
 			"kilde": "Brosjyren Fritidsfiske (2013), gjengitt i Haugesunds Avis",
 			"lenke": "https://www.h-avis.no/fiske/friluftsliv/hobby/ellen-marie-nektet-a-la-drommelaksen-slippe-unna-og-kastet-seg-oppa-den-her-er-hennes-beste-fisketips/s/5-62-433935"
+		},
+		{
+			"id": "sjo-104",
+			"navn": "Kvalen",
+			"forslag": true,
+			"adkomst": "Fra Kvalsvik er det fem–seks hundre meter å gå ut til neset (turblogg 2014).",
+			"annet": "Langt, bart nes med Kvalen lykt, åpent mot havet og Røvær. Brådypt: rundt 25–65 m 100–200 m ut mot sør og sørvest. Dybden er lest av Kartverkets dybdekurver og er grov. Helt åpent for vind og dønning: hold deg unna når svaberget er vått eller det går sjø.",
+			"lat": 59.43309,
+			"lng": 5.23929,
+			"kilde": "Lokal turblogg",
+			"lenke": "https://bjarnesturblogg.blogspot.com/2014/01/kvalen-i-haugesund.html",
+			"regel": "Neset ligger ved sørgrensa for fredningssonen utenfor Kvaleelva (15. april–15. oktober). I sonen er fiske med stang og håndsnøre tillatt når du står mer enn 100 m fra elvemunningen. Appen har ikke kontrollert grensa mot kart."
 		}
 	]
 }

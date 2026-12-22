@@ -8,6 +8,19 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   **Farten i «Fly rundt» byttes med en gang.** Trykket du på fartsknappen (Sakte, Normal, Rask) mens
   kameraet gikk rundt et vann i 3D, fortsatte det i gammel fart i opptil 15 sekunder før den nye
   farten slo inn, så det så ut som knappen ikke virket. Nå endrer farten seg i det du trykker.
+  **Sjøfiske på Utsira.** Slår du på «Sjøfiske fra land» på Utsira, viser kartet de fire plassene
+  kommunen beskriver på siden «Fisking»: moloene i Nordvikvågen og Sørevågen (sei, lyr og torsk, og
+  av og til makrell om sommeren), Spannanes og Helganes, som er skiltet fra Øygarden i Vikingløypa.
+  Kommunen nevner også Vestremarka, men sier ikke hvor plassene der er, så den er ikke merket.
+  Posisjonene er fra Kartverkets stedsnavn og høydedata og er omtrentlige. Ikke prøvd på telefon.
+
+  **Skjoldastraumen** har fått bygdas egen side som kilde: fiske fra moloen i båthavna og ved bruene
+  i Straumen, artene i fjorden og advarsel om sterk strøm.
+
+  **Kvalen i Haugesund** er lagt inn som oransje forslag. I v1.0.623 ble neset utelatt fordi det ligger
+  ved fredningssonen utenfor Kvaleelva. Det var for strengt: forskriften tillater stang og håndsnøre i
+  sonen når du står mer enn 100 m fra elvemunningen, og infoboksen sier det. Appen har ingen kilde
+  som den kan lenke til for at det fiskes der, derfor oransje.
 
 - **2026.12.22** (v1.0.629):
   **Fiskene har fått små tegnefilmer.** Når du åpner et vann eller en sjøfiskeplass, spiller hver art

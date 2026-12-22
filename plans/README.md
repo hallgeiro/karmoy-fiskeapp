@@ -32,8 +32,11 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       **Flere plasser (v1.0.623):** fire plasser til med kilde (Skjoldastraumen, Svebakken, Buavåg,
       Ølsvågen) og seks oransje forslag uten kilde for fiske (`forslag: true`: friluftsområder ved sjøen
       og Ryvardsneset), med dybde fra Kartverkets dybdekurver (`ws.geonorge.no/hoydedata`).
-      **Gjenstår:** Utsira (egen linje under); Hagland i Haugesund og Aksnes i Tysvær er i kildene uten
-      sikker posisjon og er ikke lagt inn; brosjyren Fritidsfiske (2013) er fortsatt ikke lest (ligger
+      **Gjenstår:** Hagland i Haugesund (brosjyren, og Fiskersiden 2020: «rundt fyret på Hagland … fint
+      etter sei og lyr»; Kartverket har ikke noe fyr med det navnet; eieren tror det er Kvalen, som ligger 6 km lenger sør
+      og er lagt inn som forslag i v1.0.633, så Hagland står fortsatt åpent) og Aksnes i
+      Tysvær er i kildene uten sikker posisjon og er ikke lagt inn; Ryvarden og Lyngholmen i Sveio er
+      nevnt som brukermeldte i en tabell fra eieren 2026-12-22, men ingen kilde for fiske er funnet; brosjyren Fritidsfiske (2013) er fortsatt ikke lest (ligger
       på docplayer.me, som ikke lar seg hente herfra: får eieren tak i PDF-en, kan plassene legges inn);
       OpenStreetMap (`leisure=fishing`) er ikke sjekket fordi Overpass var nede 2026-12-22;
       **forslag til eieren, ikke bygd:** la brukerne foreslå en sjøfiskeplass (navn, punkt i kartet og
@@ -89,7 +92,7 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 - [ ] **Tips om fiskeplasser fra brukerne (v1.0.627):** tipsene kommer på
       [godkjenningssiden](https://turogfisk.no/godkjenn.html) under «Tips om fiskeplasser som venter», og
       telles med på knappen i kartet. Ikke prøvd på telefon, og ikke mot den publiserte serveren (bare
-      lokalt med `wrangler dev`). Gjelder bare sjøfiske, og ikke Utsira (ingen sjøfiske i appen der).
+      lokalt med `wrangler dev`). Gjelder bare sjøfiske (Utsira kom med da øya fikk sjøfiskeplasser i v1.0.633; ikke prøvd der).
       Tipsene er ikke med i søket, og id-ene vises uten navn i eierens statistikk. Brukeren får ikke
       beskjed når et tips er godkjent eller avvist.
 - [ ] **Lagring i EU for «Flytt til ny telefon»:** eieren lager R2-bøtta
@@ -111,8 +114,9 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 - [ ] **Laugarvatnet på Utsira** er drikkevann ifølge kommunens naturmangfoldplan, men ingen kilde
       sier at fiske er forbudt. Det er oransje («usikkert») i kartet. Et spørsmål til Utsira kommune
       avklarer om det skal bli rødt.
-- [ ] **Sjøfiske på Utsira:** kommunen beskriver plasser (moloene i Nordvikvågen og Sørevågen,
-      Spannanes, Helganes) uten koordinater. De står som tekst i «Regler & kort», ikke i kartet.
+- [ ] **Sjøfiske på Utsira, rest:** de fire plassene kommunen beskriver, er i kartet (v1.0.633).
+      Vestremarka er ikke merket (kommunen sier ikke hvor), og posisjonen til moloen i Sørevågen er
+      lest av høydedata og bør sees på av noen som kjenner havna.
 - [ ] **Vigdarvassdraget:** grunneierlaget skriver 30 vann, oversikten viser 16. De andre står som
       «kontakt grunneier». vigdargrunneigarlag.no sender videre til Inatur.
 - [ ] **Haugesund, Sveio og Utsira er ikke prøvd på en ekte telefon**, og 3D-siden er ikke sett på
