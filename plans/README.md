@@ -199,6 +199,10 @@ S5, B7, F7, T4 og F4 er gjort (se gjennomgang.md).
 
 Bakgrunn og eierens ord står i [mindre.md](mindre.md).
 
+- [ ] **Vannlista (v1.0.677): sjøfiskeplassene er ikke med**, bare ferskvannene. Kan få en egen gruppe
+      når eieren ønsker det. Grensene mellom vest, øst, nord og fastlandet på Karmøy er appens egne
+      (`LANDSDELER` i `public/kommuner/karmoy.js`) og er ikke sett over av eieren.
+
 - [ ] **Dupp i Fisketider** som vipper i de beste timene (animasjon nr. 5, eieren sa ja 2026-12-18).
 - [ ] **Måke som glir over infoboksen** (animasjon nr. 6), med riktig måkesilhuett.
 - [ ] **Grovt flyfoto uten nett** (Sentinel-2 cloudless) som reserve når Esri ikke kan nås. Ikke bestemt.

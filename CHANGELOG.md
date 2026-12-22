@@ -4,6 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.677):
+  **Velg et vann fra en liste.** Trykk på fiskeknappen og «Velg vann fra liste»: da får du alle vannene
+  i kommunen uten å lete i kartet. Lista er delt i nedtrekk som står lukket, så det ikke blir for mye på
+  en gang. På Karmøy er vannene delt i Vest, Øst, Nord og Fastlandet etter hvor de ligger, med vannene
+  med fiskekort øverst i hver del. I de andre kommunene er de gruppert etter fiskerett (fiskekort, fritt
+  fiske, usikkert, ukjent fiskerett og fiskeforbud). Du kan søke på navn eller art, for eksempel
+  «gjedde». Trykk på et vann for å åpne det i kartet; lukker du det, kommer du tilbake til lista.
+  Inndelingen av Karmøy er appens egen og grov: den følger fiskekartet for de godkjente fiskevannene,
+  mens de andre vannene er lagt etter posisjon og kan ligge i feil del nær grensene.
+
 - **2026.12.22** (v1.0.675):
   **Fisk og kart har byttet plass.** I knapperaden oppe til høyre i kartet står knappen for kart og
   flyfoto nå over fiskeknappen. Rekkefølgen er: min posisjon, kart eller flyfoto, fiske og turer.

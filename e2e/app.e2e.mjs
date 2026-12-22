@@ -343,6 +343,47 @@ test("ferskvannsfiske og sjøfiske er hvert sitt valg under fiskeikonet, og arte
 	await expect(page.locator("#art-liste [data-art='Lyr']")).toHaveCount(0);
 });
 
+test("vannlista åpnes fra fiskepanelet, søker på navn og art, og «Lukk» går tilbake til lista", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#fiske-knapp");
+	await page.click("[data-vannliste]");
+	await expect(page.locator("#vannliste-title")).toHaveText("Vann på Karmøy");
+	// Karmøy er delt i vest, øst, nord og fastlandet, og nedtrekkene står lukket (eieren 2026-12-22)
+	await expect(page.locator("#vannliste-content summary > span:last-child")).toContainText(["Vest", "Øst", "Nord", "Fastlandet"]);
+	await expect(page.locator("#vannliste-content details[open]")).toHaveCount(0);
+	await expect(page.locator("#vannliste-content [data-vann]")).toHaveCount(135);
+	const fastlandet = page.locator("#vannliste-content details", { hasText: "Fastlandet" });
+	await expect(fastlandet.locator("summary")).toContainText("8 med fiskekort");
+	// Søk åpner gruppene med treff og teller dem
+	await page.fill("#vannliste-søk", "aksnes");
+	await expect(fastlandet).toHaveAttribute("open", "");
+	await expect(fastlandet.locator("summary")).toContainText("1 vann");
+	await expect(fastlandet.locator("summary [data-skjul-ved-søk]")).toBeHidden();
+	await expect(page.locator(`#vannliste-content [data-vann="${AKSNES}"]`)).toBeVisible();
+	await expect(page.locator("#vannliste-content details:visible")).toHaveCount(1);
+	await page.fill("#vannliste-søk", "gjedde");
+	await expect(page.locator(`#vannliste-content [data-vann="${AKSNES}"]`)).toBeVisible();
+	await page.fill("#vannliste-søk", "finnes ikke");
+	await expect(page.locator(".vannliste-tom")).toBeVisible();
+	await page.fill("#vannliste-søk", "");
+	await expect(page.locator("#vannliste-content details[open]")).toHaveCount(0);
+	// Velg et vann: infoboksen åpnes, og «Lukk» går tilbake til lista med gruppa fortsatt åpen
+	await fastlandet.locator("summary").click();
+	await page.click(`#vannliste-content [data-vann="${AKSNES}"]`);
+	await expect(page.locator("#sheet-content h2")).toHaveText("Aksnesvatnet");
+	await expect(page.locator("#vannliste")).toBeHidden();
+	await expect(page).toHaveURL(new RegExp(`#vann-${AKSNES}$`));
+	await page.click("#sheet [data-lukk]");
+	await expect(page.locator("#vannliste")).toBeVisible();
+	await expect(fastlandet).toHaveAttribute("open", "");
+	// Lukket helt ut: et vann som åpnes fra kartet etterpå, går ikke tilbake til lista
+	await page.click("#vannliste [data-lukk]");
+	await page.locator(`.vann-marker[title="Aksnesvatnet"]`).dispatchEvent("click");
+	await page.click("#sheet [data-lukk]");
+	await expect(page.locator("#vannliste")).toBeHidden();
+});
+
 test("sjøplassene er med i loggskjemaet bare når sjøfiske er slått på", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);

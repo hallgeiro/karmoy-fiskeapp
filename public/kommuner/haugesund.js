@@ -50,6 +50,8 @@ export const SONER = ["Haugesundskortet", "Vigdarvassdraget"];
 export const SONE_VISNINGSNAVN = {};
 /** Ingen ekte soner å merke vann som del av. */
 export const SONEMERKING = false;
+/** Vannlista deles ikke i landsdeler; den grupperes etter fiskerett. */
+export const LANDSDELER = null;
 /** Vann kildene ikke nevner: «kontakt grunneier». */
 export const STANDARD_STATUS = "ukjent_grunneier";
 

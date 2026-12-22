@@ -50,7 +50,8 @@ function tilleggRad(klasse, data, på, pin, navn, info) {
  * det, valget «Friluftsområder». `sjøFraKart` er sann når sjøplassene er fra kommunens eget fiskekart (Karmøy);
  * ellers er de satt sammen fra kilder som nevner fiske, og raden sier det. `antallSjøForslag` er plassene uten
  * kilde for fiske (oransje); de får sin egen linje under når sjøfiske er på. Under den står tipsene fra brukerne
- * (`antallSjøTips`, lilla) og knappen for å sende et tips.
+ * (`antallSjøTips`, lilla) og knappen for å sende et tips. Under «Ferskvannsfiske» står knappen som åpner
+ * vannlista (vannliste.js) når kommunen har vann.
  * Statusradene vises bare når ferskvannsfiske er på (eieren 2026-12-21: «fiskekorten kan være valg
  * under ferskvannsfiske»).
  */
@@ -66,6 +67,7 @@ export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, an
 	const under = visFersk ? status + `<li class="legend-hint legend-under">Trykk på en rad for å skjule eller vise den på kartet.</li>` : "";
 	return (
 		tilleggRad("legend-fersk", "data-fersk", visFersk, "pin-fersk", "Ferskvannsfiske", `Vann og tjern${antallFersk ? ` (${antallFersk})` : ""}`) +
+		(antallFersk ? `<li class="legend-under legend-vannliste"><button type="button" class="lenke-knapp" data-vannliste aria-controls="vannliste">Velg vann fra liste …</button></li>` : "") +
 		under +
 		(harSjø ? tilleggRad("legend-sjo", "data-sjo", visSjø, "pin-sjo", "Sjøfiske fra land", `${sjøFraKart ? "Kommunens sjøfiskeplasser" : "Plasser der en kilde nevner fiske"}${antallSjø ? ` (${antallSjø})` : ""}`) : "") +
 		(harSjø && visSjø && antallSjøForslag

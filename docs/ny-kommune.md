@@ -278,6 +278,7 @@ laster den ene kommunefila og gir alt videre. Resten av koden importerer bare fr
 | `IMPORT_BOKS` | Boks for Overpass, GBIF og Turrutebasen | `hent-vann.mjs`, `hent-turer.mjs`, `turkart.js` (delte turer) |
 | `SONER`, `SONE_VISNINGSNAVN` | Fiskekortsonene og navnet som vises | Importen, `regler.js`, infoboksen |
 | `SONEMERKING` | Om brukeren kan merke et vann som sone | `app.js`, infoboksen |
+| `LANDSDELER` | Delene vannlista deles i (`navn` og `finn(lat, lng)`; Karmøy: vest, øst, nord og fastlandet), eller `null` (lista grupperes etter fiskerett) | `vannliste.js` |
 | `STANDARD_STATUS` | Status for vann som ikke står i listene: `ukjent_grunneier` eller `fritt` | Importen, tegnforklaringen |
 | `UTSALG`, `SALG_PER_SONE` | Kjøpesteder og Vipps per sone | «Regler & kort» og importen (kopieres inn i `seed.sql`) |
 | `GRUNNEIERLAG` | Grunneierlaget per sone, `null` der det ikke er oppgitt | `regler.js`, infoboksen |

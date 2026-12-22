@@ -12,6 +12,7 @@ import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
+import { filtrerVannliste, vannlisteHtml, åpneGrupper } from "/vannliste.js";
 import { RUTE_FARGE, RUTE_KANT, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { lagVeivalg } from "/veivalg.js";
 import { lagEgenTur } from "/egentur.js";
@@ -400,11 +401,17 @@ function brukSjøFilter() {
 	return synlige;
 }
 
-function visTegnforklaring(vann) {
+/** Statusradene som finnes blant vannene (tegnforklaringen og vannlista), og antall vann per rad-id. */
+function raderFor(vann) {
 	const antall = {};
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
 	// «Ukjent fiskerett» vises ikke i en kommune der alle vann har status fra kommunen
 	const rader = statusRader(egne.size > 0, { harFritt: antall.fritt > 0, harUsikkert: antall.usikkert > 0, harUkjent: antall.ukjent > 0 || !antall.fritt });
+	return { rader, antall };
+}
+
+function visTegnforklaring(vann) {
+	const { rader, antall } = raderFor(vann);
 	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length - antallForslag(sjøPlasser) - antallTips(sjøPlasser), antallSjøForslag: antallForslag(sjøPlasser), antallSjøTips: antallTips(sjøPlasser), harSjø: SJØFISKE, sjøFraKart: !TEKST.sjøregler, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length });
 	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
@@ -426,6 +433,7 @@ function visTegnforklaring(vann) {
 
 $("#legend").addEventListener("click", (e) => {
 	if (e.target.closest("[data-sjo]")) return veksleSjø();
+	if (e.target.closest("[data-vannliste]")) return veksle("#vannliste");
 	if (e.target.closest("[data-tips-plass]")) return plasstips.start();
 	if (e.target.closest("[data-friluft]")) return veksleFriluft();
 	if (e.target.closest("[data-fersk]")) {
@@ -569,8 +577,9 @@ async function visRinger(v) {
 /** Tømmer infoboksen før noe annet enn et vann åpnes der: lukker vannet og panelene (ikke tur og topp). */
 function klargjørInfoboks() {
 	åpentVann = null;
+	åpnetFraListe = false;
 	arkBilder.frigi();
-	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste"]) lukkPanel(panel);
+	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste", "#vannliste"]) lukkPanel(panel);
 	const forrige = valgtId;
 	valgtId = null;
 	oppfrisk(forrige);
@@ -713,7 +722,7 @@ function åpneSjø(p, fane = "info") {
 	toppkart.avvelg();
 	åpentVann = p;
 	arkBilder.frigi();
-	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste"]) lukkPanel(panel);
+	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste", "#vannliste"]) lukkPanel(panel);
 	const forrige = valgtId;
 	valgtId = p.id;
 	oppfrisk(forrige);
@@ -774,6 +783,8 @@ function oppfrisk(id) {
 }
 
 let åpentVann = null;
+/** Om vannet som står åpent, ble valgt i vannlista: da går «Lukk» tilbake til lista. */
+let åpnetFraListe = false;
 const arkBilder = bildeGruppe();
 
 async function oppdaterAntall(v) {
@@ -793,7 +804,8 @@ async function visFane(fane) {
 	arkBilder.fyll(panel);
 }
 
-function åpneVann(v, fane = "info") {
+function åpneVann(v, fane = "info", fraListe = false) {
+	åpnetFraListe = fraListe;
 	// Et vann som åpnes fra loggen eller en lenke skal synes i kartet, også når ferskvannsfiske er av
 	if (!visFersk) {
 		settVisFersk(true);
@@ -813,6 +825,7 @@ function åpneVann(v, fane = "info") {
 	lukkPanel("#regler");
 	lukkPanel("#fisketider");
 	lukkPanel("#legend");
+	lukkPanel("#vannliste");
 
 	$("#sheet-content").innerHTML = vannArkHtml(v, { egen: egenSone(v), veiValg: veiValgHtml(v), se3d: lenke3d(v) });
 	tell("vann", v.id);
@@ -838,6 +851,7 @@ function lukkVann() {
 	if ($("#sheet").hidden) return;
 	$("#sheet").hidden = true;
 	åpentVann = null;
+	åpnetFraListe = false;
 	arkBilder.frigi();
 	const forrige = valgtId;
 	valgtId = null;
@@ -869,6 +883,7 @@ function veksle(sel) {
 		if (sel === "#logg") visMinLogg();
 		if (sel === "#fisketider") visFisketider();
 		if (sel === "#turliste") turkart.visListe();
+		if (sel === "#vannliste") visVannliste();
 		if (sel === "#regler") history.replaceState(null, "", "#regler");
 	} else {
 		lukkPanel(sel);
@@ -883,6 +898,7 @@ function lukkAlt() {
 	lukkPanel("#logg");
 	lukkPanel("#kilder");
 	lukkPanel("#turliste");
+	lukkPanel("#vannliste");
 	if (location.hash === "#regler") history.replaceState(null, "", location.pathname);
 }
 
@@ -891,6 +907,24 @@ $("#nav-regler").addEventListener("click", () => veksle("#regler"));
 $("#fiske-knapp").addEventListener("click", () => veksle("#legend"));
 $("#nav-logg").addEventListener("click", () => veksle("#logg"));
 $("#turer-knapp").addEventListener("click", () => veksle("#turliste"));
+
+// ---------- Vannlista (vannliste.js): velg et vann uten å lete i kartet ----------
+/** Hvor langt ned i vannlista brukeren var da et vann ble åpnet, så «Lukk» kommer tilbake dit. */
+let vannlisteRull = 0;
+
+/** Tegner vannlista på nytt (status, egne merkinger og «fisket» kan ha endret seg) og beholder søket og de åpne gruppene. */
+function visVannliste() {
+	const åpne = åpneGrupper($("#vannliste-content"));
+	$("#vannliste-content").innerHTML = vannlisteHtml(alleVann, { rader: raderFor(alleVann).rader, kategori, egenSone, fisket, åpne });
+	filtrerVannliste($("#vannliste-content"), $("#vannliste-søk").value);
+}
+$("#vannliste-søk").addEventListener("input", (e) => filtrerVannliste($("#vannliste-content"), e.target.value));
+$("#vannliste-content").addEventListener("click", (e) => {
+	const v = lag.get(e.target.closest("[data-vann]")?.dataset.vann)?.vann;
+	if (!v) return;
+	vannlisteRull = $("#vannliste").scrollTop;
+	åpneVann(v, "info", true);
+});
 $("#turliste-valg").addEventListener("click", (e) => e.target.closest("[data-topp]") && toppkart.veksle());
 // ---------- Eierens knapp: det som venter på godkjenning ----------
 
@@ -1059,11 +1093,19 @@ async function påEndring({ fane } = {}) {
 	await toppkart.lastBesøk();
 	if (toppkart.vises) toppkart.tegn();
 }
-/** Lukker det som er åpent; en åpen tur lukkes tilbake til turlista, ikke helt ut (eieren 2026-12-21). */
+/**
+ * Lukker det som er åpent; en åpen tur lukkes tilbake til turlista, ikke helt ut (eieren 2026-12-21),
+ * og et vann som ble valgt i vannlista, tilbake til den.
+ */
 function lukkÅpent() {
 	const fraTur = !$("#sheet").hidden && $("#sheet").classList.contains(SHEET_TUR);
+	const fraListe = !$("#sheet").hidden && åpnetFraListe;
 	lukkAlt();
 	if (fraTur) veksle("#turliste");
+	if (fraListe) {
+		veksle("#vannliste");
+		$("#vannliste").scrollTop = vannlisteRull;
+	}
 }
 document.querySelectorAll("[data-lukk]").forEach((b) => b.addEventListener("click", lukkÅpent));
 document.addEventListener("keydown", (e) => e.key === "Escape" && !$("#skjema").open && lukkÅpent());
@@ -1179,6 +1221,7 @@ async function init() {
 	const tur = location.hash.match(/^#tur-(\d+)(?:-(\d+))?$/);
 	if (tur) await turkart.åpneTurFraAdresse(Number(tur[1]), tur[2] ? Number(tur[2]) : -1);
 	if (location.hash === "#turer") veksle("#turliste");
+	if (location.hash === "#vannliste") veksle("#vannliste");
 	const forslag = location.hash.match(/^#forslag-([a-z0-9-]+)$/);
 	if (forslag) await turkart.åpneForslagFraAdresse(forslag[1]);
 	// Fra 3D eller Min logg: vis toppene og åpne toppen

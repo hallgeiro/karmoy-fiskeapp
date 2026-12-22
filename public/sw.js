@@ -87,6 +87,7 @@ const SHELL_FILES = [
 	"/friluft.js",
 	"/sok.js",
 	"/turer.js",
+	"/vannliste.js",
 	"/turkart.js",
 	"/egentur.js",
 	"/topper.js",

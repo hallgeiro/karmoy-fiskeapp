@@ -4,7 +4,7 @@
 // står her; det kommunen har oppgitt om fiskekort, smittevern og andre vann, kommer fra TEKST i kommunens fil.
 
 import { esc } from "/felles.js";
-import { GRUNNEIERLAG, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, SALG_PER_SONE, SJØFISKE, FRILUFT_SIDE, SONER, SONE_VISNINGSNAVN, STANDARD_STATUS, TEKST, UTSALG } from "/kommune.js";
+import { GRUNNEIERLAG, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, LANDSDELER, SALG_PER_SONE, SJØFISKE, FRILUFT_SIDE, SONER, SONE_VISNINGSNAVN, STANDARD_STATUS, TEKST, UTSALG } from "/kommune.js";
 import { minstemålHtml, sjøReglerHtml } from "/sjofiske.js";
 import { FRILUFT_FORKLARING } from "/friluft.js";
 
@@ -110,6 +110,8 @@ export function reglerHtml(lagring) {
 				<p>Barn under 16 år fisker gratis med stang og håndsnøre i innlandsvann fra 1. januar til 20. august
 				(gjelder ikke lakse- og sjøørretførende vassdrag). <a href="${KILDER.njff}" target="_blank" rel="noopener">Kilde: NJFF</a></p></li>
 			${TEKST.reglerFiskekort ? fiskekortUtenSonerHtml() : sonerHtml()}
+			<li><h3>📋 Finn et vann i lista</h3>
+				<p>Trykk på fiskeikonet oppe til høyre i kartet og velg «Velg vann fra liste». ${LANDSDELER ? `Vannene er delt i ${esc(new Intl.ListFormat("nb").format(LANDSDELER.navn.map((n) => n.toLowerCase())))} etter hvor de ligger; inndelingen er appens egen og grov.` : "Vannene er gruppert etter fiskerett."} Åpne en gruppe, eller søk på navn eller art, og trykk på vannet for å se det i kartet. Lukker du vannet, kommer du tilbake til lista.</p></li>
 			${smittevernHtml()}
 			${SJØFISKE ? `<li><h3>🌊 Sjøfiske fra land</h3>
 				${sjøReglerHtml()}
