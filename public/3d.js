@@ -17,6 +17,7 @@ import { tell } from "/deling.js";
 import { kobleFeilfanger } from "/feilfanger.js";
 import { esc, KARMØY_OMRÅDE, målAv, visDato } from "/felles.js";
 import { gåturFraAdresse } from "/gatur.js";
+import { ikon } from "/ikoner.js";
 import { APP_NAVN } from "/kommune.js";
 import { avstandM, RUTE_KANT } from "/rute.js";
 import { hindreSidezoom } from "/sidezoom.js";
@@ -116,7 +117,7 @@ function visFangster(v) {
 	if (!v) return;
 	const her = fangster.filter((f) => f.vann_id === v.id);
 	if (her.length) {
-		linje.textContent = `🐟 ${her.length === 1 ? "1 fangst" : `${her.length} fangster`} her · siste ${visDato(her[0].dato.slice(0, 10))}`;
+		linje.innerHTML = `${ikon("fisk", 16)} ${her.length === 1 ? "1 fangst" : `${her.length} fangster`} her · siste ${esc(visDato(her[0].dato.slice(0, 10)))}`;
 		linje.hidden = false;
 	}
 	const nære = fangster.filter((f) => f.lat != null && f.lng != null && avstandM(v, f) <= FANGST_RADIUS_M).slice(0, FANGST_MAKS);
@@ -124,7 +125,7 @@ function visFangster(v) {
 		const el = document.createElement("button");
 		el.type = "button";
 		el.className = "fangst3d";
-		el.textContent = "🐟";
+		el.innerHTML = ikon("fisk", 16);
 		el.title = fangstTekst(f);
 		el.setAttribute("aria-label", `Din fangst: ${fangstTekst(f)}`);
 		el.addEventListener("click", (e) => {

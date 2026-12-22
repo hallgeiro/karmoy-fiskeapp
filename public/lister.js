@@ -26,11 +26,11 @@ export const LOVLIGE_ARTER = [...new Set([...FERSKVANNSARTER, ...SJØ_ARTER])];
  * før det går ut; `ikon` vises i appen.
  */
 export const VARSELTYPER = {
-	is: { navn: "Is på vannet", ikon: "🧊", dager: 7 },
-	vannstand: { navn: "Høy vannstand", ikon: "🌊", dager: 3 },
-	sti: { navn: "Stengt eller vanskelig sti", ikon: "🚧", dager: 3 },
-	parkering: { navn: "Full parkering", ikon: "🅿️", dager: 1 },
-	hinder: { navn: "Annet hinder på veien", ikon: "⚠️", dager: 3 },
+	is: { navn: "Is på vannet", ikon: "is", dager: 7 },
+	vannstand: { navn: "Høy vannstand", ikon: "bølge", dager: 3 },
+	sti: { navn: "Stengt eller vanskelig sti", ikon: "sperring", dager: 3 },
+	parkering: { navn: "Full parkering", ikon: "parkering", dager: 1 },
+	hinder: { navn: "Annet hinder på veien", ikon: "varsel", dager: 3 },
 };
 
 // ---------- Rettinger av vann og plasser ----------

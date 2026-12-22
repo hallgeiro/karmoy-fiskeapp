@@ -400,7 +400,7 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 }
 .alert strong { display: block; margin-bottom: 2px; }
 .alert-danger { background: var(--danger-bg); color: var(--danger); border: 2px solid var(--danger); }
-.alert-danger .icon { font-size: var(--tekst-xl); line-height: 1; }
+.alert-danger .icon { display: grid; }
 .alert-warn { background: var(--warn-bg); color: var(--warn-text); }
 .alert-danger { font-size: var(--tekst-m); }
 .alert-danger strong { font-size: var(--tekst-m); text-transform: uppercase; letter-spacing: 0.02em; }
@@ -632,8 +632,8 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .merker { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
 .merke { border: 1px solid var(--border); border-radius: var(--radius-m); padding: 8px 6px; text-align: center; opacity: 0.55; }
 .merke.oppnådd { opacity: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.merke:not(.oppnådd) .merke-ikon { filter: grayscale(1); }
-.merke-ikon { display: block; font-size: 1.8rem; line-height: 1.2; }
+.merke-ikon { display: grid; place-items: center; height: 36px; color: var(--muted); }
+.merke.oppnådd .merke-ikon { color: var(--accent); }
 .merke strong { display: block; font-size: var(--tekst-s); }
 .merke small { display: block; font-size: var(--tekst-xs); color: var(--muted); }
 /* Sesongmål og årsoppsummering */
@@ -727,13 +727,15 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .år-valg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 .opps-rutenett { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 12px; }
 .opps-kort { background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: var(--radius-m); padding: 10px; text-align: center; }
-.opps-kort span { display: block; font-size: 1.5rem; }
+.opps-kort span { display: grid; place-items: center; height: 30px; color: var(--accent); }
 .opps-kort b { display: block; font-size: var(--tekst-xl); }
 .opps-kort small { color: var(--muted); }
 .opps-mål { padding: 8px 10px; border-radius: var(--radius-m); background: var(--info-bg); color: var(--info-text); }
 .opps-mål.nådd { background: var(--ok-bg); color: var(--text); }
 .opps-liste { list-style: none; padding: 0; margin: 0 0 8px; }
 .opps-liste li { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.opps-liste .ikon, .opps-mål .ikon, .varsel-forhold .ikon, .meld-forhold-valg .ikon { margin-right: 4px; }
+.opps-liste .ikon { color: var(--accent); }
 .rekorder, .beste-vann { margin: 0; padding-left: 0; list-style: none; }
 .beste-vann { padding-left: 20px; list-style: decimal; }
 .rekorder li, .beste-vann li { padding: 6px 0; border-bottom: 1px solid var(--border); }

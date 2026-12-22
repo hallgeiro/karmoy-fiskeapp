@@ -94,10 +94,10 @@ export function solTekst(høyde, azimut) {
 export const SKY_DELVIS_PST = 25;
 export const SKY_OVERSKYET_PST = 75;
 export function værIkon(v, solHøyde) {
-	if ((v.nedbør ?? 0) >= REGN_MIN_MM) return "🌧️";
-	if ((v.sky ?? 0) >= SKY_OVERSKYET_PST) return "☁️";
-	if ((v.sky ?? 0) >= SKY_DELVIS_PST) return solHøyde > 0 ? "⛅" : "☁️";
-	return solHøyde > 0 ? "☀️" : "🌙";
+	if ((v.nedbør ?? 0) >= REGN_MIN_MM) return "regn";
+	if ((v.sky ?? 0) >= SKY_OVERSKYET_PST) return "sky";
+	if ((v.sky ?? 0) >= SKY_DELVIS_PST) return solHøyde > 0 ? "delvisSky" : "sky";
+	return solHøyde > 0 ? "sol" : "måne";
 }
 /** «Vær kl. 14: overskyet (80 %), regn 1,2 mm, 7 °C, vind 5 m/s fra sørvest.» */
 export function værTekst(v) {

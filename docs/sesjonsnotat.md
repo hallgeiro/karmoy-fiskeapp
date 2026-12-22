@@ -59,7 +59,8 @@ flyttet til arkivet her).
   fiskepanelet, tom logg og sonene i reglene. Sett på i Chromium på 390 px i lyst og mørkt tema og på
   1280 px, med før-og-etter-bilder i prosjektmappa (`designforslag/`).
 - **Ikke testet:** ikke prøvd på en ekte telefon. Bare Karmøy er sett på; de andre kommunene er dekket
-  av testene, ikke av bilder.
+  av testene, ikke av bilder. Strekikonene i årsoppsummeringen og i 3D (været, fangstene) er ikke sett
+  på i bilder.
 - **Lærdom:** bruk `--tekst-*`, `--radius-*`, `--knapp-kant` og `--trykk-min` i `style.css` og
   `ikon()` fra `public/ikoner.js` i ny kode, ikke egne tall og emoji (DESIGN.md, «Utseende»). En knapp
   inne i en setning skal ikke ha `--trykk-min`: da blir linja høy.

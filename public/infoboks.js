@@ -5,6 +5,7 @@
 import { artSvg } from "/arter.js";
 import { MELDT_KILDE, fellesNåHtml, meldteArter, meldtMerke, rettingerHtml, sammeArt } from "/deling.js";
 import { STATUS, esc } from "/felles.js";
+import { ikon } from "/ikoner.js";
 import { fisketidKortHtml } from "/fisketider.js";
 import { SONEMERKING, TEKST } from "/kommune.js";
 import { BARN_INFO, KILDER, salgHtml, soneNavn } from "/regler.js";
@@ -69,7 +70,7 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 
 	let status;
 	if (s.forbud)
-		status = `<div class="alert alert-danger" role="alert"><span class="icon" aria-hidden="true">⛔</span><div><strong>${esc(s.forklaring)}</strong>${esc(v.advarsel)}</div></div>`;
+		status = `<div class="alert alert-danger" role="alert"><span class="icon">${ikon("forbud", 26)}</span><div><strong>${esc(s.forklaring)}</strong>${esc(v.advarsel)}</div></div>`;
 	else if (v.status === "fiskekort")
 		status = salgHtml(v);
 	else if (v.status === "fritt")

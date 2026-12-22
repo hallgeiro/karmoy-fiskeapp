@@ -208,8 +208,6 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
 
 - [ ] **Utseendet (v1.0.686) er ikke prøvd på en ekte telefon** (eieren 2026-12-23: «Legg resten i to do
       listen»). Se [design.md](design.md).
-- [ ] **Strekikoner der det fortsatt er emoji:** merkene i Min logg (`merker.js`), årsoppsummeringen,
-      varslene om forhold (`lister.js`), erfaringskortene og 3D-siden. Bruk `ikon()` fra `public/ikoner.js`.
 - [ ] **3D-siden og godkjenningssiden** bruker ikke de felles skriftstørrelsene, radiene og
       trykkhøyden (`--tekst-*`, `--radius-*`, `--trykk-min`) ennå: `3d.css` og `godkjenn.html`.
 - [ ] **Dupp i Fisketider** som vipper i de beste timene (animasjon nr. 5, eieren sa ja 2026-12-18).

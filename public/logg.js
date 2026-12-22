@@ -168,9 +168,9 @@ function erfaringKort(e, { visVann = false } = {}) {
 	return `<article class="logg-kort" data-type="erfaring" data-id="${e.id}">
 		${e.bilde_filnavn ? `<img data-bilde="${esc(e.bilde_filnavn)}" alt="Bilde" loading="lazy">` : ""}
 		<div class="logg-tekst">
-			<strong>💡 ${esc(e.tittel)}</strong>
+			<strong>${ikon("lyspære")} ${esc(e.tittel)}</strong>
 			<small>${esc(visDato(e.dato))}${visVann && e.vann_navn ? ` · <a href="#vann-${esc(e.vann_id)}" data-gaa-til="${esc(e.vann_id)}">${esc(e.vann_navn)}</a>` : ""}</small>
-			${e.vindretning_tips ? `<small>🌬 Vind: ${esc(e.vindretning_tips)}</small>` : ""}
+			${e.vindretning_tips ? `<small>${ikon("vind", 14)} Vind: ${esc(e.vindretning_tips)}</small>` : ""}
 			${e.tekst ? `<p>${esc(e.tekst)}</p>` : ""}
 		</div>
 		<div class="kort-knapper">
@@ -624,7 +624,7 @@ async function åpneÅrsoppsummering(år) {
 		.filter(Boolean)
 		.join(" og ");
 	const målNådd = (fremdrift.turer?.nådd ?? true) && (fremdrift.fisk?.nådd ?? true);
-	const kort = (ikon, tall, tekst) => `<div class="opps-kort"><span aria-hidden="true">${ikon}</span><b>${tall}</b><small>${tekst}</small></div>`;
+	const kort = (navn, tall, tekst) => `<div class="opps-kort"><span aria-hidden="true">${ikon(navn, 26)}</span><b>${tall}</b><small>${tekst}</small></div>`;
 
 	$("#skjema-innhold").innerHTML = `<div class="skjema årsoppsummering">
 		<h2>Året ditt på vannet ${år}</h2>
@@ -632,21 +632,21 @@ async function åpneÅrsoppsummering(år) {
 		${
 			o.turer
 				? `<div class="opps-rutenett">
-				${kort("🥾", o.turer, o.turer === 1 ? "fisketur" : "fisketurer")}
-				${kort("🐟", o.fisk, "fisk")}
-				${kort("⚖️", o.totalVekt ? esc(vekt(o.totalVekt)) : "–", "totalt")}
-				${kort("🗺️", o.vann, o.nyeVann ? `vann, ${o.nyeVann} nye` : "vann")}
+				${kort("støvel", o.turer, o.turer === 1 ? "fisketur" : "fisketurer")}
+				${kort("fisk", o.fisk, "fisk")}
+				${kort("vekt", o.totalVekt ? esc(vekt(o.totalVekt)) : "–", "totalt")}
+				${kort("kart", o.vann, o.nyeVann ? `vann, ${o.nyeVann} nye` : "vann")}
 			</div>
-			${mål && målTekst ? `<p class="opps-mål${målNådd ? " nådd" : ""}">🎯 Mål: ${målTekst}.${målNådd ? " Du nådde målet! 🎉" : ""}</p>` : ""}
+			${mål && målTekst ? `<p class="opps-mål${målNådd ? " nådd" : ""}">${ikon("mål")} Mål: ${målTekst}.${målNådd ? " Du nådde målet!" : ""}</p>` : ""}
 			<ul class="opps-liste">
-				${o.største ? `<li><span aria-hidden="true">🏆</span> Største fisk: <b>${esc(o.største.art)}</b> ${esc(målAv(o.største) || "")}${o.største.vann_navn ? ` i ${esc(o.største.vann_navn)}` : ""}, ${esc(visDato(o.største.dato))}</li>` : ""}
-				${o.arter.length ? `<li><span aria-hidden="true">🔍</span> Arter: ${o.arter.map((a) => `${esc(a.art)} (${a.n})`).join(", ")}</li>` : ""}
-				${o.besteMåned ? `<li><span aria-hidden="true">📆</span> Beste måned: <b>${MÅNEDER[o.besteMåned.måned]}</b> med ${o.besteMåned.turer} ${o.besteMåned.turer === 1 ? "tur" : "turer"}</li>` : ""}
-				${o.mestBesøkt ? `<li><span aria-hidden="true">📍</span> Favorittvann: <b>${esc(o.mestBesøkt.navn)}</b> (${o.mestBesøkt.turer} ${o.mestBesøkt.turer === 1 ? "tur" : "turer"})</li>` : ""}
-				${o.lengsteUkerekke > 1 ? `<li><span aria-hidden="true">🔥</span> Lengste rekke: ${o.lengsteUkerekke} uker på rad</li>` : ""}
-				<li><span aria-hidden="true">🗓️</span> Første tur ${esc(visDato(o.førsteTur))}, siste tur ${esc(visDato(o.sisteTur))}</li>
+				${o.største ? `<li>${ikon("pokal")} Største fisk: <b>${esc(o.største.art)}</b> ${esc(målAv(o.største) || "")}${o.største.vann_navn ? ` i ${esc(o.største.vann_navn)}` : ""}, ${esc(visDato(o.største.dato))}</li>` : ""}
+				${o.arter.length ? `<li>${ikon("lupe")} Arter: ${o.arter.map((a) => `${esc(a.art)} (${a.n})`).join(", ")}</li>` : ""}
+				${o.besteMåned ? `<li>${ikon("kalender")} Beste måned: <b>${MÅNEDER[o.besteMåned.måned]}</b> med ${o.besteMåned.turer} ${o.besteMåned.turer === 1 ? "tur" : "turer"}</li>` : ""}
+				${o.mestBesøkt ? `<li>${ikon("sted")} Favorittvann: <b>${esc(o.mestBesøkt.navn)}</b> (${o.mestBesøkt.turer} ${o.mestBesøkt.turer === 1 ? "tur" : "turer"})</li>` : ""}
+				${o.lengsteUkerekke > 1 ? `<li>${ikon("flamme")} Lengste rekke: ${o.lengsteUkerekke} uker på rad</li>` : ""}
+				<li>${ikon("kalender")} Første tur ${esc(visDato(o.førsteTur))}, siste tur ${esc(visDato(o.sisteTur))}</li>
 			</ul>
-			${o.merker.length ? `<h3>Merker tatt i ${år}</h3><ul class="merker">${o.merker.map((m) => `<li class="merke oppnådd"><span class="merke-ikon" aria-hidden="true">${m.ikon}</span><strong>${esc(m.navn)}</strong><small>${esc(visDato(m.dato))}</small></li>`).join("")}</ul>` : ""}`
+			${o.merker.length ? `<h3>Merker tatt i ${år}</h3><ul class="merker">${o.merker.map((m) => `<li class="merke oppnådd"><span class="merke-ikon">${ikon(m.ikon, 30)}</span><strong>${esc(m.navn)}</strong><small>${esc(visDato(m.dato))}</small></li>`).join("")}</ul>` : ""}`
 				: `<p class="tom">Ingen fisketurer logget i ${år}.</p>`
 		}
 		<div class="skjema-knapper"><button type="button" data-avbryt>Lukk</button></div>
@@ -792,7 +792,7 @@ export async function visMinLogg() {
 	const målLinje = (navn, d) => {
 		if (!d) return "";
 		const f = feiring(målId(navn));
-		return `<div class="mål-linje${d.nådd ? " nådd" : ""}${f.klasse}"${f.stil}><span>${navn}: <b>${d.verdi}</b> av ${d.mål}${d.nådd ? " 🎉 Nådd!" : ""}</span><div class="fremdrift" aria-hidden="true"><span style="width:${d.prosent}%"></span></div></div>`;
+		return `<div class="mål-linje${d.nådd ? " nådd" : ""}${f.klasse}"${f.stil}><span>${navn}: <b>${d.verdi}</b> av ${d.mål}${d.nådd ? " ✓ Nådd!" : ""}</span><div class="fremdrift" aria-hidden="true"><span style="width:${d.prosent}%"></span></div></div>`;
 	};
 	const årene = årMedData(fangster, erfaringer);
 	// I desember og januar vises oppsummeringen tydelig; i januar for året som nettopp er slutt
@@ -853,7 +853,7 @@ export async function visMinLogg() {
 			.map((m) => [m, feiring(m.id)])
 			.map(
 				([m, f]) => `<li class="merke${m.oppnådd ? " oppnådd" : ""}${f.klasse}"${f.stil} title="${esc(m.tekst)}">
-					<span class="merke-ikon" aria-hidden="true">${m.ikon}</span>
+					<span class="merke-ikon">${ikon(m.ikon, 30)}</span>
 					<strong>${esc(m.navn)}</strong>
 					<small>${m.oppnådd ? esc(visDato(m.dato)) : `${esc(m.tekst)} · ${m.verdi}/${m.mål}`}</small>
 				</li>`,
@@ -885,7 +885,7 @@ export async function visMinLogg() {
 			<div class="backup-status"></div>
 			<p class="muted">Loggen og bildene ligger bare i denne nettleseren på denne enheten. Ta backup jevnlig – sletter du nettleserdata, forsvinner de.</p>
 			<div class="logg-knapper">
-				<button type="button" class="knapp-stor sekundær" data-eksporter>⬇ Eksporter backup (.zip)</button>
+				<button type="button" class="knapp-stor sekundær" data-eksporter>${ikon("lagre")} Eksporter backup (.zip)</button>
 				<label class="knapp-stor sekundær filknapp">${ikon("hent")} Gjenopprett fra backup<input type="file" accept=".zip,application/zip" data-importer hidden></label>
 				<button type="button" class="knapp-stor sekundær" data-overforing>${ikon("telefon")} Flytt til ny telefon</button>
 			</div>

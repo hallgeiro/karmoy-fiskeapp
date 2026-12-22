@@ -1,6 +1,6 @@
 // Strekikoner for knapper og overskrifter: samme strek som ikonene i bunnmenyen og kartknappene, og
 // like på alle telefoner (emoji tegnes ulikt fra telefon til telefon). Merkene i Min logg,
-// årsoppsummeringen og varslene om forhold bruker fortsatt emoji som små illustrasjoner.
+// årsoppsummeringen, varslene om forhold og været i 3D bruker de samme ikonene (eieren 2026-12-23).
 
 /** Innholdet i hvert ikon, tegnet i en rute på 24 × 24 med strek i tekstens farge. */
 const TEGNING = {
@@ -21,6 +21,27 @@ const TEGNING = {
 	del: `<circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="M8.7 10.800l6.6-3.600M8.7 13.200l6.6 3.6"/>`,
 	varsel: `<path d="M12 4l9 15.500H3z"/><path d="M12 10v4.500M12 17v0.01"/>`,
 	kalender: `<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.500v4M15.5 3.500v4"/>`,
+	pokal: `<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5v1a3.5 3.5 0 0 0 3.5 3.5M16 6h3.5v1a3.5 3.5 0 0 1-3.5 3.5M12 13v4M8.5 20h7M9.5 17h5v3h-5z"/>`,
+	støvel: `<path d="M8 3.5h6v8l5 2.5a2.5 2.5 0 0 1 1.5 2.3V19H5v-4.5l3-2zM5 19v1.5h15.5V19M14 7h-2.5M14 10h-2.5"/>`,
+	lupe: `<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>`,
+	vekt: `<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a2.7 2.7 0 0 0 5 0zM19 7l-2.5 6a2.7 2.7 0 0 0 5 0z"/>`,
+	kompass: `<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>`,
+	kart: `<path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13"/>`,
+	blad: `<path d="M5 19c0-9 5-14 14.5-14.500C19 14 14 19 5 19zM5 19l8-8"/>`,
+	flamme: `<path d="M12 21a6 6 0 0 1-6-6c0-3 2-4.5 3-7 .5 2 1.5 3 2.5 3.500C11 8 12 5 14.5 3c0 3.5 3.5 6 3.5 10a6 6 0 0 1-6 8z"/>`,
+	soloppgang: `<path d="M3 18.500h18M6.5 18.500a5.5 5.5 0 0 1 11 0M12 6.500v3M5.2 10.700l1.8 1.800M18.8 10.700l-1.8 1.800M12 3.500l-2 2M12 3.500l2 2"/>`,
+	måne: `<path d="M19.5 14.500A8 8 0 0 1 9.5 4.500a8 8 0 1 0 10 10z"/>`,
+	sol: `<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.5 12H21M5.6 5.600l1.8 1.800M16.6 16.600l1.8 1.800M5.6 18.400l1.8-1.800M16.6 7.400l1.8-1.8"/>`,
+	sky: `<path d="M7.5 18.500a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5 1.5 3.3 3.3 0 0 1 0 6.500z"/>`,
+	delvisSky: `<path d="M8.5 19a3.5 3.5 0 0 1-.4-7 4.7 4.7 0 0 1 9 1.3 2.9 2.9 0 0 1 0 5.700z"/><path d="M9 7.500a3.5 3.5 0 0 1 6.3-0.500M12 2.500V4M6.5 4.500l1 1M17.5 4.500l-1 1"/>`,
+	regn: `<path d="M7.5 15a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.5 1.5 3.3 3.3 0 0 1 0 6.500z"/><path d="M9 18l-1 2.500M13 18l-1 2.500M17 18l-1 2.5"/>`,
+	is: `<path d="M12 3v18M4.2 7.500l15.6 9M19.8 7.500l-15.6 9M12 6l-2-2M12 6l2-2M12 18l-2 2M12 18l2 2"/>`,
+	sperring: `<path d="M3 8.500h18v6H3zM6 14.500V20M18 14.500V20M7.5 8.500l-3 6M13.5 8.500l-3 6M19.5 8.500l-3 6"/>`,
+	parkering: `<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.5 17V7.500h3.300a2.9 2.9 0 0 1 0 5.800H9.5"/>`,
+	lyspære: `<path d="M9 17.500h6M10 20.500h4M8.5 14.500a6 6 0 1 1 7 0c-.6.5-1 1.2-1 2v1h-5v-1c0-.8-.4-1.5-1-2z"/>`,
+	vind: `<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.500M3 13h15.500a2.5 2.5 0 1 1-2.5 2.500M3 17h8"/>`,
+	lagre: `<path d="M12 4.500V16M7.5 11.500L12 16l4.5-4.500M4.5 15.500v4h15v-4"/>`,
+	forbud: `<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>`,
 	stang: `<path d="M4 20L18 4M18 4c2.5 2 2.5 6 0 9v3.500a2 2 0 0 1-4 0"/>`,
 };
 

@@ -37,7 +37,9 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Knapper og overskrifter har tegnede strekikoner i stedet for emoji, som ser ulike ut fra telefon til
   telefon: «Finn kommunen der jeg er», «Bruk min posisjon», «Sett mål», rediger og slett i loggen,
   backup-knappene, overskriftene i «Regler & kort», fangstpunktene i kartet og tittelen. Merkene i Min
-  logg, årsoppsummeringen og varslene om forhold har fortsatt emoji.
+  logg, årsoppsummeringen, «Meld forhold her», erfaringskortene, forbudsboksen og været og fangstene i
+  3D har også strekikoner (eieren 2026-12-23: «Ta det med emojiene etterpå, det betyr noe»). Et merke
+  du har tatt, er blått; et du ikke har tatt, er grått.
 
   Fisketider, detaljer: klokkeslettene står i vanlig skrift med like brede tall, ikke i
   skrivemaskinskrift, og timetallene under tidslinjene er mørkere og litt større.

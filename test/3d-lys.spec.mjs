@@ -22,8 +22,8 @@ describe("lys, sol og vær i 3D", () => {
 		expect(kompass(225)).toBe("sørvest");
 		expect(solTekst(20, 180)).toBe("Sola 20° i sør");
 		expect(solTekst(-10, 0)).toContain("under horisonten");
-		expect(værIkon({ nedbør: 1 }, 10)).toBe("🌧️");
-		expect(værIkon({ sky: 10 }, -5)).toBe("🌙");
+		expect(værIkon({ nedbør: 1 }, 10)).toBe("regn");
+		expect(værIkon({ sky: 10 }, -5)).toBe("måne");
 	});
 
 	it("regnmønsteret blir likt med samme frø", () => {
