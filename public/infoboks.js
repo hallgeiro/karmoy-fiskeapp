@@ -97,10 +97,10 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 	const sesong = sesongListeHtml(v.arter, måned);
 	// Arter brukerne har meldt og eieren godkjent (deling.js): alltid etter kildenes arter og merket
 	const meldte = meldteArter(v.id).filter((m) => !v.arter.some((a) => sammeArt(a, m.art)));
-	const meldteLi = meldte.map((m) => `<li>${artSvg(m.art, 112)}<span>${esc(m.art)}</span>${meldtMerke(m)}</li>`).join("");
+	const meldteLi = meldte.map((m) => `<li>${artSvg(m.art, 112, { film: true })}<span>${esc(m.art)}</span>${meldtMerke(m)}</li>`).join("");
 	const arter = `<section class="arter-blokk" aria-label="Arter i vannet"><h3>Arter i vannet</h3>${
 		v.arter.length
-			? `<ul class="arter">${v.arter.map((a) => `<li>${artSvg(a, 112)}<span>${esc(a)}</span>${artFunn(v, a)}</li>`).join("")}${meldteLi}</ul>${
+			? `<ul class="arter">${v.arter.map((a) => `<li>${artSvg(a, 112, { film: true })}<span>${esc(a)}</span>${artFunn(v, a)}</li>`).join("")}${meldteLi}</ul>${
 					s.forbud ? `<p class="muted">Artene finnes i vannet, men det er ikke lov å fiske her.</p>` : ""
 				}<p class="arter-kilde">${artKilde(v.arter_kilde)}${meldte.length ? ` ${MELDT_KILDE}` : ""}</p>${sesong ? `<div class="sesong"><h4>Nå i ${MÅNEDER[måned - 1]}</h4>${sesong}</div>` : ""}`
 			: meldte.length
