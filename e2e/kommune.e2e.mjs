@@ -192,7 +192,7 @@ test("«Finn kommunen der jeg er» merker kommunen i lista uten å bytte selv", 
 /** Kommunene uten kommunalt fiskekart: vann med fiskekort fra Inatur, resten «kontakt grunneier». */
 const INATUR_KOMMUNER = [
 	{ id: "vindafjord", navn: "Vindafjord", vann: 213, fiskekort: 9, fritt: 4, kortvann: "s731857", merke: "✓ Fiskekort påbudt", selger: "Vatsvatnet Grunneigarlag", ukjent: "Vatnakvamsvatnet" },
-	{ id: "etne", navn: "Etne", vann: 158, fiskekort: 1, fritt: 0, kortvann: "s367700", merke: "✓ Fiskekort påbudt · Stordalsvatnet Fiskelag", selger: "Stordalsvatnet Fiskelag", ukjent: "Løkjelsvatnet" },
+	{ id: "etne", navn: "Etne", vann: 158, fiskekort: 19, fritt: 0, kortvann: "s367700", merke: "✓ Fiskekort påbudt · Stordalsvatnet Fiskelag", selger: "Stordalsvatnet Fiskelag", ukjent: "Rullestadvatnet" },
 	{ id: "tysvaer", navn: "Tysvær", vann: 235, fiskekort: 0, fritt: 0, kortvann: null, merke: null, selger: "Vigdar Grunneigarlag", ukjent: "Aksdalsvatnet" },
 ];
 
@@ -248,6 +248,20 @@ test("Vindafjord viser fritt fiske og fiskekort hos grunneier slik kommunens sid
 	await page.locator("#fiske-knapp").click();
 	await expect(page.locator("#legend-list")).toContainText("Fritt fiske");
 	await expect(page.locator("#legend-list")).toContainText("Ukjent fiskerett");
+});
+
+test("Etne viser fiskekort i Midtre Etnefjell etter kartet på Inatur, og vannene nær grensa som usikre", async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem("kommune", "etne"));
+	await page.goto("/");
+	await expect(page.locator(".vann-marker")).toHaveCount(158, { timeout: 30000 });
+	await expect(page.locator(".vann-marker .pin-usikkert")).toHaveCount(11);
+	await page.locator('.vann-marker[title="Løkjelsvatnet"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .badge-fiskekort")).toHaveText("✓ Fiskekort påbudt · Midtre Etnefjell");
+	await expect(page.locator("#sheet-content .salg-liste")).toContainText("Midtre Etnefjell Jakt- og fiskelag");
+	await expect(page.locator("#sheet-content .salg-liste a").first()).toHaveAttribute("href", "https://www.inatur.no/fiske/69d6541af4867921172097e0");
+	await page.locator('.vann-marker[title="Flåtevatnet"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .alert-usikkert")).toContainText("ved grensa for fiskekortet i Midtre Etnefjell");
+	await expect(page.locator("#regler-content")).toContainText("Midtre Etnefjell Jakt- og fiskelag");
 });
 
 /** Åpner appen med en kommune valgt fra før og venter til vannene er tegnet. */
