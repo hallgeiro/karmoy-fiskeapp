@@ -5,6 +5,53 @@ notatet over 1 000 linjer). Teksten er uendret bortsett fra lenkene og at oversk
 sier «Start her neste sesjon». Nyeste øverst. Tabellen «Status nå» nederst ble sist oppdatert ved
 v1.0.154; se [../../CHANGELOG.md](../../CHANGELOG.md) for det som er kommet etterpå.
 
+## Oppsummering 2026-12-21 (natt: fem punkter til fra gjennomgangen, runde 3)
+
+**Gjort (PR-numre):**
+- **B3, PR 154 (v1.0.497–498):** godkjenningssiden. Etter 20 forsøk med feil nøkkel fra samme
+  IP på ett døgn stoppes alle forsøk derfra til neste dag (også med riktig nøkkel). Siden har
+  strenge sikkerhetsregler i `public/_headers` (CSP, ingen innramming, ingen henviser). Rettet
+  samtidig: «Henter …» ble stående ved feil nøkkel.
+- **B8, PR 155 (v1.0.499–501):** adresser som ikke finnes, gir `public/404.html` med status 404
+  (`not_found_handling: "404-page"` i `wrangler.jsonc`). Testserveren (`scripts/statisk-server.mjs`)
+  leser nå `_headers`, svarer 404 på samme måte og gir tomt svar på `/api/*` som testen ikke
+  svarer på selv. I samme PR: prøvedataene for flo og fjære tåler nå klokka 23 til 24.
+- **S1/S2 for 3D, PR 156 (v1.0.502–503):** `3d.js` (1 502 linjer) delt i sju filer, se
+  `plans/rydding.md` runde 3. Felles tilstand ligger i `tilstand` i `3d-felles.js`.
+  `besøkteTopper()` i `topper.js` brukes av både kartet og 3D.
+- **B9, PR 157 (v1.0.504–505):** på enheten med eierens nøkkel får kartet en rund knapp med hake.
+  Den åpner godkjenningssiden og viser et rødt tall når noe venter (`GET /api/admin/venter-antall`).
+- **D1 (denne PR-en):** notatet er kortet ned. Eldre oppsummeringer ligger uendret i
+  [arkiv/sesjonsnotat-2026-12.md](arkiv/sesjonsnotat-2026-12.md).
+
+**Sjekket på den publiserte siden:** v1.0.498, 501 og 503 var ute etter hver sammenslåing.
+`/godkjenn` svarer med sikkerhetsreglene, tre kall med feil nøkkel ga 401, en adresse og en fil som
+ikke finnes gir 404 med «Fant ikke siden», forsiden og `/godkjenn` gir 200, og `/3d-felles.js` og
+`/3d-turer.js` serveres. B9 (v1.0.505) er også ute: forsiden har knappen, og
+`/api/admin/venter-antall` svarer 401 uten nøkkel. 3D-siden åpnet Aksnesvatnet uten feil etter delingen.
+**Testet lokalt:** vitest (284), Playwright for appen (78, mobil og bred) og 3D (11, mobil og bred),
+uten feil i konsollen. Skjermbilde av eierens knapp på 390 px og bred skjerm.
+**Ikke testet:** telefon; godkjenningssiden og eierens knapp med den ekte nøkkelen; at grensen på 20
+feil nøkler faktisk stopper på den publiserte siden (bare tre forsøk ble gjort, for ikke å stenge
+ute eieren); 3D før og etter delingen med skjermbilder; om Cloudflares egen måling (beacon) stoppes
+av sikkerhetsreglene på `/godkjenn` (ufarlig om den gjør det).
+**Ikke bekreftet av eieren:** noe av dette, og heller ikke de fem punktene fra forrige runde
+(under).
+
+**Lærdom:**
+- Cloudflare sender `/godkjenn.html` videre til `/godkjenn`. Regler i `public/_headers` må stå for
+  begge adressene.
+- Nettlesertestene går mot `scripts/statisk-server.mjs`, ikke mot Cloudflare. Det Cloudflare gjør
+  (`_headers`, 404-siden, `.html`-adresser) må etterlignes der, og sjekkes på den publiserte siden
+  etter sammenslåing. Lokalt gjenbruker Playwright en server som allerede kjører: stopp den etter
+  endringer i serverskriptet, ellers tester du den gamle.
+- Prøvedata som regnes fra «nå» må tåle alle klokkeslett. Tre tester feilet bare mellom kl. 23 og 24.
+- Appen må ikke prøve en avvist eiernøkkel om igjen ved hver oppstart: feil nøkler telles (20 per
+  døgn), og da ville eieren stengt seg selv ute.
+- Når en stor fil deles: flytt funksjonene uendret, legg delt tilstand i ett objekt, og la eslint
+  (`no-undef`) finne navn som mangler import. eslint er ikke installert i prosjektet; det ble kjørt
+  fra en midlertidig mappe.
+
 ## Oppsummering 2026-12-21 (sent: fem punkter fra gjennomgangen, runde 2)
 
 **Gjort (PR-numre):**

@@ -43,7 +43,44 @@ hva som ble gjort, testet og lært i hver økt.
 - Eieren vurderte skills for dette arbeidet 2026-12-22: ikke nå, rutinene står i `CLAUDE.md`. En
   skill for «legg til en kommune» kan lages når den første nye kommunen i Tur og Fisk er på plass.
 
-## Oppsummering 2026-12-22 (natt: grensesnitt og hastighet)
+## Oppsummering 2026-12-22 (natt: S5, B7, F7, T4 og F4 fra gjennomgangen)
+
+**Claude: si dette til Hallgeir først, kort.** Eieren sa ja til fem punkter til fra gjennomgangen.
+Alle fem er gjort og publisert i **PR 162 (v1.0.537–538)**. De ble samlet i én PR fordi `main`
+endret seg flere ganger mens den første ventet på testene (hver runde tar rundt ti minutter).
+
+**Gjort:**
+- **S5:** `wrangler` 4.165 → 4.176, `npm audit` melder ingen sårbarheter. `typescript` fjernet.
+  `vite` står igjen: vitest krever den (uten den starter ikke testene).
+- **B7:** artene, varseltypene og rettingsfeltene står bare i `public/lister.js` (appen,
+  godkjenningssiden og Workeren). `test/lister.spec.mjs` feiler hvis en liste skrives inn et annet sted.
+- **F7:** siste svar fra `/api/turer` lagres i Cache Storage (`delte-turer-v1`, står i `keep` i
+  `sw.js`, så det overlever oppdateringer). Turlista viser kopien først og når nettet mangler.
+- **T4:** `.github/workflows/etter-publisering.yml` og `scripts/sjekk-publisert.mjs`: sjekken
+  «Publisert og svarer» på commiten i `main`. Venter på ny `versjon.json` (høyst 10 min) og spør ni
+  adresser. Steg 6 i CLAUDE.md er oppdatert.
+- **F4:** 3D leser vannene og egne soner fra SQLite på enheten (`public/3d-vann.js`). Egen merking:
+  hvit prikk med stiplet grønn kant og «Din egen merking: … – ikke bekreftet av kommunen». `3d.html`
+  laster `db-start.js` som forsiden.
+
+**Sjekket på den publiserte siden:** v1.0.538 ute, «Publisert og svarer» grønn på første ekte
+sammenslåing, `lister.js` og `3d-vann.js` gir 200, og `sw.js` har `delte-turer-v1` og `/lister.js`.
+**Testet lokalt:** vitest (312), Playwright for appen (110) og 3D (24), mobil og bred skjerm. Nye
+nettlesertester: delte turer når serveren er borte, og egen sone fra kartet vist i 3D. Skjermbilde av
+egen sone i 3D på 390 px er sett på.
+**Ikke testet:** telefon; 3D når databasen ikke kan startes i det hele tatt (melding etter 8 s).
+**Ikke bekreftet av eieren:** noe av dette.
+
+**Lærdom:**
+- Med flere tråder som slår sammen hele tiden, blir en kø av små PR-er en evig runde med
+  «slå inn main, vent ti minutter». Samle arbeidet i én PR og slå inn main rett før siste push.
+- `merge=union` på CHANGELOG gir likevel «merge conflicts» på GitHub; da må main slås inn lokalt
+  og versjonen i overskriften rettes (`git rev-list --count HEAD` + 1).
+- Filer under `public/` må importeres med relativ sti (`./felles.js`) i moduler vitest tester;
+  `/felles.js` feiler i vitest.
+- `caches` kan mangle (privat modus, eldre nettlesere): pakk hele bruken i `try`, ikke bare `.catch`.
+
+## Forrige: Oppsummering 2026-12-22 (natt: grensesnitt og hastighet)
 
 **Claude: si dette til Hallgeir først, kort.** Eieren ba om fem forslag til bedre grensesnitt og
 hastighet og sa ja til alle. Fire er gjort i denne tråden (punkt 1, 2, 3 og 5 i
@@ -79,53 +116,6 @@ og om han savner pluss og minus (uten dem kan en ikke zoome ut med én hånd).
 - Flere tråder samtidig: PR-numrene og versjonene flytter seg. Les commit-tallet på nytt rett før
   CHANGELOG skrives.
 
-## Forrige: Oppsummering 2026-12-21 (natt: fem punkter til fra gjennomgangen, runde 3)
-
-**Gjort (PR-numre):**
-- **B3, PR 154 (v1.0.497–498):** godkjenningssiden. Etter 20 forsøk med feil nøkkel fra samme
-  IP på ett døgn stoppes alle forsøk derfra til neste dag (også med riktig nøkkel). Siden har
-  strenge sikkerhetsregler i `public/_headers` (CSP, ingen innramming, ingen henviser). Rettet
-  samtidig: «Henter …» ble stående ved feil nøkkel.
-- **B8, PR 155 (v1.0.499–501):** adresser som ikke finnes, gir `public/404.html` med status 404
-  (`not_found_handling: "404-page"` i `wrangler.jsonc`). Testserveren (`scripts/statisk-server.mjs`)
-  leser nå `_headers`, svarer 404 på samme måte og gir tomt svar på `/api/*` som testen ikke
-  svarer på selv. I samme PR: prøvedataene for flo og fjære tåler nå klokka 23 til 24.
-- **S1/S2 for 3D, PR 156 (v1.0.502–503):** `3d.js` (1 502 linjer) delt i sju filer, se
-  `plans/rydding.md` runde 3. Felles tilstand ligger i `tilstand` i `3d-felles.js`.
-  `besøkteTopper()` i `topper.js` brukes av både kartet og 3D.
-- **B9, PR 157 (v1.0.504–505):** på enheten med eierens nøkkel får kartet en rund knapp med hake.
-  Den åpner godkjenningssiden og viser et rødt tall når noe venter (`GET /api/admin/venter-antall`).
-- **D1 (denne PR-en):** notatet er kortet ned. Eldre oppsummeringer ligger uendret i
-  [arkiv/sesjonsnotat-2026-12.md](arkiv/sesjonsnotat-2026-12.md).
-
-**Sjekket på den publiserte siden:** v1.0.498, 501 og 503 var ute etter hver sammenslåing.
-`/godkjenn` svarer med sikkerhetsreglene, tre kall med feil nøkkel ga 401, en adresse og en fil som
-ikke finnes gir 404 med «Fant ikke siden», forsiden og `/godkjenn` gir 200, og `/3d-felles.js` og
-`/3d-turer.js` serveres. B9 (v1.0.505) er også ute: forsiden har knappen, og
-`/api/admin/venter-antall` svarer 401 uten nøkkel. 3D-siden åpnet Aksnesvatnet uten feil etter delingen.
-**Testet lokalt:** vitest (284), Playwright for appen (78, mobil og bred) og 3D (11, mobil og bred),
-uten feil i konsollen. Skjermbilde av eierens knapp på 390 px og bred skjerm.
-**Ikke testet:** telefon; godkjenningssiden og eierens knapp med den ekte nøkkelen; at grensen på 20
-feil nøkler faktisk stopper på den publiserte siden (bare tre forsøk ble gjort, for ikke å stenge
-ute eieren); 3D før og etter delingen med skjermbilder; om Cloudflares egen måling (beacon) stoppes
-av sikkerhetsreglene på `/godkjenn` (ufarlig om den gjør det).
-**Ikke bekreftet av eieren:** noe av dette, og heller ikke de fem punktene fra forrige runde
-(under).
-
-**Lærdom:**
-- Cloudflare sender `/godkjenn.html` videre til `/godkjenn`. Regler i `public/_headers` må stå for
-  begge adressene.
-- Nettlesertestene går mot `scripts/statisk-server.mjs`, ikke mot Cloudflare. Det Cloudflare gjør
-  (`_headers`, 404-siden, `.html`-adresser) må etterlignes der, og sjekkes på den publiserte siden
-  etter sammenslåing. Lokalt gjenbruker Playwright en server som allerede kjører: stopp den etter
-  endringer i serverskriptet, ellers tester du den gamle.
-- Prøvedata som regnes fra «nå» må tåle alle klokkeslett. Tre tester feilet bare mellom kl. 23 og 24.
-- Appen må ikke prøve en avvist eiernøkkel om igjen ved hver oppstart: feil nøkler telles (20 per
-  døgn), og da ville eieren stengt seg selv ute.
-- Når en stor fil deles: flytt funksjonene uendret, legg delt tilstand i ett objekt, og la eslint
-  (`no-undef`) finne navn som mangler import. eslint er ikke installert i prosjektet; det ble kjørt
-  fra en midlertidig mappe.
-
 ## Eldre oppsummeringer
 
 Alt før dette (gjennomgangen av hele appen, «Fly veien», turer og topper, serverdelen, animasjonene
@@ -141,7 +131,8 @@ Lim inn dette i en ny økt:
 > live, hva som venter på meg og hva du foreslår som neste steg. Følg arbeidsmåten i `CLAUDE.md`.
 > Alt som gjenstår og venter på meg, står i `plans/README.md` (én liste). Neste oppgave er én felles
 > kodebase for Karmøy og Haugalandet.
-> Grensesnitt og hastighet: `plans/grensesnitt.md`.
+> Grensesnitt og hastighet: `plans/grensesnitt.md`. Felles lister (arter, varsler, rettinger):
+> `public/lister.js`. Sjekken etter publisering: `scripts/sjekk-publisert.mjs`.
 > Eldre oppsummeringer og lærdom: `docs/arkiv/`. 3D-siden: `public/3d.js` og `public/3d-*.js`.
 > Karmøy-spesifikke verdier: `public/kommune.js` (veiledning: `docs/ny-kommune.md`).
 > Animasjoner og fisketegninger: `public/arter.js` (tegninger og `ANIMASJON`), `public/ringer.js`
