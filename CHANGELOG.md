@@ -15,6 +15,15 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   eller der lengden ikke stemte med kommunens, er ikke med; de står i
   [plans/vindafjord-kommuneturer.md](plans/vindafjord-kommuneturer.md). Turene er sett over mot kartet,
   men ingen av dem er gått.
+- **2026.12.22** (v1.0.659):
+  **Fjellvannene i Midtre Etnefjell (Etne) viser nå fiskekort.** Midtre Etnefjell Jakt- og fiskelag
+  selger kortet på Inatur, og siden der har et kart over området. Appen har hentet grensa fra det
+  kartet: 18 vann som ligger godt innenfor, blant dem Løkjelsvatnet, Grindheimsvatnet og
+  Austmannavatnet, er grønne med lenke til kjøp på Inatur (dagskort 100 kr, ukeskort 200 kr, årskort
+  500 kr i 2026) og reglene derfra i «Regler & kort». Grensa er grovt tegnet, så 11 vann som ligger
+  nærmere den enn 300 m, er oransje (usikkert) med beskjed om å se kartet på Inatur først. Området
+  går også inn i Sauda; de vannene er ikke med. Sørfjellet står ikke på Inatur, og vannene der vises
+  fortsatt som «kontakt grunneier».
 
 - **2026.12.22** (v1.0.653):
   **Turforslag i Haugesund.** Turlista i Haugesund har fått tre turforslag fra Haugesund

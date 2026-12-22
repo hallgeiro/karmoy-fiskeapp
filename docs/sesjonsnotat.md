@@ -207,6 +207,16 @@ flyttet til arkivet her).
 
 ## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
 
+- **Midtre Etnefjell fra Inatur (v1.0.659; om den er live: se GitHub):** eieren viste til kartet i
+  Inatur-tilbudet «Ørretfiske i Midtre Etnefjella». Grensa er hentet fra Inaturs åpne karttjeneste
+  (`ags.inatur.cloudgis.no`, laget «Flate», `tilbudsid`), og 18 vann i Etne har fått fiskekort med
+  lenke til Inatur. 11 vann nærmere grensa enn 300 m er oransje. Kontaktpersonen på Inatur er ikke
+  med. Inatur har ikke andre innlandsfiskeområder i Etne, Vindafjord, Sveio eller Haugesund enn de
+  appen alt har (Stordalsvatnet, Vatsvassdraget, Vigdarvassdraget, Haugesundskortet); Sørfjellet står
+  ikke der. Testet med vitest og Playwright. **Ikke testet:** telefon. **Ikke bekreftet av eieren.**
+  **Lærdom:** søk i karttjenesten med en boks (lag 18 «innlandsfiskeview») for å finne alle tilbud
+  i et område.
+
 - **Friluftsområdene som manglet (v1.0.636; om den er live: se GitHub):** eieren så at ikke alle
   områdene på Vindafjord kommunes side var med. De 16 uten veibeskrivelse står nå ved stedsnavnet
   hos Kartverket som omtrentlige (stiplet kant), 43 områder i alt. Testet med vitest og Playwright.

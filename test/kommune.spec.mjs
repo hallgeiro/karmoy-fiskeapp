@@ -213,9 +213,15 @@ describe("Vindafjord, Etne og Tysvær", () => {
 		expect(rader("vindafjord").filter((l) => l.includes(", 'Holmavatnet', 'ukjent_grunneier'")).length).toBe(2);
 	});
 
-	it("viser fiskekort i Stordalsvatnet i Etne og ingen i Tysvær, og ikke fritt fiske uten kilde", () => {
+	it("viser fiskekort i Stordalsvatnet og Midtre Etnefjell i Etne og ingen i Tysvær, og ikke fritt fiske uten kilde", () => {
 		expect(linje("etne", "Stordalsvatnet")).toContain("'fiskekort', 'Stordalsvatnet'");
-		expect(antall("etne", "fiskekort")).toBe(1);
+		// Midtre Etnefjell: vannene godt innenfor grensa i Inaturs kart har fiskekort, de nær grensa er usikre
+		for (const navn of ["Løkjelsvatnet", "Grindheimsvatnet", "Kjeringvatnet"]) expect(linje("etne", navn), navn).toContain("'fiskekort', 'Midtre Etnefjell'");
+		expect(linje("etne", "Løkjelsvatnet")).toContain("inatur.no/fiske/69d6541af4867921172097e0");
+		for (const navn of ["Flåtevatnet", "Basurdevatnet"]) expect(linje("etne", navn), navn).toContain("'usikkert'");
+		expect(linje("etne", "Flåtevatnet")).toContain("ved grensa for fiskekortet i Midtre Etnefjell");
+		expect(antall("etne", "fiskekort")).toBe(19);
+		expect(antall("etne", "usikkert")).toBe(11);
 		expect(antall("tysvaer", "fiskekort")).toBe(0);
 		for (const id of ["etne", "tysvaer"]) expect(antall(id, "fritt"), id).toBe(0);
 		for (const id of ["vindafjord", "etne", "tysvaer"]) expect(rader(id).join("\n"), id).not.toContain("'forbud_");
