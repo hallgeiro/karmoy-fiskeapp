@@ -19,7 +19,8 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 
 ## Neste oppgave
 
-- [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** Koden er klar (`APP_ADRESSE` i
+- [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** `turogfisk.no` er lagt inn i `wrangler.jsonc`
+      (v1.0.595); resten av stegene gjenstår. Koden er klar (`APP_ADRESSE` i
       `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
       [docs/domene.md](../docs/domene.md). **Ikke avklart:** hvilket domene som blir hovedadressen.
 - [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`,

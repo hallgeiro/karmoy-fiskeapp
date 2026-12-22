@@ -10,8 +10,12 @@
 	"name": "karmoy-fiskeapp",
 	"main": "worker/index.js",
 	"compatibility_date": "2026-11-20",
-	// Eget domene (hallgeirolsen.com ligger på Cloudflare). Opprettes og får DNS/sertifikat ved `npm run deploy`.
-	"routes": [{ "pattern": "karmoyfiske.hallgeirolsen.com", "custom_domain": true }],
+	// Egne domener (sonene ligger i Cloudflare). DNS-post og sertifikat lages når endringen publiseres.
+	// Den gamle adressen står igjen fordi brukernes logg ligger i nettleseren per adresse (docs/domene.md).
+	"routes": [
+		{ "pattern": "karmoyfiske.hallgeirolsen.com", "custom_domain": true },
+		{ "pattern": "turogfisk.no", "custom_domain": true },
+	],
 	// public/_headers setter COOP/COEP, som SQLite trenger for OPFS
 	"assets": {
 		"directory": "./public",

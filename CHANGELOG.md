@@ -6,6 +6,9 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
 - **2026.12.22** (v1.0.595):
   Bare dokumentasjon: eieren har sett på Vindafjord, Etne og Tysvær på mobil, og notatene sier det.
+  Appen kobles til den nye adressen **turogfisk.no**. Den gamle adressen virker som før, og loggen
+  din ligger fortsatt der: fangster og bilder følger adressen, så bli på den gamle til du har
+  flyttet loggen med backup. Oppskriften står i `docs/domene.md`.
 
 - **2026.12.22** (v1.0.593):
   **Vindafjord, Etne og Tysvær kan velges** med kommuneknappen i tittelen. Vannene er de som har navn
