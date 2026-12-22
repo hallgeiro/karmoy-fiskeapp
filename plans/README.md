@@ -151,7 +151,7 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
 | [Lys fra bebyggelse om natta i 3D](3d-nattlys.md) | v1.0.89, simulerte lysprikker |
 | [Fly veien i 3D](3d-fly-veien.md) | v1.0.94; skarp og jevn hele veien og «Fortsett» (v1.0.452); lange ruter (v1.0.467) |
 | [Rydding: dele store filer, veien ett sted](rydding.md) | v1.0.278; runde 2 (v1.0.473): `app.js` delt; runde 3 (v1.0.502): `3d.js` delt |
-| [Grensesnitt og hastighet: fem forbedringer](grensesnitt.md) | v1.0.508–515 (merker, oppstart, «Henter vannene …», toppen på mobil); v1.0.525: Fisketider viser svaret først |
+| [Grensesnitt og hastighet: fem forbedringer](grensesnitt.md) | v1.0.508–515 (merker, oppstart, «Henter vannene …», toppen på mobil); v1.0.533: Fisketider viser svaret først |
 | [Turer og topper: turstier, gåtur A–B, 3D](turer.md) | v1.0.287 |
 | [Felles artsmeldinger](felles-artsmeldinger.md) | v1.0.306, med serverdel og eierens godkjenning |
 | [Serverdelen videre](serverdel-videre.md) | v1.0.401: A–E, G og H gjort, F droppet |
