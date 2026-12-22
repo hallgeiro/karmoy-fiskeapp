@@ -15,11 +15,18 @@ til `docs/arkiv/` (uendret, nyeste øverst).
 `kommune.js` per kommune (S4 i gjennomgangen). Den starter når trådene som pågår, er ferdige.
 Eieren 2026-12-22: alle kommunene på Haugalandet skal kunne velges i appen, og bare dataene for den
 valgte kommunen skal lastes («Bruk erfaringene fra karmøy»). Kommunene er Karmøy, Haugesund,
-Tysvær, Bokn, Vindafjord, Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen. Appen skal få et nytt
-felles navn som ikke er bestemt, så navnet må stå ett sted. Adressen og kildene til fiskekort i de
-andre kommunene er ikke avklart.
+Tysvær, Bokn, Vindafjord, Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen. Eieren har registrert
+`turogfisk.no` og `turogfisk.com` hos Domeneshop, så appen heter «Tur og Fisk» (skrivemåten er
+bekreftet av eieren; navnet skal stå ett sted i koden). Å koble domenet til Cloudflare er et steg i oppgaven.
+Appen blir på Cloudflare, men eieren kan ønske å bytte vertskap senere: domenene blir hos Domeneshop,
+og koden skal ikke bindes mer til Cloudflare enn nødvendig. Kildene
+til fiskekort i de andre kommunene er ikke avklart.
 Se «Neste oppgave» i [../plans/README.md](../plans/README.md) og avsnitt 9 og 11 i
 [ny-kommune.md](ny-kommune.md).
+
+**Bokn er første nye kommune** (eieren 2026-12-22). Det som er gjort for Bokn fra før, står under
+«Neste oppgave» i `plans/README.md`. Haugalandet-repoet er ikke koblet til denne økta; koble det
+til (`add_repo`) for å hente vannlista og kommunens svar derfra.
 
 **Det som gjenstår og det som venter på eieren, står ett sted:**
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
@@ -41,6 +48,16 @@ oppsummering, og ingenting er flyttet til arkivet her).
   07:30, 12:00 og 23:45. **Ikke testet:** telefon. **Ikke bekreftet av eieren:** noe av dette.
 - **Lærdom:** `page.clock.setFixedTime()` i Playwright gir skjermbilder av Fisketider på et valgt
   klokkeslett uten å stoppe tidtakerne i appen.
+**Lærdom fra dokumentasjonstråden 2026-12-22 (PR 165 og 166, bare `.md`):**
+- `merge=union` blander dette notatet når to tråder har endret overskriftene: etter
+  `git merge origin/main` sto to «Start her»-overskrifter og avsnitt om hverandre. Ta da notatet fra
+  `origin/main` (`git show origin/main:docs/sesjonsnotat.md`) og legg egne endringer på for hånd.
+- En ny push avbryter «Tester» på forrige commit (samlesjekken `tester` blir rød med jobber som er
+  `cancelled`). Det er ikke en feil; samle små endringer i én push, hver runde tar rundt ti minutter.
+- «Workers Builds» er rød på alle pull requester (Cloudflare bygger grener). Én kommentar per pull
+  request er nok; se «Venter på eieren» i `plans/README.md`.
+- Eieren vurderte skills for dette arbeidet 2026-12-22: ikke nå, rutinene står i `CLAUDE.md`. En
+  skill for «legg til en kommune» kan lages når den første nye kommunen i Tur og Fisk er på plass.
 
 ## Oppsummering 2026-12-22 (natt: grensesnitt og hastighet)
 

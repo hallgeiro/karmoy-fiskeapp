@@ -27,13 +27,32 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       ikke bestilt; blir det aktuelt, hentes vannene etter hvert som kartet flyttes. Avklart av
       eieren 2026-12-22 («Ja til 1 og 2»): kommunene er Karmøy, Haugesund, Tysvær, Bokn, Vindafjord,
       Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen; Haugalandet-kopien legges på hylla.
-      Appen skal få et nytt, felles navn, men det er ikke bestemt («den må få nytt navn men jeg vet
-      ikke hva enda»): navnet skal stå ett sted, så det er lett å sette senere.
-      **Ikke avklart:** navnet, adressen, og kilder eller kontakter for fiskekort og regler i de andre
-      kommunene. Haugalandet-appen
+      Appen får nytt, felles navn: eieren har registrert domenene `turogfisk.no` og `turogfisk.com`
+      hos Domeneshop (2026-12-22). Appen heter «Tur og Fisk» (skrivemåten bekreftet av eieren
+      2026-12-22). Navnet skal likevel stå ett sted i koden. Å koble domenet til Cloudflare er
+      et steg i oppgaven (eieren må gjøre sin del hos Domeneshop).
+      Appen skal fortsatt ligge på Cloudflare, men eieren kan ønske å bytte vertskap senere
+      (2026-12-22): domenene blir stående registrert hos Domeneshop, og den felles koden skal ikke
+      bindes mer til Cloudflare enn nødvendig. I dag er det Workeren (`worker/`), D1, R2 og
+      mellomlagringen av kartbilder som er Cloudflare-spesifikt; appen i `public/` er statiske filer.
+      **Ikke avklart:** hvilket av de to domenene som blir hovedadressen, hva som skjer med
+      `karmoyfiske.hallgeirolsen.com` (loggen ligger i nettleseren per adresse, så brukere må flytte
+      den med backup eller «Flytt til ny telefon»), og kilder eller kontakter for fiskekort og regler
+      i de andre kommunene. Haugalandet-appen
       ([haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp)) er en kopi fra
       v1.0.150 og mangler alt som kom senere. Det som må til, står i
       [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 9 og 11 (HTML-titler, teksten i «Regler & kort», datafiler per kommune, testene).
+
+      **Første nye kommune: Bokn** (eieren 2026-12-22). Dette er gjort for Bokn fra før, i
+      Haugalandet-appen (PR 1–6 og 9 der, ikke publisert): 36 vann fra Kartverkets stedsnavn
+      (kommune 1145), arter fra GBIF i 9 av dem, forumtips om fiskekort som beskrivelse, og
+      kommunens svar på e-post (2026-12-21): fiskekort pålagt i Vatnalandsvatnet (kontakt:
+      grunneier, navn og telefon i svaret), fiskeforbud i Torlandsvatnet (drikkevann), favorittvann
+      nær vei (Vatnalandsvatnet, Boknabergvatnet, Arsvatnet, Hognalandsvatnet). Resten er «Kontakt
+      grunneier». Bokn har ikke sjøfiske, turer, topper eller serverdel ennå. Åpne spørsmål før Bokn
+      publiseres: om navnet og telefonnummeret til selgeren kan vises offentlig, og at kommunen
+      nevner 46 vann mens Kartverket har navn på 35. Hvordan det ble bygget, står i
+      [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 9.
 
 ## Venter på eieren
 
