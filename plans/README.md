@@ -65,8 +65,8 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 - [ ] **Karmøymarsjen som tur:** eieren sa «Vent». Traseen står i [turliste.md](turliste.md), del C.
 - [ ] **Velg innsteg selv** (del D i [rutevalg.md](rutevalg.md)): venter på at eieren sier ja.
 - [ ] **Mer lagret for bruk uten nett:** eieren valgte 2026-12-16 å la det ligge. [Plan](uten-nett.md).
-- [ ] **Åpne pull requester som venter på svar:** 129 (kildeteksten i 3D starter lukket), 123 (notat
-      om Google-kart) og 10 (gammel dokumentasjon fra 24.11, kan trolig lukkes).
+- [ ] **Åpne pull requester som venter på svar:** 129 (kildeteksten i 3D starter lukket)
+      og 10 (gammel dokumentasjon fra 24.11, kan trolig lukkes).
 - [ ] **Slå av grenbygg i Cloudflare** (ikke kode): Workers → karmoy-fiskeapp → Settings → Build →
       Branch control, så «Workers Builds» ikke gir rødt kryss på pull requester.
 - [ ] **Cloudflare Web Analytics** legges inn automatisk og hentes ved hver oppstart. Kan slås av i
