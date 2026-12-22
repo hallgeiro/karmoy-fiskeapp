@@ -35,6 +35,8 @@ flyttet til arkivet her).
   bølgemønstre ligger fast i terrenget. I 3D skjer det i flyfoto-protokollen (`public/3d-fliser.js`),
   så bildene «Fly veien» henter på forhånd, er ferdige; i kartet i et eget Leaflet-lag
   (`public/flyfotolag.js`). Kartet har ikke flere lag å tegne enn før.
+- **Mørkere (v1.0.683; om den er live: se GitHub):** eieren så bildene, skrev «Slå sammen» (PR 195) og
+  så «Litt mørkere blå». `DYP_FARGE` og `GRUNN_FARGE` i `public/vannflate.js` er gjort mørkere.
 - **Testet:** enhetstester (`test/vannflate.spec.mjs`) og en nettlesertest for flyfotokartet (blått der
   kartet har vann, urørt over land) på mobilbredde og bred skjerm. Sett på med ekte kartbilder
   (`npx wrangler dev --local`) på mobilbredde: Hemnesmoloen og Nedre Buadalsvatnet i 3D og i kartet,
