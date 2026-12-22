@@ -6,7 +6,7 @@
 // 3d-fliser.js (kartbildene), 3d-ringer.js, 3d-fly.js (veien og kameraet) og 3d-turer.js.
 import { $, fargeFor, kantFor, prikkStil, FART, FLY_TIL_MS, FLYFOTO_MAKS_ZOOM, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, KOMMUNE_UTSNITT, MELDING_MS, NABO_MAKS, NABO_MIN_ZOOM, NABO_RADIUS_M, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, OVERSIKT_LUFT_PX, PANEL_SAMMEN_NØKKEL, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
 import { hentFlyfoto, hentNattlys, hentTerreng } from "/3d-fliser.js";
-import { flyr, flyrVeien, lesFart, RUTE_FARGE_3D, RUTE_KANT_3D_OPASITET, ruteFraAdressen, startFly, startTid, startVeiFly, stoppFly, stoppTid, stoppVeiFly, tidRaf, vei, veiFra, velgFart, visVeien, visVeiValg } from "/3d-fly.js";
+import { byttAvstand, flyr, flyrVeien, lesAvstand, lesFart, RUTE_FARGE_3D, RUTE_KANT_3D_OPASITET, ruteFraAdressen, settAvstand, startFly, startTid, startVeiFly, stoppFly, stoppTid, stoppVeiFly, tidRaf, vei, veiFra, velgFart, visVeien, visVeiValg } from "/3d-fly.js";
 import { hentVær, oppdaterSol, REGN_LAG, settNå, snuVindpil } from "/3d-himmel.js";
 import { værTekst } from "/3d-lys.js";
 import { ringerFor, ringerFor3d, visRinger3d } from "/3d-ringer.js";
@@ -370,6 +370,8 @@ function koble() {
 	for (const b of document.querySelectorAll("[data-fart-syklus]")) {
 		b.addEventListener("click", () => velgFart(fartRekke[(fartRekke.indexOf(tilstand.fart) + 1) % fartRekke.length]));
 	}
+	settAvstand(lesAvstand());
+	for (const b of document.querySelectorAll("[data-avstand-syklus]")) b.addEventListener("click", byttAvstand);
 	$("#stopp-flyging").addEventListener("click", () => {
 		stoppFly();
 		stoppVeiFly();

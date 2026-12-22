@@ -27,6 +27,16 @@ export function sonerFor(soner, forhold) {
 }
 
 /**
+ * Sonene når kameraet er `nivåer` hele zoomnivåer nærmere: kartet bruker da flisnivåer som er så
+ * mange nivåer finere (men aldri finere enn `maksZ`, det fineste kilden har), og ser en tilsvarende
+ * mindre del av bakken, så alle avstandene halveres for hvert nivå.
+ */
+export function sonerNær(soner, nivåer, maksZ) {
+	const skala = 2 ** -nivåer;
+	return soner.map(({ z, fra, til, side0, sideBred }) => ({ z: Math.min(z + nivåer, maksZ), fra: fra * skala, til: til * skala, side0: side0 * skala, sideBred: sideBred * skala }));
+}
+
+/**
  * Flisene kartet trenger langs `punkter` ([lng, lat], jevnt fordelt) når kameraet ser i retning
  * `kurs[i]` (grader) ved punkt i, i den rekkefølgen kameraet kommer til dem. Hver sone er et
  * rektangel i kameraets retning: flisnivå `z` trengs fra `fra` til `til` meter foran punktet

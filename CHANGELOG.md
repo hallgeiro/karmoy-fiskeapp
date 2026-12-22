@@ -4,6 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.650):
+  **Fly nærmere terrenget i 3D.** Mens kameraet flyr en tur eller veien til et vann, står det en ny
+  knapp ved siden av farten: «Høyt» eller «Nært». Trykk på den for å bytte, også underveis. «Nært» er
+  halve høyden over bakken, og kameraet flyr da halvparten så fort, så du rekker å se stien og
+  terrenget. Turer under 2 km flys nært av seg selv, fordi hele turen ellers synes på én gang;
+  velger du selv, huskes valget. Knappen står også under «Veien» når en vei vises. I bratte lier
+  vipper kameraet litt brattere ned når bakken bak det er høyere enn kameraet, så det ikke ser inn i
+  fjellsiden. Ikke prøvd på telefon.
+
 - **2026.12.22** (v1.0.648):
   **Farten i «Fly rundt» byttes med en gang.** Trykket du på fartsknappen (Sakte, Normal, Rask) mens
   kameraet gikk rundt et vann i 3D, fortsatte det i gammel fart i opptil 15 sekunder før den nye

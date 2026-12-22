@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fartFor, fliserLangs, flisFor, lagFlisKø, lagFlisminne, sonerFor } from "../public/flislast.js";
+import { fartFor, fliserLangs, flisFor, lagFlisKø, lagFlisminne, sonerFor, sonerNær } from "../public/flislast.js";
 
 const nøkler = (fliser) => fliser.map((f) => `${f.z}/${f.x}/${f.y}`);
 
@@ -13,6 +13,23 @@ describe("flisFor", () => {
 	it("holder seg innenfor kartet ved polene og datolinja", () => {
 		expect(flisFor(180, 89.9, 2)).toEqual({ x: 3, y: 0 });
 		expect(flisFor(-180, -89.9, 2)).toEqual({ x: 0, y: 3 });
+	});
+});
+
+describe("sonerNær", () => {
+	const soner = [
+		{ z: 15, fra: -200, til: 1700, side0: 270, sideBred: 950 },
+		{ z: 17, fra: -1000, til: -300, side0: 120, sideBred: 270 },
+	];
+	it("gir de samme sonene uendret når kameraet ikke er nærmere", () => {
+		expect(sonerNær(soner, 0, 18)).toEqual(soner);
+	});
+	it("ett nivå nærmere: ett flisnivå finere og halve avstander, men aldri finere enn kilden har", () => {
+		expect(sonerNær(soner, 1, 18)).toEqual([
+			{ z: 16, fra: -100, til: 850, side0: 135, sideBred: 475 },
+			{ z: 18, fra: -500, til: -150, side0: 60, sideBred: 135 },
+		]);
+		expect(sonerNær(soner, 1, 15).map((s) => s.z)).toEqual([15, 15]);
 	});
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs, mykKurs, banePunkt, kursVed } from "../public/rute.js";
+import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs, mykKurs, banePunkt, kursVed, friVinkel } from "../public/rute.js";
 
 // Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
 const SVAR = {
@@ -317,5 +317,35 @@ describe("kursVed", () => {
 		expect(kursVed([10, 30, 50], -1)).toBe(10);
 		expect(kursVed([10, 30, 50], 7)).toBe(50);
 		expect(kursVed([42], 0.3)).toBe(42);
+	});
+});
+
+describe("friVinkel", () => {
+	// Kameraet ser nordover (kurs 0) mot midt, og står derfor sør for det
+	const midt = [5.3, 59.3];
+	const felles = { midt, kurs: 0, avstand: 700, vinkler: [62, 46, 30], klaring: 60 };
+	it("beholder den ønskede vinkelen i flatt terreng", () => {
+		expect(friVinkel({ ...felles, høyde: () => 100 })).toBe(62);
+	});
+	it("vipper brattere ned når bakken bak punktet er høyere enn kameraet", () => {
+		// Kameraet i 62° står 330 m over midten og 620 m sør for den; lia stiger 1,2 m per meter sørover
+		const li = (lng, lat) => 100 + Math.max(0, (midt[1] - lat) * 111320) * 1.2;
+		expect(friVinkel({ ...felles, høyde: li })).toBe(30);
+	});
+	it("nøyer seg med en mellomvinkel når den holder", () => {
+		const li = (lng, lat) => 100 + Math.max(0, (midt[1] - lat) * 111320) * 0.6;
+		expect(friVinkel({ ...felles, høyde: li })).toBe(46);
+	});
+	it("bryr seg ikke om en li foran kameraet (nord for punktet)", () => {
+		const li = (lng, lat) => 100 + Math.max(0, (lat - midt[1]) * 111320) * 2;
+		expect(friVinkel({ ...felles, høyde: li })).toBe(62);
+	});
+	it("bruker den bratteste vinkelen når ingen gir fri sikt", () => {
+		const vegg = (lng, lat) => (lat < midt[1] - 0.0005 ? 5000 : 100);
+		expect(friVinkel({ ...felles, høyde: vegg })).toBe(30);
+	});
+	it("regner sikten som fri der høyden ikke er kjent", () => {
+		expect(friVinkel({ ...felles, høyde: () => null })).toBe(62);
+		expect(friVinkel({ ...felles, høyde: (lng, lat) => (lat === midt[1] ? 100 : null) })).toBe(62);
 	});
 });

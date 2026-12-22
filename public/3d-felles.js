@@ -68,6 +68,21 @@ export const FART = {
 };
 export const FART_STANDARD = "sakte";
 export const FART_NØKKEL = "3d-fart";
+/**
+ * Hvor nær terrenget kameraet er i «Fly veien» og «Fly turen» (eieren 2026-12-22: «litt nærmere
+ * terrenget, eller velge det. Kan være veldig nyttig på korte turer»). `zoom` legges til kameraets
+ * zoom: ett nivå er halve avstanden, omtrent 310 m over bakken i stedet for 620 m på en telefon. Et helt nivå,
+ * så kartbildene som hentes på forhånd, er de samme rutene ett nivå finere (sonerNær i flislast.js);
+ * to nivåer nærmere ble uklart, flyfotoet har ikke flere detaljer. `fart` ganges med farten, så
+ * bakken går like fort over skjermen som fra høyden.
+ */
+export const AVSTAND = {
+	høyt: { zoom: 0, fart: 1 },
+	nært: { zoom: 1, fart: 0.5 },
+};
+export const AVSTAND_NØKKEL = "3d-avstand";
+/** Kortere turer enn dette flys nært til brukeren velger noe annet: fra høyden synes hele turen på én gang. */
+export const KORT_TUR_M = 2000;
 export const PANEL_SAMMEN_NØKKEL = "3d-panel-sammen";
 export const MELDING_MS = 9000;
 
@@ -106,6 +121,8 @@ export const tilstand = {
 	/** Date: midnatt i dag, lokal tid. */
 	dagStart: null,
 	fart: FART_STANDARD,
+	/** Kameraavstanden brukeren har valgt («høyt» eller «nært», se AVSTAND), eller null før første valg. */
+	avstandValgt: null,
 	/** Satt når stilen er lastet. isStyleLoaded() kan ikke brukes: den er false så lenge fliser lastes. */
 	stilKlar: false,
 	/** Været ved klokkeslettet i panelet (varsel.js), eller null. */
