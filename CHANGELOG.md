@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.616):
+- **2026.12.22** (v1.0.620):
   **Sjøfiske fra land i seks kommuner til.** Under fiskeikonet kan du nå slå på «Sjøfiske fra land» også
   i Vindafjord (17 plasser), Haugesund (3), Tysvær (3), Sveio (2), Bokn (2) og Etne (1). Ingen av
   kommunene har et sjøfiskekart slik Karmøy har, så plassene er de stedene der en kilde sier at det
@@ -15,6 +15,8 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   (100-metersonen, vårfredningen i Ryfylkefjordene og fredningssonene), med lenke til forskriftene.
   Teksten er appens sammendrag av kilden og kan være utdatert, og merket i kartet kan ligge et stykke
   fra der du faktisk fisker. Utsira har fortsatt ingen sjøfiskeplasser i appen.
+
+- **2026.12.22** (v1.0.616):
   Den gamle adressen (karmoyfiske.hallgeirolsen.com) sender nå rett videre til **turogfisk.no**, i
   stedet for å vise meldingen om at appen har flyttet. Lenker til et bestemt vann og kommunen du
   hadde valgt, følger med. Uten nett virker den lagrede appen på den gamle adressen som før. Det

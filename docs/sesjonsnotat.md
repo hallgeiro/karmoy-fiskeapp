@@ -25,7 +25,7 @@ hva som ble gjort, testet og lært i hver økt.
 
 ## Fra en parallell tråd 2026-12-22: sjøfiske fra land i seks kommuner til
 
-- **Sjøfiske (v1.0.616; om den er live: se GitHub):** eieren ba om en oversikt over sjøfiske fra land
+- **Sjøfiske (v1.0.620; om den er live: se GitHub):** eieren ba om en oversikt over sjøfiske fra land
   på Haugalandet uten Karmøy, og så «Bruk oversikten til å legge inn sjøfiske i appen». Oversikten
   er et dokument i prosjektet ([lenke](https://claude.ai/artifact/AgxkuyTX2KbykCvcjRSaHk)). I appen: 28 plasser i seks
   kommuner, bare der en kilde sier at det fiskes, med kilde, fredningssone og sjøregler per kommune.

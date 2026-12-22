@@ -21,19 +21,19 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 
 - [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** `turogfisk.no` er lagt inn i `wrangler.jsonc`
       (v1.0.595) og er hovedadressen i koden (v1.0.613; eieren 2026-12-22: «Turogfisk.no virker»).
-      Den gamle adressen sender rett videre til `turogfisk.no` (v1.0.616). Gjenstår hos eieren:
+      Den gamle adressen sender rett videre til `turogfisk.no` (v1.0.620). Gjenstår hos eieren:
       videresending fra `.com` og Esri-rutenøkkelen. Koden er klar (`APP_ADRESSE` i
       `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
       [docs/domene.md](../docs/domene.md).
 - [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`,
       `regn-turforslag.mjs` og `worker/fliser.js` er skrevet for Karmøy.
-      **Sjøfiske, gjort (v1.0.616):** 28 plasser i Haugesund, Tysvær, Sveio, Vindafjord, Bokn og Etne,
+      **Sjøfiske, gjort (v1.0.620):** 28 plasser i Haugesund, Tysvær, Sveio, Vindafjord, Bokn og Etne,
       skrevet for hånd fra kilder som sier at det fiskes der (se kildetabellen i DESIGN.md).
       **Gjenstår:** Utsira (egen linje under); Hagland i Haugesund, Buavåg i Sveio og fem plasser i
       Tysvær er i kildene uten sikker posisjon og er ikke lagt inn; sonene er ikke kontrollert mot kart;
       id-ene vises uten navn i eierens statistikk (`godkjenn.js` leser bare Karmøys `sjofiske.json`);
       ikke prøvd på telefon.
-      **Sjøfiske, lett etter 2026-12-22 (før v1.0.616):** ingen av de sju andre kommunene har et fiskekart som Karmøys
+      **Sjøfiske, lett etter 2026-12-22 (før v1.0.620):** ingen av de sju andre kommunene har et fiskekart som Karmøys
       (søk). Kartverkets «Tilgjengelighet» (WFS, `FriluftFiskeplassBrygge`) har ingen plasser i disse
       kommunene utenom én brygge i Vindafjord. Friluftsrådet Vest (frivest.no) har 43 områdesider med
       koordinater for kommunene; bare Osnes i Etne nevner stangfiske. Fiskebrosjyren deres fra 2013 er

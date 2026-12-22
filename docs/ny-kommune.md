@@ -11,7 +11,7 @@ framgangsmåten.
 
 **Ærlig om status:** avsnitt 10 er fulgt for Bokn (v1.0.555), for Haugesund, Sveio og Utsira
 (v1.0.561) og for Vindafjord, Etne og Tysvær (se erfaringene der): vann, turer og topper er hentet, og appen er prøvd i Chromium på mobilbredde og bred skjerm. Bokn har ikke turforslag
-eller kommunalt stikart, så de delene er bare prøvd tomme; sjøfiskeplasser fra kilder som nevner fiske kom i v1.0.616. Å sette opp en helt ny app
+eller kommunalt stikart, så de delene er bare prøvd tomme; sjøfiskeplasser fra kilder som nevner fiske kom i v1.0.620. Å sette opp en helt ny app
 (avsnitt 7) er ikke prøvd fra start til slutt. Der noe er usikkert, står det.
 
 ## Innhold
