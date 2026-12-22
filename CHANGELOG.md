@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.652):
+- **2026.12.22** (v1.0.659):
   **Fjellvannene i Midtre Etnefjell (Etne) viser nå fiskekort.** Midtre Etnefjell Jakt- og fiskelag
   selger kortet på Inatur, og siden der har et kart over området. Appen har hentet grensa fra det
   kartet: 18 vann som ligger godt innenfor, blant dem Løkjelsvatnet, Grindheimsvatnet og
