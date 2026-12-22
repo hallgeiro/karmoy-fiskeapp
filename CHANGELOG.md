@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.616):
+  Den gamle adressen (karmoyfiske.hallgeirolsen.com) sender nå rett videre til **turogfisk.no**, i
+  stedet for å vise meldingen om at appen har flyttet. Lenker til et bestemt vann og kommunen du
+  hadde valgt, følger med. Uten nett virker den lagrede appen på den gamle adressen som før. Det
+  som eventuelt er logget på den gamle adressen, følger ikke med.
+
 - **2026.12.22** (v1.0.613):
   Hovedadressen er nå **turogfisk.no**. Den gamle adressen viser samme app og virker som før.
   Åpner du appen på den gamle adressen, står det nederst at **appen har flyttet til turogfisk.no**,

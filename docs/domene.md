@@ -2,7 +2,7 @@
 
 Oppskrift for å ta i bruk de nye domenene. Skrevet 2026-12-22 (v1.0.555). **Status 2026-12-22:** steg 1 er gjort av eieren for begge domenene, og `turogfisk.no` er lagt inn i
 `wrangler.jsonc` ved siden av den gamle adressen (v1.0.595, første del av steg 2). Eieren har bekreftet at `turogfisk.no` virker, og
-`APP_ADRESSE` er byttet (v1.0.613). Meldingen på den gamle adressen er laget. Videresendingen fra `.com`, Esri-nøkkelen og flyttingen av loggen gjenstår. **Ikke prøvd på forhånd:** stegene bygger på Cloudflares dokumentasjon for
+`APP_ADRESSE` er byttet (v1.0.613). Den gamle adressen sender rett videre til `turogfisk.no` (v1.0.616; eieren 2026-12-22: ingen har logg der som må tas med). Videresendingen fra `.com` og Esri-nøkkelen gjenstår. **Ikke prøvd på forhånd:** stegene bygger på Cloudflares dokumentasjon for
 [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 og på hvordan appen lagrer data. Appen ligger i dag på `karmoyfiske.hallgeirolsen.com`.
 
@@ -11,8 +11,9 @@ og på hvordan appen lagrer data. Appen ligger i dag på `karmoyfiske.hallgeirol
 - **Loggen følger adressen.** Fangster, erfaringer og bilder ligger i nettleseren, og nettleseren
   holder hver adresse for seg. Åpner du appen på `turogfisk.no`, er loggen tom, selv på samme
   telefon. Den gamle loggen er ikke borte: den ligger fortsatt på den gamle adressen.
-- **Derfor skal den gamle adressen leve videre**, ikke sendes rett videre til den nye. Sendes den
-  videre, kommer ingen lenger til den gamle loggen sin.
+- Sendes den gamle adressen rett videre til den nye, kommer ingen lenger til den gamle loggen sin
+  (unntatt uten nett, se «Den gamle adressen»). **Eieren valgte det likevel 2026-12-22**, fordi
+  ingen hadde logget noe der som måtte tas med.
 - Det som ligger på serveren (delte arter og turer, topplista, varslene fra eieren), er det samme
   på alle adressene, fordi det er samme Worker og samme database.
 
@@ -94,11 +95,26 @@ velges på nytt.
 ## Den gamle adressen
 
 - **Fase 1 (fra steg 2):** begge adressene viser samme app. Ingen mister noe.
-- **Fase 2 (laget i v1.0.613, eieren 2026-12-22: «Lag melding»):** appen viser en melding på den
-  gamle adressen: «Appen har flyttet til turogfisk.no», med oppskriften for loggen
-  (`public/flyttet.js`; adressene står i `GAMLE_ADRESSER` i `public/kommuner.js`).
-- **Fase 3 (når du bestemmer det):** den gamle adressen sender videre til den nye. Etter dette
-  kommer ingen til den gamle loggen sin.
+- **Fase 2 (v1.0.613 til v1.0.615, eieren 2026-12-22: «Lag melding»):** appen viste en melding på
+  den gamle adressen: «Appen har flyttet til turogfisk.no», med oppskriften for loggen.
+- **Fase 3 (v1.0.616, eieren 2026-12-22: ingen har logget noe som må tas med):** den gamle
+  adressen sender rett videre til den nye. Etter dette kommer ingen til den gamle loggen sin.
+
+Slik virker videresendingen (`public/flyttet.js`; adressene står i `GAMLE_ADRESSER` i
+`public/kommuner.js`):
+
+- Den skjer i nettleseren, ikke på serveren. Domenet er fortsatt koblet til Workeren i
+  `wrangler.jsonc`, og appen sender selv videre når den åpnes på en gammel adresse. Da virker det
+  også for dem som har appen lagret fra før: de får den nye versjonen neste gang appen er på nett,
+  og blir sendt videre gangen etter. Det er heller ikke bundet til Cloudflare.
+- Stien og `#`-delen følger med (et bestemt vann, 3D), og den valgte kommunen følger med som
+  `?kommune=<id>`. `public/db-start.js` lagrer valget på den nye adressen og tar det ut av adressen.
+- Uten nett sendes ingen videre, fordi den nye adressen da ikke kan hentes. Den lagrede appen på
+  den gamle adressen virker som før.
+- Godkjenningssiden (`/godkjenn.html`) sendes ikke videre.
+- Har noen lagt appen på hjemskjermen fra den gamle adressen, åpnes den nye adressen inne i den
+  gamle appen eller i nettleseren (ikke prøvd på telefon). De bør legge den til på nytt fra
+  `turogfisk.no`.
 
 ## Delte lenker og varsler
 
@@ -106,7 +122,7 @@ velges på nytt.
   adressene.
 - Varslene eieren legger ut, ligger også på serveren og vises på begge.
 - Lenker du selv har sendt til folk (til `karmoyfiske.hallgeirolsen.com`), virker så lenge den
-  gamle adressen lever (fase 1 og 2), og sendes videre i fase 3.
+  gamle adressen er koblet til, og sendes videre til samme sted på `turogfisk.no`.
 - Godkjenningssiden (`/godkjenn.html`) virker på begge adressene med samme nøkkel.
 
 ## Bytte vertskap senere
