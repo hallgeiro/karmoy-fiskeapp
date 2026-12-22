@@ -43,7 +43,7 @@ flyttet til arkivet her).
 
 ## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
 
-- **Friluftsområder (v1.0.600; om den er live: se GitHub):** eieren spurte om sjøfiske utenfor
+- **Friluftsområder (v1.0.605; om den er live: se GitHub):** eieren spurte om sjøfiske utenfor
   Karmøy. Ingen liste over sjøfiskeplasser ble funnet, og eieren valgte å vise Friluftsrådet Vests
   områder som friluftsområder og å spørre Friluftsrådet om mer. 27 områder i seks kommuner
   (`npm run friluft:hent`, `FRILUFT_SIDE`). Testet med vitest og Playwright og sett på i Chromium

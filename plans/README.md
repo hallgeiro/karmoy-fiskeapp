@@ -29,7 +29,7 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       (søk). Kartverkets «Tilgjengelighet» (WFS, `FriluftFiskeplassBrygge`) har ingen plasser i disse
       kommunene utenom én brygge i Vindafjord. Friluftsrådet Vest (frivest.no) har 43 områdesider med
       koordinater for kommunene; bare Osnes i Etne nevner stangfiske. Fiskebrosjyren deres fra 2013 er
-      fjernet fra nettstedet og ikke lest. **Gjort (v1.0.600):** de 27 områdene med veibeskrivelse
+      fjernet fra nettstedet og ikke lest. **Gjort (v1.0.605):** de 27 områdene med veibeskrivelse
       vises som «Friluftsområder» i seks kommuner, ikke som fiskeplasser. **Gjenstår:** eieren spør
       Friluftsrådet Vest om brosjyren eller en liste over sjøfiskeplasser (utkast til e-post er laget
       i tråden), og om teksten deres kan brukes. 16 områder uten veibeskrivelse (mest holmer) vises
