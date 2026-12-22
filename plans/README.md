@@ -150,6 +150,7 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 |---|---|
 | [Turliste](turliste.md) | Del C: lag en tur fra en beskrivelse (stedsnavn i rekkefølge). A, B, D og E er ferdige. |
 | [Bedre rute til vannet](rutevalg.md) | Del D: velg innsteg selv. Venter på eieren. |
+| [Turene fra Vindafjord kommunes turkart](vindafjord-kommuneturer.md) | 53 av kommunens 125 turer er ikke med (ingen lengde å kontrollere mot, turmålet ikke funnet, eller lengden avviker). Turkartet som stikart for gåturen. |
 | [Sjøfiske fra land](sjofiske.md) | Tidevann i Fisketider for sjøplassene. Resten er ferdig. |
 | [Flytt til ny telefon: lagring i EU](overforing-eu.md) | Alt. Eieren lager bøtta først. |
 | [Omriss av vann fra OpenStreetMap](osm-omriss.md) | Koden finnes. Importen må kjøres fra en maskin der Overpass svarer. |

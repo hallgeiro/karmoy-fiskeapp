@@ -436,3 +436,33 @@ test("Vindafjord viser sjøfiskeplassene med kilde og fredningssone, og Utsira d
 	await expect(page.locator("#legend-list")).toContainText("Plasser der en kilde nevner fiske (4)");
 	await expect(page.locator(".sjo-marker")).toHaveCount(4);
 });
+
+test("Vindafjord har kommunens turer i turlista, én nedtrekk per bygd, og turen åpnes i kartet", async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem("kommune", "vindafjord"));
+	await page.goto("/");
+	await expect(page.locator(".vann-marker:not(.sjo-marker)")).toHaveCount(213, { timeout: 30000 });
+	await page.locator("#turer-knapp").click();
+	const liste = page.locator("#turliste-content");
+	await expect(liste.locator("h3", { hasText: "Turer fra Vindafjord kommune" })).toBeVisible();
+	await expect(liste.locator("details.tur-gruppe")).toHaveCount(9);
+	await expect(liste.locator("details.tur-gruppe summary").first()).toContainText("Ølen");
+	// Lukket til du åpner bygda
+	const tur = liste.locator("[data-forslag='vindafjord-olen-rundtur-roafjellet']");
+	await expect(tur).toBeHidden();
+	await liste.locator("details.tur-gruppe summary", { hasText: "Ølen" }).first().click();
+	await expect(tur).toBeVisible();
+	await tur.click();
+	await expect(page.locator("#turliste")).toBeHidden();
+	const ark = page.locator("#sheet-content");
+	await expect(ark.locator("h2")).toHaveText("Rundtur Roafjellet");
+	await expect(ark.locator(".tur-fakta")).toContainText("rundtur");
+	await expect(ark).toContainText("Kommunen oppgir 7 km");
+	await expect(ark.locator(".actions a", { hasText: "Kommunens beskrivelse" })).toHaveAttribute("href", /vindafjord\.kommune\.no\/.*\/olen\/$/);
+	await expect(ark.locator(".tur-mer")).toContainText("omtrentlige");
+	await expect(page.locator(".sted-etikett", { hasText: "Start" })).toHaveCount(1);
+	await expect(page).toHaveURL(/#forslag-vindafjord-olen-rundtur-roafjellet$/);
+	// Adressen åpner turen igjen, og 3D-lenken peker på samme tur
+	await page.reload();
+	await expect(ark.locator("h2")).toHaveText("Rundtur Roafjellet");
+	await expect(ark.locator("a[data-se-3d]").first()).toHaveAttribute("href", /forslag=vindafjord-olen-rundtur-roafjellet/);
+});

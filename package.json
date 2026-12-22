@@ -12,6 +12,7 @@
 		"sjo:hent": "python3 -I scripts/hent-sjofiske.py",
 		"tur:hent": "NODE_USE_ENV_PROXY=1 node scripts/hent-turer.mjs",
 		"topp:hent": "NODE_USE_ENV_PROXY=1 node scripts/hent-topper.mjs",
+		"kommunetur:hent": "python3 scripts/hent-kommuneturer.py",
 		"friluft:hent": "NODE_USE_ENV_PROXY=1 node scripts/hent-friluft.mjs",
 		"sok:lag": "node scripts/lag-sok.mjs",
 		"turforslag:regn": "NODE_USE_ENV_PROXY=1 node scripts/regn-turforslag.mjs",
