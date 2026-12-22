@@ -28,7 +28,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i tråden «Legg inn turene fra Vindafjords turkart» (derfor ikke en full oppsummering, og
 ingenting er flyttet til arkivet her).
 
-- **Gjort (v1.0.665):** turlista i Vindafjord har «Turer fra Vindafjord kommune» med én nedtrekk per
+- **Gjort (v1.0.671):** turlista i Vindafjord har «Turer fra Vindafjord kommune» med én nedtrekk per
   bygd (eieren: «samme inndeling som dem med nedtrekk»). 72 av kommunens 125 turer er med. Dataene
   lages av `scripts/hent-kommuneturer.py` (`npm run kommunetur:hent`) og ligger i
   `public/data/vindafjord/kommuneturer.json`; bryteren er `KOMMUNETURER` i kommunefila.

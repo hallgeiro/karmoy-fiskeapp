@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.665):
+- **2026.12.22** (v1.0.671):
   **Turene fra Vindafjord kommune er med i turlista.** Velg Vindafjord og trykk på turknappen: under
   «Turer fra Vindafjord kommune» står bygdene slik kommunen deler dem inn (Ølen, Ølensvåg, Bjoa,
   Vikebygd, Skjold, Vats, Sandeid, Vikedal og Imsland), og hver bygd åpnes som en nedtrekk. Trykk på en
@@ -15,6 +15,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   eller der lengden ikke stemte med kommunens, er ikke med; de står i
   [plans/vindafjord-kommuneturer.md](plans/vindafjord-kommuneturer.md). Turene er sett over mot kartet,
   men ingen av dem er gått.
+
 - **2026.12.22** (v1.0.663):
   **Fly nærmere terrenget i 3D.** Mens kameraet flyr en tur eller veien til et vann, står det en ny
   knapp ved siden av farten: «Høyt» eller «Nært». Trykk på den for å bytte, også underveis. «Nært» er
