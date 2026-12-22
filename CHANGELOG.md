@@ -9,6 +9,11 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   på et vann eller en topp, og du får treff fra alle kommunene som er klare. Trykker du på et treff
   i en annen kommune, bytter appen dit og åpner vannet eller toppen. Søkeregistrene er små og hentes
   først når du søker, så appen starter like raskt som før.
+- **2026.12.22** (v1.0.572):
+  Planene: hjelpeside med bruksanvisning er ført opp som gjøremål. Ingen endring i appen.
+
+- **2026.12.22** (v1.0.570):
+  Planene: nattlig kopi av databasen er ført opp som gjøremål. Ingen endring i appen.
 
 - **2026.12.22** (v1.0.567):
   Den lange kildeteksten nederst i 3D ligger ikke lenger åpen mens kartet lastes. Den dekket en stor
