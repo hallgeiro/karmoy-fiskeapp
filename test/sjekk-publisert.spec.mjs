@@ -12,7 +12,7 @@ const FRISK = {
 	"/": { kropp: `<html><title>${APP_NAVN}</title></html>` },
 	"/sw.js": { kropp: "const SHELL_FILES = [];" },
 	"/kommuner.js": { kropp: "export const KOMMUNER = [];" },
-	// Én seed.sql for hver kommune som kan velges
+	// Vanndataene for hver kommune som kan velges, så en ny kommune ikke krever en ny linje her
 	...Object.fromEntries(KOMMUNER.filter((k) => k.klar).map((k) => [`/data/${k.id}/seed.sql`, { kropp: "INSERT INTO ferskvann VALUES (1);" }])),
 	"/3d": { kropp: "<html></html>" },
 	"/godkjenn": { kropp: "<html></html>", hoder: { "content-security-policy": "default-src 'self'; script-src 'self'" } },

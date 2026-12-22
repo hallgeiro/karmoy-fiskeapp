@@ -19,12 +19,6 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 
 ## Neste oppgave
 
-- [ ] **De andre kommunene på Haugalandet.** Haugesund, Sveio og Utsira er lagt inn (v1.0.561);
-      Tysvær, Vindafjord og Etne lages i en egen tråd. Framgangsmåten står i
-      [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 10; kildene til fiskekort i dokumentet
-      [Fiskekort på Haugalandet](https://claude.ai/artifact/CqrsWJ5Unvdweu9cHw7nNs) (søketreff der må
-      sjekkes før de føres inn; Tysvær har ingen offisiell kilde, Utsira har bare sjøfiske).
-      Kommunene kan lages i hver sin gren samtidig.
 - [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** Koden er klar (`APP_ADRESSE` i
       `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
       [docs/domene.md](../docs/domene.md). **Ikke avklart:** hvilket domene som blir hovedadressen.
@@ -35,9 +29,24 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       ny kjøring. Kan løses ved at `sjekk-publisert.mjs` prøver en gang til etter en kort pause.
 - [ ] **«Finn kommunen der jeg er»** (v1.0.557) og **søket i alle kommunene** (v1.0.578) er ikke
       prøvd på en ekte telefon. Søket dekker vann og topper, ikke turer og sjøfiskeplasser.
+- [ ] **Etne: hvilke vann hører til Sørfjellet og Midtre Etnefjell?** Kildene (v1.0.593) sier at
+      Etnefjella har fiskekort, men ikke hvilke vann. Med en liste eller et kart over områdene kan
+      fjellvannene merkes grønne i `scripts/kommuner/etne.mjs`. Prisene på etnefjellet.no er ikke
+      datert alle steder. Rullestadvatnet er nevnt av kommunen uten kort.
+- [ ] **Vindafjord:** kommunens liste er fra 13.08.2024 og ifølge kommunen ikke komplett. Elvene
+      (laksefiske) er ikke med i appen. Stokkadalsvatnet har fritt fiske bare fra én eiendom og står
+      som usikkert (oransje) med forklaring.
+- [ ] **Tysvær har ingen kilde for fiskekort:** alle vann står som «kontakt grunneier». Et spørsmål
+      til kommunen, slik det ble gjort for Bokn, er raskeste vei. Vigdarvatnet (delvis i Tysvær ifølge
+      Inatur) vises ikke på Tysvær-kartet, fordi Kartverket fører det under Sveio og Haugesund.
+- [ ] **Vindafjord, Etne og Tysvær er ikke prøvd på telefon**, og 3D er ikke sett på der. Kartet
+      åpner med hele kommunen, som er smått på mobil i de store kommunene; et tettere startutsnitt
+      (kommunesenteret) kan vurderes. `HAUG_MAKS` (50 hauger) og utvalget av topper er valgt for
+      Karmøy: Vindafjord får 590 topper og Tysvær 567, mest åser.
 - [ ] **3D-siden er ikke sett på for Bokn**, og kommunevalget er ikke prøvd på en ekte telefon.
 
-Gjort: **S4** (én felles kodebase med kommunevalg, «Tur og Fisk», Bokn som første nye kommune),
+Gjort: **alle de åtte kommunene på Haugalandet** er lagt inn (Haugesund, Sveio og Utsira v1.0.561;
+Tysvær, Vindafjord og Etne v1.0.593); det som gjenstår for hver, står i punktene over. Gjort: **S4** (én felles kodebase med kommunevalg, «Tur og Fisk», Bokn som første nye kommune),
 v1.0.555. Appen blir på Cloudflare; domenene står hos Domeneshop, og det som er Cloudflare-spesifikt,
 er fortsatt bare Workeren (`worker/`), D1, R2 og mellomlagringen av kartbilder.
 

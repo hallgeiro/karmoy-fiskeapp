@@ -23,7 +23,7 @@ export const STATUS = {
 	forbud_drikkevann: { navn: "Fiskeforbud", cssVar: "--danger", forklaring: "Fiskeforbud (drikkevann)", forbud: true },
 	forbud_annet: { navn: "Fiskeforbud", cssVar: "--danger", forklaring: "Fiske ikke tillatt", forbud: true },
 	ukjent_grunneier: { navn: "Ukjent", cssVar: "--status-ukjent", forklaring: "Ikke i fiskekartet – kontakt grunneier" },
-	/** Bare i kommuner der kommunen har svart at fisket er fritt i vannene uten fiskekort og forbud (STANDARD_STATUS). */
+	/** Bare der kommunen sier at fisket er fritt: alle vann uten fiskekort og forbud (STANDARD_STATUS), eller enkeltvann (FRITT_VANN i importen). */
 	fritt: { navn: "Fritt fiske", cssVar: "--status-fritt", forklaring: "Fritt fiske ifølge kommunen" },
 	/** Vann der kildene er uklare eller uenige (eieren 2026-12-22): oransje, med kildens ord i `advarsel`. Ikke et forbud. */
 	usikkert: { navn: "Usikkert", cssVar: "--status-usikkert", forklaring: "Usikkert – sjekk før du fisker" },

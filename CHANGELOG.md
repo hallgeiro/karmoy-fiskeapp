@@ -4,6 +4,26 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.593):
+  **Vindafjord, Etne og Tysvær kan velges** med kommuneknappen i tittelen. Vannene er de som har navn
+  hos Kartverket (Vindafjord 213, Etne 158, Tysvær 235), med turstier og topper fra Kartverket og
+  arter fra GBIF. Fiskekort og fritt fiske vises bare der appen har lest kilden selv; resten står
+  som «kontakt grunneier». Navn og telefon til privatpersoner vises ikke: der selgeren er en
+  grunneier, lenker appen til kommunens side.
+
+  **Vindafjord** (kommunens side «Fiske i ferskvatn» og Inatur): fiskekort i Vatsvassdraget
+  (Vatsvatnet, Landavatnet, Røyrtjørna), Fjellgardsvatnet, Øklandsvatnet, Bjordalsvassdraget
+  (Bjordalsvatnet, Holmavatnet, Longåsdalsvatnet) og Grautvatnet, med prisene kommunen oppgir. Fritt
+  fiske (blå) i Ølmedalsvatnet, Børkjelandsvatnet, Gjerdesdalsvatnet og Malasetvatnet.
+  Stokkadalsvatnet er oransje (usikkert): kommunen oppgir fritt fiske bare fra én eiendom.
+
+  **Etne** (Stordalsvatnet Fiskelag, kommunens side og etnefjellet.no): fiskekort i Stordalsvatnet
+  med priser og kjøp på Inatur eller Perfish. «Regler & kort» sier hvor kortene for Etnefjella
+  selges og hva de koster; kildene sier ikke hvilke fjellvann som hører til hvert område, så de
+  står som «kontakt grunneier».
+
+  **Tysvær:** det er ikke funnet noen offisiell kilde for fiskekort, så alle vann står som
+  «kontakt grunneier».
 - **2026.12.22** (v1.0.587):
   **Haugesund, Sveio og Utsira** kan nå velges i kommunevalget.
 

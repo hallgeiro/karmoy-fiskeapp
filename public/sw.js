@@ -9,7 +9,7 @@
 //   valgte kommunens data.
 // - Kartbilder fra /fliser/ (Kartverket, høyder, nattlys og kommunens stier via Workeren, se
 //   worker/fliser.js): lagres etter hvert som du ser på dem (maks MAX_TILES). Esris flyfoto lagres ikke.
-const VERSION = "v41";
+const VERSION = "v42";
 const NETT_TIDSFRIST = 4000;
 /** Vannene per kommune: /data/<kommune>/seed.sql. Hentes alltid fra nettet (ligger i SQLite på enheten). */
 const SEED_STI = /^\/data\/[a-z-]+\/seed\.sql$/;
@@ -53,6 +53,9 @@ const SHELL_FILES = [
 	"/kommuner/haugesund.js",
 	"/kommuner/sveio.js",
 	"/kommuner/utsira.js",
+	"/kommuner/vindafjord.js",
+	"/kommuner/etne.js",
+	"/kommuner/tysvaer.js",
 	"/kommunepunkt.js",
 	"/kommunevalg.js",
 	"/sidezoom.js",

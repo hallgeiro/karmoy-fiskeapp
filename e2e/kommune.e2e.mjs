@@ -176,6 +176,69 @@ test("«Finn kommunen der jeg er» merker kommunen i lista uten å bytte selv", 
 	await expect(page.locator("#kommune-knapp")).toContainText("Karmøy");
 });
 
+// ---------- Vindafjord, Etne og Tysvær ----------
+
+/** Kommunene uten kommunalt fiskekart: vann med fiskekort fra Inatur, resten «kontakt grunneier». */
+const INATUR_KOMMUNER = [
+	{ id: "vindafjord", navn: "Vindafjord", vann: 213, fiskekort: 9, fritt: 4, kortvann: "s731857", merke: "✓ Fiskekort påbudt", selger: "Vatsvatnet Grunneigarlag", ukjent: "Vatnakvamsvatnet" },
+	{ id: "etne", navn: "Etne", vann: 158, fiskekort: 1, fritt: 0, kortvann: "s367700", merke: "✓ Fiskekort påbudt · Stordalsvatnet Fiskelag", selger: "Stordalsvatnet Fiskelag", ukjent: "Løkjelsvatnet" },
+	{ id: "tysvaer", navn: "Tysvær", vann: 235, fiskekort: 0, fritt: 0, kortvann: null, merke: null, selger: "Vigdar Grunneigarlag", ukjent: "Aksdalsvatnet" },
+];
+
+for (const k of INATUR_KOMMUNER) {
+	test(`${k.navn} viser fiskekort bare der kilden er lest, og resten som kontakt grunneier`, async ({ page }) => {
+		await page.addInitScript((id) => localStorage.setItem("kommune", id), k.id);
+		await page.goto(k.kortvann ? `/#vann-${k.kortvann}` : "/");
+		await expect(page.locator(".vann-marker")).toHaveCount(k.vann, { timeout: 30000 });
+		await expect(page.locator("#kommune-knapp")).toContainText(k.navn);
+		await expect(page.locator(".vann-marker .pin-fiskekort")).toHaveCount(k.fiskekort);
+		await expect(page.locator(".vann-marker .pin-fritt")).toHaveCount(k.fritt);
+		await expect(page.locator(".vann-marker .pin-forbud")).toHaveCount(0);
+
+		// Vannet med fiskekort viser til Inatur, uten telefon til en privatperson
+		if (k.kortvann) {
+			await expect(page.locator("#sheet-content .badge-fiskekort")).toHaveText(k.merke);
+			await expect(page.locator("#sheet-content .salg-liste")).toContainText(k.selger);
+			await expect(page.locator("#sheet-content .salg-liste a").first()).toHaveAttribute("href", /^https:\/\/www\.inatur\.no\/fiske\//);
+		}
+
+		// Et vann uten lest kilde: kontakt grunneier, ikke fritt fiske og ingen soneknapp
+		await page.locator(`.vann-marker[title="${k.ukjent}"]`).first().dispatchEvent("click");
+		await expect(page.locator("#sheet-content .alert-ukjent")).toContainText("kontakt grunneier");
+		await expect(page.locator("#sheet-content .alert-fritt")).toHaveCount(0);
+		await expect(page.locator("#sheet-content [data-merk-sone]")).toHaveCount(0);
+
+		// «Regler & kort» og kildene er kommunens egne
+		await expect(page.locator("#regler-title")).toHaveText(`Regler & fiskekort i ${k.navn}`);
+		const regler = page.locator("#regler-content");
+		await expect(regler).toContainText(`Fiskekort i ${k.navn}`);
+		await expect(regler).toContainText(k.selger);
+		await expect(page.locator("#kilder [data-kilde-fiskekort]")).toContainText("Inatur");
+	});
+}
+
+test("Vindafjord viser fritt fiske og fiskekort hos grunneier slik kommunens side sier, uten navn på selgeren", async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem("kommune", "vindafjord"));
+	await page.goto("/");
+	await expect(page.locator(".vann-marker")).toHaveCount(213, { timeout: 30000 });
+	await page.locator('.vann-marker[title="Gjerdesdalsvatnet"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .alert-fritt")).toContainText("Kommunen oppgir fritt fiske");
+	await page.locator('.vann-marker[title="Fjellgardsvatnet"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .badge-fiskekort")).toHaveText("✓ Fiskekort påbudt");
+	await expect(page.locator("#sheet-content .salg-liste")).toContainText("Grunneierne ved Fjellgardsvatnet");
+	await expect(page.locator("#sheet-content .salg-liste")).toContainText("Dagskort 50 kr, årskort 200 kr");
+	await expect(page.locator("#sheet-content .salg-liste a")).toHaveAttribute("href", /vindafjord\.kommune\.no/);
+	await expect(page.locator("#sheet-content .salg-liste .tel")).toHaveCount(0);
+	// Fritt fiske bare fra én eiendom: oransje, med det kommunen skriver
+	await page.locator('.vann-marker[title="Stokkadalsvatnet"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .alert-usikkert")).toContainText("fra én grunneiers eiendom");
+	// Tegnforklaringen og «Regler & kort» forklarer de blå vannene
+	await expect(page.locator("#regler-content")).toContainText("Blå vann er frie å fiske i ifølge kommunen.");
+	await page.locator("#fiske-knapp").click();
+	await expect(page.locator("#legend-list")).toContainText("Fritt fiske");
+	await expect(page.locator("#legend-list")).toContainText("Ukjent fiskerett");
+});
+
 /** Åpner appen med en kommune valgt fra før og venter til vannene er tegnet. */
 async function åpneKommune(page, id, antallVann, sti = "/") {
 	await page.addInitScript((k) => localStorage.setItem("kommune", k), id);

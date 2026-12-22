@@ -11,8 +11,9 @@ til `docs/arkiv/` (uendret, nyeste øverst).
 
 ## Start her neste sesjon
 
-**Appen heter nå Tur og Fisk og har kommunevalg** (S4, v1.0.555). Karmøy, Bokn, Haugesund, Sveio og
-Utsira er klare; Tysvær, Vindafjord og Etne lages i en egen tråd. Slik legges en kommune til:
+**Appen heter nå Tur og Fisk og har kommunevalg** (S4, v1.0.555). Alle de åtte kommunene på
+Haugalandet er klare: Karmøy, Bokn, Haugesund, Sveio og Utsira, og Tysvær, Vindafjord og Etne fra
+v1.0.593. Slik legges en kommune til:
 [ny-kommune.md](ny-kommune.md), avsnitt 10. Domenene `turogfisk.no` og `turogfisk.com` er ikke
 koblet til ennå: [domene.md](domene.md). Se oppsummeringen «Tur og Fisk» under for hva som ikke er
 testet.
@@ -21,6 +22,23 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
+
+Laget i tråden «Legg inn Vindafjord, Etne og Tysvær» mens andre tråder tok Haugesund, Sveio og
+Utsira og søk på tvers (derfor ikke en full oppsummering, og ingenting er flyttet til arkivet her).
+
+- **Gjort (v1.0.593; om den er live: se GitHub):** de tre kommunene kan velges. Vann, turer og
+  topper fra Kartverket, arter fra GBIF. Vindafjord: 9 vann med fiskekort og 4 med fritt fiske fra
+  kommunens side og Inatur. Etne: Stordalsvatnet, og Etnefjella som tekst. Tysvær: ingen kilde,
+  alle «kontakt grunneier». Importen godtar nå fritt fiske for enkeltvann (`FRITT_VANN`).
+- **Eieren ga nettverkstilgang** til kommunenes og fiskelagenes sider 2026-12-22, så de er lest.
+  Privatpersonene sidene oppgir som selgere, er ikke med. Det som gjenstår, står i
+  [../plans/README.md](../plans/README.md).
+- **Testet lokalt:** vitest og Playwright (mobil lys, bred mørk), skjermbilder i lyst tema med
+  Kartverkets kart på 390 px og bred skjerm, uten feil i konsollen. **Ikke testet:** telefon, 3D i
+  de tre kommunene. **Ikke bekreftet av eieren:** noe av dette.
+- **Lærdom:** står i [ny-kommune.md](ny-kommune.md), avsnitt 10 («Erfaringer fra Vindafjord, Etne
+  og Tysvær»).
 ## Fra en parallell tråd 2026-12-22: kildeteksten i 3D starter lukket
 
 Eieren syntes infoteksten som dukker opp en liten stund i 3D var blitt for stor. Det var MapLibres

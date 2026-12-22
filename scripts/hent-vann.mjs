@@ -35,6 +35,11 @@ const vannliste = await import(/* @vite-ignore */ `./kommuner/${KOMMUNE_ID}.mjs`
  */
 export const { GODKJENTE_VANN, FORBUDSVANN } = vannliste;
 /**
+ * Vann kilden sier er frie å fiske i ({ navn, punkt }), i en kommune der de andre vannene ikke er det
+ * (valgfri). I en kommune med STANDARD_STATUS «fritt» trengs ikke lista.
+ */
+export const FRITT_VANN = vannliste.FRITT_VANN ?? [];
+/**
  * Vann der kildene er uklare eller uenige (valgfri): `{ navn, punkt, merknad }`, der `merknad` sier hva
  * kildene sier. De får statusen «usikkert» (oransje) og er ikke et forbud.
  */
@@ -541,7 +546,7 @@ const merke = (o) => (o.nr ? `nr. ${o.nr} «${o.navn}»` : `«${o.navn}»`);
  * Sett status, sone, salg og advarsel på hvert vann.
  * Returnerer { rader, advarsler, merknader }.
  */
-export function kobleStatus(vann, { godkjente = GODKJENTE_VANN, forbud = FORBUDSVANN, usikre = USIKRE_VANN, salgPerSone = SALG_PER_SONE, standardStatus = STANDARD_STATUS } = {}) {
+export function kobleStatus(vann, { godkjente = GODKJENTE_VANN, forbud = FORBUDSVANN, frie = FRITT_VANN, usikre = USIKRE_VANN, salgPerSone = SALG_PER_SONE, standardStatus = STANDARD_STATUS } = {}) {
 	const advarsler = [];
 	const merknader = [];
 	const utenSalg = new Set();
@@ -588,6 +593,22 @@ export function kobleStatus(vann, { godkjente = GODKJENTE_VANN, forbud = FORBUDS
 		if (!r.salg.length) utenSalg.add(g.sone);
 	}
 	for (const sone of utenSalg) merknader.push(`Ingen salgsinfo for sone ${sone} i SALG_PER_SONE – appen viser de lokale utsalgsstedene`);
+
+	for (const f of frie) {
+		const { treff, feil, merknad, utenTreff } = finnVann(f, vann);
+		if (utenTreff) treff.push(opprettFraKonfig(f, rader, merknader));
+		else if (feil) {
+			advarsler.push(`Fritt fiske ${merke(f)}: ${feil}`);
+			continue;
+		}
+		if (merknad) merknader.push(`Fritt fiske ${merke(f)}: ${merknad}`);
+		const r = rader.get(treff[0].id);
+		if (r.status === "fiskekort") {
+			advarsler.push(`«${r.navn}» står både med fiskekort og som fritt fiske – fiskekortet gjelder`);
+			continue;
+		}
+		r.status = "fritt";
+	}
 
 	for (const f of forbud) {
 		if (!STANDARD_ADVARSEL[f.status]) {
@@ -676,11 +697,13 @@ export function sqlVerdi(v) {
 	return `'${String(v).replace(/'/g, "''").replace(/[\r\n]+/g, " ")}'`;
 }
 
+/** Om kommunen har vann med fritt fiske: alle uten annen status (STANDARD_STATUS), eller vannene i FRITT_VANN. */
+const HAR_FRITT = STANDARD_STATUS === "fritt" || FRITT_VANN.length > 0;
 /**
- * Statusene et vann kan ha. «fritt» er bare med i kommuner der vann uten annen status er frie å fiske i,
- * og «usikkert» bare i kommuner som har usikre vann, så seed.sql for de andre kommunene ikke endres.
+ * Statusene et vann kan ha. «fritt» er bare med i kommuner som har en kilde for fritt fiske, og
+ * «usikkert» bare i kommuner som har usikre vann, så seed.sql for de andre kommunene ikke endres.
  */
-const STATUSER = ["fiskekort", "ukjent_grunneier", "forbud_vasspest", "forbud_drikkevann", "forbud_annet", ...(STANDARD_STATUS === "fritt" ? ["fritt"] : []), ...(USIKRE_VANN.length ? ["usikkert"] : [])];
+const STATUSER = ["fiskekort", "ukjent_grunneier", "forbud_vasspest", "forbud_drikkevann", "forbud_annet", ...(HAR_FRITT ? ["fritt"] : []), ...(USIKRE_VANN.length ? ["usikkert"] : [])];
 
 /** Skjema. Tabellen er avledet data og lages på nytt ved hver import. */
 export const SKJEMA = `DROP TABLE IF EXISTS ferskvann;
@@ -744,7 +767,7 @@ export function lagSeedSql(rader, { hentet = new Date(), kilde = "osm", gbifData
 				? [`-- Arter: ${KOMMUNE_KILDER.fiskekart ? "kommunens fiskekart + " : ""}fiskefunn fra GBIF.org (CC BY 4.0):`, ...gbifDatasett.map((d) => `--   ${d}`)]
 				: []),
 			`-- ${rader.length} vann: ${antall("fiskekort")} fiskekort, ${antall("forbud_vasspest")} forbud (vasspest), ` +
-				`${antall("forbud_drikkevann")} forbud (drikkevann), ${antall("forbud_annet")} forbud (annet), ${antall("ukjent_grunneier")} ukjent grunneier${STANDARD_STATUS === "fritt" ? `, ${antall("fritt")} fritt fiske` : ""}${USIKRE_VANN.length ? `, ${antall("usikkert")} usikkert` : ""}.`,
+				`${antall("forbud_drikkevann")} forbud (drikkevann), ${antall("forbud_annet")} forbud (annet), ${antall("ukjent_grunneier")} ukjent grunneier${HAR_FRITT ? `, ${antall("fritt")} fritt fiske` : ""}${USIKRE_VANN.length ? `, ${antall("usikkert")} usikkert` : ""}.`,
 			kropp,
 		].join("\n") + "\n"
 	);
@@ -846,7 +869,7 @@ async function main() {
 	console.error(`  fiskekort: ${antall("fiskekort")} av ${GODKJENTE_VANN.length} i GODKJENTE_VANN`);
 	console.error(`  forbud: ${antall("forbud_vasspest") + antall("forbud_drikkevann") + antall("forbud_annet")} av ${FORBUDSVANN.length} i FORBUDSVANN`);
 	console.error(`  ukjent grunneier: ${antall("ukjent_grunneier")}`);
-	if (STANDARD_STATUS === "fritt") console.error(`  fritt fiske: ${antall("fritt")}`);
+	if (HAR_FRITT) console.error(`  fritt fiske: ${antall("fritt")}`);
 	if (USIKRE_VANN.length) console.error(`  usikkert: ${antall("usikkert")} av ${USIKRE_VANN.length} i USIKRE_VANN`);
 	console.error(`  hoppet over: ${utenNavn} uten navn${args.includes("--med-unavngitte") ? " (tatt med)" : ""}, ${ugyldig} uten gyldig polygon`);
 	if (merknader.length) {

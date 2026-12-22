@@ -28,10 +28,10 @@ export const KOMMUNER = [
 	{ id: "karmoy", navn: "Karmøy", nr: "1149", klar: true, værpunkt: { lat: 59.27, lng: 5.28 } },
 	{ id: "bokn", navn: "Bokn", nr: "1145", klar: true, værpunkt: { lat: 59.21, lng: 5.44 } },
 	{ id: "haugesund", navn: "Haugesund", nr: "1106", klar: true, værpunkt: { lat: 59.43, lng: 5.27 } },
-	{ id: "tysvaer", navn: "Tysvær", nr: "1146", klar: false },
+	{ id: "tysvaer", navn: "Tysvær", nr: "1146", klar: true, værpunkt: { lat: 59.36, lng: 5.6 } },
 	{ id: "sveio", navn: "Sveio", nr: "4612", klar: true, værpunkt: { lat: 59.55, lng: 5.36 } },
-	{ id: "vindafjord", navn: "Vindafjord", nr: "1160", klar: false },
-	{ id: "etne", navn: "Etne", nr: "4611", klar: false },
+	{ id: "vindafjord", navn: "Vindafjord", nr: "1160", klar: true, værpunkt: { lat: 59.58, lng: 5.82 } },
+	{ id: "etne", navn: "Etne", nr: "4611", klar: true, værpunkt: { lat: 59.75, lng: 6.1 } },
 	{ id: "utsira", navn: "Utsira", nr: "1151", klar: true, værpunkt: { lat: 59.31, lng: 4.89 } },
 ];
 
@@ -85,11 +85,11 @@ export function lagreKommunevalg(id) {
 // Serverdelen er felles for alle kommunene, så områdene dekker hele Haugalandet med margin.
 
 /** Turer som deles, må ligge innenfor dette, [[vest, sør], [øst, nord]] (worker/index.js). */
-export const SERVER_TUR_OMRÅDE = [[4.5, 58.9], [6.8, 60.0]];
+export const SERVER_TUR_OMRÅDE = [[4.5, 58.9], [6.8, 60.2]];
 /** Flo og fjære hentes bare for punkter innenfor dette (worker/vaer.js). */
-export const SERVER_TIDEVANN_OMRÅDE = { vest: 4.5, sør: 58.9, øst: 6.8, nord: 60.0 };
+export const SERVER_TIDEVANN_OMRÅDE = { vest: 4.5, sør: 58.9, øst: 6.8, nord: 60.2 };
 /**
  * Kartbilder innenfor dette mellomlagres i Cloudflare; resten sendes videre til kilden, så Workeren
  * ikke blir en åpen mellomstasjon (worker/fliser.js).
  */
-export const SERVER_FLIS_OMRÅDE = { vest: 4.0, sør: 58.5, øst: 6.8, nord: 60.2 };
+export const SERVER_FLIS_OMRÅDE = { vest: 4.0, sør: 58.5, øst: 7.8, nord: 60.5 };
