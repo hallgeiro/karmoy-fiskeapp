@@ -1,4 +1,8 @@
-# Karmøy Fiskevann
+# Tur og Fisk
+
+Appen het Karmøy Fiskevann til v1.0.550. Nå velger brukeren kommune på Haugalandet (Karmøy og Bokn
+er klare; Haugesund, Tysvær, Sveio, Vindafjord, Etne og Utsira står som «Kommer»), og bare den valgte
+kommunens data lastes. Se [docs/ny-kommune.md](docs/ny-kommune.md) og [docs/domene.md](docs/domene.md).
 
 Kart-app for ferskvannsfiske i Karmøy kommune. Den viser hvor du kan fiske og hvor du kjøper
 fiskekort, hvor det er fiskeforbud, og hvor du må spørre grunneier – og har en personlig

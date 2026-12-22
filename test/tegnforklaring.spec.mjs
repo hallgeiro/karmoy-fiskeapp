@@ -67,3 +67,15 @@ describe("tegnforklaringen", () => {
 		expect(filterStatusHtml(130, 135, false, { synlige: 96, totalt: 96 })).toContain("Viser 130 av 135 vann.");
 	});
 });
+
+describe("tegnforklaringen i en kommune med fritt fiske", () => {
+	it("viser «Fritt fiske» og skjuler «Ukjent fiskerett» og sjøfiske når kommunen ikke har det", () => {
+		const rader = statusRader(false, { harFritt: true, harUkjent: false });
+		expect(rader.map((r) => r.id)).toEqual(["fiskekort", "forbud", "fritt"]);
+		expect(rader[0].info).toBe("Fiskekort påbudt");
+		const html = tegnforklaringHtml({ rader, antall: { fritt: 33 }, skjulte: new Set(), visSjø: false, antallSjø: 0, harSjø: false });
+		expect(html).toContain("Fritt fiske");
+		expect(html).toContain("(33)");
+		expect(html).not.toContain("Sjøfiske fra land");
+	});
+});

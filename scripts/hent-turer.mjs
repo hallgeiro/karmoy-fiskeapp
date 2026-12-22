@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Henter de merkede fotrutene i Karmøy kommune (kommunenr. 1149) fra Kartverkets Turrutebasen
- * (WFS «Tur- og friluftsruter», CC BY 4.0) og skriver public/data/turer.json.
+ * (WFS «Tur- og friluftsruter», CC BY 4.0) og skriver public/data/<kommune>/turer.json.
  *
  *   npm run tur:hent                              # hent fra Kartverket, skriv turer.json
  *   node scripts/hent-turer.mjs --fra-fil tur.xml  # bruk et lagret WFS-svar (ingen nettverk)
@@ -16,7 +16,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { forenkleLinje, punktIRing } from "./hent-vann.mjs";
-import { IMPORT_BOKS, KOMMUNENR } from "../public/kommune.js";
+import { DATA_MAPPE, IMPORT_BOKS, KOMMUNENR } from "../public/kommune.js";
 
 /** Samme boks som hent-vann.mjs (Karmøy med fastlandsdelen), som lat,lng,lat,lng i EPSG:4258. */
 const BOKS = `${IMPORT_BOKS.sør},${IMPORT_BOKS.vest},${IMPORT_BOKS.nord},${IMPORT_BOKS.øst}`;
@@ -128,7 +128,8 @@ async function main() {
 		hentet: new Date().toISOString().slice(0, 10),
 		kilde: "Kartverket, Turrutebasen (Tur- og friluftsruter), CC BY 4.0",
 	});
-	const ut = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", "data", "turer.json");
+	const ut = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", DATA_MAPPE, "turer.json");
+	await fs.mkdir(path.dirname(ut), { recursive: true });
 	await fs.writeFile(ut, `${JSON.stringify(data)}\n`);
 	const navngitte = data.ruter.filter((r) => r.navn);
 	const km = data.deler.reduce((sum, d) => sum + lengdeKm(d.linje), 0);

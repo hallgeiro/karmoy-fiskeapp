@@ -1,17 +1,18 @@
-// Service worker for Karmøy Fiskevann.
+// Service worker for Tur og Fisk.
 // - App-filene (HTML/JS/CSS) hentes fra nettet først, så en ny versjon vises med
 //   en gang etter publisering. Svarer nettet tregt når appen åpnes (dårlig dekning
 //   ved vannene), startes hele appen fra lagret kopi i stedet; se nettFørst.
-// - Fiskevann-data ligger i SQLite/OPFS (db-worker.js), så /data/seed.sql går
+// - Fiskevann-data ligger i SQLite/OPFS (db-worker.js), så /data/<kommune>/seed.sql går
 //   rett til nettet; uten nett bruker workeren det som allerede er lagret.
+// - De andre datafilene for den valgte kommunen (/data/<kommune>/*.json) lagres første gang appen
+//   henter dem (app.js henter dem etter oppstart), ikke ved installasjonen: da lastes bare den
+//   valgte kommunens data.
 // - Kartbilder fra /fliser/ (Kartverket, høyder, nattlys og kommunens stier via Workeren, se
 //   worker/fliser.js): lagres etter hvert som du ser på dem (maks MAX_TILES). Esris flyfoto lagres ikke.
-const VERSION = "v37";
+const VERSION = "v38";
 const NETT_TIDSFRIST = 4000;
-const SJØ_DATA = "/data/sjofiske.json";
-const TUR_DATA = "/data/turer.json";
-const TOPP_DATA = "/data/topper.json";
-const FORSLAG_DATA = "/data/turforslag.json";
+/** Vannene per kommune: /data/<kommune>/seed.sql. Hentes alltid fra nettet (ligger i SQLite på enheten). */
+const SEED_STI = /^\/data\/[a-z-]+\/seed\.sql$/;
 /**
  * Svarer ikke nettet på siden innen så mange ms når appen åpnes, startes appen fra lagret kopi.
  * Før ventet hver fil for seg på nettet (opptil NETT_TIDSFRIST), etter hverandre, og med dårlig
@@ -46,6 +47,10 @@ const SHELL_FILES = [
 	"/felles.js",
 	"/feilfanger.js",
 	"/kommune.js",
+	"/kommuner.js",
+	"/kommuner/karmoy.js",
+	"/kommuner/bokn.js",
+	"/kommunevalg.js",
 	"/sidezoom.js",
 	"/nokler.js",
 	"/overforing.js",
@@ -83,10 +88,6 @@ const SHELL_FILES = [
 	"/gatur.js",
 	"/stedsnavn.js",
 	"/tidevann.js",
-	"/data/sjofiske.json",
-	"/data/turer.json",
-	"/data/topper.json",
-	"/data/turforslag.json",
 	"/sesong.js",
 	"/vendor/jszip/jszip.min.js",
 	"/db-worker.js",
@@ -137,8 +138,8 @@ self.addEventListener("fetch", (e) => {
 	// Serverdelen (worker/index.js): alltid nettet; deling.js tar vare på en kopi selv
 	if (url.pathname.startsWith("/api/")) return;
 
-	// Sjøfiskeplassene, turstiene og turforslagene er små filer og lagres som appfilene (de er ikke i SQLite)
-	if (url.pathname.startsWith("/data/") && url.pathname !== SJØ_DATA && url.pathname !== TUR_DATA && url.pathname !== TOPP_DATA && url.pathname !== FORSLAG_DATA) return;
+	// Sjøfiskeplassene, turstiene, toppene og turforslagene er små filer og lagres som appfilene (de er ikke i SQLite)
+	if (SEED_STI.test(url.pathname)) return;
 
 	e.respondWith(nettFørst(req));
 });

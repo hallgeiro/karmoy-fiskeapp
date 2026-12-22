@@ -295,7 +295,7 @@ test("vær og flo hentes fra appens egen server", async ({ page }) => {
 test("vær og flo hentes rett fra kilden når appens egen server ikke svarer", async ({ page }) => {
 	const spurt = [];
 	page.on("request", (r) => /open-meteo|vannstand\.kartverket/.test(r.url()) && spurt.push(new URL(r.url()).hostname));
-	await page.route("**/api/vaer", (r) => r.abort());
+	await page.route("**/api/vaer*", (r) => r.abort());
 	await page.route("**/api/tidevann*", (r) => r.abort());
 	await page.goto("/#sjo-27");
 	await ventPåVann(page);

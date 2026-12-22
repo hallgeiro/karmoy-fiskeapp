@@ -4,6 +4,7 @@
 // som standard. Hvilke topper du har vært på, lagres bare på enheten (tabellen toppbesok).
 
 import { esc, visDato } from "./felles.js";
+import { DATA_MAPPE } from "./kommune.js";
 
 // ---------- Konstanter ----------
 
@@ -30,7 +31,7 @@ let lastet = null;
 export async function lastTopper() {
 	if (lastet) return lastet;
 	try {
-		const svar = await fetch("/data/topper.json");
+		const svar = await fetch(`${DATA_MAPPE}/topper.json`);
 		if (!svar.ok) return null;
 		lastet = await svar.json();
 	} catch {

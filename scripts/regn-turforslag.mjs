@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Regner ut turforslagene i turlista og skriver public/data/turforslag.json.
+ * Regner ut turforslagene i turlista og skriver public/data/karmoy/turforslag.json (lista er håndplukket for Karmøy).
  *
  *   npm run dev                      # appen må kjøre (gangveien regnes i nettleseren)
  *   npm run turforslag:regn          # slår opp stedene i Kartverkets stedsnavn og regner turene
@@ -27,7 +27,7 @@ const SSR_STED_URL = "https://ws.geonorge.no/stedsnavn/v1/sted";
 /** Lengst avstand mellom to veier for at de regnes som et kryss. */
 const KRYSS_MAKS_M = 25;
 const APP_URL = process.env.APP_URL ?? "http://localhost:8787/";
-const UT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", "data", "turforslag.json");
+const UT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", "data", "karmoy", "turforslag.json");
 const DESIMALER = 5;
 /** Tidsfrist for å regne én tur i nettleseren (lange turer laster mange kartfliser). */
 const REGN_TIDSFRIST_MS = 180_000;

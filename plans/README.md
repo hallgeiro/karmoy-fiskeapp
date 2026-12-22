@@ -19,40 +19,26 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 
 ## Neste oppgave
 
-- [ ] **S4. Én felles kodebase for Karmøy og Haugalandet, med en `kommune.js` per kommune**
-      (eieren 2026-12-21: «Ja»). Starter når trådene som pågår nå, er ferdige.
-      **Alle kommunene på Haugalandet skal kunne velges i appen** (eieren 2026-12-22: «Da ønsker jeg
-      det. Bruk erfaringene fra karmøy»). Bare dataene for den valgte kommunen lastes, pluss en liten
-      liste over kommunene, så appen ikke blir tyngre enn nå. Å vise hele Haugalandet på én gang er
-      ikke bestilt; blir det aktuelt, hentes vannene etter hvert som kartet flyttes. Avklart av
-      eieren 2026-12-22 («Ja til 1 og 2»): kommunene er Karmøy, Haugesund, Tysvær, Bokn, Vindafjord,
-      Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen; Haugalandet-kopien legges på hylla.
-      Appen får nytt, felles navn: eieren har registrert domenene `turogfisk.no` og `turogfisk.com`
-      hos Domeneshop (2026-12-22). Appen heter «Tur og Fisk» (skrivemåten bekreftet av eieren
-      2026-12-22). Navnet skal likevel stå ett sted i koden. Å koble domenet til Cloudflare er
-      et steg i oppgaven (eieren må gjøre sin del hos Domeneshop).
-      Appen skal fortsatt ligge på Cloudflare, men eieren kan ønske å bytte vertskap senere
-      (2026-12-22): domenene blir stående registrert hos Domeneshop, og den felles koden skal ikke
-      bindes mer til Cloudflare enn nødvendig. I dag er det Workeren (`worker/`), D1, R2 og
-      mellomlagringen av kartbilder som er Cloudflare-spesifikt; appen i `public/` er statiske filer.
-      **Ikke avklart:** hvilket av de to domenene som blir hovedadressen, hva som skjer med
-      `karmoyfiske.hallgeirolsen.com` (loggen ligger i nettleseren per adresse, så brukere må flytte
-      den med backup eller «Flytt til ny telefon»), og kilder eller kontakter for fiskekort og regler
-      i de andre kommunene. Haugalandet-appen
-      ([haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp)) er en kopi fra
-      v1.0.150 og mangler alt som kom senere. Det som må til, står i
-      [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 9 og 11 (HTML-titler, teksten i «Regler & kort», datafiler per kommune, testene).
+- [ ] **De seks andre kommunene på Haugalandet** (Haugesund, Tysvær, Sveio, Vindafjord, Etne,
+      Utsira). De står som «Kommer» i kommunevalget. Framgangsmåten står i
+      [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 10; kildene til fiskekort i dokumentet
+      [Fiskekort på Haugalandet](https://claude.ai/artifact/CqrsWJ5Unvdweu9cHw7nNs) (søketreff der må
+      sjekkes før de føres inn; Tysvær har ingen offisiell kilde, Utsira har bare sjøfiske).
+      Kommunene kan lages i hver sin gren samtidig.
+- [ ] **Foreslå kommune ut fra posisjon** (eieren 2026-12-22: «Ja ta begge»). Kommunenes bokser
+      overlapper, så posisjonen må slås opp (for eksempel Kartverkets kommuneinfo), ikke regnes.
+- [ ] **Søk på tvers av kommunene** (eieren 2026-12-22: «Ja ta begge»). Skal ikke laste alle
+      kommunenes data ved oppstart: et lite søkeregister per kommune, hentet når brukeren søker.
+- [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** Koden er klar (`APP_ADRESSE` i
+      `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
+      [docs/domene.md](../docs/domene.md). **Ikke avklart:** hvilket domene som blir hovedadressen.
+- [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`,
+      `regn-turforslag.mjs` og `worker/fliser.js` er skrevet for Karmøy.
+- [ ] **3D-siden er ikke sett på for Bokn**, og kommunevalget er ikke prøvd på en ekte telefon.
 
-      **Første nye kommune: Bokn** (eieren 2026-12-22). Dette er gjort for Bokn fra før, i
-      Haugalandet-appen (PR 1–6 og 9 der, ikke publisert): 36 vann fra Kartverkets stedsnavn
-      (kommune 1145), arter fra GBIF i 9 av dem, forumtips om fiskekort som beskrivelse, og
-      kommunens svar på e-post (2026-12-21): fiskekort pålagt i Vatnalandsvatnet (kontakt:
-      grunneier, navn og telefon i svaret), fiskeforbud i Torlandsvatnet (drikkevann), favorittvann
-      nær vei (Vatnalandsvatnet, Boknabergvatnet, Arsvatnet, Hognalandsvatnet). Resten er «Kontakt
-      grunneier». Bokn har ikke sjøfiske, turer, topper eller serverdel ennå. Åpne spørsmål før Bokn
-      publiseres: om navnet og telefonnummeret til selgeren kan vises offentlig, og at kommunen
-      nevner 46 vann mens Kartverket har navn på 35. Hvordan det ble bygget, står i
-      [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 9.
+Gjort: **S4** (én felles kodebase med kommunevalg, «Tur og Fisk», Bokn som første nye kommune),
+v1.0.555. Appen blir på Cloudflare; domenene står hos Domeneshop, og det som er Cloudflare-spesifikt,
+er fortsatt bare Workeren (`worker/`), D1, R2 og mellomlagringen av kartbilder.
 
 ## Venter på eieren
 
@@ -72,11 +58,12 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 - [ ] **Cloudflare Web Analytics** legges inn automatisk og hentes ved hver oppstart. Kan slås av i
       Cloudflare hvis det ikke brukes (ikke kode).
 - [ ] **Grunneierlag for Avaldsnes og kontaktinfo til grunneierlagene:** kildene oppgir det ikke.
-      Legges i `public/kommune.js` hvis eieren skaffer det.
+      Legges i `public/kommuner/karmoy.js` hvis eieren skaffer det.
 - [ ] **Esri-nøklene utløper 15.12.2027** (flyfoto og ruter) og må fornyes før det. Se `public/nokler.js`.
-- [ ] **Haugalandet-appen før publisering:** bekreft at navnet og telefonnummeret til selgeren av
-      fiskekort i Vatnalandsvatnet kan vises offentlig. Kommunen nevner 46 vann, appen viser de 35
-      som har navn hos Kartverket.
+- [ ] **Bokn:** kommunen nevner 46 vann, appen viser de 35 som har navn hos Kartverket. Forumtips
+      fra 2006–2013 om fiskekort i Boknabergvatnet og Arsvatnet er ikke tatt med, fordi kommunens
+      svar fra 2026 sier noe annet. Si fra hvis de skal vises som beskrivelse med årstall.
+      (Selgerens navn og telefonnummer vises ikke; eieren 2026-12-22.)
 
 ## Planer som pågår eller er planlagt
 
@@ -118,7 +105,7 @@ S5, B7, F7, T4 og F4 er gjort (se gjennomgang.md).
 - [ ] **T5.** Leaflet og JSZip i `public/vendor/` mangler versjonsfil og `vendor:`-skript.
 - [ ] `public/vendor/sqlite/index.mjs` er ikke minifisert (657 kB, 180 kB komprimert). Minifisert
       sparer den ca. 90 kB første gang appen åpnes. Krever esbuild i `npm run vendor:sqlite`.
-- [ ] `data/seed.sql` sendes ukomprimert (63 kB), fordi Cloudflare ikke komprimerer
+- [ ] `data/<kommune>/seed.sql` sendes ukomprimert (63 kB), fordi Cloudflare ikke komprimerer
       `application/sql`. Kan løses med `_headers` (text/plain); må prøves på den publiserte siden.
 
 ## Mindre ting

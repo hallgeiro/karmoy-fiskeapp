@@ -1,0 +1,113 @@
+// Vannene i Karmøy med status fra kommunen, for scripts/hent-vann.mjs. Listene er store og trengs
+// bare av importen, så de står her og ikke i public/kommuner/karmoy.js (appen skal ikke laste dem).
+// Sonene står i public/kommuner/karmoy.js.
+
+/**
+ * De 43 godkjente fiskevannene fra Karmøy kommunes fiskekart.
+ *
+ * Kilde: «Tur- og fiskekart for Karmøy kommune» (2. opplag, PDF fra
+ * karmoy.kommune.no). Nummer, navn og adkomst er fra tabellen «Ferskvannsfiske».
+ * Sone er lest av fiskekortgrensene på kartet; arter av fiskesymbolet
+ * (rød = aure, grå = gjedde). Punktene er fra Kartverkets stedsnavnregister
+ * (SSR), der noen vann har annen skrivemåte enn i fiskekartet; «≈» betyr
+ * anslått ved å georeferere fiskekartet mot kjente vann (±50–100 m).
+ *
+ *   nr           nummeret på fiskekartet
+ *   navn         navnet slik det står i fiskekartet
+ *   sone         én av SONER
+ *   punkt        [lat, lng] inne i/ved vannet – brukes til å finne riktig OSM-vann
+ *                (tryggere enn navn, siden flere vann heter det samme)
+ *   osm          valgfri OSM-id ('w123' / 'r456') – overstyrer punkt og navn
+ *   salg         valgfri: overstyrer SALG_PER_SONE for dette vannet
+ *   arter        valgfri: 'ørret, gjedde'
+ *   adkomst      valgfri: parkering/adkomst
+ *   beskrivelse  valgfri
+ *
+ * Skriptet varsler om vann det ikke finner, og om OSM-navnet avviker fra navnet her.
+ */
+export const GODKJENTE_VANN = [
+	// --- Vest-Karmøy ---
+	{ nr: 1, navn: "Litlavatn", sone: "Vest-Karmøy", punkt: [59.16159, 5.21348], arter: "ørret", adkomst: "Ta av ved Løkaberg og følg Mjølhusvegen (off. veg). Etter ca. 1,5 km er du ved Litlavatn." },
+	{ nr: 2, navn: "Grødheimsvatn", sone: "Vest-Karmøy", punkt: [59.1637, 5.2182], arter: "ørret", adkomst: "Ta av til venstre fra RV 47 ved Kyrkjeleite og kjør ca. 500 m." },
+	{ nr: 7, navn: "Nordre og Søra Rotavatn", sone: "Vest-Karmøy", punkt: [59.18434, 5.23262], arter: "ørret", adkomst: "Ligger ca. 1–1,5 km vest for Røyningsvatn. Ta av ved Løkaberg og kjør innover ca. 2,5 km i nordvestlig retning (priv. veg)." },
+	{ nr: 8, navn: "Mjåvatn", sone: "Vest-Karmøy", punkt: [59.19527, 5.24312], arter: "ørret", adkomst: "Ta av ved Sandhåland og følg Mjåvatnevegen (off. veg) rett østover ca. 3,5 km til demning." },
+	{ nr: 11, navn: "Indre Holmavatn", sone: "Vest-Karmøy", punkt: [59.20302, 5.24652], arter: "ørret, gjedde", adkomst: "Ca. 500 m øst for Sandvatnet ved Burmavegen (off. veg) tar du av til høyre. Følg vegen ca. 700 m." },
+	{ nr: 12, navn: "Ytre Holmavatn", sone: "Vest-Karmøy", punkt: [59.2071, 5.23421], arter: "ørret, gjedde", adkomst: "Fra Ferkingstad følger du Burmavegen ca. 3 km til du kommer til bro. Sandvatn ligger nord for vegen og Ytre Holmavatn sør for vegen." },
+	{ nr: 17, navn: "Stiklevatn Nord", sone: "Vest-Karmøy", punkt: [59.22729, 5.26893] /* ≈ georeferert fra fiskekartet */, arter: "ørret", adkomst: "Ca. 2 km vest for sørenden av Stiklevatn (demning) tar du av nordover og følger samme sti som «Karmøymarsjen» i ca. 1,5 km." },
+	{ nr: 22, navn: "Tretjødnane", sone: "Vest-Karmøy", punkt: [59.22249, 5.23251] /* SSR «Tretjørnane» */, arter: "ørret", adkomst: "Ta av fra RV 47 øst for Ferkingstad havn og følg veg (priv. veg) østover ca. 500 m. Herfra følger du sti ca. 2 km i østlig retning." },
+	{ nr: 23, navn: "Øvre Buadalsvatn", sone: "Vest-Karmøy", punkt: [59.23584, 5.27171], arter: "ørret", adkomst: "Ved Sør-Stokke tar du av mot vest og følger vegen (priv. veg) ca. 500 m. Deretter sti vestover ca. 2 km til S. Sålefjell og dreier SV ca. 1 km." },
+	// Ligger på grensen i fiskekartet. Eieren 2026-12-16: hører til Vest-Karmøy grunneierlag.
+	{ nr: 24, navn: "Nedre Buadalsvatn", sone: "Vest-Karmøy", punkt: [59.24171, 5.26718], arter: "ørret", adkomst: "Nedre Buadalsvatn ligger ca. 200 m nordvest for Øvre Buadalsvatn." },
+	{ nr: 25, navn: "Vaulen", sone: "Vest-Karmøy", punkt: [59.25407, 5.25291], arter: "ørret", adkomst: "Ta av fra RV 47. Følg Grindhaugvegen 500 m øst. Følg Myrdalvegen ca. 1 km sørøstover til den deler seg. Ta av til venstre. Følg stien ca. 2 km." },
+	{ nr: 26, navn: "Tistreidvatn", sone: "Vest-Karmøy", punkt: [59.26102, 5.25492] /* SSR «Tistreivatnet» */, arter: "ørret", adkomst: "Fra Veasletta (100 m øst for Veakrysset) følger du sti sørover ca. 1,5 km." },
+	{ nr: 27, navn: "Aureidvatn", sone: "Vest-Karmøy", punkt: [59.26474, 5.24305] /* SSR «Aureivatnet» */, arter: "ørret", adkomst: "Fra Veasletta (100 m øst for Veakrysset) følger du sti sørover ca. 1 km." },
+	{ nr: 28, navn: "Heiavatn", sone: "Vest-Karmøy", punkt: [59.27207, 5.227], arter: "gjedde", adkomst: "Ca. 1 km fra Veasletta i retning Åkrehamn på venstre side. Priv. veg vest og øst for vatnet." },
+	{ nr: 29, navn: "Nedre Brekkevatn", sone: "Vest-Karmøy", punkt: [59.27292, 5.25941], arter: "ørret", adkomst: "Parkering på vest- og østsiden av Nedre Brekkevatn." },
+
+	// --- Øst-Karmøy (Aust-Karmøy fiskekortområde) ---
+	{ nr: 3, navn: "Almannamyr", sone: "Øst-Karmøy", punkt: [59.15748, 5.25703] /* SSR «Allmannamyra» */, arter: "ørret", adkomst: "Ta av fra RV 47 ved Pinsemenigheten Salem (bedehus). Parkering ved idrettshallen. Ca. 200 m spasertur." },
+	{ nr: 4, navn: "Litlavatn", sone: "Øst-Karmøy", punkt: [59.16445, 5.25848], arter: "ørret", adkomst: "Ta av fra RV 47 ved Pinsemenigheten Salem (bedehus). Parkering ved idrettshallen. Fra Almannamyr er det ca. 1 km." },
+	{ nr: 5, navn: "Ilsvatn", sone: "Øst-Karmøy", punkt: [59.17162, 5.24764], arter: "ørret", adkomst: "Ta av fra RV 47 ved Pinsemenigheten Salem (bedehus). Parkering ved idrettshallen. Ca. 2 km gange." },
+	{ nr: 6, navn: "Røyningsvatn", sone: "Øst-Karmøy", punkt: [59.18114, 5.24974], arter: "ørret", adkomst: "Ta av fra RV 511 ved Vikevågen. Følg Hilleslandvegen fram til Hilleslandsvatnet. Så Sklevegen 200 m før du tar av til venstre. 2 km gange." },
+	{ nr: 9, navn: "Dalsvatn", sone: "Øst-Karmøy", punkt: [59.19523, 5.28634], arter: "ørret", adkomst: "Du kan komme deg til Dalsvatn fra Burmavegen (off. veg). Fra sørenden av Stiklevatn er det ca. 1 km i sørlig retning." },
+	{ nr: 10, navn: "Kjigavatn", sone: "Øst-Karmøy", punkt: [59.2, 5.2963], arter: "ørret", adkomst: "Ved Blikshavn tar du av vestover og følger Burmavegen (off. veg) ca. 1 km. Kjigavatn ligger like sør for vegen." },
+	{ nr: 13, navn: "Omundtjørna", sone: "Øst-Karmøy", punkt: [59.20943, 5.30744], arter: "ørret", adkomst: "Ved Blikshavn tar du av vestover og følger Burmavegen (off. veg) ca. 600 m. Omundtjørna ligger ca. 700 m i nordlig retning. Du kan følge bekken." },
+	{ nr: 14, navn: "Holmavatn", sone: "Øst-Karmøy", punkt: [59.21141, 5.29964], arter: "ørret", adkomst: "Ved Blikshavn tar du av vestover og følger Burmavegen ca. 2 km til sørenden av Stiklevatn (demning). Vannet ligger ca. 500 m i nordøstlig retning." },
+	{ nr: 15, navn: "Tømmerviksvatn", sone: "Øst-Karmøy", punkt: [59.2151, 5.3046], arter: "ørret", adkomst: "Ta av ved Tømmervik og følg veien (priv. veg) sørover ca. 500 m. Herfra er det omtrent 500 m i sørvestlig retning dersom du følger bekken." },
+	{ nr: 16, navn: "Stiklevatn", sone: "Øst-Karmøy", punkt: [59.21984, 5.27565], arter: "ørret", adkomst: "Ved Blikshavn tar du av vestover og følger Burmavegen ca. 2 km til sørenden av Stiklevatn (demning)." },
+	{ nr: 18, navn: "Vestra Mjåvatn", sone: "Øst-Karmøy", punkt: [59.22947, 5.2831], arter: "ørret", adkomst: "Ta av ved Bakken (Bekkarvika) og følg veien (priv. veg) vestover ca. 500 m. Deretter til fots ca. 2 km vestover." },
+	{ nr: 19, navn: "Mjåvatn", sone: "Øst-Karmøy", punkt: [59.22552, 5.29646], arter: "ørret", adkomst: "Ta av ved Bakken (Bekkarvika) og følg veien (priv. veg) vestover ca. 500 m. Deretter til fots ca. 1 km vestover." },
+	{ nr: 20, navn: "Røyningsvatn", sone: "Øst-Karmøy", punkt: [59.22435, 5.30527], arter: "ørret", adkomst: "Ta av ved Bakken (Bekkarvika) og følg veien (priv. veg) vestover ca. 500 m. Deretter til fots ca. 500 m vestover langs sti." },
+	{ nr: 21, navn: "Reiarsvatn", sone: "Øst-Karmøy", punkt: [59.23315, 5.30096], arter: "ørret", adkomst: "Ved Sør-Stokke tar du av mot vest og følger vegen ca. 500 m. Deretter følger du sti sørvestover ca. 1,5 km." },
+
+	// --- Avaldsnes ---
+	{ nr: 30, navn: "Slettevatn", sone: "Avaldsnes", punkt: [59.2919, 5.26777] /* SSR «Slettvatnet» */, arter: "ørret", adkomst: "Ta av fra RV 47 på Bygnes og følg Sundvegen (priv. veg) ca. 1 km vestover. Deretter til høyre og følg Gamle Sundvegen ca. 500 m." },
+	{ nr: 31, navn: "Stora Fotvatnet", sone: "Avaldsnes", punkt: [59.29499, 5.27676], arter: "ørret", adkomst: "Ta av fra RV 47 på Bygnes og følg Sundvegen (off. veg) ca. 500 m vestover. Ta av til høyre. Parkering på anviste P-plasser." },
+	{ nr: 32, navn: "Rossavatnet", sone: "Avaldsnes", punkt: [59.29842, 5.2587], arter: "ørret", adkomst: "Ta av fra RV 47 på Bygnes og følg Sundvegen ca. 3 km vestover. Deretter til høyre og følg Gamle Sundvegen (off. veg) ca. 150 m." },
+	{ nr: 33, navn: "Storestemmen", sone: "Avaldsnes", punkt: [59.30077, 5.23963], arter: "ørret", adkomst: "Ta av fra RV 47 på Bygnes og følg Sundvegen ca. 5 km vestover. Deretter til høyre og parker langs kommunal veg." },
+	{ nr: 34, navn: "Gåsavatn", sone: "Avaldsnes", punkt: [59.31606, 5.24005], arter: "ørret", adkomst: "Fra sentrum av Kvalavåg følger du Kvalavågvegen ca. 500 m. Så tar du til høyre og følger Sundvegen (off. veg) ca. 1 km." },
+	{ nr: 35, navn: "Grodvatnet", sone: "Avaldsnes", punkt: [59.33158, 5.23483], arter: "ørret", adkomst: "Ta av fra RV 47 og følg RV 158 (Helganesvegen) ca. 1,5 km. Ta av til venstre og følg Kvalavågvegen (off. veg) ca. 1,5 km." },
+
+	// --- Fastlandssiden og Fosen ---
+	{ nr: 36, navn: "Aksnesvatn", sone: "Fastlandet/Fosen", punkt: [59.3827, 5.35072], arter: "ørret", adkomst: "Ta av fra Spannavegen og følg Aksnesvegen noen få hundre meter. Parkering på anviste P-plasser." },
+	{ nr: 37, navn: "Helgelandsvatn", sone: "Fastlandet/Fosen", punkt: [59.374, 5.3312], arter: "ørret", adkomst: "Ta av til høyre fra Norheimvegen og følg Hestmyrvegen noen få hundre meter. Flere parkeringsplasser ved idrettshall." },
+	{ nr: 38, navn: "Vormedalsvatnet", sone: "Fastlandet/Fosen", punkt: [59.3581, 5.3339], arter: "ørret", adkomst: "Ta av fra Vormedalsvegen og følg Steinhaugvegen noen få hundre meter til skole-/idrettsanlegg." },
+	{ nr: 39, navn: "Tuastadvatnet", sone: "Fastlandet/Fosen", punkt: [59.34444, 5.33944], arter: "ørret", adkomst: "Ta av fra Spannavegen og følg vegen ca. 150 m. Parkering like før grendahuset på høyre side." },
+	{ nr: 40, navn: "Litlavatnet", sone: "Fastlandet/Fosen", punkt: [59.33569, 5.33709], arter: "ørret", adkomst: "Følg Snikvegen sørover fra Vormedal i ca. 2 km. Ta av til Gamle Tuastadvegen. Parkering ved Gamle Tuastadveg." },
+	{ nr: 41, navn: "Øvre Helgelandsvatn", sone: "Fastlandet/Fosen", punkt: [59.30605, 5.35094] /* SSR «Øvre Helgalandsvatnet» */, arter: "ørret", adkomst: "Fra Fosnavegen kjører du vestover ca. 750 m." },
+	{ nr: 42, navn: "Nedre Helgelandsvatn", sone: "Fastlandet/Fosen", punkt: [59.3016, 5.35002] /* SSR «Nedre Helgalandsvatnet» */, arter: "ørret", adkomst: "Fra Fosnavegen kjører du vestover ca. 750 m." },
+	{ nr: 43, navn: "Tjolandsvatnet", sone: "Fastlandet/Fosen", punkt: [59.29188, 5.35602], arter: "ørret", adkomst: "Fra Fosnavegen kjører du vestover ca. 750 m." },
+];
+
+/**
+ * Vann med fiskeforbud, fra symbolene «Fiske ikke tillatt» og «Vasspest» i
+ * kommunens fiskekart. Kartet oppgir ikke årsak for de fleste – de har status
+ * forbud_annet. Vet du at et vann er drikkevannskilde, endre til forbud_drikkevann.
+ *
+ *   navn, punkt, osm   som over
+ *   status             'forbud_vasspest', 'forbud_drikkevann' eller 'forbud_annet'
+ *   advarsel           valgfri: overstyrer STANDARD_ADVARSEL
+ *   arter              valgfri: arter i vannet (grå fisk i fiskekartet = gjedde)
+ *   sone               valgfri
+ */
+export const FORBUDSVANN = [
+	// Navn og punkt fra kartet «Disse vannene er det fisking forbudt» på kommunens
+	// side om fritidsfiske; samme 15 vann som i fiskekartet (PDF).
+	// Vasspest – merket «Vasspest» av kommunen
+	{ navn: "Fiskåvatnet", status: "forbud_vasspest", punkt: [59.33485, 5.26422] },
+	{ navn: "Hamravatnet", status: "forbud_vasspest", punkt: [59.19772, 5.2627], arter: "gjedde" }, // «Homravatnet» i fiskekartet
+	{ navn: "Hilleslandsvatnet", status: "forbud_vasspest", punkt: [59.18386, 5.27464], arter: "gjedde" },
+	// Fiskeforbud uten oppgitt årsak
+	{ navn: "Lysvatnet", status: "forbud_annet", punkt: [59.31104, 5.36301] },
+	{ navn: "Melstokkevatnet", status: "forbud_annet", punkt: [59.25207, 5.29834] },
+	{ navn: "Moksheimsvatnet", status: "forbud_annet", punkt: [59.36898, 5.32209] },
+	{ navn: "Nordre Visnesvatn", status: "forbud_annet", punkt: [59.35392, 5.23364] },
+	{ navn: "Oskreivatnet", status: "forbud_annet", punkt: [59.25427, 5.28101] }, // «Oskereidvatn» i fiskekartet
+	{ navn: "Rabbavatnet", status: "forbud_annet", punkt: [59.35868, 5.35815] },
+	{ navn: "Sandvatnet", status: "forbud_annet", punkt: [59.21386, 5.24532], arter: "gjedde" },
+	{ navn: "Spannavatnet", status: "forbud_annet", punkt: [59.37997, 5.32766] },
+	{ navn: "Steinsvatnet", status: "forbud_annet", punkt: [59.304, 5.3588] },
+	{ navn: "Søre Brekkevatnet", status: "forbud_annet", punkt: [59.26298, 5.2625] }, // «Øvre Brekkevatn» i fiskekartet
+	{ navn: "Tjøsvollvatnet", status: "forbud_annet", punkt: [59.26432, 5.19875], arter: "gjedde" },
+	{ navn: "Visnesvatnet", status: "forbud_annet", punkt: [59.34539, 5.23347] },
+];

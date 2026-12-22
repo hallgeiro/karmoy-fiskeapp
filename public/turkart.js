@@ -4,6 +4,7 @@
 import { query, run } from "/db.js";
 import { erEier, hentFellesTurer, lagredeFellesTurer, meldTur, slettDeltTur, tell } from "/deling.js";
 import { esc, visDato } from "/felles.js";
+import { IMPORT_BOKS } from "/kommune.js";
 import { gåturTilAdresse } from "/gatur.js";
 import { merkEndret } from "/logg.js";
 import { gangtidTekst } from "/rute.js";
@@ -131,10 +132,14 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer());
 	}
 
-	/** Delte turer uten dem du har på enheten selv (samme navn og linje), så de ikke står to ganger. */
+	/**
+	 * Delte turer som starter i den valgte kommunen (serveren har turene for alle kommunene), uten dem
+	 * du har på enheten selv (samme navn og linje), så de ikke står to ganger.
+	 */
 	function andresTurer() {
 		const egne = new Set(egneTurer.map((t) => `${t.navn}|${t.linje.length}`));
-		return fellesTurer.filter((t) => !egne.has(`${t.navn}|${t.linje.length}`));
+		const iKommunen = ([lng, lat]) => lng >= IMPORT_BOKS.vest && lng <= IMPORT_BOKS.øst && lat >= IMPORT_BOKS.sør && lat <= IMPORT_BOKS.nord;
+		return fellesTurer.filter((t) => iKommunen(t.linje[0]) && !egne.has(`${t.navn}|${t.linje.length}`));
 	}
 
 	/**

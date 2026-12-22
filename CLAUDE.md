@@ -1,6 +1,8 @@
 # Prosjektkontekst for Claude
 
-**Karmøy Fiskevann** er en kart-app (PWA) for ferskvannsfiske i Karmøy kommune.
+**Tur og Fisk** (før: Karmøy Fiskevann) er en kart-app (PWA) for ferskvannsfiske og turer på
+Haugalandet. Brukeren velger kommune i appen, og bare den valgte kommunens data lastes. Klare
+kommuner: Karmøy og Bokn.
 Alt kjører i nettleseren: Leaflet-kart, SQLite WASM i OPFS i en egen Web Worker,
 service worker for offline. Cloudflare serverer statiske filer fra `public/`, og en liten
 Worker (`worker/index.js`, D1) tar bare imot arter og turer brukeren velger å dele; eieren
@@ -11,9 +13,13 @@ brukerens enhet.
 - Arkitektur, valg og kilder: [DESIGN.md](DESIGN.md). Les den før større endringer.
 - Hva appen er og hvordan man prøver den: [README.md](README.md).
 - Gjenbruk i en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md). Alt som er laget for
-  Karmøy (navn, kommunenummer, områder, soner, kjøpesteder, lenker), står i `public/kommune.js`.
-  **Ny Karmøy-spesifikk verdi → legg den i `kommune.js`**, ikke som konstant i fila der den brukes,
-  og før den inn i tabellen i veiledningen (avsnitt 6). Ny datakilde eller hemmelighet: avsnitt 4 og 7.
+  en kommune (navn, kommunenummer, områder, soner, kjøpesteder, lenker, tekster), står i
+  `public/kommuner/<id>.js`, og det som er felles (appens navn og adresse, lista over kommunene),
+  i `public/kommuner.js`. Resten av koden importerer fra `public/kommune.js`, som laster fila til
+  den valgte kommunen. **Ny kommunespesifikk verdi → legg den i `kommuner/<id>.js` for alle
+  kommunene og eksporter den videre i `kommune.js`**, ikke som konstant i fila der den brukes,
+  og før den inn i tabellen i veiledningen (avsnitt 6). Vannlistene står i `scripts/kommuner/<id>.mjs`
+  og datafilene i `public/data/<id>/`. Ny datakilde eller hemmelighet: avsnitt 4 og 7.
 - Endringer: [CHANGELOG.md](CHANGELOG.md).
 - Planlagte forbedringer og alt som gjenstår: [plans/README.md](plans/README.md) – den ene lista, med
   lenker til én fil per plan (statuslinje øverst).
@@ -27,15 +33,18 @@ npm ci                 # installer
 npm run dev            # lokal server på http://localhost:8787 (skriver versjon.json først)
 npm test               # vitest – tester for logikken (importskript, huggtabell, vann, rute …)
 npm run test:nettleser # Playwright – appen og 3D i Chromium, mobil og bred skjerm (e2e/)
-npm run vann:hent      # hent vann (Overpass → SSR) og arter (GBIF) → public/data/seed.sql
-npm run sjo:hent       # sjøfiskeplassene fra kommunens fiskekart (Python, pdfplumber) → public/data/sjofiske.json
-npm run tur:hent       # turstiene fra Kartverkets turrutebase (WFS) → public/data/turer.json
-npm run topp:hent      # toppene fra Kartverkets stedsnavn og høydedata → public/data/topper.json
-npm run turforslag:regn # turforslagene: stedsnavn (SSR) + gangvei (krever npm run dev) → public/data/turforslag.json
+npm run vann:hent      # hent vann (Overpass → SSR) og arter (GBIF) → public/data/<kommune>/seed.sql
+npm run sjo:hent       # sjøfiskeplassene fra kommunens fiskekart (Python, pdfplumber) → public/data/karmoy/sjofiske.json
+npm run tur:hent       # turstiene fra Kartverkets turrutebase (WFS) → public/data/<kommune>/turer.json
+npm run topp:hent      # toppene fra Kartverkets stedsnavn og høydedata → public/data/<kommune>/topper.json
+npm run turforslag:regn # turforslagene: stedsnavn (SSR) + gangvei (krever npm run dev) → public/data/karmoy/turforslag.json
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)
 npm run vendor:sqlite  # kopier SQLite WASM fra node_modules til public/vendor/sqlite
 npm run vendor:maplibre # kopier MapLibre (3D-prototypen) til public/vendor/maplibre
 ```
+
+`vann:hent`, `tur:hent` og `topp:hent` gjelder Karmøy når ikke annet er sagt. En annen kommune:
+`npm run vann:hent -- --kommune bokn` (eller miljøvariabelen `KOMMUNE=bokn`).
 
 Ingen byggesteg: filene i `public/` serveres som de er. Biblioteker ligger kopiert
 i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
@@ -72,10 +81,10 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
   Gjenbruk en overskrift bare når både dato og versjon fortsatt stemmer.
 
 - **Vanndata – kjør importen på nytt.** Endrer du fiskevann eller forbud i
-  konfigurasjonen øverst i `scripts/hent-vann.mjs`, eller soner og kjøpesteder i
-  `public/kommune.js`, kjør `npm run vann:hent` og commit
-  `public/data/seed.sql` sammen med endringen. Rediger aldri `seed.sql` for hånd.
-  Grunneierlag og kjøpesteder står bare i `public/kommune.js`; `regler.js` og importen
+  `scripts/kommuner/<id>.mjs`, eller soner og kjøpesteder i
+  `public/kommuner/<id>.js`, kjør `npm run vann:hent -- --kommune <id>` og commit
+  `public/data/<id>/seed.sql` sammen med endringen. Rediger aldri `seed.sql` for hånd.
+  Grunneierlag og kjøpesteder står bare i `public/kommuner/<id>.js`; `regler.js` og importen
   leser dem derfra.
 
 - **Brukerdata skal aldri røres av vanndata.** `seed.sql` dropper og lager bare
@@ -102,6 +111,14 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
   i planfila til `FERDIG (vX.Y.N)`. Nye ideer som ikke gjøres nå, får en linje i `plans/README.md`
   (og en egen planfil når de trenger mer plass). Lag ikke en egen liste i sesjonsnotatet eller i en
   planfil: lenk til `plans/README.md`.
+
+- **Ny kommune → fem steder.** `public/kommuner/<id>.js`, `scripts/kommuner/<id>.mjs`,
+  `public/data/<id>/` (`seed.sql`, `turer.json`, `topper.json`, `turforslag.json`; tom liste der kilden mangler), `klar: true` og
+  `værpunkt` i `public/kommuner.js`, og kommunefila i `SHELL_FILES` i `public/sw.js` og i `FILER` i
+  `test/kommune.spec.mjs`. Framgangsmåten står i [docs/ny-kommune.md](docs/ny-kommune.md), avsnitt 10.
+
+- **Navn og telefonnummer til privatpersoner vises ikke i appen** (eieren 2026-12-22). Selger en
+  privatperson fiskekort, viser appen til kommunens servicetorg.
 
 - **Ikke gjett data.** Står det ikke i en kilde (kommunens fiskekart eller
   nettside, Kartverket, GBIF), skal appen si at det ikke er kjent – ikke finne

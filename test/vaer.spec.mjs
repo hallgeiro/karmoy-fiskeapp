@@ -76,3 +76,22 @@ describe("svarVær", () => {
 		expect((await spør("/api/vaer", { cache }, "POST")).status).toBe(405);
 	});
 });
+
+describe("vær per kommune", () => {
+	it("henter været for kommunen appen spør om, og for Karmøy når eldre versjoner spør uten", async () => {
+		const { værKilde, værKommune } = await import("../worker/vaer.js");
+		expect(værKommune(new URL("https://x.test/api/vaer")).id).toBe("karmoy");
+		const bokn = værKommune(new URL("https://x.test/api/vaer?kommune=bokn"));
+		expect(bokn.id).toBe("bokn");
+		expect(værKilde(bokn)).toContain("latitude=59.21&longitude=5.44");
+		expect(værKilde()).toContain("latitude=59.27&longitude=5.28");
+	});
+
+	it("avviser kommuner som ikke finnes eller ikke er klare", async () => {
+		const { svarVær, værKommune } = await import("../worker/vaer.js");
+		expect(værKommune(new URL("https://x.test/api/vaer?kommune=oslo"))).toBeNull();
+		expect(værKommune(new URL("https://x.test/api/vaer?kommune=haugesund"))).toBeNull();
+		const svar = await svarVær(new Request("https://x.test/api/vaer?kommune=oslo"));
+		expect(svar.status).toBe(400);
+	});
+});
