@@ -32,6 +32,14 @@ til (`add_repo`) for å hente vannlista og kommunens svar derfra.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: kildeteksten i 3D starter lukket
+
+Eieren syntes infoteksten som dukker opp en liten stund i 3D var blitt for stor. Det var MapLibres
+kildetekst, som sto åpen til kartet var ferdig lastet. Den lukkes nå straks kartet lages (`public/3d.js`,
+v1.0.553, PR 129); ⓘ åpner den. Kildene må fortsatt finnes (Esri, Kartverket og Open-Meteo krever
+navngiving), så teksten er ikke fjernet. Testet: vitest og Playwright, 390 px og bred skjerm, ingen
+konsollfeil. **Ikke bekreftet av eieren, ikke testet på telefon.**
+
 ## Fra en parallell tråd 2026-12-22: Fisketider viser svaret først (punkt 4)
 
 Laget i en egen tråd mens hovedøkta arbeidet med kartet og oppstarten (derfor ikke en full

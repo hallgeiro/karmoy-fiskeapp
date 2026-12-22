@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.553):
+  Den lange kildeteksten nederst i 3D ligger ikke lenger åpen mens kartet lastes. Den dekket en stor
+  del av skjermen hver gang 3D åpnet. Kildene står der fortsatt: trykk ⓘ nede til høyre i 3D, eller
+  «© Kilder» i appen.
+
 - **2026.12.22** (v1.0.549):
   Bare dokumentasjon: sesjonsnotatet har fått oppsummeringen av S5, B7, F7, T4 og F4 (PR 162).
   Den eldste oppsummeringen er flyttet uendret til `docs/arkiv/sesjonsnotat-2026-12.md`.
