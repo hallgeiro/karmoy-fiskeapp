@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.23** (v1.0.686):
+- **2026.12.23** (v1.0.692):
   **Ryddigere utseende: 13 forbedringer** (eieren 2026-12-22: «Ta alle i rekkefølge»).
   Når du åpner et vann, står statusen («Godkjent fiskevann · Sone …», «Fritt fiske», «Usikkert» eller
   «Ikke i fiskekartet») som en merkelapp rett under navnet, ikke halvannen skjerm ned. Forklaringen og

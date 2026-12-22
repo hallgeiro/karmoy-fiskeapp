@@ -55,7 +55,7 @@ Laget i tråden «Foreslå designforbedringer i appen» (derfor ikke en full opp
 flyttet til arkivet her).
 
 - **Gjort (om det er live: se GitHub):** eieren ba om forslag til kosmetiske forbedringer og skrev
-  «Ta alle i rekkefølge» om de 13 (v1.0.686). Hva hvert punkt ble til, står i
+  «Ta alle i rekkefølge» om de 13 (v1.0.692). Hva hvert punkt ble til, står i
   [../plans/design.md](../plans/design.md) og i CHANGELOG.
 - **Testet:** `npx vitest run` og `npx playwright test --trace off` (appen og 3D). Ny nettlesertest for
   fiskepanelet, tom logg og sonene i reglene. Sett på i Chromium på 390 px i lyst og mørkt tema og på
