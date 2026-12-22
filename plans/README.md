@@ -24,6 +24,12 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       [docs/domene.md](../docs/domene.md). **Ikke avklart:** hvilket domene som blir hovedadressen.
 - [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`,
       `regn-turforslag.mjs` og `worker/fliser.js` er skrevet for Karmøy.
+      **Sjøfiske, lett etter 2026-12-22:** ingen av de sju andre kommunene har et fiskekart som Karmøys
+      (søk). Kartverkets «Tilgjengelighet» (WFS, `FriluftFiskeplassBrygge`) har ingen plasser i disse
+      kommunene utenom én brygge i Vindafjord. Friluftsrådet Vest (frivest.no) har 43 områdesider med
+      koordinater for kommunene; bare Osnes i Etne nevner stangfiske. Fiskebrosjyren deres fra 2013 er
+      fjernet fra nettstedet og ikke lest. Vei videre: spørre Friluftsrådet Vest om brosjyren eller en
+      ny liste, eller vise friluftsområdene deres ved sjøen som det de er (ikke som fiskeplasser).
 - [ ] **«Publisert og svarer» kan spørre for tidlig:** etter PR 168 var `versjon.json` ny mens
       forsiden og `/kommuner.js` fortsatt var gamle i noen sekunder, så sjekken ble rød og grønn ved
       ny kjøring. Kan løses ved at `sjekk-publisert.mjs` prøver en gang til etter en kort pause.
