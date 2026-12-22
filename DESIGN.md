@@ -76,7 +76,8 @@ Nettleser – kartet (index.html)
 ├── sok.js                 Søk etter vann og topper i alle kommunene; registrene (/data/<id>/sok.json) hentes først når brukeren søker
 ├── flyttet.js             Den gamle adressen sender videre til den nye, med vann og kommune
 ├── kommunevalg.js         Kommuneknappen i tittelen, lista over kommuner og tekstene som følger kommunen
-├── arter.js               Fisketegningene (inline SVG) og animasjonene deres
+├── arter.js               Fisketegningene (inline SVG) og riggen til tegnefilmene (tegningen delt i ledd som kan bølge)
+├── artfilm.js             Tegnefilmene til artene: en film er en funksjon av tiden som gir en stilling; én felles løkke tegner dem
 ├── felles.js, nokler.js   Det kartet og 3D deler (esc, statusnavn, kartområdet); offentlige nøkler (Esri)
 ├── sidezoom.js            Hindrer at hele siden zoomes med to fingre i Safari
 ├── plasstips.js           Tips om sjøfiskeplasser fra brukerne: skjemaet, innsendingen og de godkjente tipsene som sjøplasser

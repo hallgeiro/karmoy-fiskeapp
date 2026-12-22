@@ -3,6 +3,7 @@
 import { kobleFeilfanger } from "/feilfanger.js";
 import { hindreSidezoom } from "/sidezoom.js";
 import { klar, query, run } from "/db.js";
+import { følgFilmer } from "/artfilm.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { FRILUFT_SIDE, KART_STARTUTSNITT, KOMMUNE_ID, KOMMUNE_NAVN, SJØFISKE, SONER, TEKST } from "/kommune.js";
@@ -1194,6 +1195,7 @@ async function init() {
 	}
 }
 
+følgFilmer();
 init();
 
 // ---------- Versjon ----------

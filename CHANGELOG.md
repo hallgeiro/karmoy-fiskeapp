@@ -10,6 +10,17 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   av og til makrell om sommeren), Spannanes og Helganes, som er skiltet fra Øygarden i Vikingløypa.
   Kommunen nevner også Vestremarka, men sier ikke hvor plassene der er, så den er ikke merket.
   Posisjonene er fra Kartverkets stedsnavn og høydedata og er omtrentlige. Ikke prøvd på telefon.
+  **Fiskene har fått små tegnefilmer.** Når du åpner et vann eller en sjøfiskeplass, spiller hver art
+  en liten film i stedet for den enkle bevegelsen fra før. Hele kroppen svømmer med en bølge fra hode
+  til hale, kroppen bøyer og strekker seg, ryggfinnen reiser seg, halen spiles ut, øynene følger med og
+  blunker, og munnen åpner seg. Laksen bryter vannflata, går i en bue gjennom lufta og stuper ned
+  igjen. Ørret, abbor og lyr følger en flue med blikket, tar sats og snapper den. Gjedda og steinbiten
+  står på lur til en småfisk kommer forbi. Røye, karpe, ål, torsk og leppefisk blåser bobler og
+  skvetter når den siste sprekker. Flyndra daler ned og rister seg ned i sanden, og makrell, sei og
+  stingsild kommer i stim og slår en saltomortale. Fisken i håven spreller når en fangst lagres.
+  Tegningene av artene er de samme som før, og hver film ender i den vanlige tegningen, der fisken
+  puster rolig og slipper en boble av og til. Har du slått av bevegelse på telefonen, står fiskene
+  stille som før.
 
 - **2026.12.22** (v1.0.627):
   **Tips om en fiskeplass som mangler.** Kjenner du en sjøfiskeplass som ikke står i kartet? Slå på
