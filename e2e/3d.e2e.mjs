@@ -56,6 +56,36 @@ test("«Fly rundt» folder sammen panelet, og Stopp gir det tilbake", async ({ p
 	await expect(page.locator(".panel3d")).not.toHaveClass(/flyr/);
 });
 
+/** Hvor fort kameraet snur seg, i grader per sekund, målt over `ms`. */
+async function graderPerSekund(page, ms) {
+	const peiling = () => page.evaluate(async () => [(await import("/3d-felles.js")).tilstand.kart.getBearing(), performance.now()]);
+	const [fra, start] = await peiling();
+	await page.waitForTimeout(ms);
+	const [til, slutt] = await peiling();
+	return ((((til - fra) % 360) + 360) % 360) / ((slutt - start) / 1000);
+}
+
+test("fartsvalget slår inn med en gang mens «Fly rundt» går", async ({ page }) => {
+	const MÅL_MS = 2000;
+	await åpne3d(page);
+	await page.click("#fly-rundt");
+	const fart = page.locator(".flyr-rad [data-fart-syklus]");
+	await expect(fart).toHaveText("Sakte");
+	// Vent til kameraet er på plass over vannet og har begynt å gå rundt
+	await expect.poll(() => graderPerSekund(page, 500), { timeout: 30000 }).toBeGreaterThan(1);
+	const sakte = await graderPerSekund(page, MÅL_MS);
+	await fart.click();
+	await fart.click();
+	await expect(fart).toHaveText("Rask");
+	// «Rask» er fire ganger så fort som «Sakte»; før gikk kameraet videre i gammel fart i opptil 15 sekunder
+	expect(await graderPerSekund(page, MÅL_MS)).toBeGreaterThan(sakte * 2.5);
+	await fart.click();
+	await expect(fart).toHaveText("Sakte");
+	expect(await graderPerSekund(page, MÅL_MS)).toBeLessThan(sakte * 1.5);
+	await page.click("#stopp-flyging");
+	expect(await graderPerSekund(page, 500)).toBe(0);
+});
+
 test("3D åpner en sjøfiskeplass med nabolapper for andre sjøplasser", async ({ page }) => {
 	await page.goto("/3d.html?vann=sjo-27");
 	await expect(page.locator("#vann-status")).toContainText("Sjøfiskeplass nr. 27", { timeout: 60000 });

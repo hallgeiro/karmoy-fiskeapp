@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.629):
+  **Farten i «Fly rundt» byttes med en gang.** Trykket du på fartsknappen (Sakte, Normal, Rask) mens
+  kameraet gikk rundt et vann i 3D, fortsatte det i gammel fart i opptil 15 sekunder før den nye
+  farten slo inn, så det så ut som knappen ikke virket. Nå endrer farten seg i det du trykker.
+
 - **2026.12.22** (v1.0.627):
   **Tips om en fiskeplass som mangler.** Kjenner du en sjøfiskeplass som ikke står i kartet? Slå på
   «Sjøfiske fra land» under fiskeikonet, velg «Tips om en fiskeplass som mangler» og trykk i kartet der

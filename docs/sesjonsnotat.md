@@ -23,6 +23,24 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: farten i «Fly rundt» byttes med en gang
+
+Laget i tråden «Fiks hastigheten på «Fly rundt»» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Gjort (v1.0.629; om den er live: se GitHub):** eieren meldte fra telefon at farten ikke endret seg
+  i 3D selv om fartsknappen ved «Fly rundt» kunne trykkes. Årsak: «Fly rundt» går i steg på 30 grader
+  (`easeTo`), og ny fart ble først lest ved neste steg, opptil 15 sekunder senere på «Sakte». Nå
+  avbryter `velgFart` steget og begynner et nytt (`roter` i `public/3d-fly.js`).
+- **Testet:** ny test i `e2e/3d.e2e.mjs` måler grader per sekund før og etter fartsbytte, på mobilbredde
+  og bred skjerm. Målt før rettelsen: 2,0 grader per sekund i tre sekunder etter bytte til «Normal»,
+  og først 3,9 senere. «Fly veien» er målt (ikke endret): den leser farten for hvert bilde, og farten
+  byttet straks (22, 47 og 64 m/s ved 4 bilder i sekundet uten skjermkort). **Ikke testet:** telefon.
+  **Ikke bekreftet av eieren.**
+- **Lærdom:** uten skjermkort går «Fly veien» på omtrent en femdel av farten (`VEI_MAKS_BILDE_MS` = 50 ms
+  per bilde ved 4 bilder i sekundet), så mål forholdet mellom fartene, ikke meter per sekund. «Fly
+  rundt» følger klokka og holder farten også da.
+
 ## Fra en parallell tråd 2026-12-22: tips om fiskeplasser fra brukerne
 
 Laget i tråden «La brukere tipse om fiskeplasser» (derfor ikke en full oppsummering, og ingenting er
