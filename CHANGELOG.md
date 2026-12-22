@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.595):
+  **Sjekken «Publisert og svarer» blir ikke lenger rød uten grunn.** Ingenting er endret i appen.
+  Sjekken ble rød to ganger 22.12. (etter PR 168 og PR 172) fordi den spurte mens Cloudflare ennå
+  la ut den nye versjonen: noen servere svarte med nye filer og andre med gamle. Nå venter den til
+  den nye versjonen er sett tre ganger på rad, og en spørring som feiler, prøves på nytt hvert tiende
+  sekund i inntil to minutter. Mangler en fil fortsatt da, blir sjekken rød som før.
+
 - **2026.12.22** (v1.0.593):
   **Vindafjord, Etne og Tysvær kan velges** med kommuneknappen i tittelen. Vannene er de som har navn
   hos Kartverket (Vindafjord 213, Etne 158, Tysvær 235), med turstier og topper fra Kartverket og

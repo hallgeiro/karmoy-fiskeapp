@@ -22,6 +22,25 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: sjekken «Publisert og svarer» ble rød uten grunn
+
+Laget i tråden «Rett sjekken etter publisering» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Gjort (v1.0.595; om den er live: se GitHub):** `scripts/sjekk-publisert.mjs` venter til den nye
+  versjonen er sett tre ganger på rad, og prøver en spørring som feiler, på nytt hvert tiende sekund
+  i inntil to minutter. Loggen viser hva som ble prøvd på nytt («etter N forsøk»).
+- **Årsaken, lest i loggene:** etter PR 168 var `versjon.json` ny mens `/` og `/kommuner.js` var
+  gamle; etter PR 172 ga `/data/etne/seed.sql` 404 i samme sekund som versjonen kom ut. Begge ble
+  grønne ved ny kjøring uten endringer.
+- **Testet:** `npx vitest run` (nye tester for begge tilfellene og for en fil som faktisk mangler),
+  og skriptet kjørt mot den publiserte appen med `--uten-versjon`.
+- **Ikke testet:** en ekte utrulling der serverne er uenige; det viser seg først ved de neste
+  sammenslåingene. Playwright er ikke kjørt lokalt (ingenting i `public/` er endret); den går i
+  «Tester» på pull requesten.
+- **Lærdom:** `versjon.json` med ny versjon betyr ikke at alle filene er ute på alle serverne. En
+  sjekk rett etter publisering må tåle noen sekunder med blandede svar.
+
 ## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
 
 Laget i tråden «Legg inn Vindafjord, Etne og Tysvær» mens andre tråder tok Haugesund, Sveio og

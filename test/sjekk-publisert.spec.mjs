@@ -30,6 +30,12 @@ const hentFra = (sider) => async (adresse) => {
 	return new Response(side.kropp, { status: side.status ?? 200, headers: side.hoder ?? {} });
 };
 
+/** En klokke som går bare når sjekken sover. */
+const klokke = () => {
+	let t = 0;
+	return { nå: () => t, sov: async (ms) => void (t += ms) };
+};
+
 describe("sjekken etter publisering", () => {
 	it("leser tallet i versjonen", () => {
 		expect(versjonstall("1.0.512")).toBe(512);
@@ -49,32 +55,61 @@ describe("sjekken etter publisering", () => {
 	});
 
 	it("sier fra når serveren er nede", async () => {
-		const svar = await kjørSjekker({ adresse: ADRESSE, hent: hentFra({ ...FRISK, "/api/turer": { status: 500, kropp: "feil" } }) });
+		const svar = await kjørSjekker({ adresse: ADRESSE, hent: hentFra({ ...FRISK, "/api/turer": { status: 500, kropp: "feil" } }), ...klokke() });
 		expect(svar.filter((r) => !r.ok).map((r) => r.tekst)).toEqual(["/api/turer ga status 500, ventet 200"]);
 	});
 
 	it("sier fra når en adresse som ikke finnes, gir forsiden", async () => {
-		const svar = await kjørSjekker({ adresse: ADRESSE, hent: hentFra({ ...FRISK, "/finnes-ikke-sjekk": FRISK["/"] }) });
+		const svar = await kjørSjekker({ adresse: ADRESSE, hent: hentFra({ ...FRISK, "/finnes-ikke-sjekk": FRISK["/"] }), ...klokke() });
 		expect(svar.filter((r) => !r.ok).map((r) => r.navn)).toEqual(["en adresse som ikke finnes"]);
 	});
 
 	it("sier fra når godkjenningssiden mangler sikkerhetsreglene, og når kartbildet ikke er et bilde", async () => {
 		const flis = lagSjekker().find((s) => s.sti.startsWith("/fliser/")).sti;
-		const svar = await kjørSjekker({ adresse: ADRESSE, hent: hentFra({ ...FRISK, "/godkjenn": { kropp: "<html></html>" }, [flis]: { kropp: "<html></html>", hoder: { "content-type": "text/html" } } }) });
+		const svar = await kjørSjekker({ adresse: ADRESSE, hent: hentFra({ ...FRISK, "/godkjenn": { kropp: "<html></html>" }, [flis]: { kropp: "<html></html>", hoder: { "content-type": "text/html" } } }), ...klokke() });
 		expect(svar.filter((r) => !r.ok).map((r) => r.navn)).toEqual(["godkjenningssiden med sikkerhetsregler", "et kartbilde"]);
 	});
 
 	it("sier fra når nettet feiler, uten å stoppe de andre spørringene", async () => {
-		const svar = await kjørSjekker({ adresse: ADRESSE, hent: async () => Promise.reject(new Error("uten nett")) });
+		const svar = await kjørSjekker({ adresse: ADRESSE, hent: async () => Promise.reject(new Error("uten nett")), ...klokke() });
 		expect(svar.every((r) => !r.ok && r.tekst.includes("uten nett"))).toBe(true);
 	});
 
+	describe("mens den nye versjonen legges ut", () => {
+		const ETNE = "/data/etne/seed.sql";
+		const { [ETNE]: _etne, ...UTEN_ETNE } = FRISK;
+
+		it("prøver på nytt når en fil ikke er ute ennå, og er grønn når den kommer (som etter PR 172)", async () => {
+			let kall = 0;
+			const linjer = [];
+			// De to første spørringene treffer en server som ikke har fått fila ennå
+			const hent = async (adresse) => (new URL(adresse).pathname === ETNE && ++kall <= 2 ? new Response("mangler", { status: 404 }) : hentFra(FRISK)(adresse));
+			const svar = await kjørSjekker({ adresse: ADRESSE, hent, logg: (l) => linjer.push(l), ...klokke() });
+			expect(svar.filter((r) => !r.ok)).toEqual([]);
+			expect(svar.find((r) => r.tekst.startsWith(ETNE)).forsøk).toBe(3);
+			expect(svar.filter((r) => r.forsøk > 1)).toHaveLength(1);
+			expect(linjer).toHaveLength(2);
+			expect(linjer[0]).toContain(`${ETNE} ga status 404`);
+		});
+
+		it("blir rød når fila faktisk mangler, etter å ha prøvd i to minutter", async () => {
+			const tid = klokke();
+			const svar = await kjørSjekker({ adresse: ADRESSE, hent: hentFra(UTEN_ETNE), ...tid });
+			expect(svar.filter((r) => !r.ok).map((r) => r.tekst)).toEqual([`${ETNE} ga status 404, ventet 200`]);
+			expect(tid.nå()).toBe(120_000);
+			expect(svar.find((r) => !r.ok).forsøk).toBe(13);
+			// Det som svarte riktig første gang, spørres ikke igjen
+			expect(svar.filter((r) => r.ok).every((r) => r.forsøk === 1)).toBe(true);
+		});
+
+		it("venter ikke når alt svarer riktig første gang", async () => {
+			const tid = klokke();
+			await kjørSjekker({ adresse: ADRESSE, hent: hentFra(FRISK), ...tid });
+			expect(tid.nå()).toBe(0);
+		});
+	});
+
 	describe("venter på versjonen", () => {
-		/** En klokke som går bare når sjekken sover. */
-		const klokke = () => {
-			let t = 0;
-			return { nå: () => t, sov: async (ms) => void (t += ms) };
-		};
 		const versjonsvar = (versjon) => new Response(JSON.stringify({ versjon, commit: "abc1234" }));
 
 		it("godtar versjonen som ventes, og en nyere", async () => {
@@ -86,7 +121,16 @@ describe("sjekken etter publisering", () => {
 			let kall = 0;
 			const svar = await ventPåVersjon({ adresse: ADRESSE, ventet: 512, hent: async () => versjonsvar(++kall < 4 ? "1.0.510" : "1.0.512"), ...klokke() });
 			expect(svar.ok).toBe(true);
-			expect(kall).toBe(4);
+			// Tre gamle svar, og så den nye versjonen tre ganger på rad
+			expect(kall).toBe(6);
+		});
+
+		it("begynner tellingen på nytt når en server fortsatt svarer med den gamle versjonen", async () => {
+			const rekke = ["1.0.512", "1.0.510", "1.0.512", "1.0.512", "1.0.510", "1.0.512", "1.0.512", "1.0.512"];
+			let kall = 0;
+			const svar = await ventPåVersjon({ adresse: ADRESSE, ventet: 512, hent: async () => versjonsvar(rekke[Math.min(kall++, rekke.length - 1)]), ...klokke() });
+			expect(svar.ok).toBe(true);
+			expect(kall).toBe(rekke.length);
 		});
 
 		it("gir opp etter fristen og sier hva som er ute", async () => {

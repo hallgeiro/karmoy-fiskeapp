@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 // Sjekker den publiserte appen etter en sammenslåing (gjennomgangen 2026-12-21, punkt T4):
-// 1) venter til versjon.json på nettet viser minst versjonen som nettopp ble slått sammen, og
+// 1) venter til versjon.json på nettet viser minst versjonen som nettopp ble slått sammen, flere
+//    ganger på rad, og
 // 2) spør forsiden, service workeren, vanndataene, godkjenningssiden, en adresse som ikke finnes,
 //    serveren (/api/turer og /api/arter) og et kartbilde (/fliser/).
+// Cloudflare legger en ny versjon ut litt etter litt: i noen sekunder svarer noen av serverne med
+// den nye versjonen og andre med den gamle. En spørring som feiler, prøves derfor på nytt i inntil to
+// minutter, og sjekken blir rød bare når den fortsatt feiler da.
 // Kjøres av .github/workflows/etter-publisering.yml. For hånd:
 //   node scripts/sjekk-publisert.mjs                 venter på versjonen i dette repoet
 //   node scripts/sjekk-publisert.mjs --uten-versjon  bare spørringene, uten å vente på versjonen
@@ -18,6 +22,15 @@ import { KOMMUNER } from "../public/kommuner.js";
 const VENT_MAKS_MS = 10 * 60_000;
 const VENT_PAUSE_MS = 15_000;
 const NETT_TIDSFRIST_MS = 20_000;
+/**
+ * Den nye versjonen skal ses så mange ganger på rad før spørringene starter. Ett svar alene kan
+ * komme fra den første serveren som har fått versjonen, mens resten fortsatt har den gamle.
+ */
+const VERSJON_PÅ_RAD = 3;
+const BEKREFT_PAUSE_MS = 5_000;
+/** Så lenge prøves en spørring som feiler, på nytt. En fil som faktisk mangler, feiler også etter dette. */
+const PRØV_IGJEN_MAKS_MS = 2 * 60_000;
+const PRØV_IGJEN_PAUSE_MS = 10_000;
 /** Zoomnivået på kartbildet som hentes: hele kommunen på et par bilder. */
 const FLIS_ZOOM = 10;
 
@@ -86,46 +99,89 @@ async function hentFersk(hent, adresse) {
 
 // ---------- Sjekkene ----------
 
+const sovVanlig = (ms) => new Promise((r) => setTimeout(r, ms));
+
 /**
- * Venter til den publiserte versjonen er minst `ventet` (tallet N i 1.0.N). Kommer det flere
- * sammenslåinger tett, kan en versjon bli hoppet over; derfor «minst» og ikke «lik».
+ * Venter til den publiserte versjonen er minst `ventet` (tallet N i 1.0.N) `påRad` ganger på rad.
+ * Kommer det flere sammenslåinger tett, kan en versjon bli hoppet over; derfor «minst» og ikke
+ * «lik». Et svar med en eldre versjon (eller en feil) nullstiller tellingen, for da er ikke alle
+ * serverne ferdige med å bytte.
  * @returns {Promise<{ ok: boolean, tekst: string }>}
  */
-export async function ventPåVersjon({ adresse, ventet, hent = fetch, maksMs = VENT_MAKS_MS, pauseMs = VENT_PAUSE_MS, nå = Date.now, sov = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+export async function ventPåVersjon({
+	adresse,
+	ventet,
+	hent = fetch,
+	maksMs = VENT_MAKS_MS,
+	pauseMs = VENT_PAUSE_MS,
+	påRad = VERSJON_PÅ_RAD,
+	bekreftPauseMs = BEKREFT_PAUSE_MS,
+	nå = Date.now,
+	sov = sovVanlig,
+}) {
 	const start = nå();
 	let sist = "ingen svar";
+	let sett = 0;
 	for (;;) {
 		try {
 			const svar = await hentFersk(hent, `${adresse}/versjon.json`);
 			const data = svar.ok ? await svar.json() : null;
 			const ute = versjonstall(data?.versjon);
 			sist = data?.versjon ? `v${data.versjon} (${data.commit})` : `status ${svar.status}`;
-			if (ute !== null && ute >= ventet) return { ok: true, tekst: `${sist} er ute` };
+			sett = ute !== null && ute >= ventet ? sett + 1 : 0;
+			if (sett >= påRad) return { ok: true, tekst: `${sist} er ute` };
 		} catch (e) {
 			sist = `feil: ${e.message}`;
+			sett = 0;
 		}
 		if (nå() - start >= maksMs) return { ok: false, tekst: `ventet på v1.0.${ventet} i ${Math.round(maksMs / 60_000)} minutter, men ute er ${sist}` };
-		await sov(pauseMs);
+		await sov(sett > 0 ? bekreftPauseMs : pauseMs);
+	}
+}
+
+/** Én spørring, én gang. @returns {Promise<{ navn: string, ok: boolean, tekst: string }>} */
+async function spør({ navn, sti, status, krav }, adresse, hent) {
+	try {
+		const svar = await hentFersk(hent, adresse + sti);
+		const tekst = await svar.text();
+		if (svar.status !== status) return { navn, ok: false, tekst: `${sti} ga status ${svar.status}, ventet ${status}` };
+		const mangel = krav(svar, tekst);
+		return mangel ? { navn, ok: false, tekst: `${sti}: ${mangel}` } : { navn, ok: true, tekst: `${sti} ga ${status}` };
+	} catch (e) {
+		return { navn, ok: false, tekst: `${sti}: ${e.message}` };
 	}
 }
 
 /**
- * Kjører spørringene. @returns {Promise<{ navn: string, ok: boolean, tekst: string }[]>}
+ * Kjører spørringene side om side. De som feiler, prøves på nytt hvert `pauseMs` i inntil `maksMs`,
+ * fordi en ny versjon ikke er ute på alle serverne i samme øyeblikk. En spørring som fortsatt
+ * feiler da, er en ekte feil. `forsøk` sier hvor mange ganger spørringen ble stilt, og `logg` får
+ * en linje hver gang noe prøves på nytt.
+ * @returns {Promise<{ navn: string, ok: boolean, tekst: string, forsøk: number }[]>}
  */
-export async function kjørSjekker({ adresse, sjekker = lagSjekker(), hent = fetch }) {
-	return Promise.all(
-		sjekker.map(async ({ navn, sti, status, krav }) => {
-			try {
-				const svar = await hentFersk(hent, adresse + sti);
-				const tekst = await svar.text();
-				if (svar.status !== status) return { navn, ok: false, tekst: `${sti} ga status ${svar.status}, ventet ${status}` };
-				const mangel = krav(svar, tekst);
-				return mangel ? { navn, ok: false, tekst: `${sti}: ${mangel}` } : { navn, ok: true, tekst: `${sti} ga ${status}` };
-			} catch (e) {
-				return { navn, ok: false, tekst: `${sti}: ${e.message}` };
-			}
-		}),
-	);
+export async function kjørSjekker({
+	adresse,
+	sjekker = lagSjekker(),
+	hent = fetch,
+	maksMs = PRØV_IGJEN_MAKS_MS,
+	pauseMs = PRØV_IGJEN_PAUSE_MS,
+	nå = Date.now,
+	sov = sovVanlig,
+	logg = () => {},
+}) {
+	const start = nå();
+	const svar = await Promise.all(sjekker.map(async (sjekk) => ({ ...(await spør(sjekk, adresse, hent)), forsøk: 1 })));
+	for (;;) {
+		const feilet = svar.map((r, i) => (r.ok ? -1 : i)).filter((i) => i >= 0);
+		if (!feilet.length || nå() - start >= maksMs) return svar;
+		logg(`Prøver på nytt om ${Math.round(pauseMs / 1000)} sekunder: ${feilet.map((i) => svar[i].tekst).join("; ")}`);
+		await sov(pauseMs);
+		await Promise.all(
+			feilet.map(async (i) => {
+				svar[i] = { ...(await spør(sjekker[i], adresse, hent)), forsøk: svar[i].forsøk + 1 };
+			}),
+		);
+	}
 }
 
 // ---------- Kjøring ----------
@@ -140,8 +196,8 @@ async function hoved() {
 		console.log(`${versjon.ok ? "OK  " : "FEIL"} versjonen: ${versjon.tekst}`);
 		alleOk = versjon.ok;
 	}
-	for (const r of await kjørSjekker({ adresse: APP_ADRESSE })) {
-		console.log(`${r.ok ? "OK  " : "FEIL"} ${r.navn}: ${r.tekst}`);
+	for (const r of await kjørSjekker({ adresse: APP_ADRESSE, logg: (linje) => console.log(linje) })) {
+		console.log(`${r.ok ? "OK  " : "FEIL"} ${r.navn}: ${r.tekst}${r.forsøk > 1 ? ` (etter ${r.forsøk} forsøk)` : ""}`);
 		alleOk &&= r.ok;
 	}
 	if (!alleOk) {
