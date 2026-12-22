@@ -2,6 +2,7 @@
 // og fritt fiske slik kommunen har svart, uten det som bare gjelder Karmøy.
 import { expect, test } from "@playwright/test";
 import { falskeTjenester, samleFeil, ventPåVann } from "./hjelp.mjs";
+import { KOMMUNER } from "../public/kommuner.js";
 
 /** Vatnalandsvatnet (fiskekort), Torlandsvatnet (drikkevann) og Boknabergvatnet (fritt fiske) i Bokn. */
 const VATNALAND = "s365076";
@@ -45,8 +46,10 @@ test("velgeren viser de åtte kommunene, og de som ikke er klare, kan ikke velge
 	await page.locator("#kommune-knapp").click();
 	await expect(page.locator(".kommuneliste li")).toHaveCount(8);
 	await expect(page.locator('[data-velg-kommune="karmoy"]')).toHaveAttribute("aria-pressed", "true");
-	await expect(page.locator(".kommuneliste button:disabled")).toHaveCount(6);
-	await expect(page.locator(".kommuneliste button:disabled").first()).toContainText("Kommer");
+	// Antallet leses fra lista, så testen ikke må endres for hver kommune som blir klar
+	const ikkeKlare = KOMMUNER.filter((k) => !k.klar).length;
+	await expect(page.locator(".kommuneliste button:disabled")).toHaveCount(ikkeKlare);
+	if (ikkeKlare) await expect(page.locator(".kommuneliste button:disabled").first()).toContainText("Kommer");
 	await page.locator("#skjema [data-avbryt]").click();
 	await expect(page.locator("#skjema")).not.toHaveAttribute("open", "");
 });
@@ -172,3 +175,45 @@ test("«Finn kommunen der jeg er» merker kommunen i lista uten å bytte selv", 
 	await expect(page.locator('[data-velg-kommune="bokn"]')).toHaveClass(/her/);
 	await expect(page.locator("#kommune-knapp")).toContainText("Karmøy");
 });
+
+// ---------- Vindafjord, Etne og Tysvær ----------
+
+/** Kommunene uten kommunalt fiskekart: vann med fiskekort fra Inatur, resten «kontakt grunneier». */
+const INATUR_KOMMUNER = [
+	{ id: "vindafjord", navn: "Vindafjord", vann: 213, fiskekort: 3, kortvann: "s731857", merke: "✓ Fiskekort påbudt · Vatsvassdraget", selger: "Vatsvatnet Grunneigarlag", ukjent: "Fjellgardsvatnet" },
+	{ id: "etne", navn: "Etne", vann: 158, fiskekort: 1, kortvann: "s367700", merke: "✓ Fiskekort påbudt · Stordalsvatnet Fiskelag", selger: "Stordalsvatnet Fiskelag", ukjent: "Løkjelsvatnet" },
+	{ id: "tysvaer", navn: "Tysvær", vann: 235, fiskekort: 0, kortvann: null, merke: null, selger: "Vigdar Grunneigarlag", ukjent: "Aksdalsvatnet" },
+];
+
+for (const k of INATUR_KOMMUNER) {
+	test(`${k.navn} viser fiskekort bare der kilden er lest, og resten som kontakt grunneier`, async ({ page }) => {
+		await page.addInitScript((id) => localStorage.setItem("kommune", id), k.id);
+		await page.goto(k.kortvann ? `/#vann-${k.kortvann}` : "/");
+		await expect(page.locator(".vann-marker")).toHaveCount(k.vann, { timeout: 30000 });
+		await expect(page.locator("#kommune-knapp")).toContainText(k.navn);
+		await expect(page.locator(".vann-marker .pin-fiskekort")).toHaveCount(k.fiskekort);
+		await expect(page.locator(".vann-marker .pin-fritt")).toHaveCount(0);
+		await expect(page.locator(".vann-marker .pin-forbud")).toHaveCount(0);
+
+		// Vannet med fiskekort viser til Inatur, uten telefon til en privatperson
+		if (k.kortvann) {
+			await expect(page.locator("#sheet-content .badge-fiskekort")).toHaveText(k.merke);
+			await expect(page.locator("#sheet-content .salg-liste")).toContainText(k.selger);
+			await expect(page.locator("#sheet-content .salg-liste a")).toHaveAttribute("href", /^https:\/\/www\.inatur\.no\/fiske\//);
+			await expect(page.locator("#sheet-content .salg-liste .tel")).toHaveCount(0);
+		}
+
+		// Et vann uten lest kilde: kontakt grunneier, ikke fritt fiske og ingen soneknapp
+		await page.locator(`.vann-marker[title="${k.ukjent}"]`).first().dispatchEvent("click");
+		await expect(page.locator("#sheet-content .alert-ukjent")).toContainText("kontakt grunneier");
+		await expect(page.locator("#sheet-content .alert-fritt")).toHaveCount(0);
+		await expect(page.locator("#sheet-content [data-merk-sone]")).toHaveCount(0);
+
+		// «Regler & kort» og kildene er kommunens egne
+		await expect(page.locator("#regler-title")).toHaveText(`Regler & fiskekort i ${k.navn}`);
+		const regler = page.locator("#regler-content");
+		await expect(regler).toContainText(`Fiskekort i ${k.navn}`);
+		await expect(regler).toContainText(k.selger);
+		await expect(page.locator("#kilder [data-kilde-fiskekort]")).toContainText("Inatur");
+	});
+}

@@ -9,7 +9,7 @@ Avsnitt 7 og 8 (Cloudflare og godkjenningssiden) trengs bare for en helt ny app 
 Detaljene om hvorfor ting er løst som de er, står i [../DESIGN.md](../DESIGN.md); her står
 framgangsmåten.
 
-**Ærlig om status:** avsnitt 10 er fulgt én gang, for Bokn (v1.0.555): vann, turer og topper er
+**Ærlig om status:** avsnitt 10 er fulgt for Bokn (v1.0.555) og for Vindafjord, Etne og Tysvær (v1.0.559; se erfaringene der). For Bokn: vann, turer og topper er
 hentet, og appen er prøvd i Chromium på mobilbredde og bred skjerm. Bokn har ikke sjøfiske,
 turforslag eller kommunalt stikart, så de delene er bare prøvd tomme. Å sette opp en helt ny app
 (avsnitt 7) er ikke prøvd fra start til slutt. Der noe er usikkert, står det.
@@ -490,6 +490,24 @@ Slik ble Bokn lagt til. `<id>` er små bokstaver uten æøå (`tysvaer`), og st�
    et vann av hver status, «Regler & kort», tegnforklaringen og turlista.
 8. Pull request som vanlig. `sjekk-publisert.mjs` sjekker etterpå at `seed.sql` for hver klar
    kommune svarer.
+
+**Erfaringer fra Vindafjord, Etne og Tysvær (v1.0.559):**
+
+- Kommunenes nettsider kan være sperret i nettverket til Claude. Før bare inn det som er lest på
+  selve siden (Inatur kunne åpnes), og la resten stå som «kontakt grunneier» med lenke til kommunens
+  side i `TEKST.ukjentTekst` og `KILDE_FISKEKORT`.
+- Fiskekort på Inatur: kjøpested av typen `nett` med `lenke`, laget i `GRUNNEIERLAG`, og
+  `TEKST.fiskekortMerke` (standardteksten «Godkjent fiskevann · Sone …» er Karmøys). Inatur oppgir
+  ofte en privatperson som kontakt; ta ikke med navn, telefon eller e-post.
+- Sett ikke `arter` på et vann i `scripts/kommuner/<id>.mjs` når kilden ikke er et fiskekart: appen
+  viser slike arter som «Fiskekartet». Skriv artene i `BESKRIVELSER`.
+- Et vann på kommunegrensa står i SSR bare under noen av kommunene (Vigdarvatnet: Sveio og
+  Haugesund, ikke Tysvær). Nevn det i «Regler & kort» i stedet for å lage et punkt for hånd.
+- `KART_OMRÅDE` må ha plass rundt kommunen, ellers skyver grensa kartet til siden på bred skjerm
+  (Etne og Vindafjord går til 7,8° øst). `SERVER_FLIS_OMRÅDE` må romme det, og `SERVER_TUR_OMRÅDE`
+  og `SERVER_TIDEVANN_OMRÅDE` må romme `IMPORT_BOKS` (Etne går nord for 60°).
+- `test/sjekk-publisert.spec.mjs` og velgertesten i `e2e/kommune.e2e.mjs` leser nå lista over klare
+  kommuner selv, så de trenger ingen endring for en ny kommune.
 
 Flere kommuner kan lages samtidig i hver sin gren: de rører bare sine egne filer, pluss én linje
 hver i `kommuner.js`, `sw.js` og `test/kommune.spec.mjs`.

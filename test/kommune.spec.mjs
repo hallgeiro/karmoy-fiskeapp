@@ -6,7 +6,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as kommune from "../public/kommune.js";
 import * as bokn from "../public/kommuner/bokn.js";
+import * as etne from "../public/kommuner/etne.js";
 import * as karmoy from "../public/kommuner/karmoy.js";
+import * as tysvaer from "../public/kommuner/tysvaer.js";
+import * as vindafjord from "../public/kommuner/vindafjord.js";
 import { KOMMUNER, STANDARD_KOMMUNE, kommuneMedId, valgtKommuneId } from "../public/kommuner.js";
 import { KARMØY_OMRÅDE } from "../public/felles.js";
 import { STED } from "../public/varsel.js";
@@ -71,7 +74,7 @@ describe("kommune.js", () => {
 	});
 });
 
-const FILER = { karmoy, bokn };
+const FILER = { karmoy, bokn, vindafjord, etne, tysvaer };
 const ROT = new URL("../public", import.meta.url).pathname;
 const FELT = [
 	"KOMMUNE_ID", "KOMMUNE_NAVN", "I_KOMMUNEN", "KOMMUNENR", "KART_OMRÅDE", "KART_STARTUTSNITT", "KART_SENTRUM", "IMPORT_BOKS", "SONER", "SONE_VISNINGSNAVN",
@@ -176,5 +179,33 @@ describe("Bokn", () => {
 
 	it("tar ut dubletten «Vatlandsvatnet»", () => {
 		expect(seed).not.toContain("'Vatlandsvatnet'");
+	});
+});
+
+describe("Vindafjord, Etne og Tysvær", () => {
+	const seed = (id) => readFileSync(`${ROT}/data/${id}/seed.sql`, "utf8");
+	/** Radene med vann (uten skjemaet øverst i fila). */
+	const rader = (id) => seed(id).split("\n").filter((l) => l.startsWith("INSERT INTO ferskvann"));
+	const linje = (id, navn) => rader(id).find((l) => l.includes(`, '${navn}', `));
+
+	it("viser fiskekort bare der kilden er lest (Inatur), og resten som kontakt grunneier", () => {
+		for (const navn of ["Vatsvatnet", "Landavatnet", "Røyrtjørna"]) expect(linje("vindafjord", navn), navn).toContain("'fiskekort', 'Vatsvassdraget'");
+		expect(rader("vindafjord").filter((l) => l.includes("'fiskekort'")).length).toBe(3);
+		expect(linje("etne", "Stordalsvatnet")).toContain("'fiskekort', 'Stordalsvatnet'");
+		expect(rader("etne").filter((l) => l.includes("'fiskekort'")).length).toBe(1);
+		expect(rader("tysvaer").filter((l) => l.includes("'fiskekort'"))).toEqual([]);
+		// Ingen av de tre har en kilde for fritt fiske eller forbud
+		for (const id of ["vindafjord", "etne", "tysvaer"]) expect(rader(id).join("\n"), id).not.toMatch(/'fritt'|'forbud_/);
+	});
+
+	it("viser til Inatur og kommunen, ikke til privatpersoner", () => {
+		expect(linje("vindafjord", "Vatsvatnet")).toContain("inatur.no/fiske/60eea59c18ed4d00033b5d57");
+		expect(linje("etne", "Stordalsvatnet")).toContain("inatur.no/fiske/537c6751e4b026d425952cad");
+		// Bare sentralbordet til Vindafjord kommune står som telefon, og ingen e-postadresser
+		for (const id of ["vindafjord", "etne", "tysvaer"]) {
+			const tekst = seed(id).replace(/-?\d+\.\d+/g, "") + readFileSync(`${ROT}/kommuner/${id}.js`, "utf8");
+			expect([...new Set(tekst.match(/\b\d{2} \d{2} \d{2} \d{2}\b|\b\d{3} \d{2} \d{3}\b|\b[49]\d{7}\b/g) ?? [])], id).toEqual(id === "vindafjord" ? ["53 65 65 65"] : []);
+			expect(tekst, id).not.toMatch(/[\w.]+@[\w.]+\.\w+/);
+		}
 	});
 });

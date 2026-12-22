@@ -4,6 +4,18 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.559):
+  **Vindafjord, Etne og Tysvær kan velges** med kommuneknappen i tittelen. Vannene er de som har navn
+  hos Kartverket (Vindafjord 213, Etne 158, Tysvær 235), med turstier og topper fra Kartverket og
+  arter fra GBIF.
+
+  Fiskekort vises bare der appen har lest kilden selv: **Vatsvassdraget** i Vindafjord (Vatsvatnet,
+  Landavatnet og Røyrtjørna, Vatsvatnet Grunneigarlag) og **Stordalsvatnet** i Etne (Stordalsvatnet
+  Fiskelag), begge med lenke til Inatur og reglene derfra i «Regler & kort». Alle andre vann står som
+  «kontakt grunneier». Kommunenes egne sider om fiske (Vindafjord og Etne) er ikke lest ennå, og for
+  Tysvær er det ikke funnet noen offisiell kilde, så ingen vann vises som fritt fiske. Navn og
+  telefon til privatpersoner vises ikke.
+
 - **2026.12.22** (v1.0.557):
   Kommunevalget har fått knappen **«Finn kommunen der jeg er»**. Den bruker posisjonen din til å
   finne kommunen du står i, og merker den i lista. Appen bytter ikke selv; du trykker på kommunen.

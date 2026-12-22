@@ -36,6 +36,21 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       forsiden og `/kommuner.js` fortsatt var gamle i noen sekunder, så sjekken ble rød og grønn ved
       ny kjøring. Kan løses ved at `sjekk-publisert.mjs` prøver en gang til etter en kort pause.
 - [ ] **«Finn kommunen der jeg er»** (v1.0.557) er ikke prøvd på en ekte telefon.
+- [ ] **Vindafjord og Etne: les kommunenes sider om fiske og før inn vannene der** (v1.0.559 viser
+      bare det som er lest på Inatur). Sidene var sperret i nettverket til Claude; legg
+      `www.vindafjord.kommune.no`, `www.etne.kommune.no`, `www.etnefjellet.no` og `stordalsvatnet.no`
+      i nettverkslisten, eller lim inn teksten. Vindafjord har også vann med **fritt fiske**
+      (Ølmedalsvatnet, Børkjelandsvatnet, Gjerdesdalsvatnet): i dag kan `fritt` bare være
+      standardstatus for en hel kommune, så importen (`hent-vann.mjs`) og `test/kommune.spec.mjs` må
+      da godta «fritt» for enkeltvann. Flere selgere per kommune trenger også mer enn én linje i
+      `TEKST.fiskekortMerke`.
+- [ ] **Tysvær har ingen kilde for fiskekort:** alle vann står som «kontakt grunneier». Et spørsmål
+      til kommunen, slik det ble gjort for Bokn, er raskeste vei. Vigdarvatnet (delvis i Tysvær ifølge
+      Inatur) vises ikke på Tysvær-kartet, fordi Kartverket fører det under Sveio og Haugesund.
+- [ ] **Vindafjord, Etne og Tysvær er ikke prøvd på telefon**, og 3D er ikke sett på der. Kartet
+      åpner med hele kommunen, som er smått på mobil i de store kommunene; et tettere startutsnitt
+      (kommunesenteret) kan vurderes. `HAUG_MAKS` (50 hauger) og utvalget av topper er valgt for
+      Karmøy: Vindafjord får 590 topper og Tysvær 567, mest åser.
 - [ ] **3D-siden er ikke sett på for Bokn**, og kommunevalget er ikke prøvd på en ekte telefon.
 
 Gjort: **S4** (én felles kodebase med kommunevalg, «Tur og Fisk», Bokn som første nye kommune),

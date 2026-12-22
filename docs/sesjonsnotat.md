@@ -11,8 +11,8 @@ til `docs/arkiv/` (uendret, nyeste øverst).
 
 ## Start her neste sesjon
 
-**Appen heter nå Tur og Fisk og har kommunevalg** (S4, v1.0.555). Karmøy og Bokn er klare; de
-seks andre kommunene på Haugalandet står som «Kommer». Slik legges en kommune til:
+**Appen heter nå Tur og Fisk og har kommunevalg** (S4, v1.0.555). Karmøy og Bokn er klare, og
+Vindafjord, Etne og Tysvær fra v1.0.559; resten av Haugalandet står som «Kommer» til de er lagt inn. Slik legges en kommune til:
 [ny-kommune.md](ny-kommune.md), avsnitt 10. Domenene `turogfisk.no` og `turogfisk.com` er ikke
 koblet til ennå: [domene.md](domene.md). Se oppsummeringen «Tur og Fisk» under for hva som ikke er
 testet.
@@ -20,6 +20,23 @@ testet.
 **Det som gjenstår og det som venter på eieren, står ett sted:**
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
+
+## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
+
+Laget i tråden «Legg inn Vindafjord, Etne og Tysvær» mens andre tråder tok Haugesund, Sveio og
+Utsira og søk på tvers (derfor ikke en full oppsummering, og ingenting er flyttet til arkivet her).
+
+- **Gjort (v1.0.559; om den er live: se GitHub):** de tre kommunene kan velges. Vann, turer og
+  topper fra Kartverket, arter fra GBIF. Fiskekort bare der kilden er lest på Inatur:
+  Vatsvassdraget (Vindafjord, 3 vann) og Stordalsvatnet (Etne). Tysvær har ingen kilde. Resten står
+  som «kontakt grunneier», ingen som fritt fiske.
+- **Ikke gjort:** kommunenes egne sider (Vindafjord, Etne) var sperret i nettverket og er ikke lest.
+  Det som gjenstår, står i [../plans/README.md](../plans/README.md).
+- **Testet lokalt:** vitest og Playwright (mobil lys, bred mørk), skjermbilder i lyst tema med
+  Kartverkets kart på 390 px og bred skjerm, uten feil i konsollen. **Ikke testet:** telefon, 3D i
+  de tre kommunene. **Ikke bekreftet av eieren:** noe av dette.
+- **Lærdom:** står i [ny-kommune.md](ny-kommune.md), avsnitt 10 («Erfaringer fra Vindafjord, Etne
+  og Tysvær»).
 
 ## Fra en parallell tråd 2026-12-22: Fisketider viser svaret først (punkt 4)
 
