@@ -11,8 +11,9 @@ til `docs/arkiv/` (uendret, nyeste øverst).
 
 ## Start her neste sesjon
 
-**Appen heter nå Tur og Fisk og har kommunevalg** (S4, v1.0.555). Karmøy og Bokn er klare, og
-Vindafjord, Etne og Tysvær fra v1.0.572; resten av Haugalandet står som «Kommer» til de er lagt inn. Slik legges en kommune til:
+**Appen heter nå Tur og Fisk og har kommunevalg** (S4, v1.0.555). Alle de åtte kommunene på
+Haugalandet er klare: Karmøy, Bokn, Haugesund, Sveio og Utsira, og Tysvær, Vindafjord og Etne fra
+v1.0.593. Slik legges en kommune til:
 [ny-kommune.md](ny-kommune.md), avsnitt 10. Domenene `turogfisk.no` og `turogfisk.com` er ikke
 koblet til ennå: [domene.md](domene.md). Se oppsummeringen «Tur og Fisk» under for hva som ikke er
 testet.
@@ -26,7 +27,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i tråden «Legg inn Vindafjord, Etne og Tysvær» mens andre tråder tok Haugesund, Sveio og
 Utsira og søk på tvers (derfor ikke en full oppsummering, og ingenting er flyttet til arkivet her).
 
-- **Gjort (v1.0.572; om den er live: se GitHub):** de tre kommunene kan velges. Vann, turer og
+- **Gjort (v1.0.593; om den er live: se GitHub):** de tre kommunene kan velges. Vann, turer og
   topper fra Kartverket, arter fra GBIF. Vindafjord: 9 vann med fiskekort og 4 med fritt fiske fra
   kommunens side og Inatur. Etne: Stordalsvatnet, og Etnefjella som tekst. Tysvær: ingen kilde,
   alle «kontakt grunneier». Importen godtar nå fritt fiske for enkeltvann (`FRITT_VANN`).
@@ -73,6 +74,35 @@ oppsummering, og ingenting er flyttet til arkivet her).
 - Eieren vurderte skills for dette arbeidet 2026-12-22: ikke nå, rutinene står i `CLAUDE.md`. En
   skill for «legg til en kommune» kan lages når den første nye kommunen i Tur og Fisk er på plass.
 
+## Fra en parallell tråd 2026-12-22: Haugesund, Sveio og Utsira
+
+Laget i tråden «Legg inn Haugesund, Sveio og Utsira» mens en annen tråd tok Tysvær, Vindafjord og
+Etne (derfor ikke en full oppsummering, og ingenting er flyttet til arkivet her).
+
+- **Gjort (v1.0.587; om den er live: se GitHub):** de tre kommunene kan velges. Haugesund 50 vann
+  (4 fiskekort, 7 forbud), Sveio 200 vann (16 fiskekort i Vigdarvassdraget), Utsira 2 vann (ingen
+  kilde). Turer og topper er hentet for alle tre. `hent-vann.mjs` tar nå med Kartverkets type
+  «Innsjø» (Vigdarvatnet manglet). `TEKST.fiskekortMerke` kan være én tekst per kortordning.
+- **Kildene:** Inatur-sidene til HOJFF (Haugesundskortet) og Vigdar Grunneigarlag, med
+  grunneierlagets oversiktskart, og Sveio JFNF på njff.no. Alle åpnet og lest 2026-12-22.
+  Eieren åpnet kommunenes nettsider underveis: Haugesund kommunes avsnitt «Fiske i ferskvann», Sveio
+  kommunes «Fiskeforvaltning» og Utsira kommunes «Fisking» og naturmangfoldplan er også lest. Eieren
+  bestemte 2026-12-22: Toskatjørn vises som godkjent med Haugesundskortet (kommunen kaller det
+  privat, og det står i beskrivelsen), og Laugarvatnet på Utsira er oransje.
+- **Ny felles status `usikkert` (oransje, «?»)** for vann der kildene er uklare: legg vannet i
+  `USIKRE_VANN` i `scripts/kommuner/<id>.mjs` med `merknad`, og kjør importen. Gjelder alle kommuner.
+- **Testet lokalt:** vitest, Playwright (mobil lys og bred mørk; nye tester for de tre kommunene i
+  `e2e/kommune.e2e.mjs`), og skjermbilder på 390 px og 1280 px i lyst tema mot `npm run dev`.
+  **Ikke testet:** telefon, 3D for de tre kommunene. **Ikke bekreftet av eieren:** noe av dette.
+- **Lærdom:**
+  - Inatur-sidene har mer enn teksten: priser i sidens data, vedlegg (PDF) og et kartbilde med
+    merker (adressen står i `ny-kommune.md`, avsnitt 10). Kartet avgjorde hvilket Gåsavatnet som er
+    med i Haugesundskortet; Inaturs egne navn på merkene var forskjøvet i forhold til Kartverkets.
+  - Samme vannnavn går igjen i en kommune (fem Mørkavatnet i Sveio): bruk alltid `punkt`.
+  - Tester som brukte Haugesund som eksempel på «ikke klar», går nå gjennom kommunene som faktisk
+    ikke er klare (`test/kommune.spec.mjs`, `test/vaer.spec.mjs`, `e2e/kommune.e2e.mjs`), og
+    `test/sjekk-publisert.spec.mjs` lager svar for hver klar kommune.
+
 ## Oppsummering 2026-12-22 (Tur og Fisk: kommunevalg og Bokn, S4)
 
 **Claude: si dette til Hallgeir først, kort.** Appen heter Tur og Fisk og har en kommuneknapp i
@@ -105,11 +135,13 @@ svaret fra bokn som at de andre vannene er fri til å fiske i»); domenene koble
 
 **Etterpå samme dag:** PR 168 ble slått sammen etter eierens ja (v1.0.556 er ute; ikke bekreftet av
 eieren på telefon). «Finn kommunen der jeg er» i kommunevalget (v1.0.557, `public/kommunepunkt.js`)
-er laget i en egen pull request; prøvd i Chromium med falsk posisjon, ikke på telefon. De seks
+er laget i en egen pull request; prøvd i Chromium med falsk posisjon, ikke på telefon. Søk i alle
+kommunene (v1.0.578, `public/sok.js`, `scripts/lag-sok.mjs`, `npm run sok:lag`) er også en egen
+pull request; prøvd i Chromium, ikke på telefon. De seks
 andre kommunene legges inn i to andre tråder.
 
 **Neste steg:** de seks andre kommunene (kilder: «Fiskekort på Haugalandet», se `plans/README.md`),
-søk på tvers av kommunene, og domenene.
+og domenene.
 
 **Lærdom:**
 - `await` øverst i en modul (`kommune.js`) gjør at `app.js` kan kjøre **etter** `load`. Kode som

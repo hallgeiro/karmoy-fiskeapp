@@ -274,6 +274,8 @@ function markerIcon(v) {
 		return L.divIcon({ className: `vann-marker${valgt}`, html: '<span class="pin pin-fiskekort"></span>', iconSize: [26, 26], iconAnchor: [13, 13] });
 	if (v.status === "fritt")
 		return L.divIcon({ className: `vann-marker${valgt}`, html: '<span class="pin pin-fritt"></span>', iconSize: [20, 20], iconAnchor: [10, 10] });
+	if (v.status === "usikkert")
+		return L.divIcon({ className: `vann-marker${valgt}`, html: '<span class="pin pin-usikkert">?</span>', iconSize: [24, 24], iconAnchor: [12, 12] });
 	if (egenSone(v))
 		return L.divIcon({ className: `vann-marker${valgt}`, html: '<span class="pin pin-egen"></span>', iconSize: [22, 22], iconAnchor: [11, 11] });
 	return L.divIcon({ className: `vann-marker${valgt}`, html: '<span class="pin pin-ukjent"></span>', iconSize: [14, 14], iconAnchor: [7, 7] });
@@ -291,8 +293,8 @@ function flateStil(v) {
 	};
 }
 
-// Forbud øverst, deretter fiskekort, så fritt fiske og ukjente. Vann du har fisket i løftes litt innenfor sin gruppe.
-const REKKEFØLGE = { forbud_vasspest: 2000, forbud_drikkevann: 2000, forbud_annet: 2000, fiskekort: 1000, fritt: 200, ukjent_grunneier: 0 };
+// Forbud øverst, deretter fiskekort, usikre vann, fritt fiske og ukjente. Vann du har fisket i løftes litt innenfor sin gruppe.
+const REKKEFØLGE = { forbud_vasspest: 2000, forbud_drikkevann: 2000, forbud_annet: 2000, fiskekort: 1000, usikkert: 500, fritt: 200, ukjent_grunneier: 0 };
 const zIndeks = (v) => REKKEFØLGE[v.status] + (visesSomFisket(v) ? 500 : 0);
 
 function leggTilVann(vann) {
@@ -349,6 +351,7 @@ function kategori(v) {
 	if (STATUS[v.status].forbud) return "forbud";
 	if (v.status === "fiskekort") return "fiskekort";
 	if (v.status === "fritt") return "fritt";
+	if (v.status === "usikkert") return "usikkert";
 	return egenSone(v) ? "egen" : "ukjent";
 }
 
@@ -397,7 +400,7 @@ function visTegnforklaring(vann) {
 	const antall = {};
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
 	// «Ukjent fiskerett» vises ikke i en kommune der alle vann har status fra kommunen
-	const rader = statusRader(egne.size > 0, { harFritt: antall.fritt > 0, harUkjent: antall.ukjent > 0 || !antall.fritt });
+	const rader = statusRader(egne.size > 0, { harFritt: antall.fritt > 0, harUsikkert: antall.usikkert > 0, harUkjent: antall.ukjent > 0 || !antall.fritt });
 	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length, harSjø: SJØFISKE });
 	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt

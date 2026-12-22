@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.572):
+- **2026.12.22** (v1.0.593):
   **Vindafjord, Etne og Tysvær kan velges** med kommuneknappen i tittelen. Vannene er de som har navn
   hos Kartverket (Vindafjord 213, Etne 158, Tysvær 235), med turstier og topper fra Kartverket og
   arter fra GBIF. Fiskekort og fritt fiske vises bare der appen har lest kilden selv; resten står
@@ -15,6 +15,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   (Vatsvatnet, Landavatnet, Røyrtjørna), Fjellgardsvatnet, Øklandsvatnet, Bjordalsvassdraget
   (Bjordalsvatnet, Holmavatnet, Longåsdalsvatnet) og Grautvatnet, med prisene kommunen oppgir. Fritt
   fiske (blå) i Ølmedalsvatnet, Børkjelandsvatnet, Gjerdesdalsvatnet og Malasetvatnet.
+  Stokkadalsvatnet er oransje (usikkert): kommunen oppgir fritt fiske bare fra én eiendom.
 
   **Etne** (Stordalsvatnet Fiskelag, kommunens side og etnefjellet.no): fiskekort i Stordalsvatnet
   med priser og kjøp på Inatur eller Perfish. «Regler & kort» sier hvor kortene for Etnefjella
@@ -23,6 +24,48 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   **Tysvær:** det er ikke funnet noen offisiell kilde for fiskekort, så alle vann står som
   «kontakt grunneier».
+- **2026.12.22** (v1.0.587):
+  **Haugesund, Sveio og Utsira** kan nå velges i kommunevalget.
+
+  **Haugesund** (50 vann): Haugesundskortet er et gratis fiskekort fra Haugesund og Omegn Jeger- og
+  Fiskerforening for Eivindsvatnet, Gåsavatnet, Toskatjørn og Løkavatnet, og bestilles på Inatur. Kommunen ber
+  om fangstrapport til foreningen uansett hvor du fisker. Stakkastadvatnet og Krokavatnet
+  (drikkevann), Tornesvatnet (vasspest) og de fire vannene i Kvalavassdraget er røde: der er det
+  ikke lov å fiske. Vigdarvatnet har fiskekort fra Vigdar Grunneigarlag. Kommunen kaller
+  Toskatjørn privat, mens foreningen har det med i kortet: appen viser det som godkjent med kortet
+  og sier hva kommunen skriver. Vann foreningen kaller private, og vann ingen kilde nevner, står som
+  «kontakt grunneier».
+
+  **Sveio** (200 vann): de 16 fiskeplassene i Vigdar Grunneigarlags oversikt over Vigdarvassdraget
+  er grønne, med lenke til fiskekortet på Inatur og prisene som sto der 22.12.2026. Fisk over 500 g
+  skal settes tilbake. Medlemmer av Sveio Jakt, Fiske og Naturvern Forening fisker gratis i
+  Vigdarvatnet. De andre vannene står som «kontakt grunneier».
+
+  **Utsira** (2 vann): appen har ikke funnet noen kilde for ferskvannsfiske på øya, så Måkskitmyra
+  står uten opplysninger om fiskerett. Laugarvatnet er drikkevann ifølge kommunen og er oransje. «Regler & kort» gjengir det kommunen skriver om sjøfiske fra moloene og på Spannanes.
+  Turene og toppene er med.
+
+  **Ny farge: oransje for usikre vann.** Et oransje vann med «?» betyr at kildene er uklare eller
+  uenige. Trykk på vannet for å lese hva de sier, og spør før du fisker. Først ute er Laugarvatnet på
+  Utsira: det er drikkevann, men ingen kilde sier om det er lov å fiske der. Fargen står i
+  tegnforklaringen bare i kommuner som har slike vann.
+
+  Alle tre har merkede turer fra Kartverkets turrutebase og topper fra Kartverket. Ingen av dem har
+  sjøfiskeplasser i kartet eller turforslag ennå. Navn og telefonnummer til privatpersoner vises ikke.
+
+  De største vannene (Kartverkets type «innsjø», som Vigdarvatnet) manglet i importen og er nå med.
+- **2026.12.22** (v1.0.578):
+  **Søk i alle kommunene.** Kommunevalget (kommunenavnet øverst) har fått et søkefelt: skriv navnet
+  på et vann eller en topp, og du får treff fra alle kommunene som er klare. Trykker du på et treff
+  i en annen kommune, bytter appen dit og åpner vannet eller toppen. Søkeregistrene er små og hentes
+  først når du søker, så appen starter like raskt som før.
+
+- **2026.12.22** (v1.0.572):
+  Planene: hjelpeside med bruksanvisning er ført opp som gjøremål. Ingen endring i appen.
+
+- **2026.12.22** (v1.0.570):
+  Planene: nattlig kopi av databasen er ført opp som gjøremål. Ingen endring i appen.
+
 - **2026.12.22** (v1.0.567):
   Den lange kildeteksten nederst i 3D ligger ikke lenger åpen mens kartet lastes. Den dekket en stor
   del av skjermen hver gang 3D åpnet. Kildene står der fortsatt: trykk ⓘ nede til høyre i 3D, eller

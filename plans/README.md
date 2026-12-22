@@ -19,14 +19,6 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 
 ## Neste oppgave
 
-- [ ] **De seks andre kommunene på Haugalandet** (Haugesund, Tysvær, Sveio, Vindafjord, Etne,
-      Utsira). De står som «Kommer» i kommunevalget. Framgangsmåten står i
-      [docs/ny-kommune.md](../docs/ny-kommune.md), avsnitt 10; kildene til fiskekort i dokumentet
-      [Fiskekort på Haugalandet](https://claude.ai/artifact/CqrsWJ5Unvdweu9cHw7nNs) (søketreff der må
-      sjekkes før de føres inn; Tysvær har ingen offisiell kilde, Utsira har bare sjøfiske).
-      Kommunene kan lages i hver sin gren samtidig.
-- [ ] **Søk på tvers av kommunene** (eieren 2026-12-22: «Ja ta begge»). Skal ikke laste alle
-      kommunenes data ved oppstart: et lite søkeregister per kommune, hentet når brukeren søker.
 - [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** Koden er klar (`APP_ADRESSE` i
       `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
       [docs/domene.md](../docs/domene.md). **Ikke avklart:** hvilket domene som blir hovedadressen.
@@ -35,14 +27,15 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 - [ ] **«Publisert og svarer» kan spørre for tidlig:** etter PR 168 var `versjon.json` ny mens
       forsiden og `/kommuner.js` fortsatt var gamle i noen sekunder, så sjekken ble rød og grønn ved
       ny kjøring. Kan løses ved at `sjekk-publisert.mjs` prøver en gang til etter en kort pause.
-- [ ] **«Finn kommunen der jeg er»** (v1.0.557) er ikke prøvd på en ekte telefon.
-- [ ] **Etne: hvilke vann hører til Sørfjellet og Midtre Etnefjell?** Kildene (v1.0.572) sier at
+- [ ] **«Finn kommunen der jeg er»** (v1.0.557) og **søket i alle kommunene** (v1.0.578) er ikke
+      prøvd på en ekte telefon. Søket dekker vann og topper, ikke turer og sjøfiskeplasser.
+- [ ] **Etne: hvilke vann hører til Sørfjellet og Midtre Etnefjell?** Kildene (v1.0.593) sier at
       Etnefjella har fiskekort, men ikke hvilke vann. Med en liste eller et kart over områdene kan
       fjellvannene merkes grønne i `scripts/kommuner/etne.mjs`. Prisene på etnefjellet.no er ikke
       datert alle steder. Rullestadvatnet er nevnt av kommunen uten kort.
 - [ ] **Vindafjord:** kommunens liste er fra 13.08.2024 og ifølge kommunen ikke komplett. Elvene
       (laksefiske) er ikke med i appen. Stokkadalsvatnet har fritt fiske bare fra én eiendom og står
-      som «kontakt grunneier» med forklaring.
+      som usikkert (oransje) med forklaring.
 - [ ] **Tysvær har ingen kilde for fiskekort:** alle vann står som «kontakt grunneier». Et spørsmål
       til kommunen, slik det ble gjort for Bokn, er raskeste vei. Vigdarvatnet (delvis i Tysvær ifølge
       Inatur) vises ikke på Tysvær-kartet, fordi Kartverket fører det under Sveio og Haugesund.
@@ -52,7 +45,8 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       Karmøy: Vindafjord får 590 topper og Tysvær 567, mest åser.
 - [ ] **3D-siden er ikke sett på for Bokn**, og kommunevalget er ikke prøvd på en ekte telefon.
 
-Gjort: **S4** (én felles kodebase med kommunevalg, «Tur og Fisk», Bokn som første nye kommune),
+Gjort: **alle de åtte kommunene på Haugalandet** er lagt inn (Haugesund, Sveio og Utsira v1.0.561;
+Tysvær, Vindafjord og Etne v1.0.593); det som gjenstår for hver, står i punktene over. Gjort: **S4** (én felles kodebase med kommunevalg, «Tur og Fisk», Bokn som første nye kommune),
 v1.0.555. Appen blir på Cloudflare; domenene står hos Domeneshop, og det som er Cloudflare-spesifikt,
 er fortsatt bare Workeren (`worker/`), D1, R2 og mellomlagringen av kartbilder.
 
@@ -76,6 +70,17 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 - [ ] **Grunneierlag for Avaldsnes og kontaktinfo til grunneierlagene:** kildene oppgir det ikke.
       Legges i `public/kommuner/karmoy.js` hvis eieren skaffer det.
 - [ ] **Esri-nøklene utløper 15.12.2027** (flyfoto og ruter) og må fornyes før det. Se `public/nokler.js`.
+- [ ] **Laugarvatnet på Utsira** er drikkevann ifølge kommunens naturmangfoldplan, men ingen kilde
+      sier at fiske er forbudt. Det er oransje («usikkert») i kartet. Et spørsmål til Utsira kommune
+      avklarer om det skal bli rødt.
+- [ ] **Sjøfiske på Utsira:** kommunen beskriver plasser (moloene i Nordvikvågen og Sørevågen,
+      Spannanes, Helganes) uten koordinater. De står som tekst i «Regler & kort», ikke i kartet.
+- [ ] **Vigdarvassdraget:** grunneierlaget skriver 30 vann, oversikten viser 16. De andre står som
+      «kontakt grunneier». vigdargrunneigarlag.no sender videre til Inatur.
+- [ ] **Haugesund, Sveio og Utsira er ikke prøvd på en ekte telefon**, og 3D-siden er ikke sett på
+      for dem. Ingen av dem har sjøfiskeplasser eller turforslag.
+- [ ] **Vigdarvatnet** står med Kartverkets punkt, som ligger i sørenden (i Haugesund), også når
+      Sveio er valgt. Vannet har ikke omriss i appen.
 - [ ] **Bokn:** kommunen nevner 46 vann, appen viser de 35 som har navn hos Kartverket. Forumtips
       fra 2006–2013 om fiskekort i Boknabergvatnet og Arsvatnet er ikke tatt med, fordi kommunens
       svar fra 2026 sier noe annet. Si fra hvis de skal vises som beskrivelse med årstall.
@@ -105,8 +110,15 @@ S5, B7, F7, T4 og F4 er gjort (se gjennomgang.md).
 - [ ] **B5.** `artsmeldinger` slettes aldri, og `/api/turer` sender alle linjene i ett svar.
 - [ ] **B6.** Minst fire kall til serveren ved oppstart; tellingen kjører fire databasesetninger.
 - [ ] **S3.** `worker/index.js` (716 linjer) kan deles etter område.
+- [ ] **Nattlig kopi av databasen** (eieren 2026-12-22). Delte turer, artsmeldinger, varsler og
+      rettinger ligger i D1, og appen har ingen egen kopi. Lagre en kopi hver natt, også utenfor
+      Cloudflare (Droplet-skriptet i Samler, `proxy/kopi/`, kan utvides). Bør gjøres før Tur og Fisk
+      får flere brukere.
 
 **Appen**
+- [ ] **Hjelpeside med bruksanvisning** (eieren 2026-12-22), som i Filmtip og Samler. Forklarer kart
+      og farger, kommunevalg, fiskedagbok, backup, deling, turer og 3D. Viktig når flere kommuner gir
+      nye brukere. Holdes oppdatert når noe synlig endres.
 - [ ] **F6.** Tilgjengelighet: `aria-live` på hele infoboksen, lite fokusflytting, nettleserens dialoger.
 - [ ] **F8.** Oppstarten gjør flere ting etter hverandre som kunne gått samtidig. Databasen startes
       tidligere siden v1.0.510; resten er ikke sett på.

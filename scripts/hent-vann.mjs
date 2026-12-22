@@ -39,6 +39,11 @@ export const { GODKJENTE_VANN, FORBUDSVANN } = vannliste;
  * (valgfri). I en kommune med STANDARD_STATUS «fritt» trengs ikke lista.
  */
 export const FRITT_VANN = vannliste.FRITT_VANN ?? [];
+/**
+ * Vann der kildene er uklare eller uenige (valgfri): `{ navn, punkt, merknad }`, der `merknad` sier hva
+ * kildene sier. De får statusen «usikkert» (oransje) og er ikke et forbud.
+ */
+const USIKRE_VANN = vannliste.USIKRE_VANN ?? [];
 /** Stedsnavn som er en annen skrivemåte for et vann som alt er med ({ navn: riktigNavn }); de tas ut. */
 const SAMME_VANN = vannliste.SAMME_VANN ?? {};
 /** Beskrivelser per vann ({ navn: tekst }) fra kommunens kilde. */
@@ -116,7 +121,8 @@ async function hentOverpass() {
 // Brukes når Overpass ikke svarer (eller med --kilde ssr). Data © Kartverket, CC BY 4.0.
 
 const SSR_URL = "https://ws.geonorge.no/stedsnavn/v1/navn";
-const SSR_TYPER = new Set(["Vann", "Tjern", "Gruppe av vann", "Gruppe av tjern", "Del av vann"]);
+// «Innsjø» er Kartverkets type for de største vannene (Vigdarvatnet); uten den mangler de helt.
+const SSR_TYPER = new Set(["Innsjø", "Vann", "Tjern", "Gruppe av vann", "Gruppe av tjern", "Del av vann"]);
 
 async function hentSsr() {
 	console.error(`Henter vann og tjern fra Kartverkets stedsnavnregister …`);
@@ -540,7 +546,7 @@ const merke = (o) => (o.nr ? `nr. ${o.nr} «${o.navn}»` : `«${o.navn}»`);
  * Sett status, sone, salg og advarsel på hvert vann.
  * Returnerer { rader, advarsler, merknader }.
  */
-export function kobleStatus(vann, { godkjente = GODKJENTE_VANN, forbud = FORBUDSVANN, frie = FRITT_VANN, salgPerSone = SALG_PER_SONE, standardStatus = STANDARD_STATUS } = {}) {
+export function kobleStatus(vann, { godkjente = GODKJENTE_VANN, forbud = FORBUDSVANN, frie = FRITT_VANN, usikre = USIKRE_VANN, salgPerSone = SALG_PER_SONE, standardStatus = STANDARD_STATUS } = {}) {
 	const advarsler = [];
 	const merknader = [];
 	const utenSalg = new Set();
@@ -626,6 +632,23 @@ export function kobleStatus(vann, { godkjente = GODKJENTE_VANN, forbud = FORBUDS
 			advarsel: f.advarsel ?? STANDARD_ADVARSEL[f.status],
 		});
 	}
+	// Usikre vann (oransje): kildene er uklare eller uenige. Teksten sier hva kildene sier.
+	for (const u of usikre) {
+		if (!u.merknad) {
+			advarsler.push(`Usikkert ${merke(u)}: mangler «merknad» (hva kildene sier)`);
+			continue;
+		}
+		const { treff, feil, merknad, utenTreff } = finnVann(u, vann);
+		if (utenTreff) treff.push(opprettFraKonfig(u, rader, merknader));
+		else if (feil) {
+			advarsler.push(`Usikkert ${merke(u)}: ${feil}`);
+			continue;
+		}
+		if (merknad) merknader.push(`Usikkert ${merke(u)}: ${merknad}`);
+		const r = rader.get(treff[0].id);
+		if (r.status !== standardStatus) advarsler.push(`«${r.navn}» står både som usikkert og med status «${r.status}» – den siste gjelder`);
+		else Object.assign(r, { status: "usikkert", advarsel: u.merknad, arter: u.arter ?? r.arter });
+	}
 	// Samme vann registrert to ganger (f.eks. «Helgelandsvatnet» og «Øvre Helgalandsvatnet»
 	// i SSR): fjern ukjent-markører som ligger like ved et fiskekort- eller forbudsvann
 	const kjente = [...rader.values()].filter((r) => r.status !== standardStatus);
@@ -676,8 +699,11 @@ export function sqlVerdi(v) {
 
 /** Om kommunen har vann med fritt fiske: alle uten annen status (STANDARD_STATUS), eller vannene i FRITT_VANN. */
 const HAR_FRITT = STANDARD_STATUS === "fritt" || FRITT_VANN.length > 0;
-/** Statusene et vann kan ha. «fritt» er bare med i kommuner som har en kilde for fritt fiske. */
-const STATUSER = ["fiskekort", "ukjent_grunneier", "forbud_vasspest", "forbud_drikkevann", "forbud_annet", ...(HAR_FRITT ? ["fritt"] : [])];
+/**
+ * Statusene et vann kan ha. «fritt» er bare med i kommuner som har en kilde for fritt fiske, og
+ * «usikkert» bare i kommuner som har usikre vann, så seed.sql for de andre kommunene ikke endres.
+ */
+const STATUSER = ["fiskekort", "ukjent_grunneier", "forbud_vasspest", "forbud_drikkevann", "forbud_annet", ...(HAR_FRITT ? ["fritt"] : []), ...(USIKRE_VANN.length ? ["usikkert"] : [])];
 
 /** Skjema. Tabellen er avledet data og lages på nytt ved hver import. */
 export const SKJEMA = `DROP TABLE IF EXISTS ferskvann;
@@ -741,7 +767,7 @@ export function lagSeedSql(rader, { hentet = new Date(), kilde = "osm", gbifData
 				? [`-- Arter: ${KOMMUNE_KILDER.fiskekart ? "kommunens fiskekart + " : ""}fiskefunn fra GBIF.org (CC BY 4.0):`, ...gbifDatasett.map((d) => `--   ${d}`)]
 				: []),
 			`-- ${rader.length} vann: ${antall("fiskekort")} fiskekort, ${antall("forbud_vasspest")} forbud (vasspest), ` +
-				`${antall("forbud_drikkevann")} forbud (drikkevann), ${antall("forbud_annet")} forbud (annet), ${antall("ukjent_grunneier")} ukjent grunneier${HAR_FRITT ? `, ${antall("fritt")} fritt fiske` : ""}.`,
+				`${antall("forbud_drikkevann")} forbud (drikkevann), ${antall("forbud_annet")} forbud (annet), ${antall("ukjent_grunneier")} ukjent grunneier${HAR_FRITT ? `, ${antall("fritt")} fritt fiske` : ""}${USIKRE_VANN.length ? `, ${antall("usikkert")} usikkert` : ""}.`,
 			kropp,
 		].join("\n") + "\n"
 	);
@@ -844,6 +870,7 @@ async function main() {
 	console.error(`  forbud: ${antall("forbud_vasspest") + antall("forbud_drikkevann") + antall("forbud_annet")} av ${FORBUDSVANN.length} i FORBUDSVANN`);
 	console.error(`  ukjent grunneier: ${antall("ukjent_grunneier")}`);
 	if (HAR_FRITT) console.error(`  fritt fiske: ${antall("fritt")}`);
+	if (USIKRE_VANN.length) console.error(`  usikkert: ${antall("usikkert")} av ${USIKRE_VANN.length} i USIKRE_VANN`);
 	console.error(`  hoppet over: ${utenNavn} uten navn${args.includes("--med-unavngitte") ? " (tatt med)" : ""}, ${ugyldig} uten gyldig polygon`);
 	if (merknader.length) {
 		console.error(`\n${merknader.length} merknad(er) – sjekk at koblingen stemmer:`);

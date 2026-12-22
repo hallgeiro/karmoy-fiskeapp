@@ -4,7 +4,7 @@
 // står her; det kommunen har oppgitt om fiskekort, smittevern og andre vann, kommer fra TEKST i kommunens fil.
 
 import { esc } from "/felles.js";
-import { GRUNNEIERLAG, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, SALG_PER_SONE, SJØFISKE, SONE_VISNINGSNAVN, STANDARD_STATUS, TEKST, UTSALG } from "/kommune.js";
+import { GRUNNEIERLAG, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, SALG_PER_SONE, SJØFISKE, SONER, SONE_VISNINGSNAVN, STANDARD_STATUS, TEKST, UTSALG } from "/kommune.js";
 import { sjøReglerHtml } from "/sjofiske.js";
 
 export const KILDER = {
@@ -81,8 +81,8 @@ function fiskekortUtenSonerHtml() {
 				<ul class="salg-liste">${Object.values(UTSALG).map(kjøpestedHtml).join("")}</ul>
 				<p>${kilde}</p>
 				${TEKST.reglerFiskekortFot ? `<p class="muted">${esc(TEKST.reglerFiskekortFot)}</p>` : ""}
-				<p class="pins-forklaring"><span class="pin pin-fiskekort"></span> Grønne vann på kartet krever fiskekort.</p>
-				<p class="pins-forklaring"><span class="pin pin-forbud">!</span> Røde vann har fiskeforbud.</p>
+				${SONER.length ? `<p class="pins-forklaring"><span class="pin pin-fiskekort"></span> Grønne vann på kartet krever fiskekort.</p>
+				<p class="pins-forklaring"><span class="pin pin-forbud">!</span> Røde vann har fiskeforbud.</p>` : ""}
 				${STANDARD_STATUS === "fritt" || TEKST.frittTekst ? `<p class="pins-forklaring"><span class="pin pin-fritt"></span> Blå vann er frie å fiske i ifølge kommunen.</p>` : ""}</li>`;
 }
 

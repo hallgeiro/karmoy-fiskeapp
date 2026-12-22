@@ -9,8 +9,8 @@ Avsnitt 7 og 8 (Cloudflare og godkjenningssiden) trengs bare for en helt ny app 
 Detaljene om hvorfor ting er løst som de er, står i [../DESIGN.md](../DESIGN.md); her står
 framgangsmåten.
 
-**Ærlig om status:** avsnitt 10 er fulgt for Bokn (v1.0.555) og for Vindafjord, Etne og Tysvær (v1.0.572; se erfaringene der). For Bokn: vann, turer og topper er
-hentet, og appen er prøvd i Chromium på mobilbredde og bred skjerm. Bokn har ikke sjøfiske,
+**Ærlig om status:** avsnitt 10 er fulgt for Bokn (v1.0.555), for Haugesund, Sveio og Utsira
+(v1.0.561) og for Vindafjord, Etne og Tysvær (se erfaringene der): vann, turer og topper er hentet, og appen er prøvd i Chromium på mobilbredde og bred skjerm. Bokn har ikke sjøfiske,
 turforslag eller kommunalt stikart, så de delene er bare prøvd tomme. Å sette opp en helt ny app
 (avsnitt 7) er ikke prøvd fra start til slutt. Der noe er usikkert, står det.
 
@@ -144,6 +144,7 @@ Karmøy. `sjo:hent` og `turforslag:regn` er skrevet for Karmøy.
 | `sjofiske.json` | `npm run sjo:hent` | `scripts/hent-sjofiske.py` | Python, kommunens PDF, Kartverkets kart |
 | `turer.json` | `npm run tur:hent` | `scripts/hent-turer.mjs` | Nett: WFS og kommuneinfo |
 | `topper.json` | `npm run topp:hent` | `scripts/hent-topper.mjs` | Nett: SSR og høydedata |
+| `sok.json` | `npm run sok:lag` | `scripts/lag-sok.mjs` | Ingenting (leser `seed.sql` og `topper.json` for alle klare kommuner) |
 | `turforslag.json` | `npm run turforslag:regn` | `scripts/regn-turforslag.mjs` | `npm run dev` i et annet vindu, Chromium |
 
 Kjør dem i denne rekkefølgen. Sjøfiskeskriptet leser koordinatene til ferskvannene fra
@@ -160,6 +161,7 @@ Vannene står i `scripts/kommuner/<id>.mjs`:
 | `GODKJENTE_VANN` | 43 vann med nummer, sone, punkt, arter og adkomst | Fra kommunens kilde, eller tom |
 | `FORBUDSVANN`, `STANDARD_ADVARSEL` | 15 forbudsvann med årsak | Fra kommunens kilde, eller tom |
 | `FRITT_VANN` (valgfri) | Vann kilden sier er frie å fiske i, når de andre ikke er det | Bare det kilden sier |
+| `USIKRE_VANN` (valgfri) | Ingen | Vann der kildene er uklare eller uenige: `{ navn, punkt, merknad }`. De blir oransje («usikkert»), og `merknad` sier hva kildene sier |
 | `SAMME_VANN` (valgfri) | Doble navn i SSR som skal bort: `{ Vatlandsvatnet: "Vatnalandsvatnet" }` | Etter første kjøring |
 | `BESKRIVELSER` (valgfri) | Tekst fra kilden per vann | Bare det kilden sier |
 | `GBIF_ARTER` (i `hent-vann.mjs`) | Artene som hentes fra GBIF | Legg til arter som finnes der |
@@ -256,7 +258,7 @@ laster den ene kommunefila og gir alt videre. Resten av koden importerer bare fr
 | `KILDER`, `TURLENKER`, `KILDE_FISKEKORT` | Kommunens sider, turlenker og kildelinja i «© Kilder» | `regler.js`, `turer.js`, `kommunevalg.js`, importen |
 | `STIKART_WMS` | Kommunens stikart (adresse og lag), eller `null` | `gatur.js`, `turer.js`; `worker/fliser.js` leser Karmøys |
 | `SJØFISKE` | Om kommunen har sjøfiskeplasser | `app.js`, `regler.js`, tegnforklaringen |
-| `TEKST` | Tekstene som er ulike fra kommune til kommune («Regler & kort», infoboksen) | `regler.js`, `infoboks.js`, `app.js` |
+| `TEKST` | Tekstene som er ulike fra kommune til kommune («Regler & kort», infoboksen). `fiskekortMerke` er én tekst, eller én per kortordning (`{ <sone>: tekst }`, Haugesund) | `regler.js`, `infoboks.js`, `app.js` |
 
 `kommune.js` legger til `VÆRPUNKT` (fra `KOMMUNER`) og `DATA_MAPPE` (`/data/<id>`).
 
@@ -270,6 +272,11 @@ Regler når du endrer fila:
 - `STIKART_WMS = null` virker (Bokn): gåturen bruker da bare Kartverkets kart.
 - Navn og telefonnummer til privatpersoner skal ikke stå i `UTSALG` eller tekstene. Vis til
   kommunens servicetorg. Testen sjekker dette for Bokn.
+- En kommune kan ha flere kortordninger uten soner på et kart (Haugesund: Haugesundskortet og
+  Vigdarvassdraget). De står i `SONER` med `SONEMERKING = false`, `GRUNNEIERLAG` sier hvem som
+  utsteder kortet, og `UTSALG` av typen `nett` har lenke og pris i `info`.
+- En kommune uten noen kilde (Utsira) har `SONER = []` og tomme `UTSALG`, `SALG_PER_SONE` og
+  `GRUNNEIERLAG`.
 
 ### Det som fortsatt står andre steder
 
@@ -280,7 +287,7 @@ historikk og kommentarer.
 
 | Hvor | Hva | Hvorfor ikke i `kommune.js` |
 |---|---|---|
-| `scripts/kommuner/<id>.mjs` | `GODKJENTE_VANN`, `FORBUDSVANN`, `SAMME_VANN`, `BESKRIVELSER` | Store lister som bare importen trenger; appen skal ikke laste dem ned |
+| `scripts/kommuner/<id>.mjs` | `GODKJENTE_VANN`, `FORBUDSVANN`, `USIKRE_VANN`, `SAMME_VANN`, `BESKRIVELSER` | Store lister som bare importen trenger; appen skal ikke laste dem ned |
 | `scripts/hent-vann.mjs` | `STANDARD_ADVARSEL`, `GBIF_ARTER` | Felles for kommunene |
 | `scripts/regn-turforslag.mjs` | Lista over turforslag, med hjelpepunkter | Samme grunn |
 | `scripts/hent-sjofiske.py` | Adressen til PDF-en, farger og mål i kartet | Python, og skrevet for akkurat den PDF-en |
@@ -475,24 +482,33 @@ Slik ble Bokn lagt til. `<id>` er små bokstaver uten æøå (`tysvaer`), og st�
    soner). Fyll ut navn, kommunenummer, kartområde, startutsnitt, sentrum og `IMPORT_BOKS`. Uten
    kilde: `SONER = []`, `STANDARD_STATUS = "ukjent_grunneier"`, `SJØFISKE = false`,
    `STIKART_WMS = null`.
-3. **`scripts/kommuner/<id>.mjs`:** `GODKJENTE_VANN` og `FORBUDSVANN` fra kilden, eller tomme lister.
+3. **`scripts/kommuner/<id>.mjs`:** `GODKJENTE_VANN` og `FORBUDSVANN` fra kilden, eller tomme lister. Vann der kildene er uklare, legges i `USIKRE_VANN` (oransje).
 4. **Hent dataene:**
    `npm run vann:hent -- --kommune <id> --kilde ssr`, `npm run tur:hent -- --kommune <id>`,
    `npm run topp:hent -- --kommune <id>`. Les lista skriptet skriver ut over vann som ikke ble
-   funnet. Lag `public/data/<id>/turforslag.json` som tom liste (kopier Bokns). Har kommunen ikke
+   funnet. Lag `public/data/<id>/turforslag.json` som tom liste (kopier Bokns).
+   Flere vann i kommunen har ofte samme navn (Sveio har fem Mørkavatnet): oppgi alltid `punkt` fra
+   første kjøring, og les av kildens kart hvilket vann som menes. Sier ikke kilden hvilket, la begge
+   stå som «kontakt grunneier» med kildens ord i `BESKRIVELSER`. Et vann på grensa (Vigdarvatnet)
+   kommer med i begge kommunene. Har kommunen ikke
    sjøfiske, trengs ingen `sjofiske.json`.
-5. **Slå kommunen på:** `klar: true` og `værpunkt` i `KOMMUNER` i `public/kommuner.js`. Legg
+5. **Slå kommunen på:** `klar: true` og `værpunkt` i `KOMMUNER` i `public/kommuner.js`. Kjør
+   `npm run sok:lag` (søkeregisteret; må kjøres etter at `klar` er satt). Legg
    `/kommuner/<id>.js` i `SHELL_FILES` i `public/sw.js` (og øk `VERSION` der), og `<id>` i `FILER`
    i `test/kommune.spec.mjs`.
 6. **Kildene:** en linje i kildetabellen i `DESIGN.md`; `KILDE_FISKEKORT` i kommunefila vises i
    «© Kilder».
+   Inatur-sidene (`inatur.no/fiske/<id>`) kan leses herfra og har ofte mer enn teksten: korttyper
+   og priser ligger i sidens data, vedlegg (oversiktskart som PDF) under «Fiskeregler», og et
+   kartbilde med merker på `s3.eu-north-1.amazonaws.com/geodata-hosting-inatur-prod-files/mapexport/<id>.jpg`.
+   Kontaktpersonen på Inatur er ofte en privatperson og tas ikke med.
 7. **Test:** `npx vitest run` og `npx playwright test --trace off`. Se kommunen i nettleseren på
    390 px og bred skjerm, i lyst tema, uten feil i konsollen: velg den med knappen i tittelen, åpne
    et vann av hver status, «Regler & kort», tegnforklaringen og turlista.
 8. Pull request som vanlig. `sjekk-publisert.mjs` sjekker etterpå at `seed.sql` for hver klar
    kommune svarer.
 
-**Erfaringer fra Vindafjord, Etne og Tysvær (v1.0.572):**
+**Erfaringer fra Vindafjord, Etne og Tysvær (v1.0.593):**
 
 - Kommunenes nettsider kan være sperret i nettverket til Claude. Be om tilgang til akkurat de
   vertene (`update_environment`), og før bare inn det som er lest på selve siden. Søketreff kan

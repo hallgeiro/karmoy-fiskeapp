@@ -1,4 +1,5 @@
-// Kommunevalget: knappen i tittelen som viser valgt kommune, dialogen der brukeren bytter, og
+// Kommunevalget: knappen i tittelen som viser valgt kommune, dialogen der brukeren bytter eller
+// søker etter et vann eller en topp i alle kommunene, og
 // tekstene i index.html som følger kommunen (navn, «© Kilder»). Bytter brukeren kommune, lagres
 // valget og siden lastes på nytt, så bare den nye kommunens innstillinger og data er lastet
 // (public/kommune.js). Loggen er felles og følger med.
@@ -7,6 +8,7 @@ import { esc } from "/felles.js";
 import { DATA_MAPPE, I_KOMMUNEN, KILDE_FISKEKORT, KOMMUNE_ID, KOMMUNE_NAVN, SJØFISKE } from "/kommune.js";
 import { forslagstekst, kommuneVed } from "/kommunepunkt.js";
 import { KOMMUNER, lagreKommunevalg } from "/kommuner.js";
+import { MINSTE_SØK, hentRegistre, søk, treffAdresse } from "/sok.js";
 
 /** Kommunens datafiler utenom vannene (de ligger i SQLite): det service workeren lagrer til bruk uten nett. */
 export const DATAFILER = [...(SJØFISKE ? ["sjofiske"] : []), "turer", "topper", "turforslag"].map((navn) => `${DATA_MAPPE}/${navn}.json`);
@@ -91,6 +93,75 @@ async function kanHentes(id) {
 }
 
 /**
+ * Bytter til kommunen `id` (når den ikke alt er valgt) og laster appen på nytt, med `adresse`
+ * (f.eks. «#vann-s123») når et søketreff skal åpnes. Sier fra i dialogen når byttet ikke går.
+ */
+async function gåTil({ dialog, knapp, id, adresse = "", toast }) {
+	const feil = dialog.querySelector(".skjema-feil");
+	const avbryt = (tekst) => {
+		feil.textContent = tekst;
+		feil.hidden = false;
+		knapp.disabled = false;
+	};
+	knapp.disabled = true;
+	if (id !== KOMMUNE_ID) {
+		if (!(await kanHentes(id))) return avbryt("Du må ha nett for å bytte kommune. Prøv igjen når du har dekning.");
+		if (!lagreKommunevalg(id)) return avbryt("Valget kunne ikke lagres i denne nettleseren (privat modus?).");
+		toast(`Bytter til ${KOMMUNER.find((k) => k.id === id).navn} …`);
+	}
+	// Uten #vann-… fra forrige kommune i adressen; appen åpner `adresse` når den starter
+	// (en adresse der bare #-delen er ny, laster ikke siden selv; derfor replaceState og reload)
+	history.replaceState(null, "", `${location.pathname}${adresse}`);
+	location.reload();
+}
+
+// ---------- Søk i alle kommunene ----------
+
+/** Så lenge (ms) venter vi etter siste tastetrykk før vi søker. */
+const SØK_PAUSE_MS = 150;
+
+/** Treffene som knapper: navnet, og hva og hvor («Vann · Bokn»). */
+function treffHtml(treff) {
+	return treff
+		.map((t) => `<li><button type="button" data-treff="${esc(treffAdresse(t))}" data-treff-kommune="${esc(t.kommune.id)}"><strong>${esc(t.navn)}</strong><small>${t.type === "vann" ? "Vann" : "Topp"} · ${esc(t.kommune.navn)}</small></button></li>`)
+		.join("");
+}
+
+/** Søkefeltet i dialogen: henter registrene ved første søk, viser treff og åpner det brukeren trykker på. */
+function kobleSøk({ dialog, toast }) {
+	const felt = dialog.querySelector("#kommunesøk");
+	const liste = dialog.querySelector(".søketreff");
+	const status = dialog.querySelector(".søkestatus");
+	let ventende;
+	const vis = async () => {
+		const tekst = felt.value;
+		if (tekst.trim().length < MINSTE_SØK) {
+			liste.innerHTML = "";
+			status.hidden = true;
+			return;
+		}
+		const { registre, mangler } = await hentRegistre();
+		// Brukeren kan ha skrevet videre mens registrene ble hentet
+		if (felt.value !== tekst) return;
+		const treff = søk(tekst, registre);
+		liste.innerHTML = treffHtml(treff);
+		const deler = [];
+		if (!treff.length) deler.push("Ingen vann eller topper med det navnet.");
+		if (mangler.length) deler.push(`Fikk ikke søkt i ${mangler.join(" og ")} (uten nett).`);
+		status.textContent = deler.join(" ");
+		status.hidden = !deler.length;
+	};
+	felt.addEventListener("input", () => {
+		clearTimeout(ventende);
+		ventende = setTimeout(vis, SØK_PAUSE_MS);
+	});
+	liste.addEventListener("click", (e) => {
+		const knapp = e.target.closest("[data-treff]");
+		if (knapp) gåTil({ dialog, knapp, id: knapp.dataset.treffKommune, adresse: knapp.dataset.treff, toast });
+	});
+}
+
+/**
  * Kobler knappen `#kommune-knapp` til dialogen `#skjema`. `toast` viser meldinger.
  * @param {{ toast: (tekst: string, ms?: number) => void }} valg
  */
@@ -104,6 +175,10 @@ export function kobleKommunevalg({ toast }) {
 		document.querySelector("#skjema-innhold").innerHTML = `<div class="skjema kommunevalg">
 			<h2>Velg kommune</h2>
 			<p class="muted">Kartet, vannene, turene og reglene følger kommunen du velger. Loggen din er felles og blir med.</p>
+			<label class="kommunesøk"><span>Søk etter et vann eller en topp i alle kommunene</span>
+				<input type="search" id="kommunesøk" autocomplete="off" enterkeyhint="search" placeholder="F.eks. Vatnalandsvatnet"></label>
+			<ul class="kommuneliste søketreff"></ul>
+			<p class="søkestatus muted" role="status" hidden></p>
 			<button type="button" data-finn-kommune class="finn-kommune">📍 Finn kommunen der jeg er</button>
 			<p class="kommuneforslag muted" role="status" hidden></p>
 			<ul class="kommuneliste">${kommunelisteHtml()}</ul>
@@ -113,28 +188,12 @@ export function kobleKommunevalg({ toast }) {
 		dialog.showModal();
 		dialog.querySelector("[data-avbryt]").addEventListener("click", () => dialog.close());
 		dialog.querySelector("[data-finn-kommune]").addEventListener("click", () => foreslåKommune(dialog));
-		dialog.querySelector(".kommuneliste").addEventListener("click", async (e) => {
+		dialog.querySelector(".kommuneliste:not(.søketreff)").addEventListener("click", async (e) => {
 			const valg = e.target.closest("[data-velg-kommune]");
 			if (!valg) return;
-			const id = valg.dataset.velgKommune;
-			if (id === KOMMUNE_ID) return dialog.close();
-			valg.disabled = true;
-			const feil = dialog.querySelector(".skjema-feil");
-			if (!(await kanHentes(id))) {
-				feil.textContent = "Du må ha nett for å bytte kommune. Prøv igjen når du har dekning.";
-				feil.hidden = false;
-				valg.disabled = false;
-				return;
-			}
-			if (!lagreKommunevalg(id)) {
-				feil.textContent = "Valget kunne ikke lagres i denne nettleseren (privat modus?).";
-				feil.hidden = false;
-				valg.disabled = false;
-				return;
-			}
-			toast(`Bytter til ${valg.querySelector("strong").textContent} …`);
-			// Uten #vann-… i adressen, så appen ikke leter etter et vann fra forrige kommune
-			location.replace(location.pathname);
+			if (valg.dataset.velgKommune === KOMMUNE_ID) return dialog.close();
+			await gåTil({ dialog, knapp: valg, id: valg.dataset.velgKommune, toast });
 		});
+		kobleSøk({ dialog, toast });
 	});
 }

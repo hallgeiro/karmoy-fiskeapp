@@ -53,6 +53,9 @@ const kjørLenkeHtml = ({ lat, lng }) =>
 /** Liten 3D-knapp ved siden av stedsnavnet (eieren 2026-12-21); erstatter «Se i 3D» i knapperaden. Står utenfor overskriften, så navnet leses alene. */
 const knapp3dHtml = (se3d) => `<a href="${esc(se3d)}" class="knapp-3d" data-se-3d aria-label="Se i 3D" title="Se i 3D">3D</a>`;
 
+/** Kommunens eget merke for et vann med fiskekort: én tekst for alle, eller én per kortordning (TEKST.fiskekortMerke). */
+const fiskekortMerke = (sone) => (typeof TEKST.fiskekortMerke === "string" ? TEKST.fiskekortMerke : TEKST.fiskekortMerke?.[sone]);
+
 /**
  * Infoboksen for et vann: «Vis veien hit» (`veiValg`, HTML) og kjørelenken til Google Maps rett under
  * navnet (eieren 2026-12-21), så arter, «Gode tider i dag» under fiskefigurene, status fra kommunen
@@ -67,10 +70,14 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 	if (s.forbud)
 		status = `<div class="alert alert-danger" role="alert"><span class="icon" aria-hidden="true">⛔</span><div><strong>${esc(s.forklaring)}</strong>${esc(v.advarsel)}</div></div>`;
 	else if (v.status === "fiskekort")
-		status = `<div class="badge badge-fiskekort">${TEKST.fiskekortMerke ? esc(TEKST.fiskekortMerke) : `✓ Godkjent fiskevann · Sone ${esc(v.sone)}${v.kartnr ? ` · Nr. ${esc(v.kartnr)} i fiskekartet` : ""}`}</div>${salgHtml(v)}`;
+		status = `<div class="badge badge-fiskekort">${fiskekortMerke(v.sone) ? esc(fiskekortMerke(v.sone)) : `✓ Godkjent fiskevann · Sone ${esc(v.sone)}${v.kartnr ? ` · Nr. ${esc(v.kartnr)} i fiskekartet` : ""}`}</div>${salgHtml(v)}`;
 	else if (v.status === "fritt")
 		status = `<div class="alert alert-fritt"><span class="icon" aria-hidden="true">✓</span><div><strong>${esc(TEKST.frittTittel)}</strong>
 			${esc(TEKST.frittTekst)}</div></div>`;
+	else if (v.status === "usikkert")
+		status = `<div class="alert alert-usikkert"><span class="icon" aria-hidden="true">?</span><div><strong>${esc(s.forklaring)}</strong>
+			${esc(v.advarsel)}</div></div>
+			<div class="alert alert-info"><span class="icon" aria-hidden="true">ℹ</span><div>${BARN_INFO}</div></div>`;
 	else if (egen) {
 		const e = egen;
 		status = `<div class="egen-merking">

@@ -53,6 +53,15 @@ export const FRITT_VANN = [
 	{ navn: "Malasetvatnet", punkt: [59.52934, 5.56442] },
 ];
 
+/** Vann der kilden ikke gir et klart svar for hele vannet: oransje, med det kilden sier. */
+export const USIKRE_VANN = [
+	{
+		navn: "Stokkadalsvatnet",
+		punkt: [59.47521, 5.81396],
+		merknad: `Kommunen oppgir fritt fiske fra én grunneiers eiendom, ikke for hele vannet. Spør grunneier der du vil fiske (${KOMMUNEN}).`,
+	},
+];
+
 export const FORBUDSVANN = [];
 
 const VASSDRAGET = `Vatsvassdraget har brunørret, røye, laks, sjøørret og ål. Sjøørret og ål er fredet og skal settes ut igjen (${INATUR_LEST}).`;
@@ -72,5 +81,5 @@ export const BESKRIVELSER = {
 	Børkjelandsvatnet: `Ørret (aure). ${IMSLAND} (${KOMMUNEN}).`,
 	Gjerdesdalsvatnet: `Ørret (aure) og røye. Du trenger ikke fiskekort, fordi bestanden er blitt så stor. Rasteplass ved fylkesveg 46 (${KOMMUNEN}).`,
 	Malasetvatnet: `Også kalt Moldesæthervatnet. Ørret (aure). Ikke tilrettelagt parkering (${KOMMUNEN}).`,
-	Stokkadalsvatnet: `Ørret (aure) og røye. Kommunen oppgir fritt fiske fra én grunneiers eiendom, ikke for hele vannet. Egen parkering ved fylkesvegen. Vindafjord Jakt- og Fiskelag låner ut båt og kano (${KOMMUNEN}).`,
+	Stokkadalsvatnet: `Ørret (aure) og røye. Egen parkering ved fylkesvegen. Vindafjord Jakt- og Fiskelag låner ut båt og kano (${KOMMUNEN}).`,
 };
