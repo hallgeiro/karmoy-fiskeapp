@@ -80,6 +80,9 @@ flyttet til arkivet her).
   flere fiskeplasser på». Fire plasser til med kilde og seks oransje forslag uten kilde for fiske
   (`forslag: true`), med dybde fra Kartverkets dybdekurver. Det som gjenstår, og forslaget om tips fra
   brukerne (ikke bygd), står i [plans/README.md](../plans/README.md).
+- **Utsira (v1.0.633; om den er live: se GitHub):** eieren limte inn kommunens tekst om fisking. De
+  fire plassene der (moloene i Nordvikvågen og Sørevågen, Spannanes, Helganes) er lagt inn med
+  kommunen som kilde. Vestremarka er ikke merket.
 - **Ikke bekreftet av eieren.** Prøvd i Chromium på mobilbredde og bred skjerm (ny test i
   `e2e/kommune.e2e.mjs`); ikke på telefon. Flo og fjære for de nye plassene er ikke prøvd mot
   Kartverket (den lokale testserveren har ikke serverdelen).

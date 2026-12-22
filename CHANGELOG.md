@@ -4,6 +4,21 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.633):
+  **Sjøfiske på Utsira.** Slår du på «Sjøfiske fra land» på Utsira, viser kartet de fire plassene
+  kommunen beskriver på siden «Fisking»: moloene i Nordvikvågen og Sørevågen (sei, lyr og torsk, og
+  av og til makrell om sommeren), Spannanes og Helganes, som er skiltet fra Øygarden i Vikingløypa.
+  Kommunen nevner også Vestremarka, men sier ikke hvor plassene der er, så den er ikke merket.
+  Posisjonene er fra Kartverkets stedsnavn og høydedata og er omtrentlige. Ikke prøvd på telefon.
+
+  **Skjoldastraumen** har fått bygdas egen side som kilde: fiske fra moloen i båthavna og ved bruene
+  i Straumen, artene i fjorden og advarsel om sterk strøm.
+
+  **Kvalen i Haugesund** er lagt inn som oransje forslag. I v1.0.623 ble neset utelatt fordi det ligger
+  ved fredningssonen utenfor Kvaleelva. Det var for strengt: forskriften tillater stang og håndsnøre i
+  sonen når du står mer enn 100 m fra elvemunningen, og infoboksen sier det. Appen har ingen kilde
+  som den kan lenke til for at det fiskes der, derfor oransje.
+
 - **2026.12.22** (v1.0.629):
   **Fiskene har fått små tegnefilmer.** Når du åpner et vann eller en sjøfiskeplass, spiller hver art
   en liten film i stedet for den enkle bevegelsen fra før. Hele kroppen svømmer med en bølge fra hode
