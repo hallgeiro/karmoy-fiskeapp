@@ -28,7 +28,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i tråden «Fiks hastigheten på «Fly rundt»» (derfor ikke en full oppsummering, og ingenting er
 flyttet til arkivet her).
 
-- **Gjort (v1.0.650; om den er live: se GitHub):** eieren skrev «Når turen flys i 3d kan det da gjøres
+- **Gjort (v1.0.663; om den er live: se GitHub):** eieren skrev «Når turen flys i 3d kan det da gjøres
   slik at vinkan vær litt nærmere terrenget, eller velge det. Kan være veldig nyttig på korte turer».
   Knappen «Høyt / Nært» står ved farten mens kameraet flyr, og under «Veien» (`AVSTAND` i
   `public/3d-felles.js`, `byttAvstand` i `public/3d-fly.js`). «Nært» er ett zoomnivå nærmere (16,2 i

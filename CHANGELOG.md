@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.650):
+- **2026.12.22** (v1.0.663):
   **Fly nærmere terrenget i 3D.** Mens kameraet flyr en tur eller veien til et vann, står det en ny
   knapp ved siden av farten: «Høyt» eller «Nært». Trykk på den for å bytte, også underveis. «Nært» er
   halve høyden over bakken, og kameraet flyr da halvparten så fort, så du rekker å se stien og
