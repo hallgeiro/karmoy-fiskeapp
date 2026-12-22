@@ -29,3 +29,12 @@ export const FORBUDSVANN = [];
 export const BESKRIVELSER = {
 	Stordalsvatnet: `Om lag 12 km langt, 7 km fra Etne sentrum, med ørret (aure) og røye. Båt og garn kan leies (Etne kommune). I tiden 15. juni–15. august må du også betale fiskeravgift til staten. Ål er fredet (${INATUR_LEST}).`,
 };
+
+/**
+ * Friluftsområder hos Friluftsrådet Vest uten veibeskrivelse (sett 2026-12-22): stedsnavnet hos
+ * Kartverket som området plasseres ved, så det kan vises i kartet som omtrentlig. `side` er siste
+ * ledd i adressen til områdesiden, `øy` at stedet er en øy eller holme, eller ligger på en.
+ */
+export const FRILUFT_STEDER = [
+	{ side: "taraldsoya", stedsnavn: "Taraldsøya", type: "Øy i sjø", øy: true },
+];

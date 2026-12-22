@@ -672,7 +672,8 @@ try {
 }
 let friluftOmråder = [];
 let friluftLag = null;
-const FRILUFT_IKON = () => L.divIcon({ className: "friluft-marker", html: '<span class="pin pin-friluft"></span>', iconSize: [20, 20], iconAnchor: [10, 10] });
+/** Områder uten veibeskrivelse står ved et stedsnavn og får stiplet kant (omtrentlig sted). */
+const FRILUFT_IKON = (o) => L.divIcon({ className: "friluft-marker", html: `<span class="pin pin-friluft${o.omtrentlig ? " pin-omtrentlig" : ""}"></span>`, iconSize: [20, 20], iconAnchor: [10, 10] });
 
 /** Viser eller skjuler friluftsområdene i kartet etter `visFriluft`. */
 async function tegnFriluft() {
@@ -682,7 +683,7 @@ async function tegnFriluft() {
 	if (!friluftOmråder.length) friluftOmråder = await lastFriluft();
 	if (!visFriluft) return;
 	friluftLag = L.layerGroup(
-		friluftOmråder.map((o) => L.marker([o.lat, o.lng], { icon: FRILUFT_IKON(), title: o.navn, keyboard: true, zIndexOffset: 300 }).bindPopup(friluftHtml(o), { maxWidth: 260 })),
+		friluftOmråder.map((o) => L.marker([o.lat, o.lng], { icon: FRILUFT_IKON(o), title: o.navn, keyboard: true, zIndexOffset: 300 }).bindPopup(friluftHtml(o), { maxWidth: 260 })),
 	).addTo(map);
 }
 

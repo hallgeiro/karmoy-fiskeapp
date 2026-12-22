@@ -35,13 +35,24 @@ export function lastFriluft() {
 export const FRILUFT_FORKLARING =
 	"Offentlige friluftsområder som Friluftsrådet Vest forvalter. Det er ikke en liste over fiskeplasser" +
 	(SJØFISKE ? ": plassene der en kilde sier at det fiskes, står under «Sjøfiske fra land»" : ": appen har ikke funnet noen kilde for sjøfiskeplasser i kommunen") +
-	". Merket står der Friluftsrådets veibeskrivelse ender, ofte ved parkeringen. Områder uten veibeskrivelse, mest holmer, vises ikke.";
+	". Merket står der Friluftsrådets veibeskrivelse ender, ofte ved parkeringen. Områder uten veibeskrivelse, mest øyer og holmer, står ved stedsnavnet hos Kartverket og har stiplet kant: stedet er omtrentlig, og du trenger trolig båt.";
+
+/**
+ * Hvor merket står. Med veibeskrivelse: der den ender. Uten: ved stedsnavnet hos Kartverket
+ * (`omtrentlig`), med det som er kjent om adkomsten (`øy`, `merknad`).
+ */
+function stedHtml(o) {
+	if (!o.omtrentlig) return "<p><small>Merket står der veibeskrivelsen til området ender.</small></p>";
+	const øy = o.øy ? "<p>Ligger på en øy eller holme, og Friluftsrådet Vest har ingen veibeskrivelse hit. Regn med at du trenger båt.</p>" : "";
+	const merknad = o.merknad ? ` ${esc(o.merknad)}` : "";
+	return `${øy}<p><small><strong>Omtrentlig sted:</strong> merket står ved stedsnavnet «${esc(o.omtrentlig)}» hos Kartverket.${merknad}</small></p>`;
+}
 
 /** Det lille vinduet i kartet for et område: navnet, hva kilden sier om fiske, og lenka til områdesiden. */
 export function friluftHtml(o) {
 	const fiske = o.nevnerFiske ? `${FRILUFT_KILDE_NAVN} nevner fiske her.` : "Kilden sier ikke om det er en fiskeplass her.";
 	return `<div class="friluft-info"><strong>${esc(o.navn)}</strong>
 		<p>Offentlig friluftsområde. ${fiske}</p>
-		<p><small>Merket står der veibeskrivelsen til området ender.</small></p>
+		${stedHtml(o)}
 		<p><a href="${esc(o.lenke)}" target="_blank" rel="noopener">Les om området hos ${FRILUFT_KILDE_NAVN}</a></p></div>`;
 }

@@ -1,6 +1,7 @@
 {
 	"hentet": "2026-12-22",
 	"kilde": "https://www.frivest.no/lokalt/etne",
+	"stedsnavnKilde": "Kartverkets stedsnavnregister (SSR), CC BY 4.0",
 	"områder": [
 		{
 			"id": "fr-honsvika",
@@ -37,9 +38,16 @@
 			"lat": 59.6879367,
 			"lng": 5.8016236,
 			"lenke": "https://www.frivest.no/lokalt/etne/sandvik"
+		},
+		{
+			"id": "fr-taraldsoya",
+			"navn": "Taraldsøya",
+			"lat": 59.71786,
+			"lng": 5.84176,
+			"lenke": "https://www.frivest.no/lokalt/etne/taraldsoya",
+			"omtrentlig": "Taraldsøya",
+			"øy": true
 		}
 	],
-	"utenPosisjon": [
-		"Taraldsøya"
-	]
+	"utenPosisjon": []
 }

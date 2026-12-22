@@ -1,13 +1,32 @@
 {
 	"hentet": "2026-12-22",
 	"kilde": "https://www.frivest.no/lokalt/vindafjord",
+	"stedsnavnKilde": "Kartverkets stedsnavnregister (SSR), CC BY 4.0",
 	"områder": [
+		{
+			"id": "fr-eikas",
+			"navn": "Eikås",
+			"lat": 59.62188,
+			"lng": 5.67135,
+			"lenke": "https://www.frivest.no/lokalt/vindafjord/eikas",
+			"omtrentlig": "Eikås",
+			"merknad": "Friluftsrådet Vest kaller Eikås et turutgangspunkt. Merket står ved gården Eikås."
+		},
 		{
 			"id": "fr-gardavika",
 			"navn": "Gardavika",
 			"lat": 59.667637,
 			"lng": 5.5757562,
 			"lenke": "https://www.frivest.no/lokalt/vindafjord/gardavika"
+		},
+		{
+			"id": "fr-glopsoya",
+			"navn": "Glopsøya",
+			"lat": 59.66704,
+			"lng": 5.75564,
+			"lenke": "https://www.frivest.no/lokalt/vindafjord/glopsoya",
+			"omtrentlig": "Glopsøya",
+			"øy": true
 		},
 		{
 			"id": "fr-kvaloy",
@@ -45,6 +64,15 @@
 			"lenke": "https://www.frivest.no/lokalt/vindafjord/otertong"
 		},
 		{
+			"id": "fr-romsa",
+			"navn": "Romsa",
+			"lat": 59.67669,
+			"lng": 5.7385,
+			"lenke": "https://www.frivest.no/lokalt/vindafjord/romsa",
+			"omtrentlig": "Romsa",
+			"øy": true
+		},
+		{
 			"id": "fr-skjeljavika",
 			"navn": "Skjeljavika",
 			"lat": 59.5711538,
@@ -59,9 +87,5 @@
 			"lenke": "https://www.frivest.no/lokalt/vindafjord/vedvika"
 		}
 	],
-	"utenPosisjon": [
-		"Eikås",
-		"Glopsøya",
-		"Romsa"
-	]
+	"utenPosisjon": []
 }

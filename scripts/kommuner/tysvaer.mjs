@@ -18,3 +18,20 @@ export const GODKJENTE_VANN = [];
 export const FORBUDSVANN = [];
 
 export const BESKRIVELSER = {};
+
+/**
+ * Friluftsområder hos Friluftsrådet Vest uten veibeskrivelse (sett 2026-12-22): stedsnavnet hos
+ * Kartverket som området plasseres ved, så det kan vises i kartet som omtrentlig. `side` er siste
+ * ledd i adressen til områdesiden, `øy` at stedet er en øy eller holme, eller ligger på en.
+ */
+export const FRILUFT_STEDER = [
+	{ side: "austeroy", stedsnavn: "Austerøyna", type: "Øy i sjø", øy: true },
+	{ side: "espevikholmane", stedsnavn: "Espevikholmane", type: "Holmegruppe i sjø", øy: true },
+	{ side: "hamnaren", stedsnavn: "Hamnarholmen", type: "Holme i sjø", øy: true },
+	{ side: "longholmen", stedsnavn: "Longholmen", type: "Øy i sjø", øy: true },
+	{ side: "melevika", stedsnavn: "Toftøy", type: "Øy i sjø", merknad: "Friluftsrådet Vest skriver at Melevika ligger på nordsida av Toftøy. Merket står midt på øya." },
+	{ side: "nordre-hoyeholmen", stedsnavn: "Høyeholmane", type: "Holmegruppe i sjø", øy: true, merknad: "Merket står på holmegruppa Høyeholmane." },
+	{ side: "oynarvagen", stedsnavn: "Øynarvågen", type: "Vik i sjø", øy: true, merknad: "Friluftsrådet Vest skriver at vika ligger på nordsida av Borgøy." },
+	{ side: "selvag", stedsnavn: "Selvåg", type: "Vik i sjø", merknad: "Friluftsrådet Vest skriver at Selvåg ligger på østsida av Toftøy." },
+	{ side: "vesteroy", stedsnavn: "Vesterøyna", type: "Øy i sjø", øy: true },
+];
