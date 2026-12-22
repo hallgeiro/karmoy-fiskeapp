@@ -40,6 +40,7 @@ flyttet til arkivet her).
 - **Lærdom:** uten skjermkort går «Fly veien» på omtrent en femdel av farten (`VEI_MAKS_BILDE_MS` = 50 ms
   per bilde ved 4 bilder i sekundet), så mål forholdet mellom fartene, ikke meter per sekund. «Fly
   rundt» følger klokka og holder farten også da.
+
 ## Fra en parallell tråd 2026-12-22: fiskene har fått tegnefilmer
 
 Laget i tråden «Gjør fiskeanimasjonene til små tegnefilmer» (derfor ikke en full oppsummering, og
