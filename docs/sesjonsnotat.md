@@ -61,7 +61,7 @@ oppsummering, og ingenting er flyttet til arkivet her).
 Laget i tråden «Legg inn Haugesund, Sveio og Utsira» mens en annen tråd tok Tysvær, Vindafjord og
 Etne (derfor ikke en full oppsummering, og ingenting er flyttet til arkivet her).
 
-- **Gjort (v1.0.561; om den er live: se GitHub):** de tre kommunene kan velges. Haugesund 50 vann
+- **Gjort (v1.0.587; om den er live: se GitHub):** de tre kommunene kan velges. Haugesund 50 vann
   (4 fiskekort, 7 forbud), Sveio 200 vann (16 fiskekort i Vigdarvassdraget), Utsira 2 vann (ingen
   kilde). Turer og topper er hentet for alle tre. `hent-vann.mjs` tar nå med Kartverkets type
   «Innsjø» (Vigdarvatnet manglet). `TEKST.fiskekortMerke` kan være én tekst per kortordning.
