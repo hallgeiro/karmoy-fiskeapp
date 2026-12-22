@@ -3,11 +3,13 @@
 // nettleseren.
 //
 // Kilden for fiskekort og forbud er «Haugesundskortet» på Inatur, lagt ut av Haugesund og Omegn
-// Jeger- og Fiskerforening (HOJFF), lest 2026-12-22: et gratis felleskort for fire kommunale vann,
+// Jeger- og Fiskerforening (HOJFF), lest 2026-12-22: et gratis felleskort for kommunale vann,
 // og en liste over vann som er stengt eller private. Vigdarvatnet ligger delvis i Haugesund og hører
 // til Vigdarvassdraget, der Vigdar Grunneigarlag selger fiskekort på Inatur (lest samme dag).
-// Kommunens egen side om tur og friluftsliv kunne ikke åpnes da dette ble laget, så ingenting herfra
-// bygger på den. Vann kildene ikke nevner, vises som «kontakt grunneier».
+// Haugesund kommunes side «Tur og friluftsliv» har et avsnitt om fiske i ferskvann (sist endret
+// 21.08.2026, lest 2026-12-22): fangstrapport til HOJFF, drikkevannene, vasspest i Skeisvatnet, og at
+// Toskatjørn er privat. Der kildene er uenige (Toskatjørn), viser appen «kontakt grunneier». Vann
+// kildene ikke nevner, vises også som «kontakt grunneier».
 
 // ---------- Navn ----------
 
@@ -61,7 +63,7 @@ export const UTSALG = {
 	haugesundskortet: {
 		type: "nett",
 		navn: "Haugesundskortet på Inatur",
-		info: "Gratis felleskort for Eivindsvatnet, Gåsavatnet, Toskatjørn og Løkavatnet (Vassbrekkevatnet). Spørsmål: Haugesund og Omegn Jeger- og Fiskerforening, post@hojff.no.",
+		info: "Gratis fiskekort for Eivindsvatnet, Gåsavatnet og Løkavatnet. Fangstrapport sendes til Haugesund og Omegn Jeger- og Fiskerforening, post@hojff.no.",
 		lenke: INATUR_HAUGESUNDSKORTET,
 	},
 	vigdar: {
@@ -81,7 +83,7 @@ export const GRUNNEIERLAG = { Haugesundskortet: "Haugesund og Omegn Jeger- og Fi
 export const KILDER = {
 	fritidsfiske: INATUR_HAUGESUNDSKORTET,
 	fiskekart: null,
-	/** Kommunens side om tur og friluftsliv (adressen er fra et nettsøk; siden kunne ikke åpnes 2026-12-22). */
+	/** Kommunens side om tur og friluftsliv, med avsnittet «Fiske i ferskvann» (lest 2026-12-22). */
 	utPåTur: "https://www.haugesund.kommune.no/natur-og-miljo/tur-og-friluftsliv/",
 };
 
@@ -100,8 +102,9 @@ export const TURLENKER = [{ navn: "Kommunen: Tur og friluftsliv", kort: "kommune
 
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
-	tekst: "Haugesund og Omegn Jeger- og Fiskerforening og Vigdar Grunneigarlag, slik det står på Inatur (lest 22.12.2026). Vann de ikke nevner, vises som «kontakt grunneier». Kildene:",
+	tekst: "Haugesund kommunes side om fiske i ferskvann, og Haugesund og Omegn Jeger- og Fiskerforening og Vigdar Grunneigarlag slik det står på Inatur (lest 22.12.2026). Vann de ikke nevner, og Toskatjørn, der kildene er uenige, vises som «kontakt grunneier». Kildene:",
 	lenker: [
+		{ navn: "Haugesund kommune", lenke: KILDER.utPåTur },
 		{ navn: "Haugesundskortet", lenke: INATUR_HAUGESUNDSKORTET },
 		{ navn: "Fiske i Vigdarvassdraget", lenke: INATUR_VIGDAR },
 	],
@@ -115,21 +118,22 @@ export const TEKST = {
 	salgInnledning: null,
 	salgFot: "Pris og vilkår kan endre seg – se Inatur",
 	ukjentTittel: "Ukjent fiskerett – kontakt grunneier",
-	ukjentTekst: "Vannet er ikke med i Haugesundskortet, og appen har ingen opplysninger om fiskeretten. Fiskeretten tilhører grunneier, så spør om lov før du fisker.",
+	ukjentTekst: "Kildene sier ikke at dette vannet er åpnet for fiske. Fiskeretten tilhører grunneier, så spør om lov før du fisker. Fisker du her, ber kommunen om fangstrapport til jeger- og fiskerforeningen (post@hojff.no).",
 	frittTittel: null,
 	frittTekst: null,
 	reglerFiskekort: {
 		tittel: "Fiskekort i Haugesund",
 		avsnitt: [
-			"Haugesundskortet er et gratis felleskort for fire kommunale vann: Eivindsvatnet, Gåsavatnet, Toskatjørn og Løkavatnet (kilden skriver «Løkavatnet – Vassbrekkevatnet»). Kortet bestilles på Inatur og utstedes av Haugesund og Omegn Jeger- og Fiskerforening.",
+			"Det selges ikke fiskekort i Haugesund, men kommunen og Haugesund og Omegn Jeger- og Fiskerforening gir gratis tillatelse. Haugesundskortet bestilles på Inatur og gjelder Eivindsvatnet, Gåsavatnet og Løkavatnet. Du kan også kontakte miljøvernrådgiveren i kommunen.",
+			"Uansett hvor du fisker, skal du levere fangstrapport til foreningen på post@hojff.no: hva du fikk, når, hvor mange, størrelse (vekt og lengde) og tilstand.",
 			"Med kortet er bare stang og håndsnøre tillatt, og det er forbudt å bruke levende fisk som agn. Gjedde og suter er satt ut ulovlig: slipp dem ikke ut igjen, og flytt dem aldri til andre vann. Slo og fiskeavfall graves ned eller tas med hjem.",
-			"Fiske er ikke tillatt i Stakkastadvatnet og Krokavatnet (drikkevann) og i Tornesvatnet (vasspest). Kvalavassdraget (Arkavatnet, Røyrvatnet, Skeisvatnet og Urdadalsvatnet) er anadromt vassdrag og er for tiden ikke åpnet for fiske.",
-			"Sandvatnet, Kallandsvatnet, Kvernavatnet, Langatjørna og Holmalivatnet er private og har grunneiernes egne ordninger. Vigdarvatnet hører til Vigdarvassdraget, der Vigdar Grunneigarlag selger fiskekort.",
+			"Fiske er ikke tillatt i Stakkastadvatnet og Krokavatnet (drikkevannskilde og krisedrikkevannskilde) og i Tornesvatnet (vasspest). Kvalavassdraget (Arkavatnet, Røyrvatnet, Skeisvatnet og Urdadalsvatnet) er anadromt vassdrag og er for tiden ikke åpnet for fiske, og Skeisvatnet undersøkes for vasspest.",
+			"Toskatjørn er ifølge kommunen et privat vann der du må ha grunneiers tillatelse, selv om foreningen har det med i Haugesundskortet. Sandvatnet, Kallandsvatnet, Kvernavatnet, Langatjørna og Holmalivatnet er private og har grunneiernes egne ordninger. Vigdarvatnet hører til Vigdarvassdraget, der Vigdar Grunneigarlag selger fiskekort.",
 		],
-		kildeNavn: HOJFF_PÅ_INATUR,
-		kildeLenke: INATUR_HAUGESUNDSKORTET,
+		kildeNavn: `Haugesund kommune og ${HOJFF_PÅ_INATUR}`,
+		kildeLenke: KILDER.utPåTur,
 	},
-	reglerFiskekortFot: "Appen viser vannene i Haugesund som har navn i Kartverkets stedsnavnregister, med navnene slik Kartverket skriver dem. Kommunens egen side om fiske er ikke lest.",
+	reglerFiskekortFot: "Appen viser vannene i Haugesund som har navn i Kartverkets stedsnavnregister, med navnene slik Kartverket skriver dem. Spørsmål til kommunen: postmottak@haugesund.kommune.no.",
 	smittevern: null,
 	andreVann: "Gule/grå vann er ikke nevnt i kildene. Fiskeretten tilhører grunneier – spør om lov før du fisker.",
 	merkSoneEksempel: null,

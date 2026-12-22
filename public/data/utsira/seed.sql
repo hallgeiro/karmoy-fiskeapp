@@ -1,4 +1,4 @@
--- versjon: b399e2b5
+-- versjon: 1cb08c25
 -- GENERERT av scripts/hent-vann.mjs – ikke rediger for hånd.
 -- Endre konfigurasjonen i skriptet og kjør `npm run vann:hent` på nytt.
 --
@@ -30,5 +30,5 @@ CREATE TABLE ferskvann (
 	CHECK (status NOT LIKE 'forbud_%' OR advarsel IS NOT NULL)
 );
 CREATE INDEX idx_ferskvann_status ON ferskvann (status);
-INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s366718', 'Laugarvatnet', 'ukjent_grunneier', NULL, 59.30365, 4.87833, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
-INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s876587', 'Måkskitmyra', 'ukjent_grunneier', NULL, 59.31306, 4.89077, NULL, NULL, NULL, NULL, 'ål', 'gbif', '{"ål":[2025,2025,1]}', NULL, NULL, NULL);
+INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s366718', 'Laugarvatnet', 'ukjent_grunneier', NULL, 59.30365, 4.87833, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'Laugarvatnet er oppstemt drikkevann (Utsira kommune, kommunedelplan for naturmangfold 2025–2033). Planen sier ikke om det er lov å fiske her: spør kommunen først.', NULL, NULL);
+INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s876587', 'Måkskitmyra', 'ukjent_grunneier', NULL, 59.31306, 4.89077, NULL, NULL, NULL, NULL, 'ål', 'gbif', '{"ål":[2025,2025,1]}', 'Et oppspadd torvuttak (Utsira kommune, kommunedelplan for naturmangfold 2025–2033).', NULL, NULL);

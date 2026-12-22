@@ -62,14 +62,16 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 - [ ] **Grunneierlag for Avaldsnes og kontaktinfo til grunneierlagene:** kildene oppgir det ikke.
       Legges i `public/kommuner/karmoy.js` hvis eieren skaffer det.
 - [ ] **Esri-nøklene utløper 15.12.2027** (flyfoto og ruter) og må fornyes før det. Se `public/nokler.js`.
-- [ ] **Haugesund, Sveio og Utsira: kommunenes egne nettsider er ikke lest** (sperret i nettverket
-      til Claude 2026-12-22). Eieren kan åpne for `www.haugesund.kommune.no`, `www.sveio.kommune.no`,
-      `utsira.kommune.no` og `www.vigdargrunneigarlag.no`, eller lese selv. Det som bør sjekkes der:
-      om Toskatjørn er med i Haugesundskortet (et søketreff fra kommunen kaller det privat; appen
-      følger foreningen som utsteder kortet), om Laugarvatnet på Utsira er drikkevann med
-      fiskeforbud (står i dag bare som «kontakt grunneier»), og hvilke vann Vigdar-kortet dekker
-      ut over de 16 i oversikten. Lenken til Haugesund kommunes turside under turlista er fra et
-      nettsøk og ikke åpnet.
+- [ ] **Toskatjørn i Haugesund:** kommunen kaller det privat (grunneiers tillatelse), mens jeger- og
+      fiskerforeningen har det med i det gratis Haugesundskortet. Appen viser «kontakt grunneier»
+      med begge kildene. Si fra hvis det skal vises som godkjent med kortet.
+- [ ] **Laugarvatnet på Utsira** er drikkevann ifølge kommunens naturmangfoldplan, men ingen kilde
+      sier at fiske er forbudt. Det står som «kontakt grunneier» med drikkevann i beskrivelsen. Et
+      spørsmål til Utsira kommune avklarer det.
+- [ ] **Sjøfiske på Utsira:** kommunen beskriver plasser (moloene i Nordvikvågen og Sørevågen,
+      Spannanes, Helganes) uten koordinater. De står som tekst i «Regler & kort», ikke i kartet.
+- [ ] **Vigdarvassdraget:** grunneierlaget skriver 30 vann, oversikten viser 16. De andre står som
+      «kontakt grunneier». vigdargrunneigarlag.no sender videre til Inatur.
 - [ ] **Haugesund, Sveio og Utsira er ikke prøvd på en ekte telefon**, og 3D-siden er ikke sett på
       for dem. Ingen av dem har sjøfiskeplasser eller turforslag.
 - [ ] **Vigdarvatnet** står med Kartverkets punkt, som ligger i sørenden (i Haugesund), også når

@@ -8,11 +8,12 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   **Haugesund, Sveio og Utsira** kan nå velges i kommunevalget.
 
   **Haugesund** (50 vann): Haugesundskortet er et gratis fiskekort fra Haugesund og Omegn Jeger- og
-  Fiskerforening for Eivindsvatnet, Gåsavatnet, Toskatjørn og Løkavatnet, og bestilles på Inatur.
-  Stakkastadvatnet og Krokavatnet (drikkevann), Tornesvatnet (vasspest) og de fire vannene i
-  Kvalavassdraget er røde: der er det ikke lov å fiske. Vigdarvatnet har fiskekort fra Vigdar
-  Grunneigarlag. Vann foreningen kaller private, og vann ingen kilde nevner, står som «kontakt
-  grunneier».
+  Fiskerforening for Eivindsvatnet, Gåsavatnet og Løkavatnet, og bestilles på Inatur. Kommunen ber
+  om fangstrapport til foreningen uansett hvor du fisker. Stakkastadvatnet og Krokavatnet
+  (drikkevann), Tornesvatnet (vasspest) og de fire vannene i Kvalavassdraget er røde: der er det
+  ikke lov å fiske. Vigdarvatnet har fiskekort fra Vigdar Grunneigarlag. Toskatjørn står som
+  «kontakt grunneier», fordi kommunen kaller det privat mens foreningen har det med i kortet. Det
+  samme gjør vann foreningen kaller private, og vann ingen kilde nevner.
 
   **Sveio** (200 vann): de 16 fiskeplassene i Vigdar Grunneigarlags oversikt over Vigdarvassdraget
   er grønne, med lenke til fiskekortet på Inatur og prisene som sto der 22.12.2026. Fisk over 500 g
@@ -20,11 +21,12 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Vigdarvatnet. De andre vannene står som «kontakt grunneier».
 
   **Utsira** (2 vann): appen har ikke funnet noen kilde for ferskvannsfiske på øya, så de to vannene
-  Kartverket har navn på, står uten opplysninger om fiskerett. Turene og toppene er med.
+  Kartverket har navn på, står uten opplysninger om fiskerett. Laugarvatnet er drikkevann ifølge
+  kommunen. «Regler & kort» gjengir det kommunen skriver om sjøfiske fra moloene og på Spannanes.
+  Turene og toppene er med.
 
   Alle tre har merkede turer fra Kartverkets turrutebase og topper fra Kartverket. Ingen av dem har
-  sjøfiskeplasser eller turforslag ennå. Kommunenes egne nettsider kunne ikke leses da dette ble
-  laget, så ingenting bygger på dem. Navn og telefonnummer til privatpersoner vises ikke.
+  sjøfiskeplasser i kartet eller turforslag ennå. Navn og telefonnummer til privatpersoner vises ikke.
 
   De største vannene (Kartverkets type «innsjø», som Vigdarvatnet) manglet i importen og er nå med.
 

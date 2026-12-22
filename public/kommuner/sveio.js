@@ -4,8 +4,9 @@
 // Kilden for fiskekort er «Fiske i Vigdarvassdraget» på Inatur, lagt ut av Vigdar Grunneigarlag, med
 // grunneierlagets oversiktskart over de 16 fiskeplassene (lest 2026-12-22). Sveio Jakt, Fiske og
 // Naturvern Forening skriver på njff.no at medlemskortet gjelder som fiskekort i Vigdarvatnet (lest
-// samme dag). Kommunens egen side om fiskeforvaltning kunne ikke åpnes da dette ble laget, så
-// ingenting her bygger på den. Vann kildene ikke nevner, vises som «kontakt grunneier».
+// samme dag). Kommunens side om fiskeforvaltning (lest samme dag) nevner ingen vann: den sier at fiske i
+// elv og ferskvann krever fiskekort eller løyve fra grunneier. Vann kildene ikke nevner, vises som
+// «kontakt grunneier».
 //
 // Sveio ligger i Vestland: Statsforvalteren i Vestland er rett myndighet for fiskereglene.
 
@@ -71,7 +72,7 @@ export const GRUNNEIERLAG = { Vigdarvassdraget: "Vigdar Grunneigarlag" };
 export const KILDER = {
 	fritidsfiske: INATUR_VIGDAR,
 	fiskekart: null,
-	/** Kommunens side om fiskeforvaltning (adressen er fra et nettsøk; siden kunne ikke åpnes 2026-12-22). */
+	/** Kommunens side om fiskeforvaltning: de allmenne reglene, ingen vann eller kort (lest 2026-12-22). */
 	fiskeforvaltning: "https://www.sveio.kommune.no/artikkel/fiskeforvaltning",
 };
 
@@ -94,6 +95,7 @@ export const KILDE_FISKEKORT = {
 	lenker: [
 		{ navn: "Fiske i Vigdarvassdraget", lenke: INATUR_VIGDAR },
 		{ navn: "Sveio JFNF", lenke: SVEIO_JFNF },
+		{ navn: "Sveio kommune: Fiskeforvaltning", lenke: KILDER.fiskeforvaltning },
 	],
 };
 
@@ -105,7 +107,7 @@ export const TEKST = {
 	salgInnledning: null,
 	salgFot: "Prisene kan endre seg – se Inatur",
 	ukjentTittel: "Ukjent fiskerett – kontakt grunneier",
-	ukjentTekst: "Vannet står ikke i grunneierlagets oversikt over fiskeplassene i Vigdarvassdraget, og appen har ingen opplysninger om fiskeretten. Fiskeretten tilhører grunneier, så spør om lov før du fisker.",
+	ukjentTekst: "Vannet står ikke i grunneierlagets oversikt over fiskeplassene i Vigdarvassdraget, og appen har ingen opplysninger om fiskeretten. Kommunen skriver at fiske i ferskvann krever fiskekort eller løyve fra grunneier, så spør om lov før du fisker.",
 	frittTittel: null,
 	frittTekst: null,
 	reglerFiskekort: {

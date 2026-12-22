@@ -186,7 +186,7 @@ async function åpneKommune(page, id, antallVann, sti = "/") {
 test("Haugesund viser Haugesundskortet, forbudene og private vann som «kontakt grunneier»", async ({ page }) => {
 	await åpneKommune(page, "haugesund", 50, "/#vann-s244637");
 	await expect(page.locator("#kommune-knapp")).toContainText("Haugesund");
-	await expect(page.locator(".vann-marker .pin-fiskekort")).toHaveCount(5);
+	await expect(page.locator(".vann-marker .pin-fiskekort")).toHaveCount(4);
 	await expect(page.locator(".vann-marker .pin-forbud")).toHaveCount(7);
 	await expect(page.locator(".vann-marker .pin-fritt")).toHaveCount(0);
 	// Eivindsvatnet: gratis felleskort fra jeger- og fiskerforeningen
@@ -198,6 +198,11 @@ test("Haugesund viser Haugesundskortet, forbudene og private vann som «kontakt 
 	await page.locator('.vann-marker[title="Vigdarvatnet"]').dispatchEvent("click");
 	await expect(page.locator("#sheet-content .badge-fiskekort")).toHaveText("✓ Fiskekort påbudt · Vigdarvassdraget");
 	await expect(page.locator("#sheet-content .grunneierlag")).toContainText("Vigdar Grunneigarlag");
+
+	// Toskatjørn: kildene er uenige, så appen sier «kontakt grunneier»
+	await page.locator('.vann-marker[title="Toskatjørn"]').dispatchEvent("click");
+	await expect(page.locator("#sheet-content .alert-ukjent")).toContainText("kontakt grunneier");
+	await expect(page.locator("#sheet-content")).toContainText("Kildene er uenige om dette vannet");
 
 	// Privat vann: kontakt grunneier, med kildens ord
 	await page.locator('.vann-marker[title="Sandvatnet"]').dispatchEvent("click");
@@ -230,9 +235,11 @@ test("Utsira har to vann uten opplysninger om fiskerett, og turene på øya", as
 	await expect(page.locator(".vann-marker .pin-ukjent")).toHaveCount(2);
 	await page.locator('.vann-marker[title="Laugarvatnet"]').dispatchEvent("click");
 	await expect(page.locator("#sheet-content .alert-ukjent")).toContainText("Spør Utsira kommune eller grunneier");
+	await expect(page.locator("#sheet-content")).toContainText("oppstemt drikkevann");
 	await page.locator("#sheet .sheet-close").click();
 	await page.locator("#nav-regler").click();
 	await expect(page.locator("#regler-content")).toContainText("Ferskvannsfiske på Utsira");
+	await expect(page.locator("#regler-content")).toContainText("Nordvikvågen");
 	await expect(page.locator("#regler-content")).not.toContainText("Grønne vann på kartet krever fiskekort");
 	await page.locator("#regler .sheet-close").click();
 	await page.locator("#turer-knapp").click();

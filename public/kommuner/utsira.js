@@ -2,10 +2,11 @@
 // der og i docs/ny-kommune.md. Fila har ingen importer og ingen kode som trenger nettleseren.
 //
 // Appen har ingen kilde for ferskvannsfiske på Utsira (søkt 2026-12-22). Kartverkets stedsnavnregister
-// har to vann med navn på øya, og de vises som «kontakt grunneier». Kommunens nettsider kunne ikke
-// åpnes da dette ble laget: søketreff tyder på at sidene om fiske handler om sjøfiske, og at
-// Laugarvatnet er drikkevannskilde, men ingen av delene er lest på selve siden og vises derfor ikke
-// som opplysninger i appen. Utsira er lagt inn for turene og toppene.
+// har to vann med navn på øya, og de vises som «kontakt grunneier». Kommunens side «Fisking» (lest
+// 2026-12-22) handler om sjøfiske: moloene i Nordvikvågen og Sørevågen, Spannanes og Helganes.
+// Kommunedelplanen for naturmangfold 2025–2033 (lest samme dag) kaller Laugarvatnet «oppstemt
+// drikkevann», men sier ikke noe om fiske der; det står som beskrivelse, ikke som forbud. Utsira er
+// først og fremst lagt inn for turene og toppene.
 
 // ---------- Navn ----------
 
@@ -51,12 +52,14 @@ export const GRUNNEIERLAG = {};
 
 // ---------- Kildelenker ----------
 
-/** Kommunens nettsted. Undersidene om fiske kunne ikke åpnes 2026-12-22, så appen lenker bare til forsiden. */
+/** Kommunens nettsted. */
 const UTSIRA_KOMMUNE = "https://utsira.kommune.no/";
+/** Kommunens side om fisking: sjøfiske fra land og båt (lest 2026-12-22). */
+const UTSIRA_FISKING = "https://utsira.kommune.no/tema/kultur-idrett-og-fritid/friluftsliv/fisking/";
 
 /** Kommunens egne sider. Utsira har ikke fiskekart eller en side om ferskvannsfiske appen kjenner. */
 export const KILDER = {
-	fritidsfiske: null,
+	fritidsfiske: UTSIRA_FISKING,
 	fiskekart: null,
 	kommunen: UTSIRA_KOMMUNE,
 };
@@ -76,8 +79,11 @@ export const TURLENKER = [{ navn: "Utsira kommune", kort: "kommunens nettsted", 
 
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
-	tekst: "Appen har ikke funnet noen kilde for fiskekort eller forbud i ferskvann på Utsira (søkt 22.12.2026). Vannene vises som «kontakt grunneier». Spørsmål:",
-	lenker: [{ navn: "Utsira kommune", lenke: UTSIRA_KOMMUNE }],
+	tekst: "Appen har ikke funnet noen kilde for fiskekort eller forbud i ferskvann på Utsira (søkt 22.12.2026): kommunens side om fisking handler om sjøfiske. Vannene vises som «kontakt grunneier». Kildene:",
+	lenker: [
+		{ navn: "Utsira kommune: Fisking", lenke: UTSIRA_FISKING },
+		{ navn: "Utsira kommune", lenke: UTSIRA_KOMMUNE },
+	],
 };
 
 /** Tekstene som er skrevet for Utsira (ren tekst, uten HTML). */
@@ -93,12 +99,13 @@ export const TEKST = {
 		tittel: "Ferskvannsfiske på Utsira",
 		avsnitt: [
 			"Appen har ikke funnet noen kilde som beskriver ferskvannsfiske eller fiskekort på Utsira. Kartverket har navn på to vann på øya, Laugarvatnet og Måkskitmyra, og de står i kartet uten opplysninger om fiskerett.",
-			"Spør Utsira kommune eller grunneier før du fisker i ferskvann. Turene og toppene på øya finner du under «Turer».",
+			"Spør Utsira kommune eller grunneier før du fisker i ferskvann. Laugarvatnet er oppstemt drikkevann.",
+			"Kommunen skriver om sjøfiske: fra de ytterste moloene i Nordvikvågen og Sørevågen kan du få sei, lyr og torsk, og om sommeren av og til makrell. Det er også fiskeplasser i Vestremarka og sørvest på øya, på Spannanes og Helganes; fiskeplassen er skiltet fra Øygarden i Vikingløypa. Appen har ikke disse plassene i kartet ennå.",
 		],
-		kildeNavn: "ingen funnet per 22.12.2026",
-		kildeLenke: null,
+		kildeNavn: "Utsira kommune: Fisking, lest 22.12.2026",
+		kildeLenke: UTSIRA_FISKING,
 	},
-	reglerFiskekortFot: "Appen har ikke sjøfiskeplasser for Utsira.",
+	reglerFiskekortFot: "Turene og toppene på øya finner du under «Turer».",
 	smittevern: null,
 	andreVann: "Gule/grå vann har appen ingen opplysninger om. Fiskeretten tilhører grunneier – spør om lov før du fisker.",
 	merkSoneEksempel: null,

@@ -54,13 +54,15 @@ Laget i tråden «Legg inn Haugesund, Sveio og Utsira» mens en annen tråd tok 
 Etne (derfor ikke en full oppsummering, og ingenting er flyttet til arkivet her).
 
 - **Gjort (v1.0.561; om den er live: se GitHub):** de tre kommunene kan velges. Haugesund 50 vann
-  (5 fiskekort, 7 forbud), Sveio 200 vann (16 fiskekort i Vigdarvassdraget), Utsira 2 vann (ingen
+  (4 fiskekort, 7 forbud), Sveio 200 vann (16 fiskekort i Vigdarvassdraget), Utsira 2 vann (ingen
   kilde). Turer og topper er hentet for alle tre. `hent-vann.mjs` tar nå med Kartverkets type
   «Innsjø» (Vigdarvatnet manglet). `TEKST.fiskekortMerke` kan være én tekst per kortordning.
 - **Kildene:** Inatur-sidene til HOJFF (Haugesundskortet) og Vigdar Grunneigarlag, med
   grunneierlagets oversiktskart, og Sveio JFNF på njff.no. Alle åpnet og lest 2026-12-22.
-  Kommunenes egne sider og vigdargrunneigarlag.no er sperret i nettverket og **ikke lest**; det som
-  bør sjekkes der, står i `plans/README.md` under «Venter på eieren».
+  Eieren åpnet kommunenes nettsider underveis: Haugesund kommunes avsnitt «Fiske i ferskvann», Sveio
+  kommunes «Fiskeforvaltning» og Utsira kommunes «Fisking» og naturmangfoldplan er også lest. Der
+  kommunen og foreningen er uenige (Toskatjørn), viser appen «kontakt grunneier»; se
+  `plans/README.md` under «Venter på eieren».
 - **Testet lokalt:** vitest, Playwright (mobil lys og bred mørk; nye tester for de tre kommunene i
   `e2e/kommune.e2e.mjs`), og skjermbilder på 390 px og 1280 px i lyst tema mot `npm run dev`.
   **Ikke testet:** telefon, 3D for de tre kommunene. **Ikke bekreftet av eieren:** noe av dette.
