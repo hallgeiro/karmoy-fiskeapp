@@ -98,7 +98,7 @@ Nettleser – 3D (3d.html, krever nett)
 ├── 3d-himmel.js           Sol, himmel, skygger, vær og regn for klokkeslettet i panelet
 ├── 3d-fliser.js           Protokollene for nattlys, flyfoto og høyder
 ├── 3d-ringer.js           Ringer, fiskevak, solglitter og måker
-├── 3d-fly.js              Veien til vannet, «Fly veien», «Fly rundt», «Spill av dagen» og farten
+├── 3d-fly.js              Veien til vannet, «Fly veien», «Fly rundt», «Spill av dagen», farten og kameraavstanden («Høyt / Nært»)
 ├── 3d-turer.js            Gåtur, turforslag, merkede turer og topper
 ├── flislast.js            Kartbildene langs veien hentes foran kameraet i «Fly veien» (bare i minnet)
 ├── 3d-lys.js              Lys, skygger, sol- og værtekst og regn (rene beregninger)
