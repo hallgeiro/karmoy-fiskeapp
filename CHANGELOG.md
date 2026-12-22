@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.597):
+  **3D er prøvd i de sju nye kommunene, og tre feil er rettet.** Vann, topper, merkede turer og «Fly
+  veien» virker i Bokn, Haugesund, Sveio, Utsira, Vindafjord, Etne og Tysvær, også høyt til fjells.
+  Flyfotoet i 3D ble uklart med meldingen «Noen kartbilder lastes ikke» når du zoomet helt inn:
+  kartet ba om et nivå Esri ikke har. Nå forstørres det dypeste nivået som finnes, som i det vanlige
+  kartet. En kort stibit (noen titalls meter) åpnes ikke lenger helt innpå, så du ser hvor den
+  ligger. På Utsira åpner 3D nær nok til at øya fyller skjermen i stedet for å være en prikk i havet.
+
 - **2026.12.22** (v1.0.595):
   Appen kobles til den nye adressen **turogfisk.no**. Den gamle adressen virker som før, og loggen
   din ligger fortsatt der: fangster og bilder følger adressen, så bli på den gamle til du har

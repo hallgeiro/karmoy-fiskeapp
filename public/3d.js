@@ -4,7 +4,7 @@
 // Plan og valg: plans/3d-visning.md.
 // Sida er delt i flere filer: 3d-felles.js (tilstand og konstanter), 3d-himmel.js (sol og vær),
 // 3d-fliser.js (kartbildene), 3d-ringer.js, 3d-fly.js (veien og kameraet) og 3d-turer.js.
-import { $, fargeFor, kantFor, prikkStil, FART, FLY_TIL_MS, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, MELDING_MS, NABO_MAKS, NABO_MIN_ZOOM, NABO_RADIUS_M, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, PANEL_SAMMEN_NØKKEL, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
+import { $, fargeFor, kantFor, prikkStil, FART, FLY_TIL_MS, FLYFOTO_MAKS_ZOOM, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, KOMMUNE_UTSNITT, MELDING_MS, NABO_MAKS, NABO_MIN_ZOOM, NABO_RADIUS_M, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, OVERSIKT_LUFT_PX, PANEL_SAMMEN_NØKKEL, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
 import { hentFlyfoto, hentNattlys, hentTerreng } from "/3d-fliser.js";
 import { flyr, flyrVeien, lesFart, RUTE_FARGE_3D, RUTE_KANT_3D_OPASITET, ruteFraAdressen, startFly, startTid, startVeiFly, stoppFly, stoppTid, stoppVeiFly, tidRaf, vei, veiFra, velgFart, visVeien, visVeiValg } from "/3d-fly.js";
 import { hentVær, oppdaterSol, REGN_LAG, settNå, snuVindpil } from "/3d-himmel.js";
@@ -177,7 +177,7 @@ function lagStil(vann) {
 		// så med overgang ble lysendringene tegnet ett steg for sent.
 		transition: { duration: 0, delay: 0 },
 		sources: {
-			flyfoto: { type: "raster", tiles: [`${FLYFOTO_PROTOKOLL}://{z}/{x}/{y}`], tileSize: 256, maxzoom: 19, attribution: KILDE_FLYFOTO },
+			flyfoto: { type: "raster", tiles: [`${FLYFOTO_PROTOKOLL}://{z}/{x}/{y}`], tileSize: 256, maxzoom: FLYFOTO_MAKS_ZOOM, attribution: KILDE_FLYFOTO },
 			terreng: { type: "raster-dem", tiles: [`${TERRENG_PROTOKOLL}://{z}/{x}/{y}`], encoding: "terrarium", tileSize: 256, maxzoom: TERRENG_MAKS_ZOOM, attribution: KILDE_TERRENG },
 			// MapLibre anbefaler egen kilde for skyggelegging, med de samme flisene
 			skygge: { type: "raster-dem", tiles: [`${TERRENG_PROTOKOLL}://{z}/{x}/{y}`], encoding: "terrarium", tileSize: 256, maxzoom: TERRENG_MAKS_ZOOM },
@@ -245,6 +245,15 @@ function lagStil(vann) {
 	};
 }
 
+/**
+ * Oversikten (uten valgt vann) er laget for Karmøy. I en liten kommune (Utsira) ble det meste av
+ * bildet hav, så der zoomer kameraet inn til kommunen fyller skjermen. Større kommuner står som før.
+ */
+function zoomInnPåLitenKommune() {
+	const zoom = tilstand.kart.cameraForBounds(KOMMUNE_UTSNITT, { padding: OVERSIKT_LUFT_PX })?.zoom;
+	if (zoom > OVERSIKT.zoom) tilstand.kart.setZoom(zoom);
+}
+
 function lagKart(vann, start) {
 	maplibregl.addProtocol(NATTLYS_PROTOKOLL, hentNattlys);
 	maplibregl.addProtocol(TERRENG_PROTOKOLL, hentTerreng);
@@ -263,6 +272,7 @@ function lagKart(vann, start) {
 	// MapLibre åpner kildeteksten når kartet lages og lar den stå til kartet røres. Den er lang og
 	// dekket kartet mens det lastet (eieren 2026-12-21), så den lukkes med en gang; ⓘ åpner den.
 	tilstand.kart.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+	if (!start) zoomInnPåLitenKommune();
 	tilstand.kart.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
 	// Fargelaget for lysstyrke og fargetone ligger rett over kartbildet og under markøren
 	const fargelag = document.createElement("div");

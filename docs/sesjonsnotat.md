@@ -22,6 +22,32 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: 3D i de sju nye kommunene
+
+Laget i tråden «Sjekk 3D i de nye kommunene» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Prøvd mot den publiserte appen (v1.0.594)** i Chromium uten skjermkort, 390 px, lyst tema: 3D
+  uten valgt vann, to vann (ett ved høyeste topp og ett lengst fra sentrum), høyeste topp, merket tur
+  nr. 0 og «Fly veien» fra kommunesenteret, i Bokn, Haugesund, Sveio, Utsira, Vindafjord, Etne og
+  Tysvær. Alt vises, ruta kommer fra Esri, og kameraet flyr. Høydene stemmer (Helgedalsnuten 1440 moh.
+  i Etne, Høgenut 966 moh. i Vindafjord). På Utsira fløy kameraet hele veien fram og gikk over i «Fly
+  rundt». En gåtur fra Helgedalsnuten ned til Svartavatnet (430 m ned) ble fløyet lokalt uten feil.
+- **Rettet (v1.0.597; om den er live: se GitHub):** flyfotoet i 3D hadde `maxzoom: 19`, men Esri
+  svarer 404 på nivå 19 på alle 30 stedene som ble prøvd i de åtte kommunene (også Karmøy), så
+  kartet ble uklart med «Noen kartbilder lastes ikke» ved full zoom. Nå `FLYFOTO_MAKS_ZOOM = 18`.
+  `fitBounds` for turer, gåturer og veien stopper på zoom 16 (`HELE_RUTA_MAKS_ZOOM`); stibit 0 i
+  Etne ga zoom 19,5. Oversikten zoomer inn til `KART_STARTUTSNITT` i en liten kommune (bare Utsira
+  i dag); de andre åpner som før.
+- **Ikke rettet:** veien til et vann på en øy uten bilvei, se [../plans/README.md](../plans/README.md).
+- **Ikke testet:** telefon, og hele flyturen på de lange rutene (Etne 50 km): uten skjermkort
+  rakk kameraet et par kilometer på et minutt. Lokalt svarer `/api/vaer` 502 (Workeren når ikke
+  Open-Meteo herfra); på den publiserte appen kom været. **Ikke bekreftet av eieren:** noe av dette.
+- **Lærdom:** den publiserte appen kan åpnes med Playwright herfra, med kommunen satt i
+  `localStorage` før siden lastes. Det er eneste måten å prøve «Fly veien» med ekte ruter på, for
+  rutenøkkelen er låst til adressen. `tilstand.kart` nås med `import("/3d-felles.js")` i siden.
+  Lokalt gir `npx wrangler dev` ekte kartbilder (`/fliser/`); testserveren har dem ikke.
+
 ## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
 
 Laget i tråden «Legg inn Vindafjord, Etne og Tysvær» mens andre tråder tok Haugesund, Sveio og
