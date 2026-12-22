@@ -2,7 +2,7 @@
 
 Oppskrift for å ta i bruk de nye domenene. Skrevet 2026-12-22 (v1.0.555). **Status 2026-12-22:** steg 1 er gjort av eieren for begge domenene, og `turogfisk.no` er lagt inn i
 `wrangler.jsonc` ved siden av den gamle adressen (v1.0.595, første del av steg 2). Eieren har bekreftet at `turogfisk.no` virker, og
-`APP_ADRESSE` er byttet (v1.0.600). Meldingen på den gamle adressen er laget. Videresendingen fra `.com`, Esri-nøkkelen og flyttingen av loggen gjenstår. **Ikke prøvd på forhånd:** stegene bygger på Cloudflares dokumentasjon for
+`APP_ADRESSE` er byttet (v1.0.608). Meldingen på den gamle adressen er laget. Videresendingen fra `.com`, Esri-nøkkelen og flyttingen av loggen gjenstår. **Ikke prøvd på forhånd:** stegene bygger på Cloudflares dokumentasjon for
 [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 og på hvordan appen lagrer data. Appen ligger i dag på `karmoyfiske.hallgeirolsen.com`.
 
@@ -94,7 +94,7 @@ velges på nytt.
 ## Den gamle adressen
 
 - **Fase 1 (fra steg 2):** begge adressene viser samme app. Ingen mister noe.
-- **Fase 2 (laget i v1.0.600, eieren 2026-12-22: «Lag melding»):** appen viser en melding på den
+- **Fase 2 (laget i v1.0.608, eieren 2026-12-22: «Lag melding»):** appen viser en melding på den
   gamle adressen: «Appen har flyttet til turogfisk.no», med oppskriften for loggen
   (`public/flyttet.js`; adressene står i `GAMLE_ADRESSER` i `public/kommuner.js`).
 - **Fase 3 (når du bestemmer det):** den gamle adressen sender videre til den nye. Etter dette
