@@ -14,7 +14,7 @@ const hash = (tekst) => createHash("sha256").update(tekst).digest("hex").slice(0
  */
 const PUBLISERT = {
 	enhet: ["ea2f54a2440868cd"],
-	server: ["ac3f9579aa659920"],
+	server: ["ac3f9579aa659920", "faa5b2d75f123002"],
 };
 
 /** Node sin SQLite med de tre kallene oppgraderingen bruker fra SQLite WASM (oo1). */
@@ -99,7 +99,7 @@ describe("databasen på serveren (D1)", () => {
 	it("en ny database får alle tabellene og siste nummer", async () => {
 		const db = lagD1();
 		expect(await oppgraderServer(db)).toEqual({ fra: 0, til: SERVER.length });
-		expect(tabeller(db.sql)).toEqual(["artsmeldinger", "rettinger", "skjemaversjon", "steder", "stedsarter", "teller", "telling", "toppliste", "turer", "varsler"]);
+		expect(tabeller(db.sql)).toEqual(["artsmeldinger", "plasstips", "rettinger", "skjemaversjon", "steder", "stedsarter", "teller", "telling", "toppliste", "turer", "varsler"]);
 		expect(await oppgraderServer(db)).toEqual({ fra: SERVER.length, til: SERVER.length });
 	});
 

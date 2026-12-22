@@ -3,6 +3,7 @@
 // lagres bare i denne nettleseren etter innlogging.
 import { esc, visDato } from "/felles.js";
 import { KOMMUNER, STANDARD_KOMMUNE } from "/kommuner.js";
+import { MAKS_TIPSNAVN, MAKS_TIPSTEKST } from "/plasstips.js";
 import { RETTINGSFELT } from "/lister.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { turNavn } from "/turer.js";
@@ -61,6 +62,27 @@ function turKort(t, i) {
 		${knapper(`data-type="tur" data-id="${t.id}"`)}</div>`;
 }
 
+/** Et tips om en fiskeplass: navnet og teksten kan rettes før godkjenning, og kartet viser punktet. */
+function tipsKort(t, i) {
+	const kommune = KOMMUNER.find((k) => k.id === t.kommune)?.navn ?? t.kommune;
+	return `<div class="kort" data-tipskort><h3>${esc(t.navn)}</h3>
+		<p class="muted">${esc(kommune)}. Meldt ${esc(visDato(t.dato))}.</p>
+		<label class="felt">Navn <input name="navn" maxlength="${MAKS_TIPSNAVN}" value="${esc(t.navn)}"></label>
+		<label class="felt">Tekst <textarea name="tekst" rows="4" maxlength="${MAKS_TIPSTEKST}">${esc(t.tekst)}</textarea></label>
+		<div class="turkart" data-tipskart="${i}"></div>
+		${knapper(`data-type="plasstips" data-id="${t.id}"`)}</div>`;
+}
+
+/** Zoomnivået i kartet for et tips: nært nok til å se om punktet ligger ved sjøen. */
+const TIPSKART_ZOOM = 15;
+
+function tegnTipskart(el, t) {
+	const m = L.map(el, { attributionControl: true, scrollWheelZoom: false }).setView([t.lat, t.lng], TIPSKART_ZOOM);
+	L.tileLayer(KARTVERKET_TOPO_URL, { maxZoom: 18, crossOrigin: true, attribution: "© Kartverket" }).addTo(m);
+	L.circleMarker([t.lat, t.lng], { radius: 7, color: "#7c3aed", fillColor: "#fff", fillOpacity: 1, weight: 3 }).addTo(m);
+	kart.push(m);
+}
+
 function tegnTurkart(el, t) {
 	const m = L.map(el, { attributionControl: true, scrollWheelZoom: false });
 	L.tileLayer(KARTVERKET_TOPO_URL, { maxZoom: 18, crossOrigin: true, attribution: "© Kartverket" }).addTo(m);
@@ -92,6 +114,9 @@ async function last() {
 	$("#kallenavn").innerHTML = data.kallenavn?.length
 		? data.kallenavn.map((k) => `<div class="kort"><h3>${esc(k.navn)}</h3><p class="muted">${k.antall} ${k.antall === 1 ? "topp" : "topper"}, meldt ${esc(visDato(k.oppdatert.slice(0, 10)))}.</p>${knapper(`data-type="kallenavn" data-id="${k.id}"`)}</div>`).join("")
 		: `<p class="muted">Ingen kallenavn venter.</p>`;
+	const tips = data.plasstips ?? [];
+	$("#plasstips").innerHTML = tips.length ? tips.map(tipsKort).join("") : `<p class="muted">Ingen tips venter.</p>`;
+	tips.forEach((t, i) => tegnTipskart($(`[data-tipskart="${i}"]`), t));
 	$("#turer").innerHTML = data.turer.length ? data.turer.map(turKort).join("") : `<p class="muted">Ingen turer venter.</p>`;
 	data.turer.forEach((t, i) => tegnTurkart($(`[data-turkart="${i}"]`), t));
 	lastStatistikk();
@@ -104,7 +129,7 @@ async function last() {
 		: `<li class="muted">Ingen ennå.</li>`;
 	$("#vurderte").innerHTML = data.vurderte.length
 		? data.vurderte
-				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${{ tur: "tur", art: "art", retting: "retting", kallenavn: "kallenavn" }[v.type] ?? esc(v.type)}: ${esc(v.navn)}
+				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${{ tur: "tur", art: "art", retting: "retting", kallenavn: "kallenavn", plasstips: "tips om fiskeplass" }[v.type] ?? esc(v.type)}: ${esc(v.navn)}
 				<small class="muted">${esc(visDato(v.vurdert?.slice(0, 10)))}</small>
 				<button type="button" class="lenkeknapp" data-angre data-type="${v.type}" data-nokkel="${esc(v.id)}">${v.status === "godkjent" ? "Skjul igjen" : "Angre"}</button></li>`)
 				.join("")
@@ -180,6 +205,10 @@ document.addEventListener("click", (e) => {
 	if (b) {
 		b.disabled = true;
 		const { type, sted, art, id } = b.dataset;
+		const tipskort = b.closest("[data-tipskort]");
+		// Navnet og teksten slik eieren har rettet dem, følger med når et tips godkjennes
+		if (tipskort && b.dataset.vurder === "godkjent")
+			return vurder({ type, id: Number(id), status: "godkjent", navn: tipskort.querySelector("[name=navn]").value, tekst: tipskort.querySelector("[name=tekst]").value });
 		return vurder(type === "art" ? { type, sted, art, status: b.dataset.vurder } : { type, id: Number(id), status: b.dataset.vurder });
 	}
 	const slett = e.target.closest("[data-slett]");

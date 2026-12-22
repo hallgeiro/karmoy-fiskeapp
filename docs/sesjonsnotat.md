@@ -23,6 +23,27 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: tips om fiskeplasser fra brukerne
+
+Laget i tråden «La brukere tipse om fiskeplasser» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Gjort (v1.0.627; om den er live: se GitHub):** eieren ville at brukerne skal kunne tipse om
+  sjøfiskeplasser som mangler, og godkjenne tipsene selv før de vises. Knappen står under «Sjøfiske fra
+  land» i fiskepanelet; brukeren trykker i kartet og skriver navn og en kort tekst (`public/plasstips.js`).
+  Serveren har `POST`/`GET /api/plasstips` og tabellen `plasstips` (endring 2 i `worker/skjema.js`).
+  Godkjente tips er sjøplasser med id `tips-<nr>` og `tips: true`, lilla merke og egen advarsel.
+- **Ikke noe nytt å sette opp:** godkjenningen bruker nøkkelen `ADMIN_NOKKEL` som alt ligger i Cloudflare.
+- **Testet:** `npx vitest run` og `npx playwright test --trace off` (nye `test/plasstips.spec.mjs`,
+  `e2e/plasstips.e2e.mjs` og tester i `test/worker.spec.mjs`). Hele veien (send, godkjenn, vis) er prøvd
+  lokalt med `npx wrangler dev` og en lokal D1 på mobilbredde. **Ikke testet:** telefon, og den
+  publiserte serveren (endring 2 kjøres i D1 første gang Workeren brukes etter publisering).
+  **Ikke bekreftet av eieren.**
+- **Lærdom:** `npx wrangler dev --local` med `ADMIN_NOKKEL` i `.dev.vars` gir serverdelen, en lokal D1,
+  ekte kartbilder og flo og fjære herfra, så godkjenningssiden kan prøves uten å publisere. I
+  nettlesertestene tar et vann eller et merke trykket før kartet; trykk i havet helt til venstre.
+- Det som gjenstår, står i [plans/README.md](../plans/README.md).
+
 ## Fra en parallell tråd 2026-12-22: sjøfiske fra land i seks kommuner til
 
 - **Sjøfiske (v1.0.620; om den er live: se GitHub):** eieren ba om en oversikt over sjøfiske fra land

@@ -444,13 +444,13 @@ async function start() {
 	const id = søk.get("vann");
 	tilstand.startRute = ruteFraAdressen(søk);
 	const gatur = søk.get("gatur");
-	if (gatur?.includes("sjo-")) tilstand.sjøPlasser = await lastSjøplasser();
+	if (gatur?.includes("sjo-") || gatur?.includes("tips-")) tilstand.sjøPlasser = await lastSjøplasser();
 	const tur = Number.parseInt(søk.get("tur") ?? "", 10);
 	tilstand.startTur = Number.isInteger(tur) && tur >= 0 ? tur : null;
 	tilstand.startTurFly = tilstand.startTur !== null && søk.get("fly") === "1";
 	const turRute = Number.parseInt(søk.get("rute") ?? "", 10);
 	tilstand.startTurRute = Number.isInteger(turRute) ? turRute : -1;
-	if (id?.startsWith("sjo-")) tilstand.sjøPlasser = await lastSjøplasser();
+	if (id?.startsWith("sjo-") || id?.startsWith("tips-")) tilstand.sjøPlasser = await lastSjøplasser();
 	tilstand.startTopp = søk.get("topp");
 	tilstand.startToppFly = tilstand.startTopp !== null && søk.get("fly") === "1";
 	const startVann = tilstand.alleVann.find((v) => v.id === id) ?? tilstand.sjøPlasser.find((v) => v.id === id) ?? null;

@@ -147,7 +147,7 @@ export function sjøArkHtml(p, { veiValg, se3d }) {
 		${sjøInfoHtml(p, { etterArter: fisketidKortHtml(p) })}
 		<div class="actions">
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
-			${p.lenke ? `<a href="${esc(p.lenke)}" target="_blank" rel="noopener" class="secondary">Kilden</a>` : `<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>`}
+			${p.tips ? "" : p.lenke ? `<a href="${esc(p.lenke)}" target="_blank" rel="noopener" class="secondary">Kilden</a>` : `<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>`}
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
 		</div>
 		${rettingBlokk(p.id)}`;
