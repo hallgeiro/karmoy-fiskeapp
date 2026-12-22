@@ -28,7 +28,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i tråden «Legg inn turer i Haugesund» (derfor ikke en full oppsummering, og ingenting er flyttet
 til arkivet her).
 
-- **Gjort (v1.0.639; om den er live: se GitHub):** eieren sendte DNT-siden om «Haugesund på langs 2026»
+- **Gjort (v1.0.653; om den er live: se GitHub):** eieren sendte DNT-siden om «Haugesund på langs 2026»
   og så foreningens «Lokale turtips». `scripts/regn-turforslag.mjs` tar nå `--kommune`, og lista over
   turforslag står i `scripts/kommuner/<id>.mjs` (`TURFORSLAG`, `TURFORSLAG_KILDER`). Haugesund har tre
   turforslag: originalen, den lange og Kyststien Killingøy–Kvalen. Sveio har Nipastien fra Stølen til

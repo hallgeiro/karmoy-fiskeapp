@@ -27,7 +27,7 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       [docs/domene.md](../docs/domene.md).
 - [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`
       og `worker/fliser.js` er skrevet for Karmøy.
-      **Turforslag, gjort for Haugesund og Sveio (v1.0.639):** `regn-turforslag.mjs` tar `--kommune`.
+      **Turforslag, gjort for Haugesund og Sveio (v1.0.653):** `regn-turforslag.mjs` tar `--kommune`.
       Haugesund har «Haugesund på langs» (originalen og den lange) og Kyststien Killingøy–Kvalen, og
       Sveio har Nipastien fra Stølen til Haukås, alle fra DNT Haugesund Turistforening. Etne har bare
       lenke til foreningens flerdagersturer (Gullruta, Etnefjellene på en helg): de går over

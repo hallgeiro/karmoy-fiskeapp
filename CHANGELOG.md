@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.639):
+- **2026.12.22** (v1.0.653):
   **Turforslag i Haugesund.** Turlista i Haugesund har fått tre turforslag fra Haugesund
   Turistforening (DNT): «Haugesund på langs – originalen» fra Skokland over toppene i Byheiene til
   Skjenarefjellet, «den lange» fra Toskatjørn over Stora Trongjo, Steinsfjellet, Stakk og Jøtnafjell
