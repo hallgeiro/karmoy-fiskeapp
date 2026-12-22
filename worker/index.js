@@ -13,6 +13,8 @@
  *   GET  /api/naa          – fangstrapporter siste 7 dager og varsler som gjelder nå
  *   POST /api/retting      – meld feil eller mangel ved et vann eller en sjøplass (eieren godkjenner)
  *   GET  /api/rettinger    – godkjente rettinger per sted
+ *   POST /api/plasstips    – tips om en sjøfiskeplass som mangler: navn, tekst og punkt i kartet (eieren godkjenner)
+ *   GET  /api/plasstips    – godkjente tips om fiskeplasser
  *   POST /api/toppliste    – bli med på felles toppliste: kallenavn og antall topper (eieren godkjenner kallenavnet)
  *   GET  /api/toppliste    – topplisten: godkjente kallenavn og antall topper
  *   POST /api/telling      – tell en bruk (appen åpnet, vann, sjøplass, tur, 3D) eller en feil i appen, uten å spore personer
@@ -37,16 +39,16 @@ import { svarFlis } from "./fliser.js";
 import { svarOverføring } from "./overforing.js";
 import { oppgraderSkjema } from "./skjema.js";
 import { svarVær } from "./vaer.js";
-import { SERVER_TUR_OMRÅDE } from "../public/kommuner.js";
+import { KOMMUNER, SERVER_TUR_OMRÅDE } from "../public/kommuner.js";
 import { LOVLIGE_ARTER, RETTINGSFELT, VARSELTYPER } from "../public/lister.js";
 
 // ---------- Grenser ----------
 
 /**
  * Ferskvann har Kartverket-id «s123» eller kommunens «k3-almannamyr» (seed.sql), sjøfiskeplassene
- * «sjo-12» (sjofiske.json).
+ * «sjo-12» (sjofiske.json), og plasser brukerne har tipset om, «tips-7» (tabellen plasstips).
  */
-const STED_ID = /^(s\d{1,10}|sjo-\d{1,3}|k\d{1,3}-[a-z0-9æøå-]{1,40})$/;
+const STED_ID = /^(s\d{1,10}|sjo-\d{1,3}|tips-\d{1,9}|k\d{1,3}-[a-z0-9æøå-]{1,40})$/;
 /** Turer må ligge innenfor dette, [[vest, sør], [øst, nord]] (public/kommuner.js). */
 const OMRÅDE = SERVER_TUR_OMRÅDE;
 const MAKS_NAVN = 60;
@@ -55,7 +57,7 @@ const MAKS_LINJEPUNKTER = 8000;
 const MAKS_KM = 100;
 const MAKS_KROPP_BYTE = 400_000;
 /** Meldinger per IP-adresse per døgn. */
-const FARTSGRENSE = { art: 30, tur: 5, varsel: 10, retting: 5, telling: 300, toppliste: 30, overforing: 5, feilnokkel: 20 };
+const FARTSGRENSE = { art: 30, tur: 5, varsel: 10, retting: 5, plasstips: 5, telling: 300, toppliste: 30, overforing: 5, feilnokkel: 20 };
 /** Hva som telles (eieren 2026-12-21: statistikk uten å spore personer). */
 export const TELLETYPER = ["start", "vann", "sjo", "tur", "3d", "feil"];
 /** For «feil» er id-en navnet på fila feilen kom fra (public/feilfanger.js), eller tom. */
@@ -64,6 +66,9 @@ const FEILKILDE = /^[a-z0-9-]{0,40}$/;
 const TELLING_DAGER = 400;
 const STATISTIKK_DAGER = 30;
 const MAKS_RETTING = 500;
+const MAKS_TIPSTEKST = 500;
+/** Et tips nærmere enn dette (grader, om lag 30 m) et tips med samme navn som venter eller er godkjent, er det samme tipset. */
+const SAMME_PLASS_GRADER = 0.0003;
 /** Fangstrapportene viser så mange dager tilbake. */
 const RAPPORT_DAGER = 7;
 /** Mellomlagring for /api/naa (sekunder): ferske varsler betyr mer enn få kall. */
@@ -148,6 +153,26 @@ export function sjekkRetting(kropp) {
 	const felt = String(kropp?.felt ?? "");
 	if (!Object.hasOwn(RETTINGSFELT, felt)) throw new Ugyldig("Ukjent felt.");
 	return { sted, stedsnavn, felt, tekst: renTekst(kropp?.tekst, MAKS_RETTING) };
+}
+
+/**
+ * Sjekker et tips om en fiskeplass: kommunen appen var stilt på, navnet på stedet, en kort tekst og
+ * punktet brukeren trykket på i kartet (ikke brukerens egen posisjon). Fritekst er lov, fordi eieren
+ * leser og godkjenner hvert tips før det vises.
+ * @returns {{ kommune: string, navn: string, tekst: string, lat: number, lng: number }}
+ */
+export function sjekkPlasstips(kropp) {
+	const kommune = String(kropp?.kommune ?? "");
+	if (!KOMMUNER.some((k) => k.id === kommune)) throw new Ugyldig("Ukjent kommune.");
+	const lat = Number(kropp?.lat);
+	const lng = Number(kropp?.lng);
+	if (kropp?.lat == null || kropp?.lng == null || !iOmrådet(lng, lat)) throw new Ugyldig("Plassen er utenfor området appen dekker.");
+	return { kommune, ...sjekkTipstekst(kropp), lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 };
+}
+
+/** Navnet og teksten i et tips, også når eieren retter dem før godkjenning. */
+function sjekkTipstekst(kropp) {
+	return { navn: renTekst(kropp?.navn, MAKS_NAVN), tekst: renTekst(kropp?.tekst, MAKS_TIPSTEKST) };
 }
 
 /** Sjekker en telling: fast type, og for vann, sjøplasser, turer og feil en id av kjent form. */
@@ -277,11 +302,11 @@ async function innenforFartsgrense(db, request, env, type, nå) {
 	return (rad.results?.[0]?.antall ?? 1) <= FARTSGRENSE[type];
 }
 
-/** Hvor mye som venter på eieren: nye arter, turer, rettinger og kallenavn til sammen. */
+/** Hvor mye som venter på eieren: nye arter, turer, rettinger, kallenavn og tips om fiskeplasser til sammen. */
 async function antallVenter(db) {
 	const rad = await db
 		.prepare(
-			"SELECT (SELECT COUNT(*) FROM stedsarter WHERE status = 'venter') + (SELECT COUNT(*) FROM turer WHERE status = 'venter') + (SELECT COUNT(*) FROM rettinger WHERE status = 'venter') + (SELECT COUNT(*) FROM toppliste WHERE status = 'venter') AS n",
+			"SELECT (SELECT COUNT(*) FROM stedsarter WHERE status = 'venter') + (SELECT COUNT(*) FROM turer WHERE status = 'venter') + (SELECT COUNT(*) FROM rettinger WHERE status = 'venter') + (SELECT COUNT(*) FROM toppliste WHERE status = 'venter') + (SELECT COUNT(*) FROM plasstips WHERE status = 'venter') AS n",
 		)
 		.first();
 	return rad?.n ?? 0;
@@ -382,6 +407,39 @@ async function godkjenteRettinger(_request, env) {
 	const steder = {};
 	for (const r of results) (steder[r.sted] ??= []).push({ id: r.id, felt: r.felt, tekst: r.tekst, dato: (r.vurdert ?? "").slice(0, 10) });
 	return svar({ steder }, 200, { "Cache-Control": `public, max-age=${MELLOMLAGRING_S}` });
+}
+
+// ---------- Tips om fiskeplasser ----------
+
+/**
+ * Tar imot et tips om en sjøfiskeplass som ikke står i appen. Det vises ikke for andre før eieren har
+ * godkjent det. Fra eieren (riktig nøkkel) godkjennes det med en gang, som for turer. Samme navn på
+ * samme sted to ganger blir ett tips.
+ */
+async function meldPlasstips(request, env, nå) {
+	const t = sjekkPlasstips(await lesKropp(request));
+	const db = env.DB;
+	const eier = await erEier(request, env);
+	if (!eier && !(await innenforFartsgrense(db, request, env, "plasstips", nå))) return feil("For mange tips i dag. Prøv igjen i morgen.", 429);
+	const fins = await db
+		.prepare("SELECT id, status FROM plasstips WHERE navn = ? COLLATE NOCASE AND status <> 'avvist' AND ABS(lat - ?) < ? AND ABS(lng - ?) < ?")
+		.bind(t.navn, t.lat, SAMME_PLASS_GRADER, t.lng, SAMME_PLASS_GRADER * 2)
+		.first();
+	if (fins) return svar({ ok: true, id: fins.id, status: fins.status });
+	if (!eier && (await forMyeVenter(db))) return feil("Mange meldinger venter på godkjenning. Prøv igjen senere.", 503);
+	const status = eier ? "godkjent" : "venter";
+	const rad = await db
+		.prepare("INSERT INTO plasstips (kommune, navn, tekst, lat, lng, status, vurdert) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id")
+		.bind(t.kommune, t.navn, t.tekst, t.lat, t.lng, status, eier ? nå.toISOString() : null)
+		.first();
+	return svar({ ok: true, id: rad.id, status }, 201);
+}
+
+const tipsFraRad = (r) => ({ id: r.id, kommune: r.kommune, navn: r.navn, tekst: r.tekst, lat: r.lat, lng: r.lng, dato: (r.vurdert ?? r.mottatt).slice(0, 10) });
+
+async function godkjentePlasstips(_request, env) {
+	const { results } = await env.DB.prepare("SELECT id, kommune, navn, tekst, lat, lng, mottatt, vurdert FROM plasstips WHERE status = 'godkjent' ORDER BY id").all();
+	return svar({ tips: results.map(tipsFraRad) }, 200, { "Cache-Control": `public, max-age=${MELLOMLAGRING_S}` });
 }
 
 // ---------- Felles toppliste ----------
@@ -520,7 +578,7 @@ async function erEier(request, env) {
 
 async function venter(_request, env) {
 	const db = env.DB;
-	const [arter, turer, vurderte, rapporter, varsler, rettinger, kallenavn] = await db.batch([
+	const [arter, turer, vurderte, rapporter, varsler, rettinger, kallenavn, plasstips] = await db.batch([
 		db.prepare(
 			`SELECT s.sted, s.art, s.stedsnavn, COUNT(m.id) AS antall, MIN(m.dag) AS forst, MAX(m.dag) AS sist
 			 FROM stedsarter s LEFT JOIN artsmeldinger m ON m.sted = s.sted AND m.art = s.art
@@ -533,6 +591,7 @@ async function venter(_request, env) {
 			 UNION ALL SELECT 'retting', CAST(r.id AS TEXT), r.felt || ' – ' || COALESCE(n.navn, r.sted) || ': ' || r.tekst, r.status, r.vurdert
 			   FROM rettinger r LEFT JOIN steder n ON n.sted = r.sted WHERE r.status <> 'venter'
 			 UNION ALL SELECT 'kallenavn', CAST(id AS TEXT), navn || ' (' || antall || ' topper)', status, vurdert FROM toppliste WHERE status <> 'venter'
+			 UNION ALL SELECT 'plasstips', CAST(id AS TEXT), navn || ' (' || kommune || '): ' || tekst, status, vurdert FROM plasstips WHERE status <> 'venter'
 			 ORDER BY vurdert DESC LIMIT 50`,
 		),
 		db.prepare(
@@ -548,6 +607,7 @@ async function venter(_request, env) {
 			 LEFT JOIN steder n ON n.sted = r.sted WHERE r.status = 'venter' ORDER BY r.mottatt`,
 		),
 		db.prepare("SELECT id, navn, antall, oppdatert FROM toppliste WHERE status = 'venter' ORDER BY oppdatert"),
+		db.prepare("SELECT id, kommune, navn, tekst, lat, lng, mottatt, vurdert FROM plasstips WHERE status = 'venter' ORDER BY mottatt"),
 	]);
 	return svar({
 		arter: arter.results,
@@ -557,12 +617,15 @@ async function venter(_request, env) {
 		varsler: varsler.results.map((v) => ({ ...v, navn: VARSELTYPER[v.type]?.navn ?? v.type })),
 		rettinger: rettinger.results,
 		kallenavn: kallenavn.results,
+		plasstips: plasstips.results.map(tipsFraRad),
 	});
 }
 
 /**
  * { type: 'art', sted, art, status } eller { type: 'tur', id, status }; status 'godkjent' | 'avvist' |
  * 'venter'. { type: 'melding' | 'varsel', id, status: 'slett' } sletter en fangstrapport eller et varsel.
+ * { type: 'plasstips', id, status, navn?, tekst? }: eieren kan rette navnet og teksten i samme slengen
+ * (ta bort et navn eller telefonnummer) før tipset vises.
  */
 async function vurder(request, env) {
 	const k = await lesKropp(request);
@@ -578,7 +641,12 @@ async function vurder(request, env) {
 	if (k.type === "art") resultat = await db.prepare("UPDATE stedsarter SET status = ?, vurdert = ? WHERE sted = ? AND art = ?").bind(k.status, vurdert, String(k.sted), String(k.art)).run();
 	else if (k.type === "retting") resultat = await db.prepare("UPDATE rettinger SET status = ?, vurdert = ? WHERE id = ?").bind(k.status, vurdert, Number(k.id)).run();
 	else if (k.type === "kallenavn") resultat = await db.prepare("UPDATE toppliste SET status = ?, vurdert = ? WHERE id = ?").bind(k.status, vurdert, Number(k.id)).run();
-	else if (k.type === "tur") resultat = await db.prepare("UPDATE turer SET status = ?, vurdert = ? WHERE id = ?").bind(k.status, vurdert, Number(k.id)).run();
+	else if (k.type === "plasstips") {
+		const rettet = k.navn === undefined && k.tekst === undefined ? null : sjekkTipstekst(k);
+		resultat = rettet
+			? await db.prepare("UPDATE plasstips SET status = ?, vurdert = ?, navn = ?, tekst = ? WHERE id = ?").bind(k.status, vurdert, rettet.navn, rettet.tekst, Number(k.id)).run()
+			: await db.prepare("UPDATE plasstips SET status = ?, vurdert = ? WHERE id = ?").bind(k.status, vurdert, Number(k.id)).run();
+	} else if (k.type === "tur") resultat = await db.prepare("UPDATE turer SET status = ?, vurdert = ? WHERE id = ?").bind(k.status, vurdert, Number(k.id)).run();
 	else throw new Ugyldig("Ukjent type.");
 	if (!resultat.meta?.changes) return feil("Fant den ikke.", 404);
 	return svar({ ok: true });
@@ -594,6 +662,8 @@ const RUTER = {
 	"POST /api/varsel": meldVarsel,
 	"GET /api/naa": nå,
 	"POST /api/retting": meldRetting,
+	"POST /api/plasstips": meldPlasstips,
+	"GET /api/plasstips": godkjentePlasstips,
 	"POST /api/telling": tell,
 	"POST /api/toppliste": meldToppliste,
 	"GET /api/toppliste": toppliste,

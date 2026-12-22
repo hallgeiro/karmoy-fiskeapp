@@ -78,6 +78,12 @@ er fortsatt bare Workeren (`worker/`), D1, R2 og mellomlagringen av kartbilder.
 
 Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 
+- [ ] **Tips om fiskeplasser fra brukerne (v1.0.623):** tipsene kommer på
+      [godkjenningssiden](https://turogfisk.no/godkjenn.html) under «Tips om fiskeplasser som venter», og
+      telles med på knappen i kartet. Ikke prøvd på telefon, og ikke mot den publiserte serveren (bare
+      lokalt med `wrangler dev`). Gjelder bare sjøfiske, og ikke Utsira (ingen sjøfiske i appen der).
+      Tipsene er ikke med i søket, og id-ene vises uten navn i eierens statistikk. Brukeren får ikke
+      beskjed når et tips er godkjent eller avvist.
 - [ ] **Lagring i EU for «Flytt til ny telefon»:** eieren lager R2-bøtta
       `karmoy-fiskeapp-overforing-eu` med EU-jurisdiksjon i Cloudflare-dashbordet, så bytter Claude
       bindingen. [Plan](overforing-eu.md).

@@ -48,11 +48,12 @@ function tilleggRad(klasse, data, på, pin, navn, info) {
  * Lista i fiskepanelet: valget «Ferskvannsfiske» med statusradene under (antall vann per rad-id i
  * `antall`; `skjulte` er radene som er skjult i kartet), valget «Sjøfiske fra land» og, i kommunene som har
  * det, valget «Friluftsområder». `sjøFraKart` er sann når sjøplassene er fra kommunens eget fiskekart (Karmøy);
- * ellers er de satt sammen fra kilder som nevner fiske, og raden sier det.
+ * ellers er de satt sammen fra kilder som nevner fiske, og raden sier det. Når sjøfiske er på, står
+ * tipsene fra brukerne (`antallSjøTips`, lilla) på en egen linje, og under den knappen for å sende et tips.
  * Statusradene vises bare når ferskvannsfiske er på (eieren 2026-12-21: «fiskekorten kan være valg
  * under ferskvannsfiske»).
  */
-export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, antallFersk = 0, visSjø, antallSjø, harSjø = true, sjøFraKart = true, harFriluft = false, visFriluft = false, antallFriluft = 0 }) {
+export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, antallFersk = 0, visSjø, antallSjø, antallSjøTips = 0, harSjø = true, sjøFraKart = true, harFriluft = false, visFriluft = false, antallFriluft = 0 }) {
 	const status = rader
 		.map(
 			(r) => `<li class="legend-under"><button type="button" data-filter="${r.id}" aria-pressed="${!skjulte.has(r.id)}">
@@ -66,6 +67,10 @@ export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, an
 		tilleggRad("legend-fersk", "data-fersk", visFersk, "pin-fersk", "Ferskvannsfiske", `Vann og tjern${antallFersk ? ` (${antallFersk})` : ""}`) +
 		under +
 		(harSjø ? tilleggRad("legend-sjo", "data-sjo", visSjø, "pin-sjo", "Sjøfiske fra land", `${sjøFraKart ? "Kommunens sjøfiskeplasser" : "Plasser der en kilde nevner fiske"}${antallSjø ? ` (${antallSjø})` : ""}`) : "") +
+		(harSjø && visSjø && antallSjøTips
+			? `<li class="legend-under legend-tips"><span class="pin pin-sjo pin-sjo-tips"></span><span>Tips fra brukere<small>Godkjent av appens eier, ikke kontrollert mot en kilde (${antallSjøTips})</small></span></li>`
+			: "") +
+		(harSjø && visSjø ? `<li class="legend-under legend-tips-knapp"><button type="button" class="lenke-knapp" data-tips-plass>Tips om en fiskeplass som mangler …</button></li>` : "") +
 		(harFriluft ? tilleggRad("legend-friluft", "data-friluft", visFriluft, "pin-friluft", "Friluftsområder", `Offentlige områder fra Friluftsrådet Vest${antallFriluft ? ` (${antallFriluft})` : ""}, ikke en liste over fiskeplasser`) : "")
 	);
 }

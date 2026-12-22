@@ -153,6 +153,76 @@ describe("rettinger", () => {
 	});
 });
 
+describe("tips om fiskeplasser", () => {
+	const TIPS = { kommune: "tysvaer", navn: "Kaien i Hervik", tekst: "Dypt rett utenfor kaien.\nRing Ola <b>", lat: 59.3312345, lng: 5.6198765 };
+	const venter = async (env) => (await (await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).json()).plasstips;
+	const godkjente = async (env) => (await (await kall(env, "GET", "/api/plasstips")).json()).tips;
+
+	it("vises først når eieren har godkjent det, uten HTML og med avrundet posisjon", async () => {
+		const env = lagEnv();
+		const svar = await kall(env, "POST", "/api/plasstips", TIPS);
+		expect(svar.status).toBe(201);
+		expect((await svar.json()).status).toBe("venter");
+		expect(await godkjente(env)).toEqual([]);
+		const [t] = await venter(env);
+		expect(t).toMatchObject({ kommune: "tysvaer", navn: "Kaien i Hervik", tekst: "Dypt rett utenfor kaien. Ring Ola b", lat: 59.33123, lng: 5.61988 });
+		expect((await kall(env, "POST", "/api/admin/vurder", { type: "plasstips", id: t.id, status: "godkjent" })).status).toBe(401);
+		expect((await kall(env, "POST", "/api/admin/vurder", { type: "plasstips", id: t.id, status: "godkjent" }, { nøkkel: NØKKEL })).status).toBe(200);
+		expect(await godkjente(env)).toMatchObject([{ id: t.id, kommune: "tysvaer", navn: "Kaien i Hervik", dato: "2026-12-22" }]);
+		// «Skjul igjen» tar det bort for alle
+		await kall(env, "POST", "/api/admin/vurder", { type: "plasstips", id: t.id, status: "venter" }, { nøkkel: NØKKEL });
+		expect(await godkjente(env)).toEqual([]);
+	});
+
+	it("eieren kan rette navnet og teksten før godkjenning, og avviste tips vises ikke", async () => {
+		const env = lagEnv();
+		await kall(env, "POST", "/api/plasstips", TIPS);
+		await kall(env, "POST", "/api/plasstips", { ...TIPS, navn: "Tull", lat: 59.4 });
+		const [a, b] = await venter(env);
+		await kall(env, "POST", "/api/admin/vurder", { type: "plasstips", id: a.id, status: "godkjent", navn: "Hervik kai", tekst: "Dypt rett utenfor kaien." }, { nøkkel: NØKKEL });
+		await kall(env, "POST", "/api/admin/vurder", { type: "plasstips", id: b.id, status: "avvist" }, { nøkkel: NØKKEL });
+		expect(await godkjente(env)).toMatchObject([{ navn: "Hervik kai", tekst: "Dypt rett utenfor kaien." }]);
+		expect((await kall(env, "POST", "/api/admin/vurder", { type: "plasstips", id: a.id, status: "godkjent", navn: "", tekst: "x" }, { nøkkel: NØKKEL })).status).toBe(400);
+	});
+
+	it("samme tips to ganger blir ett, og tips fra eieren vises med en gang", async () => {
+		const env = lagEnv();
+		await kall(env, "POST", "/api/plasstips", TIPS);
+		expect((await kall(env, "POST", "/api/plasstips", { ...TIPS, navn: "kaien i hervik", lat: 59.3313 })).status).toBe(200);
+		expect(await venter(env)).toHaveLength(1);
+		const fraEier = await kall(env, "POST", "/api/plasstips", { ...TIPS, navn: "Svaberget", lat: 59.34 }, { nøkkel: NØKKEL });
+		expect((await fraEier.json()).status).toBe("godkjent");
+		expect(await godkjente(env)).toMatchObject([{ navn: "Svaberget" }]);
+	});
+
+	it("avviser ukjent kommune, punkt utenfor området, manglende og for lang tekst", async () => {
+		const env = lagEnv();
+		const status = async (endring) => (await kall(env, "POST", "/api/plasstips", { ...TIPS, ...endring })).status;
+		expect(await status({ kommune: "oslo" })).toBe(400);
+		expect(await status({ lat: 59.91, lng: 10.75 })).toBe(400);
+		expect(await status({ lat: null })).toBe(400);
+		expect(await status({ navn: " " })).toBe(400);
+		expect(await status({ tekst: "x".repeat(501) })).toBe(400);
+		expect(await status({ navn: "x".repeat(61) })).toBe(400);
+		expect(await venter(env)).toEqual([]);
+	});
+
+	it("har fartsgrense per IP-adresse, lagrer ikke IP-en og teller med i det som venter", async () => {
+		const env = lagEnv();
+		const statuser = [];
+		for (let i = 0; i < 6; i++) statuser.push((await kall(env, "POST", "/api/plasstips", { ...TIPS, navn: `Plass ${i}` })).status);
+		expect(statuser).toEqual([201, 201, 201, 201, 201, 429]);
+		expect(await (await kall(env, "GET", "/api/admin/venter-antall", undefined, { nøkkel: NØKKEL })).json()).toEqual({ antall: 5, maks: 300 });
+		expect(JSON.stringify(env.DB.sql.prepare("SELECT * FROM plasstips").all())).not.toContain("1.2.3.4");
+		expect(Object.keys(env.DB.sql.prepare("SELECT * FROM plasstips").get()).sort()).toEqual(["id", "kommune", "lat", "lng", "mottatt", "navn", "status", "tekst", "vurdert"]);
+	});
+
+	it("arter og varsler kan meldes på en godkjent tipsplass", async () => {
+		const env = lagEnv();
+		expect((await kall(env, "POST", "/api/art", { ...SEI, sted: "tips-7", stedsnavn: "Kaien i Hervik" })).status).toBe(201);
+	});
+});
+
 describe("statistikk", () => {
 	it("teller bruk per dag uten å lagre hvem, og bare eieren ser den", async () => {
 		const env = lagEnv();

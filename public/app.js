@@ -5,7 +5,7 @@ import { hindreSidezoom } from "/sidezoom.js";
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
-import { FRILUFT_SIDE, KART_STARTUTSNITT, KOMMUNE_NAVN, SJØFISKE, SONER, TEKST } from "/kommune.js";
+import { FRILUFT_SIDE, KART_STARTUTSNITT, KOMMUNE_ID, KOMMUNE_NAVN, SJØFISKE, SONER, TEKST } from "/kommune.js";
 import { DATAFILER, kobleKommunevalg, settKommunetekster } from "/kommunevalg.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
@@ -17,6 +17,7 @@ import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
 import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { FRILUFT_NØKKEL, friluftHtml, lastFriluft } from "/friluft.js";
+import { antallTips, lagPlasstips } from "/plasstips.js";
 import { fellesNåHtml, hentNå, hentVenterAntall, meldRetting, meldVarsel, rettingerHtml, startDeling, tell, venterTekst } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { kobleFlytting } from "/flytt.js";
@@ -232,7 +233,7 @@ function initMap() {
 	});
 
 	// Mens du velger startsted for veien, er et trykk i kartet startstedet (ellers lukkes paneler)
-	map.on("click", (e) => vei.trykk(e.latlng) || egentur.trykk(e.latlng) || lukkAlt());
+	map.on("click", (e) => plasstips.trykk(e.latlng) || vei.trykk(e.latlng) || egentur.trykk(e.latlng) || lukkAlt());
 	return map;
 }
 /** Kartet lages med en gang fila lastes, så delene under (toppene, turene) kan få det med seg. */
@@ -402,7 +403,7 @@ function visTegnforklaring(vann) {
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
 	// «Ukjent fiskerett» vises ikke i en kommune der alle vann har status fra kommunen
 	const rader = statusRader(egne.size > 0, { harFritt: antall.fritt > 0, harUsikkert: antall.usikkert > 0, harUkjent: antall.ukjent > 0 || !antall.fritt });
-	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length, harSjø: SJØFISKE, sjøFraKart: !TEKST.sjøregler, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length });
+	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length - antallTips(sjøPlasser), antallSjøTips: antallTips(sjøPlasser), harSjø: SJØFISKE, sjøFraKart: !TEKST.sjøregler, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length });
 	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
 	const ferskArter = visFersk ? artTelling(vann) : [];
@@ -423,6 +424,7 @@ function visTegnforklaring(vann) {
 
 $("#legend").addEventListener("click", (e) => {
 	if (e.target.closest("[data-sjo]")) return veksleSjø();
+	if (e.target.closest("[data-tips-plass]")) return plasstips.start();
 	if (e.target.closest("[data-friluft]")) return veksleFriluft();
 	if (e.target.closest("[data-fersk]")) {
 		settVisFersk(!visFersk);
@@ -589,6 +591,8 @@ const turkart = lagTurkart({
 
 // ---------- Sjøfiske fra land (valg i tegnforklaringen, se sjofiske.js) ----------
 const SJØ_NØKKEL = "vis-sjofiske";
+/** Tipsene tegnes over sjøplassene med kilde (z −500), men under vannene. */
+const TIPS_Z = -400;
 let visSjø = false;
 try {
 	// Valget huskes på tvers av kommunene, men gjelder bare der kommunen har sjøfiskeplasser
@@ -601,6 +605,26 @@ let sjøLag = null;
 /** Markøren for hver sjøplass, så artsfilteret kan skjule og vise dem. */
 let sjøMarkører = [];
 const SJØ_IKON = () => L.divIcon({ className: "vann-marker sjo-marker", html: '<span class="pin pin-sjo"></span>', iconSize: [20, 20], iconAnchor: [10, 10] });
+
+/** Merket for en plass en bruker har tipset om (plasstips.js): lilla, så det skilles fra plassene med kilde. */
+const TIPS_IKON = () => L.divIcon({ className: "vann-marker sjo-marker sjo-tips", html: '<span class="pin pin-sjo pin-sjo-tips"></span>', iconSize: [20, 20], iconAnchor: [10, 10] });
+
+/**
+ * «Tips om en fiskeplass» i fiskepanelet: brukeren trykker i kartet der plassen er og fyller ut et
+ * kort skjema. Tipset vises først når eieren har godkjent det.
+ */
+const plasstips = lagPlasstips({
+	kommune: KOMMUNE_ID,
+	boks: $("#tips-boks"),
+	dialog: $("#skjema"),
+	innhold: $("#skjema-innhold"),
+	toast,
+	førValg: () => lukkAlt(),
+	merk: ({ lat, lng }) => {
+		const merke = L.marker([lat, lng], { icon: TIPS_IKON(), interactive: false, keyboard: false }).addTo(map);
+		return () => merke.remove();
+	},
+});
 
 /** Viser eller skjuler sjøfiskeplassene i kartet etter `visSjø`. */
 async function tegnSjø() {
@@ -618,6 +642,7 @@ async function tegnSjø() {
 			åpneSjø(p);
 		}),
 	}));
+	for (const m of sjøMarkører) if (m.plass.tips) m.marker.setIcon(TIPS_IKON()).setZIndexOffset(TIPS_Z);
 	// Artsfilteret gjelder også her; visTegnforklaring kjøres etterpå og oppdaterer teksten
 	sjøLag = L.layerGroup(sjøMarkører.filter(({ plass }) => erSjøSynlig(plass)).map(({ marker }) => marker)).addTo(map);
 }
@@ -1159,7 +1184,7 @@ async function init() {
 	visTegnforklaring(vann);
 	const m = location.hash.match(/^#vann-([a-z0-9-]+)$/);
 	if (m && lag.has(m[1])) åpneVann(lag.get(m[1]).vann);
-	const sjø = location.hash.match(/^#(sjo-\d+)$/);
+	const sjø = location.hash.match(/^#((?:sjo|tips)-\d+)$/);
 	if (sjø) {
 		const p = (await lastSjøplasser()).find((x) => x.id === sjø[1]);
 		if (p) åpneSjø(p);

@@ -19,6 +19,7 @@
 		.knapper { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 		.knapper button { flex: 1 1 120px; }
 		.turkart { height: 220px; border-radius: 8px; margin-top: 8px; }
+		.kort .felt { margin: 8px 0; }
 		[hidden] { display: none !important; }
 		main button:not(.lenkeknapp) { padding: 11px 14px; border-radius: 12px; border: 0; background: var(--status-fiskekort); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 		main button.sekundær { background: transparent; color: var(--danger); border: 1px solid var(--border); }
@@ -40,7 +41,7 @@
 	<main>
 		<p><a href="/">← Til kartet</a></p>
 		<h1>Godkjenn innmeldinger</h1>
-		<p class="muted">Arter og turer brukerne har meldt inn. Ingenting vises for andre før du godkjenner det her.
+		<p class="muted">Arter, turer og tips om fiskeplasser brukerne har meldt inn. Ingenting vises for andre før du godkjenner det her.
 			En art godkjennes for stedet én gang; senere meldinger av samme art der teller bare med.</p>
 
 		<form id="innlogging" class="innlogging" hidden>
@@ -57,6 +58,9 @@
 			<h2>Rettinger som venter</h2>
 			<p class="muted">Fritekst fra brukerne om feil eller mangler. Godkjente vises merket «Rettet av brukere» ved siden av kommunens tekst; ta dem gjerne inn i vanndataene etterpå.</p>
 			<div id="rettinger"></div>
+			<h2>Tips om fiskeplasser som venter</h2>
+			<p class="muted">Sjøfiskeplasser brukerne mener mangler. Bare navnet, teksten og punktet i kartet er sendt. Rett navnet og teksten om du vil (ta bort navn og telefonnummer til personer) før du godkjenner. Godkjente vises som lilla merker, merket «Tips fra en bruker».</p>
+			<div id="plasstips"></div>
 			<h2>Kallenavn som venter</h2>
 			<p class="muted">Kallenavn til felles toppliste. Bare kallenavn og antall topper er sendt. Avvis navn som ser ut som fullt navn eller er upassende.</p>
 			<div id="kallenavn"></div>

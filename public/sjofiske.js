@@ -8,8 +8,9 @@
 
 import { artSvg } from "./arter.js";
 import { MELDT_KILDE, meldteArter, meldtMerke, sammeArt } from "./deling.js";
-import { esc } from "./felles.js";
-import { DATA_MAPPE, KILDER, SJØFISKE, TEKST } from "./kommune.js";
+import { esc, visDato } from "./felles.js";
+import { DATA_MAPPE, KILDER, KOMMUNE_ID, SJØFISKE, TEKST } from "./kommune.js";
+import { hentPlasstips, tipsMerkeHtml } from "./plasstips.js";
 
 // ---------- Kilder ----------
 export const SJØ_KILDER = {
@@ -45,12 +46,14 @@ export function underMinstemål(art, lengdeCm) {
 // ---------- Data ----------
 let lastet = null;
 
-/** Sjøfiskeplassene: [{ id, nr, navn, adkomst, annet, lat, lng, sjø: true }]. Tom liste uten nett. */
+/**
+ * Sjøfiskeplassene: [{ id, nr, navn, adkomst, annet, lat, lng, sjø: true }], og etter dem plassene
+ * brukerne har tipset om og eieren godkjent (`tips: true`, se plasstips.js). Tom liste uten nett.
+ */
 export function lastSjøplasser() {
 	if (!SJØFISKE) return Promise.resolve([]);
-	lastet ??= fetch(DATA_URL)
-		.then((svar) => (svar.ok ? svar.json() : { plasser: [] }))
-		.then((d) => d.plasser.map((p) => ({ ...p, sjø: true })))
+	lastet ??= Promise.all([fetch(DATA_URL).then((svar) => (svar.ok ? svar.json() : { plasser: [] })), hentPlasstips(KOMMUNE_ID)])
+		.then(([d, tips]) => [...d.plasser, ...tips].map((p) => ({ ...p, sjø: true })))
 		.catch(() => {
 			lastet = null;
 			return [];
@@ -121,7 +124,7 @@ export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
 	if (!kjente.length && !dine.length) return "";
 	const tittel = kommunens.length ? "Fisk som nevnes her" : fellesMeldte.length ? "Fisk som er fått her" : "Fisk du har fått her";
 	const kilde = [
-		kommunens.length ? (p.kilde ? "Fra det kilden sier om plassen." : "Fra kommunens tekst om plassen.") : "",
+		kommunens.length ? (p.tips ? "Fra tipset om plassen." : p.kilde ? "Fra det kilden sier om plassen." : "Fra kommunens tekst om plassen.") : "",
 		fellesMeldte.length ? MELDT_KILDE : "",
 		dine.length ? "«Din fangst» er fra loggen din." : "",
 	].filter(Boolean).join(" ");
@@ -141,6 +144,7 @@ export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
  * under fiskene («Gode tider i dag»).
  */
 export function sjøInfoHtml(p, { etterArter = "" } = {}) {
+	if (p.tips) return tipsInfoHtml(p, etterArter);
 	const merke = p.kilde ? `≈ Sjøfiskeplass · ${esc(p.kilde)}` : `≈ Sjøfiskeplass nr. ${esc(p.nr)} i kommunens tur- og fiskekart`;
 	const forbehold = p.kilde
 		? `Appens sammendrag av <a href="${esc(p.lenke)}" target="_blank" rel="noopener">${esc(p.kilde)}</a> – kan være utdatert. Posisjonen er fra Kartverkets stedsnavn eller kildens kart og kan ligge et stykke fra der du fisker.`
@@ -154,5 +158,17 @@ export function sjøInfoHtml(p, { etterArter = "" } = {}) {
 			${p.adkomst ? `<dt>Parkering og adkomst</dt><dd>${esc(p.adkomst)}</dd>` : ""}
 		</dl>
 		<p class="muted">${forbehold}</p>
+		<section class="sjo-regler" aria-label="Regler for fiske i sjøen"><h3>Fiske i sjøen</h3>${sjøReglerHtml()}</section>`;
+}
+
+/**
+ * Infoteksten for en plass en bruker har tipset om: merket og advarselen står øverst, og teksten er
+ * brukerens egen (godkjent av eieren), ikke en kildes.
+ */
+function tipsInfoHtml(p, etterArter) {
+	return `${tipsMerkeHtml(p, visDato)}
+		<div data-sjo-arter>${sjøArterHtml(p)}</div>
+		${etterArter}
+		<p class="sjo-annet">${esc(p.annet)}</p>
 		<section class="sjo-regler" aria-label="Regler for fiske i sjøen"><h3>Fiske i sjøen</h3>${sjøReglerHtml()}</section>`;
 }

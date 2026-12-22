@@ -146,7 +146,7 @@
 			<dt>Årstiden for artene</dt>
 			<dd>Gytetid og beste årstid etter <a href="https://snl.no/" target="_blank" rel="noopener">Store norske leksikon</a> og <a href="https://www.njff.no/fiske/fiske-i-ferskvann" target="_blank" rel="noopener">NJFF – fiske i ferskvann</a>; at ål er fredet, etter innlandsfiskeforskriften på <a href="https://lovdata.no/dokument/SF/forskrift/2009-06-26-851" target="_blank" rel="noopener">Lovdata</a>. Ikke spesielt for <span data-kommune-navn></span>.</dd>
 			<dt>Meldt av brukere</dt>
-			<dd>Fangster, arter, turer og varsler om forhold som brukerne selv har valgt å dele. Nye arter og turer er godkjent av appens eier; fangstrapporter og varsler vises med en gang og kan fjernes av eieren. De er ikke kommunens, Kartverkets eller GBIFs data. For fangster sendes bare art, sted og dag; for varsler stedet og hva som er meldt; for turer navnet, punktene og linja; for rettinger stedet og teksten du skriver (godkjennes først); for topplisten kallenavnet du velger (godkjennes først) og antall topper. Lagres i en database hos Cloudflare (D1) uten konto, navn eller IP-adresse. Godkjente arter lagres også på telefonen.
+			<dd>Fangster, arter, turer, tips om fiskeplasser og varsler om forhold som brukerne selv har valgt å dele. Nye arter, turer og tips om fiskeplasser er godkjent av appens eier; fangstrapporter og varsler vises med en gang og kan fjernes av eieren. De er ikke kommunens, Kartverkets eller GBIFs data. For fangster sendes bare art, sted og dag; for varsler stedet og hva som er meldt; for turer navnet, punktene og linja; for rettinger stedet og teksten du skriver (godkjennes først); for tips om fiskeplasser navnet, teksten og punktet du trykker på i kartet, ikke posisjonen din (godkjennes først); for topplisten kallenavnet du velger (godkjennes først) og antall topper. Lagres i en database hos Cloudflare (D1) uten konto, navn eller IP-adresse. Godkjente arter lagres også på telefonen.
 				Appen teller også hvor ofte den startes, hvilke vann, sjøplasser, turer og 3D-visninger som åpnes, og hvor ofte noe går galt i appen (bare hvilken del av appen, ikke hva du gjorde), uten noe som kan knyttes til deg; ingenting telles når nettleseren din ber om å ikke bli sporet. Bare appens eier ser tellingen.</dd>
 			<dt>Regler</dt>
 			<dd><a href="https://www.njff.no/fiske/fiskeregler" target="_blank" rel="noopener">NJFF – fiskeregler</a> og <span data-kommune-navn></span> kommune.</dd>
@@ -189,6 +189,7 @@
 
 	<!-- Veien til vannet: side, samlet tid og gangtid til veien skjules -->
 	<section id="rute-boks" class="rute-boks" aria-label="Veien til vannet" aria-live="polite" hidden></section>
+	<section id="tips-boks" class="rute-boks" aria-label="Tips om en fiskeplass" aria-live="polite" hidden></section>
 	<section id="gatur-boks" class="rute-boks gatur-boks" aria-label="Gåtur" aria-live="polite" hidden></section>
 
 	<!-- Står i HTML-en, så den vises før skriptene er hentet; app.js tar den bort når vannene er tegnet -->

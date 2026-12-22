@@ -89,8 +89,26 @@ const ENDRING_1 = [
 	)`,
 ];
 
+/**
+ * Endring 2: tips om fiskeplasser fra brukerne (eieren 2026-12-22). Bare navnet på stedet, en kort
+ * tekst, punktet i kartet og kommunen lagres; ingenting om hvem som sendte tipset.
+ */
+const ENDRING_2 = [
+	`CREATE TABLE IF NOT EXISTS plasstips (
+		id      INTEGER PRIMARY KEY AUTOINCREMENT,
+		kommune TEXT NOT NULL,
+		navn    TEXT NOT NULL,
+		tekst   TEXT NOT NULL,
+		lat     REAL NOT NULL,
+		lng     REAL NOT NULL,
+		status  TEXT NOT NULL DEFAULT 'venter' CHECK (status IN ('venter', 'godkjent', 'avvist')),
+		mottatt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+		vurdert TEXT
+	)`,
+];
+
 /** Alle endringene i rekkefølge. Nummeret er plassen i lista (første er 1). */
-export const ENDRINGER = [ENDRING_1];
+export const ENDRINGER = [ENDRING_1, ENDRING_2];
 
 // ---------- Oppgradering ----------
 

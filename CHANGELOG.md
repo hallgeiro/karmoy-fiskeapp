@@ -4,6 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.623):
+  **Tips om en fiskeplass som mangler.** Kjenner du en sjøfiskeplass som ikke står i kartet? Slå på
+  «Sjøfiske fra land» under fiskeikonet, velg «Tips om en fiskeplass som mangler» og trykk i kartet der
+  plassen er. Skriv hva stedet heter og litt om plassen, og send. Bare navnet, teksten og punktet du
+  trykket på sendes, ikke hvem du er eller hvor du er. Appens eier leser tipset og godkjenner det før det
+  vises for andre, og kan rette teksten først. Godkjente tips vises som lilla merker blant
+  sjøfiskeplassene, merket «Tips fra en bruker» og «Ikke kontrollert mot en kilde», så de ikke blandes
+  med plassene som har en kilde. De åpnes som andre sjøplasser, med flo og fjære, veien dit og logging
+  av fangst. Tipsene gjelder kommunen du har valgt, og høyst fem tips kan sendes fra samme nett per døgn.
+
 - **2026.12.22** (v1.0.620):
   **Sjøfiske fra land i seks kommuner til.** Under fiskeikonet kan du nå slå på «Sjøfiske fra land» også
   i Vindafjord (17 plasser), Haugesund (3), Tysvær (3), Sveio (2), Bokn (2) og Etne (1). Ingen av

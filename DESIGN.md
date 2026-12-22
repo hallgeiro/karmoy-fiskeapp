@@ -34,7 +34,7 @@ Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](pla
 
 | Prinsipp | Hva det betyr i praksis |
 |---|---|
-| **Alt kjører i nettleseren** | Kart, vanndata og loggen er i nettleseren. Serverdelen (`worker/index.js`, siden v1.0.306) tar bare imot det brukeren selv velger å dele: arter og turer, som eieren godkjenner. |
+| **Alt kjører i nettleseren** | Kart, vanndata og loggen er i nettleseren. Serverdelen (`worker/index.js`, siden v1.0.306) tar bare imot det brukeren selv velger å dele: arter, turer og tips om fiskeplasser, som eieren godkjenner. |
 | **Fungerer offline** | Appen, vanndataene, fangstloggen og kartflisene du har sett, ligger lokalt. Viktig ute ved vannene der dekningen er dårlig. |
 | **Brukerens data er brukerens** | Fangster, bilder og erfaringer ligger bare på brukerens enhet. Bare det brukeren krysser av for å dele (art, sted og dag; eller en tur) sendes. Backup er en zip-fil brukeren selv laster ned. |
 | **Tydelig skille mellom offisielt og eget** | Status fra kommunen (grønn/rød) skilles klart fra brukerens egne merkinger (stiplet grønn), fra ukjent (gul) og fra det andre brukere har meldt (lilla prikket merke «Meldt av brukere», oransje prikket for turer). |
@@ -79,6 +79,7 @@ Nettleser – kartet (index.html)
 ├── arter.js               Fisketegningene (inline SVG) og animasjonene deres
 ├── felles.js, nokler.js   Det kartet og 3D deler (esc, statusnavn, kartområdet); offentlige nøkler (Esri)
 ├── sidezoom.js            Hindrer at hele siden zoomes med to fingre i Safari
+├── plasstips.js           Tips om sjøfiskeplasser fra brukerne: skjemaet, innsendingen og de godkjente tipsene som sjøplasser
 ├── lister.js              Artene som kan logges og deles, varseltypene og rettingsfeltene: ett sted for appen, godkjenningssiden og worker/
 ├── feilfanger.js          Feil ingen kode tok seg av: melding til brukeren og anonym telling (også i 3D)
 ├── db-start.js            Starter db-worker.js med en gang siden lastes (før modulene); db.js tar over
@@ -103,12 +104,12 @@ Nettleser – 3D (3d.html, krever nett)
 └── terreng.js, nattlys.js Rettede høydefliser og nattlys
 
 Cloudflare Worker (worker/index.js, bare /api/* og /fliser/*)
-├── worker/index.js         Alle /api/-adressene: deling, godkjenning, varsler, rettinger, toppliste, telling
+├── worker/index.js         Alle /api/-adressene: deling, godkjenning, varsler, rettinger, tips om fiskeplasser, toppliste, telling
 ├── worker/skjema.js        Tabellene i D1 som nummererte endringer
 ├── worker/vaer.js          Værvarsel og flo og fjære hentet én gang og mellomlagret (/api/vaer, /api/tidevann)
 ├── worker/overforing.js    «Flytt til ny telefon»: kryptert kopi i R2 i høyst 24 timer (/api/overforing)
 ├── worker/fliser.js        Kartbilder mellomlagret i Cloudflare (/fliser/)
-├── D1 karmoy-fiskevann-db  Artsmeldinger, arter per sted, turer, varsler, rettinger, toppliste, telling, fartsgrense (ingen IP lagres)
+├── D1 karmoy-fiskevann-db  Artsmeldinger, arter per sted, turer, varsler, rettinger, tips om fiskeplasser, toppliste, telling, fartsgrense (ingen IP lagres)
 └── R2 karmoy-fiskeapp-overforing  Krypterte kopier til «Flytt til ny telefon»
 
 Byggeverktøy (kjøres av utvikler)
@@ -137,6 +138,7 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 | `GET /api/naa` | Fangstrapporter siste 7 dager per sted og art (ikke avviste arter; appen viser bare kjente eller godkjente arter) og varsler som gjelder. Mellomlagres 60 s. |
 | `POST /api/varsel` | Varsel om forhold: is (7 d), høy vannstand (3 d), stengt sti (3 d), full parkering (1 d), annet hinder (3 d). Faste valg, vises med en gang (eieren 2026-12-21); samme varsel teller opp og forlenges. |
 | `POST /api/retting`, `GET /api/rettinger` | Feil eller mangel ved et sted: felt (navn, arter, adkomst, sone, annet) og fritekst ≤ 500 tegn uten HTML, 5 per IP per døgn. Godkjennes av eieren; vises i boksen «Rettet av brukere» ved siden av kildens tekst. Kopi i `localStorage`. |
+| `POST /api/plasstips`, `GET /api/plasstips` | Tips om en sjøfiskeplass som mangler (eieren 2026-12-22): kommunen appen er stilt på, navn ≤ 60 tegn, fritekst ≤ 500 tegn uten HTML og punktet brukeren trykket på i kartet (avrundet til om lag 1 m, ikke brukerens posisjon), 5 per IP per døgn. Samme navn innen om lag 30 m blir ett tips. Eieren kan rette navnet og teksten før godkjenning; fra eierens enhet godkjennes tipset med en gang. Godkjente tips legges etter kommunens sjøplasser i `lastSjøplasser()` med id `tips-<nr>` og `tips: true` (lilla merke, «Tips fra en bruker»), så flo og fjære, veien, 3D, logging og deling virker som for andre sjøplasser. Kopi i `localStorage` (`fellesPlasstips`). |
 | `POST /api/tur`, `GET /api/turer` | En tur fra «Mine turer»: navn, punktenes navn og posisjon, linja, km. Fra eierens enhet (nøkkelen fra godkjenningssiden ligger i `localStorage`) sendes alle egne turer automatisk og godkjennes med en gang; samme navn og linje blir ikke to turer (eieren 2026-12-21). |
 | `POST /api/toppliste`, `GET /api/toppliste` | Felles toppliste: kallenavn (2–20 tegn, unikt) og antall topper, ikke hvilke. Enheten lager en tilfeldig kode (`localStorage`, `topplisteMeg`); serveren lagrer bare en enveis-hash av den og kjenner raden igjen på den. Nytt eller endret kallenavn godkjennes av eieren (fritekst); nytt antall gjelder med en gang. `fjern: true` sletter raden. 30 per IP per døgn. |
 | `GET /api/vaer`, `GET /api/tidevann?lat=…&lon=…` | Værvarselet (Open-Meteo, ett punkt midt på Karmøy) og flo og fjære (Kartverket, posisjon avrundet til to desimaler, bare Karmøy), hentet av Workeren og lagt i Cloudflares hurtigbuffer i 15 min og 6 timer (`worker/vaer.js`, uten D1). Svarene sendes videre uendret. Appen går rett til kilden når serveren ikke svarer. |
@@ -355,7 +357,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 | Turforslag (turlista) | Kjente turer fra DNT Haugesund Turistforening og eierens liste. Bare navn og stedene i beskrivelsen brukes; stedene slås opp i Kartverkets stedsnavn (SSR), og gangveien regnes av appen (`npm run turforslag:regn` → `public/data/turforslag.json`). Sporene fra UT.no og Komoot kopieres ikke | SSR: CC BY 4.0. Beskrivelsene er korte og skrevet om |
 | Kommunens turkart (gåturen; ikke vist i kartet siden v1.0.297) | Karmøy kommune, WMS `wms.gisline.no/wms-Karmoy`, laget `Turstier` (Norkart GISLINE), samme stier som kommunekart.com. Bilder i EPSG:3857, CORS `*`. Gåturen leser pikslene som sti (`stiFliser` i `gangvei.js`). Ingen navn (GetFeatureInfo svarer tomt) | Eieren 2026-12-18: «Kommunens turkart kan brukes»; vises bare med nett |
 | Veien til vannet (kart og 3D) | Esri ArcGIS routing (`route-api.arcgis.com`), egen nøkkel `ESRI_RUTE_NØKKEL` i `public/nokler.js` (bare Routing, referrer). Startstedet sendes til Esri. Rutevalg: 17 ruter i ett kall per trykk (midten og åtte retninger 600 m og 1,5 km ut), 20 000 ruter gratis i måneden. Gangtiden i terrenget: [DNTs tommelfingerregel](https://www.dnt.no/en/Trips/Tips-and-tricks/articles/calculate-walking-time-on-a-mountain-hike/) 3,5 km/t | Esris vilkår; ruter lagres ikke |
-| Meldt av brukere (arter og turer) | Brukerne selv, godkjent av eieren; lagret i Cloudflare D1 (`worker/index.js`). Ikke kommunens, Kartverkets eller GBIFs data | Brukernes egne bidrag |
+| Meldt av brukere (arter, turer og tips om fiskeplasser) | Brukerne selv, godkjent av eieren; lagret i Cloudflare D1 (`worker/index.js`). Ikke kommunens, Kartverkets eller GBIFs data | Brukernes egne bidrag |
 | Kartbibliotek | [Leaflet](https://leafletjs.com/) 1.9 | BSD-2 |
 | 3D-kart (prototype) | [MapLibre GL JS](https://maplibre.org/) 6.22.0, `public/vendor/maplibre/` | BSD-3 |
 | Database | [SQLite WASM](https://sqlite.org/wasm) 3.54.1 | Apache-2.0 |
@@ -372,7 +374,7 @@ Appen sier det der opplysningene vises.
   Kjør `npm run vann:hent` fra en vanlig maskin for å prøve OpenStreetMap igjen.
 - Arter er bare kjent for vann der fiskekartet eller GBIF har opplysninger (65 av 135 vann).
   GBIF-funn kan være gamle (1970–2025).
-- Det brukerne melder, er bare så godt som eierens godkjenning; arter og turer kan være feil.
+- Det brukerne melder, er bare så godt som eierens godkjenning; arter, turer og tips om fiskeplasser kan være feil. Et tips er ikke kontrollert mot noen kilde, og appen sier det i infoboksen.
 - Fangstloggen ligger bare i nettleseren på én enhet. Varig lagring avgjøres av nettleseren;
   backup er den sikre løsningen.
 - Grunneierlag for Avaldsnes er ikke oppgitt av kommunen.
