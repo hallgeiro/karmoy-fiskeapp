@@ -267,7 +267,7 @@ function lagKart(vann, start) {
 		maxBounds: KARMØY_OMRÅDE,
 		pixelRatio: Math.min(window.devicePixelRatio || 1, MAKS_PIKSELTETTHET),
 		// Forbeholdet sto før nederst i panelet; nå ligger det sammen med kildene bak ⓘ
-		attributionControl: { compact: true, customAttribution: `Krever nett. Høyder er forsterket ×${TERRENG_FORSTERKNING.toLocaleString("nb")} for å synes bedre. Vær: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).` },
+		attributionControl: { compact: true, customAttribution: `Krever nett. Høyder er forsterket ×${TERRENG_FORSTERKNING.toLocaleString("nb")} for å synes bedre. Fargen og bølgene på vannet er lagt på av appen. Vær: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).` },
 	});
 	// MapLibre åpner kildeteksten når kartet lages og lar den stå til kartet røres. Den er lang og
 	// dekket kartet mens det lastet (eieren 2026-12-21), så den lukkes med en gang; ⓘ åpner den.

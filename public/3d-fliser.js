@@ -6,6 +6,7 @@ import { lagFlisminne } from "/flislast.js";
 import { lagNattlysFlis } from "/nattlys.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { FLIS_TIDSFRIST_MS, lagTerrengFlis } from "/terreng.js";
+import { medVannflate } from "/vannflate.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 
 /** Nattlys-flis fra nattlys.js: svak NASA-glød og simulerte lysprikker der det er bebygd. */
@@ -17,7 +18,8 @@ export async function hentNattlys(params) {
 export const flyfotoMinne = lagFlisminne(async (z, x, y) => {
 	const svar = await fetch(ESRI_FLYFOTO_URL.replace("{z}", z).replace("{x}", x).replace("{y}", y), { signal: AbortSignal.timeout(FLIS_TIDSFRIST_MS) });
 	if (!svar.ok) throw new Error(`Flyfoto ${svar.status}`);
-	return svar.arrayBuffer();
+	// Vannet farges før bildet huskes, så bildene «Fly veien» henter på forhånd, er helt ferdige
+	return medVannflate(await svar.arrayBuffer(), z, x, y, KARTVERKET_TOPO_URL);
 }, FLYFOTO_HUSK);
 
 /** Flyfoto fra minnet (hentet på forhånd av «Fly veien») eller fra Esri. Kartet får sin egen kopi. */

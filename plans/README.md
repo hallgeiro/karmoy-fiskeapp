@@ -213,6 +213,9 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
 - [ ] **Karpe i tidslinjen:** silhuetten blir ca. 16 px. Vurder en minstestørrelse.
 - [ ] **Støy i konsollen** fra kartfliser som avbrytes når kartet flyr til et vann.
 - [ ] **3D: små streker i horisonten** fra vann-sirkler langt unna.
+- [ ] **Vannflata i flyfotoet (v1.0.681) er ikke prøvd på en ekte telefon** (farten når kartet flyttes
+      og under «Fly veien»), og fargen er ikke bekreftet av eieren. Bølger som beveger seg er ikke
+      laget: i 3D må hele terrenget tegnes på nytt for hvert bilde. Tas opp hvis eieren ønsker det.
 - **Lyd i 3D:** ikke nå (eieren 2026-12-18). Tas bare opp igjen hvis eieren ber om det.
 
 ## Ferdige planer
