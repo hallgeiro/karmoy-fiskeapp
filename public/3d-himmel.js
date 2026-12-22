@@ -3,6 +3,7 @@
 import { $, lysPunkt, MIN_MS, MINUTTER_PER_DØGN, TIDSSONE, tilstand } from "/3d-felles.js";
 import { gråere, klokke, lysFor, nattlysStyrke, REGN_MIN_MM, regnFlis, skyggeStyrke, solTekst, værIkon, værTekst } from "/3d-lys.js";
 import { lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
+import { ikon } from "/ikoner.js";
 import { GLITTER_MIN_SOLHØYDE } from "/sjopynt.js";
 import { ferskVarsel, værVed } from "/varsel.js";
 
@@ -147,7 +148,7 @@ function visVær(solHøyde, avspilling = false) {
 	if (regnlag) visRegn(regnlag, regn, avspilling);
 	knapp.hidden = !tilstand.vær;
 	if (!tilstand.vær) return;
-	knapp.querySelector(".vaer-ikon").textContent = værIkon(tilstand.vær, solHøyde);
+	knapp.querySelector(".vaer-ikon").innerHTML = ikon(værIkon(tilstand.vær, solHøyde));
 	knapp.querySelector(".vind-tall").textContent = tilstand.vær.vind != null ? `${Math.round(tilstand.vær.vind)} m/s` : "";
 	knapp.querySelector(".vind-pil").hidden = tilstand.vær.vindretning == null;
 	knapp.setAttribute("aria-label", værTekst(tilstand.vær));

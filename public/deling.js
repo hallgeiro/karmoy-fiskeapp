@@ -4,6 +4,7 @@
 import { silhuettNøkkel } from "./arter.js";
 import { RETTINGSFELT, VARSELTYPER } from "./lister.js";
 import { esc, visDato } from "./felles.js";
+import { ikon } from "./ikoner.js";
 
 // ---------- Oppsett ----------
 
@@ -186,7 +187,7 @@ export function fellesNåHtml(stedId, kjente = [], nå = new Date()) {
 	const varselHtml = varsler
 		.map((v) => {
 			const t = VARSELTYPER[v.type];
-			return `<p class="varsel-forhold"><span aria-hidden="true">${t.ikon}</span> <strong>${esc(t.navn)}</strong> <small>meldt av ${v.antall > 1 ? `${v.antall} brukere` : "en bruker"}, sist ${esc(sidenTekst(v.sist, nå))}</small></p>`;
+			return `<p class="varsel-forhold">${ikon(t.ikon)} <strong>${esc(t.navn)}</strong> <small>meldt av ${v.antall > 1 ? `${v.antall} brukere` : "en bruker"}, sist ${esc(sidenTekst(v.sist, nå))}</small></p>`;
 		})
 		.join("");
 	const rapport = fangster.length
@@ -195,7 +196,7 @@ export function fellesNåHtml(stedId, kjente = [], nå = new Date()) {
 	return `${varselHtml}${rapport}<details class="meld-forhold"><summary>Meld forhold her …</summary>
 		<p class="muted">Vises for alle i noen dager. Bare stedet og hva du velger, sendes.</p>
 		<div class="meld-forhold-valg">${Object.entries(VARSELTYPER)
-			.map(([type, t]) => `<button type="button" class="secondary" data-meld-forhold="${type}"><span aria-hidden="true">${t.ikon}</span> ${esc(t.navn)}</button>`)
+			.map(([type, t]) => `<button type="button" class="secondary" data-meld-forhold="${type}">${ikon(t.ikon)} ${esc(t.navn)}</button>`)
 			.join("")}</div></details>`;
 }
 

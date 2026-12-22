@@ -206,6 +206,10 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
       når eieren ønsker det. Grensene mellom vest, øst, nord og fastlandet på Karmøy er appens egne
       (`LANDSDELER` i `public/kommuner/karmoy.js`) og er ikke sett over av eieren.
 
+- [ ] **Utseendet (v1.0.692) er ikke prøvd på en ekte telefon** (eieren 2026-12-23: «Legg resten i to do
+      listen»). Se [design.md](design.md).
+- [ ] **3D-siden og godkjenningssiden** bruker ikke de felles skriftstørrelsene, radiene og
+      trykkhøyden (`--tekst-*`, `--radius-*`, `--trykk-min`) ennå: `3d.css` og `godkjenn.html`.
 - [ ] **Dupp i Fisketider** som vipper i de beste timene (animasjon nr. 5, eieren sa ja 2026-12-18).
 - [ ] **Måke som glir over infoboksen** (animasjon nr. 6), med riktig måkesilhuett.
 - [ ] **Grovt flyfoto uten nett** (Sentinel-2 cloudless) som reserve når Esri ikke kan nås. Ikke bestemt.
@@ -227,6 +231,7 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
 | [Lys fra bebyggelse om natta i 3D](3d-nattlys.md) | v1.0.89, simulerte lysprikker |
 | [Fly veien i 3D](3d-fly-veien.md) | v1.0.94; skarp og jevn hele veien og «Fortsett» (v1.0.452); lange ruter (v1.0.467) |
 | [Rydding: dele store filer, veien ett sted](rydding.md) | v1.0.278; runde 2 (v1.0.473): `app.js` delt; runde 3 (v1.0.502): `3d.js` delt |
+| [Ryddigere utseende: 13 forbedringer](design.md) | v1.0.692 |
 | [Grensesnitt og hastighet: fem forbedringer](grensesnitt.md) | v1.0.508–515 (merker, oppstart, «Henter vannene …», toppen på mobil); v1.0.545: Fisketider viser svaret først |
 | [Turer og topper: turstier, gåtur A–B, 3D](turer.md) | v1.0.287 |
 | [Felles artsmeldinger](felles-artsmeldinger.md) | v1.0.306, med serverdel og eierens godkjenning |

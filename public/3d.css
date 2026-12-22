@@ -186,7 +186,7 @@
 .nabo3d .status-prikk { width: 8px; height: 8px; border-width: 1px; }
 .nabo-skjult .nabo3d { visibility: hidden; }
 
-/* Dine fangster: samme 🐟-merke som i det vanlige kartet, så de ikke forveksles med kommunens status */
+/* Dine fangster: samme fiskemerke som i det vanlige kartet, så de ikke forveksles med kommunens status */
 .fangst3d {
 	width: 26px;
 	height: 26px;
@@ -194,9 +194,9 @@
 	border: 0;
 	border-radius: 50%;
 	background: #fff;
-	font-size: 16px;
-	line-height: 26px;
-	text-align: center;
+	color: #0b3d5c;
+	display: grid;
+	place-items: center;
 	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 	cursor: pointer;
 }
@@ -221,7 +221,7 @@
 	cursor: pointer;
 }
 .vaer3d[hidden], .vaer3d svg[hidden] { display: none; }
-.vaer3d .vaer-ikon { font-size: 17px; line-height: 1.1; }
+.vaer3d .vaer-ikon { display: grid; place-items: center; }
 .vaer3d .vind-pil { transition: transform 0.2s; }
 .vaer3d .vind-tall { font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
 

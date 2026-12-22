@@ -49,6 +49,24 @@ flyttet til arkivet her).
   kartet (ca. 214,231,231). Vannet i en kartrute koster rundt 10 ms å finne (målt her), én gang per
   kartrute.
 
+## Fra en parallell tråd 2026-12-23: ryddigere utseende, 13 forbedringer
+
+Laget i tråden «Foreslå designforbedringer i appen» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Gjort (om det er live: se GitHub):** eieren ba om forslag til kosmetiske forbedringer og skrev
+  «Ta alle i rekkefølge» om de 13 (v1.0.692). Hva hvert punkt ble til, står i
+  [../plans/design.md](../plans/design.md) og i CHANGELOG.
+- **Testet:** `npx vitest run` og `npx playwright test --trace off` (appen og 3D). Ny nettlesertest for
+  fiskepanelet, tom logg og sonene i reglene. Sett på i Chromium på 390 px i lyst og mørkt tema og på
+  1280 px, med før-og-etter-bilder i prosjektmappa (`designforslag/`).
+- **Ikke testet:** ikke prøvd på en ekte telefon. Bare Karmøy er sett på; de andre kommunene er dekket
+  av testene, ikke av bilder. Strekikonene i årsoppsummeringen og i 3D (været, fangstene) er ikke sett
+  på i bilder.
+- **Lærdom:** bruk `--tekst-*`, `--radius-*`, `--knapp-kant` og `--trykk-min` i `style.css` og
+  `ikon()` fra `public/ikoner.js` i ny kode, ikke egne tall og emoji (DESIGN.md, «Utseende»). En knapp
+  inne i en setning skal ikke ha `--trykk-min`: da blir linja høy.
+
 ## Fra en parallell tråd 2026-12-22: vannliste, toppliste, og fisk og kart har byttet plass
 
 Laget i tråden «Lag liste over vann per kommune» (derfor ikke en full oppsummering, og ingenting er

@@ -4,14 +4,53 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.679):
-  **Velg en topp fra en liste.** Trykk på turknappen og «Velg topp fra liste»: da får du de navngitte
-  toppene i kommunen med høyde, i nedtrekk som står lukket. Øverst står «Topper med tur»: toppene der
-  appen har en tur som går dit (et turforslag, eller en av turene fra Vindafjord kommune). På Karmøy er
-  resten delt i Vest, Øst, Nord og Fastlandet, og i de andre kommunene etter høyde, med de høyeste
-  først. Du kan søke på navn. Trykk på en topp for å se den i kartet; har appen en tur dit, står den
-  øverst i infoboksen under «Tur hit». Lukker du toppen, kommer du tilbake til lista. Merkede ruter fra
-  Kartverket regnes ikke som tur til en topp, for de har ikke noe oppgitt mål.
+- **2026.12.23** (v1.0.692):
+  **Ryddigere utseende: 13 forbedringer** (eieren 2026-12-22: «Ta alle i rekkefølge»).
+  Når du åpner et vann, står statusen («Godkjent fiskevann · Sone …», «Fritt fiske», «Usikkert» eller
+  «Ikke i fiskekartet») som en merkelapp rett under navnet, ikke halvannen skjerm ned. Forklaringen og
+  kjøp av fiskekort står der de sto.
+
+  Knappene har tre utseender i stedet for seks: fylt (hovedvalget), ramme (andre valg) og understreket
+  lenke. Grønt brukes bare på «Logg fangst» og «Lagre». «Kopier nr.» og «Vis på kart» har derfor blå
+  ramme, ikke grønn.
+
+  Appen bruker fem skriftstørrelser (13, 14, 16, 18 og 21 px) og tre hjørneradier (8, 12 og 18 px) i
+  stedet for rundt tjue av hver. Den minste teksten er 13 px. Tallene inne i figurene i Fisketider er
+  ikke endret.
+
+  Det som kan trykkes, er minst 44 px høyt: «Fra meg» og «Velg i kart», «Kjør hit i Google Maps», «Meld
+  forhold her», filterknappene, fanene i infoboksen, lukkekrysset og «Vis på kart». Infoboksen er
+  derfor litt høyere øverst enn før.
+
+  Bunnmenyen er en fanelinje uten rammer. Den valgte fanen har farge og et felt bak ikonet. På bred
+  skjerm står de tre fanene samlet i midten.
+
+  Vipps-boksen er nøytral (lys blågrå med ramme) i stedet for rødlig, fordi rødt er forbeholdt fiskeforbud.
+
+  Det som åpnes med et trykk («Meld forhold her», «Meld feil eller mangel her», «Vis detaljer», «Slik
+  bruker du Fisketider», «Bli med på topplisten» og artsmenyen), har samme tegnede vinkel som vannlista,
+  ikke nettleserens trekant.
+
+  Fiskepanelet (fiskeknappen i kartet) er et ark nedenfra med håndtak og lukkekryss, som de andre
+  panelene. «Marker vann jeg har fisket i» og «Vis mine fangstpunkt» har samme avkrysning som radene over.
+
+  Knapper og overskrifter har tegnede strekikoner i stedet for emoji, som ser ulike ut fra telefon til
+  telefon: «Finn kommunen der jeg er», «Bruk min posisjon», «Sett mål», rediger og slett i loggen,
+  backup-knappene, overskriftene i «Regler & kort», fangstpunktene i kartet og tittelen. Merkene i Min
+  logg, årsoppsummeringen, «Meld forhold her», erfaringskortene, forbudsboksen og været og fangstene i
+  3D har også strekikoner (eieren 2026-12-23: «Ta det med emojiene etterpå, det betyr noe»). Et merke
+  du har tatt, er blått; et du ikke har tatt, er grått.
+
+  Fisketider, detaljer: klokkeslettene står i vanlig skrift med like brede tall, ikke i
+  skrivemaskinskrift, og timetallene under tidslinjene er mørkere og litt større.
+
+  En tom logg viser «Ingen fangster ennå» i stedet for fire nuller og en tom graf.
+
+  «Regler & kort»: hver fiskekortsone er en gruppe du åpner, så de samme butikkene ikke står etter
+  hverandre for hver sone.
+
+  På bred skjerm er teksten i Fisketider holdt på en linjelengde som er grei å lese; figurene bruker
+  fortsatt hele bredden. Ikke prøvd på en ekte telefon.
 
 - **2026.12.23** (v1.0.683):
   **Litt mørkere blått vann** i flyfotokartet og i 3D (eieren: «Litt mørkere blå»).
@@ -24,6 +63,15 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   på av appen der Kartverkets kart har vann, og er ikke en del av flyfotoet; det står også under
   «© Kilder». Bølgene står stille: bølger som beveger seg, ville kostet mye batteri og gitt hakking
   på telefon.
+
+- **2026.12.22** (v1.0.679):
+  **Velg en topp fra en liste.** Trykk på turknappen og «Velg topp fra liste»: da får du de navngitte
+  toppene i kommunen med høyde, i nedtrekk som står lukket. Øverst står «Topper med tur»: toppene der
+  appen har en tur som går dit (et turforslag, eller en av turene fra Vindafjord kommune). På Karmøy er
+  resten delt i Vest, Øst, Nord og Fastlandet, og i de andre kommunene etter høyde, med de høyeste
+  først. Du kan søke på navn. Trykk på en topp for å se den i kartet; har appen en tur dit, står den
+  øverst i infoboksen under «Tur hit». Lukker du toppen, kommer du tilbake til lista. Merkede ruter fra
+  Kartverket regnes ikke som tur til en topp, for de har ikke noe oppgitt mål.
 
 - **2026.12.22** (v1.0.677):
   **Velg et vann fra en liste.** Trykk på fiskeknappen og «Velg vann fra liste»: da får du alle vannene

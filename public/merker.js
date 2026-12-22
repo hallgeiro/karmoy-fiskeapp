@@ -74,20 +74,20 @@ function tall(fangster, erfaringer, vann) {
 
 /** Merkene. `mål` er tallet som må nås for verdien `felt`. */
 export const MERKER = [
-	{ id: "første-fisk", ikon: "🎣", navn: "Første fisk", tekst: "Logg din første fangst", felt: "fisk", mål: 1 },
-	{ id: "ti-fisk", ikon: "🐟", navn: "Ti på kroken", tekst: "Logg 10 fisk", felt: "fisk", mål: 10 },
-	{ id: "femti-fisk", ikon: "🏆", navn: "Femti fisk", tekst: "Logg 50 fisk", felt: "fisk", mål: 50 },
-	{ id: "fem-turer", ikon: "🥾", navn: "På tur", tekst: "5 fisketurer", felt: "turer", mål: 5 },
-	{ id: "tjuefem-turer", ikon: "🗓️", navn: "Fast gjest", tekst: "25 fisketurer", felt: "turer", mål: 25 },
-	{ id: "tre-arter", ikon: "🔍", navn: "Artsjeger", tekst: "Fang 3 ulike arter", felt: "arter", mål: 3 },
-	{ id: "kilofisk", ikon: "⚖️", navn: "Kilofisk", tekst: "En fisk på minst 1 kg", felt: "kilofisk", mål: 1 },
-	{ id: "fem-vann", ikon: "🧭", navn: "Utforsker", tekst: "Fisk i 5 ulike vann", felt: "vann", mål: 5 },
-	{ id: "tjue-vann", ikon: "🗺️", navn: `${KOMMUNE_NAVN}-kjenner`, tekst: "Fisk i 20 ulike vann", felt: "vann", mål: 20 },
-	{ id: "alle-soner", ikon: "🎫", navn: "Alle soner", tekst: "Fisk i alle 4 fiskekortsonene", felt: "soner", mål: 4 },
-	{ id: "sesong", ikon: "🍂", navn: "Hele sesongen", tekst: "Fisketurer i 6 ulike måneder samme år", felt: "måneder", mål: 6 },
-	{ id: "ukerekke", ikon: "🔥", navn: "På rad", tekst: "Fisketur 4 uker på rad", felt: "ukerekke", mål: 4 },
-	{ id: "morgenfugl", ikon: "🌅", navn: "Morgenfugl", tekst: "Fangst før kl. 06", felt: "morgenfangst", mål: 1 },
-	{ id: "nattugle", ikon: "🌙", navn: "Nattugle", tekst: "Fangst etter kl. 22", felt: "kveldsfangst", mål: 1 },
+	{ id: "første-fisk", ikon: "stang", navn: "Første fisk", tekst: "Logg din første fangst", felt: "fisk", mål: 1 },
+	{ id: "ti-fisk", ikon: "fisk", navn: "Ti på kroken", tekst: "Logg 10 fisk", felt: "fisk", mål: 10 },
+	{ id: "femti-fisk", ikon: "pokal", navn: "Femti fisk", tekst: "Logg 50 fisk", felt: "fisk", mål: 50 },
+	{ id: "fem-turer", ikon: "støvel", navn: "På tur", tekst: "5 fisketurer", felt: "turer", mål: 5 },
+	{ id: "tjuefem-turer", ikon: "kalender", navn: "Fast gjest", tekst: "25 fisketurer", felt: "turer", mål: 25 },
+	{ id: "tre-arter", ikon: "lupe", navn: "Artsjeger", tekst: "Fang 3 ulike arter", felt: "arter", mål: 3 },
+	{ id: "kilofisk", ikon: "vekt", navn: "Kilofisk", tekst: "En fisk på minst 1 kg", felt: "kilofisk", mål: 1 },
+	{ id: "fem-vann", ikon: "kompass", navn: "Utforsker", tekst: "Fisk i 5 ulike vann", felt: "vann", mål: 5 },
+	{ id: "tjue-vann", ikon: "kart", navn: `${KOMMUNE_NAVN}-kjenner`, tekst: "Fisk i 20 ulike vann", felt: "vann", mål: 20 },
+	{ id: "alle-soner", ikon: "kort", navn: "Alle soner", tekst: "Fisk i alle 4 fiskekortsonene", felt: "soner", mål: 4 },
+	{ id: "sesong", ikon: "blad", navn: "Hele sesongen", tekst: "Fisketurer i 6 ulike måneder samme år", felt: "måneder", mål: 6 },
+	{ id: "ukerekke", ikon: "flamme", navn: "På rad", tekst: "Fisketur 4 uker på rad", felt: "ukerekke", mål: 4 },
+	{ id: "morgenfugl", ikon: "soloppgang", navn: "Morgenfugl", tekst: "Fangst før kl. 06", felt: "morgenfangst", mål: 1 },
+	{ id: "nattugle", ikon: "måne", navn: "Nattugle", tekst: "Fangst etter kl. 22", felt: "kveldsfangst", mål: 1 },
 ];
 
 /**

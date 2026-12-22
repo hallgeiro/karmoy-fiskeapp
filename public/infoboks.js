@@ -5,6 +5,7 @@
 import { artSvg } from "/arter.js";
 import { MELDT_KILDE, fellesNåHtml, meldteArter, meldtMerke, rettingerHtml, sammeArt } from "/deling.js";
 import { STATUS, esc } from "/felles.js";
+import { ikon } from "/ikoner.js";
 import { fisketidKortHtml } from "/fisketider.js";
 import { SONEMERKING, TEKST } from "/kommune.js";
 import { BARN_INFO, KILDER, salgHtml, soneNavn } from "/regler.js";
@@ -57,9 +58,10 @@ const knapp3dHtml = (se3d) => `<a href="${esc(se3d)}" class="knapp-3d" data-se-3
 const fiskekortMerke = (sone) => (typeof TEKST.fiskekortMerke === "string" ? TEKST.fiskekortMerke : TEKST.fiskekortMerke?.[sone]);
 
 /**
- * Infoboksen for et vann: «Vis veien hit» (`veiValg`, HTML) og kjørelenken til Google Maps rett under
- * navnet (eieren 2026-12-21), så arter, «Gode tider i dag» under fiskefigurene, status fra kommunen
- * (eller din egen merking `egen`), kjøp av fiskekort, adkomst og knapperaden. 3D-knappen (`se3d`) står ved navnet.
+ * Infoboksen for et vann: statusen som merkelapp rett under navnet, så «Vis veien hit» (`veiValg`, HTML)
+ * og kjørelenken til Google Maps (eieren 2026-12-21), arter, «Gode tider i dag» under fiskefigurene,
+ * forklaringen til statusen (eller din egen merking `egen`), kjøp av fiskekort, adkomst og knapperaden.
+ * 3D-knappen (`se3d`) står ved navnet.
  */
 export function vannArkHtml(v, { egen, veiValg, se3d }) {
 	const s = STATUS[v.status];
@@ -68,9 +70,9 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 
 	let status;
 	if (s.forbud)
-		status = `<div class="alert alert-danger" role="alert"><span class="icon" aria-hidden="true">⛔</span><div><strong>${esc(s.forklaring)}</strong>${esc(v.advarsel)}</div></div>`;
+		status = `<div class="alert alert-danger" role="alert"><span class="icon">${ikon("forbud", 26)}</span><div><strong>${esc(s.forklaring)}</strong>${esc(v.advarsel)}</div></div>`;
 	else if (v.status === "fiskekort")
-		status = `<div class="badge badge-fiskekort">${fiskekortMerke(v.sone) ? esc(fiskekortMerke(v.sone)) : `✓ Godkjent fiskevann · Sone ${esc(v.sone)}${v.kartnr ? ` · Nr. ${esc(v.kartnr)} i fiskekartet` : ""}`}</div>${salgHtml(v)}`;
+		status = salgHtml(v);
 	else if (v.status === "fritt")
 		status = `<div class="alert alert-fritt"><span class="icon" aria-hidden="true">✓</span><div><strong>${esc(TEKST.frittTittel)}</strong>
 			${esc(TEKST.frittTekst)}</div></div>`;
@@ -92,6 +94,16 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 			${esc(TEKST.ukjentTekst)}</div></div>
 			${SONEMERKING ? `<button type="button" class="knapp-stor sekundær" data-merk-sone>Merk som del av fiskekortsone …</button>` : ""}
 			<div class="alert alert-info"><span class="icon" aria-hidden="true">ℹ</span><div>${BARN_INFO}</div></div>`;
+
+	// Statusen som merkelapp rett under navnet (eieren 2026-12-22): svaret på «kan jeg fiske her?» først.
+	// Forklaringen, kjøp av fiskekort og kildens ord står fortsatt lenger nede. Forbud har sin egen røde boks øverst.
+	let merke = "";
+	if (v.status === "fiskekort")
+		merke = `<div class="badge badge-fiskekort">${fiskekortMerke(v.sone) ? esc(fiskekortMerke(v.sone)) : `✓ Godkjent fiskevann · Sone ${esc(v.sone)}${v.kartnr ? ` · Nr. ${esc(v.kartnr)} i fiskekartet` : ""}`}</div>`;
+	else if (v.status === "fritt") merke = `<div class="badge merke-fritt">✓ ${esc(s.forklaring)}</div>`;
+	else if (v.status === "usikkert") merke = `<div class="badge merke-usikkert">? ${esc(s.forklaring)}</div>`;
+	else if (egen) merke = `<div class="badge merke-egen">✎ Din egen merking · ${esc(soneNavn(egen.sone))}</div>`;
+	else if (!s.forbud) merke = `<div class="badge merke-ukjent">? ${esc(s.forklaring)}</div>`;
 
 	const måned = new Date().getMonth() + 1;
 	const sesong = sesongListeHtml(v.arter, måned);
@@ -126,6 +138,7 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 	return `
 		${s.forbud ? status : ""}
 		<div class="ark-tittel"><h2>${esc(v.navn)}</h2>${knapp3dHtml(se3d)}</div>
+		${merke ? `<div class="status-topp">${merke}</div>` : ""}
 		${veiValg}
 		${kjørLenkeHtml(v)}
 		${s.forbud ? "" : `<button type="button" class="knapp-stor logg-hurtig" data-ny="fangst">+ Logg fangst</button>`}
