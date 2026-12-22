@@ -8,7 +8,8 @@ export const esc = (s) =>
 
 /**
  * Området appen dekker, [[vest, sør], [øst, nord]] (lengde, bredde): kartets grenser i det vanlige
- * kartet og i 3D, og hvor langt unna et startsted for veien kan ligge. Verdien står i kommune.js.
+ * kartet og i 3D, og hvor langt unna et startsted for veien kan ligge. Verdien er den valgte
+ * kommunens (kommune.js); navnet er fra da appen bare dekket Karmøy.
  */
 export const KARMØY_OMRÅDE = KART_OMRÅDE;
 
@@ -22,6 +23,8 @@ export const STATUS = {
 	forbud_drikkevann: { navn: "Fiskeforbud", cssVar: "--danger", forklaring: "Fiskeforbud (drikkevann)", forbud: true },
 	forbud_annet: { navn: "Fiskeforbud", cssVar: "--danger", forklaring: "Fiske ikke tillatt", forbud: true },
 	ukjent_grunneier: { navn: "Ukjent", cssVar: "--status-ukjent", forklaring: "Ikke i fiskekartet – kontakt grunneier" },
+	/** Bare i kommuner der kommunen har svart at fisket er fritt i vannene uten fiskekort og forbud (STANDARD_STATUS). */
+	fritt: { navn: "Fritt fiske", cssVar: "--status-fritt", forklaring: "Fritt fiske ifølge kommunen" },
 };
 for (const s of Object.values(STATUS)) s.farge = `var(${s.cssVar})`;
 

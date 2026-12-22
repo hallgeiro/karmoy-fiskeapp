@@ -15,7 +15,9 @@
  * en åpen mellomstasjon for hele verden.
  */
 
-import { SERVER_FLIS_OMRÅDE, STIKART_WMS } from "../public/kommune.js";
+import { SERVER_FLIS_OMRÅDE } from "../public/kommuner.js";
+// Bare Karmøy har et stikart som kartbildetjeneste; kilden «turstier» er derfor Karmøys
+import { STIKART_WMS } from "../public/kommuner/karmoy.js";
 
 // ---------- Kilder ----------
 
@@ -56,7 +58,7 @@ export const FLISKILDER = {
 	},
 	/**
 	 * Kommunens turkart (Norkart GISLINE WMS), som gåturen leser stiene fra. Adressen og laget står i
-	 * public/kommune.js (STIKART_WMS); uten stikart finnes ikke kilden.
+	 * public/kommuner/karmoy.js (STIKART_WMS); uten stikart finnes ikke kilden.
 	 */
 	...(STIKART_WMS && {
 		turstier: {
@@ -68,7 +70,7 @@ export const FLISKILDER = {
 	}),
 };
 
-/** Kommunen med god margin (public/kommune.js), litt større enn kartets grenser i appen. */
+/** Haugalandet med god margin (public/kommuner.js), større enn kartets grenser i appen. */
 const LAGRES_OMRÅDE = SERVER_FLIS_OMRÅDE;
 /** Bilder på så lave zoomnivå lagres alltid (få bilder, hele landet). */
 const ALLTID_LAGRET_ZOOM = 8;

@@ -39,7 +39,7 @@ describe("sjekkArt og sjekkTur", () => {
 	it("sender bare navn og posisjon for punktene, og avviser turer utenfor Karmøy", () => {
 		const t = sjekkTur(TUR);
 		expect(t.punkter).toEqual([{ lng: 5.2, lat: 59.3, navn: "Start" }, { lng: 5.21, lat: 59.31, navn: "Punkt 2" }]);
-		expect(() => sjekkTur({ ...TUR, linje: [[10.7, 59.9], [10.8, 59.9]] })).toThrow("utenfor Karmøy");
+		expect(() => sjekkTur({ ...TUR, linje: [[10.7, 59.9], [10.8, 59.9]] })).toThrow("utenfor området appen dekker");
 		expect(() => sjekkTur({ ...TUR, km: 500 })).toThrow("Lengden");
 		expect(() => sjekkTur({ ...TUR, navn: "x".repeat(61) })).toThrow("for lang");
 	});

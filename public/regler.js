@@ -1,9 +1,10 @@
 // Regler og fiskekort: teksten i «Regler & kort» og visningen av kjøpesteder og grunneierlag.
 // Kjøpestedene, grunneierlagene og kommunens lenker står i kommune.js, som også importen
-// (scripts/hent-vann.mjs) leser, så de ikke kan bli ulike. Teksten i reglerHtml() er skrevet for Karmøy.
+// (scripts/hent-vann.mjs) leser, så de ikke kan bli ulike. Det som gjelder overalt (barn, laks, deling),
+// står her; det kommunen har oppgitt om fiskekort, smittevern og andre vann, kommer fra TEKST i kommunens fil.
 
 import { esc } from "/felles.js";
-import { GRUNNEIERLAG, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, SALG_PER_SONE } from "/kommune.js";
+import { GRUNNEIERLAG, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, SALG_PER_SONE, SJØFISKE, SONE_VISNINGSNAVN, STANDARD_STATUS, TEKST, UTSALG } from "/kommune.js";
 import { sjøReglerHtml } from "/sjofiske.js";
 
 export const KILDER = {
@@ -14,10 +15,15 @@ export const KILDER = {
 /** Kjøpesteder per sone, fra kommunens side om fritidsfiske (kommune.js). */
 export const KJØPESTEDER = SALG_PER_SONE;
 export { GRUNNEIERLAG };
-export const grunneierlagHtml = (sone) =>
-	GRUNNEIERLAG[sone]
+/** Sonens navn i løpende tekst («Fastlandet/Fosen» heter «Fastlandssiden og Fosen»). */
+export const soneNavn = (sone) => SONE_VISNINGSNAVN[sone] ?? sone;
+/** Linja over kjøpestedene: kommunens egen tekst (TEKST.salgInnledning), ellers grunneierlaget for sonen. */
+export const grunneierlagHtml = (sone) => {
+	if (TEKST.salgInnledning) return `<p class="grunneierlag">${esc(TEKST.salgInnledning)}</p>`;
+	return GRUNNEIERLAG[sone]
 		? `<p class="grunneierlag">Fiskekortene utstedes av <strong>${esc(GRUNNEIERLAG[sone])}</strong>.</p>`
 		: `<p class="grunneierlag muted">Kommunen oppgir ikke hvilket grunneierlag som står for denne sonen.</p>`;
+};
 const kartsøk = (s) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.adresse ? `${s.navn}, ${s.adresse}` : `${s.navn} ${KOMMUNE_NAVN}`)}`;
 const telLenke = (t) => `<a class="tel" href="tel:+47${t.replace(/\s/g, "")}">${esc(t)}</a>`;
 
@@ -31,7 +37,7 @@ export function kjøpestedHtml(s) {
 	return `<li class="salg">
 		<span><strong>${esc(s.navn)}</strong>${s.adresse ? `<small>${esc(s.adresse)}</small>` : s.sted ? `<small>${esc(s.sted)}</small>` : ""}${
 			s.telefon?.length ? `<small>Tlf. ${s.telefon.map(telLenke).join(" / ")}</small>` : ""
-		}</span>
+		}${s.info ? `<small>${esc(s.info)}</small>` : ""}</span>
 		<a href="${esc(s.lenke || kartsøk(s))}" target="_blank" rel="noopener">${s.lenke ? "Nettside" : "Vis på kart"}</a></li>`;
 }
 
@@ -44,11 +50,55 @@ export function salgHtml(v) {
 	return `<h3>Kjøp fiskekort</h3>
 		${grunneierlagHtml(v.sone)}
 		<ul class="salg-liste">${salg.map(kjøpestedHtml).join("")}</ul>
-		<p class="muted">Kommunen oppgir ikke priser – spør i butikken${salg.some((s) => s.type === "vipps") ? " eller se prisen i Vipps" : ""}.</p>`;
+		<p class="muted">${esc(TEKST.salgFot)}${salg.some((s) => s.type === "vipps") ? " eller se prisen i Vipps" : ""}.</p>`;
+}
+
+const liste = (deler, siste = " og ") => (deler.length > 1 ? `${deler.slice(0, -1).join(", ")}${siste}${deler.at(-1)}` : deler.join(""));
+
+/** Avsnittet om fiskekortsonene, laget fra sonene og kjøpestedene i kommunens fil. */
+function sonerHtml() {
+	const soner = Object.keys(KJØPESTEDER);
+	const sonetekst = soner.map((sone) => {
+		const vipps = KJØPESTEDER[sone].find((s) => s.type === "vipps");
+		return `<strong>${esc(soneNavn(sone))}</strong>${vipps ? ` (bl.a. Vipps ${esc(vipps.nummer)})` : ""}`;
+	});
+	const butikker = Object.values(UTSALG).filter((s) => s.type === "butikk").map((s) => esc(s.navn));
+	return `<li><h3>🎫 De ${soner.length} fiskekortsonene</h3>
+				<p>${liste(sonetekst, ",\n\t\t\t\tsamt ")}.</p>
+				<p>Utsalgssteder lokalt er bl.a. ${liste(butikker)}.
+				<a href="${KILDER.fritidsfiske}" target="_blank" rel="noopener">Kilde: ${esc(KOMMUNE_NAVN)} kommune</a></p>
+				${soner.map((sone) => `<h4>${esc(soneNavn(sone))}</h4>${grunneierlagHtml(sone)}<ul class="salg-liste">${KJØPESTEDER[sone].map(kjøpestedHtml).join("")}</ul>`).join("")}
+				<p class="muted">${esc(TEKST.reglerFiskekortFot)}</p>
+				<p class="pins-forklaring"><span class="pin pin-fiskekort"></span> Grønne vann på kartet er godkjente fiskevann.</p></li>`;
+}
+
+/** Avsnittet om fiskekort i en kommune uten soner: kommunens egen tekst (TEKST.reglerFiskekort) og kontakten. */
+function fiskekortUtenSonerHtml() {
+	const t = TEKST.reglerFiskekort;
+	const kilde = t.kildeLenke ? `<a href="${esc(t.kildeLenke)}" target="_blank" rel="noopener">Kilde: ${esc(t.kildeNavn)}</a>` : `<span class="muted">Kilde: ${esc(t.kildeNavn)}</span>`;
+	return `<li><h3>🎫 ${esc(t.tittel)}</h3>
+				${t.avsnitt.map((a) => `<p>${esc(a)}</p>`).join("")}
+				<ul class="salg-liste">${Object.values(UTSALG).map(kjøpestedHtml).join("")}</ul>
+				<p>${kilde}</p>
+				${TEKST.reglerFiskekortFot ? `<p class="muted">${esc(TEKST.reglerFiskekortFot)}</p>` : ""}
+				<p class="pins-forklaring"><span class="pin pin-fiskekort"></span> Grønne vann på kartet krever fiskekort.</p>
+				<p class="pins-forklaring"><span class="pin pin-forbud">!</span> Røde vann har fiskeforbud.</p>
+				${STANDARD_STATUS === "fritt" ? `<p class="pins-forklaring"><span class="pin pin-fritt"></span> Blå vann er frie å fiske i ifølge kommunen.</p>` : ""}</li>`;
+}
+
+/** Smittevern fra kommunens kilde, eller tomt når kommunen ikke har oppgitt noe. */
+function smittevernHtml() {
+	const t = TEKST.smittevern;
+	if (!t) return "";
+	return `<li class="regel-advarsel"><h3>🦠 ${esc(t.tittel)}</h3>
+				<p>${esc(t.tekst)}
+				og fisk <strong>aldri</strong> i vann merket med rødt forbud.
+				<a href="${esc(t.kildeLenke)}" target="_blank" rel="noopener">Kilde: ${esc(t.kildeNavn)}</a></p>
+				<p class="pins-forklaring"><span class="pin pin-forbud">!</span> Røde vann har fiskeforbud.</p></li>`;
 }
 
 /**
- * «Regler & kort»: barn, fiskekortsonene med kjøpesteder, smittevern, sjøfiske, laks og andre vann.
+ * «Regler & kort»: barn, fiskekort i kommunen med kjøpesteder, smittevern, sjøfiske, laks og andre vann.
  * `lagring` er hvordan vanndataene er lagret (fra db-worker), eller null før de er lastet.
  */
 export function reglerHtml(lagring) {
@@ -58,33 +108,20 @@ export function reglerHtml(lagring) {
 			<li><h3>👧 Barn og unge</h3>
 				<p>Barn under 16 år fisker gratis med stang og håndsnøre i innlandsvann fra 1. januar til 20. august
 				(gjelder ikke lakse- og sjøørretførende vassdrag). <a href="${KILDER.njff}" target="_blank" rel="noopener">Kilde: NJFF</a></p></li>
-			<li><h3>🎫 De 4 fiskekortsonene</h3>
-				<p><strong>Vest-Karmøy</strong> (bl.a. Vipps 629636), <strong>Øst-Karmøy</strong>, <strong>Avaldsnes</strong>,
-				samt <strong>Fastlandssiden og Fosen</strong>.</p>
-				<p>Utsalgssteder lokalt er bl.a. MX Sport Kopervik, Basen Redskaper AS og Salar Sportsfiske.
-				<a href="${KILDER.fritidsfiske}" target="_blank" rel="noopener">Kilde: Karmøy kommune</a></p>
-				${Object.entries(KJØPESTEDER)
-					.map(([sone, steder]) => `<h4>${esc(sone === "Fastlandet/Fosen" ? "Fastlandssiden og Fosen" : sone)}</h4>${grunneierlagHtml(sone)}<ul class="salg-liste">${steder.map(kjøpestedHtml).join("")}</ul>`)
-					.join("")}
-				<p class="muted">Fiskekortsalget drives av grunneierlagene, ikke kommunen, og fiskeretten i vannene utenfor fiskekortsonene tilhører grunneierne. Spør om pris i butikkene eller se prisen i Vipps (Vest-Karmøy).</p>
-				<p class="pins-forklaring"><span class="pin pin-fiskekort"></span> Grønne vann på kartet er godkjente fiskevann.</p></li>
-			<li class="regel-advarsel"><h3>🦠 Smittevern (vasspest)</h3>
-				<p>Tørk eller desinfiser alltid vadere, håv og sluker før du flytter deg til et nytt vann på Karmøy,
-				og fisk <strong>aldri</strong> i vann merket med rødt forbud.
-				<a href="${KILDER.fiskekart}" target="_blank" rel="noopener">Kilde: Tur- og fiskekart for Karmøy (PDF)</a></p>
-				<p class="pins-forklaring"><span class="pin pin-forbud">!</span> Røde vann har fiskeforbud.</p></li>
-			<li><h3>🌊 Sjøfiske fra land</h3>
+			${TEKST.reglerFiskekort ? fiskekortUtenSonerHtml() : sonerHtml()}
+			${smittevernHtml()}
+			${SJØFISKE ? `<li><h3>🌊 Sjøfiske fra land</h3>
 				${sjøReglerHtml()}
-				<p class="pins-forklaring"><span class="pin pin-sjo"></span> Trykk på fiskeikonet oppe til høyre i kartet og velg «Ferskvannsfiske», «Sjøfiske fra land» eller begge. Artsmenyen under («Arter ferskvann», «Arter sjø» eller «Alle arter») viser artene for det du har valgt, og kartet viser stedene der arten er kjent.</p></li>
+				<p class="pins-forklaring"><span class="pin pin-sjo"></span> Trykk på fiskeikonet oppe til høyre i kartet og velg «Ferskvannsfiske», «Sjøfiske fra land» eller begge. Artsmenyen under («Arter ferskvann», «Arter sjø» eller «Alle arter») viser artene for det du har valgt, og kartet viser stedene der arten er kjent.</p></li>` : ""}
 			<li><h3>🐟 Laks og sjøørret</h3>
 				<p>Fiske etter anadrom fisk i elver/vassdrag krever statlig fiskeravgift (for personer over 18 år) i tillegg til eget fiskekort.</p></li>
-			<li><h3>🏡 Andre vann</h3>
-				<p class="pins-forklaring"><span class="pin pin-ukjent"></span> Gule/grå vann er ikke med i fiskekartet. Fiskeretten tilhører grunneier – spør om lov før du fisker.</p></li>
+			${TEKST.andreVann ? `<li><h3>🏡 Andre vann</h3>
+				<p class="pins-forklaring"><span class="pin pin-ukjent"></span> ${esc(TEKST.andreVann)}</p></li>` : ""}
 			<li><h3>🤝 Del arter og turer med andre</h3>
 				<p>Loggen din blir på telefonen. Når du logger en fangst, kan du krysse av for å dele den: da sendes bare art, sted og dag, og den vises for alle i «Fått her siste 7 dager». Er arten ny for stedet, godkjenner appens eier den før den står i artslista. En tur under «Mine turer» kan deles med navnet, punktene og linja; den godkjennes også først.</p>
 				<p>Under «Meld forhold her» i infoboksen kan du melde is, høy vannstand, stengt sti, full parkering eller annet hinder. Varselet vises for alle med en gang og forsvinner etter noen dager. Ser du noe som er feil eller mangler, bruk «Meld feil eller mangel her» nederst i infoboksen; appens eier godkjenner rettingen før den vises. Alt fra andre er merket «Meldt av brukere». Ingenting deles uten at du velger det, og ingen konto, navn eller IP-adresse lagres. Skal du bytte telefon, finner du «Flytt til ny telefon» under Backup i Min logg: loggen sendes kryptert med en kode og slettes fra serveren etterpå. I Min logg kan du bli med på en felles toppliste med et kallenavn; bare kallenavnet og antall topper sendes. Turer appens eier lager, deles med alle med en gang. Appen teller hvor ofte vann, sjøplasser og turer åpnes, uten noe som kan knyttes til deg, og ikke når nettleseren ber om å ikke bli sporet.</p></li>
 		</ul>
 		<div class="actions"><button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder og lisenser</button></div>
 		<p class="kilde">Vann og kartdata: OpenStreetMap-bidragsytere (ODbL) og Kartverket. Fiskevann-data er ${LAGRING[lagring] ?? "ikke lastet"}.
-		Sjekk alltid kommunens fiskekart før du drar – reglene kan endre seg.</p>`;
+		${KILDER.fiskekart ? "Sjekk alltid kommunens fiskekart før du drar" : "Spør kommunen eller grunneier hvis du er usikker"} – reglene kan endre seg.</p>`;
 }

@@ -5,9 +5,10 @@
 //   2. "opfs-sahpool"  – OPFS uten SharedArrayBuffer
 //   3. minne           – ingen lagring (f.eks. privat vindu); data hentes på nytt hver gang
 //
-// Ved oppstart sammenlignes versjonslinja i /data/seed.sql med den som sist ble
-// importert. Er den ny, importeres fila i én transaksjon. Uten nett brukes det
-// som allerede ligger i databasen.
+// Ved oppstart sammenlignes versjonslinja i /data/<kommune>/seed.sql med den som sist ble
+// importert. Er den ny, eller er en annen kommune valgt, importeres fila i én transaksjon. Uten
+// nett brukes det som allerede ligger i databasen. Tabellen ferskvann har bare vannene i den valgte
+// kommunen; brukerens logg er felles for alle kommunene.
 //
 // Brukerens egne data (fangster, erfaringer) ligger i egne tabeller (skjema.js, nummererte
 // endringer) som seed.sql aldri rører: seed.sql erstatter bare tabellen ferskvann, og workeren nekter å
@@ -22,11 +23,14 @@
 //                 { id, type: "eksporter-db" }             → { id, bytes }  (Uint8Array)
 // Meldinger ut:   { type: "klar", lagring, sqlite, dataVersjon, importert, frakoblet, tregtNett }
 //                 { id, feil } ved feil
+import { STANDARD_KOMMUNE, valgtKommuneId } from "/kommuner.js";
 import { oppgraderSkjema } from "/skjema.js";
 import sqlite3InitModule from "/vendor/sqlite/index.mjs";
 
 const DB_FIL = "/karmoy.sqlite3";
-const SEED_URL = "/data/seed.sql";
+/** Kommunen vannene hentes for (fra navnet db-start.js ga workeren). */
+const KOMMUNE = valgtKommuneId();
+const SEED_URL = `/data/${KOMMUNE}/seed.sql`;
 /**
  * Har vi vann lagret fra før, venter vi høyst så lenge (ms) på å sjekke om det finnes nye. Ved
  * vannet er dekningen ofte dårlig, og da skal appen starte med de lagrede vannene i stedet for å vente.
@@ -71,8 +75,24 @@ async function åpne() {
 
 const versjonAv = (sql) => sql.match(/^-- versjon: (\S+)/)?.[1] ?? null;
 
+/** Versjonen av vannene som ligger i databasen, eller null når de er for en annen kommune enn den valgte. */
 function lagretVersjon() {
+	// Før kommunevalget fantes, var alle vann Karmøys
+	const kommune = db.selectValue("SELECT verdi FROM meta WHERE nokkel = 'data_kommune'") ?? STANDARD_KOMMUNE;
+	if (kommune !== KOMMUNE) return null;
 	return db.selectValue("SELECT verdi FROM meta WHERE nokkel = 'data_versjon'") ?? null;
+}
+
+/**
+ * Vannene som ligger lagret, er for en annen kommune, og de nye kunne ikke hentes: tøm tabellen, så
+ * kartet ikke viser vann fra feil kommune. De hentes neste gang appen startes med nett.
+ */
+function tømVannFraAnnenKommune() {
+	try {
+		db.exec("DELETE FROM ferskvann; DELETE FROM meta WHERE nokkel IN ('data_versjon', 'data_kommune')");
+	} catch {
+		/* ingen vann lagret ennå */
+	}
 }
 
 async function oppdaterData() {
@@ -89,6 +109,7 @@ async function oppdaterData() {
 		// Tregt nett: bruk vannene vi har, og sjekk på nytt neste gang appen startes
 		if (e.name === "TimeoutError") return { dataVersjon: før, importert: false, frakoblet: false, tregtNett: true };
 		// Uten nett og uten lagrede vann: fangstloggen skal likevel virke
+		if (!før) tømVannFraAnnenKommune();
 		return { dataVersjon: før, importert: false, frakoblet: true, ingenVann: !før };
 	}
 	const ny = versjonAv(sql);
@@ -106,7 +127,7 @@ async function oppdaterData() {
 		// Én transaksjon: feiler noe, rulles alt tilbake og forrige vann-data beholdes
 		db.transaction((t) => {
 			t.exec(sql);
-			t.exec({ sql: "INSERT OR REPLACE INTO meta (nokkel, verdi) VALUES ('data_versjon', ?)", bind: [ny] });
+			t.exec({ sql: "INSERT OR REPLACE INTO meta (nokkel, verdi) VALUES ('data_versjon', ?), ('data_kommune', ?)", bind: [ny, KOMMUNE] });
 		});
 	} catch (e) {
 		return avvis(e.message);

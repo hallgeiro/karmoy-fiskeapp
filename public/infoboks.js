@@ -6,15 +6,15 @@ import { artSvg } from "/arter.js";
 import { MELDT_KILDE, fellesNåHtml, meldteArter, meldtMerke, rettingerHtml, sammeArt } from "/deling.js";
 import { STATUS, esc } from "/felles.js";
 import { fisketidKortHtml } from "/fisketider.js";
-import { BARN_INFO, KILDER, salgHtml } from "/regler.js";
+import { SONEMERKING, TEKST } from "/kommune.js";
+import { BARN_INFO, KILDER, salgHtml, soneNavn } from "/regler.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
 import { SJØ_KILDER, arterVedPlassen, sjøInfoHtml } from "/sjofiske.js";
 
-/** «Fastlandet/Fosen» heter «Fastlandssiden og Fosen» i teksten. */
-export const soneNavn = (sone) => (sone === "Fastlandet/Fosen" ? "Fastlandssiden og Fosen" : sone);
+export { soneNavn };
 
 const ARTER_KILDE = {
-	fiskekart: `<a href="${KILDER.fiskekart}" target="_blank" rel="noopener">kommunens fiskekart</a>`,
+	fiskekart: KILDER.fiskekart ? `<a href="${KILDER.fiskekart}" target="_blank" rel="noopener">kommunens fiskekart</a>` : "",
 	gbif: `fiskefunn i <a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF</a> (NINA, Vannmiljø, Artsobservasjoner m.fl.)`,
 };
 /** «GBIF 2024» (nyeste funn) under arter med funn i GBIF, ellers «Fiskekartet». */
@@ -67,7 +67,10 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 	if (s.forbud)
 		status = `<div class="alert alert-danger" role="alert"><span class="icon" aria-hidden="true">⛔</span><div><strong>${esc(s.forklaring)}</strong>${esc(v.advarsel)}</div></div>`;
 	else if (v.status === "fiskekort")
-		status = `<div class="badge badge-fiskekort">✓ Godkjent fiskevann · Sone ${esc(v.sone)}${v.kartnr ? ` · Nr. ${esc(v.kartnr)} i fiskekartet` : ""}</div>${salgHtml(v)}`;
+		status = `<div class="badge badge-fiskekort">${TEKST.fiskekortMerke ? esc(TEKST.fiskekortMerke) : `✓ Godkjent fiskevann · Sone ${esc(v.sone)}${v.kartnr ? ` · Nr. ${esc(v.kartnr)} i fiskekartet` : ""}`}</div>${salgHtml(v)}`;
+	else if (v.status === "fritt")
+		status = `<div class="alert alert-fritt"><span class="icon" aria-hidden="true">✓</span><div><strong>${esc(TEKST.frittTittel)}</strong>
+			${esc(TEKST.frittTekst)}</div></div>`;
 	else if (egen) {
 		const e = egen;
 		status = `<div class="egen-merking">
@@ -78,9 +81,9 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 			</div>
 			${salgHtml({ salg: null, sone: e.sone })}`;
 	} else
-		status = `<div class="alert alert-ukjent"><span class="icon" aria-hidden="true">?</span><div><strong>Ukjent fiskerett – kontakt grunneier</strong>
-			Vannet er ikke med i kommunens fiskekart. Fiskeretten tilhører grunneier, så spør om lov før du fisker.</div></div>
-			<button type="button" class="knapp-stor sekundær" data-merk-sone>Merk som del av fiskekortsone …</button>
+		status = `<div class="alert alert-ukjent"><span class="icon" aria-hidden="true">?</span><div><strong>${esc(TEKST.ukjentTittel)}</strong>
+			${esc(TEKST.ukjentTekst)}</div></div>
+			${SONEMERKING ? `<button type="button" class="knapp-stor sekundær" data-merk-sone>Merk som del av fiskekortsone …</button>` : ""}
 			<div class="alert alert-info"><span class="icon" aria-hidden="true">ℹ</span><div>${BARN_INFO}</div></div>`;
 
 	const måned = new Date().getMonth() + 1;
@@ -94,8 +97,8 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 					s.forbud ? `<p class="muted">Artene finnes i vannet, men det er ikke lov å fiske her.</p>` : ""
 				}<p class="arter-kilde">${artKilde(v.arter_kilde)}${meldte.length ? ` ${MELDT_KILDE}` : ""}</p>${sesong ? `<div class="sesong"><h4>Nå i ${MÅNEDER[måned - 1]}</h4>${sesong}</div>` : ""}`
 			: meldte.length
-				? `<ul class="arter">${meldteLi}</ul><p class="arter-kilde">Verken kommunens fiskekart eller GBIF har arter for vannet. ${MELDT_KILDE}</p>`
-				: `<p class="muted arter-ukjent">Arter ikke registrert – verken kommunens fiskekart eller fiskefunn i GBIF har opplysninger om dette vannet.</p>`
+				? `<ul class="arter">${meldteLi}</ul><p class="arter-kilde">${KILDER.fiskekart ? "Verken kommunens fiskekart eller GBIF har" : "GBIF har ikke"} arter for vannet. ${MELDT_KILDE}</p>`
+				: `<p class="muted arter-ukjent">Arter ikke registrert – ${KILDER.fiskekart ? "verken kommunens fiskekart eller fiskefunn i GBIF har" : "fiskefunn i GBIF har ikke"} opplysninger om dette vannet.</p>`
 	}</section>`;
 	const info = `
 		${arter}
@@ -109,7 +112,7 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 		<div class="actions">
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
-			<a href="${KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>
+			${KILDER.fiskekart ? `<a href="${KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>` : ""}
 		</div>
 		${rettingBlokk(v.id)}`;
 

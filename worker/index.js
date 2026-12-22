@@ -1,5 +1,5 @@
 /**
- * Serverdelen til Karmøy Fiskevann: felles data som brukerne melder inn, og som eieren godkjenner
+ * Serverdelen til Tur og Fisk: felles data som brukerne melder inn, og som eieren godkjenner
  * før andre ser det (eieren 2026-12-21). Alt annet er fortsatt statiske filer fra public/, og
  * brukerens logg, bilder og erfaringer blir på enheten.
  *
@@ -20,7 +20,7 @@
  *   GET  /api/admin/venter – det som venter på godkjenning (krever nøkkelen)
  *   GET  /api/admin/venter-antall – bare tallet, til knappen på kartet hos eieren (krever nøkkelen)
  *   POST /api/admin/vurder – godkjenn eller avvis (krever nøkkelen)
- *   GET  /api/vaer         – værvarselet for Karmøy fra Open-Meteo, mellomlagret 15 min (worker/vaer.js)
+ *   GET  /api/vaer         – værvarselet for ?kommune=… fra Open-Meteo, mellomlagret 15 min (worker/vaer.js)
  *   GET  /api/tidevann     – flo og fjære fra Kartverket for ?lat=…&lon=…, mellomlagret 6 timer (worker/vaer.js)
  *   PUT/GET/DELETE /api/overforing/<id> – kryptert backup på vei til ny telefon, høyst 24 timer i R2 (worker/overforing.js)
  *   GET  /fliser/<kilde>/<z>/<x>/<y>.png – kartbilder, mellomlagret i Cloudflare (worker/fliser.js)
@@ -37,7 +37,7 @@ import { svarFlis } from "./fliser.js";
 import { svarOverføring } from "./overforing.js";
 import { oppgraderSkjema } from "./skjema.js";
 import { svarVær } from "./vaer.js";
-import { SERVER_TUR_OMRÅDE } from "../public/kommune.js";
+import { SERVER_TUR_OMRÅDE } from "../public/kommuner.js";
 import { LOVLIGE_ARTER, RETTINGSFELT, VARSELTYPER } from "../public/lister.js";
 
 // ---------- Grenser ----------
@@ -47,7 +47,7 @@ import { LOVLIGE_ARTER, RETTINGSFELT, VARSELTYPER } from "../public/lister.js";
  * «sjo-12» (sjofiske.json).
  */
 const STED_ID = /^(s\d{1,10}|sjo-\d{1,3}|k\d{1,3}-[a-z0-9æøå-]{1,40})$/;
-/** Turer må ligge innenfor dette, [[vest, sør], [øst, nord]] (public/kommune.js). */
+/** Turer må ligge innenfor dette, [[vest, sør], [øst, nord]] (public/kommuner.js). */
 const OMRÅDE = SERVER_TUR_OMRÅDE;
 const MAKS_NAVN = 60;
 const MAKS_PUNKTER = 40;
@@ -70,7 +70,7 @@ const RAPPORT_DAGER = 7;
 const NÅ_MELLOMLAGRING_S = 60;
 /** Stopper innmelding når så mye venter, så søppel ikke kan fylle databasen. */
 const MAKS_VENTER = 300;
-/** Topplisten: kallenavn 2–20 tegn, og ikke flere topper enn det kan finnes i Karmøy. */
+/** Topplisten: kallenavn 2–20 tegn, og ikke flere topper enn det kan finnes i kommunene. */
 const MIN_KALLENAVN = 2;
 const MAKS_KALLENAVN = 20;
 const MAKS_TOPPER = 1000;
@@ -192,7 +192,7 @@ function sjekkLinje(linje, maks, hva) {
 	if (!Array.isArray(linje) || linje.length < 2 || linje.length > maks) throw new Ugyldig(`${hva} må ha 2–${maks} punkter.`);
 	return linje.map((p) => {
 		const [lng, lat] = Array.isArray(p) ? p.map(Number) : [];
-		if (!iOmrådet(lng, lat)) throw new Ugyldig(`${hva} er utenfor Karmøy.`);
+		if (!iOmrådet(lng, lat)) throw new Ugyldig(`${hva} er utenfor området appen dekker.`);
 		return [Math.round(lng * 1e6) / 1e6, Math.round(lat * 1e6) / 1e6];
 	});
 }

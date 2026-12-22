@@ -4,8 +4,8 @@
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 	<meta name="theme-color" content="#0b3d5c" />
-	<meta name="description" content="Kart over ferskvann i Karmøy kommune: fiskekort, forbud og regler." />
-	<title>Karmøy Fiskevann</title>
+	<meta name="description" content="Tur og Fisk: kart over fiskevann, turer og topper på Haugalandet, med fiskekort, forbud og regler. Velg kommune." />
+	<title>Tur og Fisk</title>
 	<link rel="manifest" href="/manifest.webmanifest" />
 	<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
 	<link rel="apple-touch-icon" href="/icons/icon-192.png" />
@@ -16,14 +16,20 @@
 	<link rel="stylesheet" href="/style.css" />
 </head>
 <body class="kartside">
-	<div id="map" role="application" aria-label="Kart over ferskvann i Karmøy kommune"></div>
+	<div id="map" role="application" aria-label="Kart over ferskvann"></div>
 
 	<header class="title-pill">
 		<span aria-hidden="true">🎣</span>
 		<div class="tittel-tekst">
-			<h1>Karmøy Fiskevann</h1>
+			<h1>Tur og Fisk</h1>
 			<small id="versjon" class="versjon-tekst"></small>
 		</div>
+		<!-- Valgt kommune; blir stående når resten av tittelen trekker seg tilbake (kommunevalg.js) -->
+		<button type="button" id="kommune-knapp" class="kommune-knapp" aria-haspopup="dialog">
+			<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="currentColor"/><circle cx="12" cy="9" r="2.6" fill="var(--surface)"/></svg>
+			<span data-kommune-navn></span>
+			<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+		</button>
 	</header>
 
 	<div class="map-buttons">
@@ -69,7 +75,7 @@
 	<section id="regler" class="sheet" aria-labelledby="regler-title" hidden>
 		<div class="sheet-handle" aria-hidden="true"></div>
 		<button class="sheet-close" data-lukk aria-label="Lukk">×</button>
-		<h2 id="regler-title">Regler &amp; fiskekort på Karmøy</h2>
+		<h2 id="regler-title">Regler &amp; fiskekort <span data-i-kommunen></span></h2>
 		<div id="regler-content"></div>
 	</section>
 
@@ -101,20 +107,20 @@
 			<dt>Flyfoto</dt>
 			<dd>Esri World Imagery: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Vantor, Earthstar Geographics og GIS User Community. Vises bare med nett.</dd>
 			<dt>Høydedata (3D, prototype)</dt>
-			<dd><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (AWS, Mapzen m.fl.); over Karmøy
+			<dd><a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> (AWS, Mapzen m.fl.); over Norge
 				<a href="https://www.kartverket.no/" target="_blank" rel="noopener">© Kartverket</a> 10 m terrengmodell (CC BY 4.0). Vises bare med nett.</dd>
 			<dt>Nattlys (3D)</dt>
 			<dd><a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener">NASA GIBS</a>: VIIRS Night Lights 2016 (Suomi NPP). Lysprikkene er simulert ut fra NASA-lyset og viser ikke enkelthus; vann (fra Kartverkets kart) holdes fri for prikker. Vises bare med nett.</dd>
-			<dt>Sjøfiske fra land</dt>
-			<dd>Sjøfiskeplassene (navn, parkering og adkomst, fisk) er fra kommunens <a href="https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf" target="_blank" rel="noopener">tur- og fiskekart</a>; posisjonen er lest av kartet og rettet mot Kartverkets kystlinje (noen titalls meter). Regler fra <a href="https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/" target="_blank" rel="noopener">Karmøy kommune</a>, minstemål fra <a href="https://www.fiskeridir.no/fritidsfiske/minstemaal" target="_blank" rel="noopener">Fiskeridirektoratet</a> (lest 18.12.2026).</dd>
-			<dt>Flo og fjære (sjøfiske)</dt>
-			<dd><a href="https://vannstand.kartverket.no/tideapi_no.html" target="_blank" rel="noopener">Kartverkets vannstandstjeneste</a> (CC BY 4.0): beregnet tidevann for hver sjøplass. Koordinatene til plassen, avrundet til om lag 1 km, sendes til Kartverket via appens server. Siste svar lagres på telefonen.</dd>
+			<dt data-bare-kommune="karmoy">Sjøfiske fra land</dt>
+			<dd data-bare-kommune="karmoy">Sjøfiskeplassene (navn, parkering og adkomst, fisk) er fra kommunens <a href="https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf" target="_blank" rel="noopener">tur- og fiskekart</a>; posisjonen er lest av kartet og rettet mot Kartverkets kystlinje (noen titalls meter). Regler fra <a href="https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/" target="_blank" rel="noopener">Karmøy kommune</a>, minstemål fra <a href="https://www.fiskeridir.no/fritidsfiske/minstemaal" target="_blank" rel="noopener">Fiskeridirektoratet</a> (lest 18.12.2026).</dd>
+			<dt data-bare-kommune="karmoy">Flo og fjære (sjøfiske)</dt>
+			<dd data-bare-kommune="karmoy"><a href="https://vannstand.kartverket.no/tideapi_no.html" target="_blank" rel="noopener">Kartverkets vannstandstjeneste</a> (CC BY 4.0): beregnet tidevann for hver sjøplass. Koordinatene til plassen, avrundet til om lag 1 km, sendes til Kartverket via appens server. Siste svar lagres på telefonen.</dd>
 			<dt>Turer</dt>
-			<dd>Turlista viser merkede fotruter fra <a href="https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63" target="_blank" rel="noopener">Kartverkets turrutebase</a> (© Kartverket, CC BY 4.0): navn, lengde, gradering og hvem som vedlikeholder stien. Stiene meldes inn av lag og foreninger, og ikke alle stier på Karmøy er med. Lagres på telefonen. Kartet viser bare turen du velger. Når gåturen regnes ut, brukes også stiene i <a href="https://kommunekart.com/klient/karm%C3%B8y/turstier" target="_blank" rel="noopener">Karmøy kommunes turkart</a> (kartbilder fra Norkart, laget «Turstier»; eieren har avklart at de kan brukes; bare med nett). Dine egne turer og navnene du gir steder, lagres bare på denne enheten. Turforslag fra UT.no vises ikke i appen, bare som lenke.</dd>
-			<dt>Turforslag</dt>
-			<dd>Kjente turer fra <a href="https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/turtips-karmoy/" target="_blank" rel="noopener">DNT Haugesund Turistforening</a> og andre. Sporene derfra brukes ikke: stedene i beskrivelsen er slått opp i <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister</a> (CC BY 4.0), og appen har regnet gangveien mellom dem på samme måte som i «Lag egen tur» (se under). Traseen kan derfor avvike fra den kjente turen.</dd>
+			<dd>Turlista viser merkede fotruter fra <a href="https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63" target="_blank" rel="noopener">Kartverkets turrutebase</a> (© Kartverket, CC BY 4.0): navn, lengde, gradering og hvem som vedlikeholder stien. Stiene meldes inn av lag og foreninger, og ikke alle stier <span data-i-kommunen></span> er med. Lagres på telefonen. Kartet viser bare turen du velger. <span data-bare-kommune="karmoy">Når gåturen regnes ut, brukes også stiene i <a href="https://kommunekart.com/klient/karm%C3%B8y/turstier" target="_blank" rel="noopener">Karmøy kommunes turkart</a> (kartbilder fra Norkart, laget «Turstier»; eieren har avklart at de kan brukes; bare med nett).</span> Dine egne turer og navnene du gir steder, lagres bare på denne enheten. Turforslag fra UT.no vises ikke i appen, bare som lenke.</dd>
+			<dt data-bare-kommune="karmoy">Turforslag</dt>
+			<dd data-bare-kommune="karmoy">Kjente turer fra <a href="https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/turtips-karmoy/" target="_blank" rel="noopener">DNT Haugesund Turistforening</a> og andre. Sporene derfra brukes ikke: stedene i beskrivelsen er slått opp i <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister</a> (CC BY 4.0), og appen har regnet gangveien mellom dem på samme måte som i «Lag egen tur» (se under). Traseen kan derfor avvike fra den kjente turen.</dd>
 			<dt>Topper (tillegg)</dt>
-			<dd>Navn og plassering fra <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister (SSR)</a> (CC BY 4.0): navn av typene fjell, høyde, ås, hei, berg, varde og haug i Karmøy (bare de 50 høyeste haugene). Høyden er beregnet fra Kartverkets terrengmodell (høydedata, CC BY 4.0) som det høyeste punktet innen 40 m fra navnet, og er omtrentlig. Lagres på telefonen. Hvilke topper du har vært på, lagres bare på denne enheten.</dd>
+			<dd>Navn og plassering fra <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister (SSR)</a> (CC BY 4.0): navn av typene fjell, høyde, ås, hei, berg, varde og haug i <span data-kommune-navn></span> kommune (bare de 50 høyeste haugene). Høyden er beregnet fra Kartverkets terrengmodell (høydedata, CC BY 4.0) som det høyeste punktet innen 40 m fra navnet, og er omtrentlig. Lagres på telefonen. Hvilke topper du har vært på, lagres bare på denne enheten.</dd>
 			<dt>Lag egen tur (gangvei)</dt>
 			<dd>Gangveien regnes i telefonen ut fra fargene i Kartverkets topografiske kart (stier, veier, myr og vann) og Kartverkets merkede turstier (CC BY 4.0). Punktene du trykker i kartet får navn etter nærmeste stedsnavn (f.eks. «sør for Strigvatnet»): posisjonen til punktet sendes til <a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister (SSR)</a> (CC BY 4.0) for å finne navnet. Ellers sendes ingenting til noen tjeneste. Det er et forslag ut fra kartet, ikke en merket rute; høydeforskjeller er ikke med. Gangtiden er regnet med 3,5 km/t.</dd>
 			<dt>Veien til vannet</dt>
@@ -123,21 +129,20 @@
 			<dd><a href="https://www.kartverket.no/api-og-data/stedsnavndata" target="_blank" rel="noopener">Kartverkets stedsnavnregister (SSR)</a> (CC BY 4.0). Omriss fra
 				<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bidragsytere</a> (ODbL) når de er tilgjengelige.</dd>
 			<dt>Fiskekort, soner og forbud</dt>
-			<dd>Karmøy kommune: <a href="https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf" target="_blank" rel="noopener">Tur- og fiskekart</a>
-				og <a href="https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/" target="_blank" rel="noopener">siden om fritidsfiske</a>.</dd>
+			<dd data-kilde-fiskekort></dd>
 			<dt>Fiskearter</dt>
-			<dd>Kommunens fiskekart og fiskefunn fra <a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF.org</a> (CC BY 4.0):
+			<dd><span data-bare-kommune="karmoy">Kommunens fiskekart og </span>Fiskefunn fra <a href="https://www.gbif.org/" target="_blank" rel="noopener">GBIF.org</a> (CC BY 4.0):
 				NINA Vanndata fisk, Vannmiljø – artsforekomster, Artsobservasjoner, Norwegian freshwater lake fish inventory, fiskemerke-databasene og Miljølære.</dd>
 			<dt>Fisketider</dt>
 			<dd>Lufttrykk, temperatur, vind, skydekke og nedbør (været i 3D) fra <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).
 				Sol og måne regnes ut i appen etter publiserte formler (Astronomy Answers; samme algoritmer som SunCalc, MIT).</dd>
 			<dt>Årstiden for artene</dt>
-			<dd>Gytetid og beste årstid etter <a href="https://snl.no/" target="_blank" rel="noopener">Store norske leksikon</a> og <a href="https://www.njff.no/fiske/fiske-i-ferskvann" target="_blank" rel="noopener">NJFF – fiske i ferskvann</a>; at ål er fredet, etter innlandsfiskeforskriften på <a href="https://lovdata.no/dokument/SF/forskrift/2009-06-26-851" target="_blank" rel="noopener">Lovdata</a>. Ikke spesielt for Karmøy.</dd>
+			<dd>Gytetid og beste årstid etter <a href="https://snl.no/" target="_blank" rel="noopener">Store norske leksikon</a> og <a href="https://www.njff.no/fiske/fiske-i-ferskvann" target="_blank" rel="noopener">NJFF – fiske i ferskvann</a>; at ål er fredet, etter innlandsfiskeforskriften på <a href="https://lovdata.no/dokument/SF/forskrift/2009-06-26-851" target="_blank" rel="noopener">Lovdata</a>. Ikke spesielt for <span data-kommune-navn></span>.</dd>
 			<dt>Meldt av brukere</dt>
 			<dd>Fangster, arter, turer og varsler om forhold som brukerne selv har valgt å dele. Nye arter og turer er godkjent av appens eier; fangstrapporter og varsler vises med en gang og kan fjernes av eieren. De er ikke kommunens, Kartverkets eller GBIFs data. For fangster sendes bare art, sted og dag; for varsler stedet og hva som er meldt; for turer navnet, punktene og linja; for rettinger stedet og teksten du skriver (godkjennes først); for topplisten kallenavnet du velger (godkjennes først) og antall topper. Lagres i en database hos Cloudflare (D1) uten konto, navn eller IP-adresse. Godkjente arter lagres også på telefonen.
 				Appen teller også hvor ofte den startes, hvilke vann, sjøplasser, turer og 3D-visninger som åpnes, og hvor ofte noe går galt i appen (bare hvilken del av appen, ikke hva du gjorde), uten noe som kan knyttes til deg; ingenting telles når nettleseren din ber om å ikke bli sporet. Bare appens eier ser tellingen.</dd>
 			<dt>Regler</dt>
-			<dd><a href="https://www.njff.no/fiske/fiskeregler" target="_blank" rel="noopener">NJFF – fiskeregler</a> og Karmøy kommune.</dd>
+			<dd><a href="https://www.njff.no/fiske/fiskeregler" target="_blank" rel="noopener">NJFF – fiskeregler</a> og <span data-kommune-navn></span> kommune.</dd>
 			<dt>Flytt til ny telefon</dt>
 			<dd>Bare når du selv velger det: loggen og bildene krypteres på telefonen med en kode som bare vises på skjermen, og ligger hos Cloudflare (R2) til den nye telefonen har hentet dem, høyst 24 timer. Serveren får verken koden eller innholdet i lesbar form.</dd>
 			<dt>Programvare</dt>
@@ -145,7 +150,7 @@
 				<a href="https://stuk.github.io/jszip/" target="_blank" rel="noopener">JSZip</a> (MIT), <a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a> (BSD-3, 3D).</dd>
 		</dl>
 		<p class="muted">For appens eier: <a href="/godkjenn.html">godkjenning</a>. På en enhet der nøkkelen er lagt inn, deles turer du lager med alle med en gang, og kartet får en knapp med tallet på det som venter på godkjenning.</p>
-		<p class="muted">Opplysningene kan være utdatert. Sjekk alltid kommunens fiskekart og grunneier før du fisker.</p>
+		<p class="muted">Opplysningene kan være utdatert. Sjekk alltid med kommunen og grunneier før du fisker.</p>
 		<p class="muted versjon-detaljer" id="versjon-detaljer"></p>
 	</section>
 

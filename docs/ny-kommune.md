@@ -3,15 +3,16 @@
 Denne veiledningen samler det som trengs for å lage en tilsvarende app for en annen kommune:
 hva som kan brukes som det er, hva som er laget for Karmøy, hvilke data som må skaffes, skriptene
 som lager datafilene, og oppsettet i Cloudflare. Den er skrevet 2026-12-21 ut fra koden i v1.0.388,
-og oppdatert samme dag da konfigurasjonen ble samlet i `public/kommune.js`.
+og oppdatert 2026-12-22 (v1.0.555) da appen fikk kommunevalg: én kodebase, én fil per kommune.
+**Skal du legge en kommune til i Tur og Fisk, gå rett til [avsnitt 10](#10-rekkefølge-legg-til-en-kommune-i-tur-og-fisk).**
+Avsnitt 7 og 8 (Cloudflare og godkjenningssiden) trengs bare for en helt ny app på et eget domene.
 Detaljene om hvorfor ting er løst som de er, står i [../DESIGN.md](../DESIGN.md); her står
 framgangsmåten.
 
-**Ærlig om status:** oppskriften er ikke prøvd fra start til slutt. Det som er prøvd, er
-[haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp): en kopi av Karmøy-appen
-(v1.0.150) der Bokn er lagt til. Den er ikke publisert, og den har ikke serverdelen, sjøfiske, turer
-eller topper. Se [avsnitt 9](#9-erfaringer-fra-haugalandet-fiskeapp-bokn). Alt under er lest ut av
-koden og notatene; der noe er usikkert, står det.
+**Ærlig om status:** avsnitt 10 er fulgt én gang, for Bokn (v1.0.555): vann, turer og topper er
+hentet, og appen er prøvd i Chromium på mobilbredde og bred skjerm. Bokn har ikke sjøfiske,
+turforslag eller kommunalt stikart, så de delene er bare prøvd tomme. Å sette opp en helt ny app
+(avsnitt 7) er ikke prøvd fra start til slutt. Der noe er usikkert, står det.
 
 ## Innhold
 
@@ -24,22 +25,25 @@ koden og notatene; der noe er usikkert, står det.
 7. [Cloudflare: Worker, D1, mellomlagring og hemmeligheter](#7-cloudflare-worker-d1-mellomlagring-og-hemmeligheter)
 8. [Godkjenningssiden](#8-godkjenningssiden)
 9. [Erfaringer fra haugalandet-fiskeapp (Bokn)](#9-erfaringer-fra-haugalandet-fiskeapp-bokn)
-10. [Rekkefølge: fra tomt repo til publisert app](#10-rekkefølge-fra-tomt-repo-til-publisert-app)
-11. [Videre: det som gjenstår for å dele koden](#11-videre-det-som-gjenstår-for-å-dele-koden)
+10. [Rekkefølge: legg til en kommune i Tur og Fisk](#10-rekkefølge-legg-til-en-kommune-i-tur-og-fisk)
+11. [Videre: det som gjenstår](#11-videre-det-som-gjenstår)
 
 ---
 
 ## 1. Det korte svaret
 
-- Det kommunespesifikke er samlet i **`public/kommune.js`**: navn, kommunenummer, kartområde,
-  værpunkt, soner, kjøpesteder, grunneierlag, lenker og kommunens stikart. Appen, serverdelen og
-  dataskriptene leser derfra. Noe står fortsatt andre steder (vannlistene, faste tekster i HTML,
-  testene); [avsnitt 6](#6-konfigurasjonen-og-sjekklista) lister det.
+- Det kommunespesifikke er samlet i **`public/kommuner/<id>.js`**: navn, kommunenummer, kartområde,
+  soner, kjøpesteder, grunneierlag, lenker, tekster og kommunens stikart. Vannlistene står i
+  `scripts/kommuner/<id>.mjs` og datafilene i `public/data/<id>/`. Det som er felles (appens navn og
+  adresse, lista over kommunene med værpunkt), står i `public/kommuner.js`. Appen, serverdelen og
+  dataskriptene importerer fra `public/kommune.js`, som laster fila til den valgte kommunen.
+  [Avsnitt 6](#6-konfigurasjonen-og-sjekklista) lister det som fortsatt står andre steder.
 - Det meste av koden er likevel uavhengig av kommunen: kartet, 3D, loggen, backup, Fisketider,
   gangvei, serverdelen og testene.
 - Det som tar tid i en ny kommune, er ikke koden, men **hvem som har fiskeretten**. På Karmøy
   kommer status, soner, grunneierlag og kjøpesteder fra kommunens tur- og fiskekart. Uten en slik
-  kilde får alle vann «Kontakt grunneier», etter regelen «ikke gjett data».
+  kilde får alle vann «Kontakt grunneier», etter regelen «ikke gjett data». Har kommunen svart at
+  fisket ellers er fritt (Bokn), settes `STANDARD_STATUS = "fritt"`, og vannene blir blå.
 - Landsdekkende kilder (Kartverket, GBIF, Open-Meteo, NASA, høydedata) virker for enhver norsk
   kommune ved å bytte kommunenummer og kartområde.
 - Tre ting er knyttet til eierens kontoer og må lages på nytt: Cloudflare-Workeren med D1 og
@@ -128,8 +132,11 @@ Turrutebasen.
 
 ## 5. Datafilene og skriptene som lager dem
 
-Alle datafilene ligger i `public/data/` og sjekkes inn. Appen leser dem som de er; de redigeres
-aldri for hånd.
+Alle datafilene ligger i `public/data/<id>/` (én mappe per kommune) og sjekkes inn. Appen leser
+dem som de er; de redigeres aldri for hånd. `turer.json`, `topper.json` og `turforslag.json` må finnes for hver kommune (og `sjofiske.json`
+når `SJØFISKE` er `true`); en kommune uten kilde får en tom liste (se `public/data/bokn/turforslag.json`). `vann:hent`, `tur:hent`
+og `topp:hent` tar `-- --kommune <id>` (eller miljøvariabelen `KOMMUNE`); uten det gjelder de
+Karmøy. `sjo:hent` og `turforslag:regn` er skrevet for Karmøy.
 
 | Fil | Kommando | Skript | Trenger |
 |---|---|---|---|
@@ -146,21 +153,24 @@ Kjør dem i denne rekkefølgen. Sjøfiskeskriptet leser koordinatene til ferskva
 
 Framgangsmåten står i [DESIGN.md, avsnitt 3](../DESIGN.md#3-vanndata--hvordan-seedsql-lages).
 Kommunenummer, boks, soner, kjøpesteder og lenker leser skriptet fra `public/kommune.js`.
-Vannene står i konfigurasjonen øverst i skriptet:
+Vannene står i `scripts/kommuner/<id>.mjs`:
 
 | Konstant | Innhold | I en ny kommune |
 |---|---|---|
 | `GODKJENTE_VANN` | 43 vann med nummer, sone, punkt, arter og adkomst | Fra kommunens kilde, eller tom |
 | `FORBUDSVANN`, `STANDARD_ADVARSEL` | 15 forbudsvann med årsak | Fra kommunens kilde, eller tom |
-| `GBIF_ARTER` | Artene som hentes fra GBIF | Legg til arter som finnes der |
+| `SAMME_VANN` (valgfri) | Doble navn i SSR som skal bort: `{ Vatlandsvatnet: "Vatnalandsvatnet" }` | Etter første kjøring |
+| `BESKRIVELSER` (valgfri) | Tekst fra kilden per vann | Bare det kilden sier |
+| `GBIF_ARTER` (i `hent-vann.mjs`) | Artene som hentes fra GBIF | Legg til arter som finnes der |
 
-- Med tomme lister får alle vann status `ukjent_grunneier` (gule), og appen virker.
+- Med tomme lister får alle vann kommunens `STANDARD_STATUS`: `ukjent_grunneier` (gule) eller
+  `fritt` (blå). Bruk `fritt` bare når kommunen har sagt det.
 - `--kilde ssr` hopper over Overpass. `--uten-gbif` hopper over arter. `--fra-fil` kjører uten nett
   på et lagret svar.
 - Skriptet skriver ut vann i konfigurasjonen som ikke ble funnet, og vann som ble laget fra
   konfigurasjonen. Les den lista: navn staves ofte ulikt i fiskekartet og i SSR.
 - SSR har doble oppføringer for samme vann med ulik skrivemåte. Skriptet fjerner de fleste; resten
-  må tas ut for hånd (Bokn: «Vatlandsvatnet» midt i Vatnalandsvatnet).
+  tas ut med `SAMME_VANN` (Bokn: «Vatlandsvatnet» midt i Vatnalandsvatnet).
 
 ### Sjøfiske: `scripts/hent-sjofiske.py` → `sjofiske.json`
 
@@ -206,31 +216,48 @@ Chromium mot appen som kjører lokalt. Uten liste lar du fila være tom.
 
 ## 6. Konfigurasjonen og sjekklista
 
-### `public/kommune.js`: det som byttes ett sted
+### Tre filer: `kommuner.js`, `kommuner/<id>.js` og `kommune.js`
 
-Fila har ingen importer og bare data, så nettleseren, Node (skriptene og testene) og
-Cloudflare-Workeren leser den som den er. `test/kommune.spec.mjs` sjekker at delene henger sammen.
+Kommunefilene har ingen importer og bare data, så nettleseren, Node (skriptene og testene) og
+Cloudflare-Workeren leser dem som de er. `public/kommune.js` leser valget (`localStorage["kommune"]`
+i nettleseren, navnet på database-workeren, `--kommune`/`KOMMUNE` i skriptene; ellers Karmøy),
+laster den ene kommunefila og gir alt videre. Resten av koden importerer bare fra `kommune.js`.
+`test/kommune.spec.mjs` sjekker hver kommunefil og at delene henger sammen.
+
+**Felles, i `public/kommuner.js`**
 
 | Konstant | Hva | Brukes av |
 |---|---|---|
-| `APP_NAVN` | Appens navn | Sidetittelen i 3D, backupen |
-| `KOMMUNE_NAVN` | Kommunens navn i løpende tekst | Meldinger, værstedet, kartsøk etter butikker, merket «…-kjenner», toppen av `seed.sql` |
-| `KOMMUNENR` | Kartverkets kommunenummer | Alle fire dataskript |
-| `APP_ADRESSE` | Adressen appen er publisert på | Testen; Esri-rutenøkkelen er låst til den |
-| `TIDSSONE` | Tidssonen for klokkeslett | Fisketider (`STED` i `varsel.js`) |
-| `KART_OMRÅDE` | Kartets yttergrense | Kartet, 3D, ruter (`KARMØY_OMRÅDE` i `felles.js`) |
-| `KART_STARTUTSNITT` | Utsnittet kartet åpner med | `app.js` |
-| `KART_SENTRUM` | Midten av kommunen | 3D uten valgt vann |
-| `VÆRPUNKT` | Punktet værvarselet gjelder for | `varsel.js` og `worker/vaer.js` |
-| `SERVER_TUR_OMRÅDE` | Delte turer må ligge innenfor | `worker/index.js` |
+| `APP_NAVN` | Appens navn («Tur og Fisk») | Sidetittelen i 3D, backupen, testen |
+| `APP_ADRESSE` | Adressen appen er publisert på | `sjekk-publisert.mjs`; Esri-rutenøkkelen er låst til den. Se [domene.md](domene.md) |
+| `TIDSSONE` | Tidssonen for klokkeslett | Fisketider |
+| `KOMMUNER` | Lista: `id`, `navn`, `kommunenr`, `klar`, `værpunkt` | Kommunevalget, `worker/vaer.js`, `sjekk-publisert.mjs` |
+| `SERVER_TUR_OMRÅDE` | Delte turer må ligge innenfor (hele Haugalandet) | `worker/index.js` |
 | `SERVER_TIDEVANN_OMRÅDE` | Flo og fjære hentes bare her | `worker/vaer.js` |
 | `SERVER_FLIS_OMRÅDE` | Kartbilder mellomlagres bare her | `worker/fliser.js` |
-| `IMPORT_BOKS` | Boks for Overpass, GBIF og Turrutebasen | `hent-vann.mjs`, `hent-turer.mjs` |
-| `SONER` | Fiskekortsonene | «Merk som sone» i `app.js`, importen |
-| `UTSALG`, `SALG_PER_SONE` | Kjøpesteder og Vipps per sone | «Regler & kort» (`regler.js`) og importen (kopieres inn i `seed.sql`) |
+
+**Per kommune, i `public/kommuner/<id>.js`**
+
+| Konstant | Hva | Brukes av |
+|---|---|---|
+| `KOMMUNE_ID` | Samme id som i `KOMMUNER` og i filnavnet | Datamappa, værkallet |
+| `KOMMUNE_NAVN`, `I_KOMMUNEN` | Navnet, og «på Karmøy» / «i Bokn» | Meldinger, tittelen, kartsøk, toppen av `seed.sql` |
+| `KOMMUNENR` | Kartverkets kommunenummer | Dataskriptene |
+| `KART_OMRÅDE` | Kartets yttergrense | Kartet, 3D, ruter |
+| `KART_STARTUTSNITT` | Utsnittet kartet åpner med | `app.js` |
+| `KART_SENTRUM` | Midten av kommunen | 3D uten valgt vann |
+| `IMPORT_BOKS` | Boks for Overpass, GBIF og Turrutebasen | `hent-vann.mjs`, `hent-turer.mjs`, `turkart.js` (delte turer) |
+| `SONER`, `SONE_VISNINGSNAVN` | Fiskekortsonene og navnet som vises | Importen, `regler.js`, infoboksen |
+| `SONEMERKING` | Om brukeren kan merke et vann som sone | `app.js`, infoboksen |
+| `STANDARD_STATUS` | Status for vann som ikke står i listene: `ukjent_grunneier` eller `fritt` | Importen, tegnforklaringen |
+| `UTSALG`, `SALG_PER_SONE` | Kjøpesteder og Vipps per sone | «Regler & kort» og importen (kopieres inn i `seed.sql`) |
 | `GRUNNEIERLAG` | Grunneierlaget per sone, `null` der det ikke er oppgitt | `regler.js`, infoboksen |
-| `KILDER` | Kommunens fiskekart og sider, kommunekart, UT.no, Komoot, DNT | `regler.js`, `sjofiske.js`, `turer.js`, importen |
-| `STIKART_WMS` | Kommunens stikart (adresse og lag), eller `null` | `worker/fliser.js` (`/fliser/turstier`) |
+| `KILDER`, `TURLENKER`, `KILDE_FISKEKORT` | Kommunens sider, turlenker og kildelinja i «© Kilder» | `regler.js`, `turer.js`, `kommunevalg.js`, importen |
+| `STIKART_WMS` | Kommunens stikart (adresse og lag), eller `null` | `gatur.js`, `turer.js`; `worker/fliser.js` leser Karmøys |
+| `SJØFISKE` | Om kommunen har sjøfiskeplasser | `app.js`, `regler.js`, tegnforklaringen |
+| `TEKST` | Tekstene som er ulike fra kommune til kommune («Regler & kort», infoboksen) | `regler.js`, `infoboks.js`, `app.js` |
+
+`kommune.js` legger til `VÆRPUNKT` (fra `KOMMUNER`) og `DATA_MAPPE` (`/data/<id>`).
 
 Regler når du endrer fila:
 
@@ -239,8 +266,9 @@ Regler når du endrer fila:
 - Endrer du soner eller kjøpesteder, kjør `npm run vann:hent` og sjekk inn `seed.sql`: hvert vann
   har sin egen kopi av kjøpestedene.
 - `SONER`, `SALG_PER_SONE` og `GRUNNEIERLAG` skal ha de samme sonene, i samme rekkefølge.
-- Setter du `STIKART_WMS` til `null`, må du også ta ut `stiFliser: kommuneTurkartFlis` i
-  `public/gatur.js`. Det er ikke prøvd.
+- `STIKART_WMS = null` virker (Bokn): gåturen bruker da bare Kartverkets kart.
+- Navn og telefonnummer til privatpersoner skal ikke stå i `UTSALG` eller tekstene. Vis til
+  kommunens servicetorg. Testen sjekker dette for Bokn.
 
 ### Det som fortsatt står andre steder
 
@@ -251,7 +279,8 @@ historikk og kommentarer.
 
 | Hvor | Hva | Hvorfor ikke i `kommune.js` |
 |---|---|---|
-| `scripts/hent-vann.mjs` | `GODKJENTE_VANN`, `FORBUDSVANN`, `STANDARD_ADVARSEL`, `GBIF_ARTER` | Store lister som bare importen trenger; appen skal ikke laste dem ned |
+| `scripts/kommuner/<id>.mjs` | `GODKJENTE_VANN`, `FORBUDSVANN`, `SAMME_VANN`, `BESKRIVELSER` | Store lister som bare importen trenger; appen skal ikke laste dem ned |
+| `scripts/hent-vann.mjs` | `STANDARD_ADVARSEL`, `GBIF_ARTER` | Felles for kommunene |
 | `scripts/regn-turforslag.mjs` | Lista over turforslag, med hjelpepunkter | Samme grunn |
 | `scripts/hent-sjofiske.py` | Adressen til PDF-en, farger og mål i kartet | Python, og skrevet for akkurat den PDF-en |
 | `scripts/hent-topper.mjs` | `HAUG_MAKS` og `TOPP_TYPER` | Et valg om utvalget, ikke om kommunen |
@@ -260,11 +289,8 @@ historikk og kommentarer.
 
 | Hvor | Hva |
 |---|---|
-| `public/index.html`, `3d.html`, `godkjenn.html`, `404.html` | Tittel, beskrivelse, overskrifter og hele «© Kilder». HTML kan ikke lese en JavaScript-fil |
+| `public/index.html`, `3d.html`, `godkjenn.html`, `404.html` | Tittel og beskrivelse er felles («Tur og Fisk»). I «© Kilder» merkes det som gjelder én kommune med `data-bare-kommune="<id>"`; `kommunevalg.js` skjuler resten og fyller `[data-kommune-navn]`, `[data-i-kommunen]` og `[data-kilde-fiskekort]` |
 | `public/manifest.webmanifest`, `public/icons/` | Navn, kortnavn, beskrivelse, ikoner |
-| `public/regler.js` | Teksten i `reglerHtml()` («De 4 fiskekortsonene», smittevern) er skrevet for Karmøy |
-| `public/app.js` | Eksempelteksten i skjemaet «Merk som sone» |
-| `public/infoboks.js` | Tekstene om kommunens fiskekart og grunneierlag |
 | `public/sjofiske.js` | `SJØ_ARTER` og minstemål (gjelder sør for 62° N) |
 | `public/sesong.js` | Årstidstekstene; månedene er valgt for Karmøy (kildene sier bare «etter isløsning») |
 | `public/3d-felles.js` | Høydeforsterkningen `TERRENG_FORSTERKNING` (Karmøy er flatt) |
@@ -294,9 +320,9 @@ historikk og kommentarer.
 
 ### Tester
 
-- `test/` og `e2e/` bruker Karmøy-vann, Karmøy-koordinater og adressen
-  `karmoyfiske.hallgeirolsen.com` (`test/worker.spec.mjs`, `fliser.spec.mjs`, `vaer.spec.mjs`).
-  De må oppdateres sammen med dataene; mange vil feile til det er gjort.
+- `test/` og `e2e/` bruker Karmøy-vann og Karmøy-koordinater, fordi Karmøy er standardkommunen.
+  Det som gjelder kommunevalget og Bokn, står i `test/kommune.spec.mjs` og `e2e/kommune.e2e.mjs`.
+  En ny kommune legges i `FILER` i `test/kommune.spec.mjs`; da sjekkes fila og dataene automatisk.
 - `e2e/hjelp.mjs` svarer selv for eksterne tjenester og `/fliser/*`, så nettlesertestene trenger
   ikke nett.
 - Playwright gjenbruker en server som alt kjører på port 8788. Kjører Karmøy-appen der, testes
@@ -410,7 +436,9 @@ trenger ikke tilpasses utover tittelen.
 ## 9. Erfaringer fra haugalandet-fiskeapp (Bokn)
 
 [haugalandet-fiskeapp](https://github.com/hallgeiro/haugalandet-fiskeapp) er det eneste forsøket på
-gjenbruk så langt (lest 2026-12-21, commit `de0f1ed`). Den ble laget ved å kopiere Karmøy-appen og
+første forsøk på gjenbruk (lest 2026-12-21, commit `de0f1ed`). Den er lagt på hylla; Bokn er
+bygget på nytt i denne appen (v1.0.555), med Kartverket som hovedkilde og uten selgerens navn og
+telefonnummer. Den ble laget ved å kopiere Karmøy-appen og
 legge Bokn til ved siden av, ikke ved å bytte ut Karmøy.
 
 - **Flere kommuner i samme app:** `EKSTRA_KOMMUNER` i `scripts/hent-vann.mjs` har én oppføring per
@@ -434,36 +462,50 @@ legge Bokn til ved siden av, ikke ved å bytte ut Karmøy.
 - **Ikke publisert:** eieren må koble repoet til en ny Worker (avsnitt 7), og Esri-rutenøkkelen
   virker ikke på et nytt domene.
 
-## 10. Rekkefølge: fra tomt repo til publisert app
+## 10. Rekkefølge: legg til en kommune i Tur og Fisk
 
-1. Kopier repoet til et nytt. Bytt `name` i `wrangler.jsonc` og fjern `routes` **først**, så den
-   nye appen ikke kan publiseres over Karmøy-appen.
-2. Fyll ut `public/kommune.js`: navn, kommunenummer, områder, værpunkt. Tøm `SONER`,
-   `SALG_PER_SONE` og `GRUNNEIERLAG`, og sett `STIKART_WMS` til `null` til kilden er avklart.
-3. Tøm `GODKJENTE_VANN` og `FORBUDSVANN` i `scripts/hent-vann.mjs`. Kjør
-   `npm run vann:hent -- --kilde ssr`. Appen viser nå alle vann som gule.
-4. Kjør `npm run tur:hent` og `npm run topp:hent`. Sett `sjofiske.json` og `turforslag.json` til
-   tomme lister til de har egne kilder.
-5. Bytt de faste tekstene (avsnitt 6, «Det som fortsatt står andre steder»). Oppdater «© Kilder»
-   og kildetabellen.
-6. Rett testene til de er grønne: `npx vitest run` og `npx playwright test --trace off`.
-7. Se appen i nettleseren på 390 px og bred skjerm, i lyst tema, uten feil i konsollen.
-8. Legg inn det kommunen har oppgitt: godkjente vann, forbud, soner og kjøpesteder, med kilde.
-9. Sett opp Cloudflare (avsnitt 7) og publiser. Sjekk adressene i steg 7 der.
-10. Lag Esri-nøkler for det nye domenet, hvis flyfoto og ruter skal med.
-11. Legg til sjøfiske, stikart og turforslag når det finnes kilder.
+Slik ble Bokn lagt til. `<id>` er små bokstaver uten æøå (`tysvaer`), og står alt i `KOMMUNER` i
+`public/kommuner.js`.
 
-## 11. Videre: det som gjenstår for å dele koden
+1. **Kilden først.** Finn ut hva kommunen (eller grunneierlag, jeger- og fiskerforening) sier om
+   fiskekort, forbud og fritt fiske. Oversikten over kilder for Haugalandet står i dokumentet
+   «Fiskekort på Haugalandet» (lenket fra `plans/README.md`). Søketreff må sjekkes før de føres inn.
+2. **`public/kommuner/<id>.js`:** kopier `bokn.js` (kommune uten soner) eller `karmoy.js` (med
+   soner). Fyll ut navn, kommunenummer, kartområde, startutsnitt, sentrum og `IMPORT_BOKS`. Uten
+   kilde: `SONER = []`, `STANDARD_STATUS = "ukjent_grunneier"`, `SJØFISKE = false`,
+   `STIKART_WMS = null`.
+3. **`scripts/kommuner/<id>.mjs`:** `GODKJENTE_VANN` og `FORBUDSVANN` fra kilden, eller tomme lister.
+4. **Hent dataene:**
+   `npm run vann:hent -- --kommune <id> --kilde ssr`, `npm run tur:hent -- --kommune <id>`,
+   `npm run topp:hent -- --kommune <id>`. Les lista skriptet skriver ut over vann som ikke ble
+   funnet. Lag `public/data/<id>/turforslag.json` som tom liste (kopier Bokns). Har kommunen ikke
+   sjøfiske, trengs ingen `sjofiske.json`.
+5. **Slå kommunen på:** `klar: true` og `værpunkt` i `KOMMUNER` i `public/kommuner.js`. Legg
+   `/kommuner/<id>.js` i `SHELL_FILES` i `public/sw.js` (og øk `VERSION` der), og `<id>` i `FILER`
+   i `test/kommune.spec.mjs`.
+6. **Kildene:** en linje i kildetabellen i `DESIGN.md`; `KILDE_FISKEKORT` i kommunefila vises i
+   «© Kilder».
+7. **Test:** `npx vitest run` og `npx playwright test --trace off`. Se kommunen i nettleseren på
+   390 px og bred skjerm, i lyst tema, uten feil i konsollen: velg den med knappen i tittelen, åpne
+   et vann av hver status, «Regler & kort», tegnforklaringen og turlista.
+8. Pull request som vanlig. `sjekk-publisert.mjs` sjekker etterpå at `seed.sql` for hver klar
+   kommune svarer.
 
-`public/kommune.js` gjør at en ny kommune er én fil å fylle ut, pluss datafilene og tekstene i
-avsnitt 6. Det er fortsatt **en kopi av repoet** per kommune. Haugalandet-appen viser prisen: den
-er over 230 versjoner bak.
+Flere kommuner kan lages samtidig i hver sin gren: de rører bare sine egne filer, pluss én linje
+hver i `kommuner.js`, `sw.js` og `test/kommune.spec.mjs`.
 
-Det som gjenstår før to kommuner kan dele samme kode, er ikke gjort og ikke bestemt:
+En **helt ny app** (eget repo og domene): kopier repoet, bytt `name` i `wrangler.jsonc` og fjern
+`routes` **først**, så den nye appen ikke kan publiseres over denne. Sett `APP_NAVN`, `APP_ADRESSE`
+og `KOMMUNER` i `kommuner.js`, følg stegene over, og sett opp Cloudflare etter avsnitt 7.
 
-- Titler og «© Kilder» i HTML-filene og manifestet må lages fra konfigurasjonen (et lite byggesteg,
-  eller at appen setter dem ved oppstart).
-- Teksten i «Regler & kort» må deles i det som gjelder overalt, og det kommunen har oppgitt.
-- Vannlistene, turforslagene og datafilene må ligge i en egen mappe per kommune.
-- Testene må skille mellom logikk (felles) og Karmøy-data.
-- Tomme soner og manglende stikart må prøves; i dag er bare Karmøys verdier testet.
+## 11. Videre: det som gjenstår
+
+Den ene lista står i [../plans/README.md](../plans/README.md). Det som gjelder flere kommuner:
+
+- Sjøfiske (`hent-sjofiske.py`) og turforslag (`regn-turforslag.mjs`) er skrevet for Karmøy.
+- `worker/fliser.js` kjenner bare Karmøys stikart.
+- `CHECK (sone IN (…))` i `egne_soner` (`public/skjema.js`) har Karmøys soner; kommuner uten soner
+  har `SONEMERKING = false`, så det merkes ikke.
+- Loggen er felles for alle kommunene og knyttet til vannets id (`s<tall>` fra SSR er unik i hele
+  landet). Fangster fra en annen kommune enn den valgte vises i «Min logg» med vannets navn, men
+  ikke på kartet. Ikke prøvd på en ekte telefon.

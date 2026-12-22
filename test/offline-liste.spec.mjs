@@ -68,3 +68,11 @@ describe("offline-lista (SHELL_FILES i sw.js)", () => {
 		expect(shell.filter((s, i) => shell.indexOf(s) !== i)).toEqual([]);
 	});
 });
+
+describe("offline-lista og kommunene", () => {
+	it("har med innstillingene for alle kommunene som kan velges", async () => {
+		const { KOMMUNER } = await import("../public/kommuner.js");
+		const shell = shellFiler();
+		for (const k of KOMMUNER.filter((x) => x.klar)) expect(shell, k.navn).toContain(`/kommuner/${k.id}.js`);
+	});
+});

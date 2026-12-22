@@ -7,12 +7,14 @@ import { artSvg } from "./arter.js";
 import { esc } from "./felles.js";
 
 /** Radene for vannstatus. «Din egen merking» vises bare når brukeren har merket et vann. */
-export function statusRader(harEgne) {
+export function statusRader(harEgne, { harFritt = false, harUkjent = true } = {}) {
 	return [
-		{ id: "fiskekort", pin: "pin-fiskekort", tekst: "", navn: "Fiskekort", info: "Godkjent fiskevann" },
+		// «Godkjent fiskevann» er ordet i fiskekartet til kommuner med soner; ellers sier kommunen bare at kort er påbudt
+		{ id: "fiskekort", pin: "pin-fiskekort", tekst: "", navn: "Fiskekort", info: harFritt ? "Fiskekort påbudt" : "Godkjent fiskevann" },
 		{ id: "forbud", pin: "pin-forbud", tekst: "!", navn: "Fiskeforbud", info: "Vasspest, drikkevann m.m." },
+		{ id: "fritt", pin: "pin-fritt", tekst: "", navn: "Fritt fiske", info: "Ifølge kommunen", finnes: harFritt },
 		{ id: "egen", pin: "pin-egen", tekst: "", navn: "Din egen merking", info: "Ikke bekreftet av kommunen", finnes: harEgne },
-		{ id: "ukjent", pin: "pin-ukjent", tekst: "", navn: "Ukjent fiskerett", info: "Kontakt grunneier" },
+		{ id: "ukjent", pin: "pin-ukjent", tekst: "", navn: "Ukjent fiskerett", info: "Kontakt grunneier", finnes: harUkjent },
 	].filter((r) => r.finnes ?? true);
 }
 
@@ -47,7 +49,7 @@ function tilleggRad(klasse, data, på, pin, navn, info) {
  * Statusradene vises bare når ferskvannsfiske er på (eieren 2026-12-21: «fiskekorten kan være valg
  * under ferskvannsfiske»).
  */
-export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, antallFersk = 0, visSjø, antallSjø }) {
+export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, antallFersk = 0, visSjø, antallSjø, harSjø = true }) {
 	const status = rader
 		.map(
 			(r) => `<li class="legend-under"><button type="button" data-filter="${r.id}" aria-pressed="${!skjulte.has(r.id)}">
@@ -60,7 +62,7 @@ export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, an
 	return (
 		tilleggRad("legend-fersk", "data-fersk", visFersk, "pin-fersk", "Ferskvannsfiske", `Vann og tjern${antallFersk ? ` (${antallFersk})` : ""}`) +
 		under +
-		tilleggRad("legend-sjo", "data-sjo", visSjø, "pin-sjo", "Sjøfiske fra land", `Kommunens sjøfiskeplasser${antallSjø ? ` (${antallSjø})` : ""}`)
+		(harSjø ? tilleggRad("legend-sjo", "data-sjo", visSjø, "pin-sjo", "Sjøfiske fra land", `Kommunens sjøfiskeplasser${antallSjø ? ` (${antallSjø})` : ""}`) : "")
 	);
 }
 

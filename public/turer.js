@@ -4,7 +4,7 @@
 // Brukes av app.js (Leaflet), 3d.js (MapLibre) og gatur.js (stiene i gangveien).
 
 import { esc } from "./felles.js";
-import { KILDER } from "./kommune.js";
+import { DATA_MAPPE, I_KOMMUNEN, STIKART_WMS, TURLENKER } from "./kommune.js";
 
 // ---------- Konstanter ----------
 
@@ -29,16 +29,12 @@ export const TUR_UTEN_NAVN_FARGE = "#8a6a4f";
 export function kommuneTurkartFlis(z, x, y) {
 	return `/fliser/turstier/${z}/${x}/${y}.png`;
 }
+/** Stikartet til gåturen, eller null i en kommune uten en slik tjeneste (STIKART_WMS i kommunens fil). */
+export const stikartFlis = STIKART_WMS ? kommuneTurkartFlis : null;
 
 export const TUR_KILDER = {
 	turrutebasen: "https://kartkatalog.geonorge.no/metadata/turrutebasen/d1422d17-6d95-4ef1-96ab-8af31744dd63",
 	merkehandboka: "https://www.merkehandboka.no/",
-	// De lokale lenkene står i kommune.js
-	kommunekart: KILDER.kommunekart,
-	utno: KILDER.utno,
-	kommunen: KILDER.utPåTur,
-	komoot: KILDER.komoot,
-	dnt: KILDER.dnt,
 };
 
 /**
@@ -75,7 +71,7 @@ let lastet = null;
 export async function lastTurer() {
 	if (lastet) return lastet;
 	try {
-		const svar = await fetch("/data/turer.json");
+		const svar = await fetch(`${DATA_MAPPE}/turer.json`);
 		if (!svar.ok) return null;
 		lastet = await svar.json();
 	} catch {
@@ -93,7 +89,7 @@ let forslag = null;
 export async function lastTurforslag() {
 	if (forslag) return forslag;
 	try {
-		const svar = await fetch("/data/turforslag.json");
+		const svar = await fetch(`${DATA_MAPPE}/turforslag.json`);
 		if (!svar.ok) return null;
 		forslag = await svar.json();
 	} catch {
@@ -244,7 +240,7 @@ export function forslagFakta(t) {
 export function turKildeHtml(data, norgeskart) {
 	return `<details class="tur-mer">
 		<summary>Kilde og flere turer</summary>
-		<p class="muted">Fra <a href="${TUR_KILDER.turrutebasen}" target="_blank" rel="noopener">Kartverkets turrutebase</a> (hentet ${esc(data.hentet)}). De brune stiene uten navn er fra kommunens turkart. Gradering etter <a href="${TUR_KILDER.merkehandboka}" target="_blank" rel="noopener">Merkehåndboka</a>.</p>
+		<p class="muted">Fra <a href="${TUR_KILDER.turrutebasen}" target="_blank" rel="noopener">Kartverkets turrutebase</a> (hentet ${esc(data.hentet)}).${STIKART_WMS ? " De brune stiene uten navn er fra kommunens turkart." : ""} Gradering etter <a href="${TUR_KILDER.merkehandboka}" target="_blank" rel="noopener">Merkehåndboka</a>.</p>
 		<p class="muted">Turforslag og turmål står hos andre; appen lenker bare dit.</p>
 		<div class="actions">
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
@@ -254,13 +250,16 @@ export function turKildeHtml(data, norgeskart) {
 	</details>`;
 }
 
-/** Lenkene til kommunens turkart, UT.no, DNT, Komoot og kommunens turside. */
+/** Kommunens lenker under turlista (TURLENKER i kommunens fil): turkart, UT.no, DNT, Komoot og kommunens turside. */
 export function turLenkerHtml() {
-	return `<a href="${TUR_KILDER.kommunekart}" target="_blank" rel="noopener" class="secondary">Kommunens turkart</a>
-		<a href="${TUR_KILDER.utno}" target="_blank" rel="noopener" class="secondary">Turforslag på UT.no</a>
-		<a href="${TUR_KILDER.dnt}" target="_blank" rel="noopener" class="secondary">DNT: turtips på Karmøy</a>
-		<a href="${TUR_KILDER.komoot}" target="_blank" rel="noopener" class="secondary">Turer på Komoot</a>
-		<a href="${TUR_KILDER.kommunen}" target="_blank" rel="noopener" class="secondary">Kommunen: Ut på tur</a>`;
+	return TURLENKER.map((l) => `<a href="${esc(l.lenke)}" target="_blank" rel="noopener" class="secondary">${esc(l.navn)}</a>`).join("\n\t\t");
+}
+
+/** «se kommunens turkart, UT.no og Komoot» med lenker, eller tom tekst når kommunen ikke har noen. */
+function andreTurkilderHtml() {
+	const lenker = TURLENKER.filter((l) => l.kort).map((l) => `<a href="${esc(l.lenke)}" target="_blank" rel="noopener">${esc(l.kort)}</a>`);
+	if (!lenker.length) return "";
+	return `; se ${lenker.length > 1 ? `${lenker.slice(0, -1).join(", ")} og ${lenker.at(-1)}` : lenker[0]}`;
 }
 
 /**
@@ -279,7 +278,7 @@ export function turlisteHtml(data, egne, forslag = null, felles = []) {
 		? `<ul class="turliste">${navngitteRuter(data)
 				.map((r) => `<li><button type="button" data-tur-del="${r.del}" data-tur-rute="${r.nr}"><span class="prikk-tur"></span><span><strong>${esc(r.navn)}</strong><small>${ruteFakta(r)}${r.vedlikehold ? ` · ${esc(r.vedlikehold)}` : ""}</small></span></button></li>`)
 				.join("")}</ul>
-			<p class="muted">Rutene som lag og foreninger har meldt inn til <a href="${TUR_KILDER.turrutebasen}" target="_blank" rel="noopener">Kartverkets turrutebase</a>. Mange stier på Karmøy er ikke med; se <a href="${TUR_KILDER.kommunekart}" target="_blank" rel="noopener">kommunens turkart</a>, <a href="${TUR_KILDER.utno}" target="_blank" rel="noopener">UT.no</a>, <a href="${TUR_KILDER.dnt}" target="_blank" rel="noopener">DNTs turtips</a> og <a href="${TUR_KILDER.komoot}" target="_blank" rel="noopener">Komoot</a>.</p>`
+			<p class="muted">Rutene som lag og foreninger har meldt inn til <a href="${TUR_KILDER.turrutebasen}" target="_blank" rel="noopener">Kartverkets turrutebase</a>. Mange stier ${esc(I_KOMMUNEN)} er ikke med${andreTurkilderHtml()}.</p>`
 		: `<p class="muted">Turene hentes fra nettet. Prøv igjen når du har dekning.</p>`;
 	const forslagHtml = forslag?.turer.length
 		? `<h3>Turforslag</h3>

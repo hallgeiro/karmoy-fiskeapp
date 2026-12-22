@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Henter de navngitte toppene i Karmøy kommune fra Kartverkets stedsnavnregister (SSR, CC BY 4.0) og
- * høyden fra Kartverkets terrengmodell (høydedata-API, CC BY 4.0), og skriver public/data/topper.json.
+ * høyden fra Kartverkets terrengmodell (høydedata-API, CC BY 4.0), og skriver public/data/<kommune>/topper.json.
  *
  *   npm run topp:hent
  *
@@ -14,7 +14,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { KOMMUNENR } from "../public/kommune.js";
+import { DATA_MAPPE, KOMMUNENR } from "../public/kommune.js";
 
 const SSR_URL = "https://ws.geonorge.no/stedsnavn/v1/navn";
 const HØYDE_URL = "https://ws.geonorge.no/hoydedata/v1/punkt";
@@ -118,7 +118,8 @@ async function main() {
 		kilde: "Kartverket: stedsnavn (SSR) og terrengmodell (høydedata), CC BY 4.0",
 		topper: ut,
 	};
-	const fil = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", "data", "topper.json");
+	const fil = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", DATA_MAPPE, "topper.json");
+	await fs.mkdir(path.dirname(fil), { recursive: true });
 	await fs.writeFile(fil, `${JSON.stringify(data)}\n`);
 	const per = Object.fromEntries(TOPP_TYPER.map((t) => [t, ut.filter((x) => x.type === t).length]));
 	const høyest = [...ut].sort((a, b) => (b.moh ?? 0) - (a.moh ?? 0)).slice(0, 5);

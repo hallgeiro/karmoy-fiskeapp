@@ -5,6 +5,42 @@ notatet over 1 000 linjer). Teksten er uendret bortsett fra lenkene og at oversk
 sier «Start her neste sesjon». Nyeste øverst. Tabellen «Status nå» nederst ble sist oppdatert ved
 v1.0.154; se [../../CHANGELOG.md](../../CHANGELOG.md) for det som er kommet etterpå.
 
+## Oppsummering 2026-12-22 (natt: grensesnitt og hastighet)
+
+**Claude: si dette til Hallgeir først, kort.** Eieren ba om fem forslag til bedre grensesnitt og
+hastighet og sa ja til alle. Fire er gjort i denne tråden (punkt 1, 2, 3 og 5 i
+`plans/grensesnitt.md`). Punkt 4 (Fisketider: svaret først) gjøres i en egen tråd, PR 160. En tredje
+tråd gjør S5, B7, F7, T4 og F4 fra gjennomgangen. **Sjekk GitHub for hva de to andre trådene har
+slått sammen.**
+
+**Gjort (PR-numre):**
+- **Punkt 1, PR 159 (v1.0.508–509):** vannmerkene følger zoomen (`merkeTrinn` i `app.js`,
+  `#map[data-merker]` i `style.css`). Små når hele Karmøy vises, full størrelse fra zoom 12,5.
+- **Punkt 2, PR 161 (v1.0.510–512):** `public/db-start.js` starter databasen samtidig med resten.
+  Målt med etterlignet 4G: vannene synlige etter 2,8 s mot 3,6 s. Å hente Fisketider først ved
+  åpning ga ingen målbar forskjell og ble ikke tatt med.
+- **Punkt 3, PR 163 (v1.0.513–514):** «Henter vannene …» ved oppstart.
+- **Punkt 5 (denne PR-en, v1.0.515):** pluss og minus skjules på berøringsskjerm. Versjonen ble
+  ikke flyttet; tittelen glir alt bort etter fire sekunder.
+
+**Sjekket på den publiserte siden:** v1.0.512 var ute med `db-start.js` og merkestørrelsene, og
+forsiden tegnet vannene uten feil i konsollen. Punkt 3 og 5: ikke sjekket ute da dette ble skrevet.
+**Testet lokalt:** vitest (284) og Playwright for appen (84, mobil og bred).
+**Ikke testet:** telefon, for noe av dette. Hastigheten er bare målt lokalt med etterlignet nett
+(testserveren komprimerer ikke). 3D-testene er bare kjørt i «Tester» for disse endringene.
+**Ikke bekreftet av eieren:** noe av dette. **Spør eieren** om merkene er passe store på telefonen,
+og om han savner pluss og minus (uten dem kan en ikke zoome ut med én hånd).
+
+**Lærdom:**
+- Mål før du optimaliserer. Antakelsen var at 42 JavaScript-filer var problemet; målingen viste at
+  databasen (1,5 MB) startet for sent. Å utsette Fisketider ga ingenting.
+- Skjermbilder tatt rett etter oppstart viser tittelen med versjonen; den glir bort etter fire
+  sekunder. Forslaget om å flytte versjonen bygde på et slikt bilde og var feil.
+- Tekst med `backtick` i et Python-skript inne i en heredoc uten anførselstegn rundt merket blir
+  kjørt av skallet. Bruk `<<'EOF'`.
+- Flere tråder samtidig: PR-numrene og versjonene flytter seg. Les commit-tallet på nytt rett før
+  CHANGELOG skrives.
+
 ## Oppsummering 2026-12-21 (natt: fem punkter til fra gjennomgangen, runde 3)
 
 **Gjort (PR-numre):**

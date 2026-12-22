@@ -4,6 +4,26 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.555):
+  **Appen heter nå Tur og Fisk, og du velger kommune.** Trykk på kommunenavnet øverst (ved siden av
+  tittelen) for å bytte. Karmøy er som før og er valgt når du ikke har valgt noe selv. **Bokn** er
+  første nye kommune; Haugesund, Tysvær, Sveio, Vindafjord, Etne og Utsira står som «Kommer».
+  Bare den valgte kommunens vann, turer og topper lastes, så appen er ikke blitt tyngre. Bytte av
+  kommune krever nett første gang; etterpå virker den sist valgte kommunen uten nett. Loggen,
+  erfaringene og bildene dine er de samme uansett kommune og røres ikke når du bytter.
+
+  Bokn: 35 vann med navn hos Kartverket. Etter kommunens svar (desember 2026) er det fiskekort i
+  Vatnalandsvatnet, fiskeforbud i Torlandsvatnet (drikkevann) og fritt fiske i de andre. Fritt fiske
+  er en ny status med blå farge. Spørsmål om fiskekort går til servicetorget i Bokn kommune; appen
+  viser ikke navn eller telefonnummer til privatpersoner. Arter fra GBIF i 21 av vannene, én merket
+  tur (Hognåsen) og 60 topper. Bokn har ikke sjøfiskeplasser, turforslag eller kommunalt stikart i
+  appen ennå, og de delene vises ikke der.
+
+  For den som vedlikeholder: det som gjelder én kommune, står i `public/kommuner/<id>.js`,
+  vannlistene i `scripts/kommuner/<id>.mjs` og dataene i `public/data/<id>/`. Oppskriften for en ny
+  kommune står i `docs/ny-kommune.md` (avsnitt 10), og oppskriften for de nye domenene i
+  `docs/domene.md`. Domenene er ikke koblet til ennå; adressen er den samme som før.
+
 - **2026.12.22** (v1.0.553):
   Bare dokumentasjon: Google-kart ble vurdert for 3D og «Fly veien» 21.12 og ikke tatt inn. Appen
   bruker samme kart som før. Funnene står i `plans/mindre.md`.
