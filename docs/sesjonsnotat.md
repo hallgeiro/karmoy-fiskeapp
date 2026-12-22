@@ -23,6 +23,32 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: farten i «Fly rundt» byttes med en gang
+
+Laget i tråden «Fiks hastigheten på «Fly rundt»» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Gjort (v1.0.648; om den er live: se GitHub):** eieren meldte fra telefon at farten ikke endret seg
+  i 3D selv om fartsknappen ved «Fly rundt» kunne trykkes. Årsak: «Fly rundt» går i steg på 30 grader
+  (`easeTo`), og ny fart ble først lest ved neste steg, opptil 15 sekunder senere på «Sakte». Nå
+  avbryter `velgFart` steget og begynner et nytt (`roter` i `public/3d-fly.js`).
+- **Testet:** ny test i `e2e/3d.e2e.mjs` ser at hvert trykk på fartsknappen begynner et nytt steg med
+  den nye farten, på mobilbredde og bred skjerm; den feiler på koden fra før. Målt før rettelsen: 2,0
+  grader per sekund i tre sekunder etter bytte til «Normal», og først 3,9 senere. «Fly veien» er målt
+  (ikke endret): den leser farten for hvert bilde, og farten byttet straks (22, 47 og 64 m/s ved 4
+  bilder i sekundet uten skjermkort). **Ikke testet:** telefon. **Ikke bekreftet av eieren.**
+- **Stegene er 90 grader (før 30):** mellom to steg går opptil ett bilde tapt. Med én prosessorkjerne
+  (1,3 bilder i sekundet) gikk «Rask» i snitt 6,6 grader per sekund med steg på 30 grader og 7,6 med 90,
+  målt over 20 sekunder.
+- **Lærdom:** mål ikke fart med klokka i en test. På GitHub tar et 3D-bilde flere sekunder på bred
+  skjerm, og det som leses av kartet (`getBearing`), er fra da bildet begynte, så farten ble målt til
+  0,3 grader per sekund i stedet for 2, og testen ble rød tre ganger selv om den var grønn her. Testen
+  skriver nå ned hva `easeTo` blir bedt om. En treg maskin gjenskapes delvis her med
+  `taskset -c 0 npx playwright test …`. Testrapporten fra GitHub kan ikke lastes ned herfra
+  (`blob.core.windows.net` er ikke åpnet); loggen kan (`gh api …/actions/jobs/<id>/logs`). Uten
+  skjermkort går «Fly veien» på omtrent en femdel av farten (`VEI_MAKS_BILDE_MS` = 50 ms per bilde ved
+  4 bilder i sekundet).
+
 ## Fra en parallell tråd 2026-12-22: fiskene har fått tegnefilmer
 
 Laget i tråden «Gjør fiskeanimasjonene til små tegnefilmer» (derfor ikke en full oppsummering, og
