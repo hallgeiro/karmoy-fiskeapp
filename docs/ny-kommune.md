@@ -231,7 +231,7 @@ laster den ene kommunefila og gir alt videre. Resten av koden importerer bare fr
 | `APP_NAVN` | Appens navn («Tur og Fisk») | Sidetittelen i 3D, backupen, testen |
 | `APP_ADRESSE` | Adressen appen er publisert på | `sjekk-publisert.mjs`; Esri-rutenøkkelen er låst til den. Se [domene.md](domene.md) |
 | `TIDSSONE` | Tidssonen for klokkeslett | Fisketider |
-| `KOMMUNER` | Lista: `id`, `navn`, `kommunenr`, `klar`, `værpunkt` | Kommunevalget, `worker/vaer.js`, `sjekk-publisert.mjs` |
+| `KOMMUNER` | Lista: `id`, `navn`, `nr`, `klar`, `værpunkt` | Kommunevalget, forslaget ut fra posisjon (`kommunepunkt.js`), `worker/vaer.js`, `sjekk-publisert.mjs` |
 | `SERVER_TUR_OMRÅDE` | Delte turer må ligge innenfor (hele Haugalandet) | `worker/index.js` |
 | `SERVER_TIDEVANN_OMRÅDE` | Flo og fjære hentes bare her | `worker/vaer.js` |
 | `SERVER_FLIS_OMRÅDE` | Kartbilder mellomlagres bare her | `worker/fliser.js` |
