@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.665):
+  **Fisk og kart har byttet plass.** I knapperaden oppe til høyre i kartet står knappen for kart og
+  flyfoto nå over fiskeknappen. Rekkefølgen er: min posisjon, kart eller flyfoto, fiske og turer.
+
 - **2026.12.22** (v1.0.663):
   **Fly nærmere terrenget i 3D.** Mens kameraet flyr en tur eller veien til et vann, står det en ny
   knapp ved siden av farten: «Høyt» eller «Nært». Trykk på den for å bytte, også underveis. «Nært» er
