@@ -160,3 +160,18 @@ test("kommunens datafiler lagres til bruk uten nett alt ved første besøk", asy
 	// Bare den valgte kommunens data er lagret
 	expect(await page.evaluate(async () => !!(await caches.match("/data/bokn/topper.json")))).toBe(false);
 });
+
+test("«Finn kommunen der jeg er» merker kommunen i lista uten å bytte selv", async ({ page }) => {
+	await page.context().grantPermissions(["geolocation"]);
+	await page.context().setGeolocation({ latitude: 59.21, longitude: 5.44 });
+	await page.route("https://ws.geonorge.no/kommuneinfo/v1/punkt*", (rute) =>
+		rute.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" }, body: JSON.stringify({ kommunenavn: "Bokn", kommunenummer: "1145" }) }),
+	);
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.locator("#kommune-knapp").click();
+	await page.locator("[data-finn-kommune]").click();
+	await expect(page.locator(".kommuneforslag")).toHaveText("Du er i Bokn. Trykk på Bokn i lista for å bytte.");
+	await expect(page.locator('[data-velg-kommune="bokn"]')).toHaveClass(/her/);
+	await expect(page.locator("#kommune-knapp")).toContainText("Karmøy");
+});

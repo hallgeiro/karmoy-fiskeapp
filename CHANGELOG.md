@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.557):
+  Kommunevalget har fått knappen **«Finn kommunen der jeg er»**. Den bruker posisjonen din til å
+  finne kommunen du står i, og merker den i lista. Appen bytter ikke selv; du trykker på kommunen.
+  Er kommunen ikke klar ennå, eller utenfor Haugalandet, står det. Posisjonen sendes til Kartverket
+  bare når du trykker på knappen, og lagres ikke.
+
 - **2026.12.22** (v1.0.555):
   **Appen heter nå Tur og Fisk, og du velger kommune.** Trykk på kommunenavnet øverst (ved siden av
   tittelen) for å bytte. Karmøy er som før og er valgt når du ikke har valgt noe selv. **Bokn** er

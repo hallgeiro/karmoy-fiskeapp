@@ -5,6 +5,7 @@
 
 import { esc } from "/felles.js";
 import { DATA_MAPPE, I_KOMMUNEN, KILDE_FISKEKORT, KOMMUNE_ID, KOMMUNE_NAVN, SJØFISKE } from "/kommune.js";
+import { forslagstekst, kommuneVed } from "/kommunepunkt.js";
 import { KOMMUNER, lagreKommunevalg } from "/kommuner.js";
 
 /** Kommunens datafiler utenom vannene (de ligger i SQLite): det service workeren lagrer til bruk uten nett. */
@@ -47,6 +48,38 @@ export function kommunelisteHtml(valgt = KOMMUNE_ID) {
 	).join("");
 }
 
+/** Så lenge (ms) venter vi på telefonens posisjon. */
+const POSISJON_TIDSFRIST_MS = 10000;
+
+/** Telefonens posisjon som { lat, lng }, eller en feil med `code` som i GeolocationPositionError. */
+function minPosisjon() {
+	return new Promise((løs, avvis) => {
+		if (!("geolocation" in navigator)) return avvis(new Error("Nettleseren støtter ikke posisjon."));
+		navigator.geolocation.getCurrentPosition((pos) => løs({ lat: pos.coords.latitude, lng: pos.coords.longitude }), avvis, { timeout: POSISJON_TIDSFRIST_MS });
+	});
+}
+
+/**
+ * «Finn kommunen der jeg er»: spør telefonen om posisjonen, slår den opp hos Kartverket og merker
+ * kommunen i lista. Bytter ikke selv; brukeren trykker på kommunen.
+ */
+async function foreslåKommune(dialog) {
+	const knapp = dialog.querySelector("[data-finn-kommune]");
+	const svar = dialog.querySelector(".kommuneforslag");
+	knapp.disabled = true;
+	svar.hidden = false;
+	svar.textContent = "Finner posisjonen din …";
+	try {
+		const funn = await kommuneVed(await minPosisjon());
+		svar.textContent = forslagstekst(funn, KOMMUNE_ID);
+		for (const el of dialog.querySelectorAll(".kommuneliste .her")) el.classList.remove("her");
+		if (funn?.kommune?.klar) dialog.querySelector(`[data-velg-kommune="${funn.kommune.id}"]`)?.classList.add("her");
+	} catch (err) {
+		svar.textContent = err.code === 1 ? "Du har ikke gitt tilgang til posisjon. Velg i lista." : "Fant ikke posisjonen din. Velg i lista.";
+	}
+	knapp.disabled = false;
+}
+
 /** Om den nye kommunens vann kan hentes nå. Uten dem ville kartet blitt tomt etter byttet. */
 async function kanHentes(id) {
 	try {
@@ -71,12 +104,15 @@ export function kobleKommunevalg({ toast }) {
 		document.querySelector("#skjema-innhold").innerHTML = `<div class="skjema kommunevalg">
 			<h2>Velg kommune</h2>
 			<p class="muted">Kartet, vannene, turene og reglene følger kommunen du velger. Loggen din er felles og blir med.</p>
+			<button type="button" data-finn-kommune class="finn-kommune">📍 Finn kommunen der jeg er</button>
+			<p class="kommuneforslag muted" role="status" hidden></p>
 			<ul class="kommuneliste">${kommunelisteHtml()}</ul>
 			<p class="skjema-feil" role="alert" hidden></p>
 			<div class="skjema-knapper"><button type="button" data-avbryt class="sekundær">Lukk</button></div>
 		</div>`;
 		dialog.showModal();
 		dialog.querySelector("[data-avbryt]").addEventListener("click", () => dialog.close());
+		dialog.querySelector("[data-finn-kommune]").addEventListener("click", () => foreslåKommune(dialog));
 		dialog.querySelector(".kommuneliste").addEventListener("click", async (e) => {
 			const valg = e.target.closest("[data-velg-kommune]");
 			if (!valg) return;
