@@ -4,12 +4,17 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.629):
+- **2026.12.22** (v1.0.633):
   **Sjøfiske på Utsira.** Slår du på «Sjøfiske fra land» på Utsira, viser kartet de fire plassene
   kommunen beskriver på siden «Fisking»: moloene i Nordvikvågen og Sørevågen (sei, lyr og torsk, og
   av og til makrell om sommeren), Spannanes og Helganes, som er skiltet fra Øygarden i Vikingløypa.
   Kommunen nevner også Vestremarka, men sier ikke hvor plassene der er, så den er ikke merket.
   Posisjonene er fra Kartverkets stedsnavn og høydedata og er omtrentlige. Ikke prøvd på telefon.
+
+  **Skjoldastraumen** har fått bygdas egen side som kilde: fiske fra moloen i båthavna og ved bruene
+  i Straumen, artene i fjorden og advarsel om sterk strøm.
+
+- **2026.12.22** (v1.0.629):
   **Fiskene har fått små tegnefilmer.** Når du åpner et vann eller en sjøfiskeplass, spiller hver art
   en liten film i stedet for den enkle bevegelsen fra før. Hele kroppen svømmer med en bølge fra hode
   til hale, kroppen bøyer og strekker seg, ryggfinnen reiser seg, halen spiles ut, øynene følger med og
