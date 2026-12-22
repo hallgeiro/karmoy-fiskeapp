@@ -21,7 +21,7 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 
 - [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** `turogfisk.no` er lagt inn i `wrangler.jsonc`
       (v1.0.595) og er hovedadressen i koden (v1.0.613; eieren 2026-12-22: «Turogfisk.no virker»).
-      Den gamle adressen sender rett videre til `turogfisk.no` (v1.0.620). Gjenstår hos eieren:
+      Den gamle adressen sender rett videre til `turogfisk.no` (v1.0.616). Gjenstår hos eieren:
       videresending fra `.com` og Esri-rutenøkkelen. Koden er klar (`APP_ADRESSE` i
       `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
       [docs/domene.md](../docs/domene.md).
