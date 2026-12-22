@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.560):
+- **2026.12.22** (v1.0.572):
   **Vindafjord, Etne og Tysvær kan velges** med kommuneknappen i tittelen. Vannene er de som har navn
   hos Kartverket (Vindafjord 213, Etne 158, Tysvær 235), med turstier og topper fra Kartverket og
   arter fra GBIF. Fiskekort og fritt fiske vises bare der appen har lest kilden selv; resten står

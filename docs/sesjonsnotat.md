@@ -12,7 +12,7 @@ til `docs/arkiv/` (uendret, nyeste øverst).
 ## Start her neste sesjon
 
 **Appen heter nå Tur og Fisk og har kommunevalg** (S4, v1.0.555). Karmøy og Bokn er klare, og
-Vindafjord, Etne og Tysvær fra v1.0.560; resten av Haugalandet står som «Kommer» til de er lagt inn. Slik legges en kommune til:
+Vindafjord, Etne og Tysvær fra v1.0.572; resten av Haugalandet står som «Kommer» til de er lagt inn. Slik legges en kommune til:
 [ny-kommune.md](ny-kommune.md), avsnitt 10. Domenene `turogfisk.no` og `turogfisk.com` er ikke
 koblet til ennå: [domene.md](domene.md). Se oppsummeringen «Tur og Fisk» under for hva som ikke er
 testet.
@@ -26,7 +26,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i tråden «Legg inn Vindafjord, Etne og Tysvær» mens andre tråder tok Haugesund, Sveio og
 Utsira og søk på tvers (derfor ikke en full oppsummering, og ingenting er flyttet til arkivet her).
 
-- **Gjort (v1.0.560; om den er live: se GitHub):** de tre kommunene kan velges. Vann, turer og
+- **Gjort (v1.0.572; om den er live: se GitHub):** de tre kommunene kan velges. Vann, turer og
   topper fra Kartverket, arter fra GBIF. Vindafjord: 9 vann med fiskekort og 4 med fritt fiske fra
   kommunens side og Inatur. Etne: Stordalsvatnet, og Etnefjella som tekst. Tysvær: ingen kilde,
   alle «kontakt grunneier». Importen godtar nå fritt fiske for enkeltvann (`FRITT_VANN`).

@@ -36,7 +36,7 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       forsiden og `/kommuner.js` fortsatt var gamle i noen sekunder, så sjekken ble rød og grønn ved
       ny kjøring. Kan løses ved at `sjekk-publisert.mjs` prøver en gang til etter en kort pause.
 - [ ] **«Finn kommunen der jeg er»** (v1.0.557) er ikke prøvd på en ekte telefon.
-- [ ] **Etne: hvilke vann hører til Sørfjellet og Midtre Etnefjell?** Kildene (v1.0.560) sier at
+- [ ] **Etne: hvilke vann hører til Sørfjellet og Midtre Etnefjell?** Kildene (v1.0.572) sier at
       Etnefjella har fiskekort, men ikke hvilke vann. Med en liste eller et kart over områdene kan
       fjellvannene merkes grønne i `scripts/kommuner/etne.mjs`. Prisene på etnefjellet.no er ikke
       datert alle steder. Rullestadvatnet er nevnt av kommunen uten kort.

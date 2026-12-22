@@ -9,7 +9,7 @@ Avsnitt 7 og 8 (Cloudflare og godkjenningssiden) trengs bare for en helt ny app 
 Detaljene om hvorfor ting er løst som de er, står i [../DESIGN.md](../DESIGN.md); her står
 framgangsmåten.
 
-**Ærlig om status:** avsnitt 10 er fulgt for Bokn (v1.0.555) og for Vindafjord, Etne og Tysvær (v1.0.560; se erfaringene der). For Bokn: vann, turer og topper er
+**Ærlig om status:** avsnitt 10 er fulgt for Bokn (v1.0.555) og for Vindafjord, Etne og Tysvær (v1.0.572; se erfaringene der). For Bokn: vann, turer og topper er
 hentet, og appen er prøvd i Chromium på mobilbredde og bred skjerm. Bokn har ikke sjøfiske,
 turforslag eller kommunalt stikart, så de delene er bare prøvd tomme. Å sette opp en helt ny app
 (avsnitt 7) er ikke prøvd fra start til slutt. Der noe er usikkert, står det.
@@ -492,7 +492,7 @@ Slik ble Bokn lagt til. `<id>` er små bokstaver uten æøå (`tysvaer`), og st�
 8. Pull request som vanlig. `sjekk-publisert.mjs` sjekker etterpå at `seed.sql` for hver klar
    kommune svarer.
 
-**Erfaringer fra Vindafjord, Etne og Tysvær (v1.0.560):**
+**Erfaringer fra Vindafjord, Etne og Tysvær (v1.0.572):**
 
 - Kommunenes nettsider kan være sperret i nettverket til Claude. Be om tilgang til akkurat de
   vertene (`update_environment`), og før bare inn det som er lest på selve siden. Søketreff kan
