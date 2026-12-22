@@ -40,6 +40,31 @@ flyttet til arkivet her).
 - **Lærdom:** uten skjermkort går «Fly veien» på omtrent en femdel av farten (`VEI_MAKS_BILDE_MS` = 50 ms
   per bilde ved 4 bilder i sekundet), så mål forholdet mellom fartene, ikke meter per sekund. «Fly
   rundt» følger klokka og holder farten også da.
+## Fra en parallell tråd 2026-12-22: fiskene har fått tegnefilmer
+
+Laget i tråden «Gjør fiskeanimasjonene til små tegnefilmer» (derfor ikke en full oppsummering, og
+ingenting er flyttet til arkivet her).
+
+- **Gjort (v1.0.629; om den er live: se GitHub):** eieren ba om at animasjonene på fiskene blir «mer
+  som små tegnefilmer, mer proffe», og etter første film: «Du kan gjerne animere selve fisken også,
+  men ende opp i bildet vi har i dag». CSS-animasjonene i `style.css` er byttet ut med
+  `public/artfilm.js`. `artSvg(art, størrelse, { film: true })` i `arter.js` lager en rigg: tegningen
+  ligger én gang i `<defs>` og vises i loddrette ledd som skyves og skråstilles, så kroppen bølger
+  uten at tegningen er endret. Brystfinne, øyne, gap og smil ligger oppå; ryggfinner og halefinne er
+  grupper inne i tegningen (`rygg()`, `hale()`, `bryst()` i `arter.js`). Hvilken film arten har, står
+  som før i `ANIMASJON` i `arter.js`.
+- **Slik lages en ny film:** en funksjon i `FILMER` i `artfilm.js` som fyller ut stillingen for tiden
+  t (sekunder). Den må ende i `roligStilling()`; `test/artfilm.spec.mjs` feiler ellers.
+- **Testet:** enhetstester og nettlesertester lokalt i Chromium, mobilbredde lyst og bred skjerm
+  mørkt, og med redusert bevegelse (fiskene står stille). Film før og etter ligger i prosjektfilene
+  (`tegnefilm/for-etter-2.mp4`).
+- **Ikke testet:** telefon (hvor jevnt det går med mange arter samtidig), Safari, og håven er bare
+  kjørt gjennom nettlesertestene, ikke sett på. **Ikke bekreftet av eieren:** noe av dette.
+- **Lærdom:** en film kan filmes bilde for bilde med Playwright: `page.clock.install()`,
+  `page.clock.pauseAt(...)` før filmen starter og `page.clock.runFor(50)` mellom skjermbildene
+  (uten `pauseAt` går klokka videre mens bildene tas). De gamle CSS-animasjonene ble filmet ved å sette
+  `currentTime` på `document.getAnimations()`. Attributter som settes på en gruppe inne i `<defs>`,
+  slår gjennom i alle `<use>` av den.
 
 ## Fra en parallell tråd 2026-12-22: tips om fiskeplasser fra brukerne
 

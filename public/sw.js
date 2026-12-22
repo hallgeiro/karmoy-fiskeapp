@@ -72,6 +72,7 @@ const SHELL_FILES = [
 	"/logg.js",
 	"/merker.js",
 	"/arter.js",
+	"/artfilm.js",
 	"/lister.js",
 	"/astro.js",
 	"/huggtabell.js",
