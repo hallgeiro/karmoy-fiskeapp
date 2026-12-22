@@ -1,7 +1,8 @@
 # Koble til turogfisk.no og turogfisk.com
 
-Oppskrift for å ta i bruk de nye domenene. Skrevet 2026-12-22 (v1.0.555). **Ikke gjort ennå, og
-ikke prøvd:** stegene bygger på Cloudflares dokumentasjon for
+Oppskrift for å ta i bruk de nye domenene. Skrevet 2026-12-22 (v1.0.555). **Status 2026-12-22:** steg 1 er gjort av eieren for begge domenene, og `turogfisk.no` er lagt inn i
+`wrangler.jsonc` ved siden av den gamle adressen (v1.0.595, første del av steg 2). `APP_ADRESSE`,
+videresendingen fra `.com`, Esri-nøkkelen og flyttingen av loggen gjenstår. **Ikke prøvd på forhånd:** stegene bygger på Cloudflares dokumentasjon for
 [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 og på hvordan appen lagrer data. Appen ligger i dag på `karmoyfiske.hallgeirolsen.com`.
 
@@ -37,6 +38,10 @@ registrert hos Domeneshop som før; det er bare navnetjenerne som byttes.
 Bruker du e-post på domenene hos Domeneshop, må MX-postene ligge i Cloudflare før navnetjenerne
 byttes. Cloudflare prøver å hente dem selv i steg 1; se over lista før du går videre.
 
+**Erfaring 2026-12-22:** `turogfisk.com` ble Active etter under en time. `turogfisk.no` viste først
+«invalid nameservers» i Cloudflare og ble klar etter omtrent to og en halv time, uten at noe måtte
+endres. Årsaken er ikke kjent; `.no`-domener kan bruke lengre tid.
+
 ## Steg 2: koble appen til domenet (Claude, én pull request)
 
 Si fra når domenene er Active. Da gjør Claude dette:
@@ -52,7 +57,7 @@ Si fra når domenene er Active. Da gjør Claude dette:
 
    Cloudflare lager DNS-post og sertifikat selv når endringen publiseres. Legges domenet inn før
    det er Active i Cloudflare, feiler publiseringen. Derfor står det ikke der ennå.
-2. `APP_ADRESSE` i `public/kommuner.js` byttes til `https://turogfisk.no`, så sjekken «Publisert og
+2. Når `https://turogfisk.no` svarer (egen pull request etterpå): `APP_ADRESSE` i `public/kommuner.js` byttes til `https://turogfisk.no`, så sjekken «Publisert og
    svarer» spør den nye adressen.
 3. Testene og dokumentasjonen som nevner adressen, oppdateres.
 
