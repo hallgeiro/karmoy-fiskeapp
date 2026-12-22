@@ -199,6 +199,9 @@ S5, B7, F7, T4 og F4 er gjort (se gjennomgang.md).
 
 Bakgrunn og eierens ord står i [mindre.md](mindre.md).
 
+- [ ] **Topplista (v1.0.679): bare turforslag og kommunens turer regnes som «tur til toppen».**
+      Kartverkets merkede ruter og brukernes egne turer er ikke med, og toppen står i lista selv om
+      turen bare går forbi et stoppested 150 m unna. Koblingene er ikke sett over én for én.
 - [ ] **Vannlista (v1.0.677): sjøfiskeplassene er ikke med**, bare ferskvannene. Kan få en egen gruppe
       når eieren ønsker det. Grensene mellom vest, øst, nord og fastlandet på Karmøy er appens egne
       (`LANDSDELER` i `public/kommuner/karmoy.js`) og er ikke sett over av eieren.

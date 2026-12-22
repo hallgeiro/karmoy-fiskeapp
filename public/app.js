@@ -28,6 +28,7 @@ import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { lagToppkart } from "/toppkart.js";
 import { lastTopper } from "/topper.js";
+import { topplisteHtml, turerTilTopper } from "/toppliste.js";
 import { lastKommuneturer, lastTurer, lastTurforslag } from "/turer.js";
 import { SHEET_TUR, lagTurkart } from "/turkart.js";
 import {
@@ -577,9 +578,9 @@ async function visRinger(v) {
 /** Tømmer infoboksen før noe annet enn et vann åpnes der: lukker vannet og panelene (ikke tur og topp). */
 function klargjørInfoboks() {
 	åpentVann = null;
-	åpnetFraListe = false;
+	åpnetFraListe = null;
 	arkBilder.frigi();
-	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste", "#vannliste"]) lukkPanel(panel);
+	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste", "#vannliste", "#toppliste"]) lukkPanel(panel);
 	const forrige = valgtId;
 	valgtId = null;
 	oppfrisk(forrige);
@@ -722,7 +723,7 @@ function åpneSjø(p, fane = "info") {
 	toppkart.avvelg();
 	åpentVann = p;
 	arkBilder.frigi();
-	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste", "#vannliste"]) lukkPanel(panel);
+	for (const panel of ["#logg", "#kilder", "#regler", "#fisketider", "#legend", "#turliste", "#vannliste", "#toppliste"]) lukkPanel(panel);
 	const forrige = valgtId;
 	valgtId = p.id;
 	oppfrisk(forrige);
@@ -769,6 +770,8 @@ const toppkart = lagToppkart({
 		return true;
 	},
 	påValgEndret: () => visTegnforklaring(alleVann),
+	turerTil: async (t) => (await lastToppturer()).get(t.id) ?? [],
+	åpneTur: (id) => turkart.åpneForslagFraAdresse(id),
 });
 
 const egentur = lagEgenTur({ map, toast, turkart, toppkart, lukkAlt, skjulVei: () => vei.skjul() });
@@ -783,8 +786,8 @@ function oppfrisk(id) {
 }
 
 let åpentVann = null;
-/** Om vannet som står åpent, ble valgt i vannlista: da går «Lukk» tilbake til lista. */
-let åpnetFraListe = false;
+/** Lista («#vannliste» eller «#toppliste») det som står åpent, ble valgt i: da går «Lukk» tilbake dit. Ellers null. */
+let åpnetFraListe = null;
 const arkBilder = bildeGruppe();
 
 async function oppdaterAntall(v) {
@@ -805,7 +808,7 @@ async function visFane(fane) {
 }
 
 function åpneVann(v, fane = "info", fraListe = false) {
-	åpnetFraListe = fraListe;
+	åpnetFraListe = fraListe ? "#vannliste" : null;
 	// Et vann som åpnes fra loggen eller en lenke skal synes i kartet, også når ferskvannsfiske er av
 	if (!visFersk) {
 		settVisFersk(true);
@@ -851,7 +854,7 @@ function lukkVann() {
 	if ($("#sheet").hidden) return;
 	$("#sheet").hidden = true;
 	åpentVann = null;
-	åpnetFraListe = false;
+	åpnetFraListe = null;
 	arkBilder.frigi();
 	const forrige = valgtId;
 	valgtId = null;
@@ -884,6 +887,7 @@ function veksle(sel) {
 		if (sel === "#fisketider") visFisketider();
 		if (sel === "#turliste") turkart.visListe();
 		if (sel === "#vannliste") visVannliste();
+		if (sel === "#toppliste") visToppliste();
 		if (sel === "#regler") history.replaceState(null, "", "#regler");
 	} else {
 		lukkPanel(sel);
@@ -899,6 +903,7 @@ function lukkAlt() {
 	lukkPanel("#kilder");
 	lukkPanel("#turliste");
 	lukkPanel("#vannliste");
+	lukkPanel("#toppliste");
 	if (location.hash === "#regler") history.replaceState(null, "", location.pathname);
 }
 
@@ -909,8 +914,8 @@ $("#nav-logg").addEventListener("click", () => veksle("#logg"));
 $("#turer-knapp").addEventListener("click", () => veksle("#turliste"));
 
 // ---------- Vannlista (vannliste.js): velg et vann uten å lete i kartet ----------
-/** Hvor langt ned i vannlista brukeren var da et vann ble åpnet, så «Lukk» kommer tilbake dit. */
-let vannlisteRull = 0;
+/** Hvor langt ned i lista (vannlista eller topplista) brukeren var da noe ble åpnet, så «Lukk» kommer tilbake dit. */
+let listeRull = 0;
 
 /** Tegner vannlista på nytt (status, egne merkinger og «fisket» kan ha endret seg) og beholder søket og de åpne gruppene. */
 function visVannliste() {
@@ -922,10 +927,37 @@ $("#vannliste-søk").addEventListener("input", (e) => filtrerVannliste($("#vannl
 $("#vannliste-content").addEventListener("click", (e) => {
 	const v = lag.get(e.target.closest("[data-vann]")?.dataset.vann)?.vann;
 	if (!v) return;
-	vannlisteRull = $("#vannliste").scrollTop;
+	listeRull = $("#vannliste").scrollTop;
 	åpneVann(v, "info", true);
 });
-$("#turliste-valg").addEventListener("click", (e) => e.target.closest("[data-topp]") && toppkart.veksle());
+
+// ---------- Topplista (toppliste.js): toppene i kommunen, de med tur øverst ----------
+/** Turene appen har til toppene (turforslag og kommunens turer), regnet ut første gang de trengs. */
+let toppturer = null;
+async function lastToppturer() {
+	toppturer ??= turerTilTopper(await toppkart.alle(), await lastTurforslag(), await lastKommuneturer());
+	return toppturer;
+}
+
+/** Tegner topplista på nytt (besøkene kan ha endret seg) og beholder søket og de åpne gruppene. */
+async function visToppliste() {
+	const åpne = åpneGrupper($("#toppliste-content"));
+	const [topper, turer] = [await toppkart.alle(), await lastToppturer()];
+	$("#toppliste-content").innerHTML = topplisteHtml(topper, { turer, besøkte: toppkart.besøkte, åpne });
+	filtrerVannliste($("#toppliste-content"), $("#toppliste-søk").value);
+}
+$("#toppliste-søk").addEventListener("input", (e) => filtrerVannliste($("#toppliste-content"), e.target.value));
+$("#toppliste-content").addEventListener("click", async (e) => {
+	const id = e.target.closest("[data-topp-id]")?.dataset.toppId;
+	if (!id) return;
+	listeRull = $("#toppliste").scrollTop;
+	await toppkart.åpneId(id);
+	åpnetFraListe = "#toppliste";
+});
+$("#turliste-valg").addEventListener("click", (e) => {
+	if (e.target.closest("[data-toppliste]")) return veksle("#toppliste");
+	if (e.target.closest("[data-topp]")) toppkart.veksle();
+});
 // ---------- Eierens knapp: det som venter på godkjenning ----------
 
 /** Så ofte spørres serveren på nytt når appen hentes fram igjen. */
@@ -1095,16 +1127,16 @@ async function påEndring({ fane } = {}) {
 }
 /**
  * Lukker det som er åpent; en åpen tur lukkes tilbake til turlista, ikke helt ut (eieren 2026-12-21),
- * og et vann som ble valgt i vannlista, tilbake til den.
+ * og et vann eller en topp som ble valgt i vannlista eller topplista, tilbake til den.
  */
 function lukkÅpent() {
 	const fraTur = !$("#sheet").hidden && $("#sheet").classList.contains(SHEET_TUR);
-	const fraListe = !$("#sheet").hidden && åpnetFraListe;
+	const fraListe = $("#sheet").hidden ? null : åpnetFraListe;
 	lukkAlt();
 	if (fraTur) veksle("#turliste");
 	if (fraListe) {
-		veksle("#vannliste");
-		$("#vannliste").scrollTop = vannlisteRull;
+		veksle(fraListe);
+		$(fraListe).scrollTop = listeRull;
 	}
 }
 document.querySelectorAll("[data-lukk]").forEach((b) => b.addEventListener("click", lukkÅpent));
@@ -1222,6 +1254,7 @@ async function init() {
 	if (tur) await turkart.åpneTurFraAdresse(Number(tur[1]), tur[2] ? Number(tur[2]) : -1);
 	if (location.hash === "#turer") veksle("#turliste");
 	if (location.hash === "#vannliste") veksle("#vannliste");
+	if (location.hash === "#toppliste") veksle("#toppliste");
 	const forslag = location.hash.match(/^#forslag-([a-z0-9-]+)$/);
 	if (forslag) await turkart.åpneForslagFraAdresse(forslag[1]);
 	// Fra 3D eller Min logg: vis toppene og åpne toppen

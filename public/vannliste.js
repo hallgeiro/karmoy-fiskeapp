@@ -85,14 +85,14 @@ export function vannlisteHtml(vann, { rader, kategori, egenSone = () => undefine
 	return `${html}<p class="muted vannliste-tom" hidden>Ingen vann passer til søket.</p>`;
 }
 
-/** Id-ene til gruppene brukeren selv har åpnet i `rot`, så de står åpne når lista tegnes på nytt. */
+/** Id-ene til gruppene brukeren selv har åpnet i `rot` (vannlista eller topplista), så de står åpne når lista tegnes på nytt. */
 export function åpneGrupper(rot) {
 	return new Set([...rot.querySelectorAll(".vannliste-gruppe[open]:not([data-åpnet-av-søk])")].map((g) => g.dataset.gruppe));
 }
 
 /**
- * Viser bare vannene i `rot` (innholdet fra vannlisteHtml) som har alle ordene i `tekst` i navnet eller
- * blant artene. Grupper uten treff skjules, og tallet i overskriften følger med. Under et søk åpnes
+ * Viser bare vannene i `rot` (innholdet fra vannlisteHtml, eller toppene fra topplisteHtml) som har alle
+ * ordene i `tekst` i `data-søk` (navnet og artene). Grupper uten treff skjules, og tallet i overskriften følger med. Under et søk åpnes
  * gruppene med treff; de lukkes igjen når søket tømmes (ikke de brukeren selv åpnet). Returnerer antall treff.
  */
 export function filtrerVannliste(rot, tekst) {
@@ -100,7 +100,7 @@ export function filtrerVannliste(rot, tekst) {
 	let treff = 0;
 	for (const gruppe of rot.querySelectorAll(".vannliste-gruppe")) {
 		let iGruppa = 0;
-		for (const knapp of gruppe.querySelectorAll("[data-vann]")) {
+		for (const knapp of gruppe.querySelectorAll("[data-søk]")) {
 			const vis = ord.every((o) => knapp.dataset.søk.includes(o));
 			knapp.parentElement.hidden = !vis;
 			if (vis) iGruppa++;

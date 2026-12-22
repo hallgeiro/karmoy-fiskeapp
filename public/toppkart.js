@@ -18,9 +18,11 @@ const TOPP_ZOOM = 14;
  * - `klargjørInfoboks()` lukker vann, tur og paneler før en topp åpnes
  * - `påTrykk(topp)` gir true når trykket på en topp ble brukt til noe annet (et punkt i «Lag egen tur»)
  * - `påValgEndret()` tegner tegnforklaringen og turlistas valg på nytt
- * @param {{ map: L.Map, toast: (tekst: string) => void, klargjørInfoboks: () => void, påTrykk: (topp: object) => boolean, påValgEndret: () => void }} valg
+ * - `turerTil(topp)` gir turene appen har til toppen ([{ id, navn }], se turerTilTopper i toppliste.js)
+ * - `åpneTur(id)` åpner en av dem (turforslag eller kommunens tur)
+ * @param {{ map: L.Map, toast: (tekst: string) => void, klargjørInfoboks: () => void, påTrykk: (topp: object) => boolean, påValgEndret: () => void, turerTil: (topp: object) => Promise<object[]>, åpneTur: (id: string) => void }} valg
  */
-export function lagToppkart({ map, toast, klargjørInfoboks, påTrykk, påValgEndret }) {
+export function lagToppkart({ map, toast, klargjørInfoboks, påTrykk, påValgEndret, turerTil, åpneTur }) {
 	let visTopper = visTopperValgt();
 	let topper = [];
 	let toppLag = null;
@@ -103,6 +105,7 @@ export function lagToppkart({ map, toast, klargjørInfoboks, påTrykk, påValgEn
 		const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${t.lat}&lon=${t.lng}`;
 		$("#sheet-content").innerHTML = `
 			<h2><span class="prikk-topp${toppbesøk.has(t.id) ? " besokt" : ""}" aria-hidden="true"></span>${esc(t.navn)}</h2>
+			<div class="topp-turer" hidden></div>
 			${toppInfoHtml(t, toppbesøk.get(t.id) ?? [])}
 			<div class="actions">
 				<button type="button" data-toppbesok>✓ Jeg har vært her</button>
@@ -120,6 +123,16 @@ export function lagToppkart({ map, toast, klargjørInfoboks, påTrykk, påValgEn
 		const offset = bred ? L.point(-200, 0) : L.point(0, sheet.offsetHeight / 2);
 		map.flyTo(map.unproject(map.project([t.lat, t.lng], zoom).add(offset), zoom), zoom, { duration: 0.6 });
 		history.replaceState(null, "", `#topp-${t.id}`);
+		visTurerTil(t);
+	}
+
+	/** Turene appen har til toppen, øverst i infoboksen; knappene åpner turen. */
+	async function visTurerTil(t) {
+		const turer = await turerTil(t).catch(() => []);
+		const felt = $("#sheet-content .topp-turer");
+		if (!turer.length || åpenTopp !== t || !felt) return;
+		felt.innerHTML = `<h3>Tur hit</h3><div class="actions">${turer.map((tur) => `<button type="button" class="secondary" data-tur-til-toppen="${esc(tur.id)}">${esc(tur.navn)}</button>`).join("")}</div>`;
+		felt.hidden = false;
 	}
 
 	/** Lukker toppen uten å røre resten av infoboksen (kalles når noe annet åpnes eller boksen lukkes). */
@@ -185,6 +198,8 @@ export function lagToppkart({ map, toast, klargjørInfoboks, påTrykk, påValgEn
 
 	document.addEventListener("click", async (e) => {
 		if (e.target.closest("#sheet-content [data-toppbesok]") && åpenTopp) return åpneBesøkSkjema(åpenTopp);
+		const tur = e.target.closest("#sheet-content [data-tur-til-toppen]");
+		if (tur) return åpneTur(tur.dataset.turTilToppen);
 		const slett = e.target.closest("#sheet-content [data-slett-toppbesok]");
 		if (slett && åpenTopp) {
 			if (!confirm(`Fjerne besøket på ${åpenTopp.navn}?`)) return;
@@ -200,6 +215,10 @@ export function lagToppkart({ map, toast, klargjørInfoboks, påTrykk, påValgEn
 		/** Om tillegget «Topper» er slått på. */
 		get vises() {
 			return visTopper;
+		},
+		/** Id-ene til toppene du har vært på. */
+		get besøkte() {
+			return new Set(toppbesøk.keys());
 		},
 		/** Antall topper som er hentet (0 før de er hentet første gang). */
 		get antall() {

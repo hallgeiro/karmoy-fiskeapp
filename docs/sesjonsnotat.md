@@ -23,7 +23,7 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
-## Fra en parallell tråd 2026-12-22: vannliste, og fisk og kart har byttet plass
+## Fra en parallell tråd 2026-12-22: vannliste, toppliste, og fisk og kart har byttet plass
 
 Laget i tråden «Lag liste over vann per kommune» (derfor ikke en full oppsummering, og ingenting er
 flyttet til arkivet her).
@@ -45,7 +45,14 @@ flyttet til arkivet her).
   dataene, så landsdelen regnes fra posisjonen; «nærmeste godkjente fiskevann» ga feil ved Torvastad
   (havnet på fastlandet) og ved Kopervik, derfor faste grenser. `toContainText` i Playwright leser også
   skjult tekst; bruk `toBeHidden` på elementet.
-- **Kommer i samme tråd:** en liste over toppene per kommune (eieren sa ja 2026-12-22), i egen PR.
+- **Topplista (v1.0.679; om den er live: se GitHub):** eieren skrev «En liste over topper i hver
+  kommune, bør vi ta med det?» og sa ja til forslaget: navngitte topper med høyde, de med tur øverst.
+  «Velg topp fra liste» i turlista (`public/toppliste.js`): «Topper med tur» først, så landsdelene på
+  Karmøy eller høydegrupper i de andre kommunene. Infoboksen for en topp har fått «Tur hit».
+  **Testet:** enhetstester (`test/toppliste.spec.mjs`) og nettlesertester på mobilbredde og bred skjerm
+  (Vindafjord og Karmøy); sett på i Chromium i lyst tema i Vindafjord, Karmøy og Haugesund (bilder i
+  `toppliste/`). **Ikke testet:** telefon, og hver enkelt kobling mellom topp og tur (33 i Vindafjord,
+  11 i Haugesund, 1 på Karmøy) er ikke sett over én for én. **Ikke bekreftet av eieren.**
 
 ## Fra en parallell tråd 2026-12-22: turene fra Vindafjord kommunes turkart
 

@@ -4,6 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.679):
+  **Velg en topp fra en liste.** Trykk på turknappen og «Velg topp fra liste»: da får du de navngitte
+  toppene i kommunen med høyde, i nedtrekk som står lukket. Øverst står «Topper med tur»: toppene der
+  appen har en tur som går dit (et turforslag, eller en av turene fra Vindafjord kommune). På Karmøy er
+  resten delt i Vest, Øst, Nord og Fastlandet, og i de andre kommunene etter høyde, med de høyeste
+  først. Du kan søke på navn. Trykk på en topp for å se den i kartet; har appen en tur dit, står den
+  øverst i infoboksen under «Tur hit». Lukker du toppen, kommer du tilbake til lista. Merkede ruter fra
+  Kartverket regnes ikke som tur til en topp, for de har ikke noe oppgitt mål.
+
 - **2026.12.22** (v1.0.677):
   **Velg et vann fra en liste.** Trykk på fiskeknappen og «Velg vann fra liste»: da får du alle vannene
   i kommunen uten å lete i kartet. Lista er delt i nedtrekk som står lukket, så det ikke blir for mye på

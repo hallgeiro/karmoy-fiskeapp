@@ -162,6 +162,9 @@ test("lag egen tur: et trykk like ved en topp gir «Gå til toppen», og en lagr
 	// Kartet flytter seg til toppen; vent til merket står stille
 	await page.waitForTimeout(2500);
 	const merke = await page.locator(".topp-marker.selected").boundingBox();
+	// Toppen har en tur («Tur hit»), så infoboksen er høy og ligger over turknappen på mobil: lukk den først
+	await expect(page.locator("#sheet-content .topp-turer")).toContainText("Søre Sålefjell fra Sørstokke");
+	await page.click("#sheet [data-lukk]");
 	await page.click("#turer-knapp");
 	await page.click("[data-ny-tur]");
 	await page.mouse.click(merke.x - 120, merke.y + 200);

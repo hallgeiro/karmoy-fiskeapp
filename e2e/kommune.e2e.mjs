@@ -475,3 +475,44 @@ test("Vindafjord har kommunens turer i turlista, én nedtrekk per bygd, og turen
 	await expect(ark.locator("h2")).toHaveText("Rundtur Roafjellet");
 	await expect(ark.locator("a[data-se-3d]").first()).toHaveAttribute("href", /forslag=vindafjord-olen-rundtur-roafjellet/);
 });
+
+test("topplista har toppene med tur øverst, åpner toppen med «Tur hit», og «Lukk» går tilbake til lista", async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem("kommune", "vindafjord"));
+	await page.goto("/");
+	await expect(page.locator(".vann-marker")).toHaveCount(213, { timeout: 30000 });
+	await page.click("#turer-knapp");
+	await page.click("[data-toppliste]");
+	await expect(page.locator("#toppliste-title")).toHaveText("Topper i Vindafjord");
+	// Uten landsdeler: toppene med tur først, så etter høyde, i lukkede nedtrekk
+	await expect(page.locator("#toppliste-content summary").first()).toContainText("Topper med tur");
+	await expect(page.locator("#toppliste-content summary").nth(1)).toContainText("Over 600 moh.");
+	await expect(page.locator("#toppliste-content details[open]")).toHaveCount(0);
+	// Søk åpner gruppene med treff
+	await page.fill("#toppliste-søk", "lysenuten");
+	const medTur = page.locator("#toppliste-content [data-gruppe=tur]");
+	await expect(medTur).toHaveAttribute("open", "");
+	await expect(medTur.locator("li:visible")).toHaveCount(1);
+	await expect(medTur.locator("li:visible small")).toContainText("tur: Lysenuten frå Eikeland i Vikedalsdalen");
+	await medTur.locator("li:visible button").click();
+	await expect(page.locator("#sheet-content h2")).toHaveText("Lysenuten");
+	await expect(page.locator("#toppliste")).toBeHidden();
+	await expect(page.locator("#sheet-content .topp-turer")).toContainText("Tur hit");
+	// «Lukk» går tilbake til lista med søket på plass
+	await page.click("#sheet [data-lukk]");
+	await expect(page.locator("#toppliste")).toBeVisible();
+	await expect(page.locator("#toppliste-søk")).toHaveValue("lysenuten");
+	// Turen åpnes fra toppens infoboks
+	await medTur.locator("li:visible button").click();
+	await page.click("#sheet-content [data-tur-til-toppen]");
+	await expect(page.locator("#sheet-content h2")).toHaveText("Lysenuten frå Eikeland i Vikedalsdalen");
+});
+
+test("topplista på Karmøy er delt i vest, øst, nord og fastlandet", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#turer-knapp");
+	await page.click("[data-toppliste]");
+	await expect(page.locator("#toppliste-content summary > span")).toContainText(["Topper med tur", "Vest", "Øst", "Nord", "Fastlandet"]);
+	await page.locator("#toppliste-content details", { hasText: "Topper med tur" }).locator("summary").click();
+	await expect(page.locator("#toppliste-content [data-gruppe=tur] li")).toContainText(["Søre Sålefjell"]);
+});
