@@ -4,9 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.21** (v1.0.352):
-  Bare dokumentasjon: Google-kart er vurdert for 3D og «Fly veien» og ikke tatt inn. Appen bruker
-  samme kart som før. Funnene står i `plans/mindre.md`.
+- **2026.12.22** (v1.0.553):
+  Bare dokumentasjon: Google-kart ble vurdert for 3D og «Fly veien» 21.12 og ikke tatt inn. Appen
+  bruker samme kart som før. Funnene står i `plans/mindre.md`.
+
 - **2026.12.22** (v1.0.549):
   Bare dokumentasjon: sesjonsnotatet har fått oppsummeringen av S5, B7, F7, T4 og F4 (PR 162).
   Den eldste oppsummeringen er flyttet uendret til `docs/arkiv/sesjonsnotat-2026-12.md`.
