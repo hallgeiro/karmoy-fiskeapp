@@ -1,8 +1,8 @@
 # Koble til turogfisk.no og turogfisk.com
 
 Oppskrift for å ta i bruk de nye domenene. Skrevet 2026-12-22 (v1.0.555). **Status 2026-12-22:** steg 1 er gjort av eieren for begge domenene, og `turogfisk.no` er lagt inn i
-`wrangler.jsonc` ved siden av den gamle adressen (v1.0.595, første del av steg 2). `APP_ADRESSE`,
-videresendingen fra `.com`, Esri-nøkkelen og flyttingen av loggen gjenstår. **Ikke prøvd på forhånd:** stegene bygger på Cloudflares dokumentasjon for
+`wrangler.jsonc` ved siden av den gamle adressen (v1.0.595, første del av steg 2). Eieren har bekreftet at `turogfisk.no` virker, og
+`APP_ADRESSE` er byttet (v1.0.613). Meldingen på den gamle adressen er laget. Videresendingen fra `.com`, Esri-nøkkelen og flyttingen av loggen gjenstår. **Ikke prøvd på forhånd:** stegene bygger på Cloudflares dokumentasjon for
 [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
 og på hvordan appen lagrer data. Appen ligger i dag på `karmoyfiske.hallgeirolsen.com`.
 
@@ -80,7 +80,7 @@ den også har referrer, og legg i så fall til den nye adressen der også.
 
 ## Steg 5: flytt loggen (hver bruker, én gang)
 
-På den **gamle** adressen: Min logg → **Flytt til ny telefon** (eller **Backup**). På den **nye**
+På den **gamle** adressen: Min logg → **Flytt til ny telefon** (eller **Eksporter backup (.zip)**). På den **nye**
 adressen: Min logg → hent med koden (eller **Gjenopprett fra backup**). «Flytt til ny telefon»
 går gjennom serveren og er laget for to telefoner; at den også virker mellom to adresser på samme
 telefon, er ikke prøvd. Backupfila virker uansett.
@@ -94,8 +94,9 @@ velges på nytt.
 ## Den gamle adressen
 
 - **Fase 1 (fra steg 2):** begge adressene viser samme app. Ingen mister noe.
-- **Fase 2 (forslag, ikke laget):** appen viser en melding på den gamle adressen: «Appen har
-  flyttet til turogfisk.no. Slik tar du med loggen.» Det er en liten endring i appen.
+- **Fase 2 (laget i v1.0.613, eieren 2026-12-22: «Lag melding»):** appen viser en melding på den
+  gamle adressen: «Appen har flyttet til turogfisk.no», med oppskriften for loggen
+  (`public/flyttet.js`; adressene står i `GAMLE_ADRESSER` i `public/kommuner.js`).
 - **Fase 3 (når du bestemmer det):** den gamle adressen sender videre til den nye. Etter dette
   kommer ingen til den gamle loggen sin.
 

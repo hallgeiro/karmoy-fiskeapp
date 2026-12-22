@@ -23,7 +23,8 @@ brukerens enhet.
 - Endringer: [CHANGELOG.md](CHANGELOG.md).
 - Planlagte forbedringer og alt som gjenstår: [plans/README.md](plans/README.md) – den ene lista, med
   lenker til én fil per plan (statuslinje øverst).
-- Live: <https://karmoyfiske.hallgeirolsen.com>
+- Live: <https://turogfisk.no>. Den gamle adressen <https://karmoyfiske.hallgeirolsen.com> viser samme app og skal
+  fortsatt virke: brukernes logg ligger i nettleseren per adresse ([docs/domene.md](docs/domene.md)).
 - Språk i appen, kodekommentarer og dokumentasjon: norsk bokmål.
 
 ## Kommandoer
@@ -162,7 +163,7 @@ publiserer aldri med `npm run deploy`. Foreslå det heller ikke.
    versjonen er ute og spør forsiden, serveren og et kartbilde. En spørring som feiler, prøves på nytt
    i inntil to minutter, fordi Cloudflare legger versjonen ut litt etter litt. Grønn = versjonen er
    ute og svarer; rød = se loggen og si fra til eieren. Sjekken ser ikke på det du endret: sjekk en endret fil selv
-   på <https://karmoyfiske.hallgeirolsen.com> med `?sjekk=<tall>` bak adressen for å komme
+   på <https://turogfisk.no> med `?sjekk=<tall>` bak adressen for å komme
    rundt hurtigbufring. Byggestatus står i GitHub-sjekken «Workers Builds». Be eieren laste
    appen på nytt (PWA-en må lukkes helt på mobil).
 
