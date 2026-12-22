@@ -111,3 +111,100 @@ export const FORBUDSVANN = [
 	{ navn: "Tjøsvollvatnet", status: "forbud_annet", punkt: [59.26432, 5.19875], arter: "gjedde" },
 	{ navn: "Visnesvatnet", status: "forbud_annet", punkt: [59.34539, 5.23347] },
 ];
+
+// ---------- Turforslag ----------
+// Kjente turer på Karmøy som eieren har pekt på (DNT Haugesund Turistforening sine turtips, Komoot og
+// eierens egen liste, 2026-12-21). Bare turer der start og mål står som navn i Kartverkets stedsnavn,
+// er med; resten står i plans/turliste.md.
+
+/** Kildene til turforslagene (scripts/regn-turforslag.mjs): navnet og lenka appen viser. */
+export const TURFORSLAG_KILDER = {
+	dnt: { navn: "DNT Haugesund Turistforening, turtips på Karmøy", lenke: "https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/turtips-karmoy/" },
+	komoot: { navn: "Komoot, vandring rundt Karmøy", lenke: "https://www.komoot.com/guide/664210/vandring-rundt-karmy" },
+	eieren: { navn: "Eierens liste over kjente turer (2026-12-21)", lenke: null },
+};
+
+/**
+ * Turene starter ved hovedveien, ikke midt i en gard (eieren 2026-12-21): punktet på Vestre Karmøyveg der
+ * Austre Veaveg (Vea) og Taravikvegen (Langåker) tar av.
+ */
+const VEA_HOVEDVEI = { navn: "Vestre Karmøyveg", type: "Adressenavn", kryss: "Austre Veaveg", vis: "Vestre Karmøyveg ved Vea" };
+const LANGÅKER_HOVEDVEI = { navn: "Vestre Karmøyveg", type: "Adressenavn", kryss: "Taravikvegen", vis: "Vestre Karmøyveg ved Langåker" };
+
+/**
+ * Turene. `steder` er stedsnavn i SSR i rekkefølge, med navneobjekttype når navnet finnes flere
+ * steder; `vann: true` betyr at turen går til vannkanten (som i gåturen). `oppgitt` er lengden
+ * kilden oppgir, `tur_retur` at den gjelder fram og tilbake. `kryss` gjør et adressenavn (en vei) om til
+ * punktet der veien møter en annen vei, `vis` er navnet appen viser for punktet. `via` er et punkt
+ * [lng, lat] turen skal innom uten å vises som sted; `rett` gjør etappen fram til punktet til en rett
+ * strek (der eieren har vist traseen og kartet ikke har sti).
+ */
+export const TURFORSLAG = [
+	{
+		id: "martasetra-fra-vea",
+		navn: "Martasetrå fra Vea",
+		kilde: "dnt",
+		beskrivelse: "Fra hovedveien (Vestre Karmøyveg) ved Vea på grusvei og sti sørover mellom Aureivatnet og Søre Brekkevatnet til Martasetrå. DNT oppgir 6,1 km regnet fra Vea.",
+		// DNTs 6,1 km er regnet fra garden Vea; turen starter nå ved hovedveien, så lengden regnes på nytt (eieren 2026-12-21)
+		oppgitt: null,
+		// Rett sør på stien uten avstikkere ned til vannkantene (eierens grønne strek, 2026-12-21)
+		steder: [VEA_HOVEDVEI, { navn: "Martasetrå" }],
+	},
+	{
+		id: "dalsvatnet-fra-burmavegen",
+		navn: "Dalsvatnet fra Burmavegen",
+		kilde: "dnt",
+		beskrivelse: "Stien sør for Stiklevatnet, forbi et lite vann og over gjerdet med gjerdeklyver, fram til Dalsvatnet.",
+		oppgitt: { km: 1.1, tur_retur: false },
+		steder: [{ navn: "Burmavegen", type: "Adressenavn" }, { navn: "Dalsvatnet", vann: true }],
+	},
+	{
+		id: "dueglap-fra-langaker",
+		navn: "Dueglåp fra Langåker",
+		kilde: "eieren",
+		beskrivelse: "Turmål med jettegryter og huler, gått som rundtur fra hovedveien (Vestre Karmøyveg) ved Langåker om Taravika.",
+		oppgitt: null,
+		// Langåker er en gard, ikke et startpunkt: turen starter der Taravikvegen går fra hovedveien (eieren 2026-12-21)
+		steder: [LANGÅKER_HOVEDVEI, { navn: "Taravika", nær: [59.2167, 5.181], påLand: true }, { navn: "Dueglåp", påLand: true }, LANGÅKER_HOVEDVEI],
+	},
+	{
+		id: "sore-salefjell-fra-sorstokke",
+		navn: "Søre Sålefjell fra Sørstokke",
+		kilde: "eieren",
+		beskrivelse: "Populær topp, 132 moh.",
+		oppgitt: { km: 6.3, tur_retur: true },
+		steder: [{ navn: "Sørstokke", type: "Gard" }, { navn: "Søre Sålefjell" }],
+	},
+	{
+		id: "syreneset-fra-syre",
+		navn: "Syreneset fort fra Syre",
+		kilde: "eieren",
+		beskrivelse: "Fra fylkesveien ved Syre langs Kråkebergvegen og på sti vestover til Syreneset fort. Fortet står ikke som eget navn i Kartverkets stedsnavn, så målet er neset.",
+		oppgitt: null,
+		// Start der Kråkebergvegen tar av fra Røyrvikvegen (fv. 4844); fortet selv finnes ikke i SSR (eieren 2026-12-21)
+		steder: [
+			{ navn: "Røyrvikvegen", type: "Adressenavn", kryss: "Kråkebergvegen", vis: "Røyrvikvegen ved Syre" },
+			// Kråkebergvegen til Syre og stien vestover derfra, ikke over jordene
+			{ via: [5.21081, 59.15083] },
+			{ navn: "Syreneset", påLand: true },
+		],
+	},
+	{
+		id: "akrasanden-stavasanden",
+		navn: "Kyststi Åkrasanden–Stavasanden",
+		kilde: "eieren",
+		beskrivelse: "Strandvandring med frisk sjøluft langs vestkysten. Siste stykke går rett over sanddynene ned til Stavasanden.",
+		oppgitt: null,
+		// Eieren tegnet traseen (2026-12-21): fra Boden på stien rett sør til Stavavegen, og fra hjørnet ved
+		// Stavavegen rett over dynene, ikke ned til veien og opp igjen. Punktene er lest av eierens skisser over flyfoto.
+		steder: [
+			{ navn: "Åkrasanden", type: "Strand" },
+			// Fra Boden rett sør på stien langs jordene til Stavavegen, ikke om Søre Liknesveg (eierens grønne strek)
+			{ via: [5.18849, 59.23702] },
+			{ via: [5.18858, 59.23351] },
+			{ via: [5.18538, 59.232] },
+			{ via: [5.18407, 59.23198], rett: true },
+			{ navn: "Stavasanden", type: "Strand", rett: true },
+		],
+	},
+];

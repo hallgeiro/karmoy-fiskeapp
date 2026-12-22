@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.638):
+- **2026.12.22** (v1.0.656):
   **Turene fra Vindafjord kommune er med i turlista.** Velg Vindafjord og trykk på turknappen: under
   «Turer fra Vindafjord kommune» står bygdene slik kommunen deler dem inn (Ølen, Ølensvåg, Bjoa,
   Vikebygd, Skjold, Vats, Sandeid, Vikedal og Imsland), og hver bygd åpnes som en nedtrekk. Trykk på en
@@ -15,6 +15,34 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   eller der lengden ikke stemte med kommunens, er ikke med; de står i
   [plans/vindafjord-kommuneturer.md](plans/vindafjord-kommuneturer.md). Turene er sett over mot kartet,
   men ingen av dem er gått.
+
+- **2026.12.22** (v1.0.653):
+  **Turforslag i Haugesund.** Turlista i Haugesund har fått tre turforslag fra Haugesund
+  Turistforening (DNT): «Haugesund på langs – originalen» fra Skokland over toppene i Byheiene til
+  Skjenarefjellet, «den lange» fra Toskatjørn over Stora Trongjo, Steinsfjellet, Stakk og Jøtnafjell
+  til Nuten og videre sørover, og Kyststien fra Killingøy til Kvalen. Bare navnet, lengden og stedene
+  i foreningens beskrivelse er brukt; traseen har appen regnet ut gjennom stedene, så den er et
+  forslag og ikke turens eget spor. «På langs»-turene er kortere i appen (10 og 15,9 km) enn
+  foreningen oppgir (12 og 20 km), fordi Svartups og Ullvangtunet ikke står i Kartverkets stedsnavn og
+  kilden ikke sier hvor turen ender etter den siste toppen. Kildens «Orkjå» er lest som Kartverkets
+  «Arka». Dato, påmelding og buss for arrangementet er ikke med. Sju av foreningens åtte korte turer i
+  Haugesund er ikke med ennå, fordi starten ikke står i Kartverkets stedsnavn. Ikke prøvd på telefon.
+
+  **Nipastien i Sveio.** Turlista i Sveio har fått turforslaget «Nipastien: Stølen–Emberlandsnipen–Haukås»
+  etter et turreferat fra Haugesund Turistforening. Appen har regnet traseen langs de merkede stiene
+  og kom til 12,6 km; foreningen oppgir 12,5 km. Dagsturhytta Nipastova står ikke i Kartverkets
+  stedsnavn og er ikke merket som punkt.
+
+  **Lenker til turistforeningens turtips** står nå under turlista i Haugesund («8 fine turer i
+  Haugesund»), Sveio (Nipastien) og Etne (hytte til hytte i Etnefjellene). Flerdagersturene i
+  Etnefjellene er ikke lagt inn som turforslag: de går over kommunegrensa, og dagsetappene ligger alt i
+  lista som merkede turer fra Kartverket.
+- **2026.12.22** (v1.0.648):
+  **Farten i «Fly rundt» byttes med en gang.** Trykket du på fartsknappen (Sakte, Normal, Rask) mens
+  kameraet gikk rundt et vann i 3D, fortsatte det i gammel fart i opptil 15 sekunder før den nye
+  farten slo inn, så det så ut som knappen ikke virket. Nå endrer farten seg i det du trykker.
+  «Rask» holder også farten bedre på en treg telefon: før mistet kameraet litt tid tolv ganger per
+  runde, nå fire.
 
 - **2026.12.22** (v1.0.636):
   **Alle friluftsområdene til Friluftsrådet Vest er med i kartet**, også de 16 som manglet: Eikås,

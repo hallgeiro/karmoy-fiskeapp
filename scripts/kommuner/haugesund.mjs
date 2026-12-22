@@ -86,3 +86,66 @@ export const BESKRIVELSER = {
 export const FRILUFT_STEDER = [
 	{ side: "vibrandsoy", stedsnavn: "Vibrandsøya", type: "Holme i sjø", øy: true },
 ];
+
+// ---------- Turforslag ----------
+// «Haugesund på langs» i Byheiene, slik Haugesund Turistforening (DNT) beskriver turene i artikkelen
+// om arrangementet 26. april 2026 (lest 2026-12-22; eieren pekte på siden samme dag). Bare navnet, lengden
+// og toppene i rekkefølge er brukt. Artikkelen har ikke kart eller spor, så traseen mellom toppene er
+// appens egen utregning. Dato, påmelding og buss er ikke med: de gjelder bare arrangementsdagen.
+//
+// Navnene er Kartverkets skrivemåte (SSR). Kilden skriver «Mosskarsfjellet» (SSR: Mosskardsfjellet) og
+// «Orkjå» (SSR: Arka, med Arkjå som annen skrivemåte, 172 moh. ved Djupadalen; at det er samme topp,
+// er appens tolkning). «Svartups» mellom Nuten og Orkjå og «Ullvangtunet» i Djupadalen står ikke i
+// SSR og er ikke med som punkter. Kilden sier ikke hvor turen ender etter Skjenarefjellet (bussen til
+// start går fra Raglamyr), så forslagene ender på den siste toppen.
+//
+// «8 fine turer i Haugesund» fra samme forening (lest 2026-12-22): bare Kyststien har start og mål som
+// står i SSR. Kvalarunden ligger alt i Kartverkets turrutebase. De andre (Tjelltjørn rundt, Mosskarfjell
+// og Vardafjellet, Kringsjå, dagsturhytta på Vibrandsøy, Haugane rundt, Eivindsvatnet rundt og Nuten fra
+// ridesenteret) starter på steder som ikke står i SSR (parkeringsplasser, en kai, et ridesenter) eller har
+// ingen stedsnavn i beskrivelsen; de står i plans/README.md.
+
+export const TURFORSLAG_KILDER = {
+	påLangs: { navn: "DNT Haugesund Turistforening, Haugesund på langs 2026", lenke: "https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/aktuelt/haugesundpalangs2026/" },
+	turtips: { navn: "DNT Haugesund Turistforening, 8 fine turer i Haugesund", lenke: "https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/turforslag-i-haugesund/" },
+};
+
+/** Toppene i «originalen» fra nord til sør, i kildens rekkefølge (uten Svartups, som ikke står i SSR). */
+const PÅ_LANGS_TOPPER = [
+	{ navn: "Nuten", type: "Fjell" },
+	{ navn: "Arka", type: "Ås" },
+	{ navn: "Mosskardsfjellet" },
+	{ navn: "Vardafjellet", type: "Fjell" },
+	{ navn: "Storasundfjellet" },
+	{ navn: "Skjenarefjellet" },
+];
+
+/** Turene (se feltene i scripts/kommuner/karmoy.mjs). */
+export const TURFORSLAG = [
+	{
+		id: "haugesund-pa-langs",
+		navn: "Haugesund på langs – originalen",
+		kilde: "påLangs",
+		beskrivelse:
+			"Fra Skokland i nord til Skjenarefjellet i sør over toppene i Byheiene: Nuten, Arka (kilden skriver Orkjå), Mosskardsfjellet, Vardafjellet, Storasundfjellet og Skjenarefjellet. Kilden nevner også Svartups mellom Nuten og Orkjå og at turen går om Ullvangtunet i Djupadalen; de står ikke i Kartverkets stedsnavn og er ikke med som punkter. Kilden sier ikke hvor turen ender etter den siste toppen.",
+		oppgitt: { km: 12, tur_retur: false },
+		steder: [{ navn: "Skokland", type: "Gard" }, ...PÅ_LANGS_TOPPER],
+	},
+	{
+		id: "haugesund-pa-langs-den-lange",
+		navn: "Haugesund på langs – den lange",
+		kilde: "påLangs",
+		beskrivelse:
+			"Byheiene rundt: fra Toskatjørn over Stora Trongjo, Steinsfjellet, Stakk og Jøtnafjell til Nuten, og derfra samme vei som originalen sørover til Skjenarefjellet. Svartups og Ullvangtunet, som kilden nevner, står ikke i Kartverkets stedsnavn og er ikke med som punkter.",
+		oppgitt: { km: 20, tur_retur: false },
+		steder: [{ navn: "Toskatjørn", vann: true }, { navn: "Stora Trongjo" }, { navn: "Steinsfjellet", type: "Fjell" }, { navn: "Stakk", type: "Haug" }, { navn: "Jøtnafjell" }, ...PÅ_LANGS_TOPPER],
+	},
+	{
+		id: "kyststien-killingoy-kvalen",
+		navn: "Kyststien Killingøy–Kvalen",
+		kilde: "turtips",
+		beskrivelse: "Langs sjøkanten på gruslagt sti og vei fra Killingøy til fyrlykta på Kvalen. Kilden kaller målet Kvalen fyr; i Kartverkets stedsnavn heter det Kvalen lykt.",
+		oppgitt: { km: 2.3, tur_retur: false },
+		steder: [{ navn: "Killingøy", type: "Adressenavn" }, { navn: "Kvalen lykt" }],
+	},
+];

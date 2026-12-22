@@ -28,7 +28,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i tråden «Legg inn turene fra Vindafjords turkart» (derfor ikke en full oppsummering, og
 ingenting er flyttet til arkivet her).
 
-- **Gjort (v1.0.638):** turlista i Vindafjord har «Turer fra Vindafjord kommune» med én nedtrekk per
+- **Gjort (v1.0.656):** turlista i Vindafjord har «Turer fra Vindafjord kommune» med én nedtrekk per
   bygd (eieren: «samme inndeling som dem med nedtrekk»). 72 av kommunens 125 turer er med. Dataene
   lages av `scripts/hent-kommuneturer.py` (`npm run kommunetur:hent`) og ligger i
   `public/data/vindafjord/kommuneturer.json`; bryteren er `KOMMUNETURER` i kommunefila.
@@ -42,6 +42,50 @@ ingenting er flyttet til arkivet her).
 - **Ikke testet / ikke bekreftet:** ingen av turene er gått; de er sett over mot Kartverkets kart av
   Claude. Eieren har ikke bekreftet at det virker live, og det er ikke prøvd på telefon.
 - **Gjenstår:** de 53 turene som ikke er med, se [../plans/vindafjord-kommuneturer.md](../plans/vindafjord-kommuneturer.md).
+## Fra en parallell tråd 2026-12-22: turforslag i Haugesund og Sveio
+
+Laget i tråden «Legg inn turer i Haugesund» (derfor ikke en full oppsummering, og ingenting er flyttet
+til arkivet her).
+
+- **Gjort (v1.0.653; om den er live: se GitHub):** eieren sendte DNT-siden om «Haugesund på langs 2026»
+  og så foreningens «Lokale turtips». `scripts/regn-turforslag.mjs` tar nå `--kommune`, og lista over
+  turforslag står i `scripts/kommuner/<id>.mjs` (`TURFORSLAG`, `TURFORSLAG_KILDER`). Haugesund har tre
+  turforslag: originalen, den lange og Kyststien Killingøy–Kvalen. Sveio har Nipastien fra Stølen til
+  Haukås (12,6 km regnet, 12,5 oppgitt). Haugesund, Sveio og Etne har fått lenke til foreningens
+  turtips under turlista (`TURLENKER`). Karmøys liste er flyttet uendret,
+  og `public/data/karmoy/turforslag.json` er ikke regnet på nytt.
+- **Testet:** `npx vitest run` og `npx playwright test --trace off`, og turlista og de tre turene er
+  sett på i Chromium på mobilbredde (lyst), den lange på bred skjerm og Nipastien på mobilbredde. Bilde i prosjektfilene
+  (`haugesund-turer/for-etter-mobil.png`). **Ikke testet:** telefon og 3D for disse turene.
+  **Ikke bekreftet av eieren:** traseene, og at kildens «Orkjå» er Kartverkets «Arka».
+- **Lærdom:** dnt.no er ikke åpen fra skyøkta; sidene ble lest i den innebygde nettleseren. DNT-sidene
+  har ikke kart eller spor, bare stedsnavn i tekst, og «Vis turforslag»-kortene peker til UT.no. Det som
+  mangler, står i [plans/README.md](../plans/README.md).
+## Fra en parallell tråd 2026-12-22: farten i «Fly rundt» byttes med en gang
+
+Laget i tråden «Fiks hastigheten på «Fly rundt»» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Gjort (v1.0.648; om den er live: se GitHub):** eieren meldte fra telefon at farten ikke endret seg
+  i 3D selv om fartsknappen ved «Fly rundt» kunne trykkes. Årsak: «Fly rundt» går i steg på 30 grader
+  (`easeTo`), og ny fart ble først lest ved neste steg, opptil 15 sekunder senere på «Sakte». Nå
+  avbryter `velgFart` steget og begynner et nytt (`roter` i `public/3d-fly.js`).
+- **Testet:** ny test i `e2e/3d.e2e.mjs` ser at hvert trykk på fartsknappen begynner et nytt steg med
+  den nye farten, på mobilbredde og bred skjerm; den feiler på koden fra før. Målt før rettelsen: 2,0
+  grader per sekund i tre sekunder etter bytte til «Normal», og først 3,9 senere. «Fly veien» er målt
+  (ikke endret): den leser farten for hvert bilde, og farten byttet straks (22, 47 og 64 m/s ved 4
+  bilder i sekundet uten skjermkort). **Ikke testet:** telefon. **Ikke bekreftet av eieren.**
+- **Stegene er 90 grader (før 30):** mellom to steg går opptil ett bilde tapt. Med én prosessorkjerne
+  (1,3 bilder i sekundet) gikk «Rask» i snitt 6,6 grader per sekund med steg på 30 grader og 7,6 med 90,
+  målt over 20 sekunder.
+- **Lærdom:** mål ikke fart med klokka i en test. På GitHub tar et 3D-bilde flere sekunder på bred
+  skjerm, og det som leses av kartet (`getBearing`), er fra da bildet begynte, så farten ble målt til
+  0,3 grader per sekund i stedet for 2, og testen ble rød tre ganger selv om den var grønn her. Testen
+  skriver nå ned hva `easeTo` blir bedt om. En treg maskin gjenskapes delvis her med
+  `taskset -c 0 npx playwright test …`. Testrapporten fra GitHub kan ikke lastes ned herfra
+  (`blob.core.windows.net` er ikke åpnet); loggen kan (`gh api …/actions/jobs/<id>/logs`). Uten
+  skjermkort går «Fly veien» på omtrent en femdel av farten (`VEI_MAKS_BILDE_MS` = 50 ms per bilde ved
+  4 bilder i sekundet).
 
 ## Fra en parallell tråd 2026-12-22: fiskene har fått tegnefilmer
 
