@@ -28,7 +28,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i tråden «La brukere tipse om fiskeplasser» (derfor ikke en full oppsummering, og ingenting er
 flyttet til arkivet her).
 
-- **Gjort (v1.0.623; om den er live: se GitHub):** eieren ville at brukerne skal kunne tipse om
+- **Gjort (v1.0.627; om den er live: se GitHub):** eieren ville at brukerne skal kunne tipse om
   sjøfiskeplasser som mangler, og godkjenne tipsene selv før de vises. Knappen står under «Sjøfiske fra
   land» i fiskepanelet; brukeren trykker i kartet og skriver navn og en kort tekst (`public/plasstips.js`).
   Serveren har `POST`/`GET /api/plasstips` og tabellen `plasstips` (endring 2 i `worker/skjema.js`).

@@ -86,7 +86,7 @@ er fortsatt bare Workeren (`worker/`), D1, R2 og mellomlagringen av kartbilder.
 
 Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 
-- [ ] **Tips om fiskeplasser fra brukerne (v1.0.623):** tipsene kommer på
+- [ ] **Tips om fiskeplasser fra brukerne (v1.0.627):** tipsene kommer på
       [godkjenningssiden](https://turogfisk.no/godkjenn.html) under «Tips om fiskeplasser som venter», og
       telles med på knappen i kartet. Ikke prøvd på telefon, og ikke mot den publiserte serveren (bare
       lokalt med `wrangler dev`). Gjelder bare sjøfiske, og ikke Utsira (ingen sjøfiske i appen der).
