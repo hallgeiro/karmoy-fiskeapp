@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.638):
+- **2026.12.22** (v1.0.652):
   **Fjellvannene i Midtre Etnefjell (Etne) viser nå fiskekort.** Midtre Etnefjell Jakt- og fiskelag
   selger kortet på Inatur, og siden der har et kart over området. Appen har hentet grensa fra det
   kartet: 18 vann som ligger godt innenfor, blant dem Løkjelsvatnet, Grindheimsvatnet og
@@ -13,6 +13,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   nærmere den enn 300 m, er oransje (usikkert) med beskjed om å se kartet på Inatur først. Området
   går også inn i Sauda; de vannene er ikke med. Sørfjellet står ikke på Inatur, og vannene der vises
   fortsatt som «kontakt grunneier».
+
 - **2026.12.22** (v1.0.648):
   **Farten i «Fly rundt» byttes med en gang.** Trykket du på fartsknappen (Sakte, Normal, Rask) mens
   kameraet gikk rundt et vann i 3D, fortsatte det i gammel fart i opptil 15 sekunder før den nye

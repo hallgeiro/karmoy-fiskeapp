@@ -59,7 +59,7 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 - [ ] **«Finn kommunen der jeg er»** (v1.0.557) og **søket i alle kommunene** (v1.0.578) er ikke
       prøvd på en ekte telefon. Søket dekker vann og topper, ikke turer og sjøfiskeplasser.
 - [ ] **Etne: hvilke vann hører til Sørfjellet?** Midtre Etnefjell er lagt inn etter kartet på Inatur
-      (v1.0.638): 18 vann med fiskekort og 11 nær grensa som usikre (oransje), fordi grensa er grovt
+      (v1.0.652): 18 vann med fiskekort og 11 nær grensa som usikre (oransje), fordi grensa er grovt
       tegnet og appen bare har ett punkt per vann. Et nøyaktig kart eller en vannliste fra laget kan
       avklare de 11. Sørfjellet står ikke på Inatur, og kildene sier ikke hvilke vann som hører til.
       Prisene på etnefjellet.no er ikke datert alle steder. Rullestadvatnet er nevnt av kommunen uten kort.

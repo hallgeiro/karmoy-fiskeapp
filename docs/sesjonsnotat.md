@@ -169,7 +169,7 @@ flyttet til arkivet her).
 
 ## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
 
-- **Midtre Etnefjell fra Inatur (v1.0.638; om den er live: se GitHub):** eieren viste til kartet i
+- **Midtre Etnefjell fra Inatur (v1.0.652; om den er live: se GitHub):** eieren viste til kartet i
   Inatur-tilbudet «Ørretfiske i Midtre Etnefjella». Grensa er hentet fra Inaturs åpne karttjeneste
   (`ags.inatur.cloudgis.no`, laget «Flate», `tilbudsid`), og 18 vann i Etne har fått fiskekort med
   lenke til Inatur. 11 vann nærmere grensa enn 300 m er oransje. Kontaktpersonen på Inatur er ikke
