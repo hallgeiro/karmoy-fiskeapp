@@ -56,6 +56,51 @@ test("«Fly rundt» folder sammen panelet, og Stopp gir det tilbake", async ({ p
 	await expect(page.locator(".panel3d")).not.toHaveClass(/flyr/);
 });
 
+/**
+ * Skriver ned farten (grader per sekund) kameraet blir bedt om å snu seg med, for hvert steg i «Fly
+ * rundt». Farten måles ikke med klokka: uten skjermkort tar et bilde flere sekunder på GitHub, og
+ * da henger det som leses av kartet, langt etter klokka.
+ */
+async function loggRotasjon(page) {
+	await page.evaluate(async () => {
+		const { kart } = (await import("/3d-felles.js")).tilstand;
+		const easeTo = kart.easeTo.bind(kart);
+		window.rotasjon = [];
+		kart.easeTo = (valg, ...resten) => {
+			if (valg.bearing !== undefined) window.rotasjon.push(((valg.bearing - kart.getBearing()) / valg.duration) * 1000);
+			return easeTo(valg, ...resten);
+		};
+	});
+}
+/** Farten i det siste steget kameraet er bedt om, eller null før det første. */
+const sisteRotasjon = (page) => page.evaluate(() => window.rotasjon.at(-1) ?? null);
+
+test("fartsvalget slår inn med en gang mens «Fly rundt» går", async ({ page }) => {
+	// Grader per sekund: en runde tar 180 sekunder på «Sakte» og 45 på «Rask» (FART i 3d-felles.js)
+	const SAKTE = 2;
+	const RASK = 8;
+	await åpne3d(page);
+	await loggRotasjon(page);
+	await page.click("#fly-rundt");
+	const fart = page.locator(".flyr-rad [data-fart-syklus]");
+	await expect(fart).toHaveText("Sakte");
+	// Kameraet flytter seg først på plass over vannet, og begynner så å gå rundt
+	await expect.poll(() => sisteRotasjon(page), { timeout: 30000 }).toBeCloseTo(SAKTE, 5);
+	const stegFør = await page.evaluate(() => window.rotasjon.length);
+	await fart.click();
+	await fart.click();
+	await expect(fart).toHaveText("Rask");
+	// Hvert trykk begynner et nytt steg med den nye farten. Før gikk kameraet videre i gammel fart til
+	// steget var ferdig, opptil 15 sekunder på «Sakte».
+	expect(await page.evaluate(() => window.rotasjon.length)).toBeGreaterThanOrEqual(stegFør + 2);
+	expect(await sisteRotasjon(page)).toBeCloseTo(RASK, 5);
+	await fart.click();
+	await expect(fart).toHaveText("Sakte");
+	expect(await sisteRotasjon(page)).toBeCloseTo(SAKTE, 5);
+	await page.click("#stopp-flyging");
+	expect(await page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.isMoving())).toBe(false);
+});
+
 test("3D åpner en sjøfiskeplass med nabolapper for andre sjøplasser", async ({ page }) => {
 	await page.goto("/3d.html?vann=sjo-27");
 	await expect(page.locator("#vann-status")).toContainText("Sjøfiskeplass nr. 27", { timeout: 60000 });

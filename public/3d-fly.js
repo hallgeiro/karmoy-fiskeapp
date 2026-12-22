@@ -328,8 +328,15 @@ function visPanel() {
 /** Øker ved hver start og stopp; en ventende «moveend» fra en gammel runde gjør da ingenting. */
 let flyRunde = 0;
 export const flyr = () => $("#fly-rundt").getAttribute("aria-pressed") === "true";
-/** Grader per steg i «Fly rundt»; nytt fartsvalg slår inn ved neste steg. */
-const FLY_STEG_GRADER = 30;
+/**
+ * Grader per steg i «Fly rundt». Et nytt fartsvalg avbryter steget og begynner et nytt (velgFart).
+ * Mellom to steg går det tapt opptil ett bilde, så korte steg (30 grader før) gjorde «Rask» merkbart
+ * tregere enn valgt når bildene kom sakte: målt 6,6 grader per sekund i stedet for 8 ved 1,3 bilder
+ * i sekundet. Steget må være under 180 grader, ellers snur kameraet korteste vei.
+ */
+const FLY_STEG_GRADER = 90;
+/** Sann mens kameraet går i ring; usann mens det først flytter seg på plass over vannet. */
+let flyRoterer = false;
 /**
  * Kameravinkel mens «Fly rundt» går (eieren 2026-12-16). Start-vinkelen (NÆRBILDE, 72°) viser himmel
  * og nattlys i horisonten, men koster nesten dobbelt så mye per bilde som 62°.
@@ -354,18 +361,32 @@ export function startFly({ zoom = null } = {}) {
 	const knapp = $("#fly-rundt");
 	knapp.setAttribute("aria-pressed", "true");
 	const runde = ++flyRunde;
+	flyRoterer = false;
+	// Lavere vinkel mens kameraet går rundt (færre kartbilder mot horisonten, mindre hakking),
+	// og vannet midt i bildet så kameraet går i ring rundt det
+	const pitch = Math.min(tilstand.kart.getPitch(), FLY_PITCH);
+	tilstand.kart.easeTo({ ...(tilstand.valgt ? { center: [tilstand.valgt.lng, tilstand.valgt.lat] } : {}), ...(zoom === null ? {} : { zoom }), pitch, duration: zoom === null ? FLY_START_MS : FLY_TIL_MS });
+	tilstand.kart.once("moveend", () => runde === flyRunde && roter());
+	visPanel();
+}
+
+/**
+ * Roterer kameraet steg for steg med farten som er valgt nå. Kalles også når farten byttes mens
+ * kameraet går rundt: da avbrytes steget som går, og et nytt begynner fra der kameraet står. Før slo
+ * et nytt fartsvalg først inn ved neste steg, opptil 15 sekunder senere på «Sakte» («hastigheten
+ * endrer seg ikke», eieren 2026-12-22).
+ */
+function roter() {
+	// Ny runde: «moveend» fra steget som avbrytes av easeTo under, skal ikke starte et steg til
+	const runde = ++flyRunde;
+	flyRoterer = true;
 	const neste = () => {
 		if (runde !== flyRunde) return;
 		const varighet = (FART[tilstand.fart].rundeSek * 1000 * FLY_STEG_GRADER) / 360;
 		tilstand.kart.easeTo({ bearing: tilstand.kart.getBearing() + FLY_STEG_GRADER, duration: varighet, easing: (t) => t });
 		tilstand.kart.once("moveend", neste);
 	};
-	// Lavere vinkel mens kameraet går rundt (færre kartbilder mot horisonten, mindre hakking),
-	// og vannet midt i bildet så kameraet går i ring rundt det
-	const pitch = Math.min(tilstand.kart.getPitch(), FLY_PITCH);
-	tilstand.kart.easeTo({ ...(tilstand.valgt ? { center: [tilstand.valgt.lng, tilstand.valgt.lat] } : {}), ...(zoom === null ? {} : { zoom }), pitch, duration: zoom === null ? FLY_START_MS : FLY_TIL_MS });
-	tilstand.kart.once("moveend", neste);
-	visPanel();
+	neste();
 }
 
 /**
@@ -377,6 +398,7 @@ export function stoppFly() {
 	if (!flyr()) return;
 	$("#fly-rundt").setAttribute("aria-pressed", "false");
 	flyRunde++;
+	flyRoterer = false;
 	tilstand.kart.stop();
 	visPanel();
 }
@@ -427,6 +449,8 @@ const FART_NAVN = { sakte: "Sakte", normal: "Normal", rask: "Rask" };
 
 export function velgFart(ny) {
 	tilstand.fart = ny;
+	// «Fly veien» og «Spill av dagen» leser farten for hvert bilde; «Fly rundt» går i steg og må begynne et nytt
+	if (flyRoterer) roter();
 	// Én knapp som bytter fart ved trykk (sparer en rad i panelet)
 	for (const b of document.querySelectorAll("[data-fart-syklus]")) {
 		b.textContent = FART_NAVN[ny];
