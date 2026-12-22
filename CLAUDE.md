@@ -23,8 +23,8 @@ brukerens enhet.
 - Endringer: [CHANGELOG.md](CHANGELOG.md).
 - Planlagte forbedringer og alt som gjenstår: [plans/README.md](plans/README.md) – den ene lista, med
   lenker til én fil per plan (statuslinje øverst).
-- Live: <https://turogfisk.no>. Den gamle adressen <https://karmoyfiske.hallgeirolsen.com> viser samme app og skal
-  fortsatt virke: brukernes logg ligger i nettleseren per adresse ([docs/domene.md](docs/domene.md)).
+- Live: <https://turogfisk.no>. Den gamle adressen <https://karmoyfiske.hallgeirolsen.com> sender rett videre dit
+  (`public/flyttet.js`, eieren 2026-12-22) og skal fortsatt være koblet til ([docs/domene.md](docs/domene.md)).
 - Språk i appen, kodekommentarer og dokumentasjon: norsk bokmål.
 
 ## Kommandoer

@@ -13,8 +13,8 @@ export const APP_NAVN = "Tur og Fisk";
 /** Adressen appen er publisert på (uten skråstrek til slutt). Esri-rutenøkkelen er låst til den. */
 export const APP_ADRESSE = "https://turogfisk.no";
 /**
- * Adresser appen lå på før, og som fortsatt viser den. Der står meldingen om at appen har flyttet
- * (public/flyttet.js), fordi loggen ligger i nettleseren per adresse.
+ * Adresser appen lå på før. De viser fortsatt appen, men sender rett videre til APP_ADRESSE
+ * (public/flyttet.js).
  */
 export const GAMLE_ADRESSER = ["https://karmoyfiske.hallgeirolsen.com"];
 /** Tidssonen klokkeslett vises i (Fisketider, flo og fjære). */
@@ -44,6 +44,8 @@ export const KOMMUNER = [
 export const STANDARD_KOMMUNE = "karmoy";
 /** Nøkkelen i localStorage for valgt kommune. */
 export const KOMMUNE_NØKKEL = "kommune";
+/** Navnet i adressen når kommunevalget følger med fra en gammel adresse: ?kommune=<id> (db-start.js). */
+export const KOMMUNE_PARAMETER = "kommune";
 /** Workerne i appen har ikke localStorage; de får kommunen i navnet sitt («kommune:bokn», db-start.js). */
 export const WORKER_NAVN_FORSTAVELSE = "kommune:";
 

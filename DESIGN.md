@@ -24,7 +24,7 @@ man kan fiske i (og hvor man kjøper fiskekort), hvilke vann det er forbudt å f
 hvilke vann der grunneier må spørres. I tillegg har den en personlig fiskedagbok med
 fangster, bilder og erfaringer.
 
-Live: <https://turogfisk.no> (og den gamle adressen <https://karmoyfiske.hallgeirolsen.com>, samme app)
+Live: <https://turogfisk.no> (den gamle adressen <https://karmoyfiske.hallgeirolsen.com> sender videre dit)
 Sette opp appen for en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md).
 Endringer: se [CHANGELOG.md](CHANGELOG.md). Planlagte forbedringer: [plans/](plans/README.md).
 
@@ -74,7 +74,7 @@ Nettleser – kartet (index.html)
 ├── kommune.js             Laster den valgte kommunen og gir den videre (leses også av worker/ og scripts/)
 ├── kommunepunkt.js        Hvilken kommune et punkt ligger i (Kartverkets kommuneinfo), til forslaget i kommunevalget
 ├── sok.js                 Søk etter vann og topper i alle kommunene; registrene (/data/<id>/sok.json) hentes først når brukeren søker
-├── flyttet.js             Meldingen på den gamle adressen: appen har flyttet, og slik tar du med loggen
+├── flyttet.js             Den gamle adressen sender videre til den nye, med vann og kommune
 ├── kommunevalg.js         Kommuneknappen i tittelen, lista over kommuner og tekstene som følger kommunen
 ├── arter.js               Fisketegningene (inline SVG) og animasjonene deres
 ├── felles.js, nokler.js   Det kartet og 3D deler (esc, statusnavn, kartområdet); offentlige nøkler (Esri)

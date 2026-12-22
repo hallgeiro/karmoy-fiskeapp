@@ -7,7 +7,6 @@ import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
 import { FRILUFT_SIDE, KART_STARTUTSNITT, KOMMUNE_NAVN, SJØFISKE, SONER, TEKST } from "/kommune.js";
 import { DATAFILER, kobleKommunevalg, settKommunetekster } from "/kommunevalg.js";
-import { visFlyttemelding } from "/flyttet.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { måkePause, slippMåke } from "/sjopynt.js";
@@ -61,7 +60,6 @@ hindreSidezoom();
 kobleFeilfanger({ vis: toast, tell });
 settKommunetekster();
 kobleKommunevalg({ toast });
-visFlyttemelding();
 // Henter kommunens sjøplasser, turer, topper og turforslag med en gang, så service workeren har dem
 // lagret til bruk uten nett (de lagres når de hentes, ikke ved installasjonen: bare valgt kommune lastes)
 lastSjøplasser();
