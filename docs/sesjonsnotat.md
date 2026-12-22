@@ -42,6 +42,34 @@ ingenting er flyttet til arkivet her).
 - **Ikke testet / ikke bekreftet:** ingen av turene er gått; de er sett over mot Kartverkets kart av
   Claude. Eieren har ikke bekreftet at det virker live, og det er ikke prøvd på telefon.
 - **Gjenstår:** de 53 turene som ikke er med, se [../plans/vindafjord-kommuneturer.md](../plans/vindafjord-kommuneturer.md).
+## Fra en parallell tråd 2026-12-22: «Høyt / Nært» i «Fly turen» og «Fly veien»
+
+Laget i tråden «Fiks hastigheten på «Fly rundt»» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Gjort (v1.0.663; om den er live: se GitHub):** eieren skrev «Når turen flys i 3d kan det da gjøres
+  slik at vinkan vær litt nærmere terrenget, eller velge det. Kan være veldig nyttig på korte turer».
+  Knappen «Høyt / Nært» står ved farten mens kameraet flyr, og under «Veien» (`AVSTAND` i
+  `public/3d-felles.js`, `byttAvstand` i `public/3d-fly.js`). «Nært» er ett zoomnivå nærmere (16,2 i
+  stedet for 15,2, omtrent 310 m over bakken i stedet for 620 m på en telefon) og halv fart. Turer
+  under 2 km (`KORT_TUR_M`) flys nært til brukeren selv velger; valget lagres i `3d-avstand`.
+  Kartbildene som hentes på forhånd, er de samme sonene ett nivå finere og halvparten så store
+  (`sonerNær` i `public/flislast.js`), og køene lages på nytt når avstanden byttes underveis.
+  `friVinkel` i `public/rute.js` vipper kameraet brattere ned når bakken bak punktet er høyere enn
+  siktlinja.
+- **Testet:** enhetstester for `sonerNær` og `friVinkel`, og ny nettlesertest i `e2e/3d.e2e.mjs`
+  (kort tur starter nært, knappen bytter og huskes) på mobilbredde og bred skjerm. Prøvd med ekte
+  kartbilder og terreng (`npx wrangler dev --local`) på mobilbredde: Dalsvatnet fra Burmavegen
+  (1,4 km) nært og med bytte underveis, og Langfossnes–Vaulo i Etne (0 til 800 moh.) nært, opp og
+  ned; vernet slo inn kort på vei ned, og bildene var skarpe. **Ikke testet:** telefon, og bytte
+  underveis på bred skjerm med ekte kartbilder. **Ikke bekreftet av eieren.**
+- **Lærdom:** to zoomnivåer nærmere (17,2) ble uklart, flyfotoet har ikke flere detaljer. Den lokale
+  testserveren (`scripts/statisk-server.mjs`) har ikke terrenget (`/fliser/terreng` gir 404), så
+  3D ser flatt ut der; bruk `npx wrangler dev --local --port 8788`. `kart.transform` og
+  `getFreeCameraOptions` finnes ikke i MapLibre 6.22; kameraets avstand regnes ut fra zoom,
+  breddegrad og høyden på kartflata (`kameraAvstandM`). En merket tur kan flys baklengs i et
+  prøveskript ved å snu `tilstand.gåturRute.vei` før «Fly turen».
+
 ## Fra en parallell tråd 2026-12-22: turforslag i Haugesund og Sveio
 
 Laget i tråden «Legg inn turer i Haugesund» (derfor ikke en full oppsummering, og ingenting er flyttet

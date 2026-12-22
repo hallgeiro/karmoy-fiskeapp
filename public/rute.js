@@ -345,6 +345,37 @@ async function sluttVedStrandkanten(rute, erVann = (p) => erVannVed(p, STRAND_ZO
 	return { ...rute, siste: m >= SISTE_STYKKE_MIN_M ? { fra: rute.siste.fra, til: kant, km: m / 1000 } : null };
 }
 
+/** Andeler av veien fra punktet kameraet ser på og bak til kameraet, der sikten prøves. */
+const SIKT_PRØVER = [0.3, 0.55, 0.8, 1];
+const GRADER_TIL_RAD = Math.PI / 180;
+const M_PER_GRAD_BREDDE = 111320;
+
+/**
+ * Kameravinkelen (grader fra loddrett) som gir fri sikt fra kameraet til punktet det ser på. Kameraet
+ * står `avstand` meter fra `midt` ([lng, lat]), bak det i forhold til `kurs` (grader), og jo større
+ * vinkel, jo lavere og lenger bak. I en bratt bakke kan bakken bak punktet være høyere enn kameraet,
+ * særlig når kameraet flyr nær terrenget: da ser kameraet inn i bakken. Vinklene i `vinkler` prøves
+ * i rekkefølge (den ønskede først, så brattere ned), og den første der siktlinja går minst `klaring`
+ * meter over bakken ved kameraet (og forholdsvis mindre nærmere punktet), velges. Passer ingen,
+ * brukes den siste. `høyde(lng, lat)` gir bakkens høyde i meter, eller null der den ikke er kjent
+ * (da regnes sikten som fri).
+ */
+export function friVinkel({ midt, kurs, avstand, vinkler, klaring, høyde }) {
+	const bakken = høyde(midt[0], midt[1]);
+	if (bakken == null) return vinkler[0];
+	const [sin, cos] = [Math.sin(kurs * GRADER_TIL_RAD), Math.cos(kurs * GRADER_TIL_RAD)];
+	const mPerGradLengde = M_PER_GRAD_BREDDE * Math.cos(midt[1] * GRADER_TIL_RAD);
+	const fri = (vinkel) => {
+		const bak = avstand * Math.sin(vinkel * GRADER_TIL_RAD);
+		const opp = avstand * Math.cos(vinkel * GRADER_TIL_RAD);
+		return SIKT_PRØVER.every((andel) => {
+			const h = høyde(midt[0] - (bak * andel * sin) / mPerGradLengde, midt[1] - (bak * andel * cos) / M_PER_GRAD_BREDDE);
+			return h == null || bakken + opp * andel - h >= klaring * andel;
+		});
+	};
+	return vinkler.find(fri) ?? vinkler.at(-1);
+}
+
 // ---------- Nettleser ----------
 
 /**

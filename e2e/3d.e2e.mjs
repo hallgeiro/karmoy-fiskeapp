@@ -11,6 +11,9 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(feil.filter((f) => !f.includes("GL Driver")), "feil i konsollen").toEqual([]));
 
+/** Kameraets zoom i 3D-kartet. */
+const zoom3d = (page) => page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.getZoom());
+
 // 3D tegnes uten skjermkort (SwiftShader) og er tregt på GitHubs maskiner
 test.setTimeout(120000);
 
@@ -120,6 +123,28 @@ test("3D viser rutevalget som er valgt i kartet og flyr veien", async ({ page })
 	await expect(page.locator("#rute3d")).toContainText("Fra nord", { timeout: 60000 });
 	await expect(page.locator("#annen-rute")).toHaveText("Annen rute (2/2)");
 	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
+	// En lang vei flys fra høyden til brukeren velger noe annet
+	await expect(page.locator(".flyr-rad [data-avstand-syklus]")).toHaveText("Høyt");
+});
+
+test("en kort tur flys nær terrenget, og «Høyt / Nært» bytter og huskes", async ({ page }) => {
+	// Kameraets zoom i «Fly veien»: 15,2 fra høyden og ett nivå nærmere når det flyr nært
+	const ZOOM_NÆRT = 16.2;
+	// Turforslaget er 1,4 km, under grensen for korte turer (KORT_TUR_M)
+	await page.goto("/3d.html?forslag=dalsvatnet-fra-burmavegen&fly=1");
+	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true", { timeout: 60000 });
+	const avstand = page.locator(".flyr-rad [data-avstand-syklus]");
+	await expect(avstand).toHaveText("Nært");
+	await expect(avstand).toHaveAttribute("aria-label", "Kamera: nær terrenget. Trykk for å bytte.");
+	await expect.poll(() => zoom3d(page), { timeout: 60000 }).toBeCloseTo(ZOOM_NÆRT, 1);
+	expect(await page.evaluate(() => localStorage.getItem("3d-avstand"))).toBeNull();
+	await avstand.click();
+	await expect(avstand).toHaveText("Høyt");
+	expect(await page.evaluate(() => localStorage.getItem("3d-avstand"))).toBe("høyt");
+	// Valget gjelder også neste gang, selv om turen er kort
+	await page.reload();
+	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true", { timeout: 60000 });
+	await expect(page.locator(".flyr-rad [data-avstand-syklus]")).toHaveText("Høyt");
 });
 
 test("3D: «Fortsett» etter stopp underveis i «Fly veien»", async ({ page }) => {
@@ -220,8 +245,6 @@ test("3D: «Fra meg» når en tur vises gir veien til turen og så hele turen", 
 
 /** Velger kommunen før siden lastes, slik kommunevalget lagrer den. */
 const velgKommune = (page, id) => page.addInitScript((k) => localStorage.setItem("kommune", k), id);
-/** Kameraets zoom i 3D-kartet. */
-const zoom3d = (page) => page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.getZoom());
 
 test("3D i en liten kommune (Utsira) åpner nærmere enn oversikten for Karmøy, med kommunens vann", async ({ page }) => {
 	await velgKommune(page, "utsira");

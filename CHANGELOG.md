@@ -15,6 +15,14 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   eller der lengden ikke stemte med kommunens, er ikke med; de står i
   [plans/vindafjord-kommuneturer.md](plans/vindafjord-kommuneturer.md). Turene er sett over mot kartet,
   men ingen av dem er gått.
+- **2026.12.22** (v1.0.663):
+  **Fly nærmere terrenget i 3D.** Mens kameraet flyr en tur eller veien til et vann, står det en ny
+  knapp ved siden av farten: «Høyt» eller «Nært». Trykk på den for å bytte, også underveis. «Nært» er
+  halve høyden over bakken, og kameraet flyr da halvparten så fort, så du rekker å se stien og
+  terrenget. Turer under 2 km flys nært av seg selv, fordi hele turen ellers synes på én gang;
+  velger du selv, huskes valget. Knappen står også under «Veien» når en vei vises. I bratte lier
+  vipper kameraet litt brattere ned når bakken bak det er høyere enn kameraet, så det ikke ser inn i
+  fjellsiden. Ikke prøvd på telefon.
 
 - **2026.12.22** (v1.0.659):
   **Fjellvannene i Midtre Etnefjell (Etne) viser nå fiskekort.** Midtre Etnefjell Jakt- og fiskelag
