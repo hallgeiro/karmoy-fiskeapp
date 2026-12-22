@@ -544,6 +544,18 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 	font-size: 0.92rem;
 }
 
+/* ---------- Meldingen på den gamle adressen (flyttet.js) ---------- */
+.flyttet {
+	position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--nav-h) + 12px + var(--safe-bottom)); z-index: 650;
+	width: min(440px, calc(100vw - 20px)); padding: 12px 14px; border-radius: 14px; background: var(--surface); color: var(--text);
+	border: 2px solid var(--status-fritt); box-shadow: var(--shadow); font-size: 0.92rem;
+}
+.flyttet p { margin: 0 0 8px; }
+.flyttet div { display: flex; gap: 8px; }
+.flyttet button { flex: 1; padding: 9px 10px; border-radius: 10px; border: 0; background: var(--status-fritt); color: var(--surface); font: inherit; font-weight: 600; cursor: pointer; }
+.flyttet button.sekundær { flex: 0 0 auto; background: transparent; color: var(--text); border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); }
+.flyttet-oppskrift ol { padding-left: 1.3em; display: grid; gap: 8px; }
+
 /* ---------- Bunnmeny med tre knapper ---------- */
 .bottom-nav button { flex-direction: column; gap: 2px; font-size: 0.78rem; min-height: 50px; }
 :root { --nav-h: 66px; }

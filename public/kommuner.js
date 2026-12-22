@@ -11,7 +11,12 @@
 /** Appens navn, slik det står i titler, backupen og delte lenker. */
 export const APP_NAVN = "Tur og Fisk";
 /** Adressen appen er publisert på (uten skråstrek til slutt). Esri-rutenøkkelen er låst til den. */
-export const APP_ADRESSE = "https://karmoyfiske.hallgeirolsen.com";
+export const APP_ADRESSE = "https://turogfisk.no";
+/**
+ * Adresser appen lå på før, og som fortsatt viser den. Der står meldingen om at appen har flyttet
+ * (public/flyttet.js), fordi loggen ligger i nettleseren per adresse.
+ */
+export const GAMLE_ADRESSER = ["https://karmoyfiske.hallgeirolsen.com"];
 /** Tidssonen klokkeslett vises i (Fisketider, flo og fjære). */
 export const TIDSSONE = "Europe/Oslo";
 

@@ -14,8 +14,9 @@ til `docs/arkiv/` (uendret, nyeste øverst).
 **Appen heter nå Tur og Fisk og har kommunevalg** (S4, v1.0.555). Alle de åtte kommunene på
 Haugalandet er klare: Karmøy, Bokn, Haugesund, Sveio og Utsira, og Tysvær, Vindafjord og Etne fra
 v1.0.593. Slik legges en kommune til:
-[ny-kommune.md](ny-kommune.md), avsnitt 10. Domenene `turogfisk.no` og `turogfisk.com` er ikke
-koblet til ennå: [domene.md](domene.md). Se oppsummeringen «Tur og Fisk» under for hva som ikke er
+[ny-kommune.md](ny-kommune.md), avsnitt 10. `turogfisk.no` er koblet til og er hovedadressen (v1.0.600;
+eieren 2026-12-22: «Turogfisk.no virker»); den gamle adressen viser en melding om flyttingen.
+Resten av stegene: [domene.md](domene.md). Se oppsummeringen «Tur og Fisk» under for hva som ikke er
 testet.
 
 **Det som gjenstår og det som venter på eieren, står ett sted:**

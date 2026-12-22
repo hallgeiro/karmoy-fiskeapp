@@ -20,9 +20,12 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
 ## Neste oppgave
 
 - [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** `turogfisk.no` er lagt inn i `wrangler.jsonc`
-      (v1.0.595); resten av stegene gjenstår. Koden er klar (`APP_ADRESSE` i
+      (v1.0.595) og er hovedadressen i koden (v1.0.600; eieren 2026-12-22: «Turogfisk.no virker»).
+      Meldingen på den gamle adressen er laget (v1.0.600). Gjenstår hos eieren: videresending fra
+      `.com`, Esri-rutenøkkelen og flytting av egen logg. Ikke bestemt: når den gamle adressen skal
+      sende videre (fase 3). Koden er klar (`APP_ADRESSE` i
       `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
-      [docs/domene.md](../docs/domene.md). **Ikke avklart:** hvilket domene som blir hovedadressen.
+      [docs/domene.md](../docs/domene.md).
 - [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`,
       `regn-turforslag.mjs` og `worker/fliser.js` er skrevet for Karmøy.
 - [ ] **«Finn kommunen der jeg er»** (v1.0.557) og **søket i alle kommunene** (v1.0.578) er ikke
