@@ -40,13 +40,13 @@ npm run tur:hent       # turstiene fra Kartverkets turrutebase (WFS) → public/
 npm run topp:hent      # toppene fra Kartverkets stedsnavn og høydedata → public/data/<kommune>/topper.json
 npm run friluft:hent   # friluftsområdene fra Friluftsrådet Vest (kommunene med FRILUFT_SIDE) → public/data/<kommune>/friluft.json
 npm run sok:lag        # søkeregisteret for hver klar kommune (etter vann:hent og topp:hent) → public/data/<kommune>/sok.json
-npm run turforslag:regn # turforslagene: stedsnavn (SSR) + gangvei (krever npm run dev) → public/data/karmoy/turforslag.json
+npm run turforslag:regn # turforslagene (lista i scripts/kommuner/<id>.mjs): stedsnavn (SSR) + gangvei (krever npm run dev) → public/data/<kommune>/turforslag.json
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)
 npm run vendor:sqlite  # kopier SQLite WASM fra node_modules til public/vendor/sqlite
 npm run vendor:maplibre # kopier MapLibre (3D-prototypen) til public/vendor/maplibre
 ```
 
-`vann:hent`, `tur:hent` og `topp:hent` gjelder Karmøy når ikke annet er sagt. En annen kommune:
+`vann:hent`, `tur:hent`, `topp:hent` og `turforslag:regn` gjelder Karmøy når ikke annet er sagt. En annen kommune:
 `npm run vann:hent -- --kommune bokn` (eller miljøvariabelen `KOMMUNE=bokn`).
 
 Ingen byggesteg: filene i `public/` serveres som de er. Biblioteker ligger kopiert
