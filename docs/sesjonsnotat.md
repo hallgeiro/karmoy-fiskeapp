@@ -28,7 +28,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i tråden «Fiks hastigheten på «Fly rundt»» (derfor ikke en full oppsummering, og ingenting er
 flyttet til arkivet her).
 
-- **Gjort (v1.0.643; om den er live: se GitHub):** eieren meldte fra telefon at farten ikke endret seg
+- **Gjort (v1.0.648; om den er live: se GitHub):** eieren meldte fra telefon at farten ikke endret seg
   i 3D selv om fartsknappen ved «Fly rundt» kunne trykkes. Årsak: «Fly rundt» går i steg på 30 grader
   (`easeTo`), og ny fart ble først lest ved neste steg, opptil 15 sekunder senere på «Sakte». Nå
   avbryter `velgFart` steget og begynner et nytt (`roter` i `public/3d-fly.js`).
