@@ -37,7 +37,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i en egen tråd mens hovedøkta arbeidet med kartet og oppstarten (derfor ikke en full
 oppsummering, og ingenting er flyttet til arkivet her).
 
-- **Gjort (PR 160, v1.0.533; om den er live: se GitHub):** én stor linje øverst i Fisketider
+- **Gjort (PR 160, v1.0.545; om den er live: se GitHub):** én stor linje øverst i Fisketider
   med det beste vinduet som ikke er over (`besteNå` i `huggtabell.js`, `svarHtml` i
   `fisketider.js`). Tidslinja, døgnfiguren og tabellen ligger bak «Vis detaljer». Myk kant nederst
   i panelet.
