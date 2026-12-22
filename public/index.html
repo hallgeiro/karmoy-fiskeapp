@@ -97,6 +97,16 @@
 		<div id="turliste-content"></div>
 	</section>
 
+	<!-- Vannlista: vannene i kommunen gruppert etter fiskerett (åpnes fra fiskepanelet) -->
+	<section id="vannliste" class="sheet" aria-labelledby="vannliste-title" hidden>
+		<div class="sheet-handle" aria-hidden="true"></div>
+		<button class="sheet-close" data-lukk aria-label="Lukk">×</button>
+		<h2 id="vannliste-title">Vann <span data-i-kommunen></span></h2>
+		<label class="vannliste-søk"><span>Søk på navn eller art</span>
+			<input type="search" id="vannliste-søk" autocomplete="off" enterkeyhint="search" placeholder="F.eks. ørret"></label>
+		<div id="vannliste-content"></div>
+	</section>
+
 	<!-- Kilder og lisenser -->
 	<section id="kilder" class="sheet" aria-labelledby="kilder-title" hidden>
 		<div class="sheet-handle" aria-hidden="true"></div>

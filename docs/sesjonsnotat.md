@@ -23,6 +23,30 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: vannliste, og fisk og kart har byttet plass
+
+Laget i tråden «Lag liste over vann per kommune» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Gjort (om det er live: se GitHub):** eieren skrev «Ikonene på høyre side. Fisk og kart bør bytte
+  plass» (v1.0.675, PR #192, slått sammen) og «Vi burde hatt en listevisning av vann per kommune som vi
+  har turer», «Bruk nedtrekk for at det ikke skal bli for mye info om gangen», «Karmøy kan få samme
+  inndeling som fiskekortsonene» og «Men ikke kall det fiskekort sone, si vest, øst, nord og fastland»
+  (v1.0.677). Vannlista åpnes med «Velg vann fra liste» i fiskepanelet (`public/vannliste.js`).
+  Karmøy deles i Vest, Øst, Nord og Fastlandet (`LANDSDELER` i `public/kommuner/karmoy.js`); de andre
+  kommunene grupperes etter fiskerett. Søk på navn eller art, og «Lukk» på et vann går tilbake til lista.
+- **Testet:** `npx vitest run`, og `npx playwright test --trace off` for appen (3D-delen er ikke rørt
+  og ble kjørt for byttet av knappene). Ny enhetstest (`test/vannliste.spec.mjs`) og nettlesertest
+  på mobilbredde og bred skjerm. Sett på i Chromium i lyst tema: Karmøy og Vindafjord på mobilbredde,
+  Karmøy på bred skjerm. Bilder i prosjektfilene (`vannliste/`, `knapperad/`). **Ikke testet:** telefon.
+  **Ikke bekreftet av eieren:** grensene mellom landsdelene for vannene uten fiskekort.
+- **Lærdom:** på mobilbredde ligger fiskeknappen (nå tredje i raden) under en åpen infoboks eller logg;
+  nettlesertester må lukke panelet før de trykker på den. Vannene uten fiskekort har ingen sone i
+  dataene, så landsdelen regnes fra posisjonen; «nærmeste godkjente fiskevann» ga feil ved Torvastad
+  (havnet på fastlandet) og ved Kopervik, derfor faste grenser. `toContainText` i Playwright leser også
+  skjult tekst; bruk `toBeHidden` på elementet.
+- **Kommer i samme tråd:** en liste over toppene per kommune (eieren sa ja 2026-12-22), i egen PR.
+
 ## Fra en parallell tråd 2026-12-22: turene fra Vindafjord kommunes turkart
 
 Laget i tråden «Legg inn turene fra Vindafjords turkart» (derfor ikke en full oppsummering, og

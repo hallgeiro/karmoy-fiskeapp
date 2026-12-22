@@ -250,6 +250,13 @@ test("Vindafjord viser fritt fiske og fiskekort hos grunneier slik kommunens sid
 	await page.locator("#fiske-knapp").click();
 	await expect(page.locator("#legend-list")).toContainText("Fritt fiske");
 	await expect(page.locator("#legend-list")).toContainText("Ukjent fiskerett");
+	// Vannlista er gruppert etter fiskerett i en kommune uten landsdeler, med lukkede nedtrekk
+	await page.click("[data-vannliste]");
+	await expect(page.locator("#vannliste-title")).toHaveText("Vann i Vindafjord");
+	await expect(page.locator("#vannliste-content summary > span:last-child")).toContainText(["Fiskekort", "Fritt fiske", "Usikkert"]);
+	await expect(page.locator("#vannliste-content details[open]")).toHaveCount(0);
+	await page.locator("#vannliste-content details", { hasText: "Fiskekort" }).locator("summary").click();
+	await expect(page.locator('#vannliste-content [data-vann] strong:text-is("Fjellgardsvatnet")')).toBeVisible();
 });
 
 test("Etne viser fiskekort i Midtre Etnefjell etter kartet på Inatur, og vannene nær grensa som usikre", async ({ page }) => {

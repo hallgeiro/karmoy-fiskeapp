@@ -43,6 +43,8 @@ export const IMPORT_BOKS = { sør: 59.27, vest: 4.8, nord: 59.34, øst: 4.96 };
 export const SONER = [];
 export const SONE_VISNINGSNAVN = {};
 export const SONEMERKING = false;
+/** Vannlista deles ikke i landsdeler; den grupperes etter fiskerett. */
+export const LANDSDELER = null;
 /** Vannene vises som «kontakt grunneier». */
 export const STANDARD_STATUS = "ukjent_grunneier";
 

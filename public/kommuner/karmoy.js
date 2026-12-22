@@ -39,6 +39,38 @@ export const KART_SENTRUM = [5.25, 59.28];
  */
 export const IMPORT_BOKS = { sør: 59.04, vest: 5.0, nord: 59.47, øst: 5.5 };
 
+// ---------- Landsdeler: inndelingen av vannlista ----------
+
+/** Karmsundet: vann øst for denne lengdegraden ligger på fastlandssiden (eller Fosen). */
+const FASTLAND_FRA_LNG = 5.317;
+/** Nord for denne breddegraden regnes øya som «Nord» (Avaldsnes, Torvastad og Visnes). */
+const NORD_FRA_LAT = 59.28;
+/** Grensa mellom vest og øst sør på øya, som punkter [breddegrad, lengdegrad] fra sør mot nord. */
+const VEST_ØST_GRENSE = [[59.14, 5.238], [59.19, 5.242], [59.215, 5.262], [59.224, 5.2725], [59.234, 5.2775], [59.28, 5.29]];
+
+/** Lengdegraden til grensa mellom vest og øst på breddegraden `lat` (rett linje mellom punktene). */
+function vestØstGrenseVed(lat) {
+	const i = Math.max(1, VEST_ØST_GRENSE.findIndex(([grenseLat]) => grenseLat >= lat));
+	const [[lat0, lng0], [lat1, lng1]] = [VEST_ØST_GRENSE[i - 1], VEST_ØST_GRENSE[i]];
+	return lng0 + ((lat - lat0) / (lat1 - lat0)) * (lng1 - lng0);
+}
+
+/**
+ * Delene vannlista er delt i (eieren 2026-12-22: «si vest, øst, nord og fastland», ikke fiskekortsone),
+ * og `finn(lat, lng)` som gir delen et punkt ligger i. `null` i en kommune uten en slik inndeling; da
+ * grupperes lista etter fiskerett. Grensene er appens egne og grove: de er lagt slik at hvert godkjent
+ * fiskevann havner i delen som svarer til sonen i kommunens fiskekart (test/vannliste.spec.mjs), og
+ * sier ingenting om fiskeretten i de andre vannene.
+ */
+export const LANDSDELER = {
+	navn: ["Vest", "Øst", "Nord", "Fastlandet"],
+	finn(lat, lng) {
+		if (lng >= FASTLAND_FRA_LNG) return "Fastlandet";
+		if (lat >= NORD_FRA_LAT) return "Nord";
+		return lng < vestØstGrenseVed(lat) ? "Vest" : "Øst";
+	},
+};
+
 // ---------- Fiskekort: soner, kjøpesteder og grunneierlag ----------
 
 /** Fiskekortsonene, fra kommunens tur- og fiskekart. Tom liste i en kommune uten soner. */

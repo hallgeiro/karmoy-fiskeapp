@@ -52,6 +52,8 @@ export const SONER = [];
 export const SONE_VISNINGSNAVN = {};
 /** Ingen ekte soner å merke vann som del av. */
 export const SONEMERKING = false;
+/** Vannlista deles ikke i landsdeler; den grupperes etter fiskerett. */
+export const LANDSDELER = null;
 /** Vann uten en kilde appen har lest, vises som «kontakt grunneier». */
 export const STANDARD_STATUS = "ukjent_grunneier";
 

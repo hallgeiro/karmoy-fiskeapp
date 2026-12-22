@@ -1279,3 +1279,21 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .topp-besok { list-style: none; padding: 0; margin: 0 0 8px; }
 .topp-besok li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .fremdrift-topp span { background: #d4a017; }
+
+/* ---------- Vannlista (vannliste.js) ---------- */
+.legend .legend-vannliste { padding-top: 8px; padding-bottom: 8px; font-size: 0.9rem; }
+.vannliste-søk { display: grid; gap: 4px; margin: 8px 0 4px; font-size: 0.9rem; color: var(--muted); }
+.vannliste-søk input { padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); background: var(--surface); color: var(--text); font: inherit; font-size: 1rem; }
+.vannliste-gruppe { border-top: 1px solid var(--border); }
+.vannliste-gruppe:first-child { margin-top: 10px; }
+.vannliste-gruppe summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px; cursor: pointer; font-weight: 700; list-style: none; }
+.vannliste-gruppe summary::-webkit-details-marker { display: none; }
+.vannliste-gruppe summary::after { content: ""; margin-left: auto; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); margin-right: 8px; }
+.vannliste-gruppe[open] summary::after { transform: rotate(-135deg); }
+.vannliste-gruppe summary small { display: block; font-weight: 400; color: var(--muted); font-size: 0.85rem; }
+.vannliste-gruppe summary .pin { flex: 0 0 auto; width: 22px; height: 22px; }
+.vannliste-gruppe .turliste { margin-left: 14px; }
+.vannliste-gruppe .turliste button { gap: 10px; }
+.vannliste-gruppe .turliste .pin { flex: 0 0 auto; width: 18px; height: 18px; font-size: 12px; }
+.vannliste-gruppe .turliste .pin-ukjent { width: 12px; height: 12px; margin: 0 3px; }
+.vannliste-gruppe .turliste small::first-letter { text-transform: uppercase; }
