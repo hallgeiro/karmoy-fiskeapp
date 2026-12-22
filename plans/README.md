@@ -25,9 +25,6 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       [docs/domene.md](../docs/domene.md). **Ikke avklart:** hvilket domene som blir hovedadressen.
 - [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`,
       `regn-turforslag.mjs` og `worker/fliser.js` er skrevet for Karmøy.
-- [ ] **«Publisert og svarer» kan spørre for tidlig:** etter PR 168 var `versjon.json` ny mens
-      forsiden og `/kommuner.js` fortsatt var gamle i noen sekunder, så sjekken ble rød og grønn ved
-      ny kjøring. Kan løses ved at `sjekk-publisert.mjs` prøver en gang til etter en kort pause.
 - [ ] **«Finn kommunen der jeg er»** (v1.0.557) og **søket i alle kommunene** (v1.0.578) er ikke
       prøvd på en ekte telefon. Søket dekker vann og topper, ikke turer og sjøfiskeplasser.
 - [ ] **Etne: hvilke vann hører til Sørfjellet og Midtre Etnefjell?** Kildene (v1.0.593) sier at
