@@ -33,8 +33,9 @@ test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ p
 	// Appens egen vei er hovedvalget; Google er bare en liten lenke for bilkjøring (eieren 2026-12-21)
 	await expect(page.locator("#sheet-content .actions")).not.toContainText("Veibeskrivelse");
 	await expect(page.locator("#sheet-content .kjor-lenke a")).toHaveAttribute("href", /google\.com\/maps\/dir\/\?api=1&destination=[\d.]+,[\d.]+&travelmode=driving$/);
-	// Veivalget står rett under stedsnavnet, og «Gode tider» under fiskene i Info-fanen (eieren 2026-12-21)
-	await expect(page.locator("#sheet-content .ark-tittel + .vei-valg")).toBeVisible();
+	// Statusen står rett under stedsnavnet (eieren 2026-12-22), så veivalget, og «Gode tider» under fiskene i Info-fanen (eieren 2026-12-21)
+	await expect(page.locator("#sheet-content .ark-tittel + .status-topp .badge")).toBeVisible();
+	await expect(page.locator("#sheet-content .ark-tittel + .status-topp + .vei-valg")).toBeVisible();
 	// Knappene står på én linje, og 3D-knappen står ved navnet (eieren 2026-12-21)
 	const topper = await page.locator("#sheet-content .vei-valg .vei-knapper button").evaluateAll((k) => k.map((e) => Math.round(e.getBoundingClientRect().top)));
 	expect(new Set(topper).size).toBe(1);

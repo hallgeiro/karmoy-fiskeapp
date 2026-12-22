@@ -4,6 +4,33 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.681):
+  **Ryddigere utseende, første del** (eieren 2026-12-22: «Ta alle i rekkefølge»).
+  Når du åpner et vann, står statusen («Godkjent fiskevann · Sone …», «Fritt fiske», «Usikkert» eller
+  «Ikke i fiskekartet») som en merkelapp rett under navnet, ikke halvannen skjerm ned. Forklaringen og
+  kjøp av fiskekort står der de sto.
+
+  Knappene har tre utseender i stedet for seks: fylt (hovedvalget), ramme (andre valg) og understreket
+  lenke. Grønt brukes bare på «Logg fangst» og «Lagre». «Kopier nr.» og «Vis på kart» har derfor blå
+  ramme, ikke grønn.
+
+  Appen bruker fem skriftstørrelser (13, 14, 16, 18 og 21 px) og tre hjørneradier (8, 12 og 18 px) i
+  stedet for rundt tjue av hver. Den minste teksten er 13 px. Tallene inne i figurene i Fisketider er
+  ikke endret.
+
+  Det som kan trykkes, er minst 44 px høyt: «Fra meg» og «Velg i kart», «Kjør hit i Google Maps», «Meld
+  forhold her», filterknappene, fanene i infoboksen, lukkekrysset og «Vis på kart». Infoboksen er
+  derfor litt høyere øverst enn før.
+
+  Bunnmenyen er en fanelinje uten rammer. Den valgte fanen har farge og et felt bak ikonet. På bred
+  skjerm står de tre fanene samlet i midten.
+
+  Vipps-boksen er nøytral (lys blågrå med ramme) i stedet for rødlig, fordi rødt er forbeholdt fiskeforbud.
+
+  Det som åpnes med et trykk («Meld forhold her», «Meld feil eller mangel her», «Vis detaljer», «Slik
+  bruker du Fisketider», «Bli med på topplisten» og artsmenyen), har samme tegnede vinkel som vannlista,
+  ikke nettleserens trekant. Ikke prøvd på en ekte telefon.
+
 - **2026.12.22** (v1.0.679):
   **Velg en topp fra en liste.** Trykk på turknappen og «Velg topp fra liste»: da får du de navngitte
   toppene i kommunen med høyde, i nedtrekk som står lukket. Øverst står «Topper med tur»: toppene der
