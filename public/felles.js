@@ -23,7 +23,7 @@ export const STATUS = {
 	forbud_drikkevann: { navn: "Fiskeforbud", cssVar: "--danger", forklaring: "Fiskeforbud (drikkevann)", forbud: true },
 	forbud_annet: { navn: "Fiskeforbud", cssVar: "--danger", forklaring: "Fiske ikke tillatt", forbud: true },
 	ukjent_grunneier: { navn: "Ukjent", cssVar: "--status-ukjent", forklaring: "Ikke i fiskekartet – kontakt grunneier" },
-	/** Bare i kommuner der kommunen har svart at fisket er fritt i vannene uten fiskekort og forbud (STANDARD_STATUS). */
+	/** Bare der kommunen sier at fisket er fritt: alle vann uten fiskekort og forbud (STANDARD_STATUS), eller enkeltvann (FRITT_VANN i importen). */
 	fritt: { navn: "Fritt fiske", cssVar: "--status-fritt", forklaring: "Fritt fiske ifølge kommunen" },
 };
 for (const s of Object.values(STATUS)) s.farge = `var(${s.cssVar})`;

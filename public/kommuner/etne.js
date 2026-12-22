@@ -1,13 +1,14 @@
 // Innstillingene for Etne kommune. Samme oppbygning som public/kommuner/karmoy.js; se forklaringene
 // der og i docs/ny-kommune.md. Fila har ingen importer og ingen kode som trenger nettleseren.
 //
-// Etne har ikke fiskekortsoner. Det appen sier om fiskekort, er det som er lest på selve siden
-// (2026-12-22): Stordalsvatnet Fiskelags tilbud på Inatur. Kommunens side om innlandsfiske og
-// sidene til lagene i Etnefjella (kort, selgere og priser) kunne ikke åpnes da dette ble laget
-// (bare sett som utdrag i søk). Fjellvannene vises derfor som «kontakt grunneier», med lenke til
-// kommunens side, til sidene er lest (plans/README.md).
+// Etne har ikke fiskekortsoner. Det appen sier om fiskekort, er lest på selve sidene 2026-12-22:
+// Stordalsvatnet Fiskelag (Inatur og stordalsvatnet.no), kommunens side «Innlandsfiske» (sist endret
+// 25.08.2023) og etnefjellet.no. Fiskekort er pålagt i Stordalsvatnet og i Etnefjella. Kildene sier
+// ikke hvilke vann som hører til hvert fjellområde, så appen kan ikke merke fjellvannene ett for
+// ett: de vises som «kontakt grunneier», og teksten sier at Etnefjella har fiskekort.
 //
-// Etne ligger i Vestland. Navn og telefon til privatpersoner vises ikke (eieren 2026-12-22).
+// Etne ligger i Vestland. Navn og telefon til privatpersoner vises ikke (eieren 2026-12-22);
+// butikkene som selger kort, er med.
 
 // ---------- Navn ----------
 
@@ -53,26 +54,42 @@ export const STANDARD_STATUS = "ukjent_grunneier";
 
 /** Stordalsvatnet Fiskelags tilbud på Inatur (lest 2026-12-22). */
 const INATUR_STORDALSVATNET = "https://www.inatur.no/fiske/537c6751e4b026d425952cad";
-/** Kommunens side om innlandsfiske (ikke lest: nettverket slapp ikke gjennom). */
+/** Fiskelagets egen side om fiskekort og priser (lest 2026-12-22). */
+const STORDALSVATNET_FISKEKORT = "https://stordalsvatnet.no/fiskekort-13774s.html";
+/** Kommunens side om innlandsfiske (sist endret 25.08.2023, lest 2026-12-22). */
 const KOMMUNENS_FISKESIDE = "https://www.etne.kommune.no/naring-natur-og-miljo/natur-og-miljovern/innlandsfiske/";
+/** Jakt og fiske i Etnefjella: kort, selgere og priser (lest 2026-12-22). */
+const ETNEFJELLET = "https://www.etnefjellet.no/jakt-og-fiske";
 
-/** Hvor man kjøper fiskekort og hvor man spør. */
+/** Hvor man kjøper fiskekort. Butikkene og prisene for Etnefjella er fra etnefjellet.no og kommunens side. */
 export const UTSALG = {
 	inaturStordalsvatnet: {
 		type: "nett",
 		navn: "Inatur: Stordalsvatnet i Etne",
-		sted: "Stordalsvatnet Fiskelag",
-		info: "Prisen står på Inatur når du velger kort.",
+		sted: "Stordalsvatnet Fiskelag · årskort 250 kr, ukeskort 100 kr",
+		info: "Kan også kjøpes i Perfish-appen; skilt med QR-kode står langs vannet. Gratis til og med fylte 16 år.",
 		lenke: INATUR_STORDALSVATNET,
 	},
-	kommunen: {
+	grindheim: {
+		type: "butikk",
+		navn: "E. Grindheim & Sønn",
+		sted: "Etne · kort for Etnefjella og Stordalsvatnet",
+		telefon: ["53 75 60 51"],
+	},
+	sport1: {
+		type: "butikk",
+		navn: "Sport 1 Etne",
+		sted: "Etne · kort for Midtre Etnefjell",
+		telefon: ["53 75 62 10"],
+	},
+	skarstøl: {
 		type: "kontakt",
-		navn: "Etne kommune: Innlandsfiske",
-		info: "Kommunens oversikt over fiskekort i Etnefjella og de andre vannene.",
-		lenke: KOMMUNENS_FISKESIDE,
+		navn: "Selvbetjening på Skarstølen parkering",
+		sted: "Kort for Midtre Etnefjell",
+		lenke: ETNEFJELLET,
 	},
 };
-export const SALG_PER_SONE = { Stordalsvatnet: [UTSALG.inaturStordalsvatnet] };
+export const SALG_PER_SONE = { Stordalsvatnet: [UTSALG.inaturStordalsvatnet, UTSALG.grindheim] };
 export const GRUNNEIERLAG = { Stordalsvatnet: "Stordalsvatnet Fiskelag" };
 
 // ---------- Kildelenker ----------
@@ -82,6 +99,8 @@ export const KILDER = {
 	/** Kommunens side om innlandsfiske. */
 	fritidsfiske: KOMMUNENS_FISKESIDE,
 	fiskekart: null,
+	/** Jakt og fiske i Etnefjella. */
+	etnefjellet: ETNEFJELLET,
 	/** UT.no (DNT): turforslag i hele landet. Appen har ikke en egen lenke for kommunen. */
 	utno: "https://ut.no/",
 };
@@ -101,34 +120,36 @@ export const TURLENKER = [{ navn: "Turforslag på UT.no", kort: "UT.no", lenke: 
 
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
-	tekst: "Stordalsvatnet: Stordalsvatnet Fiskelag på Inatur (lest 22.12.2026). Kommunens side om innlandsfiske og sidene til lagene i Etnefjella er ikke lest av appen ennå, så de andre vannene vises som «kontakt grunneier». Kilder:",
+	tekst: "Stordalsvatnet Fiskelag (Inatur og stordalsvatnet.no), Etne kommunes side «Innlandsfiske» (sist endret 25.08.2023) og etnefjellet.no, alle lest 22.12.2026. Kildene sier ikke hvilke vann som hører til hvert område i Etnefjella, så fjellvannene vises som «kontakt grunneier». Kilder:",
 	lenker: [
 		{ navn: "Inatur: Stordalsvatnet", lenke: INATUR_STORDALSVATNET },
+		{ navn: "stordalsvatnet.no", lenke: STORDALSVATNET_FISKEKORT },
 		{ navn: "Etne kommune: Innlandsfiske", lenke: KOMMUNENS_FISKESIDE },
+		{ navn: "Etnefjellet: Jakt og fiske", lenke: ETNEFJELLET },
 	],
 };
 
-const INATUR_LEST = "Inatur, lest 22.12.2026";
+const LEST = "lest 22.12.2026";
 
 /** Tekstene som er skrevet for Etne (ren tekst, uten HTML). */
 export const TEKST = {
 	fiskekortMerke: "✓ Fiskekort påbudt · Stordalsvatnet Fiskelag",
 	salgInnledning: null,
-	salgFot: "Prisen står på Inatur",
+	salgFot: `Prisene er fra stordalsvatnet.no, ${LEST}`,
 	ukjentTittel: "Ukjent fiskerett – kontakt grunneier",
-	ukjentTekst: "Appen har ingen bekreftet opplysning om dette vannet. Etne kommune skriver om fiskekort i Etnefjella og de andre vannene på siden «Innlandsfiske» (etne.kommune.no). Les den, eller spør grunneier, før du fisker.",
+	ukjentTekst: "Appen vet ikke hvem som har fiskeretten i dette vannet. Ligger vannet i Etnefjella, trenger du fiskekort for området: se «Regler & kort». Ellers spør grunneier før du fisker.",
 	frittTittel: null,
 	frittTekst: null,
 	reglerFiskekort: {
 		tittel: "Fiskekort i Etne",
 		avsnitt: [
-			`Stordalsvatnet: fiskekort fra Stordalsvatnet Fiskelag, der grunneierne rundt vannet er med, kjøpes på Inatur (${INATUR_LEST}).`,
-			"Reglene der: bare stang og håndsnøre. Innlandsfisk kan fiskes hele året. Utenom 15. juni–15. august er det ikke lov å fiske nærmere enn 100 m fra der elvene renner inn og ut. I tiden 15. juni–15. august må du også betale fiskeravgift til staten. Ål er fredet. Fangsten skal rapporteres. Garnfiske må avtales med fiskelaget.",
-			"Fjellvannene i Etnefjella og resten av kommunen: kommunen har en egen side om innlandsfiske med fiskekort og selgere. Appen har ikke fått lest den siden ennå, så de vannene vises som «kontakt grunneier» her. Les kommunens side før du fisker.",
+			"Etne kommune oppgir rundt 40 gode fiskevann, de fleste i Etnefjella, og at E. Grindheim & Sønn i Etne har fiskekort for Etnefjella og Stordalsvatnet. Kildene sier ikke hvilke vann som hører til hvert område, så appen viser fjellvannene som «kontakt grunneier».",
+			`Stordalsvatnet: fiskekort fra Stordalsvatnet Fiskelag. Årskort 250 kr, ukeskort 100 kr, gratis til og med fylte 16 år. Kjøpes på Inatur eller i Perfish-appen (QR-kode på skilt langs vannet). Bare stang og håndsnøre. Utenom 15. juni–15. august er det ikke lov å fiske nærmere enn 100 m fra der elvene renner inn og ut, og i den tiden må du også betale fiskeravgift til staten. Ål er fredet. Fangsten skal rapporteres (Inatur og stordalsvatnet.no, ${LEST}).`,
+			`Etnefjella (etnefjellet.no, ${LEST}; siden sier ikke hvilket år alle prisene gjelder): Midtre Etnefjell har dagskort 100 kr, ukeskort 200 kr og sesongkort 500 kr, solgt hos Sport 1 Etne, E. Grindheim & Sønn og med selvbetjening på Skarstølen parkering. Sørfjellet har bare sesongkort, 300 kr, hos E. Grindheim & Sønn. I omtalen av turruta fra Olalia til Seljestad (2023) står det at strekningen fra Flåtevatnet til Vaulo og videre til kommunegrensa er uten fiskekort; appen viser likevel ikke de vannene som fritt fiske, fordi siden ikke sier hvilke vann det gjelder.`,
 			"Etneelva er lakseelv med egne regler og egne fiskekort. Laks og sjøørret i ferskvann krever fiskekort for elva og fiskeravgift til staten.",
 		],
-		kildeNavn: "Inatur: Stordalsvatnet i Etne",
-		kildeLenke: INATUR_STORDALSVATNET,
+		kildeNavn: "Etne kommune: Innlandsfiske",
+		kildeLenke: KOMMUNENS_FISKESIDE,
 	},
 	reglerFiskekortFot: "Appen viser vannene i Etne som har navn i Kartverkets stedsnavnregister.",
 	smittevern: null,

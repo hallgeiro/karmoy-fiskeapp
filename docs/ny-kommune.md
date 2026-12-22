@@ -9,7 +9,7 @@ Avsnitt 7 og 8 (Cloudflare og godkjenningssiden) trengs bare for en helt ny app 
 Detaljene om hvorfor ting er løst som de er, står i [../DESIGN.md](../DESIGN.md); her står
 framgangsmåten.
 
-**Ærlig om status:** avsnitt 10 er fulgt for Bokn (v1.0.555) og for Vindafjord, Etne og Tysvær (v1.0.559; se erfaringene der). For Bokn: vann, turer og topper er
+**Ærlig om status:** avsnitt 10 er fulgt for Bokn (v1.0.555) og for Vindafjord, Etne og Tysvær (v1.0.560; se erfaringene der). For Bokn: vann, turer og topper er
 hentet, og appen er prøvd i Chromium på mobilbredde og bred skjerm. Bokn har ikke sjøfiske,
 turforslag eller kommunalt stikart, så de delene er bare prøvd tomme. Å sette opp en helt ny app
 (avsnitt 7) er ikke prøvd fra start til slutt. Der noe er usikkert, står det.
@@ -159,6 +159,7 @@ Vannene står i `scripts/kommuner/<id>.mjs`:
 |---|---|---|
 | `GODKJENTE_VANN` | 43 vann med nummer, sone, punkt, arter og adkomst | Fra kommunens kilde, eller tom |
 | `FORBUDSVANN`, `STANDARD_ADVARSEL` | 15 forbudsvann med årsak | Fra kommunens kilde, eller tom |
+| `FRITT_VANN` (valgfri) | Vann kilden sier er frie å fiske i, når de andre ikke er det | Bare det kilden sier |
 | `SAMME_VANN` (valgfri) | Doble navn i SSR som skal bort: `{ Vatlandsvatnet: "Vatnalandsvatnet" }` | Etter første kjøring |
 | `BESKRIVELSER` (valgfri) | Tekst fra kilden per vann | Bare det kilden sier |
 | `GBIF_ARTER` (i `hent-vann.mjs`) | Artene som hentes fra GBIF | Legg til arter som finnes der |
@@ -491,16 +492,28 @@ Slik ble Bokn lagt til. `<id>` er små bokstaver uten æøå (`tysvaer`), og st�
 8. Pull request som vanlig. `sjekk-publisert.mjs` sjekker etterpå at `seed.sql` for hver klar
    kommune svarer.
 
-**Erfaringer fra Vindafjord, Etne og Tysvær (v1.0.559):**
+**Erfaringer fra Vindafjord, Etne og Tysvær (v1.0.560):**
 
-- Kommunenes nettsider kan være sperret i nettverket til Claude. Før bare inn det som er lest på
-  selve siden (Inatur kunne åpnes), og la resten stå som «kontakt grunneier» med lenke til kommunens
-  side i `TEKST.ukjentTekst` og `KILDE_FISKEKORT`.
+- Kommunenes nettsider kan være sperret i nettverket til Claude. Be om tilgang til akkurat de
+  vertene (`update_environment`), og før bare inn det som er lest på selve siden. Søketreff kan
+  avvike: Vindafjords side hadde ett vann til med fritt fiske, og Stokkadalsvatnet var fritt bare
+  fra én eiendom.
+- **Fritt fiske i enkeltvann:** `FRITT_VANN` i `scripts/kommuner/<id>.mjs` (`{ navn, punkt }`), og
+  `TEKST.frittTittel` og `frittTekst` i kommunefila. `STANDARD_STATUS` kan da fortsatt være
+  `ukjent_grunneier`.
+- **Flere selgere i en kommune uten soner:** én «sone» per vann eller vassdrag, med hvert sitt
+  kjøpested. `TEKST.fiskekortMerke` og `salgInnledning` er felles for kommunen, så hold dem
+  allmenne. Er selgeren en privatperson, lag et kjøpested av typen `kontakt` med pris i `sted` og
+  `lenke` til kommunens side.
+- Flere vann kan hete det samme (tre Holmavatnet i Vindafjord). `BESKRIVELSER` går på navn og
+  treffer alle; skriv da `beskrivelse` på oppføringen i `GODKJENTE_VANN`, som går på punkt.
+- Navn staves ulikt: kommunens Øklandsvatnet og Longåsdalsvatnet heter Auklandsvatnet og
+  Langåsdalsvatnet i SSR. Kartlenkene på kommunens side ga punktene.
 - Fiskekort på Inatur: kjøpested av typen `nett` med `lenke`, laget i `GRUNNEIERLAG`, og
   `TEKST.fiskekortMerke` (standardteksten «Godkjent fiskevann · Sone …» er Karmøys). Inatur oppgir
   ofte en privatperson som kontakt; ta ikke med navn, telefon eller e-post.
-- Sett ikke `arter` på et vann i `scripts/kommuner/<id>.mjs` når kilden ikke er et fiskekart: appen
-  viser slike arter som «Fiskekartet». Skriv artene i `BESKRIVELSER`.
+- Sett ikke `arter` eller `adkomst` på et vann i `scripts/kommuner/<id>.mjs` når kilden ikke er et fiskekart: appen
+  viser dem som «Fiskekartet» og «Fra kommunens fiskekart». Skriv det i `BESKRIVELSER`.
 - Et vann på kommunegrensa står i SSR bare under noen av kommunene (Vigdarvatnet: Sveio og
   Haugesund, ikke Tysvær). Nevn det i «Regler & kort» i stedet for å lage et punkt for hånd.
 - `KART_OMRÅDE` må ha plass rundt kommunen, ellers skyver grensa kartet til siden på bred skjerm

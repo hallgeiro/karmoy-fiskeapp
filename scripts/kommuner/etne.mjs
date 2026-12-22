@@ -5,12 +5,17 @@
 // (https://www.inatur.no/fiske/537c6751e4b026d425952cad, lest 2026-12-22): fiskekort må løses.
 // Arter: ørret (aure) og røye; ål er fredet.
 //
-// Ikke tatt med, fordi kilden ikke er lest (bare utdrag i søk, se dokumentet «Fiskekort og regler på
-// Haugalandet»): kommunens side om innlandsfiske, Midtre Etnefjell Jakt- og fiskelag (priser 2025),
-// Rullestadvatnet og Etneelva. Heller ikke blogg-opplysninger om Ytre Etnefjell, Ongelsvatnet og
-// Flotevatnet.
+// Fiskelagets egen side (https://stordalsvatnet.no/fiskekort-13774s.html, lest samme dag): årskort
+// 250 kr, ukeskort 100 kr, gratis til og med fylte 16 år, også i Perfish-appen.
+//
+// Etnefjella har fiskekort (kommunens side «Innlandsfiske» og etnefjellet.no, lest 2026-12-22), men
+// kildene sier ikke hvilke vann som hører til Sørfjellet og Midtre Etnefjell. Fjellvannene er derfor
+// ikke ført inn her; kortene og prisene står i «Regler & kort» (public/kommuner/etne.js).
+//
+// Ikke tatt med: blogg-opplysninger om Ytre Etnefjell, Ongelsvatnet og Flotevatnet, og Rullestadvatnet
+// (kommunen nevner vannet, men ikke kort).
 
-export const STATUS_KILDE = "Etne har ikke fiskekart; fiskekort i Stordalsvatnet fra Stordalsvatnet Fiskelag på Inatur (lest 2026-12-22).";
+export const STATUS_KILDE = "Etne har ikke fiskekart; fiskekort i Stordalsvatnet fra Stordalsvatnet Fiskelag (Inatur og stordalsvatnet.no, lest 2026-12-22). Etnefjella har fiskekort, men kildene sier ikke hvilke vann.";
 
 /** Kilden slik den står i tekst som vises i appen. */
 const INATUR_LEST = "Inatur, lest 22.12.2026";
@@ -22,5 +27,5 @@ export const FORBUDSVANN = [];
 
 /** Det Inatur sier om Stordalsvatnet. */
 export const BESKRIVELSER = {
-	Stordalsvatnet: `Om lag 12 km langt, 7 km fra Etne sentrum, med ørret (aure) og røye. I tiden 15. juni–15. august må du også betale fiskeravgift til staten. Ål er fredet (${INATUR_LEST}).`,
+	Stordalsvatnet: `Om lag 12 km langt, 7 km fra Etne sentrum, med ørret (aure) og røye. Båt og garn kan leies (Etne kommune). I tiden 15. juni–15. august må du også betale fiskeravgift til staten. Ål er fredet (${INATUR_LEST}).`,
 };

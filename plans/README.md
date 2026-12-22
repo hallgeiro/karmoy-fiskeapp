@@ -36,14 +36,13 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       forsiden og `/kommuner.js` fortsatt var gamle i noen sekunder, så sjekken ble rød og grønn ved
       ny kjøring. Kan løses ved at `sjekk-publisert.mjs` prøver en gang til etter en kort pause.
 - [ ] **«Finn kommunen der jeg er»** (v1.0.557) er ikke prøvd på en ekte telefon.
-- [ ] **Vindafjord og Etne: les kommunenes sider om fiske og før inn vannene der** (v1.0.559 viser
-      bare det som er lest på Inatur). Sidene var sperret i nettverket til Claude; legg
-      `www.vindafjord.kommune.no`, `www.etne.kommune.no`, `www.etnefjellet.no` og `stordalsvatnet.no`
-      i nettverkslisten, eller lim inn teksten. Vindafjord har også vann med **fritt fiske**
-      (Ølmedalsvatnet, Børkjelandsvatnet, Gjerdesdalsvatnet): i dag kan `fritt` bare være
-      standardstatus for en hel kommune, så importen (`hent-vann.mjs`) og `test/kommune.spec.mjs` må
-      da godta «fritt» for enkeltvann. Flere selgere per kommune trenger også mer enn én linje i
-      `TEKST.fiskekortMerke`.
+- [ ] **Etne: hvilke vann hører til Sørfjellet og Midtre Etnefjell?** Kildene (v1.0.560) sier at
+      Etnefjella har fiskekort, men ikke hvilke vann. Med en liste eller et kart over områdene kan
+      fjellvannene merkes grønne i `scripts/kommuner/etne.mjs`. Prisene på etnefjellet.no er ikke
+      datert alle steder. Rullestadvatnet er nevnt av kommunen uten kort.
+- [ ] **Vindafjord:** kommunens liste er fra 13.08.2024 og ifølge kommunen ikke komplett. Elvene
+      (laksefiske) er ikke med i appen. Stokkadalsvatnet har fritt fiske bare fra én eiendom og står
+      som «kontakt grunneier» med forklaring.
 - [ ] **Tysvær har ingen kilde for fiskekort:** alle vann står som «kontakt grunneier». Et spørsmål
       til kommunen, slik det ble gjort for Bokn, er raskeste vei. Vigdarvatnet (delvis i Tysvær ifølge
       Inatur) vises ikke på Tysvær-kartet, fordi Kartverket fører det under Sveio og Haugesund.

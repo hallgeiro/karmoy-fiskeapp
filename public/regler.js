@@ -83,7 +83,7 @@ function fiskekortUtenSonerHtml() {
 				${TEKST.reglerFiskekortFot ? `<p class="muted">${esc(TEKST.reglerFiskekortFot)}</p>` : ""}
 				<p class="pins-forklaring"><span class="pin pin-fiskekort"></span> Grønne vann på kartet krever fiskekort.</p>
 				<p class="pins-forklaring"><span class="pin pin-forbud">!</span> Røde vann har fiskeforbud.</p>
-				${STANDARD_STATUS === "fritt" ? `<p class="pins-forklaring"><span class="pin pin-fritt"></span> Blå vann er frie å fiske i ifølge kommunen.</p>` : ""}</li>`;
+				${STANDARD_STATUS === "fritt" || TEKST.frittTekst ? `<p class="pins-forklaring"><span class="pin pin-fritt"></span> Blå vann er frie å fiske i ifølge kommunen.</p>` : ""}</li>`;
 }
 
 /** Smittevern fra kommunens kilde, eller tomt når kommunen ikke har oppgitt noe. */

@@ -151,7 +151,8 @@ describe.each(Object.entries(FILER))("innstillingene for %s", (id, fil) => {
 		const rader = [...seed.matchAll(/VALUES \('[^']+', '(?:[^']|'')*', '([a-z_]+)', (NULL|'[^']*')/g)];
 		expect(rader.length).toBeGreaterThan(10);
 		for (const [, status, sone] of rader) {
-			if (status === "fritt") expect(fil.STANDARD_STATUS).toBe("fritt");
+			// Fritt fiske: i hele kommunen (STANDARD_STATUS) eller i enkeltvann, og da med en tekst som sier hvor det kommer fra
+			if (status === "fritt") expect(fil.TEKST.frittTekst, "frittTekst").toBeTruthy();
 			if (status === "ukjent_grunneier") expect(fil.STANDARD_STATUS).toBe("ukjent_grunneier");
 			if (sone !== "NULL") expect(fil.SONER).toContain(sone.slice(1, -1));
 		}
@@ -187,24 +188,41 @@ describe("Vindafjord, Etne og Tysvær", () => {
 	/** Radene med vann (uten skjemaet øverst i fila). */
 	const rader = (id) => seed(id).split("\n").filter((l) => l.startsWith("INSERT INTO ferskvann"));
 	const linje = (id, navn) => rader(id).find((l) => l.includes(`, '${navn}', `));
+	const antall = (id, status) => rader(id).filter((l) => l.includes(`, '${status}', `)).length;
 
-	it("viser fiskekort bare der kilden er lest (Inatur), og resten som kontakt grunneier", () => {
+	it("viser Vindafjords vann slik kommunens side og Inatur sier", () => {
 		for (const navn of ["Vatsvatnet", "Landavatnet", "Røyrtjørna"]) expect(linje("vindafjord", navn), navn).toContain("'fiskekort', 'Vatsvassdraget'");
-		expect(rader("vindafjord").filter((l) => l.includes("'fiskekort'")).length).toBe(3);
-		expect(linje("etne", "Stordalsvatnet")).toContain("'fiskekort', 'Stordalsvatnet'");
-		expect(rader("etne").filter((l) => l.includes("'fiskekort'")).length).toBe(1);
-		expect(rader("tysvaer").filter((l) => l.includes("'fiskekort'"))).toEqual([]);
-		// Ingen av de tre har en kilde for fritt fiske eller forbud
-		for (const id of ["vindafjord", "etne", "tysvaer"]) expect(rader(id).join("\n"), id).not.toMatch(/'fritt'|'forbud_/);
+		expect(linje("vindafjord", "Fjellgardsvatnet")).toContain("'fiskekort', 'Fjellgardsvatnet'");
+		expect(linje("vindafjord", "Auklandsvatnet")).toContain("'fiskekort', 'Øklandsvatnet'");
+		for (const navn of ["Bjordalsvatnet", "Langåsdalsvatnet"]) expect(linje("vindafjord", navn), navn).toContain("'fiskekort', 'Bjordalsvassdraget'");
+		expect(linje("vindafjord", "Grautvatnet")).toContain("'fiskekort', 'Grautvatnet'");
+		for (const navn of ["Ølmedalsvatnet", "Børkjelandsvatnet", "Gjerdesdalsvatnet", "Malasetvatnet"]) expect(linje("vindafjord", navn), navn).toContain("'fritt', NULL");
+		// Fritt fiske bare fra én eiendom: ikke fritt for hele vannet
+		expect(linje("vindafjord", "Stokkadalsvatnet")).toContain("'ukjent_grunneier'");
+		expect(antall("vindafjord", "fiskekort")).toBe(9);
+		expect(antall("vindafjord", "fritt")).toBe(4);
+		// Bare ett av de tre Holmavatnet hører til Bjordalsvassdraget
+		expect(rader("vindafjord").filter((l) => l.includes(", 'Holmavatnet', 'fiskekort'")).length).toBe(1);
+		expect(rader("vindafjord").filter((l) => l.includes(", 'Holmavatnet', 'ukjent_grunneier'")).length).toBe(2);
 	});
 
-	it("viser til Inatur og kommunen, ikke til privatpersoner", () => {
+	it("viser fiskekort i Stordalsvatnet i Etne og ingen i Tysvær, og ikke fritt fiske uten kilde", () => {
+		expect(linje("etne", "Stordalsvatnet")).toContain("'fiskekort', 'Stordalsvatnet'");
+		expect(antall("etne", "fiskekort")).toBe(1);
+		expect(antall("tysvaer", "fiskekort")).toBe(0);
+		for (const id of ["etne", "tysvaer"]) expect(antall(id, "fritt"), id).toBe(0);
+		for (const id of ["vindafjord", "etne", "tysvaer"]) expect(rader(id).join("\n"), id).not.toContain("'forbud_");
+	});
+
+	it("viser til Inatur, kommunen og butikker, ikke til privatpersoner", () => {
 		expect(linje("vindafjord", "Vatsvatnet")).toContain("inatur.no/fiske/60eea59c18ed4d00033b5d57");
+		expect(linje("vindafjord", "Fjellgardsvatnet")).toContain("vindafjord.kommune.no");
 		expect(linje("etne", "Stordalsvatnet")).toContain("inatur.no/fiske/537c6751e4b026d425952cad");
-		// Bare sentralbordet til Vindafjord kommune står som telefon, og ingen e-postadresser
+		// Bare de to butikkene i Etne står med telefon. Kildene oppgir mobilnumre til privatpersoner; ingen av dem er med
+		const TELEFONER = { vindafjord: [], etne: ["53 75 60 51", "53 75 62 10"], tysvaer: [] };
 		for (const id of ["vindafjord", "etne", "tysvaer"]) {
 			const tekst = seed(id).replace(/-?\d+\.\d+/g, "") + readFileSync(`${ROT}/kommuner/${id}.js`, "utf8");
-			expect([...new Set(tekst.match(/\b\d{2} \d{2} \d{2} \d{2}\b|\b\d{3} \d{2} \d{3}\b|\b[49]\d{7}\b/g) ?? [])], id).toEqual(id === "vindafjord" ? ["53 65 65 65"] : []);
+			expect([...new Set(tekst.match(/\b\d{2} \d{2} \d{2} \d{2}\b|\b\d{3} \d{2} \d{3}\b|\b[49]\d{7}\b/g) ?? [])].sort(), id).toEqual(TELEFONER[id]);
 			expect(tekst, id).not.toMatch(/[\w.]+@[\w.]+\.\w+/);
 		}
 	});
