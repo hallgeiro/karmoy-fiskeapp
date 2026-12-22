@@ -110,8 +110,9 @@ export function reglerHtml(lagring) {
 				<p>Barn under 16 år fisker gratis med stang og håndsnøre i innlandsvann fra 1. januar til 20. august
 				(gjelder ikke lakse- og sjøørretførende vassdrag). <a href="${KILDER.njff}" target="_blank" rel="noopener">Kilde: NJFF</a></p></li>
 			${TEKST.reglerFiskekort ? fiskekortUtenSonerHtml() : sonerHtml()}
-			<li><h3>📋 Finn et vann i lista</h3>
-				<p>Trykk på fiskeikonet oppe til høyre i kartet og velg «Velg vann fra liste». ${LANDSDELER ? `Vannene er delt i ${esc(new Intl.ListFormat("nb").format(LANDSDELER.navn.map((n) => n.toLowerCase())))} etter hvor de ligger; inndelingen er appens egen og grov.` : "Vannene er gruppert etter fiskerett."} Åpne en gruppe, eller søk på navn eller art, og trykk på vannet for å se det i kartet. Lukker du vannet, kommer du tilbake til lista.</p></li>
+			<li><h3>📋 Finn et vann eller en topp i en liste</h3>
+				<p>Trykk på fiskeikonet oppe til høyre i kartet og velg «Velg vann fra liste». ${LANDSDELER ? `Vannene er delt i ${esc(new Intl.ListFormat("nb").format(LANDSDELER.navn.map((n) => n.toLowerCase())))} etter hvor de ligger; inndelingen er appens egen og grov.` : "Vannene er gruppert etter fiskerett."} Åpne en gruppe, eller søk på navn eller art, og trykk på vannet for å se det i kartet. Lukker du vannet, kommer du tilbake til lista.</p>
+				<p>Toppene har sin egen liste: trykk på turikonet og velg «Velg topp fra liste». Øverst står toppene appen har en tur til${LANDSDELER ? "" : ", og resten er delt etter høyde"}. Trykk på en topp for å se den i kartet; har appen en tur dit, står den under «Tur hit».</p></li>
 			${smittevernHtml()}
 			${SJØFISKE ? `<li><h3>🌊 Sjøfiske fra land</h3>
 				${sjøReglerHtml()}

@@ -81,9 +81,12 @@ export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, an
 	);
 }
 
-/** Raden øverst i turlista (turikonet) som slår toppene av og på i kartet. */
+/** Raden øverst i turlista (turikonet) som slår toppene av og på i kartet, og knappen som åpner topplista (toppliste.js). */
 export function toppValgHtml(visTopper, antallTopper = 0) {
-	return tilleggRad("legend-topp", "data-topp", visTopper, "pin-topp", "Topper og topptelling", `Navngitte topper fra Kartverket${antallTopper ? ` (${antallTopper})` : ""}, merk dem du har vært på`);
+	return (
+		tilleggRad("legend-topp", "data-topp", visTopper, "pin-topp", "Topper og topptelling", `Navngitte topper fra Kartverket${antallTopper ? ` (${antallTopper})` : ""}, merk dem du har vært på`) +
+		`<li class="legend-vannliste"><button type="button" class="lenke-knapp" data-toppliste aria-controls="toppliste">Velg topp fra liste …</button></li>`
+	);
 }
 
 /** Artene i vannene med antall vann, flest først. Vann uten kjente arter har ingen art å velge. */
