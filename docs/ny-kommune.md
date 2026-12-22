@@ -61,7 +61,7 @@ eller kommunalt stikart, så de delene er bare prøvd tomme; sjøfiskeplasser fr
 | Arter fra GBIF | Ja | Bare området i spørringen |
 | Sjøfiske fra land | Visningen og flo og fjære | Plassene: Karmøy leser dem fra kommunens PDF, se avsnitt 5 |
 | Turer (Turrutebasen) og topper (SSR) | Ja | Kommunenummer og område |
-| Turforslag | Regnemotoren | Lista over turer er håndplukket for Karmøy |
+| Turforslag | Regnemotoren | Lista over turer er håndplukket per kommune (Karmøy, Haugesund og Sveio har en) |
 | Gåtur og veien til vannet | Ja | Kommunens stikart (WMS) er Karmøys; Esri-nøkkel per domene |
 | Serverdelen (`worker/`) | Ja | Område, værpunkt, D1-database, nøkkel |
 | Tester (vitest, Playwright) | Rammeverket | Mange tester bruker Karmøy-vann og Karmøy-koordinater |
@@ -112,7 +112,7 @@ Tabellen under sier hva som følger med til en ny kommune.
 | Esri routing | Veien til vannet | Esris vilkår; ruter lagres ikke | Ny nøkkel låst til det nye domenet |
 | Kommunens tur- og fiskekart (PDF) og nettside | Godkjente vann, soner, forbud, adkomst, kjøpesteder, sjøplasser | Kommunens publikasjon | **Karmøy.** Finn kommunens egen kilde |
 | Kommunens stikart, WMS `wms.gisline.no/wms-Karmoy`, laget «Turstier» | Gåturen leser stiene | Eieren 2026-12-18: «Kommunens turkart kan brukes» | **Karmøy.** Se under |
-| DNT Haugesund Turistforening, Komoot, eierens liste | Navn og steder i turforslagene | Bare navn og steder brukes; spor kopieres ikke | **Karmøy.** Ny liste |
+| DNT Haugesund Turistforening, Komoot, eierens liste | Navn og steder i turforslagene | Bare navn og steder brukes; spor kopieres ikke | **Karmøy, Haugesund og Sveio.** Ny liste |
 | NJFF, SNL, Lovdata, Fiskeridirektoratet | Regler, årstid, minstemål | Henvisning med lenke | Landsdekkende, men sjekk fylket (minstemål gjelder sør for 62° N) |
 
 **Kommunens stikart.** Mange kommuner bruker Norkart og har en tilsvarende tjeneste på
@@ -134,9 +134,9 @@ Turrutebasen.
 
 Alle datafilene ligger i `public/data/<id>/` (én mappe per kommune) og sjekkes inn. Appen leser
 dem som de er; de redigeres aldri for hånd. `turer.json`, `topper.json` og `turforslag.json` må finnes for hver kommune (og `sjofiske.json`
-når `SJØFISKE` er `true`); en kommune uten kilde får en tom liste (se `public/data/bokn/turforslag.json`). `vann:hent`, `tur:hent`
-og `topp:hent` tar `-- --kommune <id>` (eller miljøvariabelen `KOMMUNE`); uten det gjelder de
-Karmøy. `sjo:hent` og `turforslag:regn` er skrevet for Karmøy.
+når `SJØFISKE` er `true`); en kommune uten kilde får en tom liste (se `public/data/bokn/turforslag.json`). `vann:hent`, `tur:hent`,
+`topp:hent` og `turforslag:regn` tar `-- --kommune <id>` (eller miljøvariabelen `KOMMUNE`); uten det gjelder de
+Karmøy. `sjo:hent` er skrevet for Karmøy.
 
 | Fil | Kommando | Skript | Trenger |
 |---|---|---|---|
@@ -204,10 +204,16 @@ utvalget vurderes på nytt.
 
 ### Turforslag: `scripts/regn-turforslag.mjs` → `turforslag.json`
 
-Lista over turer står i skriptet og er håndplukket for Karmøy, med hjelpepunkter som
-`VEA_HOVEDVEI` og `LANGÅKER_HOVEDVEI`. For en ny kommune skrives lista på nytt: navn på turen,
-kilde, og stedene i rekkefølge slik de heter i SSR. Skriptet slår opp stedene og regner gangveien i
-Chromium mot appen som kjører lokalt. Uten liste lar du fila være tom.
+Lista over turer er håndplukket per kommune og står i `scripts/kommuner/<id>.mjs` (`TURFORSLAG` og
+`TURFORSLAG_KILDER`; Karmøy, Haugesund og Sveio har en, Karmøy med hjelpepunkter som `VEA_HOVEDVEI` og
+`LANGÅKER_HOVEDVEI`). For en ny kommune skrives lista på nytt: navn på turen, kilde, og stedene i
+rekkefølge slik de heter i SSR. `npm run turforslag:regn -- --kommune <id>` slår opp stedene og regner
+gangveien i Chromium mot appen som kjører lokalt, med den kommunen valgt. Uten liste lar du fila være
+tom. Erfaring fra Haugesund (2026-12-22): en kilde uten kart gir en kortere trase enn kilden oppgir når
+steder i beskrivelsen ikke står i SSR (10 km mot 12 km for «Haugesund på langs»); si det i
+beskrivelsen. Turer som starter på en parkeringsplass uten navn i SSR, kan ikke lages uten at eieren
+peker ut starten. Der stiene ligger i Kartverkets turrutebase, treffer utregningen godt (Nipastien i
+Sveio: 12,6 km mot kildens 12,5). Legg også en «Turforslag»-linje med `data-bare-kommune="<id>"` i «© Kilder».
 
 ### Andre skript
 
@@ -294,7 +300,7 @@ historikk og kommentarer.
 |---|---|---|
 | `scripts/kommuner/<id>.mjs` | `GODKJENTE_VANN`, `FORBUDSVANN`, `USIKRE_VANN`, `SAMME_VANN`, `BESKRIVELSER` | Store lister som bare importen trenger; appen skal ikke laste dem ned |
 | `scripts/hent-vann.mjs` | `STANDARD_ADVARSEL`, `GBIF_ARTER` | Felles for kommunene |
-| `scripts/regn-turforslag.mjs` | Lista over turforslag, med hjelpepunkter | Samme grunn |
+| `scripts/kommuner/<id>.mjs` | `TURFORSLAG`, `TURFORSLAG_KILDER` (lista over turforslag, med hjelpepunkter) | Bare `regn-turforslag.mjs` trenger dem |
 | `scripts/hent-sjofiske.py` | Adressen til PDF-en, farger og mål i kartet | Python, og skrevet for akkurat den PDF-en |
 | `scripts/hent-topper.mjs` | `HAUG_MAKS` og `TOPP_TYPER` | Et valg om utvalget, ikke om kommunen |
 
@@ -554,7 +560,7 @@ og `KOMMUNER` i `kommuner.js`, følg stegene over, og sett opp Cloudflare etter 
 
 Den ene lista står i [../plans/README.md](../plans/README.md). Det som gjelder flere kommuner:
 
-- Sjøfiske (`hent-sjofiske.py`) og turforslag (`regn-turforslag.mjs`) er skrevet for Karmøy.
+- Sjøfiske (`hent-sjofiske.py`) er skrevet for Karmøy. Turforslag finnes for Karmøy, Haugesund og Sveio.
 - `worker/fliser.js` kjenner bare Karmøys stikart.
 - `CHECK (sone IN (…))` i `egne_soner` (`public/skjema.js`) har Karmøys soner; kommuner uten soner
   har `SONEMERKING = false`, så det merkes ikke.

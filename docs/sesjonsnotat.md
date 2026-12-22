@@ -23,6 +23,26 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: turforslag i Haugesund og Sveio
+
+Laget i tråden «Legg inn turer i Haugesund» (derfor ikke en full oppsummering, og ingenting er flyttet
+til arkivet her).
+
+- **Gjort (v1.0.636; om den er live: se GitHub):** eieren sendte DNT-siden om «Haugesund på langs 2026»
+  og så foreningens «Lokale turtips». `scripts/regn-turforslag.mjs` tar nå `--kommune`, og lista over
+  turforslag står i `scripts/kommuner/<id>.mjs` (`TURFORSLAG`, `TURFORSLAG_KILDER`). Haugesund har tre
+  turforslag: originalen, den lange og Kyststien Killingøy–Kvalen. Sveio har Nipastien fra Stølen til
+  Haukås (12,6 km regnet, 12,5 oppgitt). Haugesund, Sveio og Etne har fått lenke til foreningens
+  turtips under turlista (`TURLENKER`). Karmøys liste er flyttet uendret,
+  og `public/data/karmoy/turforslag.json` er ikke regnet på nytt.
+- **Testet:** `npx vitest run` og `npx playwright test --trace off`, og turlista og de tre turene er
+  sett på i Chromium på mobilbredde (lyst), den lange på bred skjerm og Nipastien på mobilbredde. Bilde i prosjektfilene
+  (`haugesund-turer/for-etter-mobil.png`). **Ikke testet:** telefon og 3D for disse turene.
+  **Ikke bekreftet av eieren:** traseene, og at kildens «Orkjå» er Kartverkets «Arka».
+- **Lærdom:** dnt.no er ikke åpen fra skyøkta; sidene ble lest i den innebygde nettleseren. DNT-sidene
+  har ikke kart eller spor, bare stedsnavn i tekst, og «Vis turforslag»-kortene peker til UT.no. Det som
+  mangler, står i [plans/README.md](../plans/README.md).
+
 ## Fra en parallell tråd 2026-12-22: fiskene har fått tegnefilmer
 
 Laget i tråden «Gjør fiskeanimasjonene til små tegnefilmer» (derfor ikke en full oppsummering, og

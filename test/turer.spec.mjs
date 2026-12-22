@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { KOMMUNER } from "../public/kommuner.js";
 import { TUR_FARGE, TUR_UTEN_NAVN_FARGE, forslagFakta, navngitteRuter, ruteDeler, ruteFakta, ruteLinje, ruteNr, turFarge, turlisteHtml, turNavn } from "../public/turer.js";
 
 /** Tre biter av en rundtur, lagret i tilfeldig rekkefølge og retning, og én bit uten navn. */
@@ -88,4 +90,20 @@ describe("turforslag", () => {
 		expect(html).toContain('data-forslag="x-y"');
 		expect(turlisteHtml(DELT, [], null)).not.toContain("Turforslag");
 	});
+});
+
+describe("turforslag.json for hver kommune", () => {
+	for (const k of KOMMUNER.filter((k) => k.klar)) {
+		it(`${k.id}: hver tur har navn, kilde, punkter og en trase`, () => {
+			const { turer } = JSON.parse(readFileSync(`public/data/${k.id}/turforslag.json`, "utf8"));
+			expect(new Set(turer.map((t) => t.id)).size).toBe(turer.length);
+			for (const t of turer) {
+				expect(t.id, t.navn).toMatch(/^[a-z0-9-]+$/);
+				expect(t.kilde?.navn, t.navn).toBeTruthy();
+				expect(t.km, t.navn).toBeGreaterThan(0);
+				expect(t.punkter.length, t.navn).toBeGreaterThanOrEqual(2);
+				expect(t.linje.length, t.navn).toBeGreaterThanOrEqual(2);
+			}
+		});
+	}
 });

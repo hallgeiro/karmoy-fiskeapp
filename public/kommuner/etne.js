@@ -103,6 +103,8 @@ export const KILDER = {
 	etnefjellet: ETNEFJELLET,
 	/** UT.no (DNT): turforslag i hele landet. Appen har ikke en egen lenke for kommunen. */
 	utno: "https://ut.no/",
+	/** Haugesund Turistforening (DNT): flerdagersturer fra hytte til hytte i Etnefjellene (lest 2026-12-22). */
+	dnt: "https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/hytte-til-hytte-i-etnefjellene/",
 };
 
 // ---------- Kommunens stikart ----------
@@ -119,7 +121,10 @@ export const SJØFISKE = true;
 export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/etne";
 
 /** Lenkene under turlista. */
-export const TURLENKER = [{ navn: "Turforslag på UT.no", kort: "UT.no", lenke: KILDER.utno }];
+export const TURLENKER = [
+	{ navn: "DNT: hytte til hytte i Etnefjellene", kort: "DNTs turer fra hytte til hytte", lenke: KILDER.dnt },
+	{ navn: "Turforslag på UT.no", kort: "UT.no", lenke: KILDER.utno },
+];
 
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {

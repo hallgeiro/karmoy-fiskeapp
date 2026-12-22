@@ -51,3 +51,34 @@ export const GODKJENTE_VANN = [
 ];
 
 export const FORBUDSVANN = [];
+
+// ---------- Turforslag ----------
+// Nipastien fra Stølen i Auklandshamn over Emberlandsnipen til Haukås, slik Haugesund Turistforening
+// (DNT) beskriver turen i et turreferat (publisert 16.12.2025, lest 2026-12-22): parkering ved Stølen,
+// opp om dagsturhytta Nipastova til toppen, ned mot Emberland, og sti om Tveita til Haukås, 12,5 km.
+// Bare stedene og lengden er brukt. Nipastova står ikke i Kartverkets stedsnavn og er ikke med som
+// punkt, og målet er garden Haukås (kilden endte ved bussterminalen der). Stinettet ligger i
+// Kartverkets turrutebase («Nipastien – turstinett rundt Emberlandsnipen»), så gangveien følger det.
+
+export const TURFORSLAG_KILDER = {
+	dnt: { navn: "DNT Haugesund Turistforening, Nipastien i Sveio", lenke: "https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/aktuelt/nipastien/" },
+};
+
+/** Turene (se feltene i scripts/kommuner/karmoy.mjs). */
+export const TURFORSLAG = [
+	{
+		id: "nipastien-stolen-haukas",
+		navn: "Nipastien: Stølen–Emberlandsnipen–Haukås",
+		kilde: "dnt",
+		beskrivelse:
+			"Fra Stølen i Auklandshamn opp til Emberlandsnipen (271 moh.), ned til Emberland og videre på sti om Tveita til Haukås. Turen går fra A til B, så kilden anbefaler to biler. Dagsturhytta Nipastova, som ligger på veien opp, står ikke i Kartverkets stedsnavn og er ikke med som punkt.",
+		oppgitt: { km: 12.5, tur_retur: false },
+		steder: [
+			{ navn: "Stølen", type: "Adressenavn" },
+			{ navn: "Emberlandsnipen" },
+			{ navn: "Emberland", type: "Gard" },
+			{ navn: "Tveita", type: "Gard", nær: [59.5687, 5.4141] },
+			{ navn: "Haukås", type: "Gard" },
+		],
+	},
+];

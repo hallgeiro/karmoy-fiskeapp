@@ -25,8 +25,21 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       videresending fra `.com` og Esri-rutenøkkelen. Koden er klar (`APP_ADRESSE` i
       `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
       [docs/domene.md](../docs/domene.md).
-- [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`,
-      `regn-turforslag.mjs` og `worker/fliser.js` er skrevet for Karmøy.
+- [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`
+      og `worker/fliser.js` er skrevet for Karmøy.
+      **Turforslag, gjort for Haugesund og Sveio (v1.0.636):** `regn-turforslag.mjs` tar `--kommune`.
+      Haugesund har «Haugesund på langs» (originalen og den lange) og Kyststien Killingøy–Kvalen, og
+      Sveio har Nipastien fra Stølen til Haukås, alle fra DNT Haugesund Turistforening. Etne har bare
+      lenke til foreningens flerdagersturer (Gullruta, Etnefjellene på en helg): de går over
+      kommunegrensa eller har ikke stedene underveis i teksten, og dagsetappene der er alt merkede ruter
+      fra Kartverket. Bokn, Tysvær, Utsira og Vindafjord har ingen liste (foreningens turtips nevner dem ikke).
+- [ ] **Haugesund-turer som mangler start i Kartverkets stedsnavn** (DNT, «8 fine turer i Haugesund»,
+      lest 2026-12-22): Tjelltjørn rundt, Mosskarfjell og Vardafjellet og Eivindsvatnet rundt (fra
+      Djupadalen turparkering), Kringsjå fra Steinsfjellet (veien går helt til topps; kilden sier ikke
+      hvor parkeringen er), dagsturhytta på Vibrandsøy (fra rutebåtkaien), Nuten fra ridesenteret og
+      Haugane rundt (ingen stedsnavn). Kan lages når eieren peker ut starten i kartet. I «Haugesund
+      på langs» mangler Svartups og Ullvangtunet som punkter, og målet etter Skjenarefjellet er ikke
+      oppgitt; at kildens «Orkjå» er Kartverkets «Arka/Arkjå», er appens tolkning (ikke bekreftet av eieren).
       **Sjøfiske, gjort (v1.0.620):** 28 plasser i Haugesund, Tysvær, Sveio, Vindafjord, Bokn og Etne,
       skrevet for hånd fra kilder som sier at det fiskes der (se kildetabellen i DESIGN.md).
       **Flere plasser (v1.0.623):** fire plasser til med kilde (Skjoldastraumen, Svebakken, Buavåg,
@@ -120,7 +133,7 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 - [ ] **Vigdarvassdraget:** grunneierlaget skriver 30 vann, oversikten viser 16. De andre står som
       «kontakt grunneier». vigdargrunneigarlag.no sender videre til Inatur.
 - [ ] **Haugesund, Sveio og Utsira er ikke prøvd på en ekte telefon**, og 3D-siden er ikke sett på
-      for dem. Ingen av dem har sjøfiskeplasser eller turforslag.
+      for dem. Utsira har ikke turforslag.
 - [ ] **Vigdarvatnet** står med Kartverkets punkt, som ligger i sørenden (i Haugesund), også når
       Sveio er valgt. Vannet har ikke omriss i appen.
 - [ ] **Bokn:** kommunen nevner 46 vann, appen viser de 35 som har navn hos Kartverket. Forumtips

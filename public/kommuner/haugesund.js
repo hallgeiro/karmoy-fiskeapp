@@ -85,6 +85,8 @@ export const KILDER = {
 	fiskekart: null,
 	/** Kommunens side om tur og friluftsliv, med avsnittet «Fiske i ferskvann» (lest 2026-12-22). */
 	utPåTur: "https://www.haugesund.kommune.no/natur-og-miljo/tur-og-friluftsliv/",
+	/** Haugesund Turistforening (DNT): åtte korte turer i Haugesund (lest 2026-12-22). */
+	dnt: "https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/turforslag-i-haugesund/",
 };
 
 // ---------- Kommunens stikart ----------
@@ -101,7 +103,10 @@ export const SJØFISKE = true;
 export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/haugesund";
 
 /** Lenkene under turlista. */
-export const TURLENKER = [{ navn: "Kommunen: Tur og friluftsliv", kort: "kommunens side om tur og friluftsliv", lenke: KILDER.utPåTur }];
+export const TURLENKER = [
+	{ navn: "DNT: 8 fine turer i Haugesund", kort: "DNTs turtips", lenke: KILDER.dnt },
+	{ navn: "Kommunen: Tur og friluftsliv", kort: "kommunens side om tur og friluftsliv", lenke: KILDER.utPåTur },
+];
 
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
