@@ -176,6 +176,17 @@
 			"lng": 6.15161,
 			"kilde": "Vindafjord kommune: Fiske i sjø",
 			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		},
+		{
+			"id": "sjo-418",
+			"navn": "Ølsvågen",
+			"adkomst": "",
+			"annet": "Et tips på forumet Fiskersiden i 2020 sier at Ølsvågen kan være verdt et forsøk etter sjøørret. Den som skriver, har tipset fra en annen og kjenner ikke plassen selv.",
+			"lat": 59.5994,
+			"lng": 5.74843,
+			"kilde": "Fiskersiden (forum)",
+			"lenke": "https://www.fiskersiden.no/forum/index.php?/topic/76180-sj%C3%B8%C3%B8rret-haugalandet-tips/",
+			"regel": "Kilden sier at det er en gytebekk innerst i vågen. Hold 100 m avstand til bekkemunningen når bekken er stengt for fiske."
 		}
 	]
 }

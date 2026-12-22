@@ -1,6 +1,9 @@
 // Sjøfiske fra land. Karmøy: de 96 sjøfiskeplassene i kommunens «Tur- og fiskekart for Karmøy kommune».
 // De andre kommunene har ikke noe sjøfiskekart; plassene der er satt sammen for hånd fra kilder som sier at
 // det fiskes på stedet, og hver plass har `kilde` og `lenke` (og `regel` når den ligger i en fredningssone).
+// Plasser med `forslag: true` har ingen kilde for fiske: de er offentlige steder ved sjøen som appen foreslår
+// ut fra kart, og vises i oransje og merket «Forslag» så de ikke blandes med plassene som har kilde
+// (eieren 2026-12-22: «det bør være en måte å finne flere fiskeplasser på»).
 // Et tilleggsvalg i Tegnforklaringen; ferskvann er hovedvisningen (eieren 2026-12-18: «Det er
 // ferskvann som er hovedfokus, men sjøfiske kan være et tilleggsvalg»). Plassene lages av
 // scripts/hent-sjofiske.py (public/data/sjofiske.json); teksten er kommunens, posisjonen er lest
@@ -144,6 +147,7 @@ export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
  * under fiskene («Gode tider i dag»).
  */
 export function sjøInfoHtml(p, { etterArter = "" } = {}) {
+	if (p.forslag) return forslagInfoHtml(p, etterArter);
 	if (p.tips) return tipsInfoHtml(p, etterArter);
 	const merke = p.kilde ? `≈ Sjøfiskeplass · ${esc(p.kilde)}` : `≈ Sjøfiskeplass nr. ${esc(p.nr)} i kommunens tur- og fiskekart`;
 	const forbehold = p.kilde
@@ -158,6 +162,29 @@ export function sjøInfoHtml(p, { etterArter = "" } = {}) {
 			${p.adkomst ? `<dt>Parkering og adkomst</dt><dd>${esc(p.adkomst)}</dd>` : ""}
 		</dl>
 		<p class="muted">${forbehold}</p>
+		<section class="sjo-regler" aria-label="Regler for fiske i sjøen"><h3>Fiske i sjøen</h3>${sjøReglerHtml()}</section>`;
+}
+
+/** Hvor mange av plassene som er forslag uten kilde for fiske. */
+export const antallForslag = (plasser) => plasser.filter((p) => p.forslag).length;
+
+/**
+ * Infoteksten for et forslag: et offentlig sted ved sjøen der ingen kilde sier at det fiskes. Advarselen
+ * står øverst, og kilden som nevnes, gjelder bare beskrivelsen av stedet og adkomsten.
+ */
+function forslagInfoHtml(p, etterArter) {
+	return `<div class="badge badge-forslag">? Forslag · ingen kilde for fiske</div>
+		<div class="alert alert-usikkert"><span class="icon" aria-hidden="true">?</span><div><strong>Ikke en bekreftet fiskeplass</strong>
+			<p>Appen har ikke funnet noen kilde som sier at det fiskes her. Stedet er foreslått fordi det er offentlig tilgjengelig
+			og ligger ved sjøen. Se selv om det går an å fiske trygt, og om det er skilt eller forbud på stedet.</p></div></div>
+		<div data-sjo-arter>${sjøArterHtml(p)}</div>
+		${etterArter}
+		${p.annet ? `<p class="sjo-annet">${esc(p.annet)}</p>` : ""}
+		${p.regel ? `<p class="sjo-sone"><strong>Fredning:</strong> ${esc(p.regel)}</p>` : ""}
+		<dl>
+			${p.adkomst ? `<dt>Parkering og adkomst</dt><dd>${esc(p.adkomst)}</dd>` : ""}
+		</dl>
+		<p class="muted">Beskrivelsen av stedet er appens sammendrag av <a href="${esc(p.lenke)}" target="_blank" rel="noopener">${esc(p.kilde)}</a>, som ikke sier noe om fiske. Posisjonen er omtrentlig.</p>
 		<section class="sjo-regler" aria-label="Regler for fiske i sjøen"><h3>Fiske i sjøen</h3>${sjøReglerHtml()}</section>`;
 }
 

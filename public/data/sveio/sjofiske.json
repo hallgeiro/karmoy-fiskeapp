@@ -20,6 +20,49 @@
 			"lng": 5.39933,
 			"kilde": "Lokal turblogg",
 			"lenke": "https://bjarnesturblogg.blogspot.com/2017/01/slettene-friluftsomrade.html"
+		},
+		{
+			"id": "sjo-303",
+			"navn": "Svaberg ved Buavåg",
+			"adkomst": "",
+			"annet": "Bloggeren fant fine svaberg å fiske fra i Bømlafjorden, ikke langt fra Buavåg. Lyr på 3,5 kg og småsei på sluk i skumringen i oktober 2014. Åpent mot vest og nordvest. Kilden oppgir ikke nøyaktig sted, så merket står ved Buavågen.",
+			"lat": 59.60098,
+			"lng": 5.31378,
+			"kilde": "Lokal turblogg",
+			"lenke": "https://bjarnesturblogg.blogspot.com/2014/10/ved-sjen.html"
+		},
+		{
+			"id": "sjo-304",
+			"navn": "Leirvågen",
+			"forslag": true,
+			"adkomst": "Friluftsområde like vest for Valevåg.",
+			"annet": "Fine svaberg og langgrunne strender med sand, grus og leirbunn, ut mot Bømlafjorden. Grunt inne i vågen (2–5 m) og rundt 25–30 m dypt 150–200 m ut mot vest. Dybden er lest av Kartverkets dybdekurver og er grov.",
+			"lat": 59.69462,
+			"lng": 5.45396,
+			"kilde": "Friluftsrådet Vest",
+			"lenke": "https://www.frivest.no/lokalt/sveio/leirvagen"
+		},
+		{
+			"id": "sjo-305",
+			"navn": "Holsvika",
+			"forslag": true,
+			"adkomst": "Friluftsområde like sør for Tittelsnes, og utgangspunkt for tur til Trollavassnipen.",
+			"annet": "Friluftsområde ved Ålfjorden. Østvendt, med land i ryggen mot vest. Rundt 25 m dypt 150–200 m fra land. Dybden er lest av Kartverkets dybdekurver og er grov.",
+			"lat": 59.70131,
+			"lng": 5.53869,
+			"kilde": "Friluftsrådet Vest",
+			"lenke": "https://www.frivest.no/lokalt/sveio/holsvika"
+		},
+		{
+			"id": "sjo-306",
+			"navn": "Ryvardsneset",
+			"forslag": true,
+			"adkomst": "Nordsjøløypa mellom Mølstrevåg og Buavåg går forbi Ryvarden fyr.",
+			"annet": "Neset ved Ryvarden fyr, i åpent kystlandskap med lynghei og svaberg. Brådypt: rundt 40–90 m 150–200 m ut mot sør og sørvest. Dybden er lest av Kartverkets dybdekurver og er grov. Helt åpent mot havet: hold deg unna når det går dønning.",
+			"lat": 59.52638,
+			"lng": 5.22751,
+			"kilde": "Visit Norway: Nordsjøløypa",
+			"lenke": "https://www.visitnorway.se/listings/nordsj%C3%B8l%C3%B8ypa-m%C3%B8lstrev%C3%A5g-buav%C3%A5g/22105/"
 		}
 	]
 }

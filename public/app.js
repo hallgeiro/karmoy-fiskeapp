@@ -15,7 +15,7 @@ import { RUTE_FARGE, RUTE_KANT, lesStartsted, ruteOverskrift, ruteTekst, stykkeL
 import { lagVeivalg } from "/veivalg.js";
 import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
-import { arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
+import { antallForslag, arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { FRILUFT_NØKKEL, friluftHtml, lastFriluft } from "/friluft.js";
 import { antallTips, lagPlasstips } from "/plasstips.js";
 import { fellesNåHtml, hentNå, hentVenterAntall, meldRetting, meldVarsel, rettingerHtml, startDeling, tell, venterTekst } from "/deling.js";
@@ -403,7 +403,7 @@ function visTegnforklaring(vann) {
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
 	// «Ukjent fiskerett» vises ikke i en kommune der alle vann har status fra kommunen
 	const rader = statusRader(egne.size > 0, { harFritt: antall.fritt > 0, harUsikkert: antall.usikkert > 0, harUkjent: antall.ukjent > 0 || !antall.fritt });
-	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length - antallTips(sjøPlasser), antallSjøTips: antallTips(sjøPlasser), harSjø: SJØFISKE, sjøFraKart: !TEKST.sjøregler, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length });
+	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length - antallForslag(sjøPlasser) - antallTips(sjøPlasser), antallSjøForslag: antallForslag(sjøPlasser), antallSjøTips: antallTips(sjøPlasser), harSjø: SJØFISKE, sjøFraKart: !TEKST.sjøregler, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length });
 	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
 	const ferskArter = visFersk ? artTelling(vann) : [];
@@ -604,7 +604,10 @@ let sjøPlasser = [];
 let sjøLag = null;
 /** Markøren for hver sjøplass, så artsfilteret kan skjule og vise dem. */
 let sjøMarkører = [];
-const SJØ_IKON = () => L.divIcon({ className: "vann-marker sjo-marker", html: '<span class="pin pin-sjo"></span>', iconSize: [20, 20], iconAnchor: [10, 10] });
+/** Forslagene ligger ofte ved et friluftsmerke (z 300) og tegnes over det, så det oransje synes. */
+const FORSLAG_Z = 400;
+/** Merket for en sjøplass (ruta): blå når en kilde nevner fiske, oransje når plassen bare er et forslag. */
+const SJØ_IKON = (p) => L.divIcon({ className: `vann-marker sjo-marker${p.forslag ? " sjo-forslag" : ""}`, html: `<span class="pin pin-sjo${p.forslag ? " pin-sjo-forslag" : ""}"></span>`, iconSize: [20, 20], iconAnchor: [10, 10] });
 
 /** Merket for en plass en bruker har tipset om (plasstips.js): lilla, så det skilles fra plassene med kilde. */
 const TIPS_IKON = () => L.divIcon({ className: "vann-marker sjo-marker sjo-tips", html: '<span class="pin pin-sjo pin-sjo-tips"></span>', iconSize: [20, 20], iconAnchor: [10, 10] });
@@ -636,7 +639,7 @@ async function tegnSjø() {
 	if (!sjøPlasser.length) return toast("Sjøfiskeplassene hentes fra nettet. Prøv igjen når du har dekning.");
 	sjøMarkører = sjøPlasser.map((p) => ({
 		plass: p,
-		marker: L.marker([p.lat, p.lng], { icon: SJØ_IKON(), title: p.navn, keyboard: true, zIndexOffset: -500 }).on("click", (e) => {
+		marker: L.marker([p.lat, p.lng], { icon: SJØ_IKON(p), title: p.forslag ? `${p.navn} (forslag)` : p.navn, keyboard: true, zIndexOffset: p.forslag ? FORSLAG_Z : -500 }).on("click", (e) => {
 			L.DomEvent.stopPropagation(e);
 			if (egentur.aktiv) return egentur.leggTil({ lng: p.lng, lat: p.lat, navn: p.navn, id: p.id });
 			åpneSjø(p);

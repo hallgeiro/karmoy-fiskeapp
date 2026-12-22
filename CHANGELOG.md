@@ -13,6 +13,14 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   sjøfiskeplassene, merket «Tips fra en bruker» og «Ikke kontrollert mot en kilde», så de ikke blandes
   med plassene som har en kilde. De åpnes som andre sjøplasser, med flo og fjære, veien dit og logging
   av fangst. Tipsene gjelder kommunen du har valgt, og høyst fem tips kan sendes fra samme nett per døgn.
+  **Flere sjøfiskeplasser, og oransje forslag.** Fire plasser til har en kilde som sier at noen har
+  fisket der: Skjoldastraumen og Svebakken i Tysvær, svabergene ved Buavåg i Sveio (lyr og småsei) og
+  Ølsvågen i Vindafjord. I tillegg viser kartet seks **forslag** i oransje: Dragavika i Tysvær, Leirvågen,
+  Holsvika og Ryvardsneset i Sveio, og Steinsvikene (Are) og Ognahabn i Bokn. Det er offentlige steder
+  ved sjøen der appen ikke har funnet noen kilde for fiske. Infoboksen sier tydelig at plassen ikke er
+  bekreftet, og tegnforklaringen teller forslagene for seg. Dybden ved forslagene er lest av Kartverkets
+  dybdekurver og er grov. Steder i fredningssoner og havner er ikke foreslått: Kvalen i Haugesund er
+  utelatt fordi neset ligger i fredningssonen ved Kvaleelva. Ikke prøvd på telefon.
 
 - **2026.12.22** (v1.0.620):
   **Sjøfiske fra land i seks kommuner til.** Under fiskeikonet kan du nå slå på «Sjøfiske fra land» også

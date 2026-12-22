@@ -29,8 +29,16 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       `regn-turforslag.mjs` og `worker/fliser.js` er skrevet for Karmøy.
       **Sjøfiske, gjort (v1.0.620):** 28 plasser i Haugesund, Tysvær, Sveio, Vindafjord, Bokn og Etne,
       skrevet for hånd fra kilder som sier at det fiskes der (se kildetabellen i DESIGN.md).
-      **Gjenstår:** Utsira (egen linje under); Hagland i Haugesund, Buavåg i Sveio og fem plasser i
-      Tysvær er i kildene uten sikker posisjon og er ikke lagt inn; sonene er ikke kontrollert mot kart;
+      **Flere plasser (v1.0.623):** fire plasser til med kilde (Skjoldastraumen, Svebakken, Buavåg,
+      Ølsvågen) og seks oransje forslag uten kilde for fiske (`forslag: true`: friluftsområder ved sjøen
+      og Ryvardsneset), med dybde fra Kartverkets dybdekurver (`ws.geonorge.no/hoydedata`).
+      **Gjenstår:** Utsira (egen linje under); Hagland i Haugesund og Aksnes i Tysvær er i kildene uten
+      sikker posisjon og er ikke lagt inn; brosjyren Fritidsfiske (2013) er fortsatt ikke lest (ligger
+      på docplayer.me, som ikke lar seg hente herfra: får eieren tak i PDF-en, kan plassene legges inn);
+      OpenStreetMap (`leisure=fishing`) er ikke sjekket fordi Overpass var nede 2026-12-22;
+      **forslag til eieren, ikke bygd:** la brukerne foreslå en sjøfiskeplass (navn, punkt i kartet og
+      hva de fikk) gjennom serverdelen som alt tar imot arter og turer, med godkjenning på
+      `/godkjenn.html` før plassen vises; sonene er ikke kontrollert mot kart;
       id-ene vises uten navn i eierens statistikk (`godkjenn.js` leser bare Karmøys `sjofiske.json`);
       ikke prøvd på telefon.
       **Sjøfiske, lett etter 2026-12-22 (før v1.0.620):** ingen av de sju andre kommunene har et fiskekart som Karmøys
