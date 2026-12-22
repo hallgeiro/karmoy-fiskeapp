@@ -97,6 +97,9 @@ S5, B7, F7, T4 og F4 er gjort (se gjennomgang.md).
       får flere brukere.
 
 **Appen**
+- [ ] **Hjelpeside med bruksanvisning** (eieren 2026-12-22), som i Filmtip og Samler. Forklarer kart
+      og farger, kommunevalg, fiskedagbok, backup, deling, turer og 3D. Viktig når flere kommuner gir
+      nye brukere. Holdes oppdatert når noe synlig endres.
 - [ ] **F6.** Tilgjengelighet: `aria-live` på hele infoboksen, lite fokusflytting, nettleserens dialoger.
 - [ ] **F8.** Oppstarten gjør flere ting etter hverandre som kunne gått samtidig. Databasen startes
       tidligere siden v1.0.510; resten er ikke sett på.
