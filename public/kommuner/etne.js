@@ -73,19 +73,19 @@ export const UTSALG = {
 	grindheim: {
 		type: "butikk",
 		navn: "E. Grindheim & Sønn",
-		sted: "Etne · kort for Etnefjella og Stordalsvatnet",
+		sted: "Etne · kort for Stordalsvatnet og Sørfjellet",
 		telefon: ["53 75 60 51"],
 	},
 	sport1: {
 		type: "butikk",
 		navn: "Sport 1 Etne",
-		sted: "Etne · kort for Midtre Etnefjell",
+		sted: "Etne · kort for Midtre Etnefjell (2025)",
 		telefon: ["53 75 62 10"],
 	},
 	skarstøl: {
 		type: "kontakt",
 		navn: "Selvbetjening på Skarstølen parkering",
-		sted: "Kort for Midtre Etnefjell",
+		sted: "Kort for Midtre Etnefjell (2025)",
 		lenke: ETNEFJELLET,
 	},
 };
@@ -151,9 +151,9 @@ export const TEKST = {
 	reglerFiskekort: {
 		tittel: "Fiskekort i Etne",
 		avsnitt: [
-			"Etne kommune oppgir rundt 40 gode fiskevann, de fleste i Etnefjella, og at E. Grindheim & Sønn i Etne har fiskekort for Etnefjella og Stordalsvatnet. Kildene sier ikke hvilke vann som hører til hvert område, så appen viser fjellvannene som «kontakt grunneier».",
+			"Etne kommune oppgir rundt 40 gode fiskevann, de fleste i Etnefjella, og skrev i 2023 at E. Grindheim & Sønn i Etne har fiskekort for Etnefjella og Stordalsvatnet. Kildene sier ikke hvilke vann som hører til hvert område, så appen viser fjellvannene som «kontakt grunneier».",
 			`Stordalsvatnet: fiskekort fra Stordalsvatnet Fiskelag. Årskort 250 kr, ukeskort 100 kr, gratis til og med fylte 16 år. Kjøpes på Inatur eller i Perfish-appen (QR-kode på skilt langs vannet). Bare stang og håndsnøre. Utenom 15. juni–15. august er det ikke lov å fiske nærmere enn 100 m fra der elvene renner inn og ut, og i den tiden må du også betale fiskeravgift til staten. Ål er fredet. Fangsten skal rapporteres (Inatur og stordalsvatnet.no, ${LEST}).`,
-			`Etnefjella (etnefjellet.no, ${LEST}; siden sier ikke hvilket år alle prisene gjelder): Midtre Etnefjell har dagskort 100 kr, ukeskort 200 kr og sesongkort 500 kr, solgt hos Sport 1 Etne, E. Grindheim & Sønn og med selvbetjening på Skarstølen parkering. Sørfjellet har bare sesongkort, 300 kr, hos E. Grindheim & Sønn. I omtalen av turruta fra Olalia til Seljestad (2023) står det at strekningen fra Flåtevatnet til Vaulo og videre til kommunegrensa er uten fiskekort; appen viser likevel ikke de vannene som fritt fiske, fordi siden ikke sier hvilke vann det gjelder.`,
+			`Etnefjella (etnefjellet.no, ${LEST}): Midtre Etnefjell har dagskort 100 kr, ukeskort 200 kr og sesongkort 500 kr, solgt hos Sport 1 Etne og på Skarstølen parkering (nyeste oppføring, 2025). E. Grindheim & Sønn sto også som salgssted i 2023 og 2024, men ikke i 2025. Sørfjellet har bare sesongkort, 300 kr, hos E. Grindheim & Sønn (nyeste oppføring, 2023). I omtalen av turruta fra Olalia til Seljestad (2023) står det at strekningen fra Flåtevatnet til Vaulo og videre til kommunegrensa er uten fiskekort; appen viser likevel ikke de vannene som fritt fiske, fordi siden ikke sier hvilke vann det gjelder.`,
 			"Etneelva er lakseelv med egne regler og egne fiskekort. Laks og sjøørret i ferskvann krever fiskekort for elva og fiskeravgift til staten.",
 		],
 		kildeNavn: "Etne kommune: Innlandsfiske",

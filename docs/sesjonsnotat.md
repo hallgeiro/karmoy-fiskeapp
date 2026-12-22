@@ -28,7 +28,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i tråden «Legg inn turer i Haugesund» (derfor ikke en full oppsummering, og ingenting er flyttet
 til arkivet her).
 
-- **Gjort (v1.0.636; om den er live: se GitHub):** eieren sendte DNT-siden om «Haugesund på langs 2026»
+- **Gjort (v1.0.639; om den er live: se GitHub):** eieren sendte DNT-siden om «Haugesund på langs 2026»
   og så foreningens «Lokale turtips». `scripts/regn-turforslag.mjs` tar nå `--kommune`, og lista over
   turforslag står i `scripts/kommuner/<id>.mjs` (`TURFORSLAG`, `TURFORSLAG_KILDER`). Haugesund har tre
   turforslag: originalen, den lange og Kyststien Killingøy–Kvalen. Sveio har Nipastien fra Stølen til
@@ -162,6 +162,11 @@ flyttet til arkivet her).
   sjekk rett etter publisering må tåle noen sekunder med blandede svar.
 
 ## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
+
+- **Friluftsområdene som manglet (v1.0.636; om den er live: se GitHub):** eieren så at ikke alle
+  områdene på Vindafjord kommunes side var med. De 16 uten veibeskrivelse står nå ved stedsnavnet
+  hos Kartverket som omtrentlige (stiplet kant), 43 områder i alt. Testet med vitest og Playwright.
+  **Ikke testet:** telefon. **Ikke bekreftet av eieren.** **Ikke sjekket:** om det går bru til øyene.
 
 - **Friluftsområder (v1.0.605; om den er live: se GitHub):** eieren spurte om sjøfiske utenfor
   Karmøy. Ingen liste over sjøfiskeplasser ble funnet, og eieren valgte å vise Friluftsrådet Vests

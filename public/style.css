@@ -415,6 +415,8 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .pin-friluft { background: var(--friluft); border-radius: 3px; }
 .friluft-marker .pin-friluft { width: 13px; height: 13px; border-width: 2px; }
 :is(.legend, .valgliste) li .pin-friluft { width: 15px; height: 15px; border-width: 2px; margin: 0 3.5px; }
+/* Omtrentlig sted (området har ingen veibeskrivelse): lysere, med stiplet kant i områdets farge */
+.friluft-marker .pin-friluft.pin-omtrentlig { background: color-mix(in srgb, var(--friluft) 35%, var(--surface)); border: 2px dashed var(--friluft); }
 .friluft-info p { margin: 6px 0 0; }
 /* Ferskvannsfiske: lyseblå og rund som et vann. Statusradene under er rykket inn med en strek til venstre */
 .pin-fersk { background: var(--fersk); }

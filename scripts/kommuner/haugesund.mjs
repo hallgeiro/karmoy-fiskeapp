@@ -78,6 +78,15 @@ export const BESKRIVELSER = {
 	Kvernavatnet: `Kilden nevner «Kværnvatnet» som privat vann med grunneiernes egne ordninger. Haugesund har to vann som heter Kvernavatnet, og kilden sier ikke hvilket av dem (${HOJFF}).`,
 };
 
+/**
+ * Friluftsområder hos Friluftsrådet Vest uten veibeskrivelse (sett 2026-12-22): stedsnavnet hos
+ * Kartverket som området plasseres ved, så det kan vises i kartet som omtrentlig. `side` er siste
+ * ledd i adressen til områdesiden, `øy` at stedet er en øy eller holme, eller ligger på en.
+ */
+export const FRILUFT_STEDER = [
+	{ side: "vibrandsoy", stedsnavn: "Vibrandsøya", type: "Holme i sjø", øy: true },
+];
+
 // ---------- Turforslag ----------
 // «Haugesund på langs» i Byheiene, slik Haugesund Turistforening (DNT) beskriver turene i artikkelen
 // om arrangementet 26. april 2026 (lest 2026-12-22; eieren pekte på siden samme dag). Bare navnet, lengden

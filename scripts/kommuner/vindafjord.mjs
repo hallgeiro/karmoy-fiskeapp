@@ -83,3 +83,14 @@ export const BESKRIVELSER = {
 	Malasetvatnet: `Også kalt Moldesæthervatnet. Ørret (aure). Ikke tilrettelagt parkering (${KOMMUNEN}).`,
 	Stokkadalsvatnet: `Ørret (aure) og røye. Egen parkering ved fylkesvegen. Vindafjord Jakt- og Fiskelag låner ut båt og kano (${KOMMUNEN}).`,
 };
+
+/**
+ * Friluftsområder hos Friluftsrådet Vest uten veibeskrivelse (sett 2026-12-22): stedsnavnet hos
+ * Kartverket som området plasseres ved, så det kan vises i kartet som omtrentlig. `side` er siste
+ * ledd i adressen til områdesiden, `øy` at stedet er en øy eller holme, eller ligger på en.
+ */
+export const FRILUFT_STEDER = [
+	{ side: "eikas", stedsnavn: "Eikås", type: "Gard", merknad: "Friluftsrådet Vest kaller Eikås et turutgangspunkt. Merket står ved gården Eikås." },
+	{ side: "glopsoya", stedsnavn: "Glopsøya", type: "Øy i sjø", øy: true },
+	{ side: "romsa", stedsnavn: "Romsa", type: "Øy i sjø", øy: true },
+];

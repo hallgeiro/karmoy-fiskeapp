@@ -1,6 +1,7 @@
 {
 	"hentet": "2026-12-22",
 	"kilde": "https://www.frivest.no/lokalt/sveio",
+	"stedsnavnKilde": "Kartverkets stedsnavnregister (SSR), CC BY 4.0",
 	"områder": [
 		{
 			"id": "fr-holsvika",
@@ -22,9 +23,16 @@
 			"lat": 59.5860247,
 			"lng": 5.5226105,
 			"lenke": "https://www.frivest.no/lokalt/sveio/selsasvika"
+		},
+		{
+			"id": "fr-slettene",
+			"navn": "Slettene",
+			"lat": 59.65132,
+			"lng": 5.39315,
+			"lenke": "https://www.frivest.no/lokalt/sveio/slettene",
+			"omtrentlig": "Hjelløya",
+			"merknad": "Friluftsrådet Vest skriver at området ligger dels på fastlandet og dels på Hjelløya. Merket står på Hjelløya."
 		}
 	],
-	"utenPosisjon": [
-		"Slettene"
-	]
+	"utenPosisjon": []
 }
