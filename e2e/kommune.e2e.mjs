@@ -90,7 +90,7 @@ test("bytte til Bokn viser Bokns vann med fiskekort, forbud og fritt fiske", asy
 	await expect(page.locator("#sheet-content [data-ny=fangst]")).toHaveCount(0);
 });
 
-test("Bokn har egne regler og kilder, og ikke sjøfiske og soner fra Karmøy", async ({ page }) => {
+test("Bokn har egne regler og kilder, og ikke sjøfiskekart og soner fra Karmøy", async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem("kommune", "bokn"));
 	await page.goto("/");
 	await ventPåBokn(page);
@@ -99,16 +99,19 @@ test("Bokn har egne regler og kilder, og ikke sjøfiske og soner fra Karmøy", a
 	await expect(regler).toContainText("Fiskekort i Bokn");
 	await expect(regler).toContainText("Blå vann er frie å fiske i ifølge kommunen.");
 	await expect(regler).not.toContainText("Karmøy");
-	await expect(regler).not.toContainText("Sjøfiske fra land");
+	// Sjøfiske i Bokn har egne regler med kilde, ikke Karmøys
+	await expect(regler).toContainText("Sjøfiske fra land");
+	await expect(regler).toContainText("Tungenes og Kårstø");
 	await expect(regler).not.toContainText("Vipps");
 	await regler.locator("[data-vis-kilder]").click();
 	await expect(page.locator("#kilder [data-kilde-fiskekort]")).toContainText("Bokn kommunes svar");
-	await expect(page.locator("#kilder")).not.toContainText("Sjøfiskeplassene");
+	await expect(page.locator("#kilder")).not.toContainText("Sjøfiskeplassene (navn");
+	await expect(page.locator("#kilder")).toContainText("Kommunen har ikke noe sjøfiskekart");
 	await page.locator("#kilder .sheet-close").click();
-	// Tegnforklaringen: fritt fiske er en egen rad, og «Sjøfiske fra land» og «Ukjent fiskerett» vises ikke
+	// Tegnforklaringen: fritt fiske er en egen rad, og «Ukjent fiskerett» vises ikke
 	await page.locator("#fiske-knapp").click();
 	await expect(page.locator("#legend-list")).toContainText("Fritt fiske");
-	await expect(page.locator("#legend-list")).not.toContainText("Sjøfiske fra land");
+	await expect(page.locator("#legend-list")).toContainText("Sjøfiske fra land");
 	await expect(page.locator("#legend-list")).not.toContainText("Ukjent fiskerett");
 	// Bare Bokns data er hentet
 	const lastet = await page.evaluate(() => performance.getEntriesByType("resource").map((r) => new URL(r.name).pathname));
@@ -367,4 +370,34 @@ test("Bokn viser friluftsområdene fra Friluftsrådet Vest, og de kan slås av",
 	await expect(page.locator("[data-friluft]")).toHaveAttribute("aria-pressed", "false");
 	await page.locator("[data-friluft]").click();
 	await expect(page.locator(".friluft-marker")).toHaveCount(3);
+});
+
+test("Vindafjord viser sjøfiskeplassene med kilde og fredningssone, og Utsira har ingen", async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem("kommune", "vindafjord"));
+	await page.goto("/");
+	await expect(page.locator(".vann-marker:not(.sjo-marker)")).toHaveCount(213, { timeout: 30000 });
+	await expect(page.locator(".sjo-marker")).toHaveCount(0);
+	await page.locator("#fiske-knapp").click();
+	await page.locator("[data-sjo]").click();
+	await expect(page.locator(".sjo-marker")).toHaveCount(17);
+	// Otertong: kommunens plass, arter fra kilden og fredningssonen ved Svendsbøelva
+	await expect(page.locator("#legend-list")).toContainText("Plasser der en kilde nevner fiske (17)");
+	await page.goto("/#sjo-401");
+	await page.reload();
+	const ark = page.locator("#sheet-content");
+	await expect(ark.locator("h2")).toHaveText("Otertong");
+	await expect(ark.locator(".badge-sjo")).toContainText("Vindafjord kommune");
+	await expect(ark.locator(".badge-sjo")).not.toContainText("nr.");
+	await expect(ark.locator(".sjo-sone")).toContainText("Svendsbøelva");
+	await expect(ark.locator("[data-sjo-arter]")).toContainText("Sjøørret");
+	await expect(ark.locator(".sjo-regler")).toContainText("Vikedalselva");
+	await expect(ark.locator(".sjo-regler")).not.toContainText("Karmøy kommune");
+	await expect(ark.locator(".actions a", { hasText: "Kilden" })).toHaveAttribute("href", /vindafjord\.kommune\.no/);
+	// Utsira har ingen sjøfiskeplasser i appen
+	await page.addInitScript(() => localStorage.setItem("kommune", "utsira"));
+	await page.goto("/");
+	await page.reload();
+	await page.locator("#fiske-knapp").click();
+	await expect(page.locator("#legend-list")).toBeVisible();
+	await expect(page.locator("[data-sjo]")).toHaveCount(0);
 });

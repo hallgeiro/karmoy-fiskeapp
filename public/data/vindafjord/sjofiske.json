@@ -1,0 +1,181 @@
+{
+	"lest": "2026-12-22",
+	"plasser": [
+		{
+			"id": "sjo-401",
+			"navn": "Otertong",
+			"adkomst": "Skiltet fra Skjold mot Skjoldastraumen og Nedstrand. Parkering, så en halv kilometer på grusvei og sti. Toalett og bålplasser.",
+			"annet": "Stort friluftsområde der du kan fiske langs svaberg (kommunen). Sjøørret i de grunne vikene på nord- og sørsiden av halvøya; bifangst av torsk, sei, lyr og makrell. Le fra flere vindretninger (turblogg 2019).",
+			"lat": 59.49512,
+			"lng": 5.61569,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/",
+			"regel": "Svendsbøelva munner ut her. Fredningssone 15. april–15. oktober: de første 100 m fra elvemunningen er bare stangfiske fra land tillatt, og bare når elva er åpen for fiske."
+		},
+		{
+			"id": "sjo-402",
+			"navn": "Lie badeplass",
+			"adkomst": "Skiltet fra E134 noen kilometer før Isvik. Parkering nesten nede ved stranda. Toalett.",
+			"annet": "Sjøørret på begge sider av bekken, helst øst for den. Langgrunt, så vadere anbefales. Du kan også fiske fra piren. Sørvendt og i le for nordavind.",
+			"lat": 59.47409,
+			"lng": 5.54526,
+			"kilde": "Lokal turblogg",
+			"lenke": "https://bjarnesturblogg.blogspot.com/2019/12/3-fine-fiskeplasser-for-sjrret-i.html",
+			"regel": "Hold 100 m avstand til bekkemunningen når bekken er stengt for fiske."
+		},
+		{
+			"id": "sjo-403",
+			"navn": "Gardavika",
+			"adkomst": "Parkering og toalett ved friluftsområdet, 2 km sør for Svollandsnes.",
+			"annet": "Barnevennlig område med gode forhold for fiske. Brygge.",
+			"lat": 59.66604,
+			"lng": 5.57135,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		},
+		{
+			"id": "sjo-404",
+			"navn": "Bryggebakken, Vikebygd",
+			"adkomst": "Parkering ved den offentlige kaien.",
+			"annet": "Friluftsområde ved båthavna i Vikebygd med fine fiskeplasser. Kai og toalett.",
+			"lat": 59.5916,
+			"lng": 5.58306,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		},
+		{
+			"id": "sjo-405",
+			"navn": "Skjeljavika",
+			"adkomst": "Parkering ved friluftsområdet, 3 km sør for Vikebygd.",
+			"annet": "Friluftsområde tilrettelagt for bading og med gode fiskeplasser. Toalett.",
+			"lat": 59.57115,
+			"lng": 5.56736,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		},
+		{
+			"id": "sjo-406",
+			"navn": "Vedvika",
+			"adkomst": "Parkering ved friluftsområdet, mellom Innbjoa og Utbjoa.",
+			"annet": "Badestrand og svaberg du kan fiske fra. Toalett.",
+			"lat": 59.67078,
+			"lng": 5.6295,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		},
+		{
+			"id": "sjo-407",
+			"navn": "Dreganes",
+			"adkomst": "Parkering ved friluftsområdet.",
+			"annet": "Friluftsområde med gode muligheter for sportsfiske.",
+			"lat": 59.64269,
+			"lng": 5.79233,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		},
+		{
+			"id": "sjo-408",
+			"navn": "Romsa-øyene",
+			"adkomst": "Adkomst med båt. Parkering i Apalvika på Bjoa.",
+			"annet": "Gode fiskeplasser både fra land og fra båt. Toalett og brygger.",
+			"lat": 59.67506,
+			"lng": 5.73968,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		},
+		{
+			"id": "sjo-409",
+			"navn": "Årvik",
+			"adkomst": "Parkering ved kaien i Årvik.",
+			"annet": "Kommunal eiendom med fine fiskeplasser og en lun vik med kai.",
+			"lat": 59.52547,
+			"lng": 5.82649,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		},
+		{
+			"id": "sjo-410",
+			"navn": "Ilsvåg",
+			"adkomst": "",
+			"annet": "Står på kommunens liste over plasser der du kan fiske fra land.",
+			"lat": 59.51803,
+			"lng": 5.81106,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		},
+		{
+			"id": "sjo-411",
+			"navn": "Sandeid sentrum",
+			"adkomst": "",
+			"annet": "Står på kommunens liste over plasser der du kan fiske fra land.",
+			"lat": 59.54193,
+			"lng": 5.86723,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/",
+			"regel": "Ligger i fredningssonen for Sandeidelvene. Fredningssone 15. april–15. oktober: de første 100 m fra elvemunningen er bare stangfiske fra land tillatt, og bare når elva er åpen for fiske."
+		},
+		{
+			"id": "sjo-412",
+			"navn": "Åmsosen kai",
+			"adkomst": "",
+			"annet": "Står på kommunens liste over plasser der du kan fiske fra land.",
+			"lat": 59.47593,
+			"lng": 5.73494,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/",
+			"regel": "Ligger ved munningen av Åmselva. Fredningssone 15. april–15. oktober: de første 100 m fra elvemunningen er bare stangfiske fra land tillatt, og bare når elva er åpen for fiske."
+		},
+		{
+			"id": "sjo-413",
+			"navn": "Vikedal sentrum",
+			"adkomst": "",
+			"annet": "Står på kommunens liste over plasser der du kan fiske fra land.",
+			"lat": 59.49694,
+			"lng": 5.90371,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/",
+			"regel": "Ligger i fredningssonen for Vikedalselva. Fredningssone 15. april–15. oktober: de første 100 m fra elvemunningen er bare stangfiske fra land tillatt, og bare når elva er åpen for fiske."
+		},
+		{
+			"id": "sjo-414",
+			"navn": "Søndenåneset sør",
+			"adkomst": "",
+			"annet": "Står på kommunens liste over plasser der du kan fiske fra land.",
+			"lat": 59.4829,
+			"lng": 5.88805,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/",
+			"regel": "Neset er sørgrensa for fredningssonen for Vikedalselva. Fredningssone 15. april–15. oktober: de første 100 m fra elvemunningen er bare stangfiske fra land tillatt, og bare når elva er åpen for fiske."
+		},
+		{
+			"id": "sjo-415",
+			"navn": "Imslandssjøen",
+			"adkomst": "",
+			"annet": "Står på kommunens liste over plasser der du kan fiske fra land.",
+			"lat": 59.47735,
+			"lng": 5.99255,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		},
+		{
+			"id": "sjo-416",
+			"navn": "Kvaløy friluftsområde",
+			"adkomst": "Parkering ved friluftsområdet.",
+			"annet": "Friluftsområde med knauser og strender.",
+			"lat": 59.47672,
+			"lng": 6.03094,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		},
+		{
+			"id": "sjo-417",
+			"navn": "Skipavåg",
+			"adkomst": "",
+			"annet": "Står på kommunens liste over plasser der du kan fiske fra land.",
+			"lat": 59.48871,
+			"lng": 6.15161,
+			"kilde": "Vindafjord kommune: Fiske i sjø",
+			"lenke": "https://www.vindafjord.kommune.no/vakre-vindafjord/opplev-vindafjord/fjell-og-fjord/fiske-i-sjo/"
+		}
+	]
+}

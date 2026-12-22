@@ -112,4 +112,6 @@ export const TEKST = {
 	smittevern: null,
 	andreVann: "Oransje vann er usikre: les hva kildene sier, og spør først. Gule/grå vann har appen ingen opplysninger om. Fiskeretten tilhører grunneier – spør om lov før du fisker.",
 	merkSoneEksempel: null,
+	/** «Regler & kort» og infoboksen for en sjøfiskeplass: reglene for fiske i sjøen her, hver med kilde. `null` når kommunen ikke har egne sjøregler i appen. */
+	sjøregler: null,
 };

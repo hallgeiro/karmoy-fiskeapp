@@ -1,0 +1,25 @@
+{
+	"lest": "2026-12-22",
+	"plasser": [
+		{
+			"id": "sjo-301",
+			"navn": "Selsåsvika",
+			"adkomst": "Friluftsområde på vestsiden av Ålfjorden, tvers av Vikebygd (Friluftsrådet Vest).",
+			"annet": "Bloggeren fisker her når det blåser fra vest, fordi vika ligger i le. Ingen fangst oppgitt. Sandstrand, brygge og naust.",
+			"lat": 59.58602,
+			"lng": 5.52341,
+			"kilde": "Lokal turblogg",
+			"lenke": "https://bjarnesturblogg.blogspot.com/2018/01/selsasvika.html"
+		},
+		{
+			"id": "sjo-302",
+			"navn": "Slettene ved Lambeidvågen",
+			"adkomst": "Ta av ved Mjånes mot Økland og følg skilt til Slettene. Skiltet parkering og drøyt 600 m å gå.",
+			"annet": "Grunne områder inne i vågen som bloggeren mener kan passe for sjøørret. Ingen fangst oppgitt.",
+			"lat": 59.64899,
+			"lng": 5.39933,
+			"kilde": "Lokal turblogg",
+			"lenke": "https://bjarnesturblogg.blogspot.com/2017/01/slettene-friluftsomrade.html"
+		}
+	]
+}

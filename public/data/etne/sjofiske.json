@@ -1,0 +1,16 @@
+{
+	"lest": "2026-12-22",
+	"plasser": [
+		{
+			"id": "sjo-601",
+			"navn": "Osnes",
+			"adkomst": "",
+			"annet": "Friluftsområde på halvøya vest for Etne sentrum, med gode forhold for stangfiske. Grasslette og grillsted på sørsiden.",
+			"lat": 59.64919,
+			"lng": 5.900684,
+			"kilde": "Friluftsrådet Vest",
+			"lenke": "https://www.frivest.no/lokalt/etne/osnes",
+			"regel": "Halvøya ligger mellom munningsfredningssonene for Etneelva og Vågen. I sonene er stangfiske etter saltvannsfisk fra land tillatt hele året, men laks og sjøørret bare når elva er åpen for arten."
+		}
+	]
+}

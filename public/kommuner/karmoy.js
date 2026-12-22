@@ -201,6 +201,8 @@ export const TEKST = {
 	andreVann: "Gule/grå vann er ikke med i fiskekartet. Fiskeretten tilhører grunneier – spør om lov før du fisker.",
 	/** Eksempelteksten i skjemaet «Merk som sone». */
 	merkSoneEksempel: "f.eks. Avklart med Vest-Karmøy grunneierlag, mai 2026",
+	/** «Regler & kort» og infoboksen for en sjøfiskeplass: reglene for fiske i sjøen her, hver med kilde. `null` når kommunen ikke har egne sjøregler i appen. */
+	sjøregler: null,
 };
 
 // ---------- Det som ikke står her ----------

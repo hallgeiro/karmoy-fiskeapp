@@ -1,4 +1,6 @@
-// Sjøfiske fra land: de 96 sjøfiskeplassene i kommunens «Tur- og fiskekart for Karmøy kommune».
+// Sjøfiske fra land. Karmøy: de 96 sjøfiskeplassene i kommunens «Tur- og fiskekart for Karmøy kommune».
+// De andre kommunene har ikke noe sjøfiskekart; plassene der er satt sammen for hånd fra kilder som sier at
+// det fiskes på stedet, og hver plass har `kilde` og `lenke` (og `regel` når den ligger i en fredningssone).
 // Et tilleggsvalg i Tegnforklaringen; ferskvann er hovedvisningen (eieren 2026-12-18: «Det er
 // ferskvann som er hovedfokus, men sjøfiske kan være et tilleggsvalg»). Plassene lages av
 // scripts/hent-sjofiske.py (public/data/sjofiske.json); teksten er kommunens, posisjonen er lest
@@ -7,7 +9,7 @@
 import { artSvg } from "./arter.js";
 import { MELDT_KILDE, meldteArter, meldtMerke, sammeArt } from "./deling.js";
 import { esc } from "./felles.js";
-import { DATA_MAPPE, KILDER, SJØFISKE } from "./kommune.js";
+import { DATA_MAPPE, KILDER, SJØFISKE, TEKST } from "./kommune.js";
 
 // ---------- Kilder ----------
 export const SJØ_KILDER = {
@@ -59,6 +61,10 @@ export function lastSjøplasser() {
 // ---------- Tekst ----------
 /** Reglene for fiske i sjøen fra land, til infoboksen og «Regler & kort». */
 export function sjøReglerHtml() {
+	if (TEKST.sjøregler)
+		return `<p><strong>Gratis fra land og båt</strong> med stang eller håndsnøre i sjøen. Ikke fiskekort.</p>
+		${TEKST.sjøregler.map((r) => `<p>${esc(r.tekst)} <a href="${esc(r.kildeLenke)}" target="_blank" rel="noopener">Kilde: ${esc(r.kildeNavn)}</a></p>`).join("")}
+		${minstemålHtml()}`;
 	return `<p><strong>Gratis fra land og båt</strong> med stang eller håndsnøre i sjøen. Ikke fiskekort.</p>
 		<p><strong>Laks, sjøørret og sjørøye:</strong> fisk minst 100 m fra grensa mellom elv og sjø, og fra båt
 		bare med stang eller håndsnøre. <a href="${SJØ_KILDER.kommunen}" target="_blank" rel="noopener">Kilde: Karmøy kommune</a></p>
@@ -115,7 +121,7 @@ export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
 	if (!kjente.length && !dine.length) return "";
 	const tittel = kommunens.length ? "Fisk som nevnes her" : fellesMeldte.length ? "Fisk som er fått her" : "Fisk du har fått her";
 	const kilde = [
-		kommunens.length ? "Fra kommunens tekst om plassen." : "",
+		kommunens.length ? (p.kilde ? "Fra det kilden sier om plassen." : "Fra kommunens tekst om plassen.") : "",
 		fellesMeldte.length ? MELDT_KILDE : "",
 		dine.length ? "«Din fangst» er fra loggen din." : "",
 	].filter(Boolean).join(" ");
@@ -135,13 +141,18 @@ export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
  * under fiskene («Gode tider i dag»).
  */
 export function sjøInfoHtml(p, { etterArter = "" } = {}) {
-	return `<div class="badge badge-sjo">≈ Sjøfiskeplass nr. ${esc(p.nr)} i kommunens tur- og fiskekart</div>
+	const merke = p.kilde ? `≈ Sjøfiskeplass · ${esc(p.kilde)}` : `≈ Sjøfiskeplass nr. ${esc(p.nr)} i kommunens tur- og fiskekart`;
+	const forbehold = p.kilde
+		? `Appens sammendrag av <a href="${esc(p.lenke)}" target="_blank" rel="noopener">${esc(p.kilde)}</a> – kan være utdatert. Posisjonen er fra Kartverkets stedsnavn eller kildens kart og kan ligge et stykke fra der du fisker.`
+		: "Tekst fra kommunens kart – kan være utdatert. Plassen er lest av kommunens kart og rettet mot Kartverkets kystlinje; den kan ligge noen titalls meter feil.";
+	return `<div class="badge badge-sjo">${merke}</div>
 		<div data-sjo-arter>${sjøArterHtml(p)}</div>
 		${etterArter}
 		${p.annet ? `<p class="sjo-annet">${esc(p.annet)}</p>` : ""}
+		${p.regel ? `<p class="sjo-sone"><strong>Fredning:</strong> ${esc(p.regel)}</p>` : ""}
 		<dl>
 			${p.adkomst ? `<dt>Parkering og adkomst</dt><dd>${esc(p.adkomst)}</dd>` : ""}
 		</dl>
-		<p class="muted">Tekst fra kommunens kart – kan være utdatert. Plassen er lest av kommunens kart og rettet mot Kartverkets kystlinje; den kan ligge noen titalls meter feil.</p>
+		<p class="muted">${forbehold}</p>
 		<section class="sjo-regler" aria-label="Regler for fiske i sjøen"><h3>Fiske i sjøen</h3>${sjøReglerHtml()}</section>`;
 }

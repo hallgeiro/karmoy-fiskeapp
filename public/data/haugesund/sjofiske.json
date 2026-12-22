@@ -1,0 +1,36 @@
+{
+	"lest": "2026-12-22",
+	"plasser": [
+		{
+			"id": "sjo-101",
+			"navn": "Kvalsvik",
+			"adkomst": "Ta av fra fv. 47 ved Haraldstøtta og følg Kvalsvikvegen til badeplassen (Friluftsrådet Vest). Kyststien går videre til Kvalen lykt.",
+			"annet": "Brosjyren anbefaler området ved Kvalsvik særskilt. Den nevner ikke arter.",
+			"lat": 59.43442,
+			"lng": 5.24059,
+			"kilde": "Brosjyren Fritidsfiske (2013), gjengitt i Haugesunds Avis",
+			"lenke": "https://www.h-avis.no/fiske/friluftsliv/hobby/ellen-marie-nektet-a-la-drommelaksen-slippe-unna-og-kastet-seg-oppa-den-her-er-hennes-beste-fisketips/s/5-62-433935",
+			"regel": "Kvaleelva renner ut her. Fredningssone 15. april–15. oktober: de første 100 m fra elvemunningen er bare stangfiske fra land tillatt, og bare når elva er åpen for fiske. Sonen er et 200 m bredt belte langs land, 500 m nord og sør for munningen."
+		},
+		{
+			"id": "sjo-102",
+			"navn": "Førlandsvågen",
+			"adkomst": "",
+			"annet": "Brosjyren anbefaler området ved Førlandsvågen særskilt. Den nevner ikke arter.",
+			"lat": 59.46842,
+			"lng": 5.24002,
+			"kilde": "Brosjyren Fritidsfiske (2013), gjengitt i Haugesunds Avis",
+			"lenke": "https://www.h-avis.no/fiske/friluftsliv/hobby/ellen-marie-nektet-a-la-drommelaksen-slippe-unna-og-kastet-seg-oppa-den-her-er-hennes-beste-fisketips/s/5-62-433935"
+		},
+		{
+			"id": "sjo-103",
+			"navn": "Bleivika",
+			"adkomst": "",
+			"annet": "Brosjyren anbefaler området ved Bleivik særskilt. Den nevner ikke arter.",
+			"lat": 59.47611,
+			"lng": 5.22998,
+			"kilde": "Brosjyren Fritidsfiske (2013), gjengitt i Haugesunds Avis",
+			"lenke": "https://www.h-avis.no/fiske/friluftsliv/hobby/ellen-marie-nektet-a-la-drommelaksen-slippe-unna-og-kastet-seg-oppa-den-her-er-hennes-beste-fisketips/s/5-62-433935"
+		}
+	]
+}
