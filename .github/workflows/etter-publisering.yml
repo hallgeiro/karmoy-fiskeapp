@@ -4,6 +4,8 @@
 # godkjenningssiden, en adresse som ikke finnes, serveren (/api/turer, /api/arter) og et kartbilde.
 # Resultatet vises som sjekken «Publisert og svarer» på commiten i main. Rød = appen på nettet er
 # ikke som ventet (ikke publisert innen ti minutter, eller noe svarer feil). Jobben leser bare.
+# Cloudflare legger versjonen ut litt etter litt, så en spørring som feiler, prøves på nytt i inntil
+# to minutter før sjekken blir rød.
 #
 # På en pull request kjøres bare spørringene (uten å vente på versjonen), og bare når skriptet eller
 # denne fila er endret: da prøves sjekken selv før den slås sammen.

@@ -35,9 +35,6 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       i tråden), og om teksten deres kan brukes. 16 områder uten veibeskrivelse (mest holmer) vises
       ikke: de står i `utenPosisjon` i `friluft.json`. Karmøy (8 områder hos Friluftsrådet) og Utsira
       (ingen) har ikke laget. Områdene er ikke med i søket og ikke i 3D. Ikke prøvd på telefon.
-- [ ] **«Publisert og svarer» kan spørre for tidlig:** etter PR 168 var `versjon.json` ny mens
-      forsiden og `/kommuner.js` fortsatt var gamle i noen sekunder, så sjekken ble rød og grønn ved
-      ny kjøring. Kan løses ved at `sjekk-publisert.mjs` prøver en gang til etter en kort pause.
 - [ ] **«Finn kommunen der jeg er»** (v1.0.557) og **søket i alle kommunene** (v1.0.578) er ikke
       prøvd på en ekte telefon. Søket dekker vann og topper, ikke turer og sjøfiskeplasser.
 - [ ] **Etne: hvilke vann hører til Sørfjellet og Midtre Etnefjell?** Kildene (v1.0.593) sier at
