@@ -4,9 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.665):
+- **2026.12.22** (v1.0.675):
   **Fisk og kart har byttet plass.** I knapperaden oppe til høyre i kartet står knappen for kart og
   flyfoto nå over fiskeknappen. Rekkefølgen er: min posisjon, kart eller flyfoto, fiske og turer.
+
 - **2026.12.22** (v1.0.671):
   **Turene fra Vindafjord kommune er med i turlista.** Velg Vindafjord og trykk på turknappen: under
   «Turer fra Vindafjord kommune» står bygdene slik kommunen deler dem inn (Ølen, Ølensvåg, Bjoa,

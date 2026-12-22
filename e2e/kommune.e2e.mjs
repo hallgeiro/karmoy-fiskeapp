@@ -245,7 +245,7 @@ test("Vindafjord viser fritt fiske og fiskekort hos grunneier slik kommunens sid
 	await expect(page.locator("#sheet-content .alert-usikkert")).toContainText("fra én grunneiers eiendom");
 	// Tegnforklaringen og «Regler & kort» forklarer de blå vannene
 	await expect(page.locator("#regler-content")).toContainText("Blå vann er frie å fiske i ifølge kommunen.");
-	// På mobil ligger infoboksen over fiskeknappen (tredje i knapperaden fra v1.0.665): lukk den først
+	// På mobil ligger infoboksen over fiskeknappen (tredje i knapperaden fra v1.0.675): lukk den først
 	await page.click("#sheet [data-lukk]");
 	await page.locator("#fiske-knapp").click();
 	await expect(page.locator("#legend-list")).toContainText("Fritt fiske");
