@@ -4,6 +4,30 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.561):
+  **Haugesund, Sveio og Utsira** kan nå velges i kommunevalget.
+
+  **Haugesund** (50 vann): Haugesundskortet er et gratis fiskekort fra Haugesund og Omegn Jeger- og
+  Fiskerforening for Eivindsvatnet, Gåsavatnet, Toskatjørn og Løkavatnet, og bestilles på Inatur.
+  Stakkastadvatnet og Krokavatnet (drikkevann), Tornesvatnet (vasspest) og de fire vannene i
+  Kvalavassdraget er røde: der er det ikke lov å fiske. Vigdarvatnet har fiskekort fra Vigdar
+  Grunneigarlag. Vann foreningen kaller private, og vann ingen kilde nevner, står som «kontakt
+  grunneier».
+
+  **Sveio** (200 vann): de 16 fiskeplassene i Vigdar Grunneigarlags oversikt over Vigdarvassdraget
+  er grønne, med lenke til fiskekortet på Inatur og prisene som sto der 22.12.2026. Fisk over 500 g
+  skal settes tilbake. Medlemmer av Sveio Jakt, Fiske og Naturvern Forening fisker gratis i
+  Vigdarvatnet. De andre vannene står som «kontakt grunneier».
+
+  **Utsira** (2 vann): appen har ikke funnet noen kilde for ferskvannsfiske på øya, så de to vannene
+  Kartverket har navn på, står uten opplysninger om fiskerett. Turene og toppene er med.
+
+  Alle tre har merkede turer fra Kartverkets turrutebase og topper fra Kartverket. Ingen av dem har
+  sjøfiskeplasser eller turforslag ennå. Kommunenes egne nettsider kunne ikke leses da dette ble
+  laget, så ingenting bygger på dem. Navn og telefonnummer til privatpersoner vises ikke.
+
+  De største vannene (Kartverkets type «innsjø», som Vigdarvatnet) manglet i importen og er nå med.
+
 - **2026.12.22** (v1.0.557):
   Kommunevalget har fått knappen **«Finn kommunen der jeg er»**. Den bruker posisjonen din til å
   finne kommunen du står i, og merker den i lista. Appen bytter ikke selv; du trykker på kommunen.
