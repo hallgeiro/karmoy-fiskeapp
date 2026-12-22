@@ -1,4 +1,5 @@
-// Tegnforklaringen: radene for vannstatus (filtre), tilleggene sjøfiske og topper, turlista, artsmenyen og
+// Fiskepanelet (fiskeikonet oppe til høyre): valgene ferskvannsfiske (med radene for vannstatus under) og
+// sjøfiske, artsmenyen og
 // teksten «Viser X av Y vann». Flyttet fra app.js (plans/rydding.md, steg 4); app.js holder filtrene
 // og tegner kartet, her lages HTML-en og valgene lagres.
 
@@ -32,7 +33,7 @@ export function lagreSett(nøkkel, sett) {
 	}
 }
 
-/** Én rad som slår et tillegg av og på (sjøfiske, topper); ikke gjennomstreket når den er av. */
+/** Én rad som slår et valg av og på (ferskvannsfiske, sjøfiske, topper); ikke gjennomstreket når den er av. */
 function tilleggRad(klasse, data, på, pin, navn, info) {
 	return `<li class="${klasse}"><button type="button" ${data} aria-pressed="${på}">
 		<span class="pin ${pin}"></span>
@@ -41,27 +42,31 @@ function tilleggRad(klasse, data, på, pin, navn, info) {
 }
 
 /**
- * Lista i tegnforklaringen: statusradene med antall vann (`antall` per rad-id), hjelpeteksten og
- * tilleggene. `skjulte` er radene som er skjult i kartet.
+ * Lista i fiskepanelet: valget «Ferskvannsfiske» med statusradene under (antall vann per rad-id i
+ * `antall`; `skjulte` er radene som er skjult i kartet) og valget «Sjøfiske fra land».
+ * Statusradene vises bare når ferskvannsfiske er på (eieren 2026-12-21: «fiskekorten kan være valg
+ * under ferskvannsfiske»).
  */
-export function tegnforklaringHtml({ rader, antall, skjulte, visSjø, antallSjø, visTopper = false, antallTopper = 0 }) {
+export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, antallFersk = 0, visSjø, antallSjø }) {
 	const status = rader
 		.map(
-			(r) => `<li><button type="button" data-filter="${r.id}" aria-pressed="${!skjulte.has(r.id)}">
+			(r) => `<li class="legend-under"><button type="button" data-filter="${r.id}" aria-pressed="${!skjulte.has(r.id)}">
 					<span class="pin ${r.pin}">${r.tekst}</span>
 					<span>${r.navn}<small>${r.info} (${antall[r.id] ?? 0})</small></span>
 					<span class="filter-tegn" aria-hidden="true"></span></button></li>`,
 		)
 		.join("");
-	// Sjøfiske og topper er tillegg (av som standard), ikke filtre på vannene
+	const under = visFersk ? status + `<li class="legend-hint legend-under">Trykk på en rad for å skjule eller vise den på kartet.</li>` : "";
 	return (
-		status +
-		`<li class="legend-hint">Trykk på en rad for å skjule eller vise den på kartet.</li>` +
-		tilleggRad("legend-sjo", "data-sjo", visSjø, "pin-sjo", "Sjøfiske fra land", `Tillegg: kommunens sjøfiskeplasser${antallSjø ? ` (${antallSjø})` : ""}`) +
-		// Turer er ikke et lag i kartet: du velger én i turlista (eieren 2026-12-21)
-		`<li class="legend-tur"><button type="button" data-vis-turliste><span class="pin pin-tur"></span><span>Turer<small>Velg en tur i lista, eller lag din egen</small></span></button></li>` +
-		tilleggRad("legend-topp", "data-topp", visTopper, "pin-topp", "Topper og topptelling", `Tillegg: navngitte topper fra Kartverket${antallTopper ? ` (${antallTopper})` : ""}, merk dem du har vært på`)
+		tilleggRad("legend-fersk", "data-fersk", visFersk, "pin-fersk", "Ferskvannsfiske", `Vann og tjern${antallFersk ? ` (${antallFersk})` : ""}`) +
+		under +
+		tilleggRad("legend-sjo", "data-sjo", visSjø, "pin-sjo", "Sjøfiske fra land", `Kommunens sjøfiskeplasser${antallSjø ? ` (${antallSjø})` : ""}`)
 	);
+}
+
+/** Raden øverst i turlista (turikonet) som slår toppene av og på i kartet. */
+export function toppValgHtml(visTopper, antallTopper = 0) {
+	return tilleggRad("legend-topp", "data-topp", visTopper, "pin-topp", "Topper og topptelling", `Navngitte topper fra Kartverket${antallTopper ? ` (${antallTopper})` : ""}, merk dem du har vært på`);
 }
 
 /** Artene i vannene med antall vann, flest først. Vann uten kjente arter har ingen art å velge. */
@@ -78,29 +83,47 @@ function artKnapp([a, n], valgte) {
 }
 
 /**
- * Artsmenyen: én knapp per art med tegning og antall vann. Med `sjøArter` (når «Sjøfiske fra land»
- * er på) kommer fisken kommunens tekst nevner ved sjøplassene etter ferskvannsartene, under egne
- * overskrifter, med antall plasser.
+ * Artsmenyen: én knapp per art med tegning og antall steder. `arter` er ferskvannsartene (tom når
+ * «Ferskvannsfiske» er av) og `sjøArter` fisken kommunens tekst nevner ved sjøplassene (tom når
+ * «Sjøfiske fra land» er av). Er begge valgene på, står gruppene under hver sin overskrift.
  */
 export function artListeHtml(arter, valgte, sjøArter = []) {
 	const fersk = arter.map((art) => artKnapp(art, valgte)).join("");
+	const sjø = sjøArter.map((art) => artKnapp(art, valgte)).join("");
+	if (!arter.length && !sjøArter.length) return `<p class="muted">Slå på «Ferskvannsfiske» eller «Sjøfiske fra land» for å velge arter.</p>`;
 	if (!sjøArter.length) return fersk;
+	const sjøGruppe = `<h3 class="art-gruppe">Sjøfiske fra land <small>(antall plasser)</small></h3>${sjø}`;
+	if (!arter.length) return sjøGruppe;
 	return `<h3 class="art-gruppe">Ferskvann <small>(antall vann)</small></h3>${fersk}
-		<h3 class="art-gruppe">Sjøfiske fra land <small>(antall plasser)</small></h3>${sjøArter.map((art) => artKnapp(art, valgte)).join("")}`;
+		${sjøGruppe}`;
 }
 
-/** Teksten på artsmenyen: «Alle», én eller to arter, eller «3 valgt». */
+/**
+ * Tittelen på artsmenyen etter hva som er valgt (eieren 2026-12-21): «Arter sjø», «Arter ferskvann»
+ * eller «Alle arter» når begge er på.
+ */
+export function artMenyTittel(visFersk, visSjø) {
+	if (visFersk && visSjø) return "Alle arter";
+	if (visSjø) return "Arter sjø";
+	return visFersk ? "Arter ferskvann" : "Arter";
+}
+
+/** Artene som er valgt, etter tittelen på artsmenyen: tomt (ingen valgt), én eller to arter, eller «3 valgt». */
 export function artSammendrag(valgte) {
-	if (!valgte.size) return "Alle";
+	if (!valgte.size) return "";
 	return valgte.size <= 2 ? [...valgte].join(", ") : `${valgte.size} valgt`;
 }
 
 /**
  * «Viser X av Y vann» med «Vis alle» når et filter er på. Med `sjø` ({ synlige, totalt }) og artsfilter
- * står også sjøplassene der (artsfilteret gjelder dem; statusradene gjelder bare vannene).
+ * står også sjøplassene der (artsfilteret gjelder dem; statusradene gjelder bare vannene). Med
+ * `visFersk` usann (ferskvannsfiske er av) nevnes bare sjøplassene.
  */
-export function filterStatusHtml(synlige, totalt, medArter, sjø = null) {
+export function filterStatusHtml(synlige, totalt, medArter, sjø = null, visFersk = true) {
 	const vann = `${synlige} av ${totalt} vann`;
-	const tekst = medArter && sjø ? `${vann} og ${sjø.synlige} av ${sjø.totalt} sjøplasser (steder uten kjente arter skjules)` : `${vann}${medArter ? " (vann uten kjente arter skjules)" : ""}`;
+	const plasser = sjø ? `${sjø.synlige} av ${sjø.totalt} sjøplasser` : "";
+	let tekst = `${vann}${medArter ? " (vann uten kjente arter skjules)" : ""}`;
+	if (!visFersk) tekst = `${plasser} (steder uten kjente arter skjules)`;
+	else if (medArter && sjø) tekst = `${vann} og ${plasser} (steder uten kjente arter skjules)`;
 	return `Viser ${tekst}. <button type="button" class="lenke-knapp" data-filter-alle>Vis alle</button>`;
 }

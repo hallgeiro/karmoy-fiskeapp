@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MINSTEMÅL_CM, SJØ_ARTER, sjøArterHtml, underMinstemål } from "../public/sjofiske.js";
+import { MINSTEMÅL_CM, sjøArterHtml, underMinstemål } from "../public/sjofiske.js";
+import { SJØ_ARTER } from "../public/lister.js";
 
 describe("sjøfiske", () => {
 	it("foreslår de 10 vanligste sjøartene", () => {
@@ -32,15 +33,5 @@ describe("sjøArterHtml med arter fra brukerne", () => {
 	});
 	it("tar ikke med en meldt art som kommunen alt nevner", () => {
 		expect(sjøArterHtml(plass, [], [{ art: "Lyr", antall: 1, sist: "2026-12-20" }])).not.toContain("Meldt av brukere");
-	});
-});
-
-describe("artene som kan deles", () => {
-	it("serveren godtar de samme artene som loggskjemaet tilbyr", async () => {
-		const { readFileSync } = await import("node:fs");
-		const { LOVLIGE_ARTER } = await import("../worker/index.js");
-		const logg = readFileSync(new URL("../public/logg.js", import.meta.url), "utf8");
-		const ferskvann = JSON.parse(logg.match(/const ARTER = (\[[^\]]*\]);/)[1]);
-		expect([...new Set([...ferskvann, ...SJØ_ARTER])].sort()).toEqual([...LOVLIGE_ARTER].sort());
 	});
 });

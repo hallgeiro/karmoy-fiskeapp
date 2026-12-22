@@ -11,8 +11,16 @@ const TERRARIUM_FORSKYVNING = 32768;
 /** Et punkt under denne høyden (meter) som også ligger så mye under naboene, regnes som feil. */
 const FEIL_UNDER_M = -50;
 const FEIL_SPRANG_M = 50;
-/** Så mange ferdige fliser huskes (terrenget og skyggeleggingen ber om de samme flisene). */
-const HUSK_FLISER = 64;
+/**
+ * Så mange ferdige fliser huskes (terrenget og skyggeleggingen ber om de samme flisene, og «Fly veien»
+ * henter høydene foran kameraet, se flislast.js).
+ */
+const HUSK_FLISER = 400;
+/**
+ * Svarer ikke kilden innen dette, gis flisa opp. En forespørsel som blir hengende, holdt ellers
+ * plassen sin i køen til «Fly veien» for alltid, og kartet ventet på det samme svaret.
+ */
+export const FLIS_TIDSFRIST_MS = 15000;
 
 // ---------- Terrarium-format ----------
 /** Høydene (meter) i en Terrarium-flis gitt som RGBA-piksler. */
@@ -106,7 +114,7 @@ export function lagTerrengFlis(urlMal, z, x, y) {
 }
 
 async function rettFlis(url) {
-	const svar = await fetch(url);
+	const svar = await fetch(url, { signal: AbortSignal.timeout(FLIS_TIDSFRIST_MS) });
 	if (!svar.ok) throw new Error(`Høydeflis ${svar.status}`);
 	const data = await svar.arrayBuffer();
 	// Uten fargetilpasning og forhåndsmultiplisering: pikslene er tall, ikke farger

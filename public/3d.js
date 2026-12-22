@@ -2,134 +2,38 @@
 // Egen side (/3d.html?vann=<id>) som ikke påvirker appen. Krever nett: flisene fra Esri og AWS
 // lagres ikke for bruk uten nett (Esris vilkår), og service workeren rører dem ikke.
 // Plan og valg: plans/3d-visning.md.
-import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
-import { lokalDagStart, lokalDato, solHendelser, solPosisjon } from "/astro.js";
+// Sida er delt i flere filer: 3d-felles.js (tilstand og konstanter), 3d-himmel.js (sol og vær),
+// 3d-fliser.js (kartbildene), 3d-ringer.js, 3d-fly.js (veien og kameraet) og 3d-turer.js.
+import { $, fargeFor, kantFor, prikkStil, FART, FLY_TIL_MS, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, MELDING_MS, NABO_MAKS, NABO_MIN_ZOOM, NABO_RADIUS_M, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, PANEL_SAMMEN_NØKKEL, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
+import { hentFlyfoto, hentNattlys, hentTerreng } from "/3d-fliser.js";
+import { flyr, flyrVeien, lesFart, RUTE_FARGE_3D, RUTE_KANT_3D_OPASITET, ruteFraAdressen, startFly, startTid, startVeiFly, stoppFly, stoppTid, stoppVeiFly, tidRaf, vei, veiFra, velgFart, visVeien, visVeiValg } from "/3d-fly.js";
+import { hentVær, oppdaterSol, REGN_LAG, settNå, snuVindpil } from "/3d-himmel.js";
+import { værTekst } from "/3d-lys.js";
+import { ringerFor, ringerFor3d, visRinger3d } from "/3d-ringer.js";
+import { visForslag3d, visGåtur3d, visTopper3d, visTurer3d } from "/3d-turer.js";
+import { lastVann, statusTekst, vannSomGeojson } from "/3d-vann.js";
+import { klar, query } from "/db.js";
 import { tell } from "/deling.js";
-import { REGN_MIN_MM, gråere, klokke, lysFor, nattlysStyrke, regnFlis, skyggeStyrke, solTekst, værIkon, værTekst } from "/3d-lys.js";
-import { KARMØY_OMRÅDE, STATUS, esc, målAv, visDato } from "/felles.js";
-import { ESRI_FLYFOTO_URL } from "/nokler.js";
-import {
-	RUTE_KANT, avstandM, heleLinja, hovedKurs, jevnePunkter, mykKurs, lesStartsted, retning, ruteOverskrift, ruteSomGeojson, ruteTekst,
-} from "/rute.js";
-import { lagVeivalg } from "/veivalg.js";
-import { gåturFraAdresse, gåturTekst, lagGåtur } from "/gatur.js";
-import { lagNattlysFlis } from "/nattlys.js";
+import { kobleFeilfanger } from "/feilfanger.js";
+import { esc, KARMØY_OMRÅDE, målAv, visDato } from "/felles.js";
+import { gåturFraAdresse } from "/gatur.js";
+import { APP_NAVN } from "/kommune.js";
+import { avstandM, RUTE_KANT } from "/rute.js";
+import { hindreSidezoom } from "/sidezoom.js";
 import { lastSjøplasser } from "/sjofiske.js";
-import { TUR_FARGE, TUR_KANT, forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteLinje, ruteNr, turNavn, turSomGeojson } from "/turer.js";
-import { TOPP_BESØKT_FARGE, TOPP_FARGE, TOPP_MIN_ZOOM, lastTopper, toppTekst, topperSomGeojson, visTopperValgt } from "/topper.js";
-import { lagTerrengFlis } from "/terreng.js";
-import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
-import { finnGlitter, GLITTER_HTML, GLITTER_MIN_SOLHØYDE, GLITTER_TID_MAKS, GLITTER_TID_MIN, GLITTER_VENT_MAKS, glitterSkala, måkePause, slippMåke } from "/sjopynt.js";
-import { KARTVERKET_TOPO_URL } from "/vannkart.js";
-import { ferskVarsel, værVed } from "/varsel.js";
+import { glitterSkala } from "/sjopynt.js";
+import { TOPP_BESØKT_FARGE, TOPP_FARGE, TOPP_MIN_ZOOM, toppTekst } from "/topper.js";
+import { TUR_FARGE, TUR_KANT } from "/turer.js";
+import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 
-const $ = (sel) => document.querySelector(sel);
+hindreSidezoom();
+kobleFeilfanger({ vis: visMelding, tell });
 
-// ---------- Konstanter ----------
-const TIDSSONE = "Europe/Oslo";
-const MIN_MS = 60000;
-const MINUTTER_PER_DØGN = 1440;
-const TERRENG_URL = "/fliser/terreng/{z}/{x}/{y}.png"; // AWS Terrain Tiles via Workeren (worker/fliser.js)
-const TERRENG_MAKS_ZOOM = 15;
-/**
- * Karmøy er flatt; høydene forsterkes litt så terrenget synes. 2 → 1,8 (eieren 2026-12-17, «10 % mindre»),
- * så 1,2 etter sammenligning av ×1,8, ×1,4 og ×1,0 (eieren 2026-12-18: «Bruk 1.2x på høyden»).
- */
-const TERRENG_FORSTERKNING = 1.2;
-// Nattlys fra NASA GIBS: VIIRS Night Lights 2016 (hvite lys med gjennomsiktighet, maks zoom 8, ca. 600 m).
-const NATTLYS_URL = "/fliser/nattlys/{z}/{x}/{y}.png"; // NASA GIBS via Workeren (worker/fliser.js)
-const NATTLYS_PROTOKOLL = "nattlys";
-/** Høydeflisene går via terreng.js, som retter feilpunkter (dype groper i sjøen). */
-const TERRENG_PROTOKOLL = "terreng";
-/**
- * Lysprikkene lages ned til zoom 16, så de er skarpe også nært (husene ligger fortsatt på et
- * rutenett med ca. 40 m mellom mulige hus); dypere zoom forstørrer dem.
- */
-const NATTLYS_MAKS_ZOOM = 16;
-const KARMØY_SENTRUM = [5.25, 59.28];
-const NABO_RADIUS_M = 4000;
-const NABO_MAKS = 8;
-const NABO_MIN_ZOOM = 13;
-/** Et trykk så nær en vann-sirkel (piksler) regnes som treff; sirklene er små på skrå. */
-const TREFF_PX = 20;
-const OVERSIKT = { zoom: 10.4, pitch: 45, bearing: 0 };
-/** Start-kamera: 72° viser himmel og horisont. «Fly rundt» senker vinkelen, se FLY_PITCH. */
-const NÆRBILDE = { zoom: 14.6, pitch: 72, bearing: 20 };
-const FLY_TIL_MS = 2500;
-/**
- * Fart for «Fly rundt» (sekunder per runde) og «Spill av dagen» (sekunder per døgn). Valget huskes.
- * Sakte er standard: da rekker kartbildene å laste, og telefonen hakker mindre.
- */
-const FART = {
-	sakte: { rundeSek: 180, døgnSek: 90, veiMps: 120 },
-	normal: { rundeSek: 90, døgnSek: 40, veiMps: 250 },
-	rask: { rundeSek: 45, døgnSek: 20, veiMps: 500 },
-};
-const FART_STANDARD = "sakte";
-const FART_NØKKEL = "3d-fart";
-const PANEL_SAMMEN_NØKKEL = "3d-panel-sammen";
-/**
- * Endringer i lagene på terrenget (skygger, nattlys) tegner hele terrenget på nytt, og det ga hakk
- * når dagen ble spilt av. Lysstyrke og fargetone ligger derfor i et fargelag over kartet (CSS,
- * nesten gratis), og terrenglagene endres bare i steg. Stegene er grovere under avspilling.
- */
-const SKYGGE_RETNING_STEG = { avspilling: 15, ellers: 1 };
-const SKYGGE_STYRKE_STEG = 0.05;
-/** Under avspilling endres terrenglagene høyst så ofte. */
-const TERRENG_MIN_INTERVALL_MS = 2000;
-const NATTLYS_STEG = 0.1;
-const LYSSTYRKE_STEG = 0.05;
-/**
- * Hvor mye av natt-fargetonen som legges over hele kartet (også over nattlyset). Resten av mørket
- * ligger i flyfotoets lysstyrke under nattlyset, så lysene ikke dempes (eieren 2026-12-17: «enda
- * skarpere»). Før lå alt mørket over kartet og tok to tredjedeler av lysene.
- */
-const TONE_OVER_LYS = 0.5;
-
-// ---------- Vær (Open-Meteo, samme varsel som Fisketider) ----------
-// Varselet gjelder Karmøy som helhet og timen nærmest klokkeslettet i panelet (eieren 2026-12-17:
-// «været i 3D»: skyer, mørkere ved regn og en pil for vindretning).
-/** Ved helt overskyet blandes himmelen så mye mot grått, og skyggene dempes så mye. */
-const SKY_GRÅ = 0.75;
-const SKY_SKYGGE_DEMP = 0.7;
-/** Helt overskyet gjør bakken så mye mørkere. */
-const SKY_MØRKE = 0.1;
-/** Fullt regnbilde ved så mye nedbør (mm i timen); regn regnes fra REGN_MIN_MM (3d-lys.js). */
-const REGN_FULL_MM = 3;
-/** Kraftig regn gjør bakken så mye mørkere. */
-const REGN_MØRKE = 0.25;
-/**
- * Regnlagene fra nær til fjern: flisstørrelse (px, ulike tall så mønstrene ikke går i takt), dråper
- * per flis ved kraftig regn, lengde og bredde (px), gjennomsiktighet og tid for ett fall (s).
- * Nære dråper er lengre, sterkere og raskere (eieren 2026-12-17: «for jevnt og uniformt»).
- */
-const REGN_LAG = [
-	{ str: 223, antall: 8, lengde: [18, 34], bredde: [1, 1.6], alfa: [0.3, 0.65], fall: 0.34 },
-	{ str: 167, antall: 14, lengde: [10, 20], bredde: [0.8, 1.2], alfa: [0.25, 0.5], fall: 0.52 },
-	{ str: 109, antall: 18, lengde: [5, 11], bredde: [0.6, 0.9], alfa: [0.15, 0.35], fall: 0.78 },
-];
-/** Svakt regn har så stor andel av dråpene; resten kommer når det regner kraftigere. */
-const REGN_MIN_TETTHET = 0.35;
-/** Regnet heller høyst så mye (grader) i sterk vind, og så sterk vind (m/s) gir full helling. */
-const REGN_MAKS_SKRÅ = 35;
-const REGN_FULL_VIND_MS = 12;
-/** Regnstyrken rundes til så store steg før dråpene tegnes på nytt. */
-const REGN_STEG = 0.25;
-/** Gjennomsiktighet for regnlaget: svakt regn REGN_SVAKEST, kraftig 1, i steg på REGN_SYN_STEG. */
-const REGN_SVAKEST = 0.45;
-const REGN_SYN_STEG = 0.05;
-/**
- * Lengste tidssteg (ms) «Spill av dagen» tar i ett bilde. Når et bilde tar lang tid (nye kartbilder
- * lastes), går klokka heller litt saktere enn å hoppe fram.
- */
-const MAKS_STEG_MS = 40;
 /** Høyere oppløsning gir lite synlig forskjell, men flere piksler per bilde og mer hakking. */
 const MAKS_PIKSELTETTHET = 1.5;
 
-const cssFarge = (navn) => getComputedStyle(document.documentElement).getPropertyValue(navn).trim();
-const statusFarge = (status) => cssFarge((STATUS[status] ?? STATUS.ukjent_grunneier).cssVar);
-/** Farge for et vann eller en sjøfiskeplass (sjøplassene er mørkeblå, som i kartet). */
-const fargeFor = (v) => (v.sjø ? cssFarge("--sjo") : statusFarge(v.status));
+/** Så lenge venter 3D på databasen med vannene før kartet vises uten dem. */
+const DATABASE_TIDSFRIST_MS = 8000;
 
 const KILDE_FLYFOTO = 'Flyfoto: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Vantor, Earthstar Geographics, GIS User Community';
 const KILDE_NATTLYS =
@@ -139,228 +43,14 @@ const KILDE_TERRENG =
 	'<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen m.fl.</a>), ' +
 	'her <a href="https://www.kartverket.no/" target="_blank" rel="noopener">© Kartverket</a> 10 m terrengmodell (CC BY 4.0)';
 
-// ---------- Vann fra seed.sql ----------
-// Bare de første kolonnene trengs: id, navn, status, sone, lat, lng. seed.sql lages av
-// scripts/hent-vann.mjs med én INSERT per linje i fast kolonnerekkefølge.
-const INSERT_MØNSTER = /VALUES \('([^']+)', '((?:[^']|'')*)', '([a-z_]+)', (?:NULL|'(?:[^']|'')*'), (-?[\d.]+), (-?[\d.]+),/;
-
-/** Leser id, navn, status og punkt for alle vann fra INSERT-linjene i seed.sql. */
-function lesVann(sql) {
-	const vann = [];
-	for (const linje of sql.split("\n")) {
-		const m = INSERT_MØNSTER.exec(linje);
-		if (!m) continue;
-		vann.push({ id: m[1], navn: m[2].replaceAll("''", "'"), status: m[3], lat: Number(m[4]), lng: Number(m[5]) });
-	}
-	return vann;
-}
-
-const vannSomGeojson = (vann) => ({
-	type: "FeatureCollection",
-	features: vann.map((v) => ({
-		type: "Feature",
-		geometry: { type: "Point", coordinates: [v.lng, v.lat] },
-		properties: { id: v.id, navn: v.navn, farge: statusFarge(v.status) },
-	})),
-});
-
-
-
-
-
 // ---------- Tilstand ----------
-let kart;
-let alleVann = [];
-/** Sjøfiskeplassene (tillegg, se sjofiske.js): lastes når 3D åpnes for en sjøplass. */
-let sjøPlasser = [];
-let valgt = null;
-let markør = null;
 let naboMarkører = [];
-let dagStart; // Date: midnatt i dag, lokal tid
-let fart = FART_STANDARD;
-/** Satt når stilen er lastet. isStyleLoaded() kan ikke brukes: den er false så lenge fliser lastes. */
-let stilKlar = false;
-/** Værvarselet (varsel.js) og været ved klokkeslettet i panelet, eller null. */
-let varsel3d = null;
-let vær = null;
-const lysPunkt = () => (valgt ? [valgt.lat, valgt.lng] : [KARMØY_SENTRUM[1], KARMØY_SENTRUM[0]]);
-
-/** Viser en melding øverst; med `ms` forsvinner den av seg selv. */
-function visMelding(tekst, ms = 0) {
-	const el = $("#melding3d");
-	el.textContent = tekst;
-	el.hidden = !tekst;
-	clearTimeout(visMelding.t);
-	if (tekst && ms) visMelding.t = setTimeout(() => (el.hidden = true), ms);
-}
-
-// ---------- Sol, himmel og skygger ----------
-const tidFraGlider = () => new Date(dagStart.getTime() + Number($("#klokke").value) * MIN_MS);
-
-const avrund = (verdi, steg) => Math.round(verdi / steg) * steg;
-/** Sist satte verdier på terrenglagene, så de bare endres når de faktisk blir annerledes. */
-const terrengLys = { retning: null, styrke: null, nattlys: null, lysstyrke: null };
-let sistTerreng = 0;
-
-/** Setter en malingsegenskap bare når verdien er endret (hver endring tegner terrenget på nytt). */
-function settTerreng(nøkkel, lag, egenskap, verdi) {
-	if (terrengLys[nøkkel] === verdi) return;
-	terrengLys[nøkkel] = verdi;
-	kart.setPaintProperty(lag, egenskap, verdi);
-}
-
-
-/** Skydekke 0–1 og regn 0–1 ved været i panelet; 0 uten varsel. */
-function værStyrke() {
-	const sky = vær?.sky != null ? vær.sky / 100 : 0;
-	const mm = vær?.nedbør ?? 0;
-	const regn = mm >= REGN_MIN_MM ? Math.min(1, mm / REGN_FULL_MM) : 0;
-	return { sky, regn };
-}
-
-/** Henter værvarselet (lagret eller fra nettet) og viser været. Uten varsel vises ikke noe vær. */
-async function hentVær() {
-	varsel3d = await ferskVarsel();
-	oppdaterSol();
-}
-
-
-
-/** Vindpila peker dit vinden blåser, sett fra kameraets retning. */
-function snuVindpil() {
-	if (vær?.vindretning == null || !kart) return;
-	const retning = vær.vindretning + 180 - kart.getBearing();
-	$("#vaer3d .vind-pil").style.transform = `rotate(${retning}deg)`;
-	// Regnet heller dit vinden blåser, sett fra kameraet (bare sidelengs del av vinden)
-	const styrke = Math.min(1, (vær.vind ?? 0) / REGN_FULL_VIND_MS);
-	const skrå = REGN_MAKS_SKRÅ * styrke * Math.sin((retning * Math.PI) / 180);
-	// Hele grader, og bare når den endres: dette kjøres for hvert bilde mens kartet dreier
-	const skråEl = kart.getContainer().querySelector(".regn-skrå");
-	const transform = `skewX(${Math.round(skrå)}deg)`;
-	if (skråEl && skråEl.style.transform !== transform) skråEl.style.transform = transform;
-}
-
-
-
-/** Tegner regnlagene for en regnstyrke 0–1 (tettere dråper ved kraftig regn). */
-let regnTegnet = null;
-function tegnRegn(regnlag, regn) {
-	const steg = avrund(regn, REGN_STEG);
-	if (steg === regnTegnet) return;
-	regnTegnet = steg;
-	const tetthet = REGN_MIN_TETTHET + (1 - REGN_MIN_TETTHET) * steg;
-	regnlag.querySelectorAll(".regn-skrå > i").forEach((el, i) => {
-		const lag = REGN_LAG[i];
-		el.style.backgroundImage = regnFlis(lag, tetthet, i + 1);
-		el.style.setProperty("--h", `${lag.str}px`);
-		el.style.setProperty("--fart", `${lag.fall}s`);
-	});
-}
-
-/**
- * Viser regnet for en regnstyrke 0–1. Under «Spill av dagen» lages ikke lagene og mønstrene på nytt
- * når regnet starter, stopper eller skifter styrke: det tegner store flater på nytt og ga hakk på iPad.
- * Da endres bare gjennomsiktigheten, og mønsteret oppdateres når avspillingen stopper.
- */
-function visRegn(regnlag, regn, avspilling) {
-	const tørt = regn === 0;
-	regnlag.classList.toggle("opphold", tørt);
-	if (tørt) {
-		if (!avspilling) regnlag.hidden = true;
-		return;
-	}
-	regnlag.hidden = false;
-	const synlig = avrund(REGN_SVAKEST + (1 - REGN_SVAKEST) * regn, REGN_SYN_STEG).toFixed(2);
-	if (regnlag.style.opacity !== synlig) regnlag.style.opacity = synlig;
-	if (!avspilling || regnTegnet === null) tegnRegn(regnlag, regn);
-}
-
-function visVær(solHøyde, avspilling = false) {
-	const knapp = $("#vaer3d");
-	const { regn } = værStyrke();
-	const regnlag = kart?.getContainer().querySelector(".regn3d");
-	if (regnlag) visRegn(regnlag, regn, avspilling);
-	knapp.hidden = !vær;
-	if (!vær) return;
-	knapp.querySelector(".vaer-ikon").textContent = værIkon(vær, solHøyde);
-	knapp.querySelector(".vind-tall").textContent = vær.vind != null ? `${Math.round(vær.vind)} m/s` : "";
-	knapp.querySelector(".vind-pil").hidden = vær.vindretning == null;
-	knapp.setAttribute("aria-label", værTekst(vær));
-	snuVindpil();
-}
-
-/** Oppdaterer teksten om sola og himmel, lys og skygger i kartet (grovere steg under avspilling). */
-function oppdaterSol({ avspilling = false } = {}) {
-	const tid = tidFraGlider();
-	const [lat, lng] = lysPunkt();
-	const sol = solPosisjon(tid, lat, lng);
-	const lys = lysFor(sol.høyde);
-	// Solglitteret ved sjøplassene vises bare når sola er oppe (style.css)
-	kart?.getContainer().classList.toggle("sol-oppe", sol.høyde > GLITTER_MIN_SOLHØYDE);
-	vær = værVed(varsel3d, tid.getTime());
-	const { sky, regn } = værStyrke();
-	$("#klokke-tekst").textContent = klokke(tid);
-
-	const dag = solHendelser(dagStart, new Date(dagStart.getTime() + MINUTTER_PER_DØGN * MIN_MS), lat, lng);
-	const oppNed = dag.opp && dag.ned ? ` · opp ${klokke(dag.opp)} · ned ${klokke(dag.ned)}` : "";
-	$("#sol-tekst").textContent = solTekst(sol.høyde, sol.azimut) + oppNed;
-
-	if (!stilKlar) return;
-	visVær(sol.høyde, avspilling);
-	const himmel = gråere(lys.himmel, SKY_GRÅ * sky);
-	const horisont = gråere(lys.horisont, SKY_GRÅ * sky);
-	kart.setSky({
-		"sky-color": himmel,
-		"horizon-color": horisont,
-		"fog-color": horisont,
-		"sky-horizon-blend": 0.6,
-		"horizon-fog-blend": 0.7,
-		"fog-ground-blend": 0.85,
-	});
-	// Mørkere og fargetone: to lag i fargelaget over kartet (svart for mørke, så fargetonen)
-	const fargelag = kart.getContainer().querySelector(".tone3d");
-	// Mørket ligger i flyfotoet (under nattlyset, se settTerreng under); over kartet bare en svak tone
-	fargelag.style.setProperty("--mørke", "0");
-	fargelag.style.setProperty("--tone", lys.tone);
-	fargelag.style.setProperty("--tone-styrke", String(lys.toneStyrke * TONE_OVER_LYS));
-	if (avspilling && performance.now() - sistTerreng < TERRENG_MIN_INTERVALL_MS) return;
-	sistTerreng = performance.now();
-	// Skyggene følger sola: lav sol gir tydeligere skygger, og de forsvinner i skumringen.
-	const retningSteg = avspilling ? SKYGGE_RETNING_STEG.avspilling : SKYGGE_RETNING_STEG.ellers;
-	settTerreng("retning", "skygge", "hillshade-illumination-direction", avrund(sol.azimut, retningSteg) % 360);
-	settTerreng("styrke", "skygge", "hillshade-exaggeration", avrund(skyggeStyrke(sol.høyde) * (1 - SKY_SKYGGE_DEMP * sky), SKYGGE_STYRKE_STEG));
-	settTerreng("nattlys", "nattlys", "raster-opacity", avrund(nattlysStyrke(sol.høyde), NATTLYS_STEG));
-	// Mørkere bakke uten å dempe lysene: lysstyrken på flyfotoet, i steg (hver endring tegner terrenget)
-	const mørkBakke = lys.lysstyrke * (1 - lys.toneStyrke * (1 - TONE_OVER_LYS)) * (1 - SKY_MØRKE * sky) * (1 - REGN_MØRKE * regn);
-	settTerreng("lysstyrke", "flyfoto", "raster-brightness-max", avrund(mørkBakke, LYSSTYRKE_STEG));
-}
-
-
-
-/** Nattlys-flis fra nattlys.js: svak NASA-glød og simulerte lysprikker der det er bebygd. */
-async function hentNattlys(params) {
-	const [z, x, y] = params.url.slice(`${NATTLYS_PROTOKOLL}://`.length).split("/").map(Number);
-	return { data: await lagNattlysFlis(NATTLYS_URL, z, x, y, KARTVERKET_TOPO_URL) };
-}
-
-/** Høydeflis fra Terrarium, med feilpunktene rettet (se terreng.js). */
-async function hentTerreng(params) {
-	const [z, x, y] = params.url.slice(`${TERRENG_PROTOKOLL}://`.length).split("/").map(Number);
-	return { data: await lagTerrengFlis(TERRENG_URL, z, x, y) };
-}
-
-
-function settNå() {
-	dagStart = lokalDagStart(TIDSSONE, lokalDato(TIDSSONE, Date.now()));
-	$("#klokke").value = String(Math.min(MINUTTER_PER_DØGN - 1, Math.floor((Date.now() - dagStart.getTime()) / MIN_MS)));
-	oppdaterSol();
-}
 
 // ---------- Valgt vann ----------
 function lagMarkørElement(v) {
 	const el = document.createElement("div");
 	el.className = "markør3d";
-	el.innerHTML = `<span class="navn">${esc(v.navn)}</span><span class="stang"></span><span class="fot" style="background:${esc(fargeFor(v))}"></span>`;
+	el.innerHTML = `<span class="navn">${esc(v.navn)}</span><span class="stang"></span><span class="fot${v.egen ? " egen" : ""}" style="${esc(prikkStil(v))}"></span>`;
 	return el;
 }
 
@@ -373,7 +63,7 @@ function visNaboer(v) {
 	naboMarkører = [];
 	if (!v) return;
 	// Ved en sjøplass er naboene de andre sjøplassene, ellers vannene
-	const naboer = (v.sjø ? sjøPlasser : alleVann)
+	const naboer = (v.sjø ? tilstand.sjøPlasser : tilstand.alleVann)
 		.filter((n) => n.id !== v.id)
 		.map((n) => ({ n, avstand: avstandM(v, n) }))
 		.filter((x) => x.avstand <= NABO_RADIUS_M)
@@ -384,12 +74,12 @@ function visNaboer(v) {
 		el.type = "button";
 		el.className = "nabo3d";
 		el.setAttribute("aria-label", `Gå til ${n.navn}`);
-		el.innerHTML = `<span class="status-prikk" style="background:${esc(fargeFor(n))}"></span>${esc(n.navn)}`;
+		el.innerHTML = `<span class="status-prikk${n.egen ? " egen" : ""}" style="${esc(prikkStil(n))}"></span>${esc(n.navn)}`;
 		el.addEventListener("click", (e) => {
 			e.stopPropagation();
 			velgVann(n.id);
 		});
-		naboMarkører.push(new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -8] }).setLngLat([n.lng, n.lat]).addTo(kart));
+		naboMarkører.push(new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -8] }).setLngLat([n.lng, n.lat]).addTo(tilstand.kart));
 	}
 }
 
@@ -406,12 +96,11 @@ let fangstMarkører = [];
 /** Henter fangstene fra den lokale databasen. Går det ikke (f.eks. ingen lagring), vises ingen. */
 async function hentFangster() {
 	try {
-		const { query } = await import("/db.js");
 		fangster = await query("SELECT id, vann_id, vann_navn, dato, art, vekt_gram, lengde_cm, lat, lng FROM fangster ORDER BY dato DESC");
 	} catch {
 		fangster = [];
 	}
-	visFangster(valgt);
+	visFangster(tilstand.valgt);
 }
 
 /** «Ørret · 450 g · 12. juni 2026, 18:30 · Stakkestadvatnet» */
@@ -442,463 +131,42 @@ function visFangster(v) {
 			e.stopPropagation();
 			visMelding(`Din fangst: ${fangstTekst(f)}`, MELDING_MS);
 		});
-		fangstMarkører.push(new maplibregl.Marker({ element: el }).setLngLat([f.lng, f.lat]).addTo(kart));
+		fangstMarkører.push(new maplibregl.Marker({ element: el }).setLngLat([f.lng, f.lat]).addTo(tilstand.kart));
 	}
 }
 
 function visValgt(v) {
-	valgt = v;
+	tilstand.valgt = v;
 	$("#vann-navn").textContent = v ? v.navn : "Se i 3D";
-	const statusTekst = (x) => (x.sjø ? `Sjøfiskeplass nr. ${x.nr} – gratis fra land` : (STATUS[x.status] ?? STATUS.ukjent_grunneier).forklaring);
-	$("#vann-status").innerHTML = v ? `<span class="status-prikk" style="background:${esc(fargeFor(v))}"></span>${esc(statusTekst(v))}` : "Trykk på et vann";
-	document.title = v ? `${v.navn} i 3D – Karmøy Fiskevann` : "Se i 3D – Karmøy Fiskevann";
+	$("#vann-status").innerHTML = v ? `<span class="status-prikk${v.egen ? " egen" : ""}" style="${esc(prikkStil(v))}"></span>${esc(statusTekst(v))}` : "Trykk på et vann";
+	document.title = v ? `${v.navn} i 3D – ${APP_NAVN}` : `Se i 3D – ${APP_NAVN}`;
 	// Tilbake til kartet med samme vann åpent (app.js åpner #vann-<id>)
 	$("#tilbake").href = !v ? "/" : v.sjø ? `/#${encodeURIComponent(v.id)}` : `/#vann-${encodeURIComponent(v.id)}`;
-	markør?.remove();
-	markør = null;
-	if (kart.getLayer("vann-ring")) kart.setFilter("vann-ring", ["!=", ["get", "id"], v?.id ?? ""]);
+	tilstand.markør?.remove();
+	tilstand.markør = null;
+	if (tilstand.kart.getLayer("vann-ring")) tilstand.kart.setFilter("vann-ring", ["!=", ["get", "id"], v?.id ?? ""]);
 	visNaboer(v);
 	visFangster(v);
 	if (!v) return;
-	markør = new maplibregl.Marker({ element: lagMarkørElement(v), anchor: "bottom" }).setLngLat([v.lng, v.lat]).addTo(kart);
+	tilstand.markør = new maplibregl.Marker({ element: lagMarkørElement(v), anchor: "bottom" }).setLngLat([v.lng, v.lat]).addTo(tilstand.kart);
 }
 
-// ---------- Ringer i vannet (se ringer.js) ----------
-// Når kameraet har kommet fram til vannet, brer ringer seg ut ved vannet og et par steder til. I 3D
-// ligger ringene flatt på vannflaten (pitchAlignment «map»), så de følger perspektivet.
-/**
- * I 3D er ringene mindre og saktere (3d.css), og stedene må ha vann helt ut til kanten av ringene.
- * Strengere sjekk, så flere punkter prøves.
- */
-const RINGER_3D_VALG = { kant: 24, minPx: 30, maksPx: 90, antall: 60 };
-/** Hvor lenge ringene på ett sted står i 3D (må være minst like lang som den lengste ringen i 3d.css). */
-const RINGER_3D_TID = 4000;
-let ringer3d = [];
-let ringerFor3d = null;
-
-/**
- * Legg ringer (eller glitter, med `slag`) på ett sted, med forsinkelse `vent` sekunder. Uten
- * `slag.tid` blir markøren stående til et annet vann velges. Glitteret står rett mot kameraet.
- */
-function ringerVed3d([lng, lat], vent = 0, slag = { klasse: "vann-ringer", html: RINGER_HTML, tid: RINGER_3D_TID, flat: true }) {
-	const el = document.createElement("div");
-	el.className = slag.klasse;
-	el.innerHTML = slag.html;
-	el.style.setProperty("--sted-vent", `${vent}s`);
-	const m = new maplibregl.Marker({ element: el, ...(slag.flat ? { pitchAlignment: "map", rotationAlignment: "map" } : {}) }).setLngLat([lng, lat]).addTo(kart);
-	ringer3d.push(m);
-	if (!slag.tid) return el;
-	setTimeout(() => {
-		m.remove();
-		ringer3d = ringer3d.filter((r) => r !== m);
-	}, slag.tid + vent * 1000);
-	return el;
-}
-
-/**
- * Gjør om en forskyvning (dx, dy) i skjermpiksler til et punkt på bakken rundt `senter`, som om
- * kameraet så rett ned: piksler blir meter etter målestokken midt i bildet, dreid etter kompasset.
- * Uten dette strekker perspektivet avstandene oppover i bildet, og stedene havnet langt unna.
- */
-/** Meter per skjermpiksel på tvers midt i bildet ved [lng, lat]. */
-function meterPerPx3d([lng, lat]) {
-	const midt = kart.project([lng, lat]);
-	return kart.unproject([midt.x + 50, midt.y]).distanceTo(kart.unproject([midt.x - 50, midt.y])) / 100;
-}
-
-function bakkePunkt([lng, lat]) {
-	const meterPerPx = meterPerPx3d([lng, lat]);
-	const b = (kart.getBearing() * Math.PI) / 180;
-	const meterPerGrad = 111_320;
-	return (dx, dy) => {
-		const øst = (dx * Math.cos(b) - dy * Math.sin(b)) * meterPerPx;
-		const nord = (-dx * Math.sin(b) - dy * Math.cos(b)) * meterPerPx;
-		return [lng + øst / (meterPerGrad * Math.cos((lat * Math.PI) / 180)), lat + nord / meterPerGrad];
-	};
-}
-
-let vakTidtaker3d = null;
-let måkeTidtaker3d = null;
-/** Første måke kommer litt etter at kameraet har landet (om lag 1–4 s). */
-const FØRSTE_MÅKE_MS = 2500;
-
-/** Retningen til forrige måke, så neste kommer fra en annen kant (null = første ved denne plassen). */
-let måkeRetning3d = null;
-
-/** Måker over sjøfiskeplassen `v` med ujevne mellomrom, så lenge den er valgt. */
-function planleggMåke3d(v, første = true) {
-	if (første) måkeRetning3d = null;
-	clearTimeout(måkeTidtaker3d);
-	måkeTidtaker3d = setTimeout(
-		() => {
-			if (ringerFor3d !== v.id || ringerAv()) return;
-			// Også under «Fly veien» og «Fly rundt» (eieren): måken flyr over skjermen mens kameraet beveger seg
-			måkeRetning3d = slippMåke(kart.getContainer(), kart.project([v.lng, v.lat]), måkeRetning3d);
-			planleggMåke3d(v, false);
-		},
-		første ? FØRSTE_MÅKE_MS * (0.5 + Math.random()) : måkePause(),
-	);
-}
-
-/**
- * Fiskevak i 3D: så lenge vannet `v` er valgt, kommer et enkelt ringsett et tilfeldig sted i vannet
- * med ujevne mellomrom. Hopper over mens kameraet beveger seg («Fly rundt», «Fly veien»), og stopper
- * når et annet vann velges.
- */
-function planleggVak3d(v) {
-	clearTimeout(vakTidtaker3d);
-	vakTidtaker3d = setTimeout(async () => {
-		if (ringerFor3d !== v.id || ringerAv()) return;
-		if (!kart.isMoving()) {
-			const [sted] = await finnRingSteder([v.lng, v.lat], bakkePunkt([v.lng, v.lat]), { ...RINGER_3D_VALG, ...VAK_VALG, maksPx: RINGER_3D_VALG.maksPx * 1.4 });
-			if (ringerFor3d !== v.id) return;
-			if (sted && !kart.isMoving()) ringerVed3d(sted);
-		}
-		planleggVak3d(v);
-	}, vakPause());
-}
-
-/** Ringer ved vannet `v` når kameraet står stille (etter flyturen dit). */
-function visRinger3d(v) {
-	if (!v || ringerAv()) return;
-	ringerFor3d = v.id;
-	const vis = async () => {
-		if (ringerFor3d !== v.id) return; // et annet vann er valgt i mellomtiden
-		for (const r of ringer3d) r.remove();
-		ringer3d = [];
-		for (const m of kart.getContainer().querySelectorAll(".maake")) m.remove();
-		// Sjøfiskeplassene ligger på land: solglitter på sjøen og måker, ingen ringer eller fiskevak
-		if (v.sjø) {
-			planleggMåke3d(v);
-			const steder = await finnGlitter([v.lng, v.lat], bakkePunkt([v.lng, v.lat]));
-			if (ringerFor3d !== v.id) return;
-			for (const p of steder) {
-				const el = ringerVed3d(p, 0, { klasse: "sjo-glitter", html: GLITTER_HTML, tid: 0 });
-				el.style.setProperty("--glitter-vent", `${(Math.random() * GLITTER_VENT_MAKS).toFixed(2)}s`);
-				el.style.setProperty("--glitter-tid", `${(GLITTER_TID_MIN + Math.random() * (GLITTER_TID_MAKS - GLITTER_TID_MIN)).toFixed(2)}s`);
-			}
-			return;
-		}
-		ringerVed3d([v.lng, v.lat]);
-		const steder = await finnRingSteder([v.lng, v.lat], bakkePunkt([v.lng, v.lat]), RINGER_3D_VALG);
-		if (ringerFor3d !== v.id) return;
-		steder.forEach((p, i) => ringerVed3d(p, RINGER_VENT[i]));
-		planleggVak3d(v);
-	};
-	if (kart.isMoving()) kart.once("moveend", vis);
-	else vis();
-}
 
 function velgVann(id) {
-	const v = alleVann.find((x) => x.id === id) ?? sjøPlasser.find((x) => x.id === id);
+	const v = tilstand.alleVann.find((x) => x.id === id) ?? tilstand.sjøPlasser.find((x) => x.id === id);
 	if (!v) return;
 	stoppFly();
+	tilstand.tur3d = null;
 	vei.skjul();
 	history.replaceState(null, "", `?vann=${encodeURIComponent(id)}`);
 	visValgt(v);
 	visMelding("");
 	// Ringene når kameraet har landet (flyTo er ikke i gang ennå før neste bilde, så isMoving() hjelper
 	// ikke her). ringerFor3d settes først, så en avbrutt flytur til et annet vann ikke gir ringer der.
-	ringerFor3d = v.id;
-	kart.flyTo({ center: [v.lng, v.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
-	kart.once("moveend", () => ringerFor3d === v.id && visRinger3d(v));
+	ringerFor(v.id);
+	tilstand.kart.flyTo({ center: [v.lng, v.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
+	tilstand.kart.once("moveend", () => ringerFor3d === v.id && visRinger3d(v));
 	oppdaterSol();
-}
-
-// ---------- Veien til vannet (Esri, se rute.js) ----------
-/** Avstand mellom kamerapunktene langs veien i «Fly veien». */
-const VEI_STEG_M = 150;
-/** Kameraet ser mot punktet så mange steg fram, så det svinger i god tid. */
-const VEI_SE_FRAM = 5;
-/** Kameraet snur bare når veien har skiftet retning mer enn dette (grader). */
-const VEI_SNU_GRADER = 30;
-/** En sving fordeles over så mange steg før og etter (myke svinger, eieren 2026-12-21). */
-const VEI_SVING_STEG = 3;
-const VEI_ZOOM = 15.2;
-/**
- * Før «Fly veien» starter, venter kameraet over startpunktet til kartbildene der er lastet, så turen
- * ikke begynner rutete og uklar (eieren 2026-12-21). Går nettet tregt, flyr det likevel etter så lang tid.
- */
-const VEI_VENT_MAKS_MS = 12000;
-const MELDING_MS = 9000;
-/**
- * Veien i 3D: dempet rosa og tynnere enn i kartet, så flyfotoet synes rundt den (eieren 2026-12-18).
- * Kartet beholder den sterke RUTE_FARGE, som må synes over de mange fargene der.
- */
-const RUTE_FARGE_3D = "#e2559f";
-const RUTE_KANT_3D_OPASITET = 0.75;
-/** Veien i 3D (flyten i veivalg.js): meldinger nederst, ruta som lag i kartet og teksten i panelet. */
-const vei = lagVeivalg({
-	melding: (tekst, ms) => visMelding(tekst, ms),
-	tegn: () => visRutevalg(),
-	skjul: () => {
-		stoppVeiFly();
-		gåturRute = null;
-		if (stilKlar) kart.getSource("rute").setData({ type: "FeatureCollection", features: [] });
-		visVeiValg();
-	},
-});
-/** Startsted og rutevalg fra kartet (?fra=&rute=&fly=), vises når kartet er lastet. */
-let startRute = null;
-let veiRunde = 0;
-const flyrVeien = () => $("#fly-veien").getAttribute("aria-pressed") === "true";
-
-/** Viser valgene for veien: startsted, og «Fly veien» / «Skjul veien» når veien vises. */
-function visVeiValg() {
-	$("#vei-fra-sist").hidden = !lesStartsted();
-	const { valg, nr } = vei;
-	const rute = vei.rute ?? gåturRute;
-	$("#fly-veien").hidden = !rute;
-	$("#skjul-veien").hidden = !rute;
-	$("#annen-rute").hidden = valg.length < 2;
-	$("#annen-rute").textContent = `Annen rute (${nr + 1}/${valg.length})`;
-	// Ruta og gangtiden står i panelet til veien skjules (eieren 2026-12-18)
-	const tekst = $("#rute3d");
-	tekst.hidden = !rute;
-	if (vei.rute) tekst.innerHTML = `<strong>${esc(ruteOverskrift(rute))}</strong> ${esc(ruteTekst(rute))}`;
-	else if (gåturRute) tekst.innerHTML = `<strong>Gåtur</strong> ${esc(gåturRute.tekst)}`;
-}
-
-/**
- * Viser veien fra `fra` til vannet som er valgt, rutevalg nr. `nr` (fra kartet via ?rute=; 0 er
- * raskeste). Gir true når ruta vises.
- */
-async function visVeien(fra, nr = 0) {
-	if (!valgt) return visMelding("Velg et vann først.", MELDING_MS);
-	return vei.vis(fra, valgt, nr);
-}
-
-/** Leser ?fra=lng,lat&rute=n&fly=1 fra kartet. Gir null når det ikke er noe startsted. */
-function ruteFraAdressen(søk) {
-	const [lng, lat] = (søk.get("fra") ?? "").split(",").map(Number);
-	if (!Number.isFinite(lng) || !Number.isFinite(lat)) return null;
-	const nr = Number.parseInt(søk.get("rute") ?? "0", 10);
-	return { fra: { lng, lat }, nr: nr >= 0 ? nr : 0, fly: søk.get("fly") === "1" };
-}
-
-/** Tegner rutevalget som vises og flytter kameraet så hele ruta synes. */
-function visRutevalg() {
-	const { rute, fra } = vei;
-	stoppVeiFly();
-	kart.getSource("rute").setData(ruteSomGeojson(rute));
-	visVeiValg();
-	const punkter = [[fra.lng, fra.lat], ...heleLinja(rute), [valgt.lng, valgt.lat]];
-	const lng = punkter.map((p) => p[0]);
-	const lat = punkter.map((p) => p[1]);
-	stoppFly();
-	kart.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
-		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
-		pitch: FLY_PITCH,
-		bearing: retning([fra.lng, fra.lat], [valgt.lng, valgt.lat]),
-		duration: FLY_TIL_MS,
-	});
-}
-
-function veiFra(kilde) {
-	if (!valgt) return visMelding("Velg et vann først.", MELDING_MS);
-	return vei.fraKilde(kilde, valgt);
-}
-
-/**
- * «Fly veien»: kameraet følger veien i jevne steg (easeTo, lineært) og ser litt fram langs den,
- * så det siste stykket i terrenget og ender over vannet. Farten følger fartsvalget.
- */
-function startVeiFly() {
-	const rute = vei.rute ?? gåturRute;
-	if (!rute) return;
-	stoppFly();
-	$("#fly-veien").setAttribute("aria-pressed", "true");
-	$("#fly-veien").textContent = "Stopp";
-	const runde = ++veiRunde;
-	const p = jevnePunkter(heleLinja(rute), VEI_STEG_M);
-	const kurs = mykKurs(hovedKurs(p, VEI_SE_FRAM, VEI_SNU_GRADER), VEI_SVING_STEG);
-	let i = 0;
-	// Ingen venting underveis: kartbildene lastes nesten alltid mens kameraet beveger seg, så det
-	// stoppet ved hvert steg og gikk i rykk og napp (eieren 2026-12-21)
-	const neste = () => {
-		if (runde !== veiRunde) return;
-		i++;
-		if (i >= p.length) {
-			// Framme: fortsett med «Fly rundt» rundt vannet til brukeren trykker Stopp (eieren 2026-12-17)
-			stoppVeiFly();
-			startFly({ zoom: NÆRBILDE.zoom });
-			return;
-		}
-		const meter = avstandM({ lng: p[i - 1][0], lat: p[i - 1][1] }, { lng: p[i][0], lat: p[i][1] });
-		kart.easeTo({ center: p[i], bearing: kurs[i], duration: (meter / FART[fart].veiMps) * 1000, easing: (t) => t });
-		kart.once("moveend", neste);
-	};
-	kart.easeTo({ center: p[0], zoom: VEI_ZOOM, pitch: FLY_PITCH, bearing: kurs[0], duration: FLY_TIL_MS });
-	kart.once("moveend", async () => {
-		if (runde !== veiRunde) return;
-		lasterKartet = true;
-		visPanel();
-		await ventPåKartbildene(VEI_VENT_MAKS_MS);
-		if (runde !== veiRunde) return;
-		lasterKartet = false;
-		visPanel();
-		neste();
-	});
-	visPanel();
-}
-
-/** Sann mens «Fly veien» venter på kartbildene ved startpunktet (teksten i panelet sier det). */
-let lasterKartet = false;
-
-/**
- * Venter til kartet er ferdig tegnet med alle kartbilder og høyder der kameraet står («idle»), men
- * aldri lenger enn `maksMs`. Må kalles når kameraet står stille; da tegnes kartet ferdig og «idle» kommer.
- */
-function ventPåKartbildene(maksMs) {
-	return new Promise((ferdig) => {
-		const tidsfrist = setTimeout(() => {
-			kart.off("idle", klar);
-			ferdig(false);
-		}, maksMs);
-		function klar() {
-			clearTimeout(tidsfrist);
-			ferdig(true);
-		}
-		kart.once("idle", klar);
-		kart.triggerRepaint();
-	});
-}
-
-function stoppVeiFly() {
-	if (!flyrVeien()) return;
-	$("#fly-veien").setAttribute("aria-pressed", "false");
-	$("#fly-veien").textContent = "Fly veien";
-	veiRunde++;
-	lasterKartet = false;
-	kart.stop();
-	visPanel();
-}
-
-/**
- * Panelet folder seg sammen til «Stopp» og fart mens kameraet flyr, så det ikke er i veien
- * (eieren 2026-12-17: «knappen nederst tar mye plass og kommer i veien»).
- */
-function visPanel() {
-	const flyrNå = flyr() || flyrVeien();
-	$(".panel3d").classList.toggle("flyr", flyrNå);
-	if (lasterKartet && flyrVeien()) $("#flyr-tekst").textContent = "Laster kartet … (Stopp)";
-	else $("#flyr-tekst").textContent = flyrVeien() ? "Stopp «Fly veien»" : "Stopp «Fly rundt»";
-}
-
-// ---------- Fly rundt og spill av dagen ----------
-/** Øker ved hver start og stopp; en ventende «moveend» fra en gammel runde gjør da ingenting. */
-let flyRunde = 0;
-const flyr = () => $("#fly-rundt").getAttribute("aria-pressed") === "true";
-/** Grader per steg i «Fly rundt»; nytt fartsvalg slår inn ved neste steg. */
-const FLY_STEG_GRADER = 30;
-/**
- * Kameravinkel mens «Fly rundt» går (eieren 2026-12-16). Start-vinkelen (NÆRBILDE, 72°) viser himmel
- * og nattlys i horisonten, men koster nesten dobbelt så mye per bilde som 62°.
- */
-const FLY_PITCH = 62;
-/** «Fly rundt» fra lenger unna enn dette zoomer inn hit først (NÆRBILDE er 14,6). */
-const FLY_MIN_ZOOM = 13;
-const FLY_START_MS = 800;
-let tidRaf = null;
-
-/**
- * «Fly rundt» lar MapLibre rotere kameraet i korte, lineære steg (easeTo). Da regnes posisjonen ut i
- * samme bilde som tegnes; da koden selv snudde kameraet i hvert bilde, ble gangen ujevn («hopp»).
- */
-/**
- * Starter «Fly rundt». `zoom` flytter kameraet til den zoomen først (etter «Fly veien»).
- */
-function startFly({ zoom = null } = {}) {
-	stoppVeiFly();
-	// Langt unna går kameraet i ring rundt et lite punkt; zoom inn først (eieren 2026-12-18)
-	if (zoom === null && kart.getZoom() < FLY_MIN_ZOOM) zoom = FLY_MIN_ZOOM;
-	const knapp = $("#fly-rundt");
-	knapp.setAttribute("aria-pressed", "true");
-	const runde = ++flyRunde;
-	const neste = () => {
-		if (runde !== flyRunde) return;
-		const varighet = (FART[fart].rundeSek * 1000 * FLY_STEG_GRADER) / 360;
-		kart.easeTo({ bearing: kart.getBearing() + FLY_STEG_GRADER, duration: varighet, easing: (t) => t });
-		kart.once("moveend", neste);
-	};
-	// Lavere vinkel mens kameraet går rundt (færre kartbilder mot horisonten, mindre hakking),
-	// og vannet midt i bildet så kameraet går i ring rundt det
-	const pitch = Math.min(kart.getPitch(), FLY_PITCH);
-	kart.easeTo({ ...(valgt ? { center: [valgt.lng, valgt.lat] } : {}), ...(zoom === null ? {} : { zoom }), pitch, duration: zoom === null ? FLY_START_MS : FLY_TIL_MS });
-	kart.once("moveend", neste);
-	visPanel();
-}
-
-/**
- * Stopper «Fly rundt». Kameraet blir stående med den vinkelen det har, så man kan se på vannet og
- * terrenget derfra (eieren 2026-12-18; før vippet det tilbake til 72°). Vinkelen endres med to fingre
- * eller kompasset.
- */
-function stoppFly() {
-	if (!flyr()) return;
-	$("#fly-rundt").setAttribute("aria-pressed", "false");
-	flyRunde++;
-	kart.stop();
-	visPanel();
-}
-
-function visTidKnapp(spiller) {
-	const knapp = $("#spill-tid");
-	knapp.setAttribute("aria-pressed", String(spiller));
-	knapp.setAttribute("aria-label", spiller ? "Stopp" : "Spill av dagen");
-	knapp.title = spiller ? "Stopp" : "Spill av dagen";
-	knapp.querySelector(".ikon-spill").toggleAttribute("hidden", spiller);
-	knapp.querySelector(".ikon-pause").toggleAttribute("hidden", !spiller);
-}
-
-function startTid() {
-	visTidKnapp(true);
-	const glider = $("#klokke");
-	let minutter = Number(glider.value);
-	let forrige = performance.now();
-	const steg = (nå) => {
-		const minutterPerMs = MINUTTER_PER_DØGN / (FART[fart].døgnSek * 1000);
-		minutter = (minutter + Math.min(nå - forrige, MAKS_STEG_MS) * minutterPerMs) % MINUTTER_PER_DØGN;
-		forrige = nå;
-		glider.value = String(Math.floor(minutter));
-		oppdaterSol({ avspilling: true });
-		tidRaf = requestAnimationFrame(steg);
-	};
-	tidRaf = requestAnimationFrame(steg);
-}
-
-function stoppTid() {
-	visTidKnapp(false);
-	if (tidRaf) cancelAnimationFrame(tidRaf);
-	tidRaf = null;
-	oppdaterSol(); // siste lys stemmer med klokkeslettet der avspillingen stoppet
-}
-
-function lesFart() {
-	try {
-		const lagret = localStorage.getItem(FART_NØKKEL);
-		if (lagret in FART) return lagret;
-	} catch {
-		/* privat modus */
-	}
-	return FART_STANDARD;
-}
-
-const FART_NAVN = { sakte: "Sakte", normal: "Normal", rask: "Rask" };
-
-function velgFart(ny) {
-	fart = ny;
-	// Én knapp som bytter fart ved trykk (sparer en rad i panelet)
-	for (const b of document.querySelectorAll("[data-fart-syklus]")) {
-		b.textContent = FART_NAVN[ny];
-		b.setAttribute("aria-label", `Fart: ${FART_NAVN[ny]}. Trykk for å bytte.`);
-		b.title = "Fart for Fly rundt, Fly veien og Spill av dagen";
-	}
-	try {
-		localStorage.setItem(FART_NØKKEL, ny);
-	} catch {
-		/* privat modus */
-	}
 }
 
 // ---------- Kart ----------
@@ -909,7 +177,7 @@ function lagStil(vann) {
 		// så med overgang ble lysendringene tegnet ett steg for sent.
 		transition: { duration: 0, delay: 0 },
 		sources: {
-			flyfoto: { type: "raster", tiles: [ESRI_FLYFOTO_URL], tileSize: 256, maxzoom: 19, attribution: KILDE_FLYFOTO },
+			flyfoto: { type: "raster", tiles: [`${FLYFOTO_PROTOKOLL}://{z}/{x}/{y}`], tileSize: 256, maxzoom: 19, attribution: KILDE_FLYFOTO },
 			terreng: { type: "raster-dem", tiles: [`${TERRENG_PROTOKOLL}://{z}/{x}/{y}`], encoding: "terrarium", tileSize: 256, maxzoom: TERRENG_MAKS_ZOOM, attribution: KILDE_TERRENG },
 			// MapLibre anbefaler egen kilde for skyggelegging, med de samme flisene
 			skygge: { type: "raster-dem", tiles: [`${TERRENG_PROTOKOLL}://{z}/{x}/{y}`], encoding: "terrarium", tileSize: 256, maxzoom: TERRENG_MAKS_ZOOM },
@@ -920,7 +188,7 @@ function lagStil(vann) {
 				maxzoom: NATTLYS_MAKS_ZOOM,
 				attribution: KILDE_NATTLYS,
 			},
-			vann: { type: "geojson", data: vannSomGeojson(vann) },
+			vann: { type: "geojson", data: vannSomGeojson(vann, fargeFor, kantFor) },
 			rute: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Rute: Esri" },
 			turer: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Turstier: © Kartverket (Turrutebasen)" },
 			topper: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Topper: © Kartverket (stedsnavn, høydedata)" },
@@ -967,7 +235,7 @@ function lagStil(vann) {
 				paint: {
 					"circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 9],
 					"circle-color": ["get", "farge"],
-					"circle-stroke-color": "#ffffff",
+					"circle-stroke-color": ["get", "kant"],
 					"circle-stroke-width": 2,
 					"circle-pitch-alignment": "map",
 				},
@@ -980,7 +248,8 @@ function lagStil(vann) {
 function lagKart(vann, start) {
 	maplibregl.addProtocol(NATTLYS_PROTOKOLL, hentNattlys);
 	maplibregl.addProtocol(TERRENG_PROTOKOLL, hentTerreng);
-	kart = new maplibregl.Map({
+	maplibregl.addProtocol(FLYFOTO_PROTOKOLL, hentFlyfoto);
+	tilstand.kart = new maplibregl.Map({
 		container: "kart3d",
 		style: lagStil(vann),
 		center: start ? [start.lng, start.lat] : KARMØY_SENTRUM,
@@ -993,22 +262,22 @@ function lagKart(vann, start) {
 	});
 	// MapLibre åpner kildeteksten når kartet lages og lar den stå til kartet røres. Den er lang og
 	// dekket kartet mens det lastet (eieren 2026-12-21), så den lukkes med en gang; ⓘ åpner den.
-	kart.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-	kart.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+	tilstand.kart.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+	tilstand.kart.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
 	// Fargelaget for lysstyrke og fargetone ligger rett over kartbildet og under markøren
 	const fargelag = document.createElement("div");
 	fargelag.className = "tone3d";
-	kart.getCanvas().after(fargelag);
+	tilstand.kart.getCanvas().after(fargelag);
 	// Regnstriper over kartet når varselet har regn
 	const regnlag = document.createElement("div");
 	regnlag.className = "regn3d";
 	regnlag.hidden = true;
 	regnlag.innerHTML = `<div class="regn-byge"><div class="regn-skrå">${REGN_LAG.map(() => "<i></i>").join("")}</div></div>`;
 	fargelag.after(regnlag);
-	kart.on("rotate", snuVindpil);
+	tilstand.kart.on("rotate", snuVindpil);
 
 	let flyfotoFeil = false;
-	kart.on("error", (e) => {
+	tilstand.kart.on("error", (e) => {
 		// Uten listener skriver MapLibre feilen til konsollen; her vises en melding i stedet
 		if (flyfotoFeil || !navigator.onLine) return;
 		if (e.sourceId === "flyfoto" || e.sourceId === "terreng" || e.sourceId === "skygge") {
@@ -1016,57 +285,57 @@ function lagKart(vann, start) {
 			visMelding("Noen kartbilder lastes ikke. Sjekk nettet og prøv igjen.");
 		}
 	});
-	kart.once("load", () => {
-		stilKlar = true;
+	tilstand.kart.once("load", () => {
+		tilstand.stilKlar = true;
 		visValgt(start);
 		oppdaterSol();
 		visTurer3d();
 		visTopper3d();
-		if (startGåtur?.punkter.length > 1) visGåtur3d(startGåtur.punkter, startGåtur.fly);
-		if (startForslag) visForslag3d(startForslag.id, startForslag.fly);
+		if (tilstand.startGåtur?.punkter.length > 1) visGåtur3d(tilstand.startGåtur.punkter, tilstand.startGåtur.fly, tilstand.startGåtur.navn);
+		if (tilstand.startForslag) visForslag3d(tilstand.startForslag.id, tilstand.startForslag.fly);
 		// Fra ruteboksen i kartet: vis samme rutevalg, og fly veien med en gang når det er bedt om
-		if (start && startRute) visVeien(startRute.fra, startRute.nr).then((vist) => vist && startRute.fly && startVeiFly());
+		if (start && tilstand.startRute) visVeien(tilstand.startRute.fra, tilstand.startRute.nr).then((vist) => vist && tilstand.startRute.fly && startVeiFly());
 	});
-	kart.once("idle", () => {
+	tilstand.kart.once("idle", () => {
 		performance.mark("3d-klar");
-		visRinger3d(valgt);
+		visRinger3d(tilstand.valgt);
 	});
 
-	kart.on("click", (e) => {
+	tilstand.kart.on("click", (e) => {
 		// Etter «Velg i kartet» er trykket startstedet for veien
 		if (vei.trykk(e.lngLat)) return;
 		const { x, y } = e.point;
 		const boks = [[x - TREFF_PX, y - TREFF_PX], [x + TREFF_PX, y + TREFF_PX]];
-		const treff = kart.queryRenderedFeatures(boks, { layers: ["vann-ring"] });
+		const treff = tilstand.kart.queryRenderedFeatures(boks, { layers: ["vann-ring"] });
 		if (!treff.length) {
-			const topp = kart.queryRenderedFeatures(boks, { layers: ["topp"] })[0];
+			const topp = tilstand.kart.queryRenderedFeatures(boks, { layers: ["topp"] })[0];
 			if (topp) return visMelding(`▲ ${toppTekst(topp.properties)}${topp.properties.besøkt ? " · du har vært her" : ""}`, MELDING_MS);
-			const sti = kart.queryRenderedFeatures(boks, { layers: ["tur"] })[0];
+			const sti = tilstand.kart.queryRenderedFeatures(boks, { layers: ["tur"] })[0];
 			if (sti) visMelding(`${sti.properties.navn} – merket tur (Kartverket)`, MELDING_MS);
 			return;
 		}
 		// Nærmeste sirkel til trykket, hvis flere er innenfor
 		const nærmest = treff
-			.map((f) => ({ id: f.properties.id, p: kart.project(f.geometry.coordinates) }))
+			.map((f) => ({ id: f.properties.id, p: tilstand.kart.project(f.geometry.coordinates) }))
 			.sort((a, b) => Math.hypot(a.p.x - x, a.p.y - y) - Math.hypot(b.p.x - x, b.p.y - y))[0];
 		velgVann(nærmest.id);
 	});
 	// Navnelappene for nabovann ligger oppå hverandre på avstand; vis dem bare når du er nær
-	const visNabolapper = () => kart.getContainer().classList.toggle("nabo-skjult", kart.getZoom() < NABO_MIN_ZOOM);
-	kart.on("zoom", visNabolapper);
-	kart.once("load", visNabolapper);
+	const visNabolapper = () => tilstand.kart.getContainer().classList.toggle("nabo-skjult", tilstand.kart.getZoom() < NABO_MIN_ZOOM);
+	tilstand.kart.on("zoom", visNabolapper);
+	tilstand.kart.once("load", visNabolapper);
 	// Solglitteret blir mindre jo lenger ut det zoomes (eieren: for stort langt unna)
-	const skalerGlitter = () => kart.getContainer().style.setProperty("--glitter-skala", glitterSkala(kart.getZoom()).toFixed(2));
-	kart.on("zoom", skalerGlitter);
-	kart.once("load", skalerGlitter);
+	const skalerGlitter = () => tilstand.kart.getContainer().style.setProperty("--glitter-skala", glitterSkala(tilstand.kart.getZoom()).toFixed(2));
+	tilstand.kart.on("zoom", skalerGlitter);
+	tilstand.kart.once("load", skalerGlitter);
 	for (const lag of ["vann-ring", "tur", "topp"]) {
-		kart.on("mouseenter", lag, () => (kart.getCanvas().style.cursor = "pointer"));
-		kart.on("mouseleave", lag, () => (kart.getCanvas().style.cursor = ""));
+		tilstand.kart.on("mouseenter", lag, () => (tilstand.kart.getCanvas().style.cursor = "pointer"));
+		tilstand.kart.on("mouseleave", lag, () => (tilstand.kart.getCanvas().style.cursor = ""));
 	}
 	// Stopp «Fly rundt» og «Fly veien» når brukeren tar på kartet selv (kameraets egne easeTo-steg
 	// har ingen originalEvent)
 	for (const hendelse of ["dragstart", "zoomstart", "rotatestart", "pitchstart"]) {
-		kart.on(hendelse, (e) => {
+		tilstand.kart.on(hendelse, (e) => {
 			if (!e.originalEvent) return;
 			stoppFly();
 			stoppVeiFly();
@@ -1085,11 +354,11 @@ function koble() {
 		settNå();
 	});
 	$("#spill-tid").addEventListener("click", () => (tidRaf ? stoppTid() : startTid()));
-	$("#vaer3d").addEventListener("click", () => vær && visMelding(værTekst(vær), MELDING_MS));
+	$("#vaer3d").addEventListener("click", () => tilstand.vær && visMelding(værTekst(tilstand.vær), MELDING_MS));
 	velgFart(lesFart());
 	const fartRekke = Object.keys(FART);
 	for (const b of document.querySelectorAll("[data-fart-syklus]")) {
-		b.addEventListener("click", () => velgFart(fartRekke[(fartRekke.indexOf(fart) + 1) % fartRekke.length]));
+		b.addEventListener("click", () => velgFart(fartRekke[(fartRekke.indexOf(tilstand.fart) + 1) % fartRekke.length]));
 	}
 	$("#stopp-flyging").addEventListener("click", () => {
 		stoppFly();
@@ -1127,6 +396,8 @@ function koble() {
 	});
 	for (const b of document.querySelectorAll("[data-vei-fra]")) b.addEventListener("click", () => veiFra(b.dataset.veiFra));
 	$("#fly-veien").addEventListener("click", () => (flyrVeien() ? stoppVeiFly() : startVeiFly()));
+	$("#fly-turen").addEventListener("click", () => startVeiFly());
+	$("#fortsett-fly").addEventListener("click", () => startVeiFly({ fortsett: true }));
 	$("#annen-rute").addEventListener("click", () => vei.annen());
 	$("#skjul-veien").addEventListener("click", () => {
 		vei.skjul();
@@ -1141,144 +412,10 @@ function koble() {
 	});
 	// Statusfargene er ulike i lys og mørk modus
 	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-		if (!stilKlar) return;
-		kart.getSource("vann").setData(vannSomGeojson(alleVann));
-		visValgt(valgt);
+		if (!tilstand.stilKlar) return;
+		tilstand.kart.getSource("vann").setData(vannSomGeojson(tilstand.alleVann, fargeFor, kantFor));
+		visValgt(tilstand.valgt);
 	});
-}
-
-// ---------- Gåtur fra kartet (gatur.js) ----------
-/** Punktene fra kartet (?gatur=…), regnes ut når kartet er lastet. */
-let startGåtur = null;
-/** Turforslaget fra turlista (?forslag=<id>): { id, fly }, eller null. */
-let startForslag = null;
-/** Gåturen som vises, i samme form som en rute ({ vei: linje }) så «Fly veien» kan fly den. */
-let gåturRute = null;
-
-/**
- * Regner gangveien mellom punktene på nytt (som i kartet), tegner den og flytter kameraet så hele
- * turen synes. Med `fly` starter «Fly veien» med en gang.
- */
-async function visGåtur3d(punkter, fly) {
-	vei.skjul();
-	visMelding("Regner ut gåturen …");
-	const tur = lagGåtur({ tegn: () => {}, stier: async () => (await lastTurer())?.deler.map((d) => d.linje) ?? null });
-	tur.start();
-	for (const p of punkter) await tur.leggTil(p);
-	tur.ferdig();
-	if (!tur.etapper.some(Boolean)) return visMelding("Fant ingen gangvei for turen. Sjekk nettet og prøv igjen.", MELDING_MS);
-	visMelding("");
-	visGåturLinje({ linje: tur.linje, tekst: gåturTekst(tur), navn: "Gåtur", status: punkter.map((p) => p.navn).join(" → ") }, fly);
-}
-
-/**
- * Viser et turforslag fra turlista (?forslag=<id>) med traseen som står i turforslag.json. Den
- * regnes ikke på nytt fra start og mål: forslaget kan gå via punkter eieren har vist, og da ville
- * 3D ellers vist en annen vei enn kartet (eieren 2026-12-21).
- */
-async function visForslag3d(id, fly) {
-	vei.skjul();
-	const t = (await lastTurforslag())?.turer.find((x) => x.id === id);
-	if (!t) return visMelding("Fant ikke turen. Sjekk nettet og prøv igjen.", MELDING_MS);
-	$("#tilbake").href = `/#forslag-${encodeURIComponent(t.id)}`;
-	visGåturLinje({ linje: t.linje, tekst: forslagFakta(t), navn: t.navn, status: t.punkter.map((p) => p.navn).join(" → ") }, fly);
-}
-
-/** Tegner en ferdig gåtur ({ linje, tekst, navn, status }) og flytter kameraet så hele turen synes. */
-function visGåturLinje({ linje, tekst, navn, status }, fly) {
-	gåturRute = { vei: linje, første: null, siste: null, tekst };
-	$("#vann-navn").textContent = navn;
-	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${RUTE_FARGE_3D}"></span>${esc(status)}`;
-	document.title = `${navn} i 3D – Karmøy Fiskevann`;
-	kart.getSource("rute").setData(ruteSomGeojson(gåturRute));
-	visVeiValg();
-	const lng = gåturRute.vei.map((p) => p[0]);
-	const lat = gåturRute.vei.map((p) => p[1]);
-	kart.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
-		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
-		pitch: FLY_PITCH,
-		duration: FLY_TIL_MS,
-	});
-	if (fly) startVeiFly();
-}
-
-// ---------- Turer (turlista i kartet, se turer.js) ----------
-/** Stibiten fra kartet (?tur=<nr>, «Se i 3D» i infoboksen for en tur), eller null. */
-let startTur = null;
-/** Ruta (?rute=<nr>) når stibiten hører til flere; -1 gir den første navngitte. */
-let startTurRute = -1;
-/** «Fly turen i 3D» (?tur=<nr>&fly=1): fly langs turen når den vises. */
-let startTurFly = false;
-
-/**
- * Tegner turen når 3D er åpnet for en tur fra turlista; andre turer vises ikke (eieren 2026-12-21).
- * Navnet står øverst, og kameraet viser hele ruta.
- */
-async function visTurer3d() {
-	if (startTur === null) return;
-	const data = await lastTurer();
-	if (!data) return visMelding("Fant ikke turen. Sjekk nettet og prøv igjen.", MELDING_MS);
-	if (!data.deler[startTur] || valgt) return;
-	const nr = ruteNr(data, startTur, startTurRute);
-	kart.getSource("turer").setData(turSomGeojson(data, startTur, nr));
-	const navn = turNavn(data, startTur, nr);
-	$("#vann-navn").textContent = navn;
-	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${TUR_FARGE}"></span>Merket tur · Kartverket`;
-	$("#tilbake").href = `/#tur-${startTur}${nr >= 0 && nr !== ruteNr(data, startTur) ? `-${nr}` : ""}`;
-	document.title = `${navn} i 3D – Karmøy Fiskevann`;
-	// «Fly veien» flyr langs turen, satt sammen til én linje
-	gåturRute = { vei: ruteLinje(data, startTur, nr), første: null, siste: null, tekst: navn };
-	visVeiValg();
-	const punkter = punkterFor(data, startTur, nr);
-	const lng = punkter.map((p) => p[0]);
-	const lat = punkter.map((p) => p[1]);
-	kart.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
-		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
-		pitch: FLY_PITCH,
-		duration: FLY_TIL_MS,
-	});
-	if (startTurFly) kart.once("moveend", () => startVeiFly());
-}
-
-// ---------- Topper (tillegg, se topper.js) ----------
-/** Toppen fra kartet (?topp=<id>, «Se i 3D» i infoboksen for en topp), eller null. */
-let startTopp = null;
-/** «Fly rundt i 3D» (?topp=<id>&fly=1): gå i ring rundt toppen når kameraet er der. */
-let startToppFly = false;
-
-/** Toppene du har vært på (tabellen toppbesok), eller ingen når databasen ikke kan åpnes. */
-async function besøkteTopper() {
-	try {
-		const { query } = await import("/db.js");
-		return new Set((await query("SELECT DISTINCT topp_id FROM toppbesok")).map((r) => r.topp_id));
-	} catch {
-		return new Set();
-	}
-}
-
-/**
- * Tegner toppene når tillegget er slått på i kartet (valget deles via localStorage), eller når 3D er
- * åpnet for en topp. Da vises navnet og høyden øverst, og kameraet flyr til toppen.
- */
-async function visTopper3d() {
-	if (!visTopperValgt() && startTopp === null) return;
-	const data = await lastTopper();
-	if (!data) return visMelding("Fant ikke toppene. Sjekk nettet og prøv igjen.", MELDING_MS);
-	const besøkte = await besøkteTopper();
-	kart.getSource("topper").setData(topperSomGeojson(data.topper, besøkte));
-	const t = data.topper.find((x) => x.id === startTopp);
-	if (!t || valgt) return;
-	$("#vann-navn").textContent = t.navn;
-	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${besøkte.has(t.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>${esc(t.type)}${t.moh == null ? "" : ` · ca. ${t.moh} moh.`}${besøkte.has(t.id) ? " · du har vært her" : ""}`;
-	$("#tilbake").href = `/#topp-${encodeURIComponent(t.id)}`;
-	document.title = `${t.navn} i 3D – Karmøy Fiskevann`;
-	const el = document.createElement("div");
-	el.className = "markør3d toppmerke3d";
-	el.innerHTML = `<span class="navn">▲ ${esc(toppTekst(t))}</span><span class="stang"></span><span class="fot" style="background:${besøkte.has(t.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>`;
-	markør?.remove();
-	markør = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([t.lng, t.lat]).addTo(kart);
-	kart.easeTo({ center: [t.lng, t.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
-	if (startToppFly) kart.once("moveend", () => startFly());
 }
 
 async function start() {
@@ -1286,34 +423,35 @@ async function start() {
 	settNå();
 	if (!navigator.onLine) visMelding("3D-visningen krever nett. Det vanlige kartet virker uten nett.");
 	try {
-		const svar = await fetch("/data/seed.sql");
-		if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
-		alleVann = lesVann(await svar.text());
+		// Venter på at databasen er klar (den avviser ved feil), men aldri lenger enn fristen: kartet
+		// skal komme opp også uten vannene
+		await Promise.race([klar, new Promise((_løs, avvis) => setTimeout(() => avvis(new Error("databasen svarer ikke")), DATABASE_TIDSFRIST_MS))]);
+		tilstand.alleVann = await lastVann(query);
 	} catch {
-		visMelding("Fant ikke listen over vann. Sjekk nettet og prøv igjen.");
+		visMelding("Fant ikke listen over vann. Last siden på nytt, eller åpne det vanlige kartet først.");
 	}
 	const søk = new URLSearchParams(location.search);
 	const id = søk.get("vann");
-	startRute = ruteFraAdressen(søk);
+	tilstand.startRute = ruteFraAdressen(søk);
 	const gatur = søk.get("gatur");
-	if (gatur?.includes("sjo-")) sjøPlasser = await lastSjøplasser();
+	if (gatur?.includes("sjo-")) tilstand.sjøPlasser = await lastSjøplasser();
 	const tur = Number.parseInt(søk.get("tur") ?? "", 10);
-	startTur = Number.isInteger(tur) && tur >= 0 ? tur : null;
-	startTurFly = startTur !== null && søk.get("fly") === "1";
+	tilstand.startTur = Number.isInteger(tur) && tur >= 0 ? tur : null;
+	tilstand.startTurFly = tilstand.startTur !== null && søk.get("fly") === "1";
 	const turRute = Number.parseInt(søk.get("rute") ?? "", 10);
-	startTurRute = Number.isInteger(turRute) ? turRute : -1;
-	if (id?.startsWith("sjo-")) sjøPlasser = await lastSjøplasser();
-	startTopp = søk.get("topp");
-	startToppFly = startTopp !== null && søk.get("fly") === "1";
-	const startVann = alleVann.find((v) => v.id === id) ?? sjøPlasser.find((v) => v.id === id) ?? null;
-	if (id && !startVann && alleVann.length) visMelding("Fant ikke vannet. Trykk på et vann i kartet.");
-	if (gatur) startGåtur = { punkter: gåturFraAdresse(gatur, (x) => alleVann.find((v) => v.id === x) ?? sjøPlasser.find((v) => v.id === x)), fly: søk.get("fly") === "1" };
+	tilstand.startTurRute = Number.isInteger(turRute) ? turRute : -1;
+	if (id?.startsWith("sjo-")) tilstand.sjøPlasser = await lastSjøplasser();
+	tilstand.startTopp = søk.get("topp");
+	tilstand.startToppFly = tilstand.startTopp !== null && søk.get("fly") === "1";
+	const startVann = tilstand.alleVann.find((v) => v.id === id) ?? tilstand.sjøPlasser.find((v) => v.id === id) ?? null;
+	if (id && !startVann && tilstand.alleVann.length) visMelding("Fant ikke vannet. Trykk på et vann i kartet.");
+	if (gatur) tilstand.startGåtur = { punkter: gåturFraAdresse(gatur, (x) => tilstand.alleVann.find((v) => v.id === x) ?? tilstand.sjøPlasser.find((v) => v.id === x)), fly: søk.get("fly") === "1", navn: søk.get("navn") || undefined };
 	const forslag = søk.get("forslag");
-	if (forslag) startForslag = { id: forslag, fly: søk.get("fly") === "1" };
-	if (!id && startTur === null && startTopp === null && !gatur && !forslag && alleVann.length) visMelding("Trykk på et vann for å se det nærmere.");
-	valgt = startVann;
+	if (forslag) tilstand.startForslag = { id: forslag, fly: søk.get("fly") === "1" };
+	if (!id && tilstand.startTur === null && tilstand.startTopp === null && !gatur && !forslag && tilstand.alleVann.length) visMelding("Trykk på et vann for å se det nærmere.");
+	tilstand.valgt = startVann;
 	try {
-		lagKart(alleVann, startVann);
+		lagKart(tilstand.alleVann, startVann);
 		hentFangster();
 		hentVær();
 		tell("3d");

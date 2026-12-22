@@ -10,8 +10,13 @@ brukerens enhet.
 - Status, hva som venter, lærdom og oppstartsprompt: [docs/sesjonsnotat.md](docs/sesjonsnotat.md). **Les først.**
 - Arkitektur, valg og kilder: [DESIGN.md](DESIGN.md). Les den før større endringer.
 - Hva appen er og hvordan man prøver den: [README.md](README.md).
+- Gjenbruk i en annen kommune: [docs/ny-kommune.md](docs/ny-kommune.md). Alt som er laget for
+  Karmøy (navn, kommunenummer, områder, soner, kjøpesteder, lenker), står i `public/kommune.js`.
+  **Ny Karmøy-spesifikk verdi → legg den i `kommune.js`**, ikke som konstant i fila der den brukes,
+  og før den inn i tabellen i veiledningen (avsnitt 6). Ny datakilde eller hemmelighet: avsnitt 4 og 7.
 - Endringer: [CHANGELOG.md](CHANGELOG.md).
-- Planlagte forbedringer: [plans/](plans/README.md) – én fil per plan med statuslinje øverst.
+- Planlagte forbedringer og alt som gjenstår: [plans/README.md](plans/README.md) – den ene lista, med
+  lenker til én fil per plan (statuslinje øverst).
 - Live: <https://karmoyfiske.hallgeirolsen.com>
 - Språk i appen, kodekommentarer og dokumentasjon: norsk bokmål.
 
@@ -40,8 +45,10 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
 - **Dokumenter underveis, i samme commit som endringen** (CHANGELOG, plans, DESIGN.md).
 - **Oppsummering ved hver pause og slutt på økta:** skriv «Oppsummering <dato>» øverst under
   «Start her neste sesjon» i `docs/sesjonsnotat.md`: hva som er live (med PR-numre), hva som
-  venter på eieren, hva som ikke er testet, neste steg og lærdom. Hold oppstartsprompten nederst
-  i notatet oppdatert.
+  venter på eieren (nytt føres i `plans/README.md`, notatet lenker dit), hva som ikke er testet,
+  neste steg og lærdom. Hold oppstartsprompten nederst
+  i notatet oppdatert. Hold notatet kort: behold de to nyeste oppsummeringene og flytt eldre
+  uendret til `docs/arkiv/` (nyeste øverst).
 - **Hjelpetekst i appen:** endres noe synlig, oppdater «Regler & kort» eller guiden i Fisketider
   i samme pull request når teksten der blir feil.
 - **Skriv aldri at noe er gjort, testet eller dokumentert uten at det er det.** Skriv «virker live»
@@ -64,29 +71,37 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
   dagens dato og commit-tallet når du skriver** – ikke kopier overskriften over.
   Gjenbruk en overskrift bare når både dato og versjon fortsatt stemmer.
 
-- **Vanndata – kjør importen på nytt.** Endrer du fiskevann, forbud, soner,
-  grunneierlag eller kjøpesteder i konfigurasjonen øverst i
-  `scripts/hent-vann.mjs`, kjør `npm run vann:hent` og commit
+- **Vanndata – kjør importen på nytt.** Endrer du fiskevann eller forbud i
+  konfigurasjonen øverst i `scripts/hent-vann.mjs`, eller soner og kjøpesteder i
+  `public/kommune.js`, kjør `npm run vann:hent` og commit
   `public/data/seed.sql` sammen med endringen. Rediger aldri `seed.sql` for hånd.
-  Grunneierlag og kjøpesteder finnes også i `public/regler.js` (`GRUNNEIERLAG`,
-  `KJØPESTEDER`) – hold dem like.
+  Grunneierlag og kjøpesteder står bare i `public/kommune.js`; `regler.js` og importen
+  leser dem derfra.
 
 - **Brukerdata skal aldri røres av vanndata.** `seed.sql` dropper og lager bare
-  `ferskvann`. Lager du en ny brukertabell: legg den i `BRUKERSKJEMA` og
-  `BRUKERTABELLER` i `public/db-worker.js`, og ta den med i backup og
+  `ferskvann`. Lager du en ny brukertabell: legg den som en ny endring i
+  `public/skjema.js` og i `BRUKERTABELLER` i `public/db-worker.js`, og ta den med i backup og
   gjenoppretting i `public/backup.js` (eldre backup uten tabellen skal ikke slette
   den). Ny endring i brukerdata skal kalle `merkEndret()` (backup-påminnelsen).
 
+- **Endre en tabell → ny nummerert endring.** Tabellene på enheten står i `public/skjema.js` og
+  tabellene i D1 i `worker/skjema.js`, som nummererte endringer. Legg en NY endring nederst
+  (`ALTER TABLE …`), og før fingeravtrykket inn i `PUBLISERT` i `test/skjema.spec.mjs`. Endre aldri en
+  endring som er publisert: telefonene og D1 har kjørt den og kjører den ikke igjen.
+
 - **Ny fil i appen → offline-lista.** En ny fil under `public/` som appen laster,
-  skal inn i `SHELL_FILES` i `public/sw.js`.
+  skal inn i `SHELL_FILES` i `public/sw.js`. `test/offline-liste.spec.mjs` følger alt forsiden laster
+  (skript, import, workere og `/data/*.json`) og feiler når noe mangler i lista.
 
 - **Ny datakilde eller nytt bibliotek → kildene.** Oppdater «© Kilder»-panelet i
   `public/index.html` og kildetabellen i `DESIGN.md` med lisens. Kopierte
   biblioteker i `public/vendor/` får lisensfil og versjon ved siden av seg.
 
-- **Planer – hold status oppdatert.** Når en plan i `plans/` gjennomføres, sett
-  statuslinja til `FERDIG (vX.Y.N)` og oppdater tabellen i `plans/README.md`.
-  Nye ideer som ikke gjøres nå, får en egen fil eller en linje i `plans/mindre.md`.
+- **Planer – hold status oppdatert, og bare én liste.** `plans/README.md` er den ene lista over det
+  som gjenstår og det som venter på eieren. Når noe er gjort, ta linja bort der og sett statuslinja
+  i planfila til `FERDIG (vX.Y.N)`. Nye ideer som ikke gjøres nå, får en linje i `plans/README.md`
+  (og en egen planfil når de trenger mer plass). Lag ikke en egen liste i sesjonsnotatet eller i en
+  planfil: lenk til `plans/README.md`.
 
 - **Ikke gjett data.** Står det ikke i en kilde (kommunens fiskekart eller
   nettside, Kartverket, GBIF), skal appen si at det ikke er kjent – ikke finne
@@ -110,7 +125,9 @@ publiserer aldri med `npm run deploy`. Foreslå det heller ikke.
 2. Åpne en pull request mot `main`. `gh pr create` virker ikke (GraphQL er blokkert);
    bruk `gh api repos/hallgeiro/karmoy-fiskeapp/pulls -f title=… -f head=… -f base=main -f body=…`.
 3. Vent til GitHub-sjekken **«Tester»** er grønn
-   (`gh api repos/hallgeiro/karmoy-fiskeapp/commits/<sha>/check-runs`). Rød sjekk = ikke slå
+   (`gh api repos/hallgeiro/karmoy-fiskeapp/commits/<sha>/check-runs`). Testene går i flere jobber
+   side om side (enhetstester, og appen og 3D i to deler på mobil og bred skjerm); samlesjekken heter
+   `tester` og kommer til slutt, og det er den som skal ha `conclusion: success`. Rød sjekk = ikke slå
    sammen; rett feilen på grenen.
 4. **Sammenslåing (eieren 2026-12-16, alternativ A):** når «Tester» er grønn, slår Claude sammen
    uten å spørre med `gh api -X PUT repos/hallgeiro/karmoy-fiskeapp/pulls/<n>/merge -f merge_method=merge`
@@ -120,8 +137,11 @@ publiserer aldri med `npm run deploy`. Foreslå det heller ikke.
    `main`.
 5. Cloudflare Workers Builds publiserer automatisk når `main` endres
    (build: `node scripts/versjon.mjs`, deploy: `npx wrangler deploy`).
-6. Etter sammenslåing: sjekk at siden er live, f.eks. `versjon.json` og en endret fil på
-   <https://karmoyfiske.hallgeirolsen.com> med `?sjekk=<tall>` bak adressen for å komme
+6. Etter sammenslåing: GitHub-sjekken **«Publisert og svarer»** på commiten i `main`
+   (`.github/workflows/etter-publisering.yml`, `scripts/sjekk-publisert.mjs`) venter til den nye
+   versjonen er ute og spør forsiden, serveren og et kartbilde. Grønn = versjonen er ute og svarer;
+   rød = se loggen og si fra til eieren. Sjekken ser ikke på det du endret: sjekk en endret fil selv
+   på <https://karmoyfiske.hallgeirolsen.com> med `?sjekk=<tall>` bak adressen for å komme
    rundt hurtigbufring. Byggestatus står i GitHub-sjekken «Workers Builds». Be eieren laste
    appen på nytt (PWA-en må lukkes helt på mobil).
 

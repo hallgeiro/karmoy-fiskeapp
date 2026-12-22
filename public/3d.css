@@ -35,6 +35,8 @@
 .vann3d h1 { font-size: 1rem; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vann3d small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.8rem; }
 .status-prikk { width: 10px; height: 10px; border-radius: 50%; flex: none; border: 1.5px solid #fff; }
+/* Din egen sonemerking: hvit med stiplet grønn kant, så den ikke ser ut som kommunens fiskekortvann */
+.status-prikk.egen, .markør3d .fot.egen { border-style: dashed; }
 
 /* MapLibre-kontrollene under toppen */
 .maplibregl-ctrl-top-right { top: calc(62px + var(--safe-top)); }
@@ -101,6 +103,7 @@
 .panel3d.flyr { padding: 8px 10px; }
 .liten-knapp[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
 .liten-knapp svg[hidden] { display: none; }
+.liten-knapp[hidden] { display: none; }
 .liten-knapp:active { transform: scale(0.97); }
 
 

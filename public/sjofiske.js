@@ -7,11 +7,12 @@
 import { artSvg } from "./arter.js";
 import { MELDT_KILDE, meldteArter, meldtMerke, sammeArt } from "./deling.js";
 import { esc } from "./felles.js";
+import { KILDER } from "./kommune.js";
 
 // ---------- Kilder ----------
 export const SJØ_KILDER = {
-	fiskekart: "https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf",
-	kommunen: "https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/",
+	fiskekart: KILDER.fiskekart,
+	kommunen: KILDER.fritidsfiske,
 	minstemål: "https://www.fiskeridir.no/fritidsfiske/minstemaal",
 	fritidsfiske: "https://www.fiskeridir.no/fritidsfiske",
 };
@@ -31,15 +32,6 @@ const MINSTEMÅL = [
 ];
 /** Minstemål i cm for fisk du kan logge (krabbe måles på skallet og er ikke med). */
 export const MINSTEMÅL_CM = { Torsk: 40, Hyse: 32, Sjøørret: 35, Rødspette: 29, Kveite: 84 };
-
-/**
- * Forslag til art når du logger fangst på en sjøplass: de 10 vanligste, etter hvor ofte kommunens
- * tekst om plassene nevner dem (telt 2026-12-18: lyr 34, sei 18, leppefisk 18, flyndre 14, sjøørret
- * 11, torsk 4, makrell 4, laks 2, steinbit 2, horngjel 1). Eieren: «begrense det til de 10
- * vanligste» og «Kveite er ikke vanlig på Karmøy» (nevnt 3 ganger, men tatt ut). Feltet tar
- * fortsatt fritekst.
- */
-export const SJØ_ARTER = ["Lyr", "Sei", "Leppefisk", "Flyndre", "Sjøørret", "Torsk", "Makrell", "Laks", "Steinbit", "Horngjel"];
 
 /** Tekst når en fisk fra sjøen er under minstemålet, ellers tom. */
 export function underMinstemål(art, lengdeCm) {
@@ -129,12 +121,14 @@ export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
 
 /**
  * Infoteksten for en sjøfiskeplass (uten veivalg og knapper, som legges til i app.js). Fiskene vises
- * bare med `medArter`, dvs. når «Sjøfiske fra land» er slått på (eieren 2026-12-18); dine egne arter
- * fylles inn etterpå i [data-sjo-arter] (app.js, fra loggen).
+ * alltid, slik som for ferskvann (eieren 2026-12-21; før bare når «Sjøfiske fra land» var på); dine
+ * egne arter fylles inn etterpå i [data-sjo-arter] (app.js, fra loggen). `etterArter` er HTML som skal stå rett
+ * under fiskene («Gode tider i dag»).
  */
-export function sjøInfoHtml(p, { medArter = false } = {}) {
+export function sjøInfoHtml(p, { etterArter = "" } = {}) {
 	return `<div class="badge badge-sjo">≈ Sjøfiskeplass nr. ${esc(p.nr)} i kommunens tur- og fiskekart</div>
-		${medArter ? `<div data-sjo-arter>${sjøArterHtml(p)}</div>` : ""}
+		<div data-sjo-arter>${sjøArterHtml(p)}</div>
+		${etterArter}
 		${p.annet ? `<p class="sjo-annet">${esc(p.annet)}</p>` : ""}
 		<dl>
 			${p.adkomst ? `<dt>Parkering og adkomst</dt><dd>${esc(p.adkomst)}</dd>` : ""}

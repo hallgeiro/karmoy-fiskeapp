@@ -118,7 +118,7 @@ export function ruteTekst(rute) {
 		: rute.siste?.overVann
 			? "(rett linje over vann – gå rundt)"
 			: "(rett linje, ikke sti)";
-	const MÅL = rute.tilPlass ? "fiskeplassen" : "vannkanten";
+	const MÅL = rute.tilTur ? "der turen starter" : rute.tilPlass ? "fiskeplassen" : "vannkanten";
 	if (!rute.vei.length) {
 		return rute.siste ? `Ingen vei å kjøre herfra: ca. ${tall(rute.siste.km, 1)} km i terrenget til ${MÅL} ${RETT}, ${gangtidTekst(rute.siste.km)}.` : "Du er framme.";
 	}
@@ -262,6 +262,35 @@ export function mykKurs(kurs, bredde) {
 		for (let j = fra; j <= til; j++) sum += ut[j];
 		return ((sum / (til - fra + 1)) % 360 + 360) % 360;
 	});
+}
+
+/**
+ * Punktet [lng, lat] på en myk bane gjennom `punkter` ved `u`: heltallet er punktnummeret og
+ * desimalen hvor langt mot neste punkt (2,5 er midt mellom punkt 2 og 3). Banen går gjennom alle
+ * punktene (Catmull–Rom), men uten knekk i dem, så kameraet i «Fly veien» ikke rykker sidelengs i
+ * hver sving på veien (eieren 2026-12-21: «den hakker litt»).
+ */
+export function banePunkt(punkter, u) {
+	const sist = punkter.length - 1;
+	const t = Math.max(0, Math.min(sist, u));
+	const i = Math.min(Math.floor(t), Math.max(0, sist - 1));
+	const f = t - i;
+	const [a, b, c, d] = [i - 1, i, i + 1, i + 2].map((n) => punkter[Math.max(0, Math.min(sist, n))]);
+	const akse = (k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f * f * f);
+	return [akse(0), akse(1)];
+}
+
+/**
+ * Kursen (grader, 0–360) ved `u` mellom kursene i lista (én per punkt, som i `banePunkt`), den
+ * korteste veien rundt, så 350° → 10° går over nord.
+ */
+export function kursVed(kurs, u) {
+	const sist = kurs.length - 1;
+	const t = Math.max(0, Math.min(sist, u));
+	const i = Math.min(Math.floor(t), Math.max(0, sist - 1));
+	const neste = kurs[Math.min(sist, i + 1)];
+	const sving = ((neste - kurs[i] + 540) % 360) - 180;
+	return (((kurs[i] + sving * (t - i)) % 360) + 360) % 360;
 }
 
 /**

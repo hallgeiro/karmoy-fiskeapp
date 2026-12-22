@@ -5,13 +5,13 @@ import { query, run } from "/db.js";
 import { bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { beregnMerker, målFremdrift, statistikk, årMedData, årsoppsummering } from "/merker.js";
-import { SJØ_ARTER, arterVedPlassen, underMinstemål } from "/sjofiske.js";
-import { meldArt, nyArtHer } from "/deling.js";
+import { arterVedPlassen, underMinstemål } from "/sjofiske.js";
+import { FERSKVANNSARTER, LOVLIGE_ARTER, SJØ_ARTER } from "/lister.js";
+import { hentToppliste, meldArt, meldAvToppliste, meldToppliste, nyArtHer, oppdaterToppliste, topplisteHtml } from "/deling.js";
 import { lastTopper, toppTelling } from "/topper.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
 
-const ARTER = ["Ørret", "Røye", "Gjedde", "Abbor", "Sjøørret", "Laks", "Ål", "Karpe"];
 const REDSKAP = ["Sluk", "Spinner", "Wobbler", "Mark", "Mark og dupp", "Flue", "Jig", "Mais/deig"];
 const VINDRETNING = ["Nord", "Nordøst", "Øst", "Sørøst", "Sør", "Sørvest", "Vest", "Nordvest", "Vindstille"];
 
@@ -28,8 +28,8 @@ const lokalNå = () => {
 };
 const MÅNEDER = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"];
 const tall = (v) => (v === "" || v == null ? null : Number(String(v).replace(",", ".")));
-/** Arten slik serveren kjenner den (samme liste som LOVLIGE_ARTER i worker/index.js), ellers null. */
-const delbarArt = (art) => [...ARTER, ...SJØ_ARTER].find((a) => a.toLowerCase() === String(art ?? "").trim().toLowerCase()) ?? null;
+/** Arten slik serveren kjenner den (LOVLIGE_ARTER i lister.js), ellers null. */
+const delbarArt = (art) => LOVLIGE_ARTER.find((a) => a.toLowerCase() === String(art ?? "").trim().toLowerCase()) ?? null;
 const datalist = (id, verdier) => `<datalist id="${id}">${verdier.map((v) => `<option value="${esc(v)}">`).join("")}</datalist>`;
 
 // ---------- Fangst i håven (animasjon) ----------
@@ -332,7 +332,7 @@ export function åpneFangstSkjema(vann, rad = null) {
 		<label class="felt">Vann ${vannValg(vann?.id, rad)}</label>
 		<label class="felt">Tidspunkt <input type="datetime-local" name="dato" value="${redigerer ? verdi("dato") : lokalNå()}" required></label>
 		<label class="felt">Art <input name="art" list="arter" required autocomplete="off" placeholder="f.eks. Ørret" value="${verdi("art")}"></label>
-		${datalist("arter", ARTER)}${datalist("arter-sjo", SJØ_ARTER)}
+		${datalist("arter", FERSKVANNSARTER)}${datalist("arter-sjo", SJØ_ARTER)}
 		<label class="bryter del-art" hidden><input type="checkbox" name="del_art"> <span></span></label>
 		<div class="to-felt">
 			<label class="felt">Vekt (gram) <input type="number" name="vekt_gram" inputmode="numeric" min="1" step="1" placeholder="450" value="${verdi("vekt_gram")}"></label>
@@ -711,9 +711,43 @@ function topptellingHtml({ besøkt, totalt, liste }) {
 				? `<ol class="beste-vann topp-liste">${siste
 						.map((x) => `<li>${x.topp ? `<a href="#topp-${esc(x.id)}" data-gaa-til-topp="${esc(x.id)}">${esc(x.navn)}</a>` : esc(x.navn ?? "Ukjent topp")} <span class="muted">${esc(visDato(x.sist))}${x.ganger > 1 ? ` · ${x.ganger} ganger` : ""}</span></li>`)
 						.join("")}</ol>`
-				: `<p class="muted">Slå på «Topper og topptelling» i tegnforklaringen, trykk på en topp og velg «Jeg har vært her».</p>`
+				: `<p class="muted">Slå på «Topper og topptelling» under turikonet oppe til høyre i kartet, trykk på en topp og velg «Jeg har vært her».</p>`
 		}`;
 }
+
+/** Tegner «Felles toppliste» i Min logg på nytt (etter henting, påmelding eller avmelding). */
+function tegnToppliste() {
+	const el = $("#logg-content [data-toppliste]");
+	if (el && !el.querySelector("details[open]")) el.outerHTML = topplisteHtml(Number(el.dataset.toppliste));
+}
+
+document.addEventListener("click", async (e) => {
+	const med = e.target.closest("[data-toppliste-med]");
+	const av = e.target.closest("[data-toppliste-av]");
+	if (!med && !av) return;
+	const seksjon = (med ?? av).closest("[data-toppliste]");
+	const antall = Number(seksjon.dataset.toppliste);
+	let svar;
+	if (med) {
+		const navn = seksjon.querySelector("[name=kallenavn]").value.trim();
+		if (navn.length < 2) return ctx.toast("Skriv et kallenavn på minst to tegn.");
+		med.disabled = true;
+		svar = await meldToppliste({ navn, antall });
+		med.disabled = false;
+	} else {
+		// To trykk, så du ikke melder deg av ved et uhell
+		if (!av.dataset.bekreft) {
+			av.dataset.bekreft = "1";
+			av.textContent = "Trykk igjen for å melde deg av";
+			return;
+		}
+		svar = await meldAvToppliste();
+	}
+	ctx.toast(svar.melding);
+	if (!svar.ok) return;
+	await hentToppliste();
+	seksjon.outerHTML = topplisteHtml(antall);
+});
 
 export async function visMinLogg() {
 	const el = $("#logg-content");
@@ -803,7 +837,7 @@ export async function visMinLogg() {
 		<h3>Vann du har fisket i</h3>
 		<p class="vann-samling"><b>${stat.fiskedeVann}</b> av ${stat.antallVann} vann <span class="muted">· vises med lilla ring på kartet</span></p>
 		<div class="fremdrift" aria-hidden="true"><span style="width:${Math.round((stat.fiskedeVann / Math.max(1, stat.antallVann)) * 100)}%"></span></div>
-		${topptelling ? topptellingHtml(topptelling) : ""}
+		${topptelling ? topptellingHtml(topptelling) + topplisteHtml(topptelling.besøkt) : ""}
 		<h3>Merker <span class="muted">${antallMerker} av ${merker.length}</span></h3>
 		<ul class="merker">${merker
 			.map((m) => [m, feiring(m.id)])
@@ -843,6 +877,7 @@ export async function visMinLogg() {
 			<div class="logg-knapper">
 				<button type="button" class="knapp-stor sekundær" data-eksporter>⬇ Eksporter backup (.zip)</button>
 				<label class="knapp-stor sekundær filknapp">⬆ Gjenopprett fra backup<input type="file" accept=".zip,application/zip" data-importer hidden></label>
+				<button type="button" class="knapp-stor sekundær" data-overforing>📲 Flytt til ny telefon</button>
 			</div>
 			<p class="muted lagring-info"></p>
 			<h3>Varig lagring</h3>
@@ -852,6 +887,8 @@ export async function visMinLogg() {
 	visLagringsinfo($(".lagring-info", el));
 	visBackupStatus($(".backup-status", el));
 	visVarigLagring($(".varig-lagring", el));
+	// Topplisten kommer fra nettet: send tallet ditt om det er endret, og tegn lista når den er hentet
+	if (topptelling) oppdaterToppliste(topptelling.besøkt).then(hentToppliste).then((ny) => ny && tegnToppliste());
 }
 
 async function visBackupStatus(el) {

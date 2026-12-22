@@ -43,8 +43,9 @@ export function falskVarsel() {
 /** Tidevann på Kartverkets form: flo og fjære hver sjette time fra nå, rundt 30 cm forskjell. */
 function falskTidevann() {
 	const nå = Date.now();
-	const nivå = Array.from({ length: 8 }, (_, i) => {
-		const tid = new Date(nå + (i * 6 + 1) * 3600 * 1000).toISOString().slice(0, 19) + "+00:00";
+	// Fra elleve timer siden, som kilden (døgnet før er med): da er det tider i dag også sent på kvelden
+	const nivå = Array.from({ length: 10 }, (_, i) => {
+		const tid = new Date(nå + (i * 6 - 11) * 3600 * 1000).toISOString().slice(0, 19) + "+00:00";
 		return `<waterlevel value="${i % 2 ? 66 : 94}" time="${tid}" flag="${i % 2 ? "low" : "high"}"/>`;
 	});
 	return `<tide><locationdata><location name="Stavanger" descr="Fra Stavanger"/><data type="prediction" unit="cm">${nivå.join("")}</data></locationdata></tide>`;
@@ -53,16 +54,21 @@ function falskTidevann() {
 /** Kartbildene som Workeren mellomlagrer (worker/fliser.js); testserveren har ikke Workeren. */
 const FLIS_PNG = { topo: PNG.kart, terreng: PNG.høyde, nattlys: PNG.nasa, turstier: PNG.nasa };
 
+/** Vær og tidevann via Workeren (worker/vaer.js); testserveren har ikke Workeren. */
+const EGNE_VÆRSTIER = ["/api/vaer", "/api/tidevann"];
+
 /** Svar på alt som ikke er appen selv. Med COEP må svarene tillate bruk fra en annen opprinnelse. */
 export async function falskeTjenester(side) {
 	const hoder = { "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" };
 	await side.context().route(
-		(url) => url.hostname !== "localhost" || url.pathname.startsWith("/fliser/"),
+		(url) => url.hostname !== "localhost" || url.pathname.startsWith("/fliser/") || EGNE_VÆRSTIER.includes(url.pathname),
 		(rute) => {
 			const { hostname, pathname } = new URL(rute.request().url());
 			const png = (body) => rute.fulfill({ status: 200, contentType: "image/png", headers: hoder, body });
 			if (pathname.startsWith("/fliser/")) return png(FLIS_PNG[pathname.split("/")[2]] ?? PNG.kart);
 			if (hostname.endsWith("arcgis.com") || hostname.endsWith("arcgisonline.com")) return png(PNG.flyfoto);
+			if (pathname === "/api/vaer") return rute.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(falskVarsel()) });
+			if (pathname === "/api/tidevann") return rute.fulfill({ status: 200, contentType: "text/xml", body: falskTidevann() });
 			if (hostname === "vannstand.kartverket.no") return rute.fulfill({ status: 200, contentType: "text/xml", headers: hoder, body: falskTidevann() });
 			if (hostname === "api.open-meteo.com") return rute.fulfill({ status: 200, contentType: "application/json", headers: hoder, body: JSON.stringify(falskVarsel()) });
 			return rute.fulfill({ status: 204, headers: hoder });

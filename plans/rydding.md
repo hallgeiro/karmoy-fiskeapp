@@ -1,6 +1,6 @@
 # Rydding: dele de store filene og samle veien ett sted
 
-> **Status: FERDIG (v1.0.278) – 2026-12-18.** Steg 1–4 og 6 gjort, steg 5 delvis (3d-lys.js); resten av 3D og style.css er vurdert som ikke verdt risikoen nå.
+> **Status: FERDIG (v1.0.278) – 2026-12-18, runde 2 FERDIG (v1.0.473) – 2026-12-21, runde 3 FERDIG (v1.0.502) – 2026-12-21 (`3d.js` delt, nederst).** Steg 1–4 og 6 gjort, steg 5 delvis (3d-lys.js). Runde 2 (nederst): `app.js` delt på nytt etter at den doblet seg. Resten av 3D og style.css er ikke gjort.
 
 ## Hvorfor (eieren 2026-12-18: «Begynner koden å bli så stor og avansert at den trenger en ryddejobb?»)
 
@@ -90,3 +90,62 @@ overskrifter; tas bare hvis eieren vil.
 ## Ukjent før start
 - Om eieren vil ha alle stegene, eller bare 1–3 (som gir mest).
 - Om noen tråd er i gang med `app.js`, `3d.js` eller `logg.js` når arbeidet starter.
+
+## Runde 2 (2026-12-21, etter gjennomgangen av hele appen)
+
+Tre dager etter ryddingen var `app.js` på 1 985 linjer (turdelen, egne steder, topper og «Flytt til ny
+telefon» kom til). Eieren valgte å dele den på nytt («Ta de tre oppgavene du foreslår først»).
+
+| Ny fil | Linjer | Innhold |
+|---|---|---|
+| `public/turkart.js` | 401 | `lagTurkart(…)`: turlista, åpne en tur (Kartverket, forslag, egen, delt), dele og slette egne turer, `stedEtiketter` |
+| `public/egentur.js` | 358 | `lagEgenTur(…)`: «Lag egen tur», egne navn på punkter, «Gå til toppen», «Forleng eller endre turen» |
+| `public/toppkart.js` | 218 | `lagToppkart(…)`: toppene i kartet, infoboksen, «Jeg har vært her», synk mot felles toppliste |
+| `public/flytt.js` | 98 | `kobleFlytting(…)`: knappene for backup og gjenoppretting, dialogen «Flytt til ny telefon» |
+
+`app.js` 1 985 → 1 105 linjer. Samme mønster som `veivalg.js`: hver del er en funksjon som får kartet og
+det den trenger fra resten av appen (`toast`, `lukkAlt`, `klargjørInfoboks` …) som argumenter, og gir
+tilbake de få funksjonene `app.js` kaller. Tilstanden (valgt tur, toppbesøk, punktene i turen) ligger
+inne i delen og kan ikke endres utenfra. Kartet lages nå med en gang `app.js` lastes
+(`const map = initMap()`), så delene kan få det med seg.
+
+Bare flytting: ingen tekst eller oppførsel er endret med vilje. To småting fulgte med: `$` i de nye
+filene tar roten som andre argument (i `app.js` ble det argumentet stille oversett), og «Lag tur hit»
+henter toppene hvis de ikke er hentet.
+
+**Testet:** 251 enhetstester og de 70 nettlesertestene for appen (mobil og bred skjerm, uten feil i
+konsollen), der turer, egne turer, topper, «Lag tur hit», backup og flytting er med. **Ikke gjort:**
+skjermbilder før og etter, og ingen prøving på telefon.
+
+**Gjenstår:** `app.js` er fortsatt over målet på 600 linjer. Neste naturlige uttrekk er sjøfiske
+(`tegnSjø`, `åpneSjø`, ca. 90 linjer), ringer og måker (ca. 120) og egne sonemerkinger (ca. 50).
+`3d.js` (1 500 linjer) har egne utgaver av turer, topper og gåtur; de kan deles på samme måte.
+
+
+## Runde 3 (2026-12-21, v1.0.502): `3d.js` delt
+
+`3d.js` var 1 502 linjer. Den er delt uten at noe skal se annerledes ut:
+
+| Fil | Linjer | Innhold |
+|---|---|---|
+| `3d.js` | 487 | Oppstart, kartet og stilen, valgt vann, nabolapper, dine fangster |
+| `3d-felles.js` | 123 | `tilstand`, felles konstanter, `visMelding`, fargene |
+| `3d-himmel.js` | 217 | Sol, himmel, skygger, vær og regn |
+| `3d-fliser.js` | 33 | Protokollene for nattlys, flyfoto og høyder |
+| `3d-ringer.js` | 138 | Ringer, fiskevak, solglitter og måker |
+| `3d-fly.js` | 440 | Veien, «Fly veien», «Fly rundt», «Spill av dagen», farten |
+| `3d-turer.js` | 134 | Gåtur, turforslag, merkede turer og topper |
+
+**Valg:** det som flere deler bruker og setter (kartet, valgt vann, farten, været, turen som vises og
+valgene fra adressen), ligger i ett objekt, `tilstand` i `3d-felles.js`, fordi en modul ikke kan sette
+en variabel i en annen. Funksjonene er flyttet uendret bortsett fra `tilstand.` foran disse navnene.
+`3d-ringer.js` og `3d-fly.js` importerer fra hverandre i én retning (ringene spør `kameraGår`).
+
+**Felles med kartet:** `besøkteTopper(spør)` i `topper.js` brukes nå av både `toppkart.js` og
+`3d-turer.js`. Beregningene for turer, topper, gåtur og ringer var felles fra før; det som fortsatt er
+to steder, er tegningen i Leaflet og MapLibre.
+
+**Testet:** 280 enhetstester, de 76 nettlesertestene for appen og de 11 for 3D på mobil og bred skjerm,
+uten feil i konsollen. Filene er sjekket med eslint (`no-undef`) for navn som mangler import.
+**Ikke gjort:** skjermbilder før og etter, og ingen prøving på telefon. De nye filene er ikke i
+`SHELL_FILES`, som resten av 3D (krever nett).

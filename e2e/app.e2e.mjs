@@ -30,6 +30,16 @@ test("«Vis veien hit» gir rutevalg til ulike sider i en fast boks", async ({ p
 		(r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ routes: { features: [rute([5.2622, 59.2682], 7.4), rute([5.2622, 59.2682], 7.4), rute([5.2337, 59.2423], 19)] } }) }),
 	);
 	await page.goto(`/#vann-${BUADAL}`);
+	// Appens egen vei er hovedvalget; Google er bare en liten lenke for bilkjøring (eieren 2026-12-21)
+	await expect(page.locator("#sheet-content .actions")).not.toContainText("Veibeskrivelse");
+	await expect(page.locator("#sheet-content .kjor-lenke a")).toHaveAttribute("href", /google\.com\/maps\/dir\/\?api=1&destination=[\d.]+,[\d.]+&travelmode=driving$/);
+	// Veivalget står rett under stedsnavnet, og «Gode tider» under fiskene i Info-fanen (eieren 2026-12-21)
+	await expect(page.locator("#sheet-content .ark-tittel + .vei-valg")).toBeVisible();
+	// Knappene står på én linje, og 3D-knappen står ved navnet (eieren 2026-12-21)
+	const topper = await page.locator("#sheet-content .vei-valg .vei-knapper button").evaluateAll((k) => k.map((e) => Math.round(e.getBoundingClientRect().top)));
+	expect(new Set(topper).size).toBe(1);
+	await expect(page.locator("#sheet-content .ark-tittel a[data-se-3d]")).toHaveAttribute("href", new RegExp(`^/3d\\.html\\?vann=${BUADAL}`));
+	await expect(page.locator("#sheet-content .arter-blokk + .ft-kort")).toBeVisible();
 	await page.click("[data-vei-fra='sist']");
 	const boks = page.locator("#rute-boks");
 	await expect(boks).toBeVisible();
@@ -81,6 +91,9 @@ test("turer: ingen i kartet før du velger en i turlista, så bare den", async (
 	// Fra 3D («tilbake») åpnes turen direkte
 	await page.goto("/#tur-0");
 	await page.reload();
+	// Appen starter på nytt: vent på vannene som i de andre testene. Uten det feilet testen to ganger
+	// på GitHub (2026-12-21), der oppstarten etter en ny lasting tok over fem sekunder.
+	await ventPåVann(page);
 	await expect(page.locator("#sheet-content h2")).toHaveText("Fotvatnet rundt");
 	await expect(page.locator("#sheet-content .tur-vedlikehold")).toContainText("Friluftsrådet vest");
 	await expect(page.locator("#sheet-content a[href='/3d.html?tur=0']")).toBeVisible();
@@ -90,7 +103,7 @@ test("topper: tillegg, infoboks med høyde og «Jeg har vært her» i topptellin
 	await page.goto("/");
 	await ventPåVann(page);
 	await expect(page.locator(".topp-marker")).toHaveCount(0);
-	await page.click("#nav-legend");
+	await page.click("#turer-knapp");
 	await page.click("[data-topp]");
 	await expect(page.locator("[data-topp]")).toHaveAttribute("aria-pressed", "true");
 	await expect(page.locator("#toast")).toContainText("Zoom inn for å se toppene");
@@ -143,6 +156,124 @@ test("lag egen tur: et vann og et trykk i kartet gir gangvei, lengde og «Fly tu
 	await expect(page.locator("#turliste-content")).toContainText("Ingen ennå");
 });
 
+test("lag egen tur: et trykk like ved en topp gir «Gå til toppen», og en lagret tur kan forlenges", async ({ page }) => {
+	await page.goto("/#topp-t668011");
+	await expect(page.locator(".topp-marker.selected")).toBeVisible();
+	// Kartet flytter seg til toppen; vent til merket står stille
+	await page.waitForTimeout(2500);
+	const merke = await page.locator(".topp-marker.selected").boundingBox();
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
+	await page.mouse.click(merke.x - 120, merke.y + 200);
+	await expect(page.locator(".gatur-punkt")).toHaveCount(1);
+	// Like til venstre for toppmerket, ikke på det
+	await page.mouse.click(merke.x - 14, merke.y + 8);
+	await expect(page.locator("#gatur-boks .topp-forslag")).toContainText("Mente du toppen Søre Sålefjell, ca. 132 moh.?", { timeout: 30000 });
+	await page.click("[data-gatur-til-topp]");
+	await expect(page.locator("#gatur-boks")).toContainText("Punkt 1 → Søre Sålefjell", { timeout: 30000 });
+	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+	await expect(page.locator("#gatur-boks .topp-forslag")).toHaveCount(0);
+	await page.click("[data-gatur-lagre]");
+	await page.fill("#gatur-navn", "Toppturen");
+	await page.click("[data-gatur-lagre-skjema] button[type=submit]");
+	await expect(page.locator("#sheet-content h2")).toHaveText("Toppturen");
+	const kort = await page.locator("#sheet-content .tur-fakta").innerText();
+	// Forleng: turen åpnes igjen med punktene sine, får ett punkt til og lagres over den gamle
+	await page.click("[data-endre-egen-tur]");
+	await expect(page.locator("#gatur-boks")).toContainText("Toppturen");
+	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
+	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+	await page.mouse.click(merke.x + 60, merke.y + 150);
+	await expect(page.locator(".gatur-punkt")).toHaveCount(3);
+	await expect(page.locator("[data-gatur-lagre]")).toBeVisible({ timeout: 30000 });
+	await page.click("[data-gatur-lagre]");
+	await expect(page.locator("#gatur-navn")).toHaveValue("Toppturen");
+	await page.click("[data-gatur-lagre-skjema] button[type=submit]");
+	await expect(page.locator("#toast")).toContainText("Endringene i turen er lagret.");
+	await expect(page.locator("#sheet-content h2")).toHaveText("Toppturen");
+	expect(await page.locator("#sheet-content .tur-fakta").innerText()).not.toBe(kort);
+	await page.click("#turer-knapp");
+	await expect(page.locator("#turliste-content [data-egen-tur]")).toHaveCount(1);
+});
+
+test("lag egen tur: punktene får navn etter nærmeste stedsnavn, og navnene følger med til 3D", async ({ page }) => {
+	// Falskt svar fra Kartverkets stedsnavn: «Vaulen» ligger 300 m nord for hvert punkt
+	await page.context().route(
+		(url) => url.hostname === "ws.geonorge.no",
+		(r) => {
+			const q = new URL(r.request().url()).searchParams;
+			const sted = { meterFraPunkt: 300, navneobjekttype: "Vann", stedstatus: "aktiv", representasjonspunkt: { nord: Number(q.get("nord")) + 0.0027, øst: Number(q.get("ost")) }, stedsnavn: [{ skrivemåte: "Vaulen", skrivemåtestatus: "godkjent og prioritert" }] };
+			r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ navn: [sted] }) });
+		},
+	);
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
+	await page.mouse.click(200, 300);
+	await page.mouse.click(260, 340);
+	await expect(page.locator("#gatur-boks")).toContainText("sør for Vaulen → sør for Vaulen", { timeout: 30000 });
+	// Stedet navnene kommer fra, står som etikett i kartet (én gang)
+	await expect(page.locator(".sted-etikett")).toHaveText("Vaulen");
+	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+	await expect(page.locator("#gatur-boks a[data-se-3d]")).toHaveAttribute("href", /%2Cs%25C3%25B8r%2520for%2520Vaulen~/);
+	await page.click("[data-gatur-lagre]");
+	await page.fill("#gatur-navn", "Vaulen rundt");
+	await page.click("[data-gatur-lagre-skjema] button[type=submit]");
+	await expect(page.locator("#sheet-content a[data-se-3d]").first()).toHaveAttribute("href", /&navn=Vaulen%20rundt&fly=1$/);
+	await expect(page.locator(".sted-etikett")).toHaveText("Vaulen");
+});
+
+test("lag egen tur: et punkt kan få eget navn, og en ny tur fra samme sted får navnet", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
+	// Midt i kartet, så punktene ligger på Karmøy. Det andre punktet kan treffe et vann, så navnet på det sjekkes ikke
+	const midt = page.viewportSize().width / 2;
+	await page.mouse.click(midt + 5, 300);
+	await page.mouse.click(midt + 65, 340);
+	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
+	await page.click("[data-gatur-navngi='0']");
+	await expect(page.locator("#gatur-boks")).toContainText("Navn på punkt 1");
+	await page.fill("#punkt-navn", "Parkeringsplassen");
+	// Gangveien blir ferdig regnet ut mens navnet står i feltet: det du har skrevet, skal stå
+	await expect(page.locator('.leaflet-overlay-pane path[stroke="#ff2bd6"]')).not.toHaveCount(0, { timeout: 30000 });
+	await expect(page.locator("#punkt-navn")).toHaveValue("Parkeringsplassen");
+	await page.click("[data-gatur-navn-skjema] button[type=submit]");
+	await expect(page.locator("#gatur-boks .rute-tittel")).toContainText(/Parkeringsplassen → [^→]+$/);
+	await expect(page.locator(".eget-sted")).toHaveText("Parkeringsplassen");
+	// Navnet følger med til 3D
+	await expect(page.locator("#gatur-boks a[data-se-3d]")).toHaveAttribute("href", /%2CParkeringsplassen~/, { timeout: 30000 });
+	// Et trykk like ved stedet (ikke på merket) går til stedet og får navnet
+	await page.waitForTimeout(1200);
+	const merke = await page.locator(".gatur-punkt").first().boundingBox();
+	await page.mouse.click(merke.x + merke.width / 2, merke.y + merke.height / 2 + 18);
+	await expect(page.locator("#gatur-boks .rute-tittel")).toContainText(/Parkeringsplassen → [^→]+ → Parkeringsplassen/);
+	// Stedet huskes til neste tur
+	await page.click("[data-gatur-avslutt]");
+	await page.click("#turer-knapp");
+	await page.click("[data-ny-tur]");
+	await expect(page.locator(".eget-sted")).toHaveText("Parkeringsplassen");
+	await page.click("[data-gatur-avslutt]");
+	await expect(page.locator(".eget-sted")).toHaveCount(0);
+});
+
+test("topp: «Lag tur hit» lar deg velge start, og turen går til toppen", async ({ page }) => {
+	await page.goto("/#topp-t668011");
+	await expect(page.locator("#sheet-content h2")).toHaveText("Søre Sålefjell");
+	await page.waitForTimeout(2500);
+	const merke = await page.locator(".topp-marker.selected").boundingBox();
+	await page.click("[data-tur-til-topp]");
+	await expect(page.locator("#sheet")).toBeHidden();
+	await expect(page.locator("#gatur-boks")).toContainText("Tur til Søre Sålefjell");
+	await expect(page.locator("#gatur-boks")).toContainText("Turen går til Søre Sålefjell.");
+	await page.mouse.click(merke.x - 120, merke.y + 200);
+	await expect(page.locator("#gatur-boks .rute-tittel")).toContainText("Punkt 1 → Søre Sålefjell", { timeout: 30000 });
+	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
+	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
+});
+
 test("lag egen tur: angre og fjern turen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
@@ -161,7 +292,7 @@ test("sjøfiske fra land er et tillegg som slås på i tegnforklaringen", async 
 	await page.goto("/");
 	await ventPåVann(page);
 	await expect(page.locator(".sjo-marker")).toHaveCount(0);
-	await page.click("#nav-legend");
+	await page.click("#fiske-knapp");
 	await page.click("[data-sjo]");
 	await expect(page.locator(".sjo-marker")).toHaveCount(96);
 	await expect(page.locator("[data-sjo]")).toHaveAttribute("aria-pressed", "true");
@@ -180,6 +311,38 @@ test("sjøfiske fra land er et tillegg som slås på i tegnforklaringen", async 
 	await expect(page.locator("#sheet-content .sjo-tidevann")).toContainText("Om lag 28 cm");
 });
 
+test("ferskvannsfiske og sjøfiske er hvert sitt valg under fiskeikonet, og artene følger valget", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator("#nav-legend")).toHaveCount(0);
+	await page.click("#fiske-knapp");
+	await expect(page.locator("[data-fersk]")).toHaveAttribute("aria-pressed", "true");
+	await expect(page.locator("[data-filter='fiskekort']")).toBeVisible();
+	await page.click("#art-meny summary");
+	await expect(page.locator("#art-liste [data-art='ørret']")).toBeVisible();
+	// Bare sjøfiske: vannene, statusradene og ferskvannsartene skjules
+	await page.click("[data-sjo]");
+	await page.click("[data-fersk]");
+	await expect(page.locator(".vann-marker:not(.sjo-marker)")).toHaveCount(0);
+	await expect(page.locator(".sjo-marker")).toHaveCount(96);
+	await expect(page.locator("[data-filter]")).toHaveCount(0);
+	await expect(page.locator("#art-liste [data-art='ørret']")).toHaveCount(0);
+	await expect(page.locator("#art-liste [data-art='Lyr']")).toBeVisible();
+	await expect(page.locator("#art-meny-tittel")).toHaveText("Arter sjø");
+	// Valget huskes, og bare ferskvann gir bare ferskvannsartene
+	await page.reload();
+	await expect(page.locator(".sjo-marker")).toHaveCount(96);
+	await expect(page.locator(".vann-marker:not(.sjo-marker)")).toHaveCount(0);
+	await page.click("#fiske-knapp");
+	await page.click("[data-fersk]");
+	await page.click("[data-sjo]");
+	await ventPåVann(page);
+	await expect(page.locator(".sjo-marker")).toHaveCount(0);
+	await page.click("#art-meny summary");
+	await expect(page.locator("#art-liste [data-art='ørret']")).toBeVisible();
+	await expect(page.locator("#art-liste [data-art='Lyr']")).toHaveCount(0);
+});
+
 test("sjøplassene er med i loggskjemaet bare når sjøfiske er slått på", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
@@ -188,7 +351,7 @@ test("sjøplassene er med i loggskjemaet bare når sjøfiske er slått på", asy
 	await expect(page.locator("#skjema select[name=vann_id] optgroup")).toHaveCount(0);
 	await expect(page.locator("#skjema select[name=vann_id] option[value='sjo-27']")).toHaveCount(0);
 	await page.click("#skjema [data-avbryt]");
-	await page.click("#nav-legend");
+	await page.click("#fiske-knapp");
 	await page.click("[data-sjo]");
 	await page.click("#nav-logg");
 	await page.click("#logg [data-ny='fangst']");
@@ -199,6 +362,8 @@ test("fangst kan logges på en sjøplass, med varsel under minstemålet", async 
 	await page.goto("/#sjo-27");
 	await page.reload();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Hemnesmoloen");
+	// Fiskene vises med figurer også når «Sjøfiske fra land» er av (eieren 2026-12-21)
+	await expect(page.locator("#sheet-content [data-sjo-arter] .arter li svg")).toHaveCount(3);
 	await page.click("#sheet-content [data-ny='fangst']");
 	const form = page.locator("#skjema form");
 	await expect(form.locator("select[name=vann_id]")).toHaveValue("sjo-27");
@@ -225,15 +390,40 @@ test("ål vises som fredet", async ({ page }) => {
 	await expect(page.locator(".sesong-forbud")).toContainText("ikke lov å fiske etter ål");
 });
 
-test("Fisketider viser tabellen, været og årstiden", async ({ page }) => {
+test("Fisketider viser svaret først, og tabellen og været bak «Vis detaljer»", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
 	await page.click("#nav-fisketider");
+	// Én stor linje med det beste vinduet som ikke er over (i dag eller i morgen, etter klokka)
+	await expect(page.locator(".ft-svar-tittel")).toContainText(/^Best (i dag|resten av dagen|i morgen)/);
+	await expect(page.locator(".ft-svar-tid")).toHaveText(/^\d\d:\d\d til \d\d:\d\d$/);
+	await expect(page.locator("#fisketider")).toContainText("Årstiden");
+	// Tidslinja, døgnfiguren og tabellen er lukket til du ber om dem
+	await expect(page.locator(".ft-tabell")).toBeHidden();
+	await page.click(".ft-detaljer > summary");
 	await expect(page.locator(".ft-tabell tbody tr")).toHaveCount(3);
+	await expect(page.locator(".ft-tabell")).toBeVisible();
+	await expect(page.locator(".ft-svg")).toBeVisible();
 	// Med varsel står vinden og skydekket fra varselet i tabellen (uten varsel står det «–»)
 	await expect(page.locator(".ft-tabell tbody tr").first()).toContainText("Vind 6 m/s fra SV");
 	await expect(page.locator(".ft-v-beste")).toContainText(/★ \d\d:\d\d–\d\d:\d\d grålysning/);
-	await expect(page.locator("#fisketider")).toContainText("Årstiden");
+	// En annen dag i tabellen bytter døgnfiguren, og detaljene står åpne etterpå
+	await page.locator(".ft-tabell .ft-dag").nth(1).click();
+	await expect(page.locator(".ft-tabell tbody tr").nth(1)).toHaveClass(/valgt/);
+	await expect(page.locator(".ft-detaljer")).toHaveAttribute("open", "");
+});
+
+test("Fisketider: den nederste linja står over bunnmenyen når panelet er rullet helt ned", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#nav-fisketider");
+	await expect(page.locator(".ft-svar")).toBeVisible();
+	const kilde = page.locator("#fisketider .kilde");
+	await kilde.scrollIntoViewIfNeeded();
+	await page.locator("#fisketider").evaluate((panel) => (panel.scrollTop = panel.scrollHeight));
+	const linje = await kilde.boundingBox();
+	const meny = await page.locator(".bottom-nav").boundingBox();
+	expect(linje.y + linje.height).toBeLessThanOrEqual(meny.y);
 });
 
 test("Min logg teller en fangst som ligger i databasen", async ({ page }) => {
@@ -259,4 +449,85 @@ test("appen starter uten nett fra lagret kopi", async ({ page, context }) => {
 	await expect(page.locator(".toast, [role=status]").filter({ hasText: "frakoblet" }).first()).toBeVisible();
 	// Uten nett feiler hentingen av versjon.json i konsollen; det er ventet
 	feil = feil.filter((f) => !f.includes("ERR_INTERNET_DISCONNECTED"));
+});
+
+test("en feil ingen kode tar seg av, gir en melding og telles med bare filnavnet", async ({ page }) => {
+	const tellinger = [];
+	await page.route("**/api/telling", (rute) => {
+		tellinger.push(JSON.parse(rute.request().postData()));
+		return rute.fulfill({ status: 202, contentType: "application/json", body: "{}" });
+	});
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.evaluate(() => {
+		setTimeout(() => {
+			throw new TypeError("prøvefeil med hemmelig innhold");
+		}, 0);
+	});
+	await expect(page.locator("#toast")).toContainText("Noe gikk galt");
+	// Et løfte som feiler uten at noen tar seg av det, telles også; en nettfeil gjør ikke det
+	await page.evaluate(() => {
+		Promise.reject(new TypeError("Failed to fetch"));
+		Promise.reject(new Error("prøve 2"));
+	});
+	await expect.poll(() => tellinger.filter((t) => t.hva === "feil").length).toBe(2);
+	await page.waitForTimeout(300);
+	const meldt = tellinger.filter((t) => t.hva === "feil");
+	expect(meldt).toHaveLength(2);
+	for (const t of meldt) expect(t.id).toMatch(/^[a-z0-9-]{0,40}$/);
+	expect(JSON.stringify(meldt)).not.toContain("hemmelig");
+	// Feilene over er laget med vilje; bare de skal stå i konsollen
+	expect(feil.every((f) => /prøve|Failed to fetch/.test(f)), feil.join("\n")).toBe(true);
+	feil.length = 0;
+});
+
+test("en adresse som ikke finnes, gir «Fant ikke siden» med status 404, ikke forsiden", async ({ page }) => {
+	const svar = await page.goto("/finnes-ikke");
+	expect(svar.status()).toBe(404);
+	await expect(page.locator("h1")).toHaveText("Fant ikke siden");
+	// En fil som mangler, skal ikke komme som forsiden med status 200
+	expect((await page.request.get("/data/finnes-ikke.json")).status()).toBe(404);
+	await page.click("a[href='/']");
+	await ventPåVann(page);
+	// Nettleseren melder selv 404-ene i konsollen
+	expect(feil.every((f) => f.includes("404")), feil.join("\n")).toBe(true);
+	feil.length = 0;
+});
+
+test("merkene er små når hele Karmøy vises, og får full størrelse når du zoomer inn", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator("#map")).toHaveAttribute("data-merker", "liten");
+	const bredde = () => page.locator(".vann-marker .pin-fiskekort").first().evaluate((el) => el.getBoundingClientRect().width);
+	const liten = await bredde();
+	// Ett trykk om gangen: Leaflet tar ikke imot et nytt mens kartet zoomer
+	await expect
+		.poll(async () => {
+			await page.evaluate(() => document.querySelector(".leaflet-control-zoom-in").click());
+			return page.locator("#map").getAttribute("data-merker");
+		})
+		.toBe("full");
+	await expect.poll(bredde).toBeGreaterThan(liten * 1.5);
+});
+
+test("«Henter vannene …» vises mens appen starter og forsvinner når vannene er tegnet", async ({ page }) => {
+	// Holder vanndataene tilbake, så oppstarten varer lenge nok til at meldingen kan ses
+	let slipp;
+	const vent = new Promise((løs) => (slipp = løs));
+	await page.route("**/data/seed.sql", async (r) => {
+		await vent;
+		await r.continue();
+	});
+	await page.goto("/");
+	await expect(page.locator("#laster")).toBeVisible();
+	await expect(page.locator("#laster")).toHaveText("Henter vannene …");
+	slipp();
+	await ventPåVann(page);
+	await expect(page.locator("#laster")).toHaveCount(0);
+});
+
+test("pluss og minus i kartet vises med mus, ikke på berøringsskjerm", async ({ page, hasTouch }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator(".leaflet-control-zoom")).toBeVisible({ visible: !hasTouch });
 });

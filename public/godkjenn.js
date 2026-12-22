@@ -2,6 +2,7 @@
 // eller avviser dem (eieren 2026-12-21). Nøkkelen er hemmeligheten ADMIN_NOKKEL i Cloudflare; den
 // lagres bare i denne nettleseren etter innlogging.
 import { esc, visDato } from "/felles.js";
+import { RETTINGSFELT } from "/lister.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { turNavn } from "/turer.js";
 
@@ -29,6 +30,7 @@ function visInnlogging(tekst = "") {
 	$("#innlogging").hidden = false;
 	$("#innhold").hidden = true;
 	visStatus(tekst);
+	visStatus(tekst);
 }
 
 const knapper = (data) => `<div class="knapper">
@@ -42,8 +44,6 @@ function artKort(a) {
 		<a href="/#${a.sted.startsWith("sjo-") ? esc(a.sted) : `vann-${esc(a.sted)}`}" target="_blank" rel="noopener">Se stedet</a></p>
 		${knapper(`data-type="art" data-sted="${esc(a.sted)}" data-art="${esc(a.art)}"`)}</div>`;
 }
-
-const RETTINGSFELT = { navn: "Navn", arter: "Arter", adkomst: "Parkering og adkomst", sone: "Fiskekortsone eller fiskerett", annet: "Annet" };
 
 function rettingKort(r) {
 	return `<div class="kort"><h3>${esc(RETTINGSFELT[r.felt] ?? r.felt)} – ${esc(r.stedsnavn)}</h3>
@@ -88,6 +88,9 @@ async function last() {
 	for (const m of kart.splice(0)) m.remove();
 	$("#arter").innerHTML = data.arter.length ? data.arter.map(artKort).join("") : `<p class="muted">Ingen arter venter.</p>`;
 	$("#rettinger").innerHTML = data.rettinger.length ? data.rettinger.map(rettingKort).join("") : `<p class="muted">Ingen rettinger venter.</p>`;
+	$("#kallenavn").innerHTML = data.kallenavn?.length
+		? data.kallenavn.map((k) => `<div class="kort"><h3>${esc(k.navn)}</h3><p class="muted">${k.antall} ${k.antall === 1 ? "topp" : "topper"}, meldt ${esc(visDato(k.oppdatert.slice(0, 10)))}.</p>${knapper(`data-type="kallenavn" data-id="${k.id}"`)}</div>`).join("")
+		: `<p class="muted">Ingen kallenavn venter.</p>`;
 	$("#turer").innerHTML = data.turer.length ? data.turer.map(turKort).join("") : `<p class="muted">Ingen turer venter.</p>`;
 	data.turer.forEach((t, i) => tegnTurkart($(`[data-turkart="${i}"]`), t));
 	lastStatistikk();
@@ -100,14 +103,20 @@ async function last() {
 		: `<li class="muted">Ingen ennå.</li>`;
 	$("#vurderte").innerHTML = data.vurderte.length
 		? data.vurderte
-				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${{ tur: "tur", art: "art", retting: "retting" }[v.type] ?? esc(v.type)}: ${esc(v.navn)}
+				.map((v) => `<li><span class="${v.status}">${v.status === "godkjent" ? "Godkjent" : "Avvist"}</span> ${{ tur: "tur", art: "art", retting: "retting", kallenavn: "kallenavn" }[v.type] ?? esc(v.type)}: ${esc(v.navn)}
 				<small class="muted">${esc(visDato(v.vurdert?.slice(0, 10)))}</small>
 				<button type="button" class="lenkeknapp" data-angre data-type="${v.type}" data-nokkel="${esc(v.id)}">${v.status === "godkjent" ? "Skjul igjen" : "Angre"}</button></li>`)
 				.join("")
 		: `<li class="muted">Ingenting ennå.</li>`;
 }
 
-const TELLENAVN = { start: "Appen åpnet", vann: "Vann", sjo: "Sjøplasser", tur: "Turer", "3d": "3D" };
+const TELLENAVN = { start: "Appen åpnet", vann: "Vann", sjo: "Sjøplasser", tur: "Turer", "3d": "3D", feil: "Feil" };
+
+/** Feil i appen per fil (public/feilfanger.js): hvor de kom fra, hvor mange og sist. */
+function feilHtml(feil) {
+	if (!feil?.length) return `<h3>Feil i appen</h3><p class="muted">Ingen feil meldt.</p>`;
+	return `<h3>Feil i appen</h3><ol>${feil.map((f) => `<li>${f.fil ? `${esc(f.fil)}.js` : "Ukjent fil"} <small class="muted">${f.antall}, sist ${esc(visDato(f.sist))}</small></li>`).join("")}</ol>`;
+}
 
 /** Tabell per dag (nyeste øverst) og lista over det som brukes mest. */
 function statistikkHtml(st) {
@@ -117,7 +126,8 @@ function statistikkHtml(st) {
 	const typer = Object.keys(TELLENAVN);
 	return `<table class="statistikk-tabell"><thead><tr><th>Dag</th>${typer.map((t) => `<th>${TELLENAVN[t]}</th>`).join("")}</tr></thead>
 		<tbody>${dager.map((d) => `<tr><td>${esc(visDato(d))}</td>${typer.map((t) => `<td>${verdi(d, t)}</td>`).join("")}</tr>`).join("")}</tbody></table>
-		<h3>Mest åpnet</h3><ol>${st.mest.map((m) => `<li>${esc(m.navn)} <small class="muted">${esc(TELLENAVN[m.hva] ?? m.hva)}, ${m.antall}</small></li>`).join("")}</ol>`;
+		<h3>Mest åpnet</h3><ol>${st.mest.map((m) => `<li>${esc(m.navn)} <small class="muted">${esc(TELLENAVN[m.hva] ?? m.hva)}, ${m.antall}</small></li>`).join("")}</ol>
+		${feilHtml(st.feil)}`;
 }
 
 /**

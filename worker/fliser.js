@@ -15,6 +15,8 @@
  * en åpen mellomstasjon for hele verden.
  */
 
+import { SERVER_FLIS_OMRÅDE, STIKART_WMS } from "../public/kommune.js";
+
 // ---------- Kilder ----------
 
 const DØGN_S = 24 * 3600;
@@ -52,17 +54,22 @@ export const FLISKILDER = {
 		maksZoom: 8,
 		levetid: 365 * DØGN_S,
 	},
-	/** Kommunens turkart, laget «Turstier» (Norkart GISLINE WMS), som gåturen leser stiene fra. */
-	turstier: {
-		url: (z, x, y) =>
-			`https://wms.gisline.no/wms-Karmoy?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=Turstier&STYLES=&SRS=EPSG:3857&BBOX=${mercatorBbox(z, x, y)}&WIDTH=${FLIS_PX}&HEIGHT=${FLIS_PX}&FORMAT=image/png&TRANSPARENT=true`,
-		maksZoom: 18,
-		levetid: 30 * DØGN_S,
-	},
+	/**
+	 * Kommunens turkart (Norkart GISLINE WMS), som gåturen leser stiene fra. Adressen og laget står i
+	 * public/kommune.js (STIKART_WMS); uten stikart finnes ikke kilden.
+	 */
+	...(STIKART_WMS && {
+		turstier: {
+			url: (z, x, y) =>
+				`${STIKART_WMS.adresse}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${STIKART_WMS.lag}&STYLES=&SRS=EPSG:3857&BBOX=${mercatorBbox(z, x, y)}&WIDTH=${FLIS_PX}&HEIGHT=${FLIS_PX}&FORMAT=image/png&TRANSPARENT=true`,
+			maksZoom: 18,
+			levetid: 30 * DØGN_S,
+		},
+	}),
 };
 
-/** Karmøy med god margin (lengde, bredde), litt større enn kartets grenser i appen. */
-const LAGRES_OMRÅDE = { vest: 4.0, sør: 58.5, øst: 6.8, nord: 60.2 };
+/** Kommunen med god margin (public/kommune.js), litt større enn kartets grenser i appen. */
+const LAGRES_OMRÅDE = SERVER_FLIS_OMRÅDE;
 /** Bilder på så lave zoomnivå lagres alltid (få bilder, hele landet). */
 const ALLTID_LAGRET_ZOOM = 8;
 const FLIS_STI = /^\/fliser\/([a-z]+)\/(\d{1,2})\/(\d{1,7})\/(\d{1,7})\.png$/;

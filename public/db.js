@@ -1,5 +1,7 @@
 // Tynn klient mot public/db-worker.js (SQLite i OPFS).
-const worker = new Worker("/db-worker.js", { type: "module" });
+// På forsiden er workeren alt startet av db-start.js (raskere oppstart); andre sider starter den her.
+const tidlig = globalThis.tidligDb;
+const worker = tidlig?.worker ?? new Worker("/db-worker.js", { type: "module" });
 
 let nesteId = 1;
 const venter = new Map();
@@ -17,6 +19,9 @@ worker.onmessage = ({ data }) => {
 // Frigjør OPFS-låsene med en gang når siden lukkes eller lastes på nytt
 addEventListener("pagehide", (e) => e.persisted || worker.terminate());
 worker.onerror = (e) => klarLøs.avvis(new Error(e.message || "Databasen kunne ikke starte"));
+// Det workeren sa før denne fila var lastet (db-start.js tok vare på det)
+for (const e of tidlig?.meldinger ?? []) worker.onmessage(e);
+for (const e of tidlig?.feil ?? []) worker.onerror(e);
 
 function kall(melding) {
 	const id = nesteId++;

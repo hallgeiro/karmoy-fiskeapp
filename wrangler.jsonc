@@ -16,12 +16,16 @@
 	"assets": {
 		"directory": "./public",
 		"binding": "ASSETS",
-		"not_found_handling": "single-page-application",
+		// Adresser som ikke finnes, får public/404.html med status 404. Appen bruker bare #-adresser, så
+		// ingen sider trenger forsiden som reserve (før ga en fil som manglet, forsiden med status 200).
+		"not_found_handling": "404-page",
 		"run_worker_first": ["/api/*", "/fliser/*"],
 	},
 	// D1-databasen for innmeldte arter og turer. Tabellene lages av Workeren selv (worker/index.js).
 	// Eierens nøkkel til godkjenningssiden er hemmeligheten ADMIN_NOKKEL (Cloudflare-panelet:
 	// Workers & Pages → karmoy-fiskeapp → Settings → Variables and Secrets). Lokalt: .dev.vars.
 	"d1_databases": [{ "binding": "DB", "database_name": "karmoy-fiskevann-db", "database_id": "edf4c708-023f-4f40-bed7-b5ad77f87624" }],
+	// Kryptert backup på vei til ny telefon, høyst 24 timer (worker/overforing.js). Serveren kan ikke lese den.
+	"r2_buckets": [{ "binding": "OVERFORING", "bucket_name": "karmoy-fiskeapp-overforing" }],
 	"observability": { "enabled": true },
 }

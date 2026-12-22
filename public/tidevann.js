@@ -8,6 +8,8 @@ import { esc } from "./felles.js";
 // ---------- Konstanter ----------
 export const TIDEVANN_KILDE = "https://vannstand.kartverket.no/tideapi_no.html";
 const API = "https://vannstand.kartverket.no/tideapi.php";
+/** Samme tabell via appens egen server, som mellomlagrer den (worker/vaer.js). Prøves først. */
+const EGEN_API = "/api/tidevann";
 const TIDSSONE = "Europe/Oslo";
 const LAGRET_NØKKEL = "tidevann-";
 const TIDSFRIST_MS = 8000;
@@ -93,9 +95,14 @@ export async function hentTidevann(p, nå = Date.now()) {
 		tzone: "0",
 	});
 	try {
-		const svar = await fetch(`${API}?${q}`, { signal: AbortSignal.timeout(TIDSFRIST_MS) });
-		if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
-		const data = { ...lesTidevann(await svar.text()), hentet: nå };
+		const hent = async (url) => {
+			const svar = await fetch(url, { signal: AbortSignal.timeout(TIDSFRIST_MS) });
+			if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
+			return svar.text();
+		};
+		// Egen server først (færre kall til Kartverket); svarer den ikke, hentes tabellen rett fra kilden
+		const xml = await hent(`${EGEN_API}?${new URLSearchParams({ lat: String(p.lat), lon: String(p.lng) })}`).catch(() => hent(`${API}?${q}`));
+		const data = { ...lesTidevann(xml), hentet: nå };
 		if (!data.tider.length) return lagret;
 		try {
 			localStorage.setItem(nøkkel, JSON.stringify(data));
