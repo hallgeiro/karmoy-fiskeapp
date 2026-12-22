@@ -23,6 +23,10 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   **Tysvær:** det er ikke funnet noen offisiell kilde for fiskekort, så alle vann står som
   «kontakt grunneier».
+- **2026.12.22** (v1.0.567):
+  Den lange kildeteksten nederst i 3D ligger ikke lenger åpen mens kartet lastes. Den dekket en stor
+  del av skjermen hver gang 3D åpnet. Kildene står der fortsatt: trykk ⓘ nede til høyre i 3D, eller
+  «© Kilder» i appen.
 
 - **2026.12.22** (v1.0.557):
   Kommunevalget har fått knappen **«Finn kommunen der jeg er»**. Den bruker posisjonen din til å
