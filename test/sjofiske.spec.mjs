@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { MINSTEMÅL_CM, arterVedPlassen, sjøArterHtml, sjøInfoHtml, underMinstemål } from "../public/sjofiske.js";
+import { MINSTEMÅL_CM, antallForslag, arterVedPlassen, sjøArterHtml, sjøInfoHtml, underMinstemål } from "../public/sjofiske.js";
 import { KOMMUNER } from "../public/kommuner.js";
 import { SJØ_ARTER } from "../public/lister.js";
 
@@ -82,5 +82,21 @@ describe("sjøfiskeplassene i kommunene", () => {
 		expect(arterVedPlassen(p)).toEqual(["Sjøørret"]);
 		// Karmøys plasser er som før
 		expect(sjøInfoHtml({ id: "sjo-1", nr: 1, navn: "A", annet: "", adkomst: "" })).toContain("Sjøfiskeplass nr. 1 i kommunens tur- og fiskekart");
+	});
+
+	it("merker forslag uten kilde for fiske tydelig, og nevner ingen arter ved dem", () => {
+		const forslag = filer.flatMap(([, plasser]) => plasser).filter((p) => p.forslag);
+		expect(forslag.length).toBeGreaterThan(0);
+		expect(filer.find(([kommune]) => kommune === "karmoy")[1].some((p) => p.forslag)).toBe(false);
+		for (const p of forslag) {
+			// Ingen kilde sier at det fiskes der, så teksten skal ikke gi inntrykk av kjente arter eller fredning
+			expect(arterVedPlassen(p), p.navn).toEqual([]);
+			const html = sjøInfoHtml(p);
+			expect(html, p.navn).toContain("Forslag · ingen kilde for fiske");
+			expect(html, p.navn).toContain("Ikke en bekreftet fiskeplass");
+			expect(html, p.navn).toContain("som ikke sier noe om fiske");
+			expect(html, p.navn).not.toContain("≈ Sjøfiskeplass");
+		}
+		expect(antallForslag([{ forslag: true }, {}, { forslag: false }])).toBe(1);
 	});
 });

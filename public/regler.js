@@ -113,7 +113,8 @@ export function reglerHtml(lagring) {
 			${smittevernHtml()}
 			${SJØFISKE ? `<li><h3>🌊 Sjøfiske fra land</h3>
 				${sjøReglerHtml()}
-				<p class="pins-forklaring"><span class="pin pin-sjo"></span> Trykk på fiskeikonet oppe til høyre i kartet og velg «Ferskvannsfiske», «Sjøfiske fra land» eller begge. Artsmenyen under («Arter ferskvann», «Arter sjø» eller «Alle arter») viser artene for det du har valgt, og kartet viser stedene der arten er kjent.</p></li>` : ""}
+				<p class="pins-forklaring"><span class="pin pin-sjo"></span> Trykk på fiskeikonet oppe til høyre i kartet og velg «Ferskvannsfiske», «Sjøfiske fra land» eller begge. Artsmenyen under («Arter ferskvann», «Arter sjø» eller «Alle arter») viser artene for det du har valgt, og kartet viser stedene der arten er kjent.</p>
+				${TEKST.sjøregler ? `<p class="pins-forklaring"><span class="pin pin-sjo pin-sjo-forslag"></span> Oransje merker er forslag: offentlige steder ved sjøen der appen ikke har funnet noen kilde som sier at det fiskes. Blå merker har en kilde som nevner fiske.</p>` : ""}</li>` : ""}
 			${FRILUFT_SIDE ? `<li><h3>🌲 ${SJØFISKE ? "Friluftsområder" : "Friluftsområder og fiske i sjøen"}</h3>
 				<p class="pins-forklaring"><span class="pin pin-friluft"></span> ${FRILUFT_FORKLARING} Slå dem av og på under fiskeikonet oppe til høyre i kartet.</p>
 				${SJØFISKE ? "" : `<p>Fiske i sjøen med stang og håndsnøre krever ikke fiskekort. Reglene står hos Fiskeridirektoratet.</p>

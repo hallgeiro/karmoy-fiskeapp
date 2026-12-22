@@ -424,6 +424,10 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 :is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-tur], [data-topp])[aria-pressed="false"] { opacity: 1; }
 :is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-tur], [data-topp])[aria-pressed="false"] > span:nth-child(2) { text-decoration: none; }
 .badge-sjo { background: var(--sjo-bg); color: var(--sjo); }
+/* Forslag uten kilde for fiske: samme oransje som «Usikkert» for ferskvann */
+.pin-sjo-forslag { background: var(--status-usikkert); }
+.badge-forslag { background: var(--warn-bg); color: var(--warn-text); }
+.legend .legend-forslag { display: flex; align-items: center; gap: 10px; padding-top: 6px; padding-bottom: 6px; }
 .sjo-annet { font-weight: 600; }
 .sjo-sone { margin: 8px 0; padding: 8px 10px; border-left: 3px solid var(--sjo); background: var(--sjo-bg); font-size: 0.9rem; }
 .sjo-regler h3 { margin: 14px 0 4px; font-size: 1rem; }

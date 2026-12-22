@@ -20,6 +20,28 @@
 			"lng": 5.48139,
 			"kilde": "Brosjyren Fritidsfiske (2013), gjengitt i Haugesunds Avis",
 			"lenke": "https://www.h-avis.no/fiske/friluftsliv/hobby/ellen-marie-nektet-a-la-drommelaksen-slippe-unna-og-kastet-seg-oppa-den-her-er-hennes-beste-fisketips/s/5-62-433935"
+		},
+		{
+			"id": "sjo-503",
+			"navn": "Steinsvikene, Are",
+			"forslag": true,
+			"adkomst": "Ta av fra E39 ved Arsvågen ferjekai og kjør om lag 1 km på Arsvegen til parkeringsplass og infotavle. Skiltet og merket sti til Steinsvikene.",
+			"annet": "Friluftsområde sør på Vestre Bokn med svaberg og stein- og grusstrender mot Boknafjorden. Rundt 5 m dypt 100–200 m ut, og 10–20 m lenger vest i Hognåsvika. Dybden er lest av Kartverkets dybdekurver og er grov. Sørvendt og åpent.",
+			"lat": 59.16868,
+			"lng": 5.4405,
+			"kilde": "Friluftsrådet Vest",
+			"lenke": "https://www.frivest.no/lokalt/bokn-kommune/are"
+		},
+		{
+			"id": "sjo-504",
+			"navn": "Ognahabn",
+			"forslag": true,
+			"adkomst": "Parkering og toalett. Skiltet og merket sti til nordspissen av Kjeøy.",
+			"annet": "Friluftsområde på vestsiden av Ognøy med brygger, svaberg og sandstrand. Grunt inne i vika og rundt 25–40 m dypt 100–150 m ut mot sørvest. Dybden er lest av Kartverkets dybdekurver og er grov.",
+			"lat": 59.25873,
+			"lng": 5.45842,
+			"kilde": "Friluftsrådet Vest",
+			"lenke": "https://www.frivest.no/lokalt/bokn-kommune/ognahabn"
 		}
 	]
 }
