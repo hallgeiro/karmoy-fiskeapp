@@ -1054,7 +1054,38 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 @media (min-width: 720px) {
 	#fisketider { width: min(1040px, calc(100vw - 32px)); }
 }
+/* Panelet ruller. En myk kant nederst viser at det står mer under, så en avkuttet linje ikke ser ut
+   som om den ligger bak bunnmenyen. Kanten tar plassen til arkets vanlige luft nederst. */
+#fisketider { padding-bottom: 0; }
+#fisketider::after {
+	content: ""; display: block; position: sticky; bottom: 0; height: 28px; pointer-events: none;
+	background: linear-gradient(to bottom, color-mix(in srgb, var(--surface) 0%, transparent), var(--surface) 85%);
+}
 .ft-sted { display: grid; gap: 8px; margin: 6px 0 4px; }
+/* Svaret øverst: én stor linje med det beste vinduet (fisketider.js: svarHtml) */
+.ft-svar { margin: 10px 0 4px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--status-fiskekort) 13%, var(--surface)); }
+.ft-svar p { margin: 0; }
+.ft-svar-tittel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.ft-svar-nå { padding: 1px 8px; border-radius: 999px; background: var(--ft-nå); color: #fff; letter-spacing: 0.02em; }
+.ft-svar-tid { font-size: clamp(1.9rem, 9vw, 2.5rem); font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ft-svar-grunn { font-size: 1rem; }
+.ft-svar-mer { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid color-mix(in srgb, var(--status-fiskekort) 30%, transparent); font-size: 0.9rem; }
+.ft-svar-mer li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 8px; margin: 3px 0; }
+.ft-svar-etikett { color: var(--muted); }
+.ft-svar-vindu { display: block; }
+.ft-svar-vindu b { font-variant-numeric: tabular-nums; }
+/* «Vis detaljer»: tidslinja, døgnfiguren og tabellen */
+.ft-detaljer { margin: 8px 0 4px; }
+.ft-detaljer > summary {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 46px; padding: 4px 14px; cursor: pointer; list-style: none;
+	border: 1px solid var(--border); border-radius: 12px; color: var(--accent); font-weight: 600;
+}
+.ft-detaljer > summary::-webkit-details-marker { display: none; }
+.ft-detaljer > summary::before { content: "▸"; transition: transform 0.15s; }
+.ft-detaljer[open] > summary::before { transform: rotate(90deg); }
+.ft-detaljer > summary small { color: var(--muted); font-weight: 400; font-size: 0.82rem; }
+.ft-detaljer .ft-når-åpen, .ft-detaljer[open] .ft-når-lukket { display: none; }
+.ft-detaljer[open] .ft-når-åpen { display: inline; }
 .ft-status { margin: 0; font-size: 0.9rem; }
 .ft-status[hidden] { display: none; }
 .ft-tittel { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }

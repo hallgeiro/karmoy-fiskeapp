@@ -1,9 +1,9 @@
-// «Fisketider»: 3-dagers huggtabell og døgnfigur for Karmøy.
+// «Fisketider»: svaret først (dagens beste vindu), og bak «Vis detaljer» 3-dagers huggtabell og døgnfigur.
 // Sol og måne regnes ut lokalt (astro.js); bare lufttrykk og temperatur hentes fra Open-Meteo.
 // Uten nett vises sol og måne likevel, og siste lagrede varsel brukes hvis det finnes.
 // Reglene ligger i huggtabell.js.
 import { leggTilDager, lokalDato } from "./astro.js";
-import { besteVinduer, byggDag, byggUke, godeTider, SKY_KLART_PST as SKY_KLART, SKY_SKYET_PST as SKY_SKYET, VIND_GUNSTIG_MS as VIND_GUNSTIG, VIND_KRAFTIG_MS as VIND_KRAFTIG } from "./huggtabell.js";
+import { besteNå, besteVinduer, byggDag, byggUke, godeTider, SKY_KLART_PST as SKY_KLART, SKY_SKYET_PST as SKY_SKYET, toppVindu, VIND_GUNSTIG_MS as VIND_GUNSTIG, VIND_KRAFTIG_MS as VIND_KRAFTIG } from "./huggtabell.js";
 import { esc } from "/felles.js";
 import { STED, VARSEL_GYLDIG_MS, hentOgLagreVarsel, lagretVarsel } from "/varsel.js";
 import { MÅNEDER, SESONGARTER, sesongFor, sesongListeHtml } from "/sesong.js";
@@ -23,6 +23,8 @@ let status = "";
 let lastet = false;
 let sisteHenting = 0;
 let figurBredde = 0;
+/** Om «Vis detaljer» er åpnet. Huskes mens appen er åpen, så valget overlever at panelet tegnes på nytt. */
+let detaljerÅpne = false;
 
 
 // ---------- Formatering ----------
@@ -33,8 +35,10 @@ function tid(ms) {
 	if (!tidFormat.has(tz)) tidFormat.set(tz, new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
 	return tidFormat.get(tz).format(new Date(ms));
 }
-/** «08:47–10:37». En periode som slutter ved midnatt, slutter «24:00», ikke «00:00». */
-const periode = (p) => `${tid(p.fra)}–${p.til > p.fra && tid(p.til) === "00:00" ? "24:00" : tid(p.til)}`;
+/** Klokkeslettet en periode slutter. En periode som slutter ved midnatt, slutter «24:00», ikke «00:00». */
+const sluttTid = (p) => (p.til > p.fra && tid(p.til) === "00:00" ? "24:00" : tid(p.til));
+/** «08:47–10:37». */
+const periode = (p) => `${tid(p.fra)}–${sluttTid(p)}`;
 const hPa = (v) => `${v.toLocaleString("nb", { maximumFractionDigits: 1, signDisplay: "exceptZero" })} hPa`;
 const gradTall = (v) => v.toLocaleString("nb", { maximumFractionDigits: 0 });
 const tidssone = () => varsel?.tidssone ?? STED.tidssone;
@@ -63,6 +67,44 @@ function månefaseSvg(fase, lyst, størrelse = 22) {
 	const speil = fase > 0.5 ? ` transform="translate(${2 * c},0) scale(-1,1)"` : "";
 	return `<svg class="ft-måne" viewBox="0 0 22 22" width="${størrelse}" height="${størrelse}" role="img" aria-label="Månen er ${Math.round(lyst * 100)} % opplyst">
 		<circle cx="${c}" cy="${c}" r="${r}" class="ft-måne-mørk"/><path d="${sti}" class="ft-måne-lys"${speil}/></svg>`;
+}
+
+// ---------- Svaret øverst ----------
+const storForbokstav = (tekst) => tekst.charAt(0).toUpperCase() + tekst.slice(1);
+const vinduGrunner = (v) => [...v.grunner, ...v.pluss, ...v.minus].join(", ");
+
+/**
+ * Én stor linje med det beste vinduet som ikke er over: «Best i dag 08:49 til 10:52». Under står
+ * hvorfor, de andre vinduene som er igjen samme dag, og det beste vinduet hver av de neste dagene.
+ * Er alle dagens vinduer over, gjelder linja i morgen. Reglene ligger i huggtabell.js (besteNå).
+ */
+function svarHtml() {
+	const nå = Date.now();
+	const svar = besteNå(dager, nå);
+	if (!svar) return `<div class="ft-svar"><p class="ft-svar-grunn">Ingen tydelig beste tid de neste dagene. Se detaljene for lys, vær og måne.</p></div>`;
+	const { dag, vindu, andre, passert } = svar;
+	const nr = dager.indexOf(dag);
+	let når = dagNavn(dag).toLowerCase();
+	if (nr === 0) når = passert ? "resten av dagen" : "i dag";
+	else if (nr === 1) når = "i morgen";
+	const pågår = vindu.fra <= nå ? ` <span class="ft-svar-nå">pågår nå</span>` : "";
+	const rad = (etikett, tekst) => `<li><span class="ft-svar-etikett">${esc(etikett)}</span> <span>${tekst}</span></li>`;
+	// Radene under er korte: bare grunnen og det som trekker ned (kraftig vind). Resten står i detaljene.
+	const vinduTekst = (v) => `<span class="ft-svar-vindu"><b>${periode(v)}</b> ${esc([...v.grunner, ...v.minus].join(", "))}</span>`;
+	const rader = [];
+	if (passert) rader.push(rad("Dagens beste var", vinduTekst(passert)));
+	if (andre.length) rader.push(rad(nr === 0 ? "Også i dag" : "Samme dag", andre.map(vinduTekst).join("")));
+	for (const neste of dager.slice(nr + 1)) {
+		if (neste.tilstand !== "normal") continue;
+		const vinduer = besteVinduer(neste);
+		if (vinduer.length) rader.push(rad(dager.indexOf(neste) === 1 ? "I morgen" : dagNavn(neste, true), vinduTekst(toppVindu(vinduer))));
+	}
+	return `<div class="ft-svar">
+		<p class="ft-svar-tittel">Best ${esc(når)}${pågår}</p>
+		<p class="ft-svar-tid">${tid(vindu.fra)} til ${sluttTid(vindu)}</p>
+		<p class="ft-svar-grunn">${esc(storForbokstav(vinduGrunner(vindu)))}</p>
+		${rader.length ? `<ul class="ft-svar-mer">${rader.join("")}</ul>` : ""}
+	</div>`;
 }
 
 // ---------- Dagens beste vinduer ----------
@@ -307,10 +349,11 @@ function tabellRad(dag) {
 }
 
 const GUIDE = `<details class="ft-guide">
-	<summary>Slik bruker du tabellen</summary>
-	<p class="muted">Dette er tommelfingerregler fra fiskere, ikke noe fasitsvar. Bruk tabellen til å velge <em>når</em> du drar, og se på forholdene ved vannet for å velge <em>hvordan</em>.</p>
+	<summary>Slik bruker du Fisketider</summary>
+	<p class="muted">Dette er tommelfingerregler fra fiskere, ikke noe fasitsvar. Bruk Fisketider til å velge <em>når</em> du drar, og se på forholdene ved vannet for å velge <em>hvordan</em>.</p>
 	<dl>
-		<dt>Beste vinduer</dt><dd>Øverst står dagens gode tider: grålysning, skumring, månen høyest og lavest (lang månetid) og (i kaldt vær) midt på dagen, med været som gjør dem bedre (fallende trykk, lett vind) eller dårligere (kraftig vind). ★ markerer den eller de beste: grålysning og skumring teller mest, månen minst. Er alle like gode, får ingen stjerne. Vær som gjelder hele dagen, står én gang til slutt.</dd>
+		<dt>Best i dag</dt><dd>Den store linja øverst er det beste vinduet som ikke er over ennå. Er dagens beste allerede over, står det «Best resten av dagen», og er alle over, gjelder linja i morgen. Under står de andre gode tidene samme dag og det beste vinduet hver av de to neste dagene. Trykk «Vis detaljer» for tidslinja, været time for time, månen og tabellen for tre dager.</dd>
+		<dt>Beste vinduer</dt><dd>Øverst i detaljene står dagens gode tider: grålysning, skumring, månen høyest og lavest (lang månetid) og (i kaldt vær) midt på dagen, med været som gjør dem bedre (fallende trykk, lett vind) eller dårligere (kraftig vind). ★ markerer den eller de beste: grålysning og skumring teller mest, månen minst. Er alle like gode, får ingen stjerne. Vær som gjelder hele dagen, står én gang til slutt.</dd>
 		<dt>Lys</dt><dd>Grålysning og skumring er ofte de mest pålitelige periodene, særlig for ørret, abbor og gjedde. Fisken er mer aktiv når lyset skifter.</dd>
 		<dt>Lufttrykk</dt><dd>Værskifte og ustabilt vær gir ofte godt fiske, særlig for ørret og gjedde, så fallende trykk før et skifte kan være bra. Abbor liker oftere stabilt vær og høytrykk, og kan bli mindre aktiv når trykket faller. Sterkt og raskt stigende trykk gjør ofte fisken kresen.</dd>
 		<dt>Vanntemperatur</dt><dd>I kaldt vann (omtrent under 5 °C) er fisken tregere, og midt på dagen, når vannet er varmest, kan også være bra – i tillegg til grålysning og skumring. I varmt sommervann er tidlig morgen og sen kveld best, og fisken står gjerne dypere midt på dagen. Tabellen kjenner bare lufttemperaturen, så sjekk vannet selv hvis du kan.</dd>
@@ -344,27 +387,34 @@ function tegn() {
 	if (!rot) return;
 	const dag = dager.find((d) => d.dato === valgtDato) ?? dager[0];
 	rot.innerHTML = `${stedHtml()}
-		<h3 class="ft-tittel">Beste huggtider gjennom døgnet <small>${dag ? esc(dagNavn(dag)) : ""}</small></h3>
-		<div id="ft-figur" class="ft-figur"></div>
-		<div id="ft-forklaring">${dag ? figurForklaring(dag) : ""}</div>
-		<h3 class="ft-tittel">Huggtabell – de neste tre dagene</h3>
-		<div class="ft-tabell-ramme"><table class="ft-tabell">
-			<thead><tr><th scope="col">Dag</th><th scope="col">Grålysning</th><th scope="col">Skumring</th><th scope="col">Lufttrykk</th><th scope="col">Vær</th><th scope="col">Måne</th><th scope="col">Lang månetid</th><th scope="col">Kort månetid</th></tr></thead>
-			<tbody>${dager.map(tabellRad).join("")}</tbody>
-		</table></div>
-		<p class="ft-hint muted">Trykk på en dag for å se døgnfiguren for den dagen. Lang månetid er ±1 time rundt månens høyeste og laveste punkt, kort månetid ±30 minutter rundt opp- og nedgang (i eldre huggtabeller kalt hoved- og biperioder).</p>
+		${dager.length ? svarHtml() : ""}
+		<details class="ft-detaljer"${detaljerÅpne ? " open" : ""}>
+			<summary><span class="ft-når-lukket">Vis detaljer</span><span class="ft-når-åpen">Skjul detaljer</span> <small>tidslinje, vær, måne og tre dager</small></summary>
+			<h3 id="ft-døgn-tittel" class="ft-tittel">Beste huggtider gjennom døgnet <small>${dag ? esc(dagNavn(dag)) : ""}</small></h3>
+			<div id="ft-figur" class="ft-figur"></div>
+			<div id="ft-forklaring">${dag ? figurForklaring(dag) : ""}</div>
+			<h3 class="ft-tittel">Huggtabell – de neste tre dagene</h3>
+			<div class="ft-tabell-ramme"><table class="ft-tabell">
+				<thead><tr><th scope="col">Dag</th><th scope="col">Grålysning</th><th scope="col">Skumring</th><th scope="col">Lufttrykk</th><th scope="col">Vær</th><th scope="col">Måne</th><th scope="col">Lang månetid</th><th scope="col">Kort månetid</th></tr></thead>
+				<tbody>${dager.map(tabellRad).join("")}</tbody>
+			</table></div>
+			<p class="ft-hint muted">Trykk på en dag for å se døgnfiguren for den dagen. Lang månetid er ±1 time rundt månens høyeste og laveste punkt, kort månetid ±30 minutter rundt opp- og nedgang (i eldre huggtabeller kalt hoved- og biperioder).</p>
+		</details>
 		${årstidHtml()}
 		${GUIDE}
 		<p class="kilde">Sol og måne er regnet ut i appen og stemmer til noen minutter. Lufttrykk, temperatur, vind og skydekke: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</p>`;
 	tegnFigur();
 }
 
-/** Tegner figuren i bredden den har fått. Kalles også når panelet skifter størrelse. */
+/**
+ * Tegner figuren i bredden den har fått. Kalles også når panelet skifter størrelse og når
+ * «Vis detaljer» åpnes: en lukket figur har ingen bredde og tegnes ikke.
+ */
 function tegnFigur() {
 	const boks = $("#ft-figur");
 	const dag = dager.find((d) => d.dato === valgtDato) ?? dager[0];
-	if (!boks || !dag) return;
-	figurBredde = Math.max(300, Math.floor(boks.clientWidth || 300));
+	if (!boks?.clientWidth || !dag) return;
+	figurBredde = Math.max(300, Math.floor(boks.clientWidth));
 	boks.innerHTML = vinduBånd(dag) + figurSvg(dag, figurBredde);
 }
 
@@ -376,7 +426,7 @@ function oppdaterValgtDag() {
 		r.classList.toggle("valgt", valgt);
 		$("button", r).setAttribute("aria-pressed", String(valgt));
 	}
-	$("#fisketider-content .ft-tittel small").textContent = dagNavn(dag);
+	$("#ft-døgn-tittel small").textContent = dagNavn(dag);
 	$("#ft-forklaring").innerHTML = figurForklaring(dag);
 	tegnFigur();
 }
@@ -467,6 +517,16 @@ rot?.addEventListener("click", (e) => {
 		return;
 	}
 });
+// «toggle» bobler ikke, så den fanges på vei ned. Figuren tegnes først når detaljene åpnes.
+rot?.addEventListener(
+	"toggle",
+	(e) => {
+		if (!e.target.matches?.(".ft-detaljer")) return;
+		detaljerÅpne = e.target.open;
+		if (detaljerÅpne) tegnFigur();
+	},
+	true,
+);
 // Figuren tegnes i pikslene den har, så den må tegnes på nytt når bredden endres
 if (rot && "ResizeObserver" in window) {
 	new ResizeObserver(() => {

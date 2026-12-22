@@ -308,6 +308,32 @@ export function besteVinduer(dag) {
 	return vinduer.map((v) => ({ ...v, ekstra: høyest > lavest && v.poeng === høyest }));
 }
 
+/** Vinduet med flest poeng; er flere like gode, det første av dem. */
+export const toppVindu = (vinduer) => vinduer.reduce((best, v) => (v.poeng > best.poeng ? v : best));
+
+/**
+ * Svaret øverst i Fisketider: det beste vinduet som ikke er over ved `nå`, fra den første dagen
+ * som har ett. Er dagens aller beste vindu allerede over, følger det med som `passert`, så
+ * visningen kan si fra om at det som står igjen, ikke er dagens beste. Dager med midnattssol
+ * eller mørketid har ingen grålysning og skumring og hoppes over.
+ *
+ * @param {ReturnType<typeof byggDag>[]} dager i rekkefølge, i dag først
+ * @param {number} nå ms
+ * @returns {{dag: ReturnType<typeof byggDag>, vindu: ReturnType<typeof besteVinduer>[number], andre: ReturnType<typeof besteVinduer>, passert: ReturnType<typeof besteVinduer>[number]|null}|null}
+ */
+export function besteNå(dager, nå) {
+	for (const dag of dager) {
+		if (dag.tilstand !== "normal") continue;
+		const alle = besteVinduer(dag);
+		const igjen = alle.filter((v) => v.til > nå);
+		if (!igjen.length) continue;
+		const vindu = toppVindu(igjen);
+		const dagensBeste = toppVindu(alle);
+		return { dag, vindu, andre: igjen.filter((v) => v !== vindu), passert: dagensBeste.poeng > vindu.poeng ? dagensBeste : null };
+	}
+	return null;
+}
+
 /** `antall` døgn fra og med `startDato`. */
 export const byggUke = (o, startDato, antall = 7) =>
   Array.from({ length: antall }, (_, i) => byggDag({ ...o, dato: leggTilDager(startDato, i) }));
