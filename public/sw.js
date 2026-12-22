@@ -24,6 +24,12 @@ const SHELL = `shell-${VERSION}`;
  * /fliser/ i stedet for rett fra Kartverket, så de gamle (v1) slettes.
  */
 const TILES = "tiles-v2";
+/**
+ * De delte turene fra forrige gang appen hadde nett. Appen skriver og leser dem selv
+ * (DELTE_TURER_LAGER i deling.js, samme navn); her står navnet bare for at de ikke skal slettes
+ * når appen oppdateres.
+ */
+const DELTE_TURER = "delte-turer-v1";
 /** Kartbilder fra alle kildene til sammen (ca. 10–40 kB hver). */
 const MAX_TILES = 1500;
 /**
@@ -54,6 +60,7 @@ const SHELL_FILES = [
 	"/logg.js",
 	"/merker.js",
 	"/arter.js",
+	"/lister.js",
 	"/astro.js",
 	"/huggtabell.js",
 	"/fisketider.js",
@@ -108,7 +115,7 @@ self.addEventListener("install", (e) => {
 });
 
 self.addEventListener("activate", (e) => {
-	const keep = new Set([SHELL, TILES]);
+	const keep = new Set([SHELL, TILES, DELTE_TURER]);
 	e.waitUntil(
 		caches
 			.keys()

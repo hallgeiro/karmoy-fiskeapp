@@ -1,0 +1,40 @@
+# Sjekker den publiserte appen etter hver sammenslåing til main (gjennomgangen 2026-12-21, punkt T4).
+# Cloudflare Workers Builds publiserer når main endres. Denne jobben venter til versjon.json på
+# nettet viser den nye versjonen, og spør så forsiden, service workeren, vanndataene, 3D-siden,
+# godkjenningssiden, en adresse som ikke finnes, serveren (/api/turer, /api/arter) og et kartbilde.
+# Resultatet vises som sjekken «Publisert og svarer» på commiten i main. Rød = appen på nettet er
+# ikke som ventet (ikke publisert innen ti minutter, eller noe svarer feil). Jobben leser bare.
+#
+# På en pull request kjøres bare spørringene (uten å vente på versjonen), og bare når skriptet eller
+# denne fila er endret: da prøves sjekken selv før den slås sammen.
+name: Etter publisering
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - scripts/sjekk-publisert.mjs
+      - .github/workflows/etter-publisering.yml
+      - public/kommune.js
+  workflow_dispatch:
+permissions:
+  contents: read
+# Kommer det en ny sammenslåing mens denne venter, er det den nye versjonen som skal sjekkes
+concurrency:
+  group: etter-publisering-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  publisert:
+    name: Publisert og svarer
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Versjonen er 1.0.<antall commits>, så hele historikken trengs
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Den publiserte appen har den nye versjonen og svarer
+        run: node scripts/sjekk-publisert.mjs ${{ github.event_name == 'pull_request' && '--uten-versjon' || '' }}

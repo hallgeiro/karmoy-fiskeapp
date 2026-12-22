@@ -34,6 +34,19 @@ test("3D viser vannet, panelet og været", async ({ page }) => {
 	await expect(page.locator(".regn3d")).toBeVisible();
 });
 
+test("3D viser din egen sonemerking fra kartet, tydelig merket som din egen", async ({ page }) => {
+	const BREKKEVATNET = "s605741";
+	await page.goto(`/#vann-${BREKKEVATNET}`);
+	await page.click("[data-merk-sone]");
+	await page.selectOption("#skjema-innhold select[name=sone]", "Avaldsnes");
+	await page.click("#skjema-innhold button[type=submit]");
+	await expect(page.locator("#sheet-content .badge-egen")).toBeVisible();
+	await page.goto(`/3d.html?vann=${BREKKEVATNET}`);
+	await expect(page.locator("#vann-status")).toHaveText("Din egen merking: Avaldsnes – ikke bekreftet av kommunen", { timeout: 60000 });
+	await expect(page.locator("#vann-status .status-prikk")).toHaveClass(/egen/);
+	await expect(page.locator(".markør3d .fot")).toHaveClass(/egen/);
+});
+
 test("«Fly rundt» folder sammen panelet, og Stopp gir det tilbake", async ({ page }) => {
 	await åpne3d(page);
 	await page.click("#fly-rundt");

@@ -5,13 +5,13 @@ import { query, run } from "/db.js";
 import { bildeGruppe, lagreBilde, slettBilde } from "/bilder.js";
 import { artSvg } from "/arter.js";
 import { beregnMerker, målFremdrift, statistikk, årMedData, årsoppsummering } from "/merker.js";
-import { SJØ_ARTER, arterVedPlassen, underMinstemål } from "/sjofiske.js";
+import { arterVedPlassen, underMinstemål } from "/sjofiske.js";
+import { FERSKVANNSARTER, LOVLIGE_ARTER, SJØ_ARTER } from "/lister.js";
 import { hentToppliste, meldArt, meldAvToppliste, meldToppliste, nyArtHer, oppdaterToppliste, topplisteHtml } from "/deling.js";
 import { lastTopper, toppTelling } from "/topper.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
 
-const ARTER = ["Ørret", "Røye", "Gjedde", "Abbor", "Sjøørret", "Laks", "Ål", "Karpe"];
 const REDSKAP = ["Sluk", "Spinner", "Wobbler", "Mark", "Mark og dupp", "Flue", "Jig", "Mais/deig"];
 const VINDRETNING = ["Nord", "Nordøst", "Øst", "Sørøst", "Sør", "Sørvest", "Vest", "Nordvest", "Vindstille"];
 
@@ -28,8 +28,8 @@ const lokalNå = () => {
 };
 const MÅNEDER = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"];
 const tall = (v) => (v === "" || v == null ? null : Number(String(v).replace(",", ".")));
-/** Arten slik serveren kjenner den (samme liste som LOVLIGE_ARTER i worker/index.js), ellers null. */
-const delbarArt = (art) => [...ARTER, ...SJØ_ARTER].find((a) => a.toLowerCase() === String(art ?? "").trim().toLowerCase()) ?? null;
+/** Arten slik serveren kjenner den (LOVLIGE_ARTER i lister.js), ellers null. */
+const delbarArt = (art) => LOVLIGE_ARTER.find((a) => a.toLowerCase() === String(art ?? "").trim().toLowerCase()) ?? null;
 const datalist = (id, verdier) => `<datalist id="${id}">${verdier.map((v) => `<option value="${esc(v)}">`).join("")}</datalist>`;
 
 // ---------- Fangst i håven (animasjon) ----------
@@ -332,7 +332,7 @@ export function åpneFangstSkjema(vann, rad = null) {
 		<label class="felt">Vann ${vannValg(vann?.id, rad)}</label>
 		<label class="felt">Tidspunkt <input type="datetime-local" name="dato" value="${redigerer ? verdi("dato") : lokalNå()}" required></label>
 		<label class="felt">Art <input name="art" list="arter" required autocomplete="off" placeholder="f.eks. Ørret" value="${verdi("art")}"></label>
-		${datalist("arter", ARTER)}${datalist("arter-sjo", SJØ_ARTER)}
+		${datalist("arter", FERSKVANNSARTER)}${datalist("arter-sjo", SJØ_ARTER)}
 		<label class="bryter del-art" hidden><input type="checkbox" name="del_art"> <span></span></label>
 		<div class="to-felt">
 			<label class="felt">Vekt (gram) <input type="number" name="vekt_gram" inputmode="numeric" min="1" step="1" placeholder="450" value="${verdi("vekt_gram")}"></label>

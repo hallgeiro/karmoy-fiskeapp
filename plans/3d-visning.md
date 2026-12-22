@@ -21,7 +21,8 @@ side som ikke påvirker appen, så eieren kan prøve den på telefonen før noe 
 - **Flyfoto:** samme Esri-kilde og nøkkel som kartet (`ESRI_NØKKEL` i `public/app.js`), raster-kilde
   `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=…`.
   Flytt nøkkelen til en felles modul (f.eks. `public/nokler.js`) i stedet for å kopiere den.
-- **Vann:** les `id, navn, status, lat, lng` fra `/data/seed.sql` (enkel parsing av INSERT-linjene),
+- **Vann:** først lest fra `/data/seed.sql` (enkel parsing av INSERT-linjene); siden gjennomgangen
+  (F4, desember 2026) leses de fra databasen på enheten (`public/3d-vann.js`), med egne soner,
   vis alle vann som sirkler i statusfargene og det valgte med en HTML-markør med navn
   (MapLibre-tekst krever glyph-server, som vi ikke har).
 - **Sol og lys:** legg til `solPosisjon(dato, bredde, lengde)` i `public/astro.js` som gir høyde og

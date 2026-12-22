@@ -4,6 +4,24 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.537):
+  3D viser nå vannene fra appens egen database på telefonen, akkurat som kartet. Har du selv merket et
+  vann som del av en fiskekortsone, ser du det også i 3D: prikken er hvit med stiplet grønn kant (ikke
+  grønn som kommunens fiskekortvann), og under navnet står «Din egen merking: … – ikke bekreftet av
+  kommunen».
+
+  Turer andre har delt («Meldt av brukere» i turlista), vises nå også uten nett. Appen husker lista
+  fra sist den hadde dekning.
+
+  Bak kulissene: lista over arter, varseltyper og hva en retting kan gjelde står nå ett sted
+  (`public/lister.js`) i stedet for tre, så de ikke kan bli ulike i appen, på godkjenningssiden og på
+  serveren. Etter hver publisering sjekker GitHub automatisk at den nye versjonen er ute, og at
+  forsiden, serveren og kartbildene svarer (sjekken «Publisert og svarer»).
+
+  Utviklingsverktøy (ingenting i appen er endret): `wrangler` er oppdatert fra 4.165 til 4.176,
+  og dermed er de tre alvorlige sårbarhetene `npm audit` meldte (i `ws`, brukt av `miniflare`), borte.
+  `typescript` er fjernet fra `package.json` fordi ingenting bruker det. `vite` står igjen: vitest
+  krever at den er installert (uten den starter ikke testene).
 - **2026.12.22** (v1.0.523):
   Bare dokumentasjon: planen for den felles appen for Haugalandet har fått med det nye navnet og
   domenene `turogfisk.no` og `turogfisk.com`.

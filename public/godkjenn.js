@@ -2,6 +2,7 @@
 // eller avviser dem (eieren 2026-12-21). Nøkkelen er hemmeligheten ADMIN_NOKKEL i Cloudflare; den
 // lagres bare i denne nettleseren etter innlogging.
 import { esc, visDato } from "/felles.js";
+import { RETTINGSFELT } from "/lister.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { turNavn } from "/turer.js";
 
@@ -43,8 +44,6 @@ function artKort(a) {
 		<a href="/#${a.sted.startsWith("sjo-") ? esc(a.sted) : `vann-${esc(a.sted)}`}" target="_blank" rel="noopener">Se stedet</a></p>
 		${knapper(`data-type="art" data-sted="${esc(a.sted)}" data-art="${esc(a.art)}"`)}</div>`;
 }
-
-const RETTINGSFELT = { navn: "Navn", arter: "Arter", adkomst: "Parkering og adkomst", sone: "Fiskekortsone eller fiskerett", annet: "Annet" };
 
 function rettingKort(r) {
 	return `<div class="kort"><h3>${esc(RETTINGSFELT[r.felt] ?? r.felt)} – ${esc(r.stedsnavn)}</h3>

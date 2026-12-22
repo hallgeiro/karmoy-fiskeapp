@@ -201,6 +201,7 @@ Chromium mot appen som kjører lokalt. Uten liste lar du fila være tom.
 |---|---|
 | `scripts/versjon.mjs` | Skriver `public/versjon.json` (`1.0.<antall commits>`). Kjøres av `npm run dev`, `npm run deploy` og som byggekommando i Cloudflare |
 | `scripts/vendor-sqlite.mjs`, `vendor-maplibre.mjs` | Kopierer bibliotekene til `public/vendor/` etter oppgradering |
+| `scripts/sjekk-publisert.mjs` | Sjekker den publiserte appen etter hver sammenslåing (`.github/workflows/etter-publisering.yml`): riktig versjon er ute, og forsiden, serveren og et kartbilde svarer. Adressen og kartpunktet leses fra `public/kommune.js` |
 | `scripts/statisk-server.mjs` | Server for nettlesertestene (port 8788), med COOP/COEP |
 
 ## 6. Konfigurasjonen og sjekklista
