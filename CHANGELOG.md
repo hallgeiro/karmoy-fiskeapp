@@ -4,10 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.22** (v1.0.633):
+- **2026.12.22** (v1.0.643):
   **Farten i «Fly rundt» byttes med en gang.** Trykket du på fartsknappen (Sakte, Normal, Rask) mens
   kameraet gikk rundt et vann i 3D, fortsatte det i gammel fart i opptil 15 sekunder før den nye
   farten slo inn, så det så ut som knappen ikke virket. Nå endrer farten seg i det du trykker.
+  «Rask» holder også farten bedre på en treg telefon: før mistet kameraet litt tid tolv ganger per
+  runde, nå fire.
+
+- **2026.12.22** (v1.0.633):
   **Sjøfiske på Utsira.** Slår du på «Sjøfiske fra land» på Utsira, viser kartet de fire plassene
   kommunen beskriver på siden «Fisking»: moloene i Nordvikvågen og Sørevågen (sei, lyr og torsk, og
   av og til makrell om sommeren), Spannanes og Helganes, som er skiltet fra Øygarden i Vikingløypa.

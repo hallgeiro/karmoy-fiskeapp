@@ -28,7 +28,7 @@ hva som ble gjort, testet og lært i hver økt.
 Laget i tråden «Fiks hastigheten på «Fly rundt»» (derfor ikke en full oppsummering, og ingenting er
 flyttet til arkivet her).
 
-- **Gjort (v1.0.633; om den er live: se GitHub):** eieren meldte fra telefon at farten ikke endret seg
+- **Gjort (v1.0.643; om den er live: se GitHub):** eieren meldte fra telefon at farten ikke endret seg
   i 3D selv om fartsknappen ved «Fly rundt» kunne trykkes. Årsak: «Fly rundt» går i steg på 30 grader
   (`easeTo`), og ny fart ble først lest ved neste steg, opptil 15 sekunder senere på «Sakte». Nå
   avbryter `velgFart` steget og begynner et nytt (`roter` i `public/3d-fly.js`).
@@ -39,7 +39,11 @@ flyttet til arkivet her).
   **Ikke bekreftet av eieren.**
 - **Lærdom:** uten skjermkort går «Fly veien» på omtrent en femdel av farten (`VEI_MAKS_BILDE_MS` = 50 ms
   per bilde ved 4 bilder i sekundet), så mål forholdet mellom fartene, ikke meter per sekund. «Fly
-  rundt» følger klokka og holder farten også da.
+  rundt» følger klokka, men mister opptil ett bilde mellom to steg: med steg på 30 grader gikk «Rask»
+  i 6,6 grader per sekund i stedet for 8 ved 1,3 bilder i sekundet (én prosessorkjerne), og testen ble
+  rød på GitHub (3,8) selv om den var grønn her. Stegene er nå 90 grader (målt 7,6). En treg maskin
+  gjenskapes her med `taskset -c 0 npx playwright test …`. Testrapporten fra GitHub kan ikke lastes
+  ned herfra (`blob.core.windows.net` er ikke åpnet).
 
 ## Fra en parallell tråd 2026-12-22: fiskene har fått tegnefilmer
 
