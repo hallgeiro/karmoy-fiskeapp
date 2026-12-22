@@ -10,7 +10,9 @@ const ADRESSE = "https://eksempel.test";
 const FRISK = {
 	"/": { kropp: `<html><title>${APP_NAVN}</title></html>` },
 	"/sw.js": { kropp: "const SHELL_FILES = [];" },
-	"/data/seed.sql": { kropp: "INSERT INTO ferskvann VALUES (1);" },
+	"/kommuner.js": { kropp: "export const KOMMUNER = [];" },
+	"/data/karmoy/seed.sql": { kropp: "INSERT INTO ferskvann VALUES (1);" },
+	"/data/bokn/seed.sql": { kropp: "INSERT INTO ferskvann VALUES (1);" },
 	"/3d": { kropp: "<html></html>" },
 	"/godkjenn": { kropp: "<html></html>", hoder: { "content-security-policy": "default-src 'self'; script-src 'self'" } },
 	"/finnes-ikke-sjekk": { status: 404, kropp: "Fant ikke siden" },

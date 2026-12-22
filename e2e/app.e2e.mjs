@@ -443,6 +443,10 @@ test("appen starter uten nett fra lagret kopi", async ({ page, context }) => {
 	await page.reload();
 	await ventPåVann(page);
 	await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+	// Kommunens datafiler lagres når appen henter dem ved oppstart, ikke ved installasjonen
+	for (const fil of ["sjofiske", "turer", "topper", "turforslag"]) {
+		await expect.poll(() => page.evaluate(async (sti) => !!(await caches.match(sti)), `/data/karmoy/${fil}.json`), fil).toBe(true);
+	}
 	await context.setOffline(true);
 	await page.reload();
 	await ventPåVann(page);
@@ -514,7 +518,7 @@ test("«Henter vannene …» vises mens appen starter og forsvinner når vannene
 	// Holder vanndataene tilbake, så oppstarten varer lenge nok til at meldingen kan ses
 	let slipp;
 	const vent = new Promise((løs) => (slipp = løs));
-	await page.route("**/data/seed.sql", async (r) => {
+	await page.route("**/data/karmoy/seed.sql", async (r) => {
 		await vent;
 		await r.continue();
 	});

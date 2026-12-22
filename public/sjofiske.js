@@ -7,7 +7,7 @@
 import { artSvg } from "./arter.js";
 import { MELDT_KILDE, meldteArter, meldtMerke, sammeArt } from "./deling.js";
 import { esc } from "./felles.js";
-import { KILDER } from "./kommune.js";
+import { DATA_MAPPE, KILDER, SJØFISKE } from "./kommune.js";
 
 // ---------- Kilder ----------
 export const SJØ_KILDER = {
@@ -16,7 +16,7 @@ export const SJØ_KILDER = {
 	minstemål: "https://www.fiskeridir.no/fritidsfiske/minstemaal",
 	fritidsfiske: "https://www.fiskeridir.no/fritidsfiske",
 };
-const DATA_URL = "/data/sjofiske.json";
+const DATA_URL = `${DATA_MAPPE}/sjofiske.json`;
 
 /**
  * Minstemål for vanlige arter langs Karmøy (sør for 62° N, til og med Rogaland), fra
@@ -45,6 +45,7 @@ let lastet = null;
 
 /** Sjøfiskeplassene: [{ id, nr, navn, adkomst, annet, lat, lng, sjø: true }]. Tom liste uten nett. */
 export function lastSjøplasser() {
+	if (!SJØFISKE) return Promise.resolve([]);
 	lastet ??= fetch(DATA_URL)
 		.then((svar) => (svar.ok ? svar.json() : { plasser: [] }))
 		.then((d) => d.plasser.map((p) => ({ ...p, sjø: true })))

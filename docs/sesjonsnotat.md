@@ -11,22 +11,11 @@ til `docs/arkiv/` (uendret, nyeste øverst).
 
 ## Start her neste sesjon
 
-**Neste oppgave (eieren 2026-12-21: «Ja»):** én felles kodebase for Karmøy og Haugalandet, med en
-`kommune.js` per kommune (S4 i gjennomgangen). Den starter når trådene som pågår, er ferdige.
-Eieren 2026-12-22: alle kommunene på Haugalandet skal kunne velges i appen, og bare dataene for den
-valgte kommunen skal lastes («Bruk erfaringene fra karmøy»). Kommunene er Karmøy, Haugesund,
-Tysvær, Bokn, Vindafjord, Sveio, Etne og Utsira, og grunnlaget er Karmøy-appen. Eieren har registrert
-`turogfisk.no` og `turogfisk.com` hos Domeneshop, så appen heter «Tur og Fisk» (skrivemåten er
-bekreftet av eieren; navnet skal stå ett sted i koden). Å koble domenet til Cloudflare er et steg i oppgaven.
-Appen blir på Cloudflare, men eieren kan ønske å bytte vertskap senere: domenene blir hos Domeneshop,
-og koden skal ikke bindes mer til Cloudflare enn nødvendig. Kildene
-til fiskekort i de andre kommunene er ikke avklart.
-Se «Neste oppgave» i [../plans/README.md](../plans/README.md) og avsnitt 9 og 11 i
-[ny-kommune.md](ny-kommune.md).
-
-**Bokn er første nye kommune** (eieren 2026-12-22). Det som er gjort for Bokn fra før, står under
-«Neste oppgave» i `plans/README.md`. Haugalandet-repoet er ikke koblet til denne økta; koble det
-til (`add_repo`) for å hente vannlista og kommunens svar derfra.
+**Appen heter nå Tur og Fisk og har kommunevalg** (S4, v1.0.555). Karmøy og Bokn er klare; de
+seks andre kommunene på Haugalandet står som «Kommer». Slik legges en kommune til:
+[ny-kommune.md](ny-kommune.md), avsnitt 10. Domenene `turogfisk.no` og `turogfisk.com` er ikke
+koblet til ennå: [domene.md](domene.md). Se oppsummeringen «Tur og Fisk» under for hva som ikke er
+testet.
 
 **Det som gjenstår og det som venter på eieren, står ett sted:**
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
@@ -67,7 +56,50 @@ oppsummering, og ingenting er flyttet til arkivet her).
 - Eieren vurderte skills for dette arbeidet 2026-12-22: ikke nå, rutinene står i `CLAUDE.md`. En
   skill for «legg til en kommune» kan lages når den første nye kommunen i Tur og Fisk er på plass.
 
-## Oppsummering 2026-12-22 (natt: S5, B7, F7, T4 og F4 fra gjennomgangen)
+## Oppsummering 2026-12-22 (Tur og Fisk: kommunevalg og Bokn, S4)
+
+**Claude: si dette til Hallgeir først, kort.** Appen heter Tur og Fisk og har en kommuneknapp i
+tittelen. Karmøy virker som før, og Bokn er første nye kommune. Laget i én pull request fra grenen
+`claude/project-thread-ju6ag6` (v1.0.555). **Da dette ble skrevet, var den ikke slått sammen:**
+eieren skulle se skjermbildene først. Sjekk GitHub for om den er live.
+
+**Gjort:**
+- Én kodebase: `public/kommuner.js` (felles), `public/kommuner/<id>.js` (per kommune),
+  `public/kommune.js` (laster den valgte), `scripts/kommuner/<id>.mjs` (vannlister),
+  `public/data/<id>/` (data). Karmøys `seed.sql` er flyttet, ikke endret.
+- Kommunevalg: knapp i tittelen, valget i `localStorage`, appen lastes på nytt. Uten valg: Karmøy.
+- Bokn: 35 vann fra Kartverket (1 fiskekort, 1 forbud, 33 fritt fiske), arter fra GBIF i 21 vann,
+  1 merket tur, 60 topper. Ny status «Fritt fiske» (blå). Kontakt: servicetorget i Bokn kommune.
+- Serveren: været per kommune (`/api/vaer?kommune=`), områdene dekker hele Haugalandet.
+
+**Eierens valg i denne økta (2026-12-22):** navnet og telefonnummeret til selgeren av fiskekort i
+Vatnalandsvatnet vises ikke («vi kan be dem ta kontakt med servicetorget i bokn kommune»); Kartverket
+er hovedkilde for vannene i Bokn; de andre vannene i Bokn vises som fritt fiske («Jeg oppfatter
+svaret fra bokn som at de andre vannene er fri til å fiske i»); domenene kobles til senere.
+
+**Ikke testet / ikke bekreftet av eieren:**
+- Ingenting er prøvd på en ekte telefon. Prøvd i Chromium (390 px og 1280 px, lyst tema).
+- Oppgraderingen for en som har appen fra før (gammel service worker, gammel database) er bare
+  prøvd i Chromium, ikke på en telefon med ekte logg.
+- 3D-siden er ikke sett på for Bokn.
+- Forumtipsene om fiskekort i Boknabergvatnet og Arsvatnet (2006–2013, fra Haugalandet-kopien) er
+  ikke tatt med, fordi de sier noe annet enn kommunens svar fra 2026. Eieren er spurt, ikke svart.
+- At «ellers fritt fiske» er riktig lest, er eierens tolkning av kommunens e-post.
+
+**Neste steg:** de seks andre kommunene (kilder: «Fiskekort på Haugalandet», se `plans/README.md`),
+foreslå kommune ut fra posisjon, søk på tvers av kommunene, og domenene.
+
+**Lærdom:**
+- `await` øverst i en modul (`kommune.js`) gjør at `app.js` kan kjøre **etter** `load`. Kode som
+  venter på `load`, må sjekke `document.readyState` først (service workeren ble ellers aldri
+  registrert).
+- Vite (vitest) prøver å tolke `import(\`./kommuner/${id}.js\`)`; skriv `/* @vite-ignore */` foran.
+- Filer service workeren ikke forhåndslagrer, kommer ikke i mellomlageret ved første besøk, fordi
+  workeren ikke styrer siden ennå. Appen henter dem derfor en gang til ved første `controllerchange`.
+- Karmøys `seed.sql` skal være byte for byte lik etter endringer i importen: sammenlign med
+  `git diff --stat` etter `npm run vann:hent`.
+
+## Forrige: Oppsummering 2026-12-22 (natt: S5, B7, F7, T4 og F4 fra gjennomgangen)
 
 **Claude: si dette til Hallgeir først, kort.** Eieren sa ja til fem punkter til fra gjennomgangen.
 Alle fem er gjort og publisert i **PR 162 (v1.0.537–538)**. De ble samlet i én PR fordi `main`
@@ -104,42 +136,6 @@ egen sone i 3D på 390 px er sett på.
   `/felles.js` feiler i vitest.
 - `caches` kan mangle (privat modus, eldre nettlesere): pakk hele bruken i `try`, ikke bare `.catch`.
 
-## Forrige: Oppsummering 2026-12-22 (natt: grensesnitt og hastighet)
-
-**Claude: si dette til Hallgeir først, kort.** Eieren ba om fem forslag til bedre grensesnitt og
-hastighet og sa ja til alle. Fire er gjort i denne tråden (punkt 1, 2, 3 og 5 i
-`plans/grensesnitt.md`). Punkt 4 (Fisketider: svaret først) gjøres i en egen tråd, PR 160. En tredje
-tråd gjør S5, B7, F7, T4 og F4 fra gjennomgangen. **Sjekk GitHub for hva de to andre trådene har
-slått sammen.**
-
-**Gjort (PR-numre):**
-- **Punkt 1, PR 159 (v1.0.508–509):** vannmerkene følger zoomen (`merkeTrinn` i `app.js`,
-  `#map[data-merker]` i `style.css`). Små når hele Karmøy vises, full størrelse fra zoom 12,5.
-- **Punkt 2, PR 161 (v1.0.510–512):** `public/db-start.js` starter databasen samtidig med resten.
-  Målt med etterlignet 4G: vannene synlige etter 2,8 s mot 3,6 s. Å hente Fisketider først ved
-  åpning ga ingen målbar forskjell og ble ikke tatt med.
-- **Punkt 3, PR 163 (v1.0.513–514):** «Henter vannene …» ved oppstart.
-- **Punkt 5 (denne PR-en, v1.0.515):** pluss og minus skjules på berøringsskjerm. Versjonen ble
-  ikke flyttet; tittelen glir alt bort etter fire sekunder.
-
-**Sjekket på den publiserte siden:** v1.0.512 var ute med `db-start.js` og merkestørrelsene, og
-forsiden tegnet vannene uten feil i konsollen. Punkt 3 og 5: ikke sjekket ute da dette ble skrevet.
-**Testet lokalt:** vitest (284) og Playwright for appen (84, mobil og bred).
-**Ikke testet:** telefon, for noe av dette. Hastigheten er bare målt lokalt med etterlignet nett
-(testserveren komprimerer ikke). 3D-testene er bare kjørt i «Tester» for disse endringene.
-**Ikke bekreftet av eieren:** noe av dette. **Spør eieren** om merkene er passe store på telefonen,
-og om han savner pluss og minus (uten dem kan en ikke zoome ut med én hånd).
-
-**Lærdom:**
-- Mål før du optimaliserer. Antakelsen var at 42 JavaScript-filer var problemet; målingen viste at
-  databasen (1,5 MB) startet for sent. Å utsette Fisketider ga ingenting.
-- Skjermbilder tatt rett etter oppstart viser tittelen med versjonen; den glir bort etter fire
-  sekunder. Forslaget om å flytte versjonen bygde på et slikt bilde og var feil.
-- Tekst med `backtick` i et Python-skript inne i en heredoc uten anførselstegn rundt merket blir
-  kjørt av skallet. Bruk `<<'EOF'`.
-- Flere tråder samtidig: PR-numrene og versjonene flytter seg. Les commit-tallet på nytt rett før
-  CHANGELOG skrives.
-
 ## Eldre oppsummeringer
 
 Alt før dette (gjennomgangen av hele appen, «Fly veien», turer og topper, serverdelen, animasjonene
@@ -153,12 +149,14 @@ Lim inn dette i en ny økt:
 
 > Les `CLAUDE.md` og `docs/sesjonsnotat.md` i `hallgeiro/karmoy-fiskeapp`, og si kort hva som er
 > live, hva som venter på meg og hva du foreslår som neste steg. Følg arbeidsmåten i `CLAUDE.md`.
-> Alt som gjenstår og venter på meg, står i `plans/README.md` (én liste). Neste oppgave er én felles
-> kodebase for Karmøy og Haugalandet.
+> Alt som gjenstår og venter på meg, står i `plans/README.md` (én liste). Appen heter Tur og Fisk og har
+> kommunevalg; neste er de seks andre kommunene på Haugalandet (`docs/ny-kommune.md`, avsnitt 10)
+> og domenene (`docs/domene.md`).
 > Grensesnitt og hastighet: `plans/grensesnitt.md`. Felles lister (arter, varsler, rettinger):
 > `public/lister.js`. Sjekken etter publisering: `scripts/sjekk-publisert.mjs`.
 > Eldre oppsummeringer og lærdom: `docs/arkiv/`. 3D-siden: `public/3d.js` og `public/3d-*.js`.
-> Karmøy-spesifikke verdier: `public/kommune.js` (veiledning: `docs/ny-kommune.md`).
+> Verdier per kommune: `public/kommuner/<id>.js`; felles: `public/kommuner.js`; resten av koden
+> importerer fra `public/kommune.js` (veiledning: `docs/ny-kommune.md`).
 > Animasjoner og fisketegninger: `public/arter.js` (tegninger og `ANIMASJON`), `public/ringer.js`
 > (ringer og fiskevak), `public/sjopynt.js` (måker og solglitter), `public/logg.js` (håv, merker,
 > rekord) og fiske-delen av `public/style.css`. Turer og topper: `public/turer.js` (turlista),

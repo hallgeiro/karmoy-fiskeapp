@@ -21,7 +21,7 @@ if (git("rev-parse --is-shallow-repository") === "true") git("fetch --unshallow 
 const [major = "1", minor = "0"] = JSON.parse(readFileSync(join(rot, "package.json"), "utf8")).version.split(".");
 const antall = git("rev-list --count HEAD") ?? "0";
 const endret = git("status --porcelain") ? "+" : ""; // ucommitede endringer
-const seed = readFileSync(join(rot, "public/data/seed.sql"), "utf8");
+const seed = readFileSync(join(rot, "public/data/karmoy/seed.sql"), "utf8");
 const vanndata = seed.match(/hentet (\d{4}-\d{2}-\d{2})|data per (\d{4}-\d{2}-\d{2})/)?.slice(1).find(Boolean) ?? null;
 
 const versjon = {

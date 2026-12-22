@@ -10,6 +10,7 @@
 import { execSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { APP_ADRESSE, APP_NAVN, KART_SENTRUM } from "../public/kommune.js";
+import { KOMMUNER } from "../public/kommuner.js";
 
 // ---------- Grenser ----------
 
@@ -51,7 +52,13 @@ export function lagSjekker({ appNavn = APP_NAVN, sentrum = KART_SENTRUM } = {}) 
 	return [
 		{ navn: "forsiden", sti: "/", status: 200, krav: (_svar, tekst) => (tekst.includes(`<title>${appNavn}</title>`) ? null : "fant ikke tittelen i siden") },
 		{ navn: "service workeren (bruk uten nett)", sti: "/sw.js", status: 200, krav: (_svar, tekst) => (tekst.includes("SHELL_FILES") ? null : "fila ser ikke ut som service workeren") },
-		{ navn: "vanndataene", sti: "/data/seed.sql", status: 200, krav: (_svar, tekst) => (tekst.includes("INSERT INTO ferskvann") ? null : "fant ingen vann i fila") },
+		{ navn: "lista over kommunene", sti: "/kommuner.js", status: 200, krav: (_svar, tekst) => (tekst.includes("KOMMUNER") ? null : "fant ikke lista over kommunene") },
+		...KOMMUNER.filter((k) => k.klar).map((k) => ({
+			navn: `vanndataene for ${k.navn}`,
+			sti: `/data/${k.id}/seed.sql`,
+			status: 200,
+			krav: (_svar, tekst) => (tekst.includes("INSERT INTO ferskvann") ? null : "fant ingen vann i fila"),
+		})),
 		{ navn: "3D-siden", sti: "/3d", status: 200, krav: () => null },
 		{
 			navn: "godkjenningssiden med sikkerhetsregler",

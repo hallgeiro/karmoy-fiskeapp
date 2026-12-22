@@ -9,12 +9,18 @@
  * kildetabellen i DESIGN.md.
  */
 
-import { SERVER_TIDEVANN_OMRÅDE, VÆRPUNKT } from "../public/kommune.js";
+import { KOMMUNER, SERVER_TIDEVANN_OMRÅDE, STANDARD_KOMMUNE } from "../public/kommuner.js";
 
 // ---------- Oppsett ----------
 
-/** Ett punkt midt i kommunen, det samme som appen bruker (STED i public/varsel.js). */
-const VÆR_STED = VÆRPUNKT;
+/**
+ * Kommunen værvarselet gjelder: `?kommune=<id>` fra appen, ellers standardkommunen (eldre versjoner
+ * av appen spør uten). Bare kommunene i lista godtas, så Workeren ikke henter vær for vilkårlige steder.
+ */
+export function værKommune(url) {
+	const ønsket = url.searchParams.get("kommune") ?? STANDARD_KOMMUNE;
+	return KOMMUNER.find((k) => k.id === ønsket && k.værpunkt) ?? null;
+}
 const VÆR_URL = "https://api.open-meteo.com/v1/forecast";
 /** I dag og de to neste dagene, og i går for trykkendringer (samme spørring som appen brukte). */
 const VÆR_SPØRRING = { hourly: "surface_pressure,temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation", wind_speed_unit: "ms", timezone: "auto", timeformat: "unixtime", past_days: "1", forecast_days: "3" };
@@ -28,7 +34,7 @@ const DØGN_MS = 24 * 3600 * 1000;
 /** Fra i går til tre døgn fram (hele døgn i UTC), så i dag og i morgen alltid er med. */
 const TIDEVANN_FØR_DØGN = 1;
 const TIDEVANN_ETTER_DØGN = 3;
-/** Kommunen med margin (kommune.js); tidevann for andre steder hentes ikke. */
+/** Haugalandet med margin (kommuner.js); tidevann for andre steder hentes ikke. */
 const OMRÅDE = SERVER_TIDEVANN_OMRÅDE;
 /** Posisjonen rundes til to desimaler (om lag 1 km), så plasser nær hverandre deler svar. */
 const POSISJON_DESIMALER = 2;
@@ -37,14 +43,14 @@ const TIDSFRIST_MS = 8000;
 
 // ---------- Ren logikk (testes i test/vaer.spec.mjs) ----------
 
-/** Adressen til Open-Meteo for værvarselet over Karmøy. */
-export function værKilde() {
-	return `${VÆR_URL}?${new URLSearchParams({ latitude: String(VÆR_STED.lat), longitude: String(VÆR_STED.lng), ...VÆR_SPØRRING })}`;
+/** Adressen til Open-Meteo for værvarselet over kommunen: ett punkt midt i den, det samme som appen bruker (STED i public/varsel.js). */
+export function værKilde(kommune = KOMMUNER.find((k) => k.id === STANDARD_KOMMUNE)) {
+	return `${VÆR_URL}?${new URLSearchParams({ latitude: String(kommune.værpunkt.lat), longitude: String(kommune.værpunkt.lng), ...VÆR_SPØRRING })}`;
 }
 
 /**
  * Leser lat og lon fra /api/tidevann?lat=…&lon=… og runder dem. Gir null når de mangler eller er
- * utenfor Karmøy.
+ * utenfor området appen dekker.
  */
 export function lesPosisjon(url) {
 	const tall = (navn) => (/^-?\d{1,3}(\.\d{1,8})?$/.test(url.searchParams.get(navn) ?? "") ? Number(url.searchParams.get(navn)) : NaN);
@@ -108,10 +114,12 @@ export async function svarVær(request, valg = {}) {
 	if (url.pathname !== "/api/vaer" && url.pathname !== "/api/tidevann") return null;
 	if (request.method !== "GET") return feil("Bare GET.", 405);
 	if (url.pathname === "/api/vaer") {
-		return mellomlagret({ nøkkel: `${url.origin}/api/vaer`, kildeUrl: værKilde(), levetid: VÆR_LEVETID_S, type: "json" }, valg);
+		const kommune = værKommune(url);
+		if (!kommune) return feil("Ukjent kommune.", 400);
+		return mellomlagret({ nøkkel: `${url.origin}/api/vaer/${kommune.id}`, kildeUrl: værKilde(kommune), levetid: VÆR_LEVETID_S, type: "json" }, valg);
 	}
 	const posisjon = lesPosisjon(url);
-	if (!posisjon) return feil("Posisjonen mangler eller er utenfor Karmøy.", 400);
+	if (!posisjon) return feil("Posisjonen mangler eller er utenfor området appen dekker.", 400);
 	const nå = valg.nå ?? new Date();
 	// Dagen er med i nøkkelen, så et svar fra i går aldri brukes i dag
 	const nøkkel = `${url.origin}/api/tidevann/${posisjon.lat}/${posisjon.lon}/${nå.toISOString().slice(0, 10)}`;

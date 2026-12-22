@@ -1,7 +1,7 @@
 {
-	"name": "Karmøy Fiskevann",
-	"short_name": "Fiskevann",
-	"description": "Kart over fiskevann i Karmøy kommune med fiskekort, parkering og forbud.",
+	"name": "Tur og Fisk",
+	"short_name": "Tur og Fisk",
+	"description": "Kart over fiskevann, turer og topper på Haugalandet, med fiskekort, parkering og forbud.",
 	"lang": "nb",
 	"start_url": "/",
 	"scope": "/",

@@ -1,7 +1,13 @@
-// Konfigurasjonen for kommunen (public/kommune.js): at delene henger sammen, så en ny kommune ikke
-// kan settes opp med soner uten kjøpesteder eller et kart som åpner utenfor sitt eget område.
+// Innstillingene for kommunene: lista i public/kommuner.js, den valgte kommunen gjennom
+// public/kommune.js (Karmøy i testene) og fila for hver kommune i public/kommuner/. Sjekker at delene
+// henger sammen, så en ny kommune ikke kan settes opp med soner uten kjøpesteder, et kart som åpner
+// utenfor sitt eget område eller uten datafilene appen laster.
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as kommune from "../public/kommune.js";
+import * as bokn from "../public/kommuner/bokn.js";
+import * as karmoy from "../public/kommuner/karmoy.js";
+import { KOMMUNER, STANDARD_KOMMUNE, kommuneMedId, valgtKommuneId } from "../public/kommuner.js";
 import { KARMØY_OMRÅDE } from "../public/felles.js";
 import { STED } from "../public/varsel.js";
 import { GODKJENTE_VANN, KILDER, SALG_PER_SONE, SONER } from "../scripts/hent-vann.mjs";
@@ -17,7 +23,9 @@ const rommer = (ytre, indre) => indre.every((hjørne) => iOmråde(hjørne, ytre)
 
 describe("kommune.js", () => {
 	it("har navn, kommunenummer og adresse", () => {
-		expect(kommune.APP_NAVN).toContain(kommune.KOMMUNE_NAVN);
+		expect(kommune.APP_NAVN).toBe("Tur og Fisk");
+		expect(kommune.KOMMUNE_ID).toBe(STANDARD_KOMMUNE);
+		expect(kommune.DATA_MAPPE).toBe("/data/karmoy");
 		expect(kommune.KOMMUNENR).toMatch(/^\d{4}$/);
 		expect(kommune.APP_ADRESSE).toMatch(/^https:\/\/[^/]+$/);
 	});
@@ -60,5 +68,113 @@ describe("kommune.js", () => {
 			expect(kommune.SONER, v.navn).toContain(v.sone);
 			expect(iOmråde([v.punkt[1], v.punkt[0]], somPar(IMPORT_BOKS)), v.navn).toBe(true);
 		}
+	});
+});
+
+const FILER = { karmoy, bokn };
+const ROT = new URL("../public", import.meta.url).pathname;
+const FELT = [
+	"KOMMUNE_ID", "KOMMUNE_NAVN", "I_KOMMUNEN", "KOMMUNENR", "KART_OMRÅDE", "KART_STARTUTSNITT", "KART_SENTRUM", "IMPORT_BOKS", "SONER", "SONE_VISNINGSNAVN",
+	"SONEMERKING", "STANDARD_STATUS", "UTSALG", "SALG_PER_SONE", "GRUNNEIERLAG", "KILDER", "STIKART_WMS", "SJØFISKE", "TURLENKER", "KILDE_FISKEKORT", "TEKST",
+];
+
+describe("lista over kommunene (kommuner.js)", () => {
+	it("har de åtte kommunene på Haugalandet med id og kommunenummer", () => {
+		expect(KOMMUNER.map((k) => k.navn)).toEqual(["Karmøy", "Bokn", "Haugesund", "Tysvær", "Sveio", "Vindafjord", "Etne", "Utsira"]);
+		for (const k of KOMMUNER) {
+			expect(k.id, k.navn).toMatch(/^[a-z]+$/);
+			expect(k.nr, k.navn).toMatch(/^\d{4}$/);
+		}
+		expect(new Set(KOMMUNER.map((k) => k.id)).size).toBe(KOMMUNER.length);
+	});
+
+	it("velger Karmøy når ingenting er valgt, og aldri en kommune som ikke er klar", () => {
+		expect(valgtKommuneId()).toBe("karmoy");
+		expect(kommuneMedId("bokn")?.navn).toBe("Bokn");
+		expect(kommuneMedId("haugesund")).toBeNull();
+		expect(kommuneMedId("finnes-ikke")).toBeNull();
+	});
+
+	it("har en fil med innstillinger for akkurat de kommunene som kan velges", () => {
+		expect(KOMMUNER.filter((k) => k.klar).map((k) => k.id).sort()).toEqual(Object.keys(FILER).sort());
+	});
+});
+
+describe.each(Object.entries(FILER))("innstillingene for %s", (id, fil) => {
+	const oppføring = KOMMUNER.find((k) => k.id === id);
+
+	it("har alle feltene appen leser, og samme id, navn og nummer som i lista", () => {
+		for (const felt of FELT) expect(fil[felt], felt).not.toBeUndefined();
+		expect(fil.KOMMUNE_ID).toBe(id);
+		expect(fil.KOMMUNE_NAVN).toBe(oppføring.navn);
+		expect(fil.KOMMUNENR).toBe(oppføring.nr);
+		expect(fil.I_KOMMUNEN).toContain(oppføring.navn);
+	});
+
+	it("åpner kartet og henter været innenfor kartområdet, og serveren godtar området", () => {
+		const [[sør, vest], [nord, øst]] = fil.KART_STARTUTSNITT;
+		expect(rommer(fil.KART_OMRÅDE, [[vest, sør], [øst, nord]])).toBe(true);
+		expect(iOmråde(fil.KART_SENTRUM, fil.KART_OMRÅDE)).toBe(true);
+		expect(iOmråde([oppføring.værpunkt.lng, oppføring.værpunkt.lat], somPar(fil.IMPORT_BOKS))).toBe(true);
+		expect(rommer(fil.KART_OMRÅDE, somPar(fil.IMPORT_BOKS))).toBe(true);
+		expect(rommer(SERVER_TUR_OMRÅDE, somPar(fil.IMPORT_BOKS))).toBe(true);
+		expect(rommer(somPar(SERVER_TIDEVANN_OMRÅDE), somPar(fil.IMPORT_BOKS))).toBe(true);
+		expect(rommer(somPar(SERVER_FLIS_OMRÅDE), fil.KART_OMRÅDE)).toBe(true);
+	});
+
+	it("har kjøpesteder og grunneierlag for akkurat sonene", () => {
+		expect(Object.keys(fil.SALG_PER_SONE)).toEqual(fil.SONER);
+		expect(Object.keys(fil.GRUNNEIERLAG)).toEqual(fil.SONER);
+		for (const steder of Object.values(fil.SALG_PER_SONE)) for (const sted of steder) expect(Object.values(fil.UTSALG)).toContain(sted);
+	});
+
+	it("har tekstene som hører til måten kommunen viser fiskekort på", () => {
+		expect(["ukjent_grunneier", "fritt"]).toContain(fil.STANDARD_STATUS);
+		if (fil.STANDARD_STATUS === "fritt") {
+			expect(fil.TEKST.frittTittel).toBeTruthy();
+			expect(fil.TEKST.frittTekst).toBeTruthy();
+		}
+		// Uten ekte soner må kommunen ha sin egen tekst i «Regler & kort»
+		if (!fil.SONEMERKING) expect(fil.TEKST.reglerFiskekort?.avsnitt.length).toBeGreaterThan(0);
+		else expect(fil.TEKST.merkSoneEksempel).toBeTruthy();
+		for (const lenke of [...fil.TURLENKER, ...fil.KILDE_FISKEKORT.lenker]) expect(lenke.lenke, lenke.navn).toMatch(/^https:\/\//);
+	});
+
+	it("har datafilene appen laster, og vannene har bare statuser og soner kommunen bruker", () => {
+		const mappe = `${ROT}/data/${id}`;
+		for (const navn of ["seed.sql", "turer.json", "topper.json", "turforslag.json", ...(fil.SJØFISKE ? ["sjofiske.json"] : [])]) expect(existsSync(`${mappe}/${navn}`), navn).toBe(true);
+		const seed = readFileSync(`${mappe}/seed.sql`, "utf8");
+		expect(seed).toContain(`kommune (${fil.KOMMUNENR})`);
+		const rader = [...seed.matchAll(/VALUES \('[^']+', '(?:[^']|'')*', '([a-z_]+)', (NULL|'[^']*')/g)];
+		expect(rader.length).toBeGreaterThan(10);
+		for (const [, status, sone] of rader) {
+			if (status === "fritt") expect(fil.STANDARD_STATUS).toBe("fritt");
+			if (status === "ukjent_grunneier") expect(fil.STANDARD_STATUS).toBe("ukjent_grunneier");
+			if (sone !== "NULL") expect(fil.SONER).toContain(sone.slice(1, -1));
+		}
+	});
+});
+
+describe("Bokn", () => {
+	const seed = readFileSync(`${ROT}/data/bokn/seed.sql`, "utf8");
+	const linje = (navn) => seed.split("\n").find((l) => l.includes(`'${navn}'`));
+
+	it("viser fiskekort i Vatnalandsvatnet, forbud i Torlandsvatnet og fritt fiske i resten", () => {
+		expect(linje("Vatnalandsvatnet")).toContain("'fiskekort', 'Bokn'");
+		expect(linje("Torlandsvatnet")).toContain("'forbud_drikkevann'");
+		expect(linje("Boknabergvatnet")).toContain("'fritt'");
+		expect(seed.match(/'fritt', NULL/g).length).toBe(33);
+		expect(seed).not.toContain("'ukjent_grunneier', NULL");
+	});
+
+	it("viser til servicetorget og ikke til en privatperson", () => {
+		expect(linje("Vatnalandsvatnet")).toContain("Servicetorget i Bokn kommune");
+		// Bare kommunens sentralbord står som telefon i dataene og innstillingene
+		const tekst = seed + readFileSync(`${ROT}/kommuner/bokn.js`, "utf8");
+		expect([...new Set(tekst.match(/\b\d{2} \d{2} \d{2} \d{2}\b|\b\d{3} \d{2} \d{3}\b/g))]).toEqual(["52 75 25 00"]);
+	});
+
+	it("tar ut dubletten «Vatlandsvatnet»", () => {
+		expect(seed).not.toContain("'Vatlandsvatnet'");
 	});
 });

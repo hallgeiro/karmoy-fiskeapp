@@ -2,6 +2,7 @@
 // eller avviser dem (eieren 2026-12-21). Nøkkelen er hemmeligheten ADMIN_NOKKEL i Cloudflare; den
 // lagres bare i denne nettleseren etter innlogging.
 import { esc, visDato } from "/felles.js";
+import { KOMMUNER, STANDARD_KOMMUNE } from "/kommuner.js";
 import { RETTINGSFELT } from "/lister.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { turNavn } from "/turer.js";
@@ -136,10 +137,12 @@ function statistikkHtml(st) {
  */
 async function navnFor(mest) {
 	const hent = (url) => fetch(url).then((r) => (r.ok ? r : Promise.reject())).catch(() => null);
+	// Vannene i alle kommunene som kan velges; sjøplasser og turer finnes med id bare for standardkommunen
+	const seedFiler = Promise.all(KOMMUNER.filter((k) => k.klar).map((k) => hent(`/data/${k.id}/seed.sql`).then((r) => r?.text())));
 	const [seed, sjø, turer, felles] = await Promise.all([
-		hent("/data/seed.sql").then((r) => r?.text()),
-		hent("/data/sjofiske.json").then((r) => r?.json()),
-		hent("/data/turer.json").then((r) => r?.json()),
+		seedFiler.then((filer) => filer.filter(Boolean).join("\n")),
+		hent(`/data/${STANDARD_KOMMUNE}/sjofiske.json`).then((r) => r?.json()),
+		hent(`/data/${STANDARD_KOMMUNE}/turer.json`).then((r) => r?.json()),
 		hent("/api/turer").then((r) => r?.json()),
 	]);
 	const vann = new Map([...(seed ?? "").matchAll(/VALUES \('([^']+)', '((?:[^']|'')*)'/g)].map(([, id, navn]) => [id, navn.replaceAll("''", "'")]));

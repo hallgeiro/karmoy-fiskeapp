@@ -1,13 +1,13 @@
-// Værvarselet for Karmøy fra Open-Meteo, felles for «Fisketider» og 3D.
+// Værvarselet for den valgte kommunen fra Open-Meteo, felles for «Fisketider» og 3D.
 // Varselet lagres på telefonen, så siste varsel kan brukes uten nett.
 
-import { KOMMUNE_NAVN, TIDSSONE, VÆRPUNKT } from "./kommune.js";
+import { KOMMUNE_ID, KOMMUNE_NAVN, TIDSSONE, VÆRPUNKT } from "./kommune.js";
 
 /** Ett punkt midt i kommunen (kommune.js); varselet gjelder hele kommunen. */
 export const STED = { navn: `${KOMMUNE_NAVN} kommune`, ...VÆRPUNKT, tidssone: TIDSSONE };
 const VARSEL_URL = "https://api.open-meteo.com/v1/forecast";
 /** Samme varsel via appens egen server, som mellomlagrer det (worker/vaer.js). Prøves først. */
-const VARSEL_EGEN_URL = "/api/vaer";
+const VARSEL_EGEN_URL = `/api/vaer?kommune=${KOMMUNE_ID}`;
 const NETT_TIDSFRIST_MS = 10000;
 /** Dager framover i varselet: i dag og de to neste (samme som tabellen i Fisketider). */
 const VARSEL_DAGER = 3;
@@ -96,7 +96,7 @@ export function lagretVarsel(s = STED) {
 	return { ...c.varsel, fraCache: true };
 }
 
-/** Henter varselet for Karmøy og lagrer det. Kaster feil uten nett. */
+/** Henter varselet for kommunen og lagrer det. Kaster feil uten nett. */
 export async function hentOgLagreVarsel() {
 	const varsel = await hentVarsel(STED);
 	lagre(NØKKEL_VARSEL, { nøkkel: varselNøkkel(STED), varsel });

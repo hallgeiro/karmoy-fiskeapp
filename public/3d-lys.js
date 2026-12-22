@@ -3,6 +3,7 @@
 // som bruker dem til å stille kartet.
 
 import { SOL_HORISONT } from "./astro.js";
+import { I_KOMMUNEN } from "./kommune.js";
 
 const TIDSSONE = "Europe/Oslo";
 /** Nedbør (mm i timen) fra dette regnes som regn. */
@@ -105,7 +106,7 @@ export function værTekst(v) {
 	if ((v.nedbør ?? 0) >= REGN_MIN_MM) deler.push(`regn ${v.nedbør.toLocaleString("nb", { maximumFractionDigits: 1 })} mm i timen`);
 	if (v.temp != null) deler.push(`${Math.round(v.temp)} °C`);
 	if (v.vind != null) deler.push(`vind ${Math.round(v.vind)} m/s${v.vindretning != null ? ` fra ${kompass(v.vindretning)}` : ""}`);
-	return `Vær kl. ${klokke(new Date(v.tid)).slice(0, 2)} på Karmøy: ${deler.join(", ")}. Pila viser hvor vinden blåser. Varsel: Open-Meteo.`;
+	return `Vær kl. ${klokke(new Date(v.tid)).slice(0, 2)} ${I_KOMMUNEN}: ${deler.join(", ")}. Pila viser hvor vinden blåser. Varsel: Open-Meteo.`;
 }
 
 // ---------- Regnmønster ----------

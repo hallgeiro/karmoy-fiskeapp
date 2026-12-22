@@ -1,5 +1,5 @@
 """Henter sjøfiskeplassene fra kommunens «Tur- og fiskekart for Karmøy kommune» (PDF) til
-public/data/sjofiske.json. Kjør med `npm run sjo:hent` (krever Python 3 med pdfplumber og numpy).
+public/data/karmoy/sjofiske.json. Kjør med `npm run sjo:hent` (krever Python 3 med pdfplumber og numpy).
 
 Kartet har en tabell med 96 sjøfiskeplasser (nummer, navn, parkering/adkomst, annet) og plassene
 tegnet som svarte fisk med nummer. En tynn strek går fra fisken til en rød prikk på land: prikken er
@@ -26,8 +26,8 @@ from PIL import Image
 # ---------- Konstanter ----------
 PDF_URL = "https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf"
 ROT = Path(__file__).resolve().parent.parent
-UT = ROT / "public" / "data" / "sjofiske.json"
-FERSKVANN_KILDE = ROT / "scripts" / "hent-vann.mjs"
+UT = ROT / "public" / "data" / "karmoy" / "sjofiske.json"
+FERSKVANN_KILDE = ROT / "scripts" / "kommuner" / "karmoy.mjs"
 KART_SIDE = 1
 # Fargene i PDF-en (RGB 0–1): svart fisk (sjø), rød fisk (ferskvann), hvite tall, strek til prikken
 SVART_FISK = (0.098, 0.102, 0.102)

@@ -1,11 +1,12 @@
-// Karmøy Fiskevann – kart over ferskvann (Leaflet + Kartverket topo).
+// Tur og Fisk – kart over ferskvann i den valgte kommunen (Leaflet + Kartverket topo).
 // Alt kjører i nettleseren: data ligger i SQLite i OPFS (se db-worker.js).
 import { kobleFeilfanger } from "/feilfanger.js";
 import { hindreSidezoom } from "/sidezoom.js";
 import { klar, query, run } from "/db.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
-import { KART_STARTUTSNITT, SONER } from "/kommune.js";
+import { KART_STARTUTSNITT, KOMMUNE_NAVN, SJØFISKE, SONER, TEKST } from "/kommune.js";
+import { DATAFILER, kobleKommunevalg, settKommunetekster } from "/kommunevalg.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { måkePause, slippMåke } from "/sjopynt.js";
@@ -22,6 +23,8 @@ import { artListeHtml, artMenyTittel, artSammendrag, artTelling, filterStatusHtm
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { lagToppkart } from "/toppkart.js";
+import { lastTopper } from "/topper.js";
+import { lastTurer, lastTurforslag } from "/turer.js";
 import { SHEET_TUR, lagTurkart } from "/turkart.js";
 import {
 	antallFor, erfaringerHtml, fangsterHtml, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
@@ -54,6 +57,14 @@ function toast(msg, ms = 3500) {
 
 hindreSidezoom();
 kobleFeilfanger({ vis: toast, tell });
+settKommunetekster();
+kobleKommunevalg({ toast });
+// Henter kommunens sjøplasser, turer, topper og turforslag med en gang, så service workeren har dem
+// lagret til bruk uten nett (de lagres når de hentes, ikke ved installasjonen: bare valgt kommune lastes)
+lastSjøplasser();
+lastTurer();
+lastTopper();
+lastTurforslag();
 
 // ---------- Veien til vannet (flyten i veivalg.js, rutene i rute.js) ----------
 let ruteLag = null;
@@ -160,7 +171,7 @@ document.addEventListener("click", (e) => {
 
 // ---------- Kart ----------
 const KARTLAG_NØKKEL = "kartlag";
-/** Under dette zoomtrinnet vises hele Karmøy: merkene tegnes små, så de ikke dekker hverandre. */
+/** Under dette zoomtrinnet vises hele kommunen: merkene tegnes små, så de ikke dekker hverandre. */
 const MERKER_SMÅ_UNDER = 11;
 /** Fra dette zoomtrinnet er vannene langt nok fra hverandre til at merkene har full størrelse. */
 const MERKER_FULL_FRA = 12.5;
@@ -261,6 +272,8 @@ function markerIcon(v) {
 		return L.divIcon({ className: `vann-marker${valgt}`, html: '<span class="pin pin-forbud">!</span>', iconSize: [34, 34], iconAnchor: [17, 17] });
 	if (v.status === "fiskekort")
 		return L.divIcon({ className: `vann-marker${valgt}`, html: '<span class="pin pin-fiskekort"></span>', iconSize: [26, 26], iconAnchor: [13, 13] });
+	if (v.status === "fritt")
+		return L.divIcon({ className: `vann-marker${valgt}`, html: '<span class="pin pin-fritt"></span>', iconSize: [20, 20], iconAnchor: [10, 10] });
 	if (egenSone(v))
 		return L.divIcon({ className: `vann-marker${valgt}`, html: '<span class="pin pin-egen"></span>', iconSize: [22, 22], iconAnchor: [11, 11] });
 	return L.divIcon({ className: `vann-marker${valgt}`, html: '<span class="pin pin-ukjent"></span>', iconSize: [14, 14], iconAnchor: [7, 7] });
@@ -278,8 +291,8 @@ function flateStil(v) {
 	};
 }
 
-// Forbud øverst, deretter fiskekort, så ukjente. Vann du har fisket i løftes litt innenfor sin gruppe.
-const REKKEFØLGE = { forbud_vasspest: 2000, forbud_drikkevann: 2000, forbud_annet: 2000, fiskekort: 1000, ukjent_grunneier: 0 };
+// Forbud øverst, deretter fiskekort, så fritt fiske og ukjente. Vann du har fisket i løftes litt innenfor sin gruppe.
+const REKKEFØLGE = { forbud_vasspest: 2000, forbud_drikkevann: 2000, forbud_annet: 2000, fiskekort: 1000, fritt: 200, ukjent_grunneier: 0 };
 const zIndeks = (v) => REKKEFØLGE[v.status] + (visesSomFisket(v) ? 500 : 0);
 
 function leggTilVann(vann) {
@@ -335,6 +348,7 @@ function settVisFersk(på) {
 function kategori(v) {
 	if (STATUS[v.status].forbud) return "forbud";
 	if (v.status === "fiskekort") return "fiskekort";
+	if (v.status === "fritt") return "fritt";
 	return egenSone(v) ? "egen" : "ukjent";
 }
 
@@ -382,8 +396,9 @@ function brukSjøFilter() {
 function visTegnforklaring(vann) {
 	const antall = {};
 	for (const v of vann) antall[kategori(v)] = (antall[kategori(v)] ?? 0) + 1;
-	const rader = statusRader(egne.size > 0);
-	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length });
+	// «Ukjent fiskerett» vises ikke i en kommune der alle vann har status fra kommunen
+	const rader = statusRader(egne.size > 0, { harFritt: antall.fritt > 0, harUkjent: antall.ukjent > 0 || !antall.fritt });
+	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length, harSjø: SJØFISKE });
 	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
 	const ferskArter = visFersk ? artTelling(vann) : [];
@@ -571,7 +586,8 @@ const turkart = lagTurkart({
 const SJØ_NØKKEL = "vis-sjofiske";
 let visSjø = false;
 try {
-	visSjø = localStorage.getItem(SJØ_NØKKEL) === "1";
+	// Valget huskes på tvers av kommunene, men gjelder bare der kommunen har sjøfiskeplasser
+	visSjø = SJØFISKE && localStorage.getItem(SJØ_NØKKEL) === "1";
 } catch {
 	/* privat modus */
 }
@@ -915,7 +931,7 @@ function åpneSoneSkjema(v) {
 			</select>
 		</label>
 		<label class="felt">Hvor har du det fra? (valgfritt)
-			<input name="kilde" maxlength="200" placeholder="f.eks. Avklart med Vest-Karmøy grunneierlag, mai 2026">
+			<input name="kilde" maxlength="200" placeholder="${esc(TEKST.merkSoneEksempel ?? "")}">
 		</label>
 		<p class="skjema-feil" role="alert" hidden></p>
 		<div class="skjema-knapper"><button type="button" data-avbryt class="sekundær">Avbryt</button><button type="submit">Lagre merking</button></div>
@@ -1050,7 +1066,7 @@ async function init() {
 	window.__dbInfo = info; // for feilsøking
 	if (info.frakoblet) toast("Du er frakoblet – viser lagrede data.");
 	if (info.tregtNett) toast("Tregt nett – viser lagrede vann. Nye vann-data sjekkes neste gang.");
-	if (!vann.length) toast(info.frakoblet ? "Ingen vann lastet ennå – koble til nett én gang." : "Ingen vann er lastet inn ennå.", 6000);
+	if (!vann.length) toast(info.frakoblet ? `Vannene i ${KOMMUNE_NAVN} er ikke lastet ennå – koble til nett én gang.` : "Ingen vann er lastet inn ennå.", 6000);
 	if (info.lagring === "minne") console.warn("OPFS er ikke tilgjengelig; data lagres ikke lokalt.");
 
 	// Minste vann sist, så de ligger øverst og kan klikkes
@@ -1134,10 +1150,16 @@ setTimeout(() => $(".title-pill").classList.add("skjult"), 4000);
 
 // ---------- PWA ----------
 if ("serviceWorker" in navigator) {
-	window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+	const registrer = () => navigator.serviceWorker.register("/sw.js").catch(() => {});
+	// kommune.js venter på kommunens innstillinger før denne fila kjører, og da kan siden alt være ferdig lastet
+	if (document.readyState === "complete") registrer();
+	else window.addEventListener("load", registrer);
 	// Ny versjon av appen har tatt over: last siden på nytt én gang, så gamle og nye
 	// filer ikke blandes. Ikke mens et skjema er åpent – da kan man miste det man skrev.
 	const haddeKontroller = !!navigator.serviceWorker.controller;
+	// Første besøk: service workeren tar over etter at kommunens datafiler er hentet. Hent dem en gang
+	// til, så de blir lagret og appen virker uten nett alt etter første besøk.
+	if (!haddeKontroller) navigator.serviceWorker.addEventListener("controllerchange", () => DATAFILER.forEach((fil) => fetch(fil).catch(() => {})), { once: true });
 	let lastetPåNytt = false;
 	navigator.serviceWorker.addEventListener("controllerchange", () => {
 		if (!haddeKontroller || lastetPåNytt) return;

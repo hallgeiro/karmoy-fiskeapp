@@ -1,6 +1,25 @@
-# Karmøy Fiskevann – design og valg
+# Tur og Fisk – design og valg
 
-Karmøy Fiskevann er en kart-app for ferskvannsfiske i Karmøy kommune. Den viser hvilke vann
+Tur og Fisk (før: Karmøy Fiskevann) er en kart-app for ferskvannsfiske og turer på Haugalandet.
+Brukeren velger kommune, se «Flere kommuner» rett under. Resten av dokumentet er skrevet med Karmøy
+som eksempel.
+
+**Flere kommuner (v1.0.555).** `public/kommuner.js` har det som er felles: appens navn og adresse,
+lista over kommunene (id, navn, kommunenummer, `klar`, værpunkt) og serverens områder for hele
+Haugalandet. `public/kommuner/<id>.js` har alt som gjelder én kommune, og er bare data. Resten av
+koden importerer fra `public/kommune.js`, som leser valget og laster den ene kommunefila
+(`await import`). Valget ligger i `localStorage["kommune"]`; database-workeren får det gjennom
+navnet sitt (`kommune:<id>`), og skriptene gjennom `--kommune <id>` eller `KOMMUNE`. Uten valg er
+det Karmøy, så de som brukte appen fra før, merker ingen forskjell. Datafilene ligger i
+`public/data/<id>/`, og bare mappa til den valgte kommunen hentes. Bytte av kommune lagrer valget
+og laster appen på nytt; da tømmes `ferskvann` og fylles med den nye kommunens vann (`meta`:
+`data_kommune`). Loggen, erfaringene og bildene er felles for alle kommunene og røres ikke.
+Kommuner uten fiskekortsoner har `SONEMERKING = false` og egne tekster i `TEKST`; statusen `fritt`
+(blå) brukes der kommunen har sagt at fisket er fritt (`STANDARD_STATUS`). Service workeren
+forhåndslagrer ikke kommunedataene; de lagres første gang de hentes, så appen virker uten nett for
+kommunen som sist var valgt.
+
+Karmøy-delen: en kart-app for ferskvannsfiske i Karmøy kommune. Den viser hvilke vann
 man kan fiske i (og hvor man kjøper fiskekort), hvilke vann det er forbudt å fiske i, og
 hvilke vann der grunneier må spørres. I tillegg har den en personlig fiskedagbok med
 fangster, bilder og erfaringer.
@@ -49,7 +68,10 @@ Nettleser – kartet (index.html)
 ├── godkjenn.html, godkjenn.js  Eierens godkjenningsside (egen side, nøkkelen ADMIN_NOKKEL)
 ├── topper.js              Topper og topptelling (tillegg, også i 3D; besøk i tabellen toppbesok)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
-├── kommune.js             Konfigurasjonen for kommunen: navn, område, soner, kjøpesteder, lenker (leses også av worker/ og scripts/)
+├── kommuner.js            Felles: appens navn og adresse, lista over kommunene, serverens områder
+├── kommuner/<id>.js       Alt som gjelder én kommune: navn, område, soner, kjøpesteder, lenker, tekster
+├── kommune.js             Laster den valgte kommunen og gir den videre (leses også av worker/ og scripts/)
+├── kommunevalg.js         Kommuneknappen i tittelen, lista over kommuner og tekstene som følger kommunen
 ├── arter.js               Fisketegningene (inline SVG) og animasjonene deres
 ├── felles.js, nokler.js   Det kartet og 3D deler (esc, statusnavn, kartområdet); offentlige nøkler (Esri)
 ├── sidezoom.js            Hindrer at hele siden zoomes med to fingre i Safari
@@ -58,7 +80,7 @@ Nettleser – kartet (index.html)
 ├── db-start.js            Starter db-worker.js med en gang siden lastes (før modulene); db.js tar over
 ├── db.js  ──postMessage──▶ db-worker.js
 │                            ├── skjema.js  Brukerens tabeller som nummererte endringer
-│                            └── SQLite WASM (OPFS)  ← /data/seed.sql (vann)
+│                            └── SQLite WASM (OPFS)  ← /data/<kommune>/seed.sql (vann)
 ├── sw.js                  Service worker (offline); /data/sjofiske.json, /data/turer.json, /data/topper.json
 ├── 404.html, _headers     Siden for adresser som ikke finnes; svarhodene (COOP/COEP, reglene for /godkjenn)
 └── versjon.json           Versjon/dato, skrives ved publisering
@@ -86,11 +108,11 @@ Cloudflare Worker (worker/index.js, bare /api/* og /fliser/*)
 └── R2 karmoy-fiskeapp-overforing  Krypterte kopier til «Flytt til ny telefon»
 
 Byggeverktøy (kjøres av utvikler)
-├── scripts/hent-vann.mjs     Vann + arter, kobler mot kommunens lister → public/data/seed.sql
-├── scripts/hent-sjofiske.py  Sjøfiskeplassene fra kommunens kart (PDF) → public/data/sjofiske.json
-├── scripts/hent-turer.mjs    Turstier fra Kartverkets turrutebase → public/data/turer.json
-├── scripts/regn-turforslag.mjs  Turforslag: stedsnavn (SSR) + gangvei i Chromium → public/data/turforslag.json
-├── scripts/hent-topper.mjs   Topper fra SSR, høyde fra Kartverkets terrengmodell → public/data/topper.json
+├── scripts/hent-vann.mjs     Vann + arter, kobler mot kommunens lister → public/data/<kommune>/seed.sql (vannlistene: scripts/kommuner/<id>.mjs)
+├── scripts/hent-sjofiske.py  Sjøfiskeplassene fra kommunens kart (PDF) → public/data/karmoy/sjofiske.json
+├── scripts/hent-turer.mjs    Turstier fra Kartverkets turrutebase → public/data/<kommune>/turer.json
+├── scripts/regn-turforslag.mjs  Turforslag: stedsnavn (SSR) + gangvei i Chromium → public/data/karmoy/turforslag.json
+├── scripts/hent-topper.mjs   Topper fra SSR, høyde fra Kartverkets terrengmodell → public/data/<kommune>/topper.json
 ├── scripts/vendor-sqlite.mjs, vendor-maplibre.mjs  Kopierer SQLite WASM og MapLibre til public/vendor
 ├── scripts/statisk-server.mjs  Lokal server for nettlesertestene
 └── scripts/versjon.mjs       Skriver public/versjon.json
@@ -206,7 +228,7 @@ lagre bildene, høydedataene ligger i USA, og stikartet tegnes på nytt for hver
   (`SEED_TIDSFRIST` i `db-worker.js`); ellers brukes de lagrede.
 - Kartbilder fra `/fliser/` (kart, høyder, nattlys, stier): lagret først, maks 1500, beholdes ved
   app-oppdateringer (`tiles-v2`; `tiles-v1` med bilder rett fra Kartverket slettes). Esris flyfoto lagres ikke.
-- `/data/seed.sql` går rett til nettet; uten nett bruker workeren data som allerede ligger i SQLite.
+- `/data/<kommune>/seed.sql` går rett til nettet; uten nett bruker workeren data som allerede ligger i SQLite.
 - Siden lastes på nytt én gang når en ny versjon tar over (ikke mens et skjema er åpent).
 
 ---
@@ -234,7 +256,7 @@ lagre bildene, høydedataene ligger i USA, og stikartet tegnes på nytt for hver
    oppgitt (NINA Vanndata fisk har punkt midt i vannet uten nøyaktighet). Treffer stedsnavnet, vinner
    det over et annet vann som ligger nærmere. Slås sammen med fiskekartets arter; eldste og
    nyeste år og antall funn lagres per art. `--uten-gbif` slår det av.
-5. Skriver `public/data/seed.sql` med en versjonslinje øverst. Appen importerer bare når den endres.
+5. Skriver `public/data/<kommune>/seed.sql` med en versjonslinje øverst. Appen importerer bare når den endres.
 
 ### Status og farger
 | Status | Farge på kartet | Betydning |
@@ -300,6 +322,7 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 | Fiskevann, soner, forbud, adkomst, arter | Karmøy kommune og Karmøy Jeger Fisker og Naturvernforening: [Tur- og fiskekart for Karmøy kommune](https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf) (2. opplag) | Kommunens publikasjon |
 | Kjøpesteder, Vipps, forbudsvann med koordinater | Karmøy kommune: [Fritidsfiske](https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/) | Kommunens nettside |
 | Fiskearter (fiskefunn) | [GBIF.org](https://www.gbif.org/): NINA Vanndata fisk, Vannmiljø – artsforekomster, Artsobservasjoner, Norwegian freshwater lake fish inventory, Ims fish tag database, Biodiversity data from Miljolare.no | CC BY 4.0 |
+| Bokn: fiskekort, forbud og fritt fiske | Bokn kommunes svar på e-post til eieren (desember 2026): fiskekort påbudt i Vatnalandsvatnet, fiskeforbud i Torlandsvatnet (drikkevann), ellers fritt fiske. Kontakt: [servicetorget i Bokn kommune](https://www.bokn.kommune.no/tenester/organisasjon/servicetorg/kontakt-oss/). Navnet og telefonnummeret til selgeren av fiskekort vises ikke (privatperson). Vannene er de 35 med navn hos Kartverket (SSR, kommune 1145) | Kommunens svar; SSR: CC BY 4.0 |
 | Fiskeregler | [NJFF – fiskeregler](https://www.njff.no/fiske/fiskeregler) | – |
 | Årstiden for artene (gytetid, beste årstid, ål fredet) | [SNL](https://snl.no/) (ørret, gjedde, abbor, karpe), [NJFF](https://www.njff.no/fiske/fiske-i-ferskvann) (ørret, gjedde, abbor, suter, karpe), [Lovdata](https://lovdata.no/dokument/SF/forskrift/2009-06-26-851) (innlandsfiskeforskriften § 2); tekstene i `public/sesong.js`, lest 2026-12-17 | Henvisning med lenke; korte omskrivinger |
 | Lufttrykk, temperatur, vind, skydekke og nedbør (Fisketider og været i 3D) | [Open-Meteo](https://open-meteo.com/) forecast-API (`surface_pressure`, `temperature_2m`, `wind_speed_10m`, `wind_direction_10m`, `cloud_cover`, `precipitation`), hentet i `public/varsel.js` | CC BY 4.0 |
@@ -426,7 +449,7 @@ npm ci                 # installer
 npm run dev            # lokal server (wrangler dev) på http://localhost:8787
 npm test               # tester for logikken (vitest, test/)
 npm run test:nettleser # nettlesertester (Playwright, e2e/): eksterne tjenester besvares av testene
-npm run vann:hent      # hent vann og arter på nytt → public/data/seed.sql
+npm run vann:hent      # hent vann og arter på nytt → public/data/<kommune>/seed.sql
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)
 ```
 

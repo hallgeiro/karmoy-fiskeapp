@@ -1,0 +1,112 @@
+# Koble til turogfisk.no og turogfisk.com
+
+Oppskrift for å ta i bruk de nye domenene. Skrevet 2026-12-22 (v1.0.555). **Ikke gjort ennå, og
+ikke prøvd:** stegene bygger på Cloudflares dokumentasjon for
+[Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)
+og på hvordan appen lagrer data. Appen ligger i dag på `karmoyfiske.hallgeirolsen.com`.
+
+## Det viktigste først
+
+- **Loggen følger adressen.** Fangster, erfaringer og bilder ligger i nettleseren, og nettleseren
+  holder hver adresse for seg. Åpner du appen på `turogfisk.no`, er loggen tom, selv på samme
+  telefon. Den gamle loggen er ikke borte: den ligger fortsatt på den gamle adressen.
+- **Derfor skal den gamle adressen leve videre**, ikke sendes rett videre til den nye. Sendes den
+  videre, kommer ingen lenger til den gamle loggen sin.
+- Det som ligger på serveren (delte arter og turer, topplista, varslene fra eieren), er det samme
+  på alle adressene, fordi det er samme Worker og samme database.
+
+## Valg eieren må ta
+
+1. **Hovedadresse:** `turogfisk.no` eller `turogfisk.com`. Forslag: `.no` som hovedadresse, og
+   `.com` sender videre dit.
+2. **Når den gamle adressen skal slutte å vise appen.** Forslag: tidligst når du vet at de som
+   bruker appen, har flyttet loggen.
+
+## Steg 1: legg domenene inn i Cloudflare (eieren, ca. 10 minutter + ventetid)
+
+Cloudflare kan bare koble en Worker til et domene Cloudflare styrer DNS for. Domenet blir
+registrert hos Domeneshop som før; det er bare navnetjenerne som byttes.
+
+1. Cloudflare-dashbordet → **Add a domain** → skriv `turogfisk.no` → velg gratisplanen.
+2. Cloudflare viser to navnetjenere (`….ns.cloudflare.com`).
+3. Domeneshop → **Mine domener** → `turogfisk.no` → **DNS / navnetjenere** → velg egne
+   navnetjenere og lim inn de to fra Cloudflare.
+4. Vent til Cloudflare viser domenet som **Active** (minutter til et døgn).
+5. Gjør det samme for `turogfisk.com`.
+
+Bruker du e-post på domenene hos Domeneshop, må MX-postene ligge i Cloudflare før navnetjenerne
+byttes. Cloudflare prøver å hente dem selv i steg 1; se over lista før du går videre.
+
+## Steg 2: koble appen til domenet (Claude, én pull request)
+
+Si fra når domenene er Active. Da gjør Claude dette:
+
+1. `wrangler.jsonc`: legg `turogfisk.no` til i `routes` ved siden av den gamle adressen:
+
+   ```jsonc
+   "routes": [
+     { "pattern": "karmoyfiske.hallgeirolsen.com", "custom_domain": true },
+     { "pattern": "turogfisk.no", "custom_domain": true }
+   ],
+   ```
+
+   Cloudflare lager DNS-post og sertifikat selv når endringen publiseres. Legges domenet inn før
+   det er Active i Cloudflare, feiler publiseringen. Derfor står det ikke der ennå.
+2. `APP_ADRESSE` i `public/kommuner.js` byttes til `https://turogfisk.no`, så sjekken «Publisert og
+   svarer» spør den nye adressen.
+3. Testene og dokumentasjonen som nevner adressen, oppdateres.
+
+Alternativ uten kode: Cloudflare → Workers & Pages → karmoy-fiskeapp → Settings → Domains & Routes →
+Add → Custom domain. Da må `routes` i `wrangler.jsonc` likevel oppdateres etterpå, ellers fjernes
+domenet ved neste publisering.
+
+## Steg 3: `.com` sender videre til `.no` (eieren, i Cloudflare)
+
+`turogfisk.com` → Rules → Redirect Rules → «Redirect from apex to another domain» med mål
+`https://turogfisk.no` og status 301. Det krever en DNS-post for `turogfisk.com` som går gjennom
+Cloudflare (oransje sky); Cloudflare foreslår den i veiviseren.
+
+## Steg 4: Esri-nøkkelen for «veien til vannet» (eieren)
+
+Rutenøkkelen (`ESRI_RUTE_NØKKEL` i `public/nokler.js`) er låst til den gamle adressen. I ArcGIS
+Location Platform: åpne nøkkelen og legg til `https://turogfisk.no` som referrer, ved siden av den
+gamle. Uten dette virker ikke «veien til vannet» på den nye adressen. Flyfotonøkkelen: sjekk om
+den også har referrer, og legg i så fall til den nye adressen der også.
+
+## Steg 5: flytt loggen (hver bruker, én gang)
+
+På den **gamle** adressen: Min logg → **Flytt til ny telefon** (eller **Backup**). På den **nye**
+adressen: Min logg → hent med koden (eller **Gjenopprett fra backup**). «Flytt til ny telefon»
+går gjennom serveren og er laget for to telefoner; at den også virker mellom to adresser på samme
+telefon, er ikke prøvd. Backupfila virker uansett.
+
+Appen må også legges til på hjemskjermen på nytt fra den nye adressen. Ikonet som ligger der fra
+før, åpner fortsatt den gamle.
+
+Kommunevalget og de andre innstillingene (tema, hvilke lag som vises) følger også adressen og må
+velges på nytt.
+
+## Den gamle adressen
+
+- **Fase 1 (fra steg 2):** begge adressene viser samme app. Ingen mister noe.
+- **Fase 2 (forslag, ikke laget):** appen viser en melding på den gamle adressen: «Appen har
+  flyttet til turogfisk.no. Slik tar du med loggen.» Det er en liten endring i appen.
+- **Fase 3 (når du bestemmer det):** den gamle adressen sender videre til den nye. Etter dette
+  kommer ingen til den gamle loggen sin.
+
+## Delte lenker og varsler
+
+- Appen lager ikke lenker med adressen i. Delte arter og turer ligger på serveren og vises på begge
+  adressene.
+- Varslene eieren legger ut, ligger også på serveren og vises på begge.
+- Lenker du selv har sendt til folk (til `karmoyfiske.hallgeirolsen.com`), virker så lenge den
+  gamle adressen lever (fase 1 og 2), og sendes videre i fase 3.
+- Godkjenningssiden (`/godkjenn.html`) virker på begge adressene med samme nøkkel.
+
+## Bytte vertskap senere
+
+Appen i `public/` er statiske filer og kan ligge hvor som helst som kan sette hodene i
+`public/_headers`. Det som er Cloudflare-spesifikt, er Workeren (`worker/`), databasen (D1),
+lageret for «Flytt til ny telefon» (R2) og mellomlagringen av kartbilder. Domenene står hos
+Domeneshop, så et bytte er å peke navnetjenerne et annet sted. Loggen berøres ikke av et slikt
+bytte så lenge adressen er den samme.
