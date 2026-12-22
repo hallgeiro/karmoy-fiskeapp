@@ -10,6 +10,18 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   farten slo inn, så det så ut som knappen ikke virket. Nå endrer farten seg i det du trykker.
   «Rask» holder også farten bedre på en treg telefon: før mistet kameraet litt tid tolv ganger per
   runde, nå fire.
+- **2026.12.22** (v1.0.636):
+  **Alle friluftsområdene til Friluftsrådet Vest er med i kartet**, også de 16 som manglet: Eikås,
+  Glopsøya og Romsa i Vindafjord, ni i Tysvær (blant dem Hamnaren, Austerøy og Vesterøy), Nordre
+  Vågholmen i Bokn, Vibrandsøy i Haugesund, Slettene i Sveio og Taraldsøya i Etne. Friluftsrådet har
+  ingen veibeskrivelse til dem, så de står ved stedsnavnet hos Kartverket, med stiplet kant og
+  teksten «Omtrentlig sted». De fleste ligger på øyer og holmer, og appen sier at du må regne med
+  båt. Nå vises 43 områder i seks kommuner.
+
+  **Etne: salgsstedene for fiskekort i Etnefjella er rettet** etter den nyeste oppføringen på
+  etnefjellet.no. Kort for Midtre Etnefjell selges hos Sport 1 Etne og på Skarstølen parkering
+  (2025); E. Grindheim & Sønn sto der i 2023 og 2024, men ikke i 2025. Sørfjellet har fortsatt
+  sesongkort hos E. Grindheim & Sønn (2023). Prisene er de samme.
 
 - **2026.12.22** (v1.0.633):
   **Sjøfiske på Utsira.** Slår du på «Sjøfiske fra land» på Utsira, viser kartet de fire plassene

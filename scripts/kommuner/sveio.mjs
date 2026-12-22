@@ -51,3 +51,12 @@ export const GODKJENTE_VANN = [
 ];
 
 export const FORBUDSVANN = [];
+
+/**
+ * Friluftsområder hos Friluftsrådet Vest uten veibeskrivelse (sett 2026-12-22): stedsnavnet hos
+ * Kartverket som området plasseres ved, så det kan vises i kartet som omtrentlig. `side` er siste
+ * ledd i adressen til områdesiden, `øy` at stedet er en øy eller holme, eller ligger på en.
+ */
+export const FRILUFT_STEDER = [
+	{ side: "slettene", stedsnavn: "Hjelløya", type: "Øy i sjø", merknad: "Friluftsrådet Vest skriver at området ligger dels på fastlandet og dels på Hjelløya. Merket står på Hjelløya." },
+];

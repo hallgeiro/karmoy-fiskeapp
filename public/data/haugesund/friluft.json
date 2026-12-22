@@ -1,6 +1,7 @@
 {
 	"hentet": "2026-12-22",
 	"kilde": "https://www.frivest.no/lokalt/haugesund",
+	"stedsnavnKilde": "Kartverkets stedsnavnregister (SSR), CC BY 4.0",
 	"områder": [
 		{
 			"id": "fr-eivindsvatnet",
@@ -23,9 +24,16 @@
 			"lat": 59.4405859,
 			"lng": 5.0893158,
 			"lenke": "https://www.frivest.no/lokalt/haugesund/lotestranda"
+		},
+		{
+			"id": "fr-vibrandsoy",
+			"navn": "Vibrandsøy",
+			"lat": 59.41616,
+			"lng": 5.24387,
+			"lenke": "https://www.frivest.no/lokalt/haugesund/vibrandsoy",
+			"omtrentlig": "Vibrandsøya",
+			"øy": true
 		}
 	],
-	"utenPosisjon": [
-		"Vibrandsøy"
-	]
+	"utenPosisjon": []
 }

@@ -1,7 +1,17 @@
 {
 	"hentet": "2026-12-22",
 	"kilde": "https://www.frivest.no/lokalt/tysvaer",
+	"stedsnavnKilde": "Kartverkets stedsnavnregister (SSR), CC BY 4.0",
 	"områder": [
+		{
+			"id": "fr-austeroy",
+			"navn": "Austerøy",
+			"lat": 59.28388,
+			"lng": 5.44126,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/austeroy",
+			"omtrentlig": "Austerøyna",
+			"øy": true
+		},
 		{
 			"id": "fr-dragavika",
 			"navn": "Dragavika",
@@ -10,11 +20,76 @@
 			"lenke": "https://www.frivest.no/lokalt/tysvaer/dragavika"
 		},
 		{
+			"id": "fr-espevikholmane",
+			"navn": "Espevikholmane",
+			"lat": 59.33098,
+			"lng": 5.67835,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/espevikholmane",
+			"omtrentlig": "Espevikholmane",
+			"øy": true
+		},
+		{
+			"id": "fr-hamnaren",
+			"navn": "Hamnaren",
+			"lat": 59.29832,
+			"lng": 5.45913,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/hamnaren",
+			"omtrentlig": "Hamnarholmen",
+			"øy": true
+		},
+		{
+			"id": "fr-longholmen",
+			"navn": "Longholmen",
+			"lat": 59.26888,
+			"lng": 5.66378,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/longholmen",
+			"omtrentlig": "Longholmen",
+			"øy": true
+		},
+		{
+			"id": "fr-melevika",
+			"navn": "Melevika",
+			"lat": 59.27318,
+			"lng": 5.67234,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/melevika",
+			"omtrentlig": "Toftøy",
+			"merknad": "Friluftsrådet Vest skriver at Melevika ligger på nordsida av Toftøy. Merket står midt på øya."
+		},
+		{
+			"id": "fr-nordre-hoyeholmen",
+			"navn": "Nordre Høyeholmen",
+			"lat": 59.35575,
+			"lng": 5.38304,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/nordre-hoyeholmen",
+			"omtrentlig": "Høyeholmane",
+			"øy": true,
+			"merknad": "Merket står på holmegruppa Høyeholmane."
+		},
+		{
 			"id": "fr-notaflat",
 			"navn": "Notaflåt",
 			"lat": 59.4268959,
 			"lng": 5.6188799,
 			"lenke": "https://www.frivest.no/lokalt/tysvaer/notaflat"
+		},
+		{
+			"id": "fr-oynarvagen",
+			"navn": "Øynarvågen",
+			"lat": 59.36508,
+			"lng": 5.63572,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/oynarvagen",
+			"omtrentlig": "Øynarvågen",
+			"øy": true,
+			"merknad": "Friluftsrådet Vest skriver at vika ligger på nordsida av Borgøy."
+		},
+		{
+			"id": "fr-selvag",
+			"navn": "Selvåg",
+			"lat": 59.27676,
+			"lng": 5.67689,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/selvag",
+			"omtrentlig": "Selvåg",
+			"merknad": "Friluftsrådet Vest skriver at Selvåg ligger på østsida av Toftøy."
 		},
 		{
 			"id": "fr-sovik",
@@ -36,17 +111,16 @@
 			"lat": 59.4140945,
 			"lng": 5.760638,
 			"lenke": "https://www.frivest.no/lokalt/tysvaer/vassendvik"
+		},
+		{
+			"id": "fr-vesteroy",
+			"navn": "Vesterøy",
+			"lat": 59.28642,
+			"lng": 5.42991,
+			"lenke": "https://www.frivest.no/lokalt/tysvaer/vesteroy",
+			"omtrentlig": "Vesterøyna",
+			"øy": true
 		}
 	],
-	"utenPosisjon": [
-		"Austerøy",
-		"Espevikholmane",
-		"Hamnaren",
-		"Longholmen",
-		"Melevika",
-		"Nordre Høyeholmen",
-		"Øynarvågen",
-		"Selvåg",
-		"Vesterøy"
-	]
+	"utenPosisjon": []
 }

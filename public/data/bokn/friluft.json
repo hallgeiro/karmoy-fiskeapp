@@ -1,6 +1,7 @@
 {
 	"hentet": "2026-12-22",
 	"kilde": "https://www.frivest.no/lokalt/bokn-kommune",
+	"stedsnavnKilde": "Kartverkets stedsnavnregister (SSR), CC BY 4.0",
 	"områder": [
 		{
 			"id": "fr-are",
@@ -17,6 +18,15 @@
 			"lenke": "https://www.frivest.no/lokalt/bokn-kommune/boknafjellet"
 		},
 		{
+			"id": "fr-nordre-vagholmen",
+			"navn": "Nordre Vågholmen",
+			"lat": 59.21718,
+			"lng": 5.50848,
+			"lenke": "https://www.frivest.no/lokalt/bokn-kommune/nordre-vagholmen",
+			"omtrentlig": "Nordre Vågholmen",
+			"øy": true
+		},
+		{
 			"id": "fr-ognahabn",
 			"navn": "Ognahabn",
 			"lat": 59.2594271,
@@ -24,7 +34,5 @@
 			"lenke": "https://www.frivest.no/lokalt/bokn-kommune/ognahabn"
 		}
 	],
-	"utenPosisjon": [
-		"Nordre Vågholmen"
-	]
+	"utenPosisjon": []
 }

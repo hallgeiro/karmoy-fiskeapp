@@ -361,23 +361,30 @@ test("Bokn viser friluftsområdene fra Friluftsrådet Vest, og de kan slås av",
 	await expect(page.locator("[data-friluft]")).toHaveCount(0);
 	await page.locator("#fiske-knapp").click();
 	await byttTilBokn(page);
-	await expect(page.locator(".friluft-marker")).toHaveCount(3);
+	await expect(page.locator(".friluft-marker")).toHaveCount(4);
 	await page.locator('.friluft-marker[title="Ognahabn"]').click({ force: true });
 	const vindu = page.locator(".leaflet-popup .friluft-info");
 	await expect(vindu).toContainText("Offentlig friluftsområde");
 	await expect(vindu).toContainText("Kilden sier ikke om det er en fiskeplass her.");
 	await expect(vindu.locator("a")).toHaveAttribute("href", "https://www.frivest.no/lokalt/bokn-kommune/ognahabn");
-	await page.locator(".leaflet-popup-close-button").click();
+	// Nordre Vågholmen har ingen veibeskrivelse: står ved stedsnavnet, stiplet og merket omtrentlig
+	const holme = page.locator('.friluft-marker[title="Nordre Vågholmen"]');
+	await expect(holme.locator(".pin-omtrentlig")).toHaveCount(1);
+	await holme.click({ force: true });
+	// Det forrige vinduet kan fortsatt tones ut
+	await expect(vindu.last()).toContainText("Omtrentlig sted");
+	await expect(vindu.last()).toContainText("Regn med at du trenger båt");
+	await page.locator(".leaflet-popup-close-button").last().click();
 	await page.locator("#fiske-knapp").click();
 	const rad = page.locator("[data-friluft]");
 	await expect(rad).toContainText("Friluftsområder");
-	await expect(rad).toContainText("(3)");
+	await expect(rad).toContainText("(4)");
 	await expect(rad).toHaveAttribute("aria-pressed", "true");
 	await rad.click();
 	await expect(page.locator(".friluft-marker")).toHaveCount(0);
 	await expect(page.locator("[data-friluft]")).toHaveAttribute("aria-pressed", "false");
 	await page.locator("[data-friluft]").click();
-	await expect(page.locator(".friluft-marker")).toHaveCount(3);
+	await expect(page.locator(".friluft-marker")).toHaveCount(4);
 });
 
 test("Vindafjord viser sjøfiskeplassene med kilde og fredningssone, og Utsira de fire fra kommunen", async ({ page }) => {
