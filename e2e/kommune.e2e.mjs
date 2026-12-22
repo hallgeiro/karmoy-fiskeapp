@@ -341,3 +341,30 @@ test("søket åpner et vann i kommunen som alt er valgt", async ({ page }) => {
 	await expect(page).toHaveURL(new RegExp(`#vann-${AKSNES}$`));
 	await expect(page.locator("#kommune-knapp")).toContainText("Karmøy");
 });
+
+test("Bokn viser friluftsområdene fra Friluftsrådet Vest, og de kan slås av", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	// Karmøy har sjøfiskeplasser og ingen friluftsområder i kartet
+	await page.locator("#fiske-knapp").click();
+	await expect(page.locator("[data-friluft]")).toHaveCount(0);
+	await page.locator("#fiske-knapp").click();
+	await byttTilBokn(page);
+	await expect(page.locator(".friluft-marker")).toHaveCount(3);
+	await page.locator('.friluft-marker[title="Ognahabn"]').click({ force: true });
+	const vindu = page.locator(".leaflet-popup .friluft-info");
+	await expect(vindu).toContainText("Offentlig friluftsområde");
+	await expect(vindu).toContainText("Kilden sier ikke om det er en fiskeplass her.");
+	await expect(vindu.locator("a")).toHaveAttribute("href", "https://www.frivest.no/lokalt/bokn-kommune/ognahabn");
+	await page.locator(".leaflet-popup-close-button").click();
+	await page.locator("#fiske-knapp").click();
+	const rad = page.locator("[data-friluft]");
+	await expect(rad).toContainText("Friluftsområder");
+	await expect(rad).toContainText("(3)");
+	await expect(rad).toHaveAttribute("aria-pressed", "true");
+	await rad.click();
+	await expect(page.locator(".friluft-marker")).toHaveCount(0);
+	await expect(page.locator("[data-friluft]")).toHaveAttribute("aria-pressed", "false");
+	await page.locator("[data-friluft]").click();
+	await expect(page.locator(".friluft-marker")).toHaveCount(3);
+});

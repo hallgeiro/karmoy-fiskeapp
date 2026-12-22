@@ -143,6 +143,7 @@ Karmøy. `sjo:hent` og `turforslag:regn` er skrevet for Karmøy.
 | `seed.sql` | `npm run vann:hent` | `scripts/hent-vann.mjs` | Nett: SSR, GBIF, eventuelt Overpass |
 | `sjofiske.json` | `npm run sjo:hent` | `scripts/hent-sjofiske.py` | Python, kommunens PDF, Kartverkets kart |
 | `turer.json` | `npm run tur:hent` | `scripts/hent-turer.mjs` | Nett: WFS og kommuneinfo |
+| `friluft.json` | `npm run friluft:hent` | `scripts/hent-friluft.mjs` | Nett: frivest.no. Bare når `FRILUFT_SIDE` er satt |
 | `topper.json` | `npm run topp:hent` | `scripts/hent-topper.mjs` | Nett: SSR og høydedata |
 | `sok.json` | `npm run sok:lag` | `scripts/lag-sok.mjs` | Ingenting (leser `seed.sql` og `topper.json` for alle klare kommuner) |
 | `turforslag.json` | `npm run turforslag:regn` | `scripts/regn-turforslag.mjs` | `npm run dev` i et annet vindu, Chromium |
@@ -259,6 +260,7 @@ laster den ene kommunefila og gir alt videre. Resten av koden importerer bare fr
 | `KILDER`, `TURLENKER`, `KILDE_FISKEKORT` | Kommunens sider, turlenker og kildelinja i «© Kilder» | `regler.js`, `turer.js`, `kommunevalg.js`, importen |
 | `STIKART_WMS` | Kommunens stikart (adresse og lag), eller `null` | `gatur.js`, `turer.js`; `worker/fliser.js` leser Karmøys |
 | `SJØFISKE` | Om kommunen har sjøfiskeplasser | `app.js`, `regler.js`, tegnforklaringen |
+| `FRILUFT_SIDE` | Friluftsrådet Vests side med områdene i kommunen, eller `null`. Kilden til `friluft.json` og bryteren for «Friluftsområder» | `friluft.js`, `app.js`, `regler.js`, `kommunevalg.js`, `hent-friluft.mjs` |
 | `TEKST` | Tekstene som er ulike fra kommune til kommune («Regler & kort», infoboksen). `fiskekortMerke` er én tekst, eller én per kortordning (`{ <sone>: tekst }`, Haugesund) | `regler.js`, `infoboks.js`, `app.js` |
 
 `kommune.js` legger til `VÆRPUNKT` (fra `KOMMUNER`) og `DATA_MAPPE` (`/data/<id>`).

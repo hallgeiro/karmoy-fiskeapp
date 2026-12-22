@@ -91,6 +91,9 @@ export const STIKART_WMS = null;
 /** Appen har ingen kilde for sjøfiskeplasser i Bokn. */
 export const SJØFISKE = false;
 
+/** Friluftsrådet Vests side med de offentlige friluftsområdene i kommunen (kilden til friluft.json), eller null. */
+export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/bokn-kommune";
+
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Kommunen: Friluftsliv", kort: "kommunens side om friluftsliv", lenke: KILDER.utPåTur }];
 

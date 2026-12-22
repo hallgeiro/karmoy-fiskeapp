@@ -9,6 +9,16 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Åpner du appen på den gamle adressen, står det nederst at **appen har flyttet til turogfisk.no**,
   med en oppskrift på hvordan du tar med loggen: ta backup i Min logg der, og gjenopprett den på den
   nye adressen. Meldingen kan skjules og kommer igjen etter en uke. På turogfisk.no vises den ikke.
+- **2026.12.22** (v1.0.605):
+  **Friluftsområder i kartet** i Bokn, Haugesund, Sveio, Tysvær, Vindafjord og Etne: 27 offentlige
+  områder som Friluftsrådet Vest forvalter, som rosa firkanter. Trykk på en for navnet og lenke til
+  Friluftsrådets side om området. De kan slås av under fiskeikonet. Appen har ikke funnet noen liste
+  over sjøfiskeplasser i disse kommunene, så områdene er ikke merket som fiskeplasser: de er steder
+  der alle kan komme til sjøen eller vannet. Merket står der Friluftsrådets veibeskrivelse ender,
+  ofte ved parkeringen. 16 områder uten veibeskrivelse, mest holmer, vises ikke. «Regler & kort»
+  forklarer merket og viser minstemålene i sjøen.
+
+  Bare dokumentasjon: eieren har sett på Vindafjord, Etne og Tysvær på mobil, og notatene sier det.
 
 - **2026.12.22** (v1.0.598):
   **Sjekken «Publisert og svarer» blir ikke lenger rød uten grunn.** Ingenting er endret i appen.

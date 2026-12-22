@@ -15,6 +15,7 @@
 	--status-fiskekort: #1f8a4c;
 	--fersk: #4a9bd1;
 	--sjo: #1d4e89;
+	--friluft: #b0307a;
 	--sjo-bg: #e3edf8;
 	--tur: #d9620b;
 	--tur-bg: #fdeee2;
@@ -46,6 +47,7 @@
 		--status-fiskekort: #3fbf75;
 		--fersk: #8cc8ee;
 		--sjo: #6aa6e8;
+		--friluft: #f08cc0;
 		--sjo-bg: #16263a;
 		--tur: #f08a3c;
 		--tur-bg: #3a2414;
@@ -192,11 +194,11 @@ body {
 .legend h2 { font-size: 0.85rem; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .legend ul, .valgliste { list-style: none; margin: 0; padding: 0; }
 :is(.legend, .valgliste) li { margin: 2px 0; font-size: 0.95rem; font-weight: 600; }
-:is(.legend, .valgliste) li button[data-filter], :is(.legend, .valgliste) li button[data-fersk], :is(.legend, .valgliste) li button[data-sjo], :is(.legend, .valgliste) li button[data-topp], .art-liste button[data-art] {
+:is(.legend, .valgliste) li button[data-filter], :is(.legend, .valgliste) li button[data-fersk], :is(.legend, .valgliste) li button[data-sjo], :is(.legend, .valgliste) li button[data-friluft], :is(.legend, .valgliste) li button[data-topp], .art-liste button[data-art] {
 	display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 6px;
 	border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-:is(.legend, .valgliste) li button[data-filter]:hover, :is(.legend, .valgliste) li button[data-fersk]:hover, :is(.legend, .valgliste) li button[data-sjo]:hover, :is(.legend, .valgliste) li button[data-topp]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:is(.legend, .valgliste) li button[data-filter]:hover, :is(.legend, .valgliste) li button[data-fersk]:hover, :is(.legend, .valgliste) li button[data-sjo]:hover, :is(.legend, .valgliste) li button[data-friluft]:hover, :is(.legend, .valgliste) li button[data-topp]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 :is(.legend, .valgliste) li button[aria-pressed="false"] { opacity: 0.5; }
 :is(.legend, .valgliste) li button[aria-pressed="false"] > span:nth-child(2) { text-decoration: line-through; }
 :is(.legend, .valgliste) li .pin { width: 22px; height: 22px; }
@@ -409,18 +411,23 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .pin-sjo { background: var(--sjo); border-radius: 5px; transform: rotate(45deg); }
 .vann-marker .pin-sjo { width: 14px; height: 14px; border-width: 2px; }
 :is(.legend, .valgliste) li .pin-sjo { width: 15px; height: 15px; border-width: 2px; margin: 0 3.5px; }
+/* Friluftsområder (tillegg): rosa firkant, ulik vannstatusene, sjøplassene, toppene og ringen for «fisket her» */
+.pin-friluft { background: var(--friluft); border-radius: 3px; }
+.friluft-marker .pin-friluft { width: 13px; height: 13px; border-width: 2px; }
+:is(.legend, .valgliste) li .pin-friluft { width: 15px; height: 15px; border-width: 2px; margin: 0 3.5px; }
+.friluft-info p { margin: 6px 0 0; }
 /* Ferskvannsfiske: lyseblå og rund som et vann. Statusradene under er rykket inn med en strek til venstre */
 .pin-fersk { background: var(--fersk); }
 .legend .legend-under { margin-left: 16px; padding-left: 8px; border-left: 2px solid var(--border); }
 .legend .legend-hint.legend-under { margin-top: 0; padding-top: 6px; padding-bottom: 4px; }
 /* Ferskvannsfiske, sjøfiske og topper er valg som slås av og på: ikke gjennomstreket som et skjult filter */
-:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-tur], [data-topp])[aria-pressed="false"] { opacity: 1; }
-:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-tur], [data-topp])[aria-pressed="false"] > span:nth-child(2) { text-decoration: none; }
+:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-tur], [data-topp])[aria-pressed="false"] { opacity: 1; }
+:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-tur], [data-topp])[aria-pressed="false"] > span:nth-child(2) { text-decoration: none; }
 .badge-sjo { background: var(--sjo-bg); color: var(--sjo); }
 .sjo-annet { font-weight: 600; }
 .sjo-regler h3 { margin: 14px 0 4px; font-size: 1rem; }
 .sjo-regler p { margin: 0 0 8px; font-size: 0.9rem; }
-.legend .legend-sjo { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.legend :is(.legend-sjo, .legend-friluft) { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
 .sheet h3 { font-size: 1rem; margin: 14px 0 6px; }
 .muted { color: var(--muted); font-size: 0.92rem; margin: 4px 0; }
 .salg-liste { list-style: none; margin: 0; padding: 0; }

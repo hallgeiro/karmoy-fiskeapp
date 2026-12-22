@@ -1,0 +1,30 @@
+{
+	"hentet": "2026-12-22",
+	"kilde": "https://www.frivest.no/lokalt/bokn-kommune",
+	"områder": [
+		{
+			"id": "fr-are",
+			"navn": "Are",
+			"lat": 59.1695318,
+			"lng": 5.4411824,
+			"lenke": "https://www.frivest.no/lokalt/bokn-kommune/are"
+		},
+		{
+			"id": "fr-boknafjellet",
+			"navn": "Boknafjellet",
+			"lat": 59.2159192,
+			"lng": 5.4298632,
+			"lenke": "https://www.frivest.no/lokalt/bokn-kommune/boknafjellet"
+		},
+		{
+			"id": "fr-ognahabn",
+			"navn": "Ognahabn",
+			"lat": 59.2594271,
+			"lng": 5.4584206,
+			"lenke": "https://www.frivest.no/lokalt/bokn-kommune/ognahabn"
+		}
+	],
+	"utenPosisjon": [
+		"Nordre Vågholmen"
+	]
+}

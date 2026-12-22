@@ -1,0 +1,30 @@
+{
+	"hentet": "2026-12-22",
+	"kilde": "https://www.frivest.no/lokalt/sveio",
+	"områder": [
+		{
+			"id": "fr-holsvika",
+			"navn": "Holsvika",
+			"lat": 59.6996454,
+			"lng": 5.5361824,
+			"lenke": "https://www.frivest.no/lokalt/sveio/holsvika"
+		},
+		{
+			"id": "fr-leirvagen",
+			"navn": "Leirvågen",
+			"lat": 59.6953725,
+			"lng": 5.4571483,
+			"lenke": "https://www.frivest.no/lokalt/sveio/leirvagen"
+		},
+		{
+			"id": "fr-selsasvika",
+			"navn": "Selsåsvika",
+			"lat": 59.5860247,
+			"lng": 5.5226105,
+			"lenke": "https://www.frivest.no/lokalt/sveio/selsasvika"
+		}
+	],
+	"utenPosisjon": [
+		"Slettene"
+	]
+}

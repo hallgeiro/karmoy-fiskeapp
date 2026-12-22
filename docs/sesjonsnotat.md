@@ -44,6 +44,13 @@ flyttet til arkivet her).
 
 ## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
 
+- **Friluftsområder (v1.0.605; om den er live: se GitHub):** eieren spurte om sjøfiske utenfor
+  Karmøy. Ingen liste over sjøfiskeplasser ble funnet, og eieren valgte å vise Friluftsrådet Vests
+  områder som friluftsområder og å spørre Friluftsrådet om mer. 27 områder i seks kommuner
+  (`npm run friluft:hent`, `FRILUFT_SIDE`). Testet med vitest og Playwright og sett på i Chromium
+  (390 px lyst, 1280 px mørkt). **Ikke testet:** telefon. **Ikke bekreftet av eieren.** Det som
+  gjenstår, står i [../plans/README.md](../plans/README.md).
+
 Laget i tråden «Legg inn Vindafjord, Etne og Tysvær» mens andre tråder tok Haugesund, Sveio og
 Utsira og søk på tvers (derfor ikke en full oppsummering, og ingenting er flyttet til arkivet her).
 
@@ -55,8 +62,8 @@ Utsira og søk på tvers (derfor ikke en full oppsummering, og ingenting er flyt
   Privatpersonene sidene oppgir som selgere, er ikke med. Det som gjenstår, står i
   [../plans/README.md](../plans/README.md).
 - **Testet lokalt:** vitest og Playwright (mobil lys, bred mørk), skjermbilder i lyst tema med
-  Kartverkets kart på 390 px og bred skjerm, uten feil i konsollen. **Ikke testet:** telefon, 3D i
-  de tre kommunene. **Ikke bekreftet av eieren:** noe av dette.
+  Kartverkets kart på 390 px og bred skjerm, uten feil i konsollen. **Bekreftet av eieren 2026-12-22
+  (v1.0.594, PR 172):** «Ser veldig bra ut på mobil». **Ikke testet:** 3D i de tre kommunene.
 - **Lærdom:** står i [ny-kommune.md](ny-kommune.md), avsnitt 10 («Erfaringer fra Vindafjord, Etne
   og Tysvær»).
 ## Fra en parallell tråd 2026-12-22: kildeteksten i 3D starter lukket
