@@ -13,6 +13,37 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   vipper kameraet litt brattere ned når bakken bak det er høyere enn kameraet, så det ikke ser inn i
   fjellsiden. Ikke prøvd på telefon.
 
+- **2026.12.22** (v1.0.659):
+  **Fjellvannene i Midtre Etnefjell (Etne) viser nå fiskekort.** Midtre Etnefjell Jakt- og fiskelag
+  selger kortet på Inatur, og siden der har et kart over området. Appen har hentet grensa fra det
+  kartet: 18 vann som ligger godt innenfor, blant dem Løkjelsvatnet, Grindheimsvatnet og
+  Austmannavatnet, er grønne med lenke til kjøp på Inatur (dagskort 100 kr, ukeskort 200 kr, årskort
+  500 kr i 2026) og reglene derfra i «Regler & kort». Grensa er grovt tegnet, så 11 vann som ligger
+  nærmere den enn 300 m, er oransje (usikkert) med beskjed om å se kartet på Inatur først. Området
+  går også inn i Sauda; de vannene er ikke med. Sørfjellet står ikke på Inatur, og vannene der vises
+  fortsatt som «kontakt grunneier».
+
+- **2026.12.22** (v1.0.653):
+  **Turforslag i Haugesund.** Turlista i Haugesund har fått tre turforslag fra Haugesund
+  Turistforening (DNT): «Haugesund på langs – originalen» fra Skokland over toppene i Byheiene til
+  Skjenarefjellet, «den lange» fra Toskatjørn over Stora Trongjo, Steinsfjellet, Stakk og Jøtnafjell
+  til Nuten og videre sørover, og Kyststien fra Killingøy til Kvalen. Bare navnet, lengden og stedene
+  i foreningens beskrivelse er brukt; traseen har appen regnet ut gjennom stedene, så den er et
+  forslag og ikke turens eget spor. «På langs»-turene er kortere i appen (10 og 15,9 km) enn
+  foreningen oppgir (12 og 20 km), fordi Svartups og Ullvangtunet ikke står i Kartverkets stedsnavn og
+  kilden ikke sier hvor turen ender etter den siste toppen. Kildens «Orkjå» er lest som Kartverkets
+  «Arka». Dato, påmelding og buss for arrangementet er ikke med. Sju av foreningens åtte korte turer i
+  Haugesund er ikke med ennå, fordi starten ikke står i Kartverkets stedsnavn. Ikke prøvd på telefon.
+
+  **Nipastien i Sveio.** Turlista i Sveio har fått turforslaget «Nipastien: Stølen–Emberlandsnipen–Haukås»
+  etter et turreferat fra Haugesund Turistforening. Appen har regnet traseen langs de merkede stiene
+  og kom til 12,6 km; foreningen oppgir 12,5 km. Dagsturhytta Nipastova står ikke i Kartverkets
+  stedsnavn og er ikke merket som punkt.
+
+  **Lenker til turistforeningens turtips** står nå under turlista i Haugesund («8 fine turer i
+  Haugesund»), Sveio (Nipastien) og Etne (hytte til hytte i Etnefjellene). Flerdagersturene i
+  Etnefjellene er ikke lagt inn som turforslag: de går over kommunegrensa, og dagsetappene ligger alt i
+  lista som merkede turer fra Kartverket.
 - **2026.12.22** (v1.0.648):
   **Farten i «Fly rundt» byttes med en gang.** Trykket du på fartsknappen (Sakte, Normal, Rask) mens
   kameraet gikk rundt et vann i 3D, fortsatte det i gammel fart i opptil 15 sekunder før den nye

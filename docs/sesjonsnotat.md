@@ -51,6 +51,25 @@ flyttet til arkivet her).
   breddegrad og høyden på kartflata (`kameraAvstandM`). En merket tur kan flys baklengs i et
   prøveskript ved å snu `tilstand.gåturRute.vei` før «Fly turen».
 
+## Fra en parallell tråd 2026-12-22: turforslag i Haugesund og Sveio
+
+Laget i tråden «Legg inn turer i Haugesund» (derfor ikke en full oppsummering, og ingenting er flyttet
+til arkivet her).
+
+- **Gjort (v1.0.653; om den er live: se GitHub):** eieren sendte DNT-siden om «Haugesund på langs 2026»
+  og så foreningens «Lokale turtips». `scripts/regn-turforslag.mjs` tar nå `--kommune`, og lista over
+  turforslag står i `scripts/kommuner/<id>.mjs` (`TURFORSLAG`, `TURFORSLAG_KILDER`). Haugesund har tre
+  turforslag: originalen, den lange og Kyststien Killingøy–Kvalen. Sveio har Nipastien fra Stølen til
+  Haukås (12,6 km regnet, 12,5 oppgitt). Haugesund, Sveio og Etne har fått lenke til foreningens
+  turtips under turlista (`TURLENKER`). Karmøys liste er flyttet uendret,
+  og `public/data/karmoy/turforslag.json` er ikke regnet på nytt.
+- **Testet:** `npx vitest run` og `npx playwright test --trace off`, og turlista og de tre turene er
+  sett på i Chromium på mobilbredde (lyst), den lange på bred skjerm og Nipastien på mobilbredde. Bilde i prosjektfilene
+  (`haugesund-turer/for-etter-mobil.png`). **Ikke testet:** telefon og 3D for disse turene.
+  **Ikke bekreftet av eieren:** traseene, og at kildens «Orkjå» er Kartverkets «Arka».
+- **Lærdom:** dnt.no er ikke åpen fra skyøkta; sidene ble lest i den innebygde nettleseren. DNT-sidene
+  har ikke kart eller spor, bare stedsnavn i tekst, og «Vis turforslag»-kortene peker til UT.no. Det som
+  mangler, står i [plans/README.md](../plans/README.md).
 ## Fra en parallell tråd 2026-12-22: farten i «Fly rundt» byttes med en gang
 
 Laget i tråden «Fiks hastigheten på «Fly rundt»» (derfor ikke en full oppsummering, og ingenting er
@@ -196,6 +215,16 @@ flyttet til arkivet her).
   sjekk rett etter publisering må tåle noen sekunder med blandede svar.
 
 ## Fra en parallell tråd 2026-12-22: Vindafjord, Etne og Tysvær
+
+- **Midtre Etnefjell fra Inatur (v1.0.659; om den er live: se GitHub):** eieren viste til kartet i
+  Inatur-tilbudet «Ørretfiske i Midtre Etnefjella». Grensa er hentet fra Inaturs åpne karttjeneste
+  (`ags.inatur.cloudgis.no`, laget «Flate», `tilbudsid`), og 18 vann i Etne har fått fiskekort med
+  lenke til Inatur. 11 vann nærmere grensa enn 300 m er oransje. Kontaktpersonen på Inatur er ikke
+  med. Inatur har ikke andre innlandsfiskeområder i Etne, Vindafjord, Sveio eller Haugesund enn de
+  appen alt har (Stordalsvatnet, Vatsvassdraget, Vigdarvassdraget, Haugesundskortet); Sørfjellet står
+  ikke der. Testet med vitest og Playwright. **Ikke testet:** telefon. **Ikke bekreftet av eieren.**
+  **Lærdom:** søk i karttjenesten med en boks (lag 18 «innlandsfiskeview») for å finne alle tilbud
+  i et område.
 
 - **Friluftsområdene som manglet (v1.0.636; om den er live: se GitHub):** eieren så at ikke alle
   områdene på Vindafjord kommunes side var med. De 16 uten veibeskrivelse står nå ved stedsnavnet

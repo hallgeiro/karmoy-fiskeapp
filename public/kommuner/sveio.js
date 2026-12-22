@@ -74,6 +74,8 @@ export const KILDER = {
 	fiskekart: null,
 	/** Kommunens side om fiskeforvaltning: de allmenne reglene, ingen vann eller kort (lest 2026-12-22). */
 	fiskeforvaltning: "https://www.sveio.kommune.no/artikkel/fiskeforvaltning",
+	/** Haugesund Turistforening (DNT): turreferat fra Nipastien rundt Emberlandsnipen (lest 2026-12-22). */
+	dntNipastien: "https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/aktuelt/nipastien/",
 };
 
 // ---------- Kommunens stikart ----------
@@ -90,7 +92,7 @@ export const SJØFISKE = true;
 export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/sveio";
 
 /** Lenkene under turlista. Appen har ingen bekreftet turside for Sveio ennå. */
-export const TURLENKER = [];
+export const TURLENKER = [{ navn: "DNT: Nipastien", kort: "DNTs omtale av Nipastien", lenke: KILDER.dntNipastien }];
 
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
