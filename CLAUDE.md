@@ -39,6 +39,7 @@ npm run sjo:hent       # sjøfiskeplassene fra kommunens fiskekart (Python, pdfp
 npm run tur:hent       # turstiene fra Kartverkets turrutebase (WFS) → public/data/<kommune>/turer.json
 npm run topp:hent      # toppene fra Kartverkets stedsnavn og høydedata → public/data/<kommune>/topper.json
 npm run friluft:hent   # friluftsområdene fra Friluftsrådet Vest (kommunene med FRILUFT_SIDE) → public/data/<kommune>/friluft.json
+npm run kommunetur:hent # kommunens turer (Vindafjord): fakta fra kommunens side, traseen lest ut av turkartet (Python) → public/data/vindafjord/kommuneturer.json
 npm run sok:lag        # søkeregisteret for hver klar kommune (etter vann:hent og topp:hent) → public/data/<kommune>/sok.json
 npm run turforslag:regn # turforslagene: stedsnavn (SSR) + gangvei (krever npm run dev) → public/data/karmoy/turforslag.json
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)

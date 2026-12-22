@@ -131,7 +131,11 @@ export const KILDER = {
 
 // ---------- Kommunens stikart ----------
 
-/** Ikke undersøkt om Vindafjord har en kartbildetjeneste med turstier; gåturen bruker Kartverkets kart og Turrutebasen. */
+/**
+ * Kommunens turkart (wms.gisline.no/wms-vindafjord) brukes til turene i turlista (KOMMUNETURER), men ikke som
+ * stikart for gåturen: kartbildene hentes ikke gjennom serveren ennå (plans/README.md). Gåturen bruker
+ * Kartverkets kart og Turrutebasen.
+ */
 export const STIKART_WMS = null;
 
 // ---------- Det appen viser bare i denne kommunen ----------
@@ -141,6 +145,9 @@ export const SJØFISKE = true;
 
 /** Friluftsrådet Vests side med de offentlige friluftsområdene i kommunen (kilden til friluft.json), eller null. */
 export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/vindafjord";
+
+/** Turene kommunen beskriver på nettsiden sin, med traseen lest ut av kommunens turkart: public/data/vindafjord/kommuneturer.json (`npm run kommunetur:hent`, se DESIGN.md). */
+export const KOMMUNETURER = true;
 
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Turforslag på UT.no", kort: "UT.no", lenke: KILDER.utno }];

@@ -78,6 +78,9 @@ export const SJØFISKE = true;
 /** Friluftsrådet Vest har ingen områdesider for Utsira (sett 2026-12-22). */
 export const FRILUFT_SIDE = null;
 
+/** Kommunens egne turer i turlista (kommuneturer.json, se Vindafjord): ikke hentet for denne kommunen. */
+export const KOMMUNETURER = false;
+
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Utsira kommune", kort: "kommunens nettsted", lenke: UTSIRA_KOMMUNE }];
 

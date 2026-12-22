@@ -8,7 +8,7 @@ import { IMPORT_BOKS } from "/kommune.js";
 import { gåturTilAdresse } from "/gatur.js";
 import { merkEndret } from "/logg.js";
 import { gangtidTekst } from "/rute.js";
-import { TUR_FARGE, TUR_KANT, forslagFakta, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn } from "/turer.js";
+import { TUR_FARGE, TUR_KANT, forslagFakta, kommuneturLengde, kommuneturOppgitt, lastKommuneturer, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn } from "/turer.js";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -41,6 +41,8 @@ const eierSlettedeTurer = () => {
 	}
 };
 const TUR_BREDDE = 5;
+/** Etiketten på starten av en av kommunens turer (starten er appens valg, se åpneKommunetur). */
+const START_NAVN = "Start";
 /** Korte turer zoomes ikke lenger inn enn dette (Kartverkets kart blir uskarpt over zoom 17). */
 const TUR_MAKS_ZOOM = 16;
 /** Infoboksen for en tur er lav på mobil, så turen synes over den (se .sheet-tur i style.css). */
@@ -76,6 +78,7 @@ export function stedEtiketter(punkter) {
 export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTur, endreTur, lastEgneSteder }) {
 	let turData = null;
 	let turforslag = null;
+	let kommuneturer = null;
 	let turLag = null;
 	/** Den åpne turen: { del, nr } for en rute fra Kartverket, { egen: id } for din egen, { forslag: id }, eller null. */
 	let valgtTur = null;
@@ -116,20 +119,21 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		await lastEgneSteder();
 	}
 
-	/** Fyller turlista: dine egne turer og Kartverkets navngitte ruter. */
+	/** Fyller turlista: dine egne turer, turforslagene, kommunens turer, brukernes turer og Kartverkets navngitte ruter. */
 	async function visTurliste() {
 		turData ??= await lastTurer();
 		turforslag ??= await lastTurforslag();
+		kommuneturer ??= await lastKommuneturer();
 		await lastEgneTurer();
 		// Første gang vises kopien på enheten med en gang, så lista er hel også uten nett
 		if (!fellesTurerLest) fellesTurer = await lagredeFellesTurer();
 		fellesTurerLest = true;
-		$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer());
+		$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer(), kommuneturer);
 		// Turene fra brukerne kommer fra nettet; lista tegnes på nytt når de er hentet
 		const nye = await hentFellesTurer();
 		if (JSON.stringify(nye) === JSON.stringify(fellesTurer)) return;
 		fellesTurer = nye;
-		$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer());
+		$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer(), kommuneturer);
 	}
 
 	/**
@@ -243,7 +247,7 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 	/** Åpner et turforslag: kjent tur der appen har regnet gangveien gjennom stedene (turforslag.json). */
 	function åpneForslag(id) {
 		const t = turforslag?.turer.find((x) => x.id === id);
-		if (!t) return;
+		if (!t) return åpneKommunetur(id);
 		tømInfoboks();
 		valgtTur = { forslag: id };
 		tegnTur([t.linje], t.punkter);
@@ -262,6 +266,42 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 			<details class="tur-mer">
 				<summary>Om traseen og kilden</summary>
 				<p class="muted">Turen er fra ${kilde}. Sporet derfra brukes ikke. Appen har funnet ${t.punkter.map((p) => esc(p.navn)).join(" → ")} i Kartverkets stedsnavn og regnet gangveien mellom dem i Kartverkets kart, så traseen kan avvike fra den kjente turen. Høydeforskjeller er ikke med.</p>
+			</details>`,
+			t.linje,
+		);
+		history.replaceState(null, "", `#forslag-${id}`);
+	}
+
+	/**
+	 * Åpner en av kommunens turer (kommuneturer.json): traseen er lest ut av kommunens turkart, og
+	 * starten er P-merket der. Adressen er den samme som for turforslag (#forslag-<id>).
+	 */
+	function åpneKommunetur(id) {
+		const t = kommuneturer?.turer.find((x) => x.id === id);
+		if (!t) return;
+		const gruppe = kommuneturer.grupper.find((g) => g.id === t.gruppe);
+		const [startLng, startLat] = t.linje[0];
+		const [målLng, målLat] = t.linje.at(-1);
+		// En rundtur ender der den starter; da står bare starten i kartet
+		const merker = [{ navn: START_NAVN, egetNavn: true, lng: startLng, lat: startLat }, ...(t.rundtur ? [] : [{ navn: t.mål, egetNavn: true, lng: målLng, lat: målLat }])];
+		tømInfoboks();
+		valgtTur = { forslag: id };
+		tegnTur([t.linje], merker);
+		const til3d = `/3d.html?forslag=${encodeURIComponent(t.id)}`;
+		const kilde = esc(kommuneturer.kilde.navn);
+		visTurArk(
+			`<h2><span class="prikk-tur prikk-kommune"></span>${esc(t.navn)}</h2>
+			<p class="tur-fakta">${kommuneturLengde(t)} · ${gangtidTekst(t.km)}</p>
+			<p>${kommuneturOppgitt(t)}</p>
+			<div class="actions">
+				<a href="${esc(gruppe.lenke)}" target="_blank" rel="noopener">Kommunens beskrivelse</a>
+				<a href="${til3d}&amp;fly=1" class="secondary" data-se-3d>Fly turen i 3D</a>
+				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
+				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
+			</div>
+			<details class="tur-mer">
+				<summary>Om traseen og kilden</summary>
+				<p class="muted">Turen er fra ${kilde}s side «Turar og kart» (${esc(gruppe.navn)}), der du finner tilkomst, parkering og beskrivelse. Appen har lest stien ut av <a href="${esc(kommuneturer.kilde.kart)}" target="_blank" rel="noopener">kommunens turkart</a> (hentet ${visDato(kommuneturer.hentet)}) og valgt starten selv: P-merket i turkartet som gir en tur så lang som kommunen oppgir. Starten og traseen er derfor omtrentlige og kan avvike fra kommunens tur. Gangtiden er appens anslag uten høydeforskjeller.</p>
 			</details>`,
 			t.linje,
 		);
@@ -342,9 +382,11 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		if (turData?.deler[i]) åpneTur(i, nr);
 	}
 
-	/** Åpner turforslaget fra adressen (#forslag-…); henter forslagene først. */
+	/** Åpner turforslaget eller kommunens tur fra adressen (#forslag-…); henter begge listene først. */
 	async function åpneForslagFraAdresse(id) {
-		if ((turforslag ??= await lastTurforslag())) åpneForslag(id);
+		turforslag ??= await lastTurforslag();
+		kommuneturer ??= await lastKommuneturer();
+		åpneForslag(id);
 	}
 
 	/** Kartverkets merkede turstier som linjer, til gangveien i «Lag egen tur»; null uten turdata. */

@@ -118,6 +118,9 @@ export const SJØFISKE = true;
 /** Friluftsrådet Vests side med de offentlige friluftsområdene i kommunen (kilden til friluft.json), eller null. */
 export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/etne";
 
+/** Kommunens egne turer i turlista (kommuneturer.json, se Vindafjord): ikke hentet for denne kommunen. */
+export const KOMMUNETURER = false;
+
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Turforslag på UT.no", kort: "UT.no", lenke: KILDER.utno }];
 

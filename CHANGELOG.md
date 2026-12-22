@@ -4,6 +4,18 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.638):
+  **Turene fra Vindafjord kommune er med i turlista.** Velg Vindafjord og trykk på turknappen: under
+  «Turer fra Vindafjord kommune» står bygdene slik kommunen deler dem inn (Ølen, Ølensvåg, Bjoa,
+  Vikebygd, Skjold, Vats, Sandeid, Vikedal og Imsland), og hver bygd åpnes som en nedtrekk. Trykk på en
+  tur for å se den i kartet, med lengde, kommunens tid og vanskegrad, lenke til kommunens beskrivelse
+  og «Fly turen i 3D». 72 av kommunens 125 turer er med. Kommunens turkart er bare bilder, så appen har
+  lest stiene ut av det og valgt starten selv: P-merket i turkartet som gir en tur så lang som kommunen
+  oppgir. Starten og traseen er derfor omtrentlige, og appen sier det. Turer der appen ikke fant stien,
+  eller der lengden ikke stemte med kommunens, er ikke med; de står i
+  [plans/vindafjord-kommuneturer.md](plans/vindafjord-kommuneturer.md). Turene er sett over mot kartet,
+  men ingen av dem er gått.
+
 - **2026.12.22** (v1.0.636):
   **Alle friluftsområdene til Friluftsrådet Vest er med i kartet**, også de 16 som manglet: Eikås,
   Glopsøya og Romsa i Vindafjord, ni i Tysvær (blant dem Hamnaren, Austerøy og Vesterøy), Nordre

@@ -27,7 +27,7 @@ import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { lagToppkart } from "/toppkart.js";
 import { lastTopper } from "/topper.js";
-import { lastTurer, lastTurforslag } from "/turer.js";
+import { lastKommuneturer, lastTurer, lastTurforslag } from "/turer.js";
 import { SHEET_TUR, lagTurkart } from "/turkart.js";
 import {
 	antallFor, erfaringerHtml, fangsterHtml, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
@@ -62,12 +62,13 @@ hindreSidezoom();
 kobleFeilfanger({ vis: toast, tell });
 settKommunetekster();
 kobleKommunevalg({ toast });
-// Henter kommunens sjøplasser, turer, topper og turforslag med en gang, så service workeren har dem
+// Henter kommunens sjøplasser, turer, topper, turforslag og kommunens egne turer med en gang, så service workeren har dem
 // lagret til bruk uten nett (de lagres når de hentes, ikke ved installasjonen: bare valgt kommune lastes)
 lastSjøplasser();
 lastTurer();
 lastTopper();
 lastTurforslag();
+lastKommuneturer();
 
 // ---------- Veien til vannet (flyten i veivalg.js, rutene i rute.js) ----------
 let ruteLag = null;

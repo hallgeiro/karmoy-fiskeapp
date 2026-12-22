@@ -89,6 +89,9 @@ export const SJØFISKE = true;
 /** Friluftsrådet Vests side med de offentlige friluftsområdene i kommunen (kilden til friluft.json), eller null. */
 export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/sveio";
 
+/** Kommunens egne turer i turlista (kommuneturer.json, se Vindafjord): ikke hentet for denne kommunen. */
+export const KOMMUNETURER = false;
+
 /** Lenkene under turlista. Appen har ingen bekreftet turside for Sveio ennå. */
 export const TURLENKER = [];
 

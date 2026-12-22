@@ -151,6 +151,9 @@ export const SJØFISKE = true;
 /** Karmøy viser kommunens sjøfiskeplasser; Friluftsrådet Vests områder er ikke lagt inn her. */
 export const FRILUFT_SIDE = null;
 
+/** Kommunens egne turer i turlista (kommuneturer.json, se Vindafjord): ikke hentet for denne kommunen. */
+export const KOMMUNETURER = false;
+
 /** Lenkene under turlista, i rekkefølge. Bare lenker; ingen spor kopieres. */
 export const TURLENKER = [
 	{ navn: "Kommunens turkart", kort: "kommunens turkart", lenke: KILDER.kommunekart },

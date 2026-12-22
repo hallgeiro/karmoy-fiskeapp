@@ -23,6 +23,26 @@ testet.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-22: turene fra Vindafjord kommunes turkart
+
+Laget i tråden «Legg inn turene fra Vindafjords turkart» (derfor ikke en full oppsummering, og
+ingenting er flyttet til arkivet her).
+
+- **Gjort (v1.0.638):** turlista i Vindafjord har «Turer fra Vindafjord kommune» med én nedtrekk per
+  bygd (eieren: «samme inndeling som dem med nedtrekk»). 72 av kommunens 125 turer er med. Dataene
+  lages av `scripts/hent-kommuneturer.py` (`npm run kommunetur:hent`) og ligger i
+  `public/data/vindafjord/kommuneturer.json`; bryteren er `KOMMUNETURER` i kommunefila.
+- **Lærdom:** turkartet på kommunekart.com er bare bilder (Norkart GISLINE WMS, `GetFeatureInfo` svarer
+  tomt), så stiene måtte leses ut av pikslene. Å velge turmål etter symbolene i kartet ga feil mål for
+  om lag halvparten; navnet på turmålet (lest med tesseract fra kartets tekstlag, eller fra SSR) og
+  kontroll mot kommunens lengde ga et resultat som holdt da det ble sett over mot kartet.
+- **Skriptet trenger** numpy, Pillow, scipy, scikit-image og tesseract med norsk. I skymiljøet:
+  `pip install --target /tmp/pylib scipy scikit-image`, `apt-get update && apt-get install tesseract-ocr tesseract-ocr-nor`,
+  og kjør med `PYTHONPATH=/tmp/pylib`.
+- **Ikke testet / ikke bekreftet:** ingen av turene er gått; de er sett over mot Kartverkets kart av
+  Claude. Eieren har ikke bekreftet at det virker live, og det er ikke prøvd på telefon.
+- **Gjenstår:** de 53 turene som ikke er med, se [../plans/vindafjord-kommuneturer.md](../plans/vindafjord-kommuneturer.md).
+
 ## Fra en parallell tråd 2026-12-22: fiskene har fått tegnefilmer
 
 Laget i tråden «Gjør fiskeanimasjonene til små tegnefilmer» (derfor ikke en full oppsummering, og
