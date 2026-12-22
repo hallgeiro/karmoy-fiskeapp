@@ -13,6 +13,9 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   øverst i infoboksen under «Tur hit». Lukker du toppen, kommer du tilbake til lista. Merkede ruter fra
   Kartverket regnes ikke som tur til en topp, for de har ikke noe oppgitt mål.
 
+- **2026.12.23** (v1.0.683):
+  **Litt mørkere blått vann** i flyfotokartet og i 3D (eieren: «Litt mørkere blå»).
+
 - **2026.12.22** (v1.0.681):
   **Blått vann i flyfotoet og i 3D.** Sjø og innsjøer var nesten svarte i flyfotoet. Nå får de farge:
   mørkeblått ute på vannet, lysere og grønnere inn mot land, og små bølger og vindstriper. Det

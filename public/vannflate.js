@@ -14,8 +14,8 @@ const FLIS_PX = 256;
  */
 export const MASKE_MAKS_ZOOM = 16;
 /** Fargen ute på vannet og inne ved land (RGB). */
-const DYP_FARGE = [18, 58, 94];
-const GRUNN_FARGE = [40, 104, 120];
+const DYP_FARGE = [12, 42, 74];
+const GRUNN_FARGE = [30, 86, 104];
 /** Så langt fra land (meter) er fargen blitt helt «dyp». */
 const GRUNT_BELTE_M = 45;
 /** Meter per piksel ved ekvator på zoom 0 (Web Mercator, 256 px). */
