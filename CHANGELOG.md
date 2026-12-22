@@ -4,6 +4,9 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.22** (v1.0.570):
+  Planene: nattlig kopi av databasen er ført opp som gjøremål. Ingen endring i appen.
+
 - **2026.12.22** (v1.0.567):
   Den lange kildeteksten nederst i 3D ligger ikke lenger åpen mens kartet lastes. Den dekket en stor
   del av skjermen hver gang 3D åpnet. Kildene står der fortsatt: trykk ⓘ nede til høyre i 3D, eller
