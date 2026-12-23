@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { MINSTEMÅL_CM, antallForslag, arterVedPlassen, sjøArterHtml, sjøInfoHtml, underMinstemål } from "../public/sjofiske.js";
+import { antallForslag, arterVedPlassen, minstemålHtml, sjøArterHtml, sjøInfoHtml, underMinstemål } from "../public/sjofiske.js";
 import { KOMMUNER } from "../public/kommuner.js";
 import { SJØ_ARTER } from "../public/lister.js";
 
@@ -17,9 +17,31 @@ describe("sjøfiske", () => {
 		expect(underMinstemål(" Sjøørret ", 30)).toContain("(35 cm)");
 		expect(underMinstemål("Torsk", 40)).toBe("");
 		expect(underMinstemål("Torsk", 0)).toBe("");
-		// Ingen minstemål for lyr, sei og makrell
-		expect(underMinstemål("Lyr", 10)).toBe("");
-		expect(MINSTEMÅL_CM.Lyr).toBeUndefined();
+		expect(underMinstemål("Hvitting", 31)).toContain("(32 cm)");
+		// Ikke minstemål for sei og makrell til eget bruk
+		expect(underMinstemål("Sei", 10)).toBe("");
+		expect(underMinstemål("Makrell", 10)).toBe("");
+	});
+
+	it("bruker minstemålet for lyr bare på fangster fra og med 1. januar 2027", () => {
+		expect(underMinstemål("Lyr", 44, "2026-12-31T23:59")).toBe("");
+		expect(underMinstemål("Lyr", 44, "2027-01-01T00:00")).toContain("Under minstemålet for lyr (45 cm)");
+		expect(underMinstemål("Lyr", 45, "2027-01-01T00:00")).toBe("");
+		const før = minstemålHtml(new Date(2026, 11, 31, 12));
+		expect(før).toContain("Nytt fra");
+		expect(før).toContain("Lyr 45 cm");
+		expect(før).toContain("makrell, sei og lyr til eget bruk i dag");
+		const etter = minstemålHtml(new Date(2027, 0, 1, 0, 5));
+		expect(etter).not.toContain("Nytt fra");
+		expect(etter).toContain("Torsk 40 cm, Lyr 45 cm");
+		expect(etter).toContain("makrell og sei til eget bruk.");
+	});
+
+	it("sier at kveite er fredet, uansett lengde, og viser krabbemålet for Rogaland på Karmøy", () => {
+		expect(underMinstemål("Kveite", 120)).toContain("fredet hele året");
+		expect(underMinstemål("kveite", 0)).toContain("fredet");
+		expect(minstemålHtml()).toContain("Krabbe 11 cm");
+		expect(minstemålHtml()).not.toContain("Kveite 84");
 	});
 });
 

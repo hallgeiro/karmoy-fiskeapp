@@ -336,7 +336,7 @@ historikk og kommentarer.
 |---|---|
 | `public/index.html`, `3d.html`, `godkjenn.html`, `404.html` | Tittel og beskrivelse er felles («Tur og Fisk»). I «© Kilder» merkes det som gjelder én kommune med `data-bare-kommune="<id>"`; `kommunevalg.js` skjuler resten og fyller `[data-kommune-navn]`, `[data-i-kommunen]` og `[data-kilde-fiskekort]` |
 | `public/manifest.webmanifest`, `public/icons/` | Navn, kortnavn, beskrivelse, ikoner |
-| `public/sjofiske.js` | `SJØ_ARTER` og minstemål (gjelder sør for 62° N) |
+| `public/sjofiske.js` | `SJØ_ARTER` og minstemål (gjelder sør for 62° N; krabbe 11 cm i Rogaland og 13 cm i resten av landet) |
 | `public/sesong.js` | Årstidstekstene; månedene er valgt for Karmøy (kildene sier bare «etter isløsning») |
 | `public/3d-felles.js` | Høydeforsterkningen `TERRENG_FORSTERKNING` (Karmøy er flatt) |
 | `README.md`, `DESIGN.md`, `CLAUDE.md`, `package.json`, `wrangler.jsonc` | Navn, adresse, kommandoer |

@@ -454,6 +454,12 @@ test("fangst kan logges på en sjøplass, med varsel under minstemålet", async 
 	await form.locator("input[name=art]").fill("Torsk");
 	await form.locator("input[name=lengde_cm]").fill("35");
 	await expect(form.locator(".minstemaal")).toContainText("Under minstemålet for torsk (40 cm)");
+	// Minstemålet for lyr gjelder fra dagen fisken ble tatt, 1. januar 2027 (Fiskeridirektoratet)
+	await form.locator("input[name=art]").fill("Lyr");
+	await form.locator("input[name=dato]").fill("2026-12-31T12:00");
+	await expect(form.locator(".minstemaal")).toBeHidden();
+	await form.locator("input[name=dato]").fill("2027-01-01T12:00");
+	await expect(form.locator(".minstemaal")).toContainText("Under minstemålet for lyr (45 cm)");
 	await form.locator("button[type=submit]").click();
 	await expect(page.locator("#skjema")).not.toBeVisible();
 	await expect(page.locator("#sheet-content [data-antall='fangster']")).toHaveText("(1)");
