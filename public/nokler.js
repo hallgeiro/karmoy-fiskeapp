@@ -12,12 +12,12 @@ export const ESRI_NØKKEL = "AAPTaTYhMDjSTLv3m5E5I72FbXw..VHjtf9Y7UUu1EP8DMXVqNd
 export const ESRI_FLYFOTO_URL = `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${ESRI_NØKKEL}`;
 
 /**
- * Esri routing (veien til vannet i kart og 3D). Egen offentlig nøkkel med bare privilegiet Routing
- * og referrer https://karmoyfiske.hallgeirolsen.com (den nye adressen https://turogfisk.no må legges til av eieren, se
- * docs/domene.md: til det er gjort, svarer Esri «Invalid Token» derfra), laget av eieren 2026-12-16, slik at flyfoto-
- * nøkkelen står urørt. Utløper 15.12.2027 (samme dag som flyfoto-nøkkelen) og må fornyes, se
- * docs/sesjonsnotat.md. Gratis 20 000 ruter i måneden; pay-as-you-go er av (bekreftet av eieren
- * 2026-12-16), så tjenesten stenges når kvoten er brukt opp i stedet for å gi regning. Esri
- * tillater ikke lagring av rutene, så de lagres ikke noe sted.
+ * Esri routing (veien til vannet i kart og 3D). Egen offentlig nøkkel med bare privilegiet Routing,
+ * laget for å ligge i nettsider og låst med referrer til https://turogfisk.no og den gamle adressen
+ * https://karmoyfiske.hallgeirolsen.com (andre adresser får «Invalid Token», prøvd 2026-12-23). Eieren
+ * laget den på nytt 2026-12-23 da appen byttet adresse. Utløpsdatoen står i portalen og er ikke kjent
+ * her; nøkkelen må fornyes før den, se docs/domene.md. Gratis 20 000 ruter i måneden; pay-as-you-go er
+ * av (bekreftet av eieren 2026-12-16), så tjenesten stenges når kvoten er brukt opp i stedet for å gi
+ * regning. Esri tillater ikke lagring av rutene, så de lagres ikke noe sted.
  */
-export const ESRI_RUTE_NØKKEL = "AAPTaZZSwFM2sIBIqWBxsoWYbuQ..UHL2PSOE1IyKbsRxHPckAHdwQfQLOF5_mpUWMibONnwPP9DmQa_FvlHsXZjGsw36bM0tmTGInqC5J3khpEik2BhZSny4yIAUKKajqfhlyDOAkAHZlWIFZWdHs3M-0BHf7yK2Ye8i8w-KT8e9hRicz7VfkVEgmRPIh1QaLMgyduBiA5sIrWinapmwcLD_nmdc_Ewpd5SU2Nm1hiYO1kAFiBK03Z8sKcIY5x7olF6JCM1cEViRYYY.AT1_20kETzSO";
+export const ESRI_RUTE_NØKKEL = "AAPTa63oab1EukYIV6n6Ed4lpng..vjLOGYfeF6mIghp_phZWUIRGcIEsBwarQ1viN5Cg4WJUQ-iBM1sU9uaaW5Ur1GgQKNRXu_oASCV9POiP2vJaux92ckRPlCbsPStmK98PNz7uViCeBLGhWZnYBjuPdm0H6ba_n6XDc_c8p9xbtIkaYlDwJK8vC7-1qCch6BPPAEXJmTMbQuQwusLiMKKj6HjAOJZXODITIwbQ1xaNDLHEq1X3ZUEEq-0Ng2QRs9HeITcE0ZO1_Jc.AT1_20kETzSO";
