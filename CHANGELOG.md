@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.23** (v1.0.711):
+- **2026.12.23** (v1.0.715):
   **«Følg meg på turen».** Åpne en tur og trykk på knappen: prikken din flytter seg i kartet mens du går,
   og appen sier fra med melding, pip og vibrering (ikke vibrering på iPhone) når du har vært på turen og
   så kommer bort fra den. Da viser en stiplet linje hvor turen er. Det virker bare med appen åpen og

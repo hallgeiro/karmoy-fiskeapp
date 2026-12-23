@@ -105,7 +105,7 @@ er fortsatt bare Workeren (`worker/`), D1, R2 og mellomlagringen av kartbilder.
 
 ## Trygghet på tur og bedre oversikt (eieren 2026-12-23: «Gjør det i den rekkefølgen du anbefaler, ta resten også»)
 
-Gjort: «Følg meg på turen» og «SOS» (v1.0.711). Ikke prøvd på telefon ute på tur. Resten, i rekkefølge:
+Gjort: «Følg meg på turen» og «SOS» (v1.0.715). Ikke prøvd på telefon ute på tur. Resten, i rekkefølge:
 
 - [ ] **Kart uten nett for hele kommunen.** Kartverkets vilkår sjekkes først. [Bakgrunn](uten-nett.md).
 - [ ] **Vær de neste timene og farevarsler** på turer og sjøplasser (MET MetAlerts).
