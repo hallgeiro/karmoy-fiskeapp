@@ -28,7 +28,7 @@ hva som ble gjort, testet og lært i hver økt.
 
 Eieren ba om alt det Claude mente manglet i appen. Slått sammen: «Følg meg på turen» og «SOS» (PR 205, v1.0.715),
 «Nærmest meg», «Del» og lakseelvene (PR 206, v1.0.718). Vær de neste timene og farevarsler fra Meteorologisk
-institutt (v1.0.726) er i en egen pull request. Kart uten nett for hele kommunen venter på Kartverket.
+institutt (v1.0.726) er slått sammen (PR 207), og et ekte farevarsel kom gjennom på turogfisk.no. Kart uten nett for hele kommunen venter på Kartverket.
 Ikke prøvd på telefon, og ikke bekreftet av eieren.
 
 - **Lakseelvene leses på nytt hver vår** (`LAKSEFORSKRIFT` i `public/lakseelver.js`). For Etneelva er forskriften
@@ -36,6 +36,9 @@ Ikke prøvd på telefon, og ikke bekreftet av eieren.
 - **Meteorologisk institutt krever `User-Agent`** som sier hvem tjenesten er. Den settes i `worker/vaer.js`.
 - `wrangler dev` i skyøkta når ikke api.met.no selv om verten er tillatt. `svarVær` ble derfor kjørt rett i Node
   (`NODE_USE_ENV_PROXY=1`) mot et ekte kulingvarsel.
+- **Minstemål** ble lest på nytt hos Fiskeridirektoratet: lyr 45 cm fra 1. januar 2027 (bytter av seg selv), kveite
+  fredet, krabbe 13 cm i Vestland. Alt ligger i `MINSTEMÅL` i `public/sjofiske.js`.
+
 ## Fra en parallell tråd 2026-12-23 (hopp til topper i 3D, v1.0.721)
 
 Et trykk på en topp i 3D (prikk eller navnelapp) viste bare navnet. Nå går `velgTopp` i `3d.js` dit, som

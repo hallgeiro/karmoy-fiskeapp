@@ -111,6 +111,8 @@ telefon ute på tur. Resten, i rekkefølge:
 - [ ] **Kart uten nett for hele kommunen.** Venter på Kartverket: vilkårene krever særskilt løyve for å
   kopiere de detaljerte kartene. Utkast til e-post til post@kartverket.no er skrevet; eieren sender.
   [Bakgrunn](uten-nett.md).
+- [ ] **Minstemål for lyr:** sjekk i januar 2027 at 45 cm står i høstingsforskriften § 47 på Lovdata, uten unntak
+  for fritidsfiske (§ 48). Kilden nå er nyheten hos Fiskeridirektoratet 22.12.2026.
 - [ ] **Lakseelvene hver vår (neste: april 2027):** les forskriften på nytt og rett `LAKSEELVER` i
   kommunefilene og årstallet i `public/lakseelver.js` ([framgangsmåte](../docs/ny-kommune.md)).
 

@@ -12,7 +12,7 @@
 import { artSvg } from "./arter.js";
 import { MELDT_KILDE, meldteArter, meldtMerke, sammeArt } from "./deling.js";
 import { esc, visDato } from "./felles.js";
-import { DATA_MAPPE, KILDER, KOMMUNE_ID, SJØFISKE, TEKST } from "./kommune.js";
+import { DATA_MAPPE, KILDER, KOMMUNE_ID, KOMMUNENR, SJØFISKE, TEKST } from "./kommune.js";
 import { hentPlasstips, tipsMerkeHtml } from "./plasstips.js";
 
 // ---------- Kilder ----------
@@ -20,30 +20,45 @@ export const SJØ_KILDER = {
 	fiskekart: KILDER.fiskekart,
 	kommunen: KILDER.fritidsfiske,
 	minstemål: "https://www.fiskeridir.no/fritidsfiske/minstemaal",
+	fredet: "https://www.fiskeridir.no/fritidsfiske/freda-og-delvis-freda-artar",
 	fritidsfiske: "https://www.fiskeridir.no/fritidsfiske",
 };
 const DATA_URL = `${DATA_MAPPE}/sjofiske.json`;
 
+/** Rogaland har minstemål 11 cm på krabbe, og fylkene nordover (Etne og Sveio i Vestland) 13 cm. */
+const I_ROGALAND = KOMMUNENR.startsWith("11");
+
 /**
- * Minstemål for vanlige arter langs Karmøy (sør for 62° N, til og med Rogaland), fra
- * Fiskeridirektoratet, lest 2026-12-18. Ingen minstemål på makrell, sei og lyr for fritidsfiskere.
+ * Minstemål i cm for vanlige arter sør for 62° N, fra Fiskeridirektoratet og høstingsforskriften § 47
+ * (lest 2026-12-23). `fra` er datoen minstemålet begynner å gjelde. Krabbe måles over skallet og kan ikke
+ * logges som fisk (`skall`). Sei og makrell til eget bruk har ikke minstemål (§ 48).
  */
 const MINSTEMÅL = [
-	["Torsk", "40 cm"],
-	["Hyse", "32 cm"],
-	["Sjøørret", "35 cm"],
-	["Rødspette", "29 cm"],
-	["Kveite", "84 cm"],
-	["Krabbe", "11 cm"],
+	{ art: "Torsk", cm: 40 },
+	{ art: "Lyr", cm: 45, fra: "2027-01-01" },
+	{ art: "Hyse", cm: 32 },
+	{ art: "Hvitting", cm: 32 },
+	{ art: "Sjøørret", cm: 35 },
+	{ art: "Rødspette", cm: 29 },
+	{ art: "Krabbe", cm: I_ROGALAND ? 11 : 13, skall: true },
 ];
-/** Minstemål i cm for fisk du kan logge (krabbe måles på skallet og er ikke med). */
-export const MINSTEMÅL_CM = { Torsk: 40, Hyse: 32, Sjøørret: 35, Rødspette: 29, Kveite: 84 };
+/** Kveite er fredet hele året sør for 62° N (høstingsforskriften § 39), så minstemålet på 84 cm er ikke tatt med. */
+const FREDET_KVEITE = "Kveite er fredet hele året sør for 62° N. Er den levedyktig, skal den slippes ut igjen.";
 
-/** Tekst når en fisk fra sjøen er under minstemålet, ellers tom. */
-export function underMinstemål(art, lengdeCm) {
-	const mål = MINSTEMÅL_CM[art?.trim()];
-	if (!mål || !(lengdeCm > 0) || lengdeCm >= mål) return "";
-	return `Under minstemålet for ${art.trim().toLowerCase()} (${mål} cm) – fisken skal settes ut igjen.`;
+/** Lokal dato som «ÅÅÅÅ-MM-DD», så den kan sammenlignes med `fra`. */
+const datoTekst = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const gjelder = (m, dato) => !m.fra || dato >= m.fra;
+
+/**
+ * Tekst når en fisk fra sjøen er fredet eller under minstemålet, ellers tom. `dato` er dagen fisken ble
+ * tatt («ÅÅÅÅ-MM-DD», gjerne med klokkeslett bak), for et nytt minstemål gjelder ikke eldre fangster.
+ */
+export function underMinstemål(art, lengdeCm, dato = datoTekst(new Date())) {
+	const navn = art?.trim().toLowerCase();
+	if (navn === "kveite") return FREDET_KVEITE;
+	const mål = MINSTEMÅL.find((m) => !m.skall && m.art.toLowerCase() === navn);
+	if (!mål || !gjelder(mål, dato) || !(lengdeCm > 0) || lengdeCm >= mål.cm) return "";
+	return `Under minstemålet for ${navn} (${mål.cm} cm) – fisken skal settes ut igjen.`;
 }
 
 // ---------- Data ----------
@@ -81,10 +96,17 @@ export function sjøReglerHtml() {
  * Minstemålene i sjøen med lenker til Fiskeridirektoratet. Gjelder hele landet sør for 62° N, så de
  * vises også i kommunene uten sjøfiskeplasser i kartet (ved friluftsområdene i «Regler & kort»).
  */
-export function minstemålHtml() {
-	return `<p><strong>Minstemål</strong> (Fiskeridirektoratet, sør for 62° N): ${MINSTEMÅL.map(([art, mål]) => `${art} ${mål}`).join(", ")}.
-		Ikke minstemål på makrell, sei og lyr.
+export function minstemålHtml(nå = new Date()) {
+	const dato = datoTekst(nå);
+	const liste = (mål) => mål.map((m) => `${m.art} ${m.cm} cm`).join(", ");
+	const kommer = MINSTEMÅL.filter((m) => !gjelder(m, dato));
+	const nye = kommer.map((m) => `<strong>Nytt fra ${visDato(m.fra)}:</strong> ${m.art} ${m.cm} cm. `).join("");
+	const uten = new Intl.ListFormat("nb").format(["makrell", "sei", ...kommer.map((m) => m.art.toLowerCase())]);
+	return `<p><strong>Minstemål</strong> (Fiskeridirektoratet, sør for 62° N): ${liste(MINSTEMÅL.filter((m) => gjelder(m, dato)))}.
+		${nye}Ikke minstemål på ${uten} til eget bruk${kommer.length ? " i dag" : ""}.
+		<strong>Kveite er fredet</strong> hele året.
 		<a href="${SJØ_KILDER.minstemål}" target="_blank" rel="noopener">Alle minstemål</a> ·
+		<a href="${SJØ_KILDER.fredet}" target="_blank" rel="noopener">Fredede arter</a> ·
 		<a href="${SJØ_KILDER.fritidsfiske}" target="_blank" rel="noopener">Regler for fritidsfiske</a></p>`;
 }
 
