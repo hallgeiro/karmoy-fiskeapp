@@ -19,10 +19,12 @@ Sist gått gjennom: 2026-12-23 (v1.0.695).
 
 ## Neste oppgave
 
+- [ ] **Før 15.03.2027, eieren: forny Esri-rutenøkkelen.** Da utløper den, og «Vis veien hit» og «Fly veien»
+      slutter å virke. Oppskrift: [docs/domene.md](../docs/domene.md), steg 4. Velg gjerne en lengre utløpstid.
 - [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** `turogfisk.no` er lagt inn i `wrangler.jsonc`
       (v1.0.595) og er hovedadressen i koden (v1.0.613; eieren 2026-12-22: «Turogfisk.no virker»).
       Den gamle adressen sender rett videre til `turogfisk.no` (v1.0.616). Gjenstår hos eieren:
-      videresending fra `.com`, og å si når den nye Esri-rutenøkkelen utløper. Koden er klar (`APP_ADRESSE` i
+      videresending fra `.com`. Koden er klar (`APP_ADRESSE` i
       `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
       [docs/domene.md](../docs/domene.md).
 - [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`
@@ -141,7 +143,7 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
       Cloudflare hvis det ikke brukes (ikke kode).
 - [ ] **Grunneierlag for Avaldsnes og kontaktinfo til grunneierlagene:** kildene oppgir det ikke.
       Legges i `public/kommuner/karmoy.js` hvis eieren skaffer det.
-- [ ] **Esri-nøklene utløper 15.12.2027** (flyfoto og ruter) og må fornyes før det. Se `public/nokler.js`.
+- [ ] **Esri-nøkkelen for flyfoto utløper 15.12.2027** og må fornyes før det. Se `public/nokler.js`.
 - [ ] **Laugarvatnet på Utsira** er drikkevann ifølge kommunens naturmangfoldplan, men ingen kilde
       sier at fiske er forbudt. Det er oransje («usikkert») i kartet. Et spørsmål til Utsira kommune
       avklarer om det skal bli rødt.

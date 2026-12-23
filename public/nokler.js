@@ -15,8 +15,8 @@ export const ESRI_FLYFOTO_URL = `https://ibasemaps-api.arcgis.com/arcgis/rest/se
  * Esri routing (veien til vannet i kart og 3D). Egen offentlig nøkkel med bare privilegiet Routing,
  * laget for å ligge i nettsider og låst med referrer til https://turogfisk.no og den gamle adressen
  * https://karmoyfiske.hallgeirolsen.com (andre adresser får «Invalid Token», prøvd 2026-12-23). Eieren
- * laget den på nytt 2026-12-23 da appen byttet adresse. Utløpsdatoen står i portalen og er ikke kjent
- * her; nøkkelen må fornyes før den, se docs/domene.md. Gratis 20 000 ruter i måneden; pay-as-you-go er
+ * laget den på nytt 2026-12-23 da appen byttet adresse. Den utløper 15.03.2027
+ * (eieren 2026-12-23) og må fornyes før det, se docs/domene.md. Gratis 20 000 ruter i måneden; pay-as-you-go er
  * av (bekreftet av eieren 2026-12-16), så tjenesten stenges når kvoten er brukt opp i stedet for å gi
  * regning. Esri tillater ikke lagring av rutene, så de lagres ikke noe sted.
  */

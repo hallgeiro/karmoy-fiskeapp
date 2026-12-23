@@ -76,7 +76,7 @@ Cloudflare (oransje sky); Cloudflare foreslår den i veiviseren.
 
 **Gjort 2026-12-23** (v1.0.709): eieren laget en ny rutenøkkel, og den står i `public/nokler.js`
 (`ESRI_RUTE_NØKKEL`). Prøvd mot Esri: den gir ruter fra `https://turogfisk.no` og den gamle adressen, og
-«Invalid Token» fra andre adresser.
+«Invalid Token» fra andre adresser. **Den utløper 15.03.2027** (flyfotonøkkelen 15.12.2027).
 
 Skal nøkkelen fornyes eller adressen byttes igjen: åpne den i ArcGIS Location Platform, sett referrer under
 Settings, lag en ny under Application → API keys → «Generate API key», og sett den inn i `public/nokler.js`.
