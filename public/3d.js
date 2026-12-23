@@ -60,7 +60,7 @@ function lagMarkørElement(v) {
  */
 function visNaboer(v) {
 	if (!v) return skjulNavn();
-	visNavnRundt({ punkter: [[v.lng, v.lat]], slag: v.sjø ? "sjø" : "vann", uten: v.id });
+	visNavnRundt({ punkter: [[v.lng, v.lat]], slag: v.sjø ? "sjø" : "vann", uten: [v.id] });
 }
 
 // ---------- Dine fangster ----------
@@ -125,6 +125,8 @@ function visValgt(v) {
 	tilstand.markør?.remove();
 	tilstand.markør = null;
 	if (tilstand.kart.getLayer("vann-ring")) tilstand.kart.setFilter("vann-ring", ["!=", ["get", "id"], v?.id ?? ""]);
+	// Toppen som var åpen (visTopper3d), har ikke merket sitt lenger og får prikken igjen
+	if (tilstand.kart.getLayer("topp")) tilstand.kart.setFilter("topp", null);
 	visNaboer(v);
 	visFangster(v);
 	if (!v) return;

@@ -192,6 +192,17 @@ test("3D viser en topp fra kartet med navn og høyde", async ({ page }) => {
 	await expect(page.locator(".nabo3d", { hasText: "Dyrafjellet" })).toHaveCount(0);
 });
 
+test("3D viser bare ett merke for toppen som er åpen, også når den har to navn", async ({ page }) => {
+	// Rossafjellet og Nora Rossafjellet ligger 12 meter fra hverandre i dataene
+	await page.goto("/3d.html?topp=t731586");
+	await expect(page.locator(".toppmerke3d")).toContainText("Rossafjellet", { timeout: 60000 });
+	await expect(page.locator(".nabo3d", { hasText: "Søra Rossafjellet" })).toBeAttached({ timeout: 30000 });
+	await expect(page.locator(".nabo3d", { hasText: "Nora Rossafjellet" })).toHaveCount(0);
+	// Prikkene under merket er borte, naboens er der fortsatt
+	const skjulte = await page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.getFilter("topp")[1][2][1]);
+	expect(skjulte.sort()).toEqual(["t731586", "t970387"]);
+});
+
 test("3D viser en gåtur fra kartet med punktene øverst", async ({ page }) => {
 	await page.goto(`/3d.html?gatur=${BUADAL}~5.30000,59.28000`);
 	await expect(page.locator("#vann-navn")).toHaveText("Gåtur", { timeout: 60000 });

@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.701):
+  **Bare én markør på toppen i 3D** (eieren 2026-12-23: «når vi velger å fly rundt på en topp får den to
+  markører»). Når du åpner en topp i 3D eller flyr rundt den, står bare merket med navn og høyde. Før sto
+  den vanlige brune prikken like under. Noen topper har to navn hos Kartverket, få meter fra hverandre
+  (f.eks. Rossafjellet og Nora Rossafjellet); da vises bare den du åpnet. Toppene rundt er som før, og
+  vann og turer hadde ikke feilen.
+
 - **2026.12.23** (v1.0.694):
   **Navn i 3D også rundt turer og topper, og langs flyturen** (eieren 2026-12-23: «turer og topper bør
   også vise navn slik som når vann er valgt … når ruter flys bør navn på ting vises langs flyturen»).

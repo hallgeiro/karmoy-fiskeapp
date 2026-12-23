@@ -19,8 +19,11 @@ const TUR_NAVN_RADIUS_M = 800;
  */
 const FLY_NAVN_RADIUS_M = 1200;
 const FLY_NAVN_MAKS = 6;
-/** Et sted så nær et av turens egne punkter får ikke en lapp til (punktet er ofte selve vannet). */
-const SAMME_STED_M = 60;
+/**
+ * Et sted så nær et av turens egne punkter får ikke en lapp til (punktet er ofte selve vannet), og en
+ * topp så nær toppen som vises, regnes som samme sted (Kartverket har noen topper med to navn).
+ */
+export const SAMME_STED_M = 60;
 
 // ---------- Tilstand ----------
 
@@ -126,15 +129,15 @@ function kandidater(slag) {
 	return [...tilstand.alleVann, ...tilstand.sjøPlasser, ...topper];
 }
 
-function tegn({ punkter, slag = "alt", uten = null, radiusM = NABO_RADIUS_M, maks = NABO_MAKS, faste = [] }) {
-	const ledige = kandidater(slag).filter((s) => s.id !== uten && !faste.some((f) => avstandM(f, s) <= SAMME_STED_M));
+function tegn({ punkter, slag = "alt", uten = [], radiusM = NABO_RADIUS_M, maks = NABO_MAKS, faste = [] }) {
+	const ledige = kandidater(slag).filter((s) => !uten.includes(s.id) && !faste.some((f) => avstandM(f, s) <= SAMME_STED_M));
 	visLapper([...faste.map((f, id) => ({ ...f, id, punkt: true })), ...stederNær(ledige, punkter, { radiusM, maks })]);
 }
 
 /**
  * Viser navnene på det som ligger nærmest `punkter` ([lng, lat], ett punkt eller en hel tur).
- * `slag` er «vann», «sjø» eller «alt» (vann, sjøplasser og topper), `uten` er id-en til det som
- * allerede har navnet sitt i kartet, og `faste` er turens egne punkter ({ navn, lng, lat }), som
+ * `slag` er «vann», «sjø» eller «alt» (vann, sjøplasser og topper), `uten` er id-ene til det som
+ * allerede har merket sitt i kartet, og `faste` er turens egne punkter ({ navn, lng, lat }), som
  * alltid vises. Toppene lastes ved første bruk og kommer da litt etter.
  */
 export function visNavnRundt(valg) {
@@ -164,7 +167,7 @@ export function visNavnLangsTur(linje, punkter = []) {
 export function visNavnVedKamera(punkt, nivåer = 0) {
 	runde++;
 	lastNavnTopper();
-	tegn({ punkter: [punkt], uten: tilstand.valgt?.id ?? null, radiusM: FLY_NAVN_RADIUS_M / 2 ** nivåer, maks: FLY_NAVN_MAKS, faste: hvile?.faste ?? [] });
+	tegn({ punkter: [punkt], uten: hvile?.uten ?? [], radiusM: FLY_NAVN_RADIUS_M / 2 ** nivåer, maks: FLY_NAVN_MAKS, faste: hvile?.faste ?? [] });
 }
 
 /** Etter en flytur: navnene som sto før den begynte (rundt vannet eller langs turen). */
