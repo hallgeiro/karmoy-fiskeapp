@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { KOMMUNER } from "../public/kommuner.js";
 import { arterIFelt, forenkle, iRing, overlapper, tilRinger } from "../scripts/hent-skalldyr.mjs";
 
-const { artTekst, feltHtml, feltIKommunen, fredetHtml, krabbeMinstemål, sesongTekst, skalldyrReglerHtml } = await import("../public/skalldyr.js");
+const { KARMSUNDET_GRENSER, artTekst, feltHtml, feltIKommunen, fredetHtml, krabbeMinstemål, sesongTekst, skalldyrReglerHtml } = await import("../public/skalldyr.js");
 const data = JSON.parse(readFileSync(new URL("../public/data/skalldyr.json", import.meta.url), "utf8"));
 
 describe("hent-skalldyr", () => {
@@ -63,6 +63,16 @@ describe("skalldyr.json", async () => {
 			expect(krabbeMinstemål(f.kommuner), f.navn).toBeTruthy();
 		}
 		expect(feltIKommunen(data, "1151")).toBe(1);
+	});
+	it("holder lokale tips sør for Mattilsynets grense i Karmsundet, unna hummerfredningen, og merker dem", () => {
+		const lokale = data.felt.filter((f) => f.lokalt);
+		const [[latV, lngV], [latØ, lngØ]] = KARMSUNDET_GRENSER[1].linje;
+		expect(lokale.map((f) => f.id)).toEqual(["tips-karmsundet-sor"]);
+		for (const [lat, lng] of lokale[0].områder[0][0]) expect(lat).toBeLessThan(latV + ((lng - lngV) / (lngØ - lngV)) * (latØ - latV));
+		expect(lokale[0].fredet).toBeUndefined();
+		expect(feltHtml(lokale[0])).toContain("Lokalt tips");
+		expect(feltHtml(lokale[0])).toContain("Ikke spis krabbe eller skjell fra Karmsundet");
+		expect(feltIKommunen(data, "1149")).toBe(0);
 	});
 	it("har fredningsområdene i kommunene, og hvert felt som overlapper et av dem, sier det", () => {
 		const navn = data.fredet.map((o) => o.navn);

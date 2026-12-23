@@ -8,7 +8,7 @@
  * Feltene er «Fiskeplasser - passive redskap» der krabbe eller hummer er blant artene. De er tegnet grovt
  * etter intervju med fiskere. Hvilke kommuner et felt ligger i (og dermed minstemålet for krabbe), slås opp
  * hos Kartverket for punkter langs kanten. Fredningsområdene er grensene i forskriften og forenkles derfor
- * nesten ikke. Kjør skriptet på nytt før hver hummersesong (1. oktober): det kommer stadig nye områder.
+ * nesten ikke. Lokale tips (SKALLDYR_TIPS i scripts/kommuner/<id>.mjs) legges til feltene med `lokalt: true`. Kjør skriptet på nytt før hver hummersesong (1. oktober): det kommer stadig nye områder.
  */
 
 import fs from "node:fs/promises";
@@ -102,6 +102,11 @@ export function arterIFelt(egenskaper) {
 	return funnet;
 }
 
+/** Et lokalt tips på samme form som feltene fra Fiskeridirektoratet. */
+export function lokaltFelt(tips, kommunenr) {
+	return { id: tips.id, navn: tips.navn, lokalt: true, tekst: tips.tekst, arter: tips.arter.map((art) => ({ art, fra: null, til: null })), kommuner: [kommunenr], opphav: null, registrert: tips.dato, oppdatert: null, områder: [[tips.omriss]] };
+}
+
 // ---------- Henting ----------
 
 async function hentJson(url) {
@@ -138,9 +143,13 @@ const navn = (tekst) => NAVN[tekst.trim()] ?? tekst.trim();
 
 async function kjør() {
 	const våre = new Set();
-	for (const { id } of KOMMUNER.filter((k) => k.klar)) våre.add((await import(`../public/kommuner/${id}.js`)).KOMMUNENR);
-
 	const felt = [];
+	for (const { id } of KOMMUNER.filter((k) => k.klar)) {
+		const { KOMMUNENR } = await import(`../public/kommuner/${id}.js`);
+		våre.add(KOMMUNENR);
+		const { SKALLDYR_TIPS = [] } = await import(`./kommuner/${id}.mjs`);
+		felt.push(...SKALLDYR_TIPS.map((t) => lokaltFelt(t, KOMMUNENR)));
+	}
 	for (const { properties: e, geometry } of await hentLag(LAG.felt, "status='A' AND (alle_arter LIKE '%KRABBE%' OR alle_arter LIKE '%HUMMER%')", BOKS)) {
 		const områder = tilRinger(geometry, AVVIK_M.felt);
 		const kommuner = await kommunerFor(områder);

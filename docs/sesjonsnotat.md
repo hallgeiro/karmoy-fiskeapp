@@ -31,6 +31,10 @@ områder for krabbe og hummer i kommunene våre (Utsira, Bokn, Tysvær, Vindafjo
 for hummer; de vises med valget «Krabbe og hummer». Lærdom: vitest tåler ikke `#!` øverst i et skript med
 `import()` med variabel uten `@vite-ignore`. Testet i Chromium, ikke bekreftet av eieren på telefon.
 
+v1.0.737: lokalt tips fra eieren sør i Karmsundet. Mattilsynets side ble lest direkte: rådet gjelder fra linja
+Storøy–Tonjer fyr til linja Nordstokke–Krokaneset, om lag 2 km sør for Kopervik. Eieren mener krabben er trygg fra
+Kopervik, og at det fiskes for salg der. Rådet er beholdt fordi det er et helseråd; tipset starter sør for linja.
+
 ## Fra en parallell tråd 2026-12-23 (trygghet på tur og bedre oversikt)
 
 Eieren ba om alt det Claude mente manglet i appen. Slått sammen: «Følg meg på turen» og «SOS» (PR 205, v1.0.715),

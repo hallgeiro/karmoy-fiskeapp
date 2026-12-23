@@ -443,9 +443,15 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .skalldyr-felt { stroke: #0f766e; stroke-width: 2; stroke-opacity: 0.9; fill: #0f766e; fill-opacity: 0.2; }
 .skalldyr-fredet { stroke: #c62828; stroke-width: 2; stroke-dasharray: 6 5; stroke-opacity: 1; fill: #c62828; fill-opacity: 0.22; }
 .leaflet-tooltip.skalldyr-lapp { padding: 1px 6px; border: 0; border-radius: var(--radius-s); background: rgb(255 255 255 / 0.88); color: #0b5a54; font-size: 12px; font-weight: 700; box-shadow: none; pointer-events: none; }
+.pin-skalldyr-tips { background: color-mix(in srgb, var(--fisket) 30%, var(--surface)); border: 2px solid var(--fisket); border-radius: 4px; }
+/* Lokale tips: lilla som tipsene for sjøfiskeplasser. Oransje linjer: grensene for kostholdsrådet om Karmsundet */
+.skalldyr-felt.skalldyr-lokalt { stroke: #7c3aed; fill: #7c3aed; }
+.leaflet-tooltip.skalldyr-lapp-lokalt { color: #5b21b6; }
+.skalldyr-grense { stroke: #c2570c; stroke-width: 4; fill: none; }
+.leaflet-tooltip.skalldyr-lapp-grense { color: #8a3c05; }
 .leaflet-tooltip.skalldyr-lapp-fredet { color: #a31515; }
-/* Zoomet langt ut ligger lappene oppå hverandre */
-#map[data-merker="liten"] .skalldyr-lapp { display: none; }
+/* Zoomet langt ut ligger lappene oppå hverandre, og grenselinjene sier ikke noe uten lapp */
+#map[data-merker="liten"] :is(.skalldyr-lapp, .skalldyr-grense) { display: none; }
 .skalldyr-info p { margin: 6px 0 0; }
 .skalldyr-forbud { padding: 6px 8px; border-left: 3px solid var(--danger); background: var(--danger-bg); }
 /* Ferskvannsfiske: lyseblå og rund som et vann. Statusradene under er rykket inn med en strek til venstre */
