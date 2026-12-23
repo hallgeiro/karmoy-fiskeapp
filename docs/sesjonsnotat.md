@@ -24,7 +24,7 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
-## Fra en parallell tråd 2026-12-23 (hopp til topper i 3D, v1.0.718)
+## Fra en parallell tråd 2026-12-23 (hopp til topper i 3D, v1.0.721)
 
 Et trykk på en topp i 3D (prikk eller navnelapp) viste bare navnet. Nå går `velgTopp` i `3d.js` dit, som
 `velgVann`, og `velgTur` går tilbake til den merkede turen 3D ble åpnet for. Toppen som vises, står i

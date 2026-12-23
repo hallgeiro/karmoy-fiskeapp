@@ -133,7 +133,7 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 - [ ] **Velg innsteg selv** (del D i [rutevalg.md](rutevalg.md)): venter på at eieren sier ja.
 - [ ] **Mer lagret for bruk uten nett:** eieren valgte 2026-12-16 å la det ligge. [Plan](uten-nett.md).
 - [ ] **Prøv kveldens endringer på telefon** (v1.0.594–695): vannlista, topplista, det nye utseendet,
-      blått vann i flyfotoet og 3D, «Høyt / Nært», navnene i 3D (v1.0.694), hopp til topper i 3D (v1.0.718), tegnefilmene og tipsene om sjøfiskeplasser. Eieren
+      blått vann i flyfotoet og 3D, «Høyt / Nært», navnene i 3D (v1.0.694), hopp til topper i 3D (v1.0.721), tegnefilmene og tipsene om sjøfiskeplasser. Eieren
       skrev 2026-12-23 kl. 01:15 at utseendet «ser bra ut», men ikke at resten er prøvd på telefon.
 - [ ] **Grensene mellom Vest, Øst, Nord og Fastlandet på Karmøy** for vannene uten fiskekort er appens
       egne (`LANDSDELER` i `public/kommuner/karmoy.js`) og ikke sett over av eieren (vannlista, v1.0.677).
