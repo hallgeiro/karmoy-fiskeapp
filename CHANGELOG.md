@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.729):
+  **Bare i testene:** testen av bytte til Bokn venter lenger på at siden lastes på nytt. Den feilet når
+  testmaskinen var travel. Appen er ikke endret.
+
 - **2026.12.23** (v1.0.728):
   **Nytt minstemål for lyr: 45 cm fra 1. januar 2027.** Fiskeridirektoratet innfører det for å la flere lyr gyte
   før de blir fisket. Appen sier fra om det nå, og bytter selv på datoen. Loggen varsler når en lyr du har tatt
