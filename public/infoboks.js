@@ -10,6 +10,7 @@ import { fisketidKortHtml } from "/fisketider.js";
 import { SONEMERKING, TEKST } from "/kommune.js";
 import { BARN_INFO, KILDER, salgHtml, soneNavn } from "/regler.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
+import { STEDSVÆR_FELT } from "/stedsvaer.js";
 import { SJØ_KILDER, arterVedPlassen, sjøInfoHtml } from "/sjofiske.js";
 
 export { soneNavn };
@@ -156,6 +157,7 @@ const rettingBlokk = (id) => `<section class="rettinger" aria-label="Rettinger f
 export function sjøArkHtml(p, { veiValg, se3d, område = null }) {
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${p.lat}&lon=${p.lng}&markerLat=${p.lat}&markerLon=${p.lng}`;
 	const info = `
+		${STEDSVÆR_FELT}
 		<section class="sjo-tidevann" aria-label="Flo og fjære"><h3>Flo og fjære</h3><div data-tidevann><p class="muted">Henter fra Kartverket …</p></div></section>
 		${sjøInfoHtml(p, { etterArter: fisketidKortHtml(p) })}
 		<div class="actions">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lesPosisjon, svarVær, tidevannKilde, værKilde } from "../worker/vaer.js";
+import { lesPosisjon, stedsværKilde, svarVær, tidevannKilde, værKilde } from "../worker/vaer.js";
 import { KOMMUNER } from "../public/kommuner.js";
 
 const ADRESSE = "https://karmoyfiske.hallgeirolsen.com";
@@ -54,6 +54,26 @@ describe("svarVær", () => {
 		expect(await første.text()).toBe('{"hourly":{}}');
 		expect((await spør("/api/vaer?x=2", { cache, hent: kilde.hent })).status).toBe(200);
 		expect(kilde.kall).toEqual([værKilde()]);
+	});
+
+	it("været for ett sted lagres per avrundet posisjon, med vindkast, og avvises utenfor området", async () => {
+		const cache = lagCache();
+		const kilde = lagKilde('{"hourly":{}}', "application/json");
+		await spør("/api/vaer?lat=59.271&lon=5.281", { cache, hent: kilde.hent });
+		await spør("/api/vaer?lat=59.274&lon=5.284", { cache, hent: kilde.hent });
+		expect(kilde.kall).toEqual([stedsværKilde({ lat: "59.27", lon: "5.28" })]);
+		expect(kilde.kall[0]).toContain("wind_gusts_10m");
+		expect((await spør("/api/vaer?lat=60.39&lon=5.32", { cache, hent: kilde.hent })).status).toBe(400);
+	});
+
+	it("farevarslene hentes for den avrundede posisjonen, og appen sier hvem den er", async () => {
+		const cache = lagCache();
+		const kall = [];
+		const hent = async (url, valg) => (kall.push([url, valg.headers]), new Response('{"features":[]}', { headers: { "Content-Type": "application/json" } }));
+		await spør("/api/farevarsel?lat=59.271&lon=5.281", { cache, hent });
+		const svar = await spør("/api/farevarsel?lat=59.274&lon=5.284", { cache, hent });
+		expect(svar.headers.get("Cache-Control")).toBe("public, max-age=300");
+		expect(kall).toEqual([["https://api.met.no/weatherapi/metalerts/2.0/current.json?lat=59.27&lon=5.28", { "User-Agent": expect.stringContaining("turogfisk.no") }]]);
 	});
 
 	it("tidevann lagres per avrundet posisjon og dag", async () => {

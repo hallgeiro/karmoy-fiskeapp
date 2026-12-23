@@ -37,7 +37,7 @@ export function falskVarsel() {
 	const start = Date.UTC(nå.getUTCFullYear(), nå.getUTCMonth(), nå.getUTCDate() - 1) / 1000;
 	const time = Array.from({ length: 96 }, (_, i) => start + i * 3600);
 	const fyll = (v) => time.map(() => v);
-	return { timezone: "Europe/Oslo", hourly: { time, surface_pressure: time.map((_, i) => 1010 - i * 0.1), temperature_2m: fyll(7), wind_speed_10m: fyll(6), wind_direction_10m: fyll(225), cloud_cover: fyll(90), precipitation: fyll(1.5) } };
+	return { timezone: "Europe/Oslo", hourly: { time, surface_pressure: time.map((_, i) => 1010 - i * 0.1), temperature_2m: fyll(7), wind_speed_10m: fyll(6), wind_gusts_10m: fyll(16), wind_direction_10m: fyll(225), cloud_cover: fyll(90), precipitation: fyll(1.5) } };
 }
 
 /** Tidevann på Kartverkets form: flo og fjære hver sjette time fra nå, rundt 30 cm forskjell. */
@@ -55,7 +55,7 @@ function falskTidevann() {
 const FLIS_PNG = { topo: PNG.kart, terreng: PNG.høyde, nattlys: PNG.nasa, turstier: PNG.nasa };
 
 /** Vær og tidevann via Workeren (worker/vaer.js); testserveren har ikke Workeren. */
-const EGNE_VÆRSTIER = ["/api/vaer", "/api/tidevann"];
+const EGNE_VÆRSTIER = ["/api/vaer", "/api/tidevann", "/api/farevarsel"];
 
 /** Svar på alt som ikke er appen selv. Med COEP må svarene tillate bruk fra en annen opprinnelse. */
 export async function falskeTjenester(side) {
@@ -68,6 +68,7 @@ export async function falskeTjenester(side) {
 			if (pathname.startsWith("/fliser/")) return png(FLIS_PNG[pathname.split("/")[2]] ?? PNG.kart);
 			if (hostname.endsWith("arcgis.com") || hostname.endsWith("arcgisonline.com")) return png(PNG.flyfoto);
 			if (pathname === "/api/vaer") return rute.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(falskVarsel()) });
+			if (pathname === "/api/farevarsel") return rute.fulfill({ status: 200, contentType: "application/json", body: '{"type":"FeatureCollection","features":[]}' });
 			if (pathname === "/api/tidevann") return rute.fulfill({ status: 200, contentType: "text/xml", body: falskTidevann() });
 			if (hostname === "vannstand.kartverket.no") return rute.fulfill({ status: 200, contentType: "text/xml", headers: hoder, body: falskTidevann() });
 			if (hostname === "api.open-meteo.com") return rute.fulfill({ status: 200, contentType: "application/json", headers: hoder, body: JSON.stringify(falskVarsel()) });

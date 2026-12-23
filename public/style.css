@@ -1187,6 +1187,25 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 /* Fangst på sjøplass under minstemålet (Fiskeridirektoratet) */
 .minstemaal { margin: 0 0 10px; padding: 8px 12px; border-radius: var(--radius-m); background: var(--warn-bg); color: var(--warn-text); font-size: var(--tekst-s); font-weight: 600; }
 
+/* Været de neste timene på turer og sjøplasser (Open-Meteo) */
+.stedsvaer { margin: 14px 0; }
+.stedsvaer h3 { margin: 6px 0; font-size: var(--tekst-m); }
+.stedsvaer-timer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; list-style: none; margin: 0 0 6px; padding: 0; }
+.stedsvaer-timer li { display: grid; gap: 2px; align-content: start; justify-items: center; padding: 8px 2px; border: 1px solid var(--border); border-radius: var(--radius-m); font-size: var(--tekst-s); text-align: center; }
+.stedsvaer-temp { font-size: var(--tekst-l); font-weight: 700; }
+.stedsvaer-timer small { display: block; color: var(--muted); }
+.stedsvaer-timer .sterk { padding: 1px 6px; border-radius: var(--radius-rund); background: var(--warn-bg); color: var(--warn-text); font-weight: 700; }
+.stedsvaer a, .farevarsel a { color: var(--accent); }
+.stedsvaer .muted { margin: 0 0 4px; font-size: var(--tekst-xs); }
+
+/* Farevarsler fra Meteorologisk institutt: farget kant for nivået, som også står med ord */
+.farevarsel { margin: 8px 0; border: 1px solid var(--border); border-left: 8px solid #f2c200; border-radius: var(--radius-m); background: var(--warn-bg); color: var(--text); font-size: var(--tekst-s); }
+.farevarsel-oransje { border-left-color: #f07800; }
+.farevarsel-roedt { border-left-color: #c62828; }
+.farevarsel summary { min-height: var(--trykk-min); padding: 8px 12px; cursor: pointer; }
+.farevarsel summary small { display: block; }
+.farevarsel p { margin: 0; padding: 0 12px 8px; }
+
 /* Flo og fjære for sjøplassene (Kartverket) */
 .sjo-tidevann h3 { margin: 6px 0 4px; font-size: var(--tekst-m); }
 .tidevann { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 2px; font-size: var(--tekst-s); }
