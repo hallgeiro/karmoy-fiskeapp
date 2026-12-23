@@ -104,6 +104,40 @@ test("fartsvalget slår inn med en gang mens «Fly rundt» går", async ({ page 
 	expect(await page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.isMoving())).toBe(false);
 });
 
+test("«Høyt / Nært» flytter kameraet mens «Fly rundt» går", async ({ page }) => {
+	// Kameraets zoom i «Fly rundt»: 14,6 som når vannet åpnes, og ett nivå nærmere på «Nært»
+	const HØYT = 14.6;
+	const NÆRT = 15.6;
+	// Lite vindu: størrelsen betyr ikke noe her, og 3D uten skjermkort er tregt i et stort
+	await page.setViewportSize({ width: 390, height: 500 });
+	await åpne3d(page);
+	await loggRotasjon(page);
+	await page.click("#fly-rundt");
+	const avstand = page.locator(".flyr-rad [data-avstand-syklus]");
+	await expect(avstand).toHaveText("Høyt");
+	// Kameraet går rundt før første trykk
+	await expect.poll(() => sisteRotasjon(page), { timeout: 30000 }).not.toBeNull();
+	await avstand.click();
+	await expect(avstand).toHaveText("Nært");
+	await expect.poll(() => zoom3d(page), { timeout: 30000 }).toBeCloseTo(NÆRT, 1);
+	// Kameraet går videre rundt etter byttet
+	await expect(page.locator("#fly-rundt")).toHaveAttribute("aria-pressed", "true");
+	await avstand.click();
+	await expect(avstand).toHaveText("Høyt");
+	await expect.poll(() => zoom3d(page), { timeout: 30000 }).toBeCloseTo(HØYT, 1);
+	// Et trykk før kameraet er på plass gjelder også, og «Nært» huskes til neste runde
+	await page.click("#stopp-flyging");
+	await page.click("#fly-rundt");
+	await avstand.click();
+	await expect(avstand).toHaveText("Nært");
+	await expect.poll(() => zoom3d(page), { timeout: 30000 }).toBeCloseTo(NÆRT, 1);
+	await page.reload();
+	await expect(page.locator("#vann-status")).toContainText("Godkjent fiskevann", { timeout: 60000 });
+	await page.click("#fly-rundt");
+	await expect(avstand).toHaveText("Nært");
+	await expect.poll(() => zoom3d(page), { timeout: 30000 }).toBeCloseTo(NÆRT, 1);
+});
+
 test("3D åpner en sjøfiskeplass med nabolapper for andre sjøplasser", async ({ page }) => {
 	await page.goto("/3d.html?vann=sjo-27");
 	await expect(page.locator("#vann-status")).toContainText("Sjøfiskeplass nr. 27", { timeout: 60000 });
