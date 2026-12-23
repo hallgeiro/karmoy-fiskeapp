@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs, mykKurs, banePunkt, kursVed, friVinkel, stederNær } from "../public/rute.js";
+import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, områdeMedRute, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs, mykKurs, banePunkt, kursVed, friVinkel, stederNær } from "../public/rute.js";
 
 // Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
 const SVAR = {
@@ -24,6 +24,22 @@ describe("rute", () => {
 	it("kjenner igjen punkter innenfor og utenfor området", () => {
 		expect(innenforOmrådet(BUADAL)).toBe(true);
 		expect(innenforOmrådet({ lng: 10.75, lat: 59.91 })).toBe(false); // Oslo
+	});
+
+	it("godtar startsted i en annen kommune enn den valgte (eieren 2026-12-23)", () => {
+		expect(innenforOmrådet({ lng: 5.934, lat: 59.664 })).toBe(true); // Etne
+		expect(innenforOmrådet({ lng: 6.5, lat: 59.85 })).toBe(true); // Åkrafjorden
+		expect(innenforOmrådet({ lng: 4.89, lat: 59.31 })).toBe(true); // Utsira
+	});
+
+	it("utvider kartets yttergrense så hele veien får plass", () => {
+		const område = [[4.8, 58.9], [5.9, 59.7]];
+		expect(områdeMedRute(område, [])).toEqual(område);
+		expect(områdeMedRute(område, [[5.35, 59.3]])).toEqual(område);
+		const [[v, s], [ø, n]] = områdeMedRute(område, [[5.35, 59.3], [6.5, 59.85]]);
+		expect([v, s]).toEqual(område[0]);
+		expect(ø).toBeGreaterThan(6.5);
+		expect(n).toBeGreaterThan(59.85);
 	});
 
 	it("leser veien og legger til det siste stykket i terrenget", () => {

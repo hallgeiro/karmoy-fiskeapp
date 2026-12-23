@@ -54,6 +54,37 @@ test("velgeren viser de åtte kommunene, og de som ikke er klare, kan ikke velge
 	await expect(page.locator("#skjema")).not.toHaveAttribute("open", "");
 });
 
+test("veien fra et sted valgt i Etne virker etter bytte til Bokn", async ({ page }) => {
+	test.setTimeout(120000); // 3D lastes også, og det er tregt uten skjermkort
+	const ETNE = { lng: 5.934, lat: 59.664 };
+	const TORLAND_VEI = [5.445, 59.215];
+	await page.addInitScript((s) => {
+		localStorage.setItem("kommune", "bokn");
+		localStorage.setItem("rute-startsted", JSON.stringify(s));
+	}, ETNE);
+	const rute = { attributes: { Total_Kilometers: 77.7, Total_TravelTime: 70 }, geometry: { paths: [[[ETNE.lng, ETNE.lat], TORLAND_VEI]] } };
+	await page.context().route(
+		(url) => url.hostname === "route-api.arcgis.com",
+		(r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ routes: { features: [rute] } }) }),
+	);
+	await page.goto(`/#vann-${TORLAND}`);
+	await page.click("[data-vei-fra='sist']");
+	await expect(page.locator("#rute-boks")).toContainText("77,7 km");
+	// Startstedet ligger utenfor Bokns kartområde, men skal synes i kartet så lenge veien vises
+	const start = page.locator('#map path[fill="#ff2bd6"]');
+	await expect(start).toBeInViewport();
+	await page.waitForTimeout(1000); // kartet skal ikke gli tilbake til Bokn
+	await expect(start).toBeInViewport();
+	await page.locator("[data-rute-skjul]").click();
+	await expect(page.locator("#rute-boks")).toBeHidden();
+	await expect(start).toHaveCount(0);
+	// 3D godtar det samme startstedet
+	await page.goto(`/3d.html?vann=${TORLAND}&fra=${ETNE.lng}%2C${ETNE.lat}&rute=0`);
+	await expect(page.locator("#rute3d")).toContainText("77,7 km", { timeout: 60000 });
+	const grenser = await page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.getMaxBounds().toArray());
+	expect(grenser[1][0]).toBeGreaterThan(ETNE.lng);
+});
+
 test("bytte til Bokn viser Bokns vann med fiskekort, forbud og fritt fiske", async ({ page }) => {
 	await page.goto(`/#vann-${AKSNES}`);
 	await ventPåVann(page);

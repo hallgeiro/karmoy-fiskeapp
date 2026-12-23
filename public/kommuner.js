@@ -88,6 +88,15 @@ export function lagreKommunevalg(id) {
 	}
 }
 
+// ---------- Veien mellom kommunene ----------
+
+/**
+ * Veien til et vann kan starte hvor som helst innenfor dette, [[vest, sør], [øst, nord]], uansett
+ * hvilken kommune som er valgt: startstedet huskes når du bytter kommune (eieren 2026-12-23). Rommer
+ * kartområdet til alle kommunene, men ikke resten av landet.
+ */
+export const START_OMRÅDE = [[4.5, 58.9], [7.8, 60.5]];
+
 // ---------- Områdene i serverdelen ----------
 // Serverdelen er felles for alle kommunene, så områdene dekker hele Haugalandet med margin.
 

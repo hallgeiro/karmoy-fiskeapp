@@ -1,12 +1,12 @@
 // Veien til vannet: kjørerute fra Esri routing, felles for det vanlige kartet og 3D.
-import { KARMØY_OMRÅDE } from "./felles.js";
 import { gangveiTil } from "./gangvei.js";
+import { START_OMRÅDE } from "./kommuner.js";
 import { erVannVed } from "./vannkart.js";
 //
 // Esri sine ruter følger veinettet og slutter ved nærmeste vei, ofte 1–3 km fra vannet (Esri har
 // ikke stiene i terrenget). Det siste stykket vises derfor som en stiplet rett linje med lengde,
 // ikke som en sti vi ikke kjenner (eieren 2026-12-16). Startstedet er posisjonen din eller et sted
-// du velger i kartet; uten startsted i nærheten av Karmøy lages ingen rute. Esri tillater ikke
+// du velger i kartet; uten startsted på Haugalandet (START_OMRÅDE) lages ingen rute. Esri tillater ikke
 // lagring av rutene, så de holdes bare i minnet mens de vises.
 
 const RUTE_URL = "https://route-api.arcgis.com/arcgis/rest/services/World/Route/NAServer/Route_World/solve";
@@ -17,6 +17,8 @@ export const RUTE_KANT = "#ffffff";
 const SISTE_STYKKE_MIN_M = 50;
 const POSISJON_TIDSFRIST = 15000;
 const MERIDIAN_M_PER_GRAD = 111320;
+/** Luft (grader) mellom veien og kartets yttergrense, så hele veien får plass over ruteboksen nederst. */
+const RUTE_MARG_GRADER = 0.4;
 const STARTSTED_NØKKEL = "rute-startsted";
 /** Steg (meter) og zoomnivå i Kartverket-kartet når strandkanten letes fram. */
 const STRAND_STEG_M = 8;
@@ -69,10 +71,26 @@ export function stederNær(steder, punkter, { radiusM, maks }) {
 		.map((x) => x.s);
 }
 
-/** Om et punkt { lng, lat } ligger innenfor området appen dekker. */
+/** Om et punkt { lng, lat } ligger der veien kan starte: i alle kommunene appen dekker, ikke bare den valgte. */
 export function innenforOmrådet({ lng, lat }) {
-	const [[v, s], [ø, n]] = KARMØY_OMRÅDE;
+	const [[v, s], [ø, n]] = START_OMRÅDE;
 	return lng >= v && lng <= ø && lat >= s && lat <= n;
+}
+
+/**
+ * Kartets yttergrense mens en vei vises: `område` ([[vest, sør], [øst, nord]]) utvidet så `punkter`
+ * ([lng, lat]) får plass med RUTE_MARG_GRADER rundt. Grensa følger den valgte kommunen, og en vei fra
+ * en annen kommune ville ellers ligge utenfor det kartet kan vise.
+ */
+export function områdeMedRute(område, punkter) {
+	let [[v, s], [ø, n]] = område;
+	for (const [lng, lat] of punkter) {
+		v = Math.min(v, lng - RUTE_MARG_GRADER);
+		ø = Math.max(ø, lng + RUTE_MARG_GRADER);
+		s = Math.min(s, lat - RUTE_MARG_GRADER);
+		n = Math.max(n, lat + RUTE_MARG_GRADER);
+	}
+	return [[v, s], [ø, n]];
 }
 
 /** Rett stykke i terrenget mellom to punkter [lng, lat], eller null når det er for kort til å vises. */

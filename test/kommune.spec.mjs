@@ -13,7 +13,7 @@ import * as sveio from "../public/kommuner/sveio.js";
 import * as tysvaer from "../public/kommuner/tysvaer.js";
 import * as utsira from "../public/kommuner/utsira.js";
 import * as vindafjord from "../public/kommuner/vindafjord.js";
-import { KOMMUNER, STANDARD_KOMMUNE, kommuneMedId, valgtKommuneId } from "../public/kommuner.js";
+import { KOMMUNER, STANDARD_KOMMUNE, START_OMRÅDE, kommuneMedId, valgtKommuneId } from "../public/kommuner.js";
 import { KARMØY_OMRÅDE } from "../public/felles.js";
 import { STED } from "../public/varsel.js";
 import { GODKJENTE_VANN, KILDER, SALG_PER_SONE, SONER } from "../scripts/hent-vann.mjs";
@@ -128,6 +128,8 @@ describe.each(Object.entries(FILER))("innstillingene for %s", (id, fil) => {
 		expect(rommer(SERVER_TUR_OMRÅDE, somPar(fil.IMPORT_BOKS))).toBe(true);
 		expect(rommer(somPar(SERVER_TIDEVANN_OMRÅDE), somPar(fil.IMPORT_BOKS))).toBe(true);
 		expect(rommer(somPar(SERVER_FLIS_OMRÅDE), fil.KART_OMRÅDE)).toBe(true);
+		// Et startsted valgt i denne kommunen skal virke etter bytte til en annen
+		expect(rommer(START_OMRÅDE, fil.KART_OMRÅDE)).toBe(true);
 	});
 
 	it("har kjøpesteder og grunneierlag for akkurat sonene", () => {

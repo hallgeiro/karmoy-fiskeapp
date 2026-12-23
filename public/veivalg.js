@@ -3,7 +3,6 @@
 // kartet». Hvordan ruta tegnes og hvordan meldinger vises, gir kartet og 3D selv
 // (plans/rydding.md, steg 2; før sto denne flyten to steder).
 
-import { KOMMUNE_NAVN } from "./kommune.js";
 import { ESRI_RUTE_NØKKEL } from "./nokler.js";
 import { hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted } from "./rute.js";
 
@@ -51,7 +50,7 @@ export function lagVeivalg({
 		 */
 		async vis(fra, vann, nr = 0) {
 			if (!innenforOmrådet(fra)) {
-				melding(`Startstedet er for langt fra ${KOMMUNE_NAVN}. Velg et sted i kartet i nærheten.`, MELDING_MS);
+				melding("Startstedet er utenfor Haugalandet. Velg et sted i kartet.", MELDING_MS);
 				return false;
 			}
 			melding("Henter veien …", HENTER_VEI_MS);

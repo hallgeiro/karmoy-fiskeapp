@@ -24,6 +24,14 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-23 (veien mellom kommuner)
+
+Eieren fikk feil på «Fra sist» etter bytte av kommune. To årsaker: (1) startstedet ble sjekket mot
+kartområdet til den valgte kommunen. Rettet: `START_OMRÅDE` i `kommuner.js`, og `områdeMedRute` utvider
+kartgrensa mens veien vises. (2) Esri-rutenøkkelen er ikke åpnet for `turogfisk.no`, så **alle** veier feiler
+live med «Invalid Token». Det må eieren gjøre ([domene.md](domene.md), steg 4). Prøvd lokalt med ekte
+Esri-svar for seks kommunepar og «Fly veien» fra Etne til Bokn. Ikke bekreftet av eieren på telefon.
+
 ## Fra en parallell tråd 2026-12-23 (doble oppføringer)
 
 Eieren så doble oppføringer på telefonen, bl.a. helt nord i Sveio. To årsaker: 17 steder er både

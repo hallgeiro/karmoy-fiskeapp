@@ -76,7 +76,11 @@ Cloudflare (oransje sky); Cloudflare foreslår den i veiviseren.
 
 Rutenøkkelen (`ESRI_RUTE_NØKKEL` i `public/nokler.js`) er låst til den gamle adressen. I ArcGIS
 Location Platform: åpne nøkkelen og legg til `https://turogfisk.no` som referrer, ved siden av den
-gamle. Uten dette virker ikke «veien til vannet» på den nye adressen. Flyfotonøkkelen: sjekk om
+gamle. Uten dette virker ikke «veien til vannet» på den nye adressen. **Sjekket 2026-12-23:** Esri svarer
+«Invalid Token» på alle veier fra `https://turogfisk.no`, også innen én kommune, mens samme kall med den
+gamle adressen gir ruter. Endringer på nøkkelen kan gjøre den gamle ugyldig ([Esri](https://developers.arcgis.com/documentation/security-and-authentication/api-key-authentication/tutorials/manage-api-key-credentials/location-platform/)
+sier det om privilegier). Da lages en ny under Settings → Application → API keys → «Generate API key», og
+den settes inn i `public/nokler.js`. Flyfotonøkkelen: sjekk om
 den også har referrer, og legg i så fall til den nye adressen der også.
 
 ## Steg 5: flytt loggen (hver bruker, én gang)
