@@ -128,6 +128,8 @@ export function reglerHtml(lagring) {
 				<p>Trykk på fiskeikonet oppe til høyre i kartet og velg «Velg vann fra liste». ${LANDSDELER ? `Vannene er delt i ${esc(new Intl.ListFormat("nb").format(LANDSDELER.navn.map((n) => n.toLowerCase())))} etter hvor de ligger; inndelingen er appens egen og grov.` : "Vannene er gruppert etter fiskerett."} Åpne en gruppe, eller søk på navn eller art, og trykk på vannet for å se det i kartet. Lukker du vannet, kommer du tilbake til lista.</p>
 				<p>«Nærmest meg» øverst i listene over vann, topper og turer setter det som er nærmest deg først. Trykk igjen for å få gruppene tilbake. Posisjonen brukes bare i telefonen.</p>
 				<p>Toppene har sin egen liste: trykk på turikonet og velg «Velg topp fra liste». Øverst står toppene appen har en tur til${LANDSDELER ? "" : ", og resten er delt etter høyde"}. Trykk på en topp for å se den i kartet; har appen en tur dit, står den under «Tur hit».</p></li>
+			<li><h3>${ikon("vind")} Vær og farevarsler</h3>
+				<p>Åpne en tur eller en sjøfiskeplass for å se været de neste tolv timene der. Vindkast på 14 m/s eller mer er uthevet. Gjelder et farevarsel fra Meteorologisk institutt på stedet, står det øverst. For en tur gjelder varselet midten av turen, så sjekk selv når turen er lang. Uten nett viser appen siste lagrede varsel for kommunen og ingen farevarsler.</p></li>
 			<li><h3>${ikon("støvel")} Følg meg på turen</h3>
 				<p>Åpne en tur og trykk «Følg meg på turen». Da flytter prikken din seg i kartet mens du går, og appen sier fra når du har kommet bort fra turen. Det virker bare med appen åpen og skjermen på, og det bruker mer batteri enn vanlig. Posisjonen din lagres ikke og sendes ikke.</p></li>
 			<li><h3>${ikon("varsel")} Nødhjelp</h3>

@@ -105,13 +105,12 @@ er fortsatt bare Workeren (`worker/`), D1, R2 og mellomlagringen av kartbilder.
 
 ## Trygghet på tur og bedre oversikt (eieren 2026-12-23: «Gjør det i den rekkefølgen du anbefaler, ta resten også»)
 
-Gjort: «Følg meg på turen» og «SOS» (v1.0.715), «Nærmest meg», «Del» og lakseelvene (v1.0.718). Ikke prøvd på
+Gjort: «Følg meg på turen» og «SOS» (v1.0.715), «Nærmest meg», «Del» og lakseelvene (v1.0.718). Været og farevarslene kom i v1.0.726. Ikke prøvd på
 telefon ute på tur. Resten, i rekkefølge:
 
 - [ ] **Kart uten nett for hele kommunen.** Venter på Kartverket: vilkårene krever særskilt løyve for å
   kopiere de detaljerte kartene. Utkast til e-post til post@kartverket.no er skrevet; eieren sender.
   [Bakgrunn](uten-nett.md).
-- [ ] **Vær de neste timene og farevarsler** på turer og sjøplasser (MET MetAlerts).
 - [ ] **Lakseelvene hver vår (neste: april 2027):** les forskriften på nytt og rett `LAKSEELVER` i
   kommunefilene og årstallet i `public/lakseelver.js` ([framgangsmåte](../docs/ny-kommune.md)).
 

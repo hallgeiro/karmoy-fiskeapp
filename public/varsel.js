@@ -70,6 +70,11 @@ async function hentVarsel(s) {
 	const q = new URLSearchParams({ latitude: s.lat, longitude: s.lng, hourly: "surface_pressure,temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation", wind_speed_unit: "ms", timezone: "auto", timeformat: "unixtime", past_days: 1, forecast_days: VARSEL_DAGER });
 	// Egen server først (færre kall til Open-Meteo); svarer den ikke, hentes varselet rett fra kilden
 	const j = await hentJson(VARSEL_EGEN_URL).catch(() => hentJson(`${VARSEL_URL}?${q}`));
+	return lesVarsel(j);
+}
+
+/** Svaret fra Open-Meteo på appens form. Kaster feil når tidene eller lufttrykket mangler. */
+function lesVarsel(j) {
 	const h = j?.hourly;
 	const gyldig = Array.isArray(h?.time) && h.time.length > 24 && h.time.every(Number.isFinite) && Array.isArray(h.surface_pressure) && h.surface_pressure.length === h.time.length;
 	if (!gyldig) throw new Error("Uventet svar fra værtjenesten");
@@ -80,6 +85,7 @@ async function hentVarsel(s) {
 		temp: Array.isArray(h.temperature_2m) && h.temperature_2m.length === h.time.length ? h.temperature_2m : h.time.map(() => null),
 		// Vind, skydekke og nedbør er tilleggsdata: mangler de, vises resten som før
 		vind: valgfri(h.wind_speed_10m),
+		kast: valgfri(h.wind_gusts_10m),
 		vindretning: valgfri(h.wind_direction_10m),
 		sky: valgfri(h.cloud_cover),
 		nedbør: valgfri(h.precipitation),
@@ -87,6 +93,20 @@ async function hentVarsel(s) {
 		hentet: Date.now(),
 		fraCache: false,
 	};
+}
+
+/** Varselet for ett punkt i kartet, i dag og i morgen, med vindkast. Lagres ikke på telefonen. Kaster feil uten nett. */
+export async function hentStedsvarsel({ lat, lng }) {
+	const posisjon = { lat: lat.toFixed(2), lon: lng.toFixed(2) };
+	const q = new URLSearchParams({ latitude: posisjon.lat, longitude: posisjon.lon, hourly: "surface_pressure,temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,precipitation", wind_speed_unit: "ms", timezone: "auto", timeformat: "unixtime", forecast_days: 2 });
+	return lesVarsel(await hentJson(`/api/vaer?${new URLSearchParams(posisjon)}`).catch(() => hentJson(`${VARSEL_URL}?${q}`)));
+}
+
+/** Farevarslene fra Meteorologisk institutt som gjelder ett punkt i kartet (GeoJSON). Kaster feil når de ikke kan hentes. */
+export async function hentFarevarsler({ lat, lng }) {
+	const svar = await hentJson(`/api/farevarsel?${new URLSearchParams({ lat: lat.toFixed(2), lon: lng.toFixed(2) })}`);
+	if (!Array.isArray(svar?.features)) throw new Error("Uventet svar om farevarsler");
+	return svar.features;
 }
 
 /** Siste lagrede varsel for stedet, eller null hvis det ikke finnes eller er for gammelt. */
