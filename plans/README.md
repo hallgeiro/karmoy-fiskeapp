@@ -15,7 +15,7 @@ Slik holdes den ved like:
   trenger mer enn et par linjer).
 - Bokstavene (B2, F6 …) er de samme som i [gjennomgangen](gjennomgang.md).
 
-Sist gått gjennom: 2026-12-22 (v1.0.517).
+Sist gått gjennom: 2026-12-23 (v1.0.695).
 
 ## Neste oppgave
 
@@ -63,8 +63,8 @@ Sist gått gjennom: 2026-12-22 (v1.0.517).
       koordinater for kommunene; bare Osnes i Etne nevner stangfiske. Fiskebrosjyren deres fra 2013 er
       fjernet fra nettstedet og ikke lest. **Gjort (v1.0.605):** de 27 områdene med veibeskrivelse
       vises som «Friluftsområder» i seks kommuner, ikke som fiskeplasser. **Gjenstår:** eieren spør
-      Friluftsrådet Vest om brosjyren eller en liste over sjøfiskeplasser (utkast til e-post er laget
-      i tråden), og om teksten deres kan brukes. De 16 områdene uten veibeskrivelse (mest holmer)
+      Friluftsrådet Vest om brosjyren eller en liste over sjøfiskeplasser, og om teksten deres kan
+      brukes. E-posten er skrevet i tråden, men mangler adressen deres (ikke funnet). De 16 områdene uten veibeskrivelse (mest holmer)
       står fra v1.0.636 ved stedsnavnet hos Kartverket som omtrentlige (`FRILUFT_STEDER`); Melevika og
       Nordre Høyeholmen har ikke eget stedsnavn og står på Toftøy og Høyeholmane. Om det går bru til
       øyene (Toftøy, Vibrandsøy) er ikke sjekket: appen sier «regn med at du trenger båt». Karmøy (8 områder hos Friluftsrådet) og Utsira
@@ -118,8 +118,13 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
 - [ ] **Karmøymarsjen som tur:** eieren sa «Vent». Traseen står i [turliste.md](turliste.md), del C.
 - [ ] **Velg innsteg selv** (del D i [rutevalg.md](rutevalg.md)): venter på at eieren sier ja.
 - [ ] **Mer lagret for bruk uten nett:** eieren valgte 2026-12-16 å la det ligge. [Plan](uten-nett.md).
-- [ ] **Åpne pull requester som venter på svar:** 129 (kildeteksten i 3D starter lukket)
-      og 10 (gammel dokumentasjon fra 24.11, kan trolig lukkes).
+- [ ] **Prøv kveldens endringer på telefon** (v1.0.594–695): vannlista, topplista, det nye utseendet,
+      blått vann i flyfotoet og 3D, «Høyt / Nært», navnene i 3D (v1.0.694), tegnefilmene og tipsene om sjøfiskeplasser. Eieren
+      skrev 2026-12-23 kl. 01:15 at utseendet «ser bra ut», men ikke at resten er prøvd på telefon.
+- [ ] **Grensene mellom Vest, Øst, Nord og Fastlandet på Karmøy** for vannene uten fiskekort er appens
+      egne (`LANDSDELER` i `public/kommuner/karmoy.js`) og ikke sett over av eieren (vannlista, v1.0.677).
+- [ ] **Hvilket fyr Fiskersiden mener med «fyret på Hagland»** er uavklart; se sjøfiske under «Neste oppgave».
+- [ ] **Åpen pull request 10** (gammel dokumentasjon fra 24.11) kan trolig lukkes.
 - [ ] **Slå av grenbygg i Cloudflare** (ikke kode): Workers → karmoy-fiskeapp → Settings → Build →
       Branch control, så «Workers Builds» ikke gir rødt kryss på pull requester.
 - [ ] **Cloudflare Web Analytics** legges inn automatisk og hentes ved hver oppstart. Kan slås av i
@@ -203,11 +208,10 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
       Kartverkets merkede ruter og brukernes egne turer er ikke med, og toppen står i lista selv om
       turen bare går forbi et stoppested 150 m unna. Koblingene er ikke sett over én for én.
 - [ ] **Vannlista (v1.0.677): sjøfiskeplassene er ikke med**, bare ferskvannene. Kan få en egen gruppe
-      når eieren ønsker det. Grensene mellom vest, øst, nord og fastlandet på Karmøy er appens egne
-      (`LANDSDELER` i `public/kommuner/karmoy.js`) og er ikke sett over av eieren.
+      når eieren ønsker det. Grensene på Karmøy: se «Venter på eieren».
 
-- [ ] **Utseendet (v1.0.692) er ikke prøvd på en ekte telefon** (eieren 2026-12-23: «Legg resten i to do
-      listen»). Se [design.md](design.md).
+- [ ] **Utseendet (v1.0.692):** eieren 2026-12-23: «ser bra ut» og «Legg resten i to do listen». Resten
+      er linja under. Se [design.md](design.md).
 - [ ] **3D-siden og godkjenningssiden** bruker ikke de felles skriftstørrelsene, radiene og
       trykkhøyden (`--tekst-*`, `--radius-*`, `--trykk-min`) ennå: `3d.css` og `godkjenn.html`.
 - [ ] **Dupp i Fisketider** som vipper i de beste timene (animasjon nr. 5, eieren sa ja 2026-12-18).
