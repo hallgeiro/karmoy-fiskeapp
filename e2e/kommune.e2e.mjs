@@ -24,7 +24,8 @@ const ventPåBokn = (page) => expect(page.locator(".vann-marker .pin-fritt")).to
 async function byttTilBokn(page) {
 	await page.locator("#kommune-knapp").click();
 	await page.locator('[data-velg-kommune="bokn"]').click();
-	await expect(page.locator("#kommune-knapp")).toContainText("Bokn");
+	// Byttet laster siden på nytt, og det tar mer enn fem sekunder på en travel testmaskin
+	await expect(page.locator("#kommune-knapp")).toContainText("Bokn", { timeout: 30000 });
 	await ventPåBokn(page);
 }
 

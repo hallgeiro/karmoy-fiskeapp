@@ -357,17 +357,17 @@ export function åpneFangstSkjema(vann, rad = null) {
 	</form>`);
 	kobleBildeForhåndsvisning(form);
 
-	// Sjøplass: forslag til sjøfisk, og varsel når fisken er under minstemålet (Fiskeridirektoratet)
+	// Sjøplass: forslag til sjøfisk, og varsel når fisken er fredet eller under minstemålet (Fiskeridirektoratet)
 	const minstemål = $(".minstemaal", form);
 	const oppdaterSjø = () => {
 		const sjø = !!ctx.vann.get(form.vann_id.value)?.sjø;
 		form.art.setAttribute("list", sjø ? "arter-sjo" : "arter");
 		form.art.placeholder = sjø ? "f.eks. Torsk" : "f.eks. Ørret";
-		const tekst = sjø ? underMinstemål(form.art.value, Number(form.lengde_cm.value)) : "";
+		const tekst = sjø ? underMinstemål(form.art.value, Number(form.lengde_cm.value), form.dato.value || undefined) : "";
 		minstemål.textContent = tekst;
 		minstemål.hidden = !tekst;
 	};
-	for (const felt of [form.vann_id, form.art, form.lengde_cm]) felt.addEventListener("input", oppdaterSjø);
+	for (const felt of [form.vann_id, form.art, form.lengde_cm, form.dato]) felt.addEventListener("input", oppdaterSjø);
 	form.vann_id.addEventListener("change", oppdaterSjø);
 	oppdaterSjø();
 
