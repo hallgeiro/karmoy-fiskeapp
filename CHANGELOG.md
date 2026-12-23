@@ -10,6 +10,17 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   gå over til den toppen»). Derfra kan du trykke deg videre til en ny topp eller tilbake til et vann, og
   «Fly rundt» går rundt toppen. Åpnet du 3D for en merket tur og hoppet videre, går et trykk på streken
   tilbake til turen. Ligger et vann og en topp tett sammen, velges det du trykket nærmest.
+  **«Nærmest meg» i listene.** Knappen øverst i listene over vann, topper og turer setter det som er nærmest
+  deg først og viser avstanden i luftlinje. Trykk igjen for å få gruppene tilbake. Posisjonen brukes bare i
+  telefonen.
+
+  **Del et sted eller en tur.** Delikonet i infoboksen åpner delemenyen i telefonen (eller kopierer lenken på
+  PC). Lenken virker også for en som har valgt en annen kommune. En egen tur åpnes i 3D.
+
+  **Lakseelvene.** «Regler & kort» viser elvene i Etne, Vindafjord, Sveio og Haugesund med fisketid, kvote,
+  stengte dager og hvor du får fiskekort, der det er kjent, og «Vis i kartet». Fiskemenyen har en snarvei.
+  Tidene er fra forskriften på Lovdata for 2026. For Etneelva oppgir elveeierlaget en annen tid enn
+  forskriften, og appen viser begge. Fra 2027 ber appen deg sjekke årets regler til tidene er lest på nytt.
 
 - **2026.12.23** (v1.0.715):
   **«Følg meg på turen».** Åpne en tur og trykk på knappen: prikken din flytter seg i kartet mens du går,

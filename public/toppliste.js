@@ -5,6 +5,7 @@
 
 import { esc } from "./felles.js";
 import { LANDSDELER } from "./kommune.js";
+import { nærmesteFørst } from "./naermeg.js";
 import { avstandM } from "./rute.js";
 import { forenkle } from "./sok.js";
 
@@ -72,15 +73,16 @@ const antallTekst = (n) => `<span data-antall-vist>${n}</span> ${n === 1 ? "topp
  * id-ene til toppene du har vært på. Knappene har `data-topp-id` og `data-søk` (navnet, forenklet).
  * `åpne` er id-ene til gruppene som skal stå åpne; `landsdeler` er kommunens LANDSDELER (byttes ut i
  * testene). Toppene med tur står både i den første gruppa og der de hører hjemme.
+ * Med `nær` (posisjonen din) er det én gruppe med alle toppene, de nærmeste først.
  */
-export function topplisteHtml(topper, { turer = new Map(), besøkte = new Set(), åpne = new Set(), landsdeler = LANDSDELER } = {}) {
+export function topplisteHtml(topper, { turer = new Map(), besøkte = new Set(), åpne = new Set(), landsdeler = LANDSDELER, nær = null } = {}) {
 	if (!topper.length) return `<p class="muted">Toppene hentes fra nettet. Prøv igjen når du har dekning.</p>`;
 	const inndeling = landsdeler ? landsdeler.navn.map((navn, nr) => ({ id: `del-${nr}`, navn, har: (t) => landsdeler.finn(t.lat, t.lng) === navn })) : høydegrupper();
-	const grupper = [{ id: "tur", navn: "Topper med tur", info: "appen har en tur dit", har: (t) => turer.has(t.id) }, ...inndeling]
+	const grupper = nær ? [{ id: "naer", navn: "Nærmest deg", info: "avstand i luftlinje", topper: nærmesteFørst(topper, nær) }] : [{ id: "tur", navn: "Topper med tur", info: "appen har en tur dit", har: (t) => turer.has(t.id) }, ...inndeling]
 		.map((g) => ({ ...g, topper: topper.filter(g.har).sort(høyestFørst) }))
 		.filter((g) => g.topper.length);
 	const rad = (t) => {
-		const deler = [t.moh == null ? "høyde ikke kjent" : `ca. ${t.moh} moh.`, esc(t.type)];
+		const deler = [...(t.avstand ? [t.avstand] : []), t.moh == null ? "høyde ikke kjent" : `ca. ${t.moh} moh.`, esc(t.type)];
 		for (const tur of turer.get(t.id) ?? []) deler.push(`tur: ${esc(tur.navn)}`);
 		if (besøkte.has(t.id)) deler.push("du har vært her");
 		return `<li><button type="button" data-topp-id="${esc(t.id)}" data-søk="${esc(forenkle(t.navn))}">

@@ -5,7 +5,8 @@
 
 import { esc } from "/felles.js";
 import { ikon } from "/ikoner.js";
-import { GRUNNEIERLAG, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, LANDSDELER, SALG_PER_SONE, SJØFISKE, FRILUFT_SIDE, SONER, SONE_VISNINGSNAVN, STANDARD_STATUS, TEKST, UTSALG } from "/kommune.js";
+import { GRUNNEIERLAG, I_KOMMUNEN, KILDER as KOMMUNE_KILDER, KOMMUNE_NAVN, LAKSEELVER, LANDSDELER, SALG_PER_SONE, SJØFISKE, FRILUFT_SIDE, SONER, SONE_VISNINGSNAVN, STANDARD_STATUS, TEKST, UTSALG } from "/kommune.js";
+import { lakseelverHtml } from "/lakseelver.js";
 import { minstemålHtml, sjøReglerHtml } from "/sjofiske.js";
 import { FRILUFT_FORKLARING } from "/friluft.js";
 
@@ -124,6 +125,7 @@ export function reglerHtml(lagring) {
 			${TEKST.reglerFiskekort ? fiskekortUtenSonerHtml() : sonerHtml()}
 			<li><h3>${ikon("liste")} Finn et vann eller en topp i en liste</h3>
 				<p>Trykk på fiskeikonet oppe til høyre i kartet og velg «Velg vann fra liste». ${LANDSDELER ? `Vannene er delt i ${esc(new Intl.ListFormat("nb").format(LANDSDELER.navn.map((n) => n.toLowerCase())))} etter hvor de ligger; inndelingen er appens egen og grov.` : "Vannene er gruppert etter fiskerett."} Åpne en gruppe, eller søk på navn eller art, og trykk på vannet for å se det i kartet. Lukker du vannet, kommer du tilbake til lista.</p>
+				<p>«Nærmest meg» øverst i listene over vann, topper og turer setter det som er nærmest deg først. Trykk igjen for å få gruppene tilbake. Posisjonen brukes bare i telefonen.</p>
 				<p>Toppene har sin egen liste: trykk på turikonet og velg «Velg topp fra liste». Øverst står toppene appen har en tur til${LANDSDELER ? "" : ", og resten er delt etter høyde"}. Trykk på en topp for å se den i kartet; har appen en tur dit, står den under «Tur hit».</p></li>
 			<li><h3>${ikon("støvel")} Følg meg på turen</h3>
 				<p>Åpne en tur og trykk «Følg meg på turen». Da flytter prikken din seg i kartet mens du går, og appen sier fra når du har kommet bort fra turen. Det virker bare med appen åpen og skjermen på, og det bruker mer batteri enn vanlig. Posisjonen din lagres ikke og sendes ikke.</p></li>
@@ -139,10 +141,12 @@ export function reglerHtml(lagring) {
 				<p class="pins-forklaring"><span class="pin pin-friluft"></span> ${FRILUFT_FORKLARING} Slå dem av og på under fiskeikonet oppe til høyre i kartet.</p>
 				${SJØFISKE ? "" : `<p>Fiske i sjøen med stang og håndsnøre krever ikke fiskekort. Reglene står hos Fiskeridirektoratet.</p>
 				${minstemålHtml()}`}</li>` : ""}
-			<li><h3>${ikon("fisk")} Laks og sjøørret</h3>
-				<p>Fiske etter anadrom fisk i elver/vassdrag krever statlig fiskeravgift (for personer over 18 år) i tillegg til eget fiskekort.</p></li>
+			<li id="lakseelver"><h3>${ikon("fisk")} Laks og sjøørret i elv</h3>
+				${lakseelverHtml(LAKSEELVER, { iKommunen: I_KOMMUNEN })}</li>
 			${TEKST.andreVann ? `<li><h3>${ikon("hus")} Andre vann</h3>
 				<p class="pins-forklaring"><span class="pin pin-ukjent"></span> ${esc(TEKST.andreVann)}</p></li>` : ""}
+			<li><h3>${ikon("del")} Send et sted til en venn</h3>
+				<p>Trykk på delikonet ved siden av krysset når et vann, en sjøfiskeplass, en topp eller en tur er åpen. Vennen får en lenke som åpner stedet i appen, også når de har valgt en annen kommune. En tur du har laget selv, åpnes i 3D; punktene i turen står i lenken, så del den ikke hvis den starter hjemme hos deg og du ikke vil vise det.</p></li>
 			<li><h3>${ikon("del")} Del arter og turer med andre</h3>
 				<p>Loggen din blir på telefonen. Når du logger en fangst, kan du krysse av for å dele den: da sendes bare art, sted og dag, og den vises for alle i «Fått her siste 7 dager». Er arten ny for stedet, godkjenner appens eier den før den står i artslista. En tur under «Mine turer» kan deles med navnet, punktene og linja; den godkjennes også først.</p>
 				<p>Under «Meld forhold her» i infoboksen kan du melde is, høy vannstand, stengt sti, full parkering eller annet hinder. Varselet vises for alle med en gang og forsvinner etter noen dager. Ser du noe som er feil eller mangler, bruk «Meld feil eller mangel her» nederst i infoboksen; appens eier godkjenner rettingen før den vises. Et tips om en sjøfiskeplass som mangler, sender bare navnet og teksten du skriver og punktet du trykker på i kartet, og vises først når appens eier har godkjent det. Alt fra andre er merket «Meldt av brukere». Ingenting deles uten at du velger det, og ingen konto, navn eller IP-adresse lagres. Skal du bytte telefon, finner du «Flytt til ny telefon» under Backup i Min logg: loggen sendes kryptert med en kode og slettes fra serveren etterpå. I Min logg kan du bli med på en felles toppliste med et kallenavn; bare kallenavnet og antall topper sendes. Turer appens eier lager, deles med alle med en gang. Appen teller hvor ofte vann, sjøplasser og turer åpnes, uten noe som kan knyttes til deg, og ikke når nettleseren ber om å ikke bli sporet.</p></li>

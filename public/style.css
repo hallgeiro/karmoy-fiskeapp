@@ -363,9 +363,13 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	line-height: 1;
 	cursor: pointer;
 }
+.sheet-del {
+	position: absolute; top: 4px; right: 48px; width: var(--trykk-min); height: var(--trykk-min); display: grid; place-items: center;
+	border: 0; border-radius: 50%; background: transparent; color: var(--accent); cursor: pointer;
+}
 .sheet h2 { margin: 4px 40px 4px 0; font-size: var(--tekst-xl); }
 /* Stedsnavnet med 3D-knappen ved siden av; plass til lukkeknappen til høyre */
-.ark-tittel { display: flex; align-items: center; gap: 8px; margin: 4px 40px 4px 0; }
+.ark-tittel { display: flex; align-items: center; gap: 8px; margin: 4px 84px 4px 0; }
 .ark-tittel h2 { margin: 0; min-width: 0; }
 .knapp-3d {
 	position: relative; flex: none; padding: 2px 9px; border-radius: var(--radius-rund); border: 1px solid var(--border);
@@ -1319,6 +1323,9 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .vannliste-gruppe summary small { display: block; font-weight: 400; color: var(--muted); font-size: var(--tekst-s); }
 .vannliste-gruppe summary .pin { flex: 0 0 auto; width: 22px; height: 22px; }
 .vannliste-gruppe .turliste { margin-left: 14px; }
+#lakseelver .elv-tider { margin: 0; padding: 0; list-style: none; }
+#lakseelver .elv-tider li { margin: 4px 0; padding: 0; border: 0; }
+.lakseelv .actions { margin: 10px 0 14px; }
 .vannliste-gruppe .turliste button { gap: 10px; }
 .vannliste-gruppe .turliste .pin { flex: 0 0 auto; width: 18px; height: 18px; font-size: 12px; }
 .vannliste-gruppe .turliste .pin-ukjent { width: 12px; height: 12px; margin: 0 3px; }
@@ -1390,3 +1397,12 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 	display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: var(--trykk-min); margin: 8px 0;
 	border: 0; border-radius: var(--radius-m); background: var(--accent); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer;
 }
+
+/* Plass til både delknappen og krysset ved navnet i infoboksen */
+#sheet-content > h2 { margin-right: 84px; }
+/* «Nærmest meg» over listene: fylt når lista er sortert etter avstand */
+.naer-knapp {
+	min-height: var(--trykk-min); margin: 6px 0; padding: 8px 16px; border: 1px solid var(--knapp-kant); border-radius: var(--radius-rund);
+	background: transparent; color: var(--accent); font: inherit; font-size: var(--tekst-s); font-weight: 600; cursor: pointer;
+}
+.naer-knapp[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }

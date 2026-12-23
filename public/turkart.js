@@ -8,7 +8,7 @@ import { IMPORT_BOKS } from "/kommune.js";
 import { gåturTilAdresse } from "/gatur.js";
 import { merkEndret } from "/logg.js";
 import { gangtidTekst } from "/rute.js";
-import { TUR_FARGE, TUR_KANT, forslagFakta, kommuneturLengde, kommuneturOppgitt, lastKommuneturer, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn } from "/turer.js";
+import { TUR_FARGE, TUR_KANT, forslagFakta, kommuneturLengde, kommuneturOppgitt, lastKommuneturer, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn, turerNærHtml } from "/turer.js";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -124,8 +124,19 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		await lastEgneSteder();
 	}
 
-	/** Fyller turlista: dine egne turer, turforslagene, kommunens turer, brukernes turer og Kartverkets navngitte ruter. */
-	async function visTurliste() {
+	/** Posisjonen lista er sortert etter («Nærmest meg»), eller null når turene står etter slag. */
+	let nær = null;
+	function tegnListe() {
+		const turer = [turData, egneTurer, turforslag, andresTurer(), kommuneturer];
+		$("#turliste-content").innerHTML = nær ? turerNærHtml(nær, ...turer) : turlisteHtml(...turer);
+	}
+
+	/**
+	 * Fyller turlista: dine egne turer, turforslagene, kommunens turer, brukernes turer og Kartverkets
+	 * navngitte ruter. `fra` ({ lng, lat }) sorterer etter avstand, null grupperer; uten `fra` er det som sist.
+	 */
+	async function visTurliste(fra = nær) {
+		nær = fra;
 		turData ??= await lastTurer();
 		turforslag ??= await lastTurforslag();
 		kommuneturer ??= await lastKommuneturer();
@@ -133,12 +144,12 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		// Første gang vises kopien på enheten med en gang, så lista er hel også uten nett
 		if (!fellesTurerLest) fellesTurer = await lagredeFellesTurer();
 		fellesTurerLest = true;
-		$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer(), kommuneturer);
+		tegnListe();
 		// Turene fra brukerne kommer fra nettet; lista tegnes på nytt når de er hentet
 		const nye = await hentFellesTurer();
 		if (JSON.stringify(nye) === JSON.stringify(fellesTurer)) return;
 		fellesTurer = nye;
-		$("#turliste-content").innerHTML = turlisteHtml(turData, egneTurer, turforslag, andresTurer(), kommuneturer);
+		tegnListe();
 	}
 
 	/**

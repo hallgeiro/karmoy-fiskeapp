@@ -109,6 +109,9 @@ export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/tysvaer";
 /** Kommunens egne turer i turlista (kommuneturer.json, se Vindafjord): ikke hentet for denne kommunen. */
 export const KOMMUNETURER = false;
 
+/** Lakseelver (lakseelver.js): ingen elver i kommunen står i forskriften på Lovdata (vedlegg I og II, lest 2026-12-23). */
+export const LAKSEELVER = [];
+
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Turforslag på UT.no", kort: "UT.no", lenke: KILDER.utno }];
 
