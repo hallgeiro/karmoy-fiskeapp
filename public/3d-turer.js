@@ -2,11 +2,11 @@
 // Delt ut av 3d.js (gjennomgangen 2026-12-21).
 import { $, FLY_TIL_MS, HELE_RUTA_MAKS_ZOOM, MELDING_MS, NÆRBILDE, tilstand, visMelding } from "/3d-felles.js";
 import { FLY_PITCH, RUTE_FARGE_3D, startFly, startVeiFly, vei, visVeiValg } from "/3d-fly.js";
-import { alleTopperTegnes, mineTopper, visNavnLangsTur, visNavnRundt } from "/3d-navn.js";
+import { alleTopperTegnes, mineTopper, SAMME_STED_M, visNavnLangsTur, visNavnRundt } from "/3d-navn.js";
 import { esc } from "/felles.js";
 import { gåturTekst, lagGåtur } from "/gatur.js";
 import { APP_NAVN } from "/kommune.js";
-import { jevnePunkter, ruteSomGeojson } from "/rute.js";
+import { avstandM, jevnePunkter, ruteSomGeojson } from "/rute.js";
 import { erNummerNavn, stedVed } from "/stedsnavn.js";
 import { lastTopper, TOPP_BESØKT_FARGE, TOPP_FARGE, topperSomGeojson, toppTekst, visTopperValgt } from "/topper.js";
 import { forslagFakta, kommuneturLengde, lastKommuneturer, lastTurer, lastTurforslag, punkterFor, ruteLinje, ruteNr, TUR_FARGE, turNavn, turSomGeojson } from "/turer.js";
@@ -146,8 +146,12 @@ export async function visTopper3d() {
 	el.innerHTML = `<span class="navn">▲ ${esc(toppTekst(t))}</span><span class="stang"></span><span class="fot" style="background:${besøkte.has(t.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>`;
 	tilstand.markør?.remove();
 	tilstand.markør = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([t.lng, t.lat]).addTo(tilstand.kart);
+	// Merket er nok: uten filteret sto prikken til toppen (og til en topp med to navn) rett under det,
+	// så toppen så ut til å ha to markører (eieren 2026-12-23)
+	const sammeSted = data.topper.filter((x) => avstandM(x, t) <= SAMME_STED_M).map((x) => x.id);
+	tilstand.kart.setFilter("topp", ["!", ["in", ["get", "id"], ["literal", sammeSted]]]);
 	// De nærmeste vannene og toppene får navnet sitt, som rundt et vann (eieren 2026-12-23)
-	visNavnRundt({ punkter: [[t.lng, t.lat]], uten: t.id });
+	visNavnRundt({ punkter: [[t.lng, t.lat]], uten: sammeSted });
 	tilstand.kart.easeTo({ center: [t.lng, t.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
 	if (tilstand.startToppFly) tilstand.kart.once("moveend", () => startFly());
 }

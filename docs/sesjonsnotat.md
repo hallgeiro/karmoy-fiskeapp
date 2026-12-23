@@ -31,6 +31,12 @@ friluftsområde og sjøfiskeplass (nå ett merke, `friluft` i `sjofiske.json`), 
 stedsnumre hos Kartverket (`public/samme-sted.js`; endring 2 i `skjema.js` flytter det brukeren har lagret).
 Hvert par er sett på i Kartverkets kart. Ikke bekreftet av eieren på telefon.
 
+## Fra en parallell tråd 2026-12-23 (dobbel markør på topper i 3D, PR 201)
+
+Toppen som er åpen i 3D, hadde både merket sitt og den vanlige prikken i laget `topp`. `visTopper3d` skjuler nå
+prikken med et filter (som `vann-ring` for vann), også for topper innen 60 meter (`SAMME_STED_M`), og
+`visValgt` tar filteret bort. Vann og turer hadde ikke feilen. Ikke bekreftet av eieren på telefon.
+
 ## Oppsummering 2026-12-23 (kvelden 22.12: PR 178–199, v1.0.594–695)
 
 **Claude: si dette til Hallgeir først, kort.** Kvelden gikk i mange tråder samtidig. PR 178 til 199
