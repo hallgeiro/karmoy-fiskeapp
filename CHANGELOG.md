@@ -11,6 +11,8 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   nå tegnet i kartet, og tipset starter sør for dem. Vinduet med opplysninger om et område havner ikke lenger bak
   kartknappene på mobil.
 
+  **For utvikling:** testen av kommunebytte viser 3D i et lite vindu, så den rekker fristen også på en treg testmaskin.
+
 - **2026.12.23** (v1.0.735):
   **Krabbe og hummer.** Nytt valg under fiskeikonet, av til du slår det på. Kartet viser områdene der
   yrkesfiskere tar krabbe og hummer på Haugalandet, og i rødt områdene som er fredet for hummer, der teiner,

@@ -79,7 +79,8 @@ test("veien fra et sted valgt i Etne virker etter bytte til Bokn", async ({ page
 	await page.locator("[data-rute-skjul]").click();
 	await expect(page.locator("#rute-boks")).toBeHidden();
 	await expect(start).toHaveCount(0);
-	// 3D godtar det samme startstedet
+	// 3D godtar det samme startstedet. Lite vindu: bredden betyr ikke noe her, og 3D uten skjermkort er tregt i et stort
+	await page.setViewportSize({ width: 390, height: 600 });
 	await page.goto(`/3d.html?vann=${TORLAND}&fra=${ETNE.lng}%2C${ETNE.lat}&rute=0`);
 	await expect(page.locator("#rute3d")).toContainText("77,7 km", { timeout: 60000 });
 	const grenser = await page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.getMaxBounds().toArray());
