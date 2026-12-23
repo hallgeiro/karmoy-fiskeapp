@@ -20,7 +20,7 @@ import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
 import { antallForslag, arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { FRILUFT_NØKKEL, friluftHtml, lastFriluft } from "/friluft.js";
-import { KARMSUNDET_HTML, SKALLDYR_NØKKEL, artTekst, feltHtml, feltIKommunen, fredetHtml, lastSkalldyr } from "/skalldyr.js";
+import { KARMSUNDET_GRENSER, KARMSUNDET_HTML, SKALLDYR_NØKKEL, artTekst, feltHtml, feltIKommunen, fredetHtml, harLokaltTips, lastSkalldyr } from "/skalldyr.js";
 import { riktigId } from "/samme-sted.js";
 import { antallTips, lagPlasstips } from "/plasstips.js";
 import { fellesNåHtml, hentNå, hentVenterAntall, meldRetting, meldVarsel, rettingerHtml, startDeling, tell, venterTekst } from "/deling.js";
@@ -771,12 +771,12 @@ const brukTrykk = (punkt) => plasstips.trykk(punkt) || vei.trykk(punkt) || egent
 
 /** Én flate i kartet med navnelapp og vindu. Mens du peker ut punkter i kartet, brukes trykket til det. */
 function skalldyrFlate(type, område, lapp, html) {
-	return L.polygon(område.områder, { pane: `skalldyr-${type}`, className: `skalldyr-flate skalldyr-${type}` })
-		.bindTooltip(lapp, { permanent: true, direction: "center", className: `skalldyr-lapp skalldyr-lapp-${type}`, interactive: false })
+	return L.polygon(område.områder, { pane: `skalldyr-${type}`, className: `skalldyr-flate skalldyr-${type}${område.lokalt ? " skalldyr-lokalt" : ""}` })
+		.bindTooltip(lapp, { permanent: true, direction: "center", className: `skalldyr-lapp skalldyr-lapp-${område.lokalt ? "lokalt" : type}`, interactive: false })
 		.on("click", (e) => {
 			L.DomEvent.stopPropagation(e);
 			if (brukTrykk(e.latlng)) return;
-			L.popup({ maxWidth: 280, autoPanPaddingTopLeft: [10, 70] }).setLatLng(e.latlng).setContent(html).openOn(map);
+			L.popup({ maxWidth: 250, autoPanPaddingTopLeft: [10, 70], autoPanPaddingBottomRight: [70, 10] }).setLatLng(e.latlng).setContent(html).openOn(map);
 		});
 }
 
@@ -788,15 +788,18 @@ async function tegnSkalldyr() {
 	skalldyrData ??= await lastSkalldyr();
 	if (!skalldyrData) return toast("Områdene for krabbe og hummer hentes fra nettet. Prøv igjen når du har dekning.");
 	skalldyrLag = L.layerGroup([
-		...skalldyrData.felt.map((f) => skalldyrFlate("felt", f, artTekst(f), feltHtml(f))),
+		...skalldyrData.felt.map((f) => skalldyrFlate("felt", f, f.lokalt ? `${artTekst(f)} (lokalt tips)` : artTekst(f), feltHtml(f))),
 		...skalldyrData.fredet.map((o) => skalldyrFlate("fredet", o, "Hummerfredning", fredetHtml(o))),
+		...KARMSUNDET_GRENSER.map(({ linje, lapp }) =>
+			L.polyline(linje, { pane: "skalldyr-fredet", className: "skalldyr-grense", interactive: false })
+				.bindTooltip(lapp, { permanent: true, direction: "center", className: "skalldyr-lapp skalldyr-lapp-grense", interactive: false })),
 	]).addTo(map);
 }
 
 /** Sier fra når kommunen ikke har noen egne områder, så et tomt kart ikke leses som at det ikke er krabbe der. */
 function skalldyrTekst() {
 	if (!skalldyrData || feltIKommunen(skalldyrData, KOMMUNENR)) return "";
-	return `Fiskeridirektoratet har ingen registrerte områder for krabbe eller hummer ${I_KOMMUNEN}. Kartet viser dem i nabokommunene.`;
+	return `Fiskeridirektoratet har ingen registrerte områder for krabbe eller hummer ${I_KOMMUNEN}. Kartet viser dem i nabokommunene${harLokaltTips(skalldyrData, KOMMUNENR) ? ", og et lokalt tips i lilla" : ""}.`;
 }
 
 async function veksleSkalldyr() {

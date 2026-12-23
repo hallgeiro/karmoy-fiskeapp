@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.737):
+  **Krabbe sør i Karmsundet.** «Krabbe og hummer» har fått et lokalt tips: kysten fra sør for Kopervik og ned til
+  Skudeneshavn, i lilla så det skilles fra Fiskeridirektoratets områder. Mattilsynets råd om ikke å spise krabbe
+  og skjell fra Karmsundet gjelder ned til linja Nordstokke–Krokaneset, om lag 2 km sør for Kopervik. Grensene er
+  nå tegnet i kartet, og tipset starter sør for dem. Vinduet med opplysninger om et område havner ikke lenger bak
+  kartknappene på mobil.
+
 - **2026.12.23** (v1.0.735):
   **Krabbe og hummer.** Nytt valg under fiskeikonet, av til du slår det på. Kartet viser områdene der
   yrkesfiskere tar krabbe og hummer på Haugalandet, og i rødt områdene som er fredet for hummer, der teiner,

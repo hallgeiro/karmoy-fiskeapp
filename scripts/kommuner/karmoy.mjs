@@ -208,3 +208,31 @@ export const TURFORSLAG = [
 		],
 	},
 ];
+
+// ---------- Krabbe og hummer: lokale tips ----------
+
+/**
+ * Områder fra lokalkjente, i tillegg til Fiskeridirektoratets (scripts/hent-skalldyr.mjs). Vises i lilla og merket
+ * «Lokalt tips». Omrisset er [[lat, lng], …], tegnet av appen for hånd langs kysten og grovt.
+ *
+ * Eieren 2026-12-23: krabbefisket er trygt i Karmsundet fra Kopervik og sørover, og veldig bra sør til
+ * Skudeneshavn. Mattilsynet fraråder krabbe nord for linja Nordstokke–Krokaneset, om lag 2 km sør for
+ * Kopervik, så området starter først sør for den. Flytt det ikke nordover uten at Mattilsynet har endret rådet.
+ */
+export const SKALLDYR_TIPS = [
+	{
+		id: "tips-karmsundet-sor",
+		navn: "Karmsundet sør, ned til Skudeneshavn",
+		arter: ["Krabbe"],
+		tekst: "Bra krabbefiske langs land, og veldig bra sørover mot Skudeneshavn.",
+		dato: "2026-12-23",
+		omriss: [
+			[59.2648, 5.3263], [59.2546, 5.3263], [59.2441, 5.3256], [59.2318, 5.3236], [59.2195, 5.3232], [59.2072, 5.3188],
+			[59.1984, 5.316], [59.1879, 5.3126], [59.1773, 5.3126], [59.165, 5.3105], [59.1601, 5.3033], [59.1518, 5.2975],
+			[59.1413, 5.2978], [59.14, 5.2885], [59.1418, 5.2755], [59.1425, 5.2662], [59.1377, 5.2652], [59.1351, 5.2755],
+			[59.1346, 5.3006], [59.1413, 5.3098], [59.1501, 5.3112], [59.1615, 5.3229], [59.1756, 5.3253], [59.1861, 5.3263],
+			[59.1967, 5.3297], [59.2063, 5.3332], [59.2187, 5.3376], [59.2318, 5.339], [59.2441, 5.3397], [59.2546, 5.3404],
+			[59.2648, 5.3404], [59.2648, 5.3263],
+		],
+	},
+];

@@ -43,5 +43,8 @@ test("krabbe og hummer slås på i fiskepanelet, med fredningsområder og regler
 	await expect(page.locator("path.skalldyr-fredet")).not.toHaveCount(0, { timeout: 30000 });
 	await page.locator("#fiske-knapp").click();
 	await expect(page.locator("#legend")).toContainText("ingen registrerte områder for krabbe eller hummer på Karmøy");
+	await expect(page.locator("#legend")).toContainText("et lokalt tips i lilla");
+	await expect(page.locator("path.skalldyr-lokalt")).toHaveCount(1);
+	await expect(page.locator("path.skalldyr-grense")).toHaveCount(2);
 	expect(feil).toEqual([]);
 });
