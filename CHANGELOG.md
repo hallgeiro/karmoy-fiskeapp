@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.707):
+  **Veien kan starte i en annen kommune** (eieren 2026-12-23: «får feil når jeg velger vei fra tidligere
+  valgt punkt i en kommune inn i en annen»). Valgte du et sted i Etne eller øst i Vindafjord og byttet til
+  for eksempel Bokn eller Karmøy, svarte «Fra sist» at startstedet var for langt unna. Nå kan veien
+  starte hvor som helst på Haugalandet, og kartet og 3D viser hele veien også utenfor kommunen du har
+  valgt. «Vis veien hit» virker likevel ikke på turogfisk.no før rutenøkkelen hos Esri er åpnet for den
+  nye adressen (står i `docs/domene.md`, steg 4).
+
 - **2026.12.23** (v1.0.705):
   **Bare én markør på toppen i 3D** (eieren 2026-12-23: «når vi velger å fly rundt på en topp får den to
   markører»). Når du åpner en topp i 3D eller flyr rundt den, står bare merket med navn og høyde. Før sto

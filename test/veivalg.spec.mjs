@@ -42,7 +42,7 @@ describe("veivalg (felles for kartet og 3D)", () => {
 	it("sier fra når startstedet er langt unna eller Esri feiler, og skjuler veien", async () => {
 		const { vei, logg } = lag({ hent: async () => Promise.reject(new Error("Esri nede")) });
 		expect(await vei.vis({ lng: 10.7, lat: 59.9 }, VANN)).toBe(false);
-		expect(logg.meldinger.at(-1)).toContain("for langt fra Karmøy");
+		expect(logg.meldinger.at(-1)).toContain("utenfor Haugalandet");
 		expect(await vei.vis(KOPERVIK, VANN)).toBe(false);
 		expect(logg.meldinger.at(-1)).toBe("Fant ikke veien: Esri nede");
 		expect(vei.rute).toBeNull();

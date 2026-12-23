@@ -14,7 +14,7 @@ import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VAL
 import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { filtrerVannliste, vannlisteHtml, åpneGrupper } from "/vannliste.js";
-import { RUTE_FARGE, RUTE_KANT, lesStartsted, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
+import { RUTE_FARGE, RUTE_KANT, lesStartsted, områdeMedRute, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { lagVeivalg } from "/veivalg.js";
 import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
@@ -87,6 +87,7 @@ const vei = lagVeivalg({
 		ruteLag = null;
 		ruteVannId = null;
 		$("#rute-boks").hidden = true;
+		settKartgrense();
 	},
 	førStartvalg: () => lukkVann(),
 });
@@ -108,6 +109,19 @@ function veiValgHtml(v) {
 		</div>
 		<p class="muted">Kjørerute fra Esri. Startstedet sendes til Esri for å regne ut veien.</p>
 	</section>`;
+}
+
+/** Minste zoom i kartet, og mens en vei vises: da skal hele veien fra en annen kommune få plass på mobil. */
+const MIN_ZOOM = 9;
+const MIN_ZOOM_RUTE = 8;
+
+/** Kartets yttergrense som [[sør, vest], [nord, øst]]: kommunens, utvidet til `punkter` ([lng, lat]) når en vei vises. */
+const kartgrense = (punkter = []) => områdeMedRute(KARMØY_OMRÅDE, punkter).map(([lng, lat]) => [lat, lng]);
+
+/** Setter yttergrensa og minste zoom etter veien som vises, eller tilbake til kommunens uten vei. */
+function settKartgrense(punkter = []) {
+	map.setMinZoom(punkter.length ? MIN_ZOOM_RUTE : MIN_ZOOM);
+	map.setMaxBounds(kartgrense(punkter));
 }
 
 /**
@@ -135,6 +149,7 @@ function tegnRute() {
 	ruteLag = L.layerGroup(deler).addTo(map);
 	ruteVannId = v.id;
 	lukkVann();
+	settKartgrense([[fra.lng, fra.lat], ...rute.vei, [v.lng, v.lat]]);
 	// Plass til tittelen øverst og meldingen og menyen nederst
 	map.fitBounds(L.latLngBounds([[fra.lat, fra.lng], ...linje, [v.lat, v.lng]]), { paddingTopLeft: [40, 90], paddingBottomRight: [40, 260] });
 	visRuteBoks();
@@ -187,7 +202,7 @@ const merkeTrinn = (zoom) => (zoom < MERKER_SMÅ_UNDER ? "liten" : zoom < MERKER
 
 /** Lager Leaflet-kartet med Kartverkets kart eller flyfoto og knappen som bytter mellom dem. */
 function initMap() {
-	const map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: KARMØY_OMRÅDE.map(([lng, lat]) => [lat, lng]), minZoom: 9 }).fitBounds(KARMOY_BOUNDS);
+	const map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: kartgrense(), minZoom: MIN_ZOOM }).fitBounds(KARMOY_BOUNDS);
 	// Størrelsen på vannmerkene følger zoomen (style.css: #map[data-merker])
 	const settMerkeTrinn = () => (map.getContainer().dataset.merker = merkeTrinn(map.getZoom()));
 	map.on("zoomend", settMerkeTrinn);

@@ -4,10 +4,10 @@ import { $, AVSTAND, AVSTAND_NØKKEL, FART, FART_NØKKEL, FART_STANDARD, FLY_TIL
 import { flyfotoMinne } from "/3d-fliser.js";
 import { oppdaterSol } from "/3d-himmel.js";
 import { visNavnIgjen, visNavnVedKamera } from "/3d-navn.js";
-import { esc } from "/felles.js";
+import { esc, KARMØY_OMRÅDE } from "/felles.js";
 import { fartFor, fliserLangs, lagFlisKø, sonerFor, sonerNær } from "/flislast.js";
 import { ESRI_RUTE_NØKKEL } from "/nokler.js";
-import { avstandM, banePunkt, friVinkel, heleLinja, hentRutevalg, hovedKurs, jevnePunkter, kursVed, lesStartsted, mykKurs, retning, ruteOverskrift, ruteSomGeojson, ruteTekst } from "/rute.js";
+import { avstandM, banePunkt, friVinkel, heleLinja, hentRutevalg, hovedKurs, jevnePunkter, kursVed, lesStartsted, mykKurs, områdeMedRute, retning, ruteOverskrift, ruteSomGeojson, ruteTekst } from "/rute.js";
 import { lagTerrengFlis } from "/terreng.js";
 import { lagVeivalg } from "/veivalg.js";
 
@@ -116,6 +116,7 @@ export const vei = lagVeivalg({
 	// Veien tas bort; turen som vises (om noen) blir stående
 	skjul: () => {
 		stoppVeiFly();
+		tilstand.kart?.setMaxBounds(KARMØY_OMRÅDE);
 		tilstand.gåturRute = tilstand.tur3d;
 		if (tilstand.stilKlar) tilstand.kart.getSource("rute").setData(tilstand.tur3d?.iRuteLag ? ruteSomGeojson(tilstand.tur3d) : { type: "FeatureCollection", features: [] });
 		visVeiValg();
@@ -197,6 +198,8 @@ function visRutevalg() {
 	const lng = punkter.map((p) => p[0]);
 	const lat = punkter.map((p) => p[1]);
 	stoppFly();
+	// En vei fra en annen kommune går ut over kommunens kartområde
+	tilstand.kart.setMaxBounds(områdeMedRute(KARMØY_OMRÅDE, punkter));
 	tilstand.kart.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
 		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
 		pitch: FLY_PITCH,
