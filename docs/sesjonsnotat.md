@@ -24,6 +24,13 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-23 (hopp til topper i 3D, v1.0.718)
+
+Et trykk på en topp i 3D (prikk eller navnelapp) viste bare navnet. Nå går `velgTopp` i `3d.js` dit, som
+`velgVann`, og `velgTur` går tilbake til den merkede turen 3D ble åpnet for. Toppen som vises, står i
+`tilstand.topp`; `valgtSted()` gir vannet eller toppen. Turforslag og gåturer forsvinner fortsatt når noe annet
+velges, og «Veien» virker bare til vann, sjøplasser og turer. Testet i Chromium, ikke bekreftet av eieren på telefon.
+
 ## Fra en parallell tråd 2026-12-23 (veien mellom kommuner)
 
 Eieren fikk feil på «Fra sist» etter bytte av kommune. To årsaker: (1) startstedet ble sjekket mot

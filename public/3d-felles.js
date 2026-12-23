@@ -116,6 +116,8 @@ export const tilstand = {
 	sjøPlasser: [],
 	/** Vannet eller sjøplassen som er valgt, eller null. */
 	valgt: null,
+	/** Toppen som vises (et element fra topper.json), eller null. Et vann og en topp er aldri valgt samtidig. */
+	topp: null,
 	/** Merket med navnet på det som er valgt (vann, sjøplass eller topp). */
 	markør: null,
 	/** Date: midnatt i dag, lokal tid. */
@@ -152,7 +154,13 @@ export const tilstand = {
 	startToppFly: false,
 };
 
-export const lysPunkt = () => (tilstand.valgt ? [tilstand.valgt.lat, tilstand.valgt.lng] : [KARMØY_SENTRUM[1], KARMØY_SENTRUM[0]]);
+/** Stedet kameraet hører til nå: vannet, sjøplassen eller toppen som er valgt, eller null. */
+export const valgtSted = () => tilstand.valgt ?? tilstand.topp;
+
+export const lysPunkt = () => {
+	const sted = valgtSted();
+	return sted ? [sted.lat, sted.lng] : [KARMØY_SENTRUM[1], KARMØY_SENTRUM[0]];
+};
 
 /** Viser en melding øverst; med `ms` forsvinner den av seg selv. */
 export function visMelding(tekst, ms = 0) {

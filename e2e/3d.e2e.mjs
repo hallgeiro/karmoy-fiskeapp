@@ -203,6 +203,60 @@ test("3D viser bare ett merke for toppen som er åpen, også når den har to nav
 	expect(skjulte.sort()).toEqual(["t731586", "t970387"]);
 });
 
+/** Trykker i kartet der [lng, lat] står når kameraet har stoppet, som med en finger. */
+async function trykkIKartet(page, lngLat) {
+	await expect.poll(() => page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.isMoving()), { timeout: 60000 }).toBe(false);
+	await page.evaluate(async (p) => {
+		const { kart } = (await import("/3d-felles.js")).tilstand;
+		kart.jumpTo({ center: p, zoom: 14.6, pitch: 0 });
+		await new Promise((ferdig) => kart.once("idle", ferdig));
+	}, lngLat);
+	const punkt = await page.evaluate(async (p) => {
+		const { kart } = (await import("/3d-felles.js")).tilstand;
+		const { x, y } = kart.project(p);
+		const ramme = kart.getCanvas().getBoundingClientRect();
+		return { x: ramme.left + x, y: ramme.top + y };
+	}, lngLat);
+	await page.mouse.click(punkt.x, punkt.y);
+}
+
+test("3D: trykk på en topp fra et vann går til toppen, og et trykk på et vann går tilbake", async ({ page }) => {
+	const DYRAFJELLET = [5.35488, 59.40894];
+	await page.addInitScript(() => localStorage.setItem("vis-topper", "1"));
+	await åpne3d(page);
+	await page.click("#fly-rundt");
+	await page.click("#stopp-flyging");
+	await trykkIKartet(page, DYRAFJELLET);
+	await expect(page.locator("#vann-navn")).toHaveText("Dyrafjellet", { timeout: 30000 });
+	await expect(page.locator("#vann-status")).toContainText("ca. 171 moh.");
+	await expect(page.locator(".toppmerke3d")).toBeAttached();
+	await expect(page.locator(".markør3d")).toHaveCount(1);
+	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#topp-t547660");
+	await expect(page).toHaveURL(/\?topp=t547660$/);
+	// Navnelappene går også til toppene og vannene rundt
+	const toppLapp = page.locator(".nabo3d[aria-label^='Gå til toppen']").first();
+	const navn = await toppLapp.textContent();
+	await toppLapp.dispatchEvent("click");
+	await expect(page.locator("#vann-navn")).toHaveText(navn);
+	await page.locator(".nabo3d:not([aria-label^='Gå til toppen'])").first().dispatchEvent("click");
+	await expect(page).toHaveURL(/\?vann=/);
+	await expect(page.locator(".toppmerke3d")).toHaveCount(0);
+	await expect(page.locator(".markør3d")).toHaveCount(1);
+});
+
+test("3D: fra en tur til en topp, og tilbake med et trykk på turen", async ({ page }) => {
+	await page.goto("/3d.html?tur=0");
+	await expect(page.locator("#vann-navn")).toHaveText("Fotvatnet rundt", { timeout: 60000 });
+	const midt = await page.evaluate(async () => (await import("/3d-felles.js")).tilstand.markør.getLngLat().toArray());
+	const lapp = page.locator(".nabo3d:not(.turpunkt3d)").first();
+	await lapp.dispatchEvent("click");
+	await expect(page.locator("#vann-navn")).not.toHaveText("Fotvatnet rundt");
+	await trykkIKartet(page, midt);
+	await expect(page.locator("#vann-navn")).toHaveText("Fotvatnet rundt", { timeout: 30000 });
+	await expect(page.locator(".turmerke3d")).toBeAttached();
+	await expect(page.locator("#fly-turen")).toBeVisible();
+});
+
 test("3D viser en gåtur fra kartet med punktene øverst", async ({ page }) => {
 	await page.goto(`/3d.html?gatur=${BUADAL}~5.30000,59.28000`);
 	await expect(page.locator("#vann-navn")).toHaveText("Gåtur", { timeout: 60000 });
