@@ -29,8 +29,8 @@ hva som ble gjort, testet og lært i hver økt.
 Eieren fikk feil på «Fra sist» etter bytte av kommune. To årsaker: (1) startstedet ble sjekket mot
 kartområdet til den valgte kommunen. Rettet: `START_OMRÅDE` i `kommuner.js`, og `områdeMedRute` utvider
 kartgrensa mens veien vises. (2) Esri-rutenøkkelen var låst til den gamle adressen, så **alle** veier
-feilet live med «Invalid Token». Eieren laget en ny nøkkel samme dag (v1.0.709, `public/nokler.js`). Prøvd lokalt med ekte
-Esri-svar for seks kommunepar og «Fly veien» fra Etne til Bokn. Ikke bekreftet av eieren på telefon.
+feilet live med «Invalid Token». Eieren laget en ny nøkkel samme dag (v1.0.709, `public/nokler.js`);
+den utløper **15.03.2027**. Ni kommunepar er prøvd på turogfisk.no i Chromium, og «Fly veien» fra Etne til Bokn lokalt. Ikke bekreftet av eieren på telefon.
 
 ## Fra en parallell tråd 2026-12-23 (doble oppføringer)
 
