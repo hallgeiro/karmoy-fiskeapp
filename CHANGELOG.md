@@ -4,6 +4,19 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.718):
+  **«Nærmest meg» i listene.** Knappen øverst i listene over vann, topper og turer setter det som er nærmest
+  deg først og viser avstanden i luftlinje. Trykk igjen for å få gruppene tilbake. Posisjonen brukes bare i
+  telefonen.
+
+  **Del et sted eller en tur.** Delikonet i infoboksen åpner delemenyen i telefonen (eller kopierer lenken på
+  PC). Lenken virker også for en som har valgt en annen kommune. En egen tur åpnes i 3D.
+
+  **Lakseelvene.** «Regler & kort» viser elvene i Etne, Vindafjord, Sveio og Haugesund med fisketid, kvote,
+  stengte dager og hvor du får fiskekort, der det er kjent, og «Vis i kartet». Fiskemenyen har en snarvei.
+  Tidene er fra forskriften på Lovdata for 2026. For Etneelva oppgir elveeierlaget en annen tid enn
+  forskriften, og appen viser begge. Fra 2027 ber appen deg sjekke årets regler til tidene er lest på nytt.
+
 - **2026.12.23** (v1.0.715):
   **«Følg meg på turen».** Åpne en tur og trykk på knappen: prikken din flytter seg i kartet mens du går,
   og appen sier fra med melding, pip og vibrering (ikke vibrering på iPhone) når du har vært på turen og

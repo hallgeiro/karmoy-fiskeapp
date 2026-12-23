@@ -6,7 +6,7 @@ import { klar, query, run } from "/db.js";
 import { følgFilmer } from "/artfilm.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
-import { FRILUFT_SIDE, KART_STARTUTSNITT, KOMMUNE_ID, KOMMUNE_NAVN, SJØFISKE, SONER, TEKST } from "/kommune.js";
+import { FRILUFT_SIDE, KART_STARTUTSNITT, KOMMUNE_ID, KOMMUNE_NAVN, LAKSEELVER, SJØFISKE, SONER, TEKST } from "/kommune.js";
 import { DATAFILER, kobleKommunevalg, settKommunetekster } from "/kommunevalg.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { lagFlyfotoLag } from "/flyfotolag.js";
@@ -14,7 +14,7 @@ import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VAL
 import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { filtrerVannliste, vannlisteHtml, åpneGrupper } from "/vannliste.js";
-import { RUTE_FARGE, RUTE_KANT, lesStartsted, områdeMedRute, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
+import { RUTE_FARGE, RUTE_KANT, hentPosisjon, lesStartsted, områdeMedRute, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { lagVeivalg } from "/veivalg.js";
 import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
@@ -35,6 +35,7 @@ import { lastKommuneturer, lastTurer, lastTurforslag } from "/turer.js";
 import { SHEET_TUR, lagTurkart } from "/turkart.js";
 import { lagFølgMeg } from "/folgmeg.js";
 import { kobleNødhjelp } from "/nodhjelp.js";
+import { delLenke, delSted } from "/del.js";
 import {
 	antallFor, erfaringerHtml, fangsterHtml, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -430,7 +431,7 @@ function raderFor(vann) {
 
 function visTegnforklaring(vann) {
 	const { rader, antall } = raderFor(vann);
-	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length - antallForslag(sjøPlasser) - antallTips(sjøPlasser), antallSjøForslag: antallForslag(sjøPlasser), antallSjøTips: antallTips(sjøPlasser), harSjø: SJØFISKE, sjøFraKart: !TEKST.sjøregler, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length });
+	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length - antallForslag(sjøPlasser) - antallTips(sjøPlasser), antallSjøForslag: antallForslag(sjøPlasser), antallSjøTips: antallTips(sjøPlasser), harSjø: SJØFISKE, sjøFraKart: !TEKST.sjøregler, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length, harLakseelver: LAKSEELVER.length > 0 });
 	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
 	const ferskArter = visFersk ? artTelling(vann) : [];
@@ -453,6 +454,7 @@ function visTegnforklaring(vann) {
 $("#legend").addEventListener("click", (e) => {
 	if (e.target.closest("[data-sjo]")) return veksleSjø();
 	if (e.target.closest("[data-vannliste]")) return veksle("#vannliste");
+	if (e.target.closest("[data-lakseelver]")) return visLakseelver();
 	if (e.target.closest("[data-tips-plass]")) return plasstips.start();
 	if (e.target.closest("[data-friluft]")) return veksleFriluft();
 	if (e.target.closest("[data-fersk]")) {
@@ -477,6 +479,7 @@ $("#legend").addEventListener("click", (e) => {
 
 /** Minste zoom kartet flyr til når et vann åpnes. */
 const VANN_ZOOM = 14;
+const ELV_ZOOM = 14;
 const vannZoom = () => Math.max(map.getZoom(), VANN_ZOOM);
 let ringer = [];
 let ringerFor = null;
@@ -906,6 +909,21 @@ function visRegler(info) {
 	$("#regler-content").innerHTML = reglerHtml(info?.lagring);
 }
 
+/** «Lakseelver og fisketider» i fiskemenyen: åpner «Regler & kort» ved avsnittet om elvene. */
+function visLakseelver() {
+	veksle("#regler");
+	$("#lakseelver")?.scrollIntoView({ block: "start" });
+}
+
+// «Vis i kartet» ved en lakseelv: kartet flytter seg dit, og en merkelapp viser navnet til du trykker et annet sted
+$("#regler-content").addEventListener("click", (e) => {
+	const elv = LAKSEELVER.find((l) => l.navn === e.target.closest("[data-elv]")?.dataset.elv);
+	if (!elv) return;
+	lukkAlt();
+	map.setView([elv.lat, elv.lng], ELV_ZOOM);
+	L.popup({ autoPan: false }).setLatLng([elv.lat, elv.lng]).setContent(`<b>${esc(elv.navn)}</b><br>Fisket kan være delt i soner. Se fiskekortet.`).openOn(map);
+});
+
 function åpnePanel(sel) {
 	const el = $(sel);
 	el.hidden = false;
@@ -922,7 +940,7 @@ function veksle(sel) {
 		åpnePanel(sel);
 		if (sel === "#logg") visMinLogg();
 		if (sel === "#fisketider") visFisketider();
-		if (sel === "#turliste") turkart.visListe();
+		if (sel === "#turliste") turkart.visListe(nærFra["#turliste"]);
 		if (sel === "#vannliste") visVannliste();
 		if (sel === "#toppliste") visToppliste();
 		if (sel === "#regler") history.replaceState(null, "", "#regler");
@@ -957,7 +975,7 @@ let listeRull = 0;
 /** Tegner vannlista på nytt (status, egne merkinger og «fisket» kan ha endret seg) og beholder søket og de åpne gruppene. */
 function visVannliste() {
 	const åpne = åpneGrupper($("#vannliste-content"));
-	$("#vannliste-content").innerHTML = vannlisteHtml(alleVann, { rader: raderFor(alleVann).rader, kategori, egenSone, fisket, åpne });
+	$("#vannliste-content").innerHTML = vannlisteHtml(alleVann, { rader: raderFor(alleVann).rader, kategori, egenSone, fisket, åpne, nær: nærFra["#vannliste"] });
 	filtrerVannliste($("#vannliste-content"), $("#vannliste-søk").value);
 }
 $("#vannliste-søk").addEventListener("input", (e) => filtrerVannliste($("#vannliste-content"), e.target.value));
@@ -966,6 +984,26 @@ $("#vannliste-content").addEventListener("click", (e) => {
 	if (!v) return;
 	listeRull = $("#vannliste").scrollTop;
 	åpneVann(v, "info", true);
+});
+
+// ---------- «Nærmest meg» i vannlista, topplista og turlista (naermeg.js) ----------
+/** Posisjonen listene er sortert etter ({ lng, lat }), eller null når lista er gruppert som vanlig. */
+const nærFra = { "#vannliste": null, "#toppliste": null, "#turliste": null };
+const TEGN_LISTE = { "#vannliste": () => visVannliste(), "#toppliste": () => visToppliste(), "#turliste": () => turkart.visListe(nærFra["#turliste"]) };
+document.addEventListener("click", async (e) => {
+	const knapp = e.target.closest("[data-naer]");
+	if (!knapp) return;
+	const liste = knapp.dataset.naer;
+	if (nærFra[liste]) nærFra[liste] = null;
+	else {
+		knapp.disabled = true;
+		knapp.textContent = "Finner deg …";
+		nærFra[liste] = await hentPosisjon().catch((err) => void toast(err.message) ?? null);
+		knapp.disabled = false;
+		knapp.textContent = "Nærmest meg";
+	}
+	knapp.setAttribute("aria-pressed", String(nærFra[liste] !== null));
+	await TEGN_LISTE[liste]();
 });
 
 // ---------- Topplista (toppliste.js): toppene i kommunen, de med tur øverst ----------
@@ -980,7 +1018,7 @@ async function lastToppturer() {
 async function visToppliste() {
 	const åpne = åpneGrupper($("#toppliste-content"));
 	const [topper, turer] = [await toppkart.alle(), await lastToppturer()];
-	$("#toppliste-content").innerHTML = topplisteHtml(topper, { turer, besøkte: toppkart.besøkte, åpne });
+	$("#toppliste-content").innerHTML = topplisteHtml(topper, { turer, besøkte: toppkart.besøkte, åpne, nær: nærFra["#toppliste"] });
 	filtrerVannliste($("#toppliste-content"), $("#toppliste-søk").value);
 }
 $("#toppliste-søk").addEventListener("input", (e) => filtrerVannliste($("#toppliste-content"), e.target.value));
@@ -1201,6 +1239,12 @@ const følgMeg = lagFølgMeg({
 });
 document.addEventListener("click", (e) => e.target.closest("[data-folg-tur]") && følgMeg.start(turkart.åpen()));
 kobleNødhjelp({ toast });
+
+// ---------- Del stedet eller turen som er åpen (del.js) ----------
+$("[data-del-sted]").addEventListener("click", () => {
+	const lenke = delLenke({ kommune: KOMMUNE_ID, anker: location.hash, lenke3d: $("#sheet-content a[data-se-3d].secondary:not([href*='fly=1'])")?.getAttribute("href") });
+	if (lenke) delSted({ navn: $("#sheet-content h2").textContent.trim(), lenke, toast });
+});
 
 // ---------- Min posisjon ----------
 $("#locate").addEventListener("click", () => {
