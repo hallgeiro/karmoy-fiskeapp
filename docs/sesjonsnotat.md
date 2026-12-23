@@ -24,6 +24,13 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-23 (doble oppføringer)
+
+Eieren så doble oppføringer på telefonen, bl.a. helt nord i Sveio. To årsaker: 17 steder er både
+friluftsområde og sjøfiskeplass (nå ett merke, `friluft` i `sjofiske.json`), og fire vann og ni topper har to
+stedsnumre hos Kartverket (`public/samme-sted.js`; endring 2 i `skjema.js` flytter det brukeren har lagret).
+Hvert par er sett på i Kartverkets kart. Ikke bekreftet av eieren på telefon.
+
 ## Oppsummering 2026-12-23 (kvelden 22.12: PR 178–199, v1.0.594–695)
 
 **Claude: si dette til Hallgeir først, kort.** Kvelden gikk i mange tråder samtidig. PR 178 til 199

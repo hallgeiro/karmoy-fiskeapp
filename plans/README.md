@@ -87,7 +87,7 @@ Sist gått gjennom: 2026-12-23 (v1.0.695).
       telefon. Kartet
       åpner med hele kommunen, som er smått på mobil i de store kommunene; et tettere startutsnitt
       (kommunesenteret) kan vurderes. `HAUG_MAKS` (50 hauger) og utvalget av topper er valgt for
-      Karmøy: Vindafjord får 590 topper og Tysvær 567, mest åser.
+      Karmøy: Vindafjord får 588 topper og Tysvær 566, mest åser.
 - [ ] **Kommunevalget er ikke prøvd på en ekte telefon**, og 3D i de sju nye kommunene heller ikke
       (prøvd i Chromium uten skjermkort, v1.0.608).
 - [ ] **Veien til et vann på en øy uten bilvei** (Røvær i Haugesund, og Utsira fra fastlandet): Esri

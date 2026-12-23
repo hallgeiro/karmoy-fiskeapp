@@ -7,6 +7,7 @@ import { batch, eksporterDb, lagreBildefil, query } from "/db.js";
 import { visDato } from "/felles.js";
 import { APP_NAVN } from "/kommune.js";
 import { beOmVarigLagring, oppdaterBackupVarsel, settMeta, visMinLogg } from "/logg.js";
+import { riktigId, utenDobleSoner } from "/samme-sted.js";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -91,6 +92,9 @@ const EGET_STED_KOL = ["id", "navn", "lng", "lat", "opprettet"];
 const ERFARING_KOL = ["id", "vann_id", "vann_navn", "dato", "tittel", "tekst", "vindretning_tips", "bilde_filnavn", "opprettet"];
 const TRYGT_FILNAVN = /^[a-z0-9_-]+\.(jpe?g|png|webp)$/i;
 
+/** Raden med id-en stedet har nå: en eldre backup kan peke på en dobbel oppføring som er tatt ut (samme-sted.js). */
+const medRiktigId = (r) => ({ ...r, ...(r.vann_id && { vann_id: riktigId(r.vann_id) }), ...(r.topp_id && { topp_id: riktigId(r.topp_id) }) });
+
 /**
  * Gjenoppretter fra en backup-zip (spør først). Tabeller som mangler i eldre backuper (egne
  * sonemerkinger, toppbesøk, egne turer, egne steder, sesongmål), beholdes. `påEndring` oppdaterer det som vises etterpå.
@@ -141,10 +145,10 @@ export async function importerBackup(fil, { toast, påEndring }) {
 	await batch([
 		{ sql: "DELETE FROM fangster" },
 		{ sql: "DELETE FROM erfaringer" },
-		...data.fangster.map((r) => ins("fangster", FANGST_KOL, r)),
-		...data.erfaringer.map((r) => ins("erfaringer", ERFARING_KOL, r)),
-		...(egneSoner ? [{ sql: "DELETE FROM egne_soner" }, ...egneSoner.map((r) => ins("egne_soner", EGEN_SONE_KOL, r))] : []),
-		...(toppbesok ? [{ sql: "DELETE FROM toppbesok" }, ...toppbesok.map((r) => ins("toppbesok", TOPPBESØK_KOL, r))] : []),
+		...data.fangster.map((r) => ins("fangster", FANGST_KOL, medRiktigId(r))),
+		...data.erfaringer.map((r) => ins("erfaringer", ERFARING_KOL, medRiktigId(r))),
+		...(egneSoner ? [{ sql: "DELETE FROM egne_soner" }, ...utenDobleSoner(egneSoner).map((r) => ins("egne_soner", EGEN_SONE_KOL, r))] : []),
+		...(toppbesok ? [{ sql: "DELETE FROM toppbesok" }, ...toppbesok.map((r) => ins("toppbesok", TOPPBESØK_KOL, medRiktigId(r)))] : []),
 		...(egneTurer ? [{ sql: "DELETE FROM egne_turer" }, ...egneTurer.map((r) => ins("egne_turer", EGEN_TUR_KOL, r))] : []),
 		...(egneSteder ? [{ sql: "DELETE FROM egne_steder" }, ...egneSteder.map((r) => ins("egne_steder", EGET_STED_KOL, r))] : []),
 		...(mål ? [{ sql: "DELETE FROM meta WHERE nokkel GLOB 'maal:*'" }, ...mål.map(([år, v]) => ({ sql: "INSERT INTO meta (nokkel, verdi) VALUES (?, ?)", bind: [`maal:${år}`, v] }))] : []),

@@ -78,8 +78,35 @@ CREATE TABLE IF NOT EXISTS egne_steder (
 	opprettet TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );`;
 
+/**
+ * Endring 2: fire vann og ni topper sto to ganger (samme-sted.js, 2026-12-23). Det brukeren har lagret på
+ * oppføringen som er tatt ut, flyttes til den som er igjen. En egen sonemerking som alt finnes der, beholdes.
+ */
+const ENDRING_2 = `
+UPDATE fangster SET vann_id = 's791983' WHERE vann_id = 's909318';
+UPDATE fangster SET vann_id = 's125084' WHERE vann_id = 's549218';
+UPDATE fangster SET vann_id = 's707148' WHERE vann_id = 's792328';
+UPDATE fangster SET vann_id = 's100141' WHERE vann_id = 's731276';
+UPDATE erfaringer SET vann_id = 's791983' WHERE vann_id = 's909318';
+UPDATE erfaringer SET vann_id = 's125084' WHERE vann_id = 's549218';
+UPDATE erfaringer SET vann_id = 's707148' WHERE vann_id = 's792328';
+UPDATE erfaringer SET vann_id = 's100141' WHERE vann_id = 's731276';
+UPDATE OR IGNORE egne_soner SET vann_id = 's791983' WHERE vann_id = 's909318';
+UPDATE OR IGNORE egne_soner SET vann_id = 's125084' WHERE vann_id = 's549218';
+UPDATE OR IGNORE egne_soner SET vann_id = 's707148' WHERE vann_id = 's792328';
+UPDATE OR IGNORE egne_soner SET vann_id = 's100141' WHERE vann_id = 's731276';
+UPDATE toppbesok SET topp_id = 't60534' WHERE topp_id = 't366876';
+UPDATE toppbesok SET topp_id = 't609970' WHERE topp_id = 't302170';
+UPDATE toppbesok SET topp_id = 't363962' WHERE topp_id = 't912937';
+UPDATE toppbesok SET topp_id = 't913663' WHERE topp_id = 't936898';
+UPDATE toppbesok SET topp_id = 't147809' WHERE topp_id = 't428284';
+UPDATE toppbesok SET topp_id = 't278058' WHERE topp_id = 't269939';
+UPDATE toppbesok SET topp_id = 't56286' WHERE topp_id = 't725414';
+UPDATE toppbesok SET topp_id = 't792333' WHERE topp_id = 't482770';
+UPDATE toppbesok SET topp_id = 't280461' WHERE topp_id = 't523657';`;
+
 /** Alle endringene i rekkefølge. Nummeret er plassen i lista (første er 1). */
-export const ENDRINGER = [ENDRING_1];
+export const ENDRINGER = [ENDRING_1, ENDRING_2];
 
 // ---------- Oppgradering ----------
 

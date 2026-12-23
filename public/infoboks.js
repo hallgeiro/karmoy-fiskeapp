@@ -153,7 +153,7 @@ const fellesNåBlokk = (id, kjente) => `<section class="felles-naa" aria-label="
 const rettingBlokk = (id) => `<section class="rettinger" aria-label="Rettinger fra brukere" data-rettinger>${rettingerHtml(id)}</section>`;
 
 /** Infoboksen for en sjøfiskeplass: veien under navnet, flo og fjære, kommunens tekst og regler og knapperaden. */
-export function sjøArkHtml(p, { veiValg, se3d }) {
+export function sjøArkHtml(p, { veiValg, se3d, område = null }) {
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${p.lat}&lon=${p.lng}&markerLat=${p.lat}&markerLon=${p.lng}`;
 	const info = `
 		<section class="sjo-tidevann" aria-label="Flo og fjære"><h3>Flo og fjære</h3><div data-tidevann><p class="muted">Henter fra Kartverket …</p></div></section>
@@ -161,6 +161,7 @@ export function sjøArkHtml(p, { veiValg, se3d }) {
 		<div class="actions">
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			${p.tips ? "" : p.lenke ? `<a href="${esc(p.lenke)}" target="_blank" rel="noopener" class="secondary">Kilden</a>` : `<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>`}
+			${område && område.lenke !== p.lenke ? `<a href="${esc(område.lenke)}" target="_blank" rel="noopener" class="secondary">Friluftsområdet</a>` : ""}
 			<button type="button" class="secondary" data-vis-kilder aria-controls="kilder">© Kilder</button>
 		</div>
 		${rettingBlokk(p.id)}`;

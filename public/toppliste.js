@@ -27,7 +27,11 @@ const KOMMUNETUR_NÆR_M = 350;
  */
 export function turerTilTopper(topper, forslag, kommuneturer) {
 	const turer = new Map();
-	const leggTil = (topp, t) => turer.set(topp.id, [...(turer.get(topp.id) ?? []), { id: t.id, navn: t.navn }]);
+	const leggTil = (topp, t) => {
+		const før = turer.get(topp.id) ?? [];
+		// Kommunen fører samme tur under to bygder når den kan gås fra begge (Steinslandsnuten); én knapp er nok
+		if (!før.some((x) => x.navn === t.navn)) turer.set(topp.id, [...før, { id: t.id, navn: t.navn }]);
+	};
 	for (const t of forslag?.turer ?? []) {
 		for (const topp of topper) if (t.punkter.some((p) => avstandM(p, topp) <= FORSLAG_NÆR_M)) leggTil(topp, t);
 	}

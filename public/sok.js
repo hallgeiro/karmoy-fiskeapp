@@ -23,12 +23,14 @@ export function forenkle(tekst) {
 /**
  * Finner navn som inneholder søket. `registre` er [{ kommune, vann, topper }], der `kommune` er
  * oppføringen i KOMMUNER. Treff som begynner med søket kommer først, så vann før topper, så
- * alfabetisk. Gir høyst MAKS_TREFF av formen { type: "vann" | "topp", id, navn, kommune }.
+ * alfabetisk. Et sted på kommunegrensa ligger i begge kommunenes register med samme id og gir ett
+ * treff: i den valgte kommunen (`valgt`) når det finnes der, med alle kommunene i `kommuner`.
+ * Gir høyst MAKS_TREFF av formen { type: "vann" | "topp", id, navn, kommune, kommuner }.
  */
-export function søk(tekst, registre) {
+export function søk(tekst, registre, valgt = null) {
 	const q = forenkle(tekst);
 	if (q.length < MINSTE_SØK) return [];
-	const treff = [];
+	const treff = new Map();
 	for (const { kommune, vann, topper } of registre) {
 		for (const [type, liste] of [
 			["vann", vann],
@@ -36,12 +38,18 @@ export function søk(tekst, registre) {
 		]) {
 			for (const [id, navn] of liste) {
 				const plass = forenkle(navn).indexOf(q);
-				if (plass >= 0) treff.push({ type, id, navn, kommune, først: plass === 0 });
+				if (plass < 0) continue;
+				const før = treff.get(id);
+				if (!før) treff.set(id, { type, id, navn, kommune, kommuner: [kommune], først: plass === 0 });
+				else {
+					før.kommuner.push(kommune);
+					if (kommune.id === valgt) før.kommune = kommune;
+				}
 			}
 		}
 	}
-	treff.sort((a, b) => b.først - a.først || (a.type === b.type ? 0 : a.type === "vann" ? -1 : 1) || a.navn.localeCompare(b.navn, "nb") || a.kommune.navn.localeCompare(b.kommune.navn, "nb"));
-	return treff.slice(0, MAKS_TREFF).map(({ først, ...t }) => t);
+	const sortert = [...treff.values()].sort((a, b) => b.først - a.først || (a.type === b.type ? 0 : a.type === "vann" ? -1 : 1) || a.navn.localeCompare(b.navn, "nb") || a.kommune.navn.localeCompare(b.kommune.navn, "nb"));
+	return sortert.slice(0, MAKS_TREFF).map(({ først, ...t }) => t);
 }
 
 let lastet = null;

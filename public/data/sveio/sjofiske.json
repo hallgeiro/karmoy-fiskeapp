@@ -3,6 +3,7 @@
 	"plasser": [
 		{
 			"id": "sjo-301",
+			"friluft": "fr-selsasvika",
 			"navn": "Selsåsvika",
 			"adkomst": "Friluftsområde på vestsiden av Ålfjorden, tvers av Vikebygd (Friluftsrådet Vest).",
 			"annet": "Bloggeren fisker her når det blåser fra vest, fordi vika ligger i le. Ingen fangst oppgitt. Sandstrand, brygge og naust.",
@@ -13,6 +14,7 @@
 		},
 		{
 			"id": "sjo-302",
+			"friluft": "fr-slettene",
 			"navn": "Slettene ved Lambeidvågen",
 			"adkomst": "Ta av ved Mjånes mot Økland og følg skilt til Slettene. Skiltet parkering og drøyt 600 m å gå.",
 			"annet": "Grunne områder inne i vågen som bloggeren mener kan passe for sjøørret. Ingen fangst oppgitt.",
@@ -33,6 +35,7 @@
 		},
 		{
 			"id": "sjo-304",
+			"friluft": "fr-leirvagen",
 			"navn": "Leirvågen",
 			"forslag": true,
 			"adkomst": "Friluftsområde like vest for Valevåg.",
@@ -44,6 +47,7 @@
 		},
 		{
 			"id": "sjo-305",
+			"friluft": "fr-holsvika",
 			"navn": "Holsvika",
 			"forslag": true,
 			"adkomst": "Friluftsområde like sør for Tittelsnes, og utgangspunkt for tur til Trollavassnipen.",
