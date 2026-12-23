@@ -392,7 +392,7 @@ test("vannlista åpnes fra fiskepanelet, søker på navn og art, og «Lukk» gå
 	// Karmøy er delt i vest, øst, nord og fastlandet, og nedtrekkene står lukket (eieren 2026-12-22)
 	await expect(page.locator("#vannliste-content summary > span:last-child")).toContainText(["Vest", "Øst", "Nord", "Fastlandet"]);
 	await expect(page.locator("#vannliste-content details[open]")).toHaveCount(0);
-	await expect(page.locator("#vannliste-content [data-vann]")).toHaveCount(135);
+	await expect(page.locator("#vannliste-content [data-vann]")).toHaveCount(134);
 	const fastlandet = page.locator("#vannliste-content details", { hasText: "Fastlandet" });
 	await expect(fastlandet.locator("summary")).toContainText("8 med fiskekort");
 	// Søk åpner gruppene med treff og teller dem

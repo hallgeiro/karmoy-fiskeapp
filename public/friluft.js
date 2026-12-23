@@ -35,7 +35,7 @@ export function lastFriluft() {
 export const FRILUFT_FORKLARING =
 	"Offentlige friluftsområder som Friluftsrådet Vest forvalter. Det er ikke en liste over fiskeplasser" +
 	(SJØFISKE ? ": plassene der en kilde sier at det fiskes, står under «Sjøfiske fra land»" : ": appen har ikke funnet noen kilde for sjøfiskeplasser i kommunen") +
-	". Merket står der Friluftsrådets veibeskrivelse ender, ofte ved parkeringen. Områder uten veibeskrivelse, mest øyer og holmer, står ved stedsnavnet hos Kartverket og har stiplet kant: stedet er omtrentlig, og du trenger trolig båt.";
+	". Er området også en plass i «Sjøfiske fra land», vises bare fiskeplassen når det valget er på. Merket står der Friluftsrådets veibeskrivelse ender, ofte ved parkeringen. Områder uten veibeskrivelse, mest øyer og holmer, står ved stedsnavnet hos Kartverket og har stiplet kant: stedet er omtrentlig, og du trenger trolig båt.";
 
 /**
  * Hvor merket står. Med veibeskrivelse: der den ender. Uten: ved stedsnavnet hos Kartverket

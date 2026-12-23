@@ -20,6 +20,7 @@ import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
 import { antallForslag, arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { FRILUFT_NØKKEL, friluftHtml, lastFriluft } from "/friluft.js";
+import { riktigId } from "/samme-sted.js";
 import { antallTips, lagPlasstips } from "/plasstips.js";
 import { fellesNåHtml, hentNå, hentVenterAntall, meldRetting, meldVarsel, rettingerHtml, startDeling, tell, venterTekst } from "/deling.js";
 import { reglerHtml } from "/regler.js";
@@ -429,6 +430,7 @@ function visTegnforklaring(vann) {
 	const sjø = visSjø && sjøMarkører.length ? { synlige: brukSjøFilter(), totalt: sjøMarkører.length } : null;
 	$("#filter-status").innerHTML = noeSkjult && (visFersk || sjø) ? filterStatusHtml(synlige, vann.length, aktiveArter.size > 0, sjø, visFersk) : "";
 	$("#fiske-knapp").classList.toggle("har-filter", noeSkjult);
+	brukFriluftFilter();
 }
 
 $("#legend").addEventListener("click", (e) => {
@@ -682,6 +684,8 @@ try {
 }
 let friluftOmråder = [];
 let friluftLag = null;
+/** Markøren for hvert område, så `brukFriluftFilter` kan skjule og vise dem. */
+let friluftMarkører = [];
 /** Områder uten veibeskrivelse står ved et stedsnavn og får stiplet kant (omtrentlig sted). */
 const FRILUFT_IKON = (o) => L.divIcon({ className: "friluft-marker", html: `<span class="pin pin-friluft${o.omtrentlig ? " pin-omtrentlig" : ""}"></span>`, iconSize: [20, 20], iconAnchor: [10, 10] });
 
@@ -689,12 +693,29 @@ const FRILUFT_IKON = (o) => L.divIcon({ className: "friluft-marker", html: `<spa
 async function tegnFriluft() {
 	friluftLag?.remove();
 	friluftLag = null;
+	friluftMarkører = [];
 	if (!FRILUFT_SIDE) return;
 	if (!friluftOmråder.length) friluftOmråder = await lastFriluft();
 	if (!visFriluft) return;
-	friluftLag = L.layerGroup(
-		friluftOmråder.map((o) => L.marker([o.lat, o.lng], { icon: FRILUFT_IKON(o), title: o.navn, keyboard: true, zIndexOffset: 300 }).bindPopup(friluftHtml(o), { maxWidth: 260 })),
-	).addTo(map);
+	friluftMarkører = friluftOmråder.map((område) => ({
+		område,
+		marker: L.marker([område.lat, område.lng], { icon: FRILUFT_IKON(område), title: område.navn, keyboard: true, zIndexOffset: 300 }).bindPopup(friluftHtml(område), { maxWidth: 260 }),
+	}));
+	friluftLag = L.layerGroup().addTo(map);
+	brukFriluftFilter();
+}
+
+/**
+ * Er området også en sjøfiskeplass som vises nå (`friluft` i sjofiske.json), står bare fiskeplassen i
+ * kartet, så stedet ikke får to merker (eieren 2026-12-23). Fiskeplassen lenker til områdesiden.
+ */
+function brukFriluftFilter() {
+	if (!friluftLag) return;
+	const somFiskeplass = new Set(sjøMarkører.filter(({ plass }) => erSjøSynlig(plass)).map(({ plass }) => plass.friluft));
+	for (const { område, marker } of friluftMarkører) {
+		if (somFiskeplass.has(område.id)) friluftLag.removeLayer(marker);
+		else friluftLag.addLayer(marker);
+	}
 }
 
 async function veksleFriluft() {
@@ -726,7 +747,7 @@ function åpneSjø(p, fane = "info") {
 	const forrige = valgtId;
 	valgtId = p.id;
 	oppfrisk(forrige);
-	$("#sheet-content").innerHTML = sjøArkHtml(p, { veiValg: veiValgHtml(p), se3d: lenke3d(p) });
+	$("#sheet-content").innerHTML = sjøArkHtml(p, { veiValg: veiValgHtml(p), se3d: lenke3d(p), område: friluftOmråder.find((o) => o.id === p.friluft) });
 	visFane(fane);
 	oppdaterAntall(p);
 	hentNå().then((ny) => ny && åpentVann === p && oppdaterFellesNå());
@@ -1261,10 +1282,11 @@ async function init() {
 	if (topp && !toppkart.vises) toppkart.slåPå();
 	await toppkart.lastBesøk();
 	await toppkart.tegn();
-	if (topp) toppkart.åpneId(topp[1]);
+	if (topp) toppkart.åpneId(riktigId(topp[1]));
 	visTegnforklaring(vann);
 	const m = location.hash.match(/^#vann-([a-z0-9-]+)$/);
-	if (m && lag.has(m[1])) åpneVann(lag.get(m[1]).vann);
+	const vannId = m && riktigId(m[1]);
+	if (vannId && lag.has(vannId)) åpneVann(lag.get(vannId).vann);
 	const sjø = location.hash.match(/^#((?:sjo|tips)-\d+)$/);
 	if (sjø) {
 		const p = (await lastSjøplasser()).find((x) => x.id === sjø[1]);

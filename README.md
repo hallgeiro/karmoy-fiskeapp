@@ -14,7 +14,7 @@ Android: meny → «Installer app»), så åpnes den som en app.
 
 ## Hva den gjør
 
-- **Kart over 135 vann og tjern** på Kartverkets topografiske kart:
+- **Kart over 134 vann og tjern** på Kartverkets topografiske kart:
   - **Grønn** – de 43 godkjente fiskevannene i kommunens fiskekart, med sone, grunneierlag,
     Vipps og kjøpesteder, parkering og adkomst.
   - **Rød** – 15 vann med fiskeforbud (3 med vasspest).

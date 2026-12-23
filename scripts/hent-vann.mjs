@@ -27,6 +27,7 @@
 // appen også leser (gjennom public/kommune.js). Vannene med status fra kommunen (GODKJENTE_VANN og
 // FORBUDSVANN) står i scripts/kommuner/<id>.mjs. Kommunen velges med `--kommune <id>` eller KOMMUNE=<id>.
 import { DATA_MAPPE, IMPORT_BOKS, KILDER as KOMMUNE_KILDER, KOMMUNE_ID, KOMMUNE_NAVN, KOMMUNENR, SALG_PER_SONE, SONER, STANDARD_STATUS, UTSALG } from "../public/kommune.js";
+import { riktigId, utenDoble } from "../public/samme-sted.js";
 
 const vannliste = await import(/* @vite-ignore */ `./kommuner/${KOMMUNE_ID}.mjs`);
 /**
@@ -665,6 +666,13 @@ export function kobleStatus(vann, { godkjente = GODKJENTE_VANN, forbud = FORBUDS
 			rader.delete(r.id);
 			merknader.push(`«${r.navn}» (${r.id}) fjernet – ligger ${Math.round(avstandMeter([r.lat, r.lng], [nær.lat, nær.lng]))} m fra «${nær.navn}»`);
 		}
+	}
+	// Samme vann med to stedsnummer i SSR (samme-sted.js)
+	const beholdt = new Set(utenDoble([...rader.values()]).map((r) => r.id));
+	for (const r of [...rader.values()]) {
+		if (beholdt.has(r.id)) continue;
+		rader.delete(r.id);
+		merknader.push(`«${r.navn}» (${r.id}) fjernet – samme vann som ${riktigId(r.id)} (SAMME_STED)`);
 	}
 	// Stedsnavn som er en annen skrivemåte for et vann som alt er med (SAMME_VANN i kommunens vannliste)
 	for (const r of [...rader.values()]) {

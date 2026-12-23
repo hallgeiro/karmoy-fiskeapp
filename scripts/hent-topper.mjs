@@ -15,6 +15,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DATA_MAPPE, KOMMUNENR } from "../public/kommune.js";
+import { utenDoble } from "../public/samme-sted.js";
 
 const SSR_URL = "https://ws.geonorge.no/stedsnavn/v1/navn";
 const HØYDE_URL = "https://ws.geonorge.no/hoydedata/v1/punkt";
@@ -112,7 +113,7 @@ async function main() {
 		const best = høyeste(høyder.slice(i, (i += nett[k].length)));
 		return best ? { ...t, lng: rund(best.x), lat: rund(best.y), moh: Math.round(best.z) } : { ...t, moh: null };
 	});
-	const ut = begrensHauger(medHøyde);
+	const ut = utenDoble(begrensHauger(medHøyde));
 	const data = {
 		hentet: new Date().toISOString().slice(0, 10),
 		kilde: "Kartverket: stedsnavn (SSR) og terrengmodell (høydedata), CC BY 4.0",

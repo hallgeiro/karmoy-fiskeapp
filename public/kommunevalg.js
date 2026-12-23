@@ -130,7 +130,7 @@ const SØK_PAUSE_MS = 150;
 /** Treffene som knapper: navnet, og hva og hvor («Vann · Bokn»). */
 function treffHtml(treff) {
 	return treff
-		.map((t) => `<li><button type="button" data-treff="${esc(treffAdresse(t))}" data-treff-kommune="${esc(t.kommune.id)}"><strong>${esc(t.navn)}</strong><small>${t.type === "vann" ? "Vann" : "Topp"} · ${esc(t.kommune.navn)}</small></button></li>`)
+		.map((t) => `<li><button type="button" data-treff="${esc(treffAdresse(t))}" data-treff-kommune="${esc(t.kommune.id)}"><strong>${esc(t.navn)}</strong><small>${t.type === "vann" ? "Vann" : "Topp"} · ${esc(t.kommuner.map((k) => k.navn).join(" og "))}</small></button></li>`)
 		.join("");
 }
 
@@ -150,7 +150,7 @@ function kobleSøk({ dialog, toast }) {
 		const { registre, mangler } = await hentRegistre();
 		// Brukeren kan ha skrevet videre mens registrene ble hentet
 		if (felt.value !== tekst) return;
-		const treff = søk(tekst, registre);
+		const treff = søk(tekst, registre, KOMMUNE_ID);
 		liste.innerHTML = treffHtml(treff);
 		const deler = [];
 		if (!treff.length) deler.push("Ingen vann eller topper med det navnet.");

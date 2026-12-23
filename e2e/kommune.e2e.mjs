@@ -191,7 +191,7 @@ test("«Finn kommunen der jeg er» merker kommunen i lista uten å bytte selv", 
 
 /** Kommunene uten kommunalt fiskekart: vann med fiskekort fra Inatur, resten «kontakt grunneier». */
 const INATUR_KOMMUNER = [
-	{ id: "vindafjord", navn: "Vindafjord", vann: 213, fiskekort: 9, fritt: 4, kortvann: "s731857", merke: "✓ Fiskekort påbudt", selger: "Vatsvatnet Grunneigarlag", ukjent: "Vatnakvamsvatnet" },
+	{ id: "vindafjord", navn: "Vindafjord", vann: 211, fiskekort: 9, fritt: 4, kortvann: "s731857", merke: "✓ Fiskekort påbudt", selger: "Vatsvatnet Grunneigarlag", ukjent: "Vatnakvamsvatnet" },
 	{ id: "etne", navn: "Etne", vann: 158, fiskekort: 19, fritt: 0, kortvann: "s367700", merke: "✓ Fiskekort påbudt · Stordalsvatnet Fiskelag", selger: "Stordalsvatnet Fiskelag", ukjent: "Rullestadvatnet" },
 	{ id: "tysvaer", navn: "Tysvær", vann: 235, fiskekort: 0, fritt: 0, kortvann: null, merke: null, selger: "Vigdar Grunneigarlag", ukjent: "Aksdalsvatnet" },
 ];
@@ -231,7 +231,7 @@ for (const k of INATUR_KOMMUNER) {
 test("Vindafjord viser fritt fiske og fiskekort hos grunneier slik kommunens side sier, uten navn på selgeren", async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem("kommune", "vindafjord"));
 	await page.goto("/");
-	await expect(page.locator(".vann-marker")).toHaveCount(213, { timeout: 30000 });
+	await expect(page.locator(".vann-marker")).toHaveCount(211, { timeout: 30000 });
 	await page.locator('.vann-marker[title="Gjerdesdalsvatnet"]').dispatchEvent("click");
 	await expect(page.locator("#sheet-content .alert-fritt")).toContainText("Kommunen oppgir fritt fiske");
 	await page.locator('.vann-marker[title="Fjellgardsvatnet"]').dispatchEvent("click");
@@ -314,7 +314,7 @@ test("Haugesund viser Haugesundskortet, forbudene og private vann som «kontakt 
 });
 
 test("Sveio viser fiskeplassene i Vigdarvassdraget med priser fra Inatur", async ({ page }) => {
-	await åpneKommune(page, "sveio", 200);
+	await åpneKommune(page, "sveio", 199);
 	await expect(page.locator(".vann-marker .pin-fiskekort")).toHaveCount(16);
 	await expect(page.locator(".vann-marker .pin-fritt")).toHaveCount(0);
 	await page.locator('.vann-marker[title="Åsevatnet"]').dispatchEvent("click");
@@ -413,7 +413,7 @@ test("Bokn viser friluftsområdene fra Friluftsrådet Vest, og de kan slås av",
 test("Vindafjord viser sjøfiskeplassene med kilde og fredningssone, og Utsira de fire fra kommunen", async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem("kommune", "vindafjord"));
 	await page.goto("/");
-	await expect(page.locator(".vann-marker:not(.sjo-marker)")).toHaveCount(213, { timeout: 30000 });
+	await expect(page.locator(".vann-marker:not(.sjo-marker)")).toHaveCount(211, { timeout: 30000 });
 	await expect(page.locator(".sjo-marker")).toHaveCount(0);
 	await page.locator("#fiske-knapp").click();
 	await page.locator("[data-sjo]").click();
@@ -449,7 +449,7 @@ test("Vindafjord viser sjøfiskeplassene med kilde og fredningssone, og Utsira d
 test("Vindafjord har kommunens turer i turlista, én nedtrekk per bygd, og turen åpnes i kartet", async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem("kommune", "vindafjord"));
 	await page.goto("/");
-	await expect(page.locator(".vann-marker:not(.sjo-marker)")).toHaveCount(213, { timeout: 30000 });
+	await expect(page.locator(".vann-marker:not(.sjo-marker)")).toHaveCount(211, { timeout: 30000 });
 	await page.locator("#turer-knapp").click();
 	const liste = page.locator("#turliste-content");
 	await expect(liste.locator("h3", { hasText: "Turer fra Vindafjord kommune" })).toBeVisible();
@@ -479,7 +479,7 @@ test("Vindafjord har kommunens turer i turlista, én nedtrekk per bygd, og turen
 test("topplista har toppene med tur øverst, åpner toppen med «Tur hit», og «Lukk» går tilbake til lista", async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem("kommune", "vindafjord"));
 	await page.goto("/");
-	await expect(page.locator(".vann-marker")).toHaveCount(213, { timeout: 30000 });
+	await expect(page.locator(".vann-marker")).toHaveCount(211, { timeout: 30000 });
 	await page.click("#turer-knapp");
 	await page.click("[data-toppliste]");
 	await expect(page.locator("#toppliste-title")).toHaveText("Topper i Vindafjord");
@@ -515,4 +515,27 @@ test("topplista på Karmøy er delt i vest, øst, nord og fastlandet", async ({ 
 	await expect(page.locator("#toppliste-content summary > span")).toContainText(["Topper med tur", "Vest", "Øst", "Nord", "Fastlandet"]);
 	await page.locator("#toppliste-content details", { hasText: "Topper med tur" }).locator("summary").click();
 	await expect(page.locator("#toppliste-content [data-gruppe=tur] li")).toContainText(["Søre Sålefjell"]);
+});
+
+test("et friluftsområde som også er sjøfiskeplass, får ett merke når sjøfiske er på", async ({ page }) => {
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.locator("#kommune-knapp").click();
+	await page.locator('[data-velg-kommune="sveio"]').click();
+	await expect(page.locator("#kommune-knapp")).toContainText("Sveio");
+	await expect(page.locator(".friluft-marker")).toHaveCount(4, { timeout: 30000 });
+	await page.locator("#fiske-knapp").click();
+	await page.locator("[data-sjo]").click();
+	await expect(page.locator(".sjo-marker")).toHaveCount(6);
+	await expect(page.locator(".friluft-marker")).toHaveCount(0);
+	await expect(page.locator('.leaflet-marker-icon[title^="Holsvika"]')).toHaveCount(1);
+	// Selsåsvika har turbloggen som kilde, og lenker også til friluftsområdet
+	await page.goto("/#sjo-301");
+	await page.reload();
+	await expect(page.locator('#sheet-content a:text-is("Friluftsområdet")')).toHaveAttribute("href", "https://www.frivest.no/lokalt/sveio/selsasvika");
+	await page.locator("#sheet .sheet-close").click();
+	// Uten sjøfiske er områdene tilbake
+	await page.locator("#fiske-knapp").click();
+	await page.locator("[data-sjo]").click();
+	await expect(page.locator(".friluft-marker")).toHaveCount(4);
 });

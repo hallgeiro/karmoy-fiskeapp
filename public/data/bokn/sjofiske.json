@@ -23,6 +23,7 @@
 		},
 		{
 			"id": "sjo-503",
+			"friluft": "fr-are",
 			"navn": "Steinsvikene, Are",
 			"forslag": true,
 			"adkomst": "Ta av fra E39 ved Arsvågen ferjekai og kjør om lag 1 km på Arsvegen til parkeringsplass og infotavle. Skiltet og merket sti til Steinsvikene.",
@@ -34,6 +35,7 @@
 		},
 		{
 			"id": "sjo-504",
+			"friluft": "fr-ognahabn",
 			"navn": "Ognahabn",
 			"forslag": true,
 			"adkomst": "Parkering og toalett. Skiltet og merket sti til nordspissen av Kjeøy.",
