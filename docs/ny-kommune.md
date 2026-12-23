@@ -433,7 +433,7 @@ application», med referrer satt til appens adresse.
   heller ikke fra `localhost` (Esri svarer «Invalid Token»).
 - Slå av pay-as-you-go, så tjenesten stopper når gratiskvoten (20 000 ruter i måneden) er brukt,
   i stedet for å gi regning.
-- Nøklene utløper. Karmøys utløper **15.12.2027**. Skriv datoen i sesjonsnotatet.
+- Nøklene utløper. Karmøys rutenøkkel utløper **15.03.2027** og flyfotonøkkelen **15.12.2027**. Skriv datoen i sesjonsnotatet.
 - Del aldri «Client Secret» fra Esri-portalen.
 
 ### Hva Workeren gjør

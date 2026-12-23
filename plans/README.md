@@ -133,7 +133,7 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
       Cloudflare hvis det ikke brukes (ikke kode).
 - [ ] **Grunneierlag for Avaldsnes og kontaktinfo til grunneierlagene:** kildene oppgir det ikke.
       Legges i `public/kommuner/karmoy.js` hvis eieren skaffer det.
-- [ ] **Esri-nøklene utløper 15.12.2027** (flyfoto og ruter) og må fornyes før det. Se `public/nokler.js`.
+- [ ] **Esri-nøkkelen for flyfoto utløper 15.12.2027** og må fornyes før det. Se `public/nokler.js`.
 - [ ] **Laugarvatnet på Utsira** er drikkevann ifølge kommunens naturmangfoldplan, men ingen kilde
       sier at fiske er forbudt. Det er oransje («usikkert») i kartet. Et spørsmål til Utsira kommune
       avklarer om det skal bli rødt.
