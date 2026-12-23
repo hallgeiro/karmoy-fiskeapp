@@ -24,7 +24,7 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
-## Fra en parallell tråd 2026-12-23 (krabbe og hummer, v1.0.730)
+## Fra en parallell tråd 2026-12-23 (krabbe og hummer, v1.0.735)
 
 Eieren: «Gode krabbefiske og hummerplasser kan være en ide å ta med». Fiskeridirektoratets åpne kart har ni
 områder for krabbe og hummer i kommunene våre (Utsira, Bokn, Tysvær, Vindafjord og Sveio) og fredningsområdene
