@@ -7,7 +7,7 @@
 // Reglene er for fritidsfiske, lest hos Fiskeridirektoratet 2026-12-23. Sjekk dem på nytt før hver
 // hummersesong (1. oktober) sammen med `npm run skalldyr:hent`.
 
-import { esc } from "/felles.js";
+import { esc } from "./felles.js";
 
 // ---------- Konstanter ----------
 

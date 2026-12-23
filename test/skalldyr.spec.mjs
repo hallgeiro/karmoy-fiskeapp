@@ -1,11 +1,10 @@
 // Krabbe og hummer: forenklingen og artslesingen i hent-skalldyr.mjs, tekstene i kartet, og at datafila har
 // fredningsområdene og sier fra når et felt overlapper et av dem.
 import { readFileSync } from "node:fs";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { KOMMUNER } from "../public/kommuner.js";
 import { arterIFelt, forenkle, iRing, overlapper, tilRinger } from "../scripts/hent-skalldyr.mjs";
 
-vi.mock("/felles.js", () => import("../public/felles.js"));
 const { artTekst, feltHtml, feltIKommunen, fredetHtml, krabbeMinstemål, sesongTekst, skalldyrReglerHtml } = await import("../public/skalldyr.js");
 const data = JSON.parse(readFileSync(new URL("../public/data/skalldyr.json", import.meta.url), "utf8"));
 

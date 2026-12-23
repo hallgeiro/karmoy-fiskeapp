@@ -776,7 +776,7 @@ function skalldyrFlate(type, område, lapp, html) {
 		.on("click", (e) => {
 			L.DomEvent.stopPropagation(e);
 			if (brukTrykk(e.latlng)) return;
-			L.popup({ maxWidth: 280 }).setLatLng(e.latlng).setContent(html).openOn(map);
+			L.popup({ maxWidth: 280, autoPanPaddingTopLeft: [10, 70] }).setLatLng(e.latlng).setContent(html).openOn(map);
 		});
 }
 
