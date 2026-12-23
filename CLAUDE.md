@@ -40,6 +40,7 @@ npm run tur:hent       # turstiene fra Kartverkets turrutebase (WFS) → public/
 npm run topp:hent      # toppene fra Kartverkets stedsnavn og høydedata → public/data/<kommune>/topper.json
 npm run friluft:hent   # friluftsområdene fra Friluftsrådet Vest (kommunene med FRILUFT_SIDE) → public/data/<kommune>/friluft.json
 npm run kommunetur:hent # kommunens turer (Vindafjord): fakta fra kommunens side, traseen lest ut av turkartet (Python) → public/data/vindafjord/kommuneturer.json
+npm run skalldyr:hent  # områdene for krabbe og hummer og hummerfredningen fra Fiskeridirektoratet, felles for alle kommunene (før hver 1. oktober) → public/data/skalldyr.json
 npm run sok:lag        # søkeregisteret for hver klar kommune (etter vann:hent og topp:hent) → public/data/<kommune>/sok.json
 npm run turforslag:regn # turforslagene (lista i scripts/kommuner/<id>.mjs): stedsnavn (SSR) + gangvei (krever npm run dev) → public/data/<kommune>/turforslag.json
 npm run deploy         # publiser til Cloudflare (skriver versjon.json først)

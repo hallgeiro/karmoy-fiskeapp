@@ -52,10 +52,12 @@ function tilleggRad(klasse, data, på, pin, navn, info) {
  * kilde for fiske (oransje); de får sin egen linje under når sjøfiske er på. Under den står tipsene fra brukerne
  * (`antallSjøTips`, lilla) og knappen for å sende et tips. Under «Ferskvannsfiske» står knappen som åpner
  * vannlista (vannliste.js) når kommunen har vann.
+ * «Krabbe og hummer» (skalldyr.js) finnes i alle kommunene; `skalldyrTekst` sier om kommunen har egne områder, og
+ * `skalldyrRåd` (HTML) er kostholdsrådet som vises når valget er på.
  * Statusradene vises bare når ferskvannsfiske er på (eieren 2026-12-21: «fiskekorten kan være valg
  * under ferskvannsfiske»).
  */
-export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, antallFersk = 0, visSjø, antallSjø, antallSjøForslag = 0, antallSjøTips = 0, harSjø = true, sjøFraKart = true, harFriluft = false, visFriluft = false, antallFriluft = 0, harLakseelver = false }) {
+export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, antallFersk = 0, visSjø, antallSjø, antallSjøForslag = 0, antallSjøTips = 0, harSjø = true, sjøFraKart = true, harFriluft = false, visFriluft = false, antallFriluft = 0, harLakseelver = false, visSkalldyr = false, skalldyrTekst = "", skalldyrRåd = "" }) {
 	const status = rader
 		.map(
 			(r) => `<li class="legend-under"><button type="button" data-filter="${r.id}" aria-pressed="${!skjulte.has(r.id)}">
@@ -78,6 +80,12 @@ export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, an
 			? `<li class="legend-under legend-tips"><span class="pin pin-sjo pin-sjo-tips"></span><span>Tips fra brukere<small>Godkjent av appens eier, ikke kontrollert mot en kilde (${antallSjøTips})</small></span></li>`
 			: "") +
 		(harSjø && visSjø ? `<li class="legend-under legend-tips-knapp"><button type="button" class="lenke-knapp" data-tips-plass>Tips om en fiskeplass som mangler …</button></li>` : "") +
+		tilleggRad("legend-skalldyr", "data-skalldyr", visSkalldyr, "pin-skalldyr", "Krabbe og hummer", "Områder der fiskerne tar dem, og hummerfredning") +
+		(visSkalldyr
+			? `<li class="legend-under legend-fredet"><span class="pin pin-hummerfredet"></span><span>Fredet for hummer<small>Teiner, ruser og garn er forbudt, også til krabbe</small></span></li>
+				<li class="legend-hint legend-under">${skalldyrTekst ? `${esc(skalldyrTekst)} ` : ""}${skalldyrRåd}</li>
+				<li class="legend-under legend-vannliste"><button type="button" class="lenke-knapp" data-skalldyr-regler>Regler for krabbe og hummer …</button></li>`
+			: "") +
 		(harFriluft ? tilleggRad("legend-friluft", "data-friluft", visFriluft, "pin-friluft", "Friluftsområder", `Offentlige områder fra Friluftsrådet Vest${antallFriluft ? ` (${antallFriluft})` : ""}, ikke en liste over fiskeplasser`) : "")
 	);
 }

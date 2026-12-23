@@ -144,6 +144,7 @@ Karmøy. `sjo:hent` er skrevet for Karmøy.
 | `seed.sql` | `npm run vann:hent` | `scripts/hent-vann.mjs` | Nett: SSR, GBIF, eventuelt Overpass |
 | `sjofiske.json` | `npm run sjo:hent` | `scripts/hent-sjofiske.py` | Python, kommunens PDF, Kartverkets kart |
 | `turer.json` | `npm run tur:hent` | `scripts/hent-turer.mjs` | Nett: WFS og kommuneinfo |
+| `public/data/skalldyr.json` (felles for alle kommunene) | `npm run skalldyr:hent` | `scripts/hent-skalldyr.mjs` | Nett: Fiskeridirektoratet og Kartverket. Kjør på nytt når en kommune blir klar, og før hver hummersesong. Ligger kommunen utenfor Rogaland og Vestland, legg fylket i `KRABBE_MINSTEMÅL` i `public/skalldyr.js` |
 | `friluft.json` | `npm run friluft:hent` | `scripts/hent-friluft.mjs` | Nett: frivest.no. Bare når `FRILUFT_SIDE` er satt |
 | `topper.json` | `npm run topp:hent` | `scripts/hent-topper.mjs` | Nett: SSR og høydedata |
 | `sok.json` | `npm run sok:lag` | `scripts/lag-sok.mjs` | Ingenting (leser `seed.sql` og `topper.json` for alle klare kommuner) |

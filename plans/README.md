@@ -222,6 +222,10 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
 - [ ] **Topplista (v1.0.679): bare turforslag og kommunens turer regnes som «tur til toppen».**
       Kartverkets merkede ruter og brukernes egne turer er ikke med, og toppen står i lista selv om
       turen bare går forbi et stoppested 150 m unna. Koblingene er ikke sett over én for én.
+- [ ] **Krabbe og hummer (v1.0.735):** ikke prøvd på telefon. Karmøy, Haugesund og Etne har ingen registrerte
+  områder hos Fiskeridirektoratet; lokale plasser kan komme fra eieren eller som tips. Mattilsynets side om
+  Karmsundet må leses direkte (rådet er hentet gjennom et søk, og er ifølge det sist vurdert i 2005). Kjør
+  `npm run skalldyr:hent` og les reglene på nytt før 1. oktober hvert år. Anslag ut fra bunn og dybde er ikke laget.
 - [ ] **Vannlista (v1.0.677): sjøfiskeplassene er ikke med**, bare ferskvannene. Kan få en egen gruppe
       når eieren ønsker det. Grensene på Karmøy: se «Venter på eieren».
 

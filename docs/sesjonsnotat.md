@@ -24,6 +24,13 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-23 (krabbe og hummer, v1.0.735)
+
+Eieren: «Gode krabbefiske og hummerplasser kan være en ide å ta med». Fiskeridirektoratets åpne kart har ni
+områder for krabbe og hummer i kommunene våre (Utsira, Bokn, Tysvær, Vindafjord og Sveio) og fredningsområdene
+for hummer; de vises med valget «Krabbe og hummer». Lærdom: vitest tåler ikke `#!` øverst i et skript med
+`import()` med variabel uten `@vite-ignore`. Testet i Chromium, ikke bekreftet av eieren på telefon.
+
 ## Fra en parallell tråd 2026-12-23 (trygghet på tur og bedre oversikt)
 
 Eieren ba om alt det Claude mente manglet i appen. Slått sammen: «Følg meg på turen» og «SOS» (PR 205, v1.0.715),

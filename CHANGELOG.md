@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.735):
+  **Krabbe og hummer.** Nytt valg under fiskeikonet, av til du slår det på. Kartet viser områdene der
+  yrkesfiskere tar krabbe og hummer på Haugalandet, og i rødt områdene som er fredet for hummer, der teiner,
+  ruser og garn er forbudt også til krabbe. Trykk på et område for å se art, sesong, minstemål og hvor gamle
+  opplysningene er. Områdene er fra Fiskeridirektoratet og er grovt tegnet. Karmøy og noen andre kommuner har
+  ingen registrerte områder, og da sier appen det. «Regler & kort» har fått reglene for krabbe og hummer, råd
+  om hvor du kan lete, og Mattilsynets råd om ikke å spise krabbe eller skjell fra Karmsundet.
+
 - **2026.12.23** (v1.0.729):
   **Bare i testene:** testen av bytte til Bokn venter lenger på at siden lastes på nytt. Den feilet når
   testmaskinen var travel. Appen er ikke endret.
