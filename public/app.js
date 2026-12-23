@@ -33,6 +33,8 @@ import { lastTopper } from "/topper.js";
 import { topplisteHtml, turerTilTopper } from "/toppliste.js";
 import { lastKommuneturer, lastTurer, lastTurforslag } from "/turer.js";
 import { SHEET_TUR, lagTurkart } from "/turkart.js";
+import { lagFølgMeg } from "/folgmeg.js";
+import { kobleNødhjelp } from "/nodhjelp.js";
 import {
 	antallFor, erfaringerHtml, fangsterHtml, initLogg, kobleListe, merkEndret, oppdaterBackupVarsel,
 	tegnFangstpunkt, visMinLogg, åpneErfaringSkjema, åpneFangstSkjema,
@@ -1187,8 +1189,22 @@ document.addEventListener("click", async (e) => {
 	}
 });
 
+// ---------- Følg meg på turen (folgmeg.js) og nødhjelp (nodhjelp.js) ----------
+const følgMeg = lagFølgMeg({
+	map,
+	toast,
+	førStart: () => {
+		lukkAlt();
+		userMarker?.remove();
+		userMarker = null;
+	},
+});
+document.addEventListener("click", (e) => e.target.closest("[data-folg-tur]") && følgMeg.start(turkart.åpen()));
+kobleNødhjelp({ toast });
+
 // ---------- Min posisjon ----------
 $("#locate").addEventListener("click", () => {
+	if (følgMeg.aktiv) return følgMeg.sentrer();
 	if (!("geolocation" in navigator)) return toast("Nettleseren støtter ikke posisjon.");
 	const btn = $("#locate");
 	btn.classList.add("busy");

@@ -51,6 +51,7 @@
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
 			<span id="godkjenn-tall" class="knapp-tall" hidden></span>
 		</a>
+		<button type="button" class="round-btn nod-rund" data-nodhjelp aria-label="Nødhjelp: nødnumre og posisjonen din" title="Nødhjelp">SOS</button>
 	</div>
 
 	<section id="legend" class="sheet legend" hidden aria-labelledby="legend-title">
@@ -201,6 +202,16 @@
 	<!-- Skjema for fangst / erfaring -->
 	<dialog id="skjema" aria-label="Skjema"><div id="skjema-innhold"></div></dialog>
 
+	<!-- Nødhjelp: nødnumre og posisjonen (nodhjelp.js) -->
+	<dialog id="nodhjelp" class="nodhjelp" aria-labelledby="nod-tittel">
+		<button type="button" class="sheet-close" data-nod-lukk aria-label="Lukk">×</button>
+		<h2 id="nod-tittel">Nødhjelp</h2>
+		<ul id="nod-numre" class="nod-numre"></ul>
+		<h3>Her er du</h3>
+		<div id="nod-posisjon" aria-live="polite"></div>
+		<p class="muted">Ring først. Si hva som har skjedd, hvor du er og hvor mange dere er, og les opp tallene. Appen varsler ingen for deg.</p>
+	</dialog>
+
 	<nav class="bottom-nav" aria-label="Hovedmeny">
 		<button id="nav-logg" aria-controls="logg" aria-expanded="false">
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12c3-5 9-6 13-3l4-3v12l-4-3c-4 3-10 2-13-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.3" fill="currentColor"/></svg>
@@ -219,6 +230,7 @@
 	<!-- Veien til vannet: side, samlet tid og gangtid til veien skjules -->
 	<section id="rute-boks" class="rute-boks" aria-label="Veien til vannet" aria-live="polite" hidden></section>
 	<section id="tips-boks" class="rute-boks" aria-label="Tips om en fiskeplass" aria-live="polite" hidden></section>
+	<section id="folg-boks" class="rute-boks folg-boks" aria-label="Følger deg på turen" hidden></section>
 	<section id="gatur-boks" class="rute-boks gatur-boks" aria-label="Gåtur" aria-live="polite" hidden></section>
 
 	<!-- Står i HTML-en, så den vises før skriptene er hentet; app.js tar den bort når vannene er tegnet -->

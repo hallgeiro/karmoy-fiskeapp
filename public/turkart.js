@@ -47,6 +47,8 @@ const START_NAVN = "Start";
 const TUR_MAKS_ZOOM = 16;
 /** Infoboksen for en tur er lav på mobil, så turen synes over den (se .sheet-tur i style.css). */
 export const SHEET_TUR = "sheet-tur";
+/** Hovedknappen for en tur: følger deg i kartet mens du går (folgmeg.js). */
+const FØLG_KNAPP = `<button type="button" data-folg-tur>Følg meg på turen</button>`;
 
 
 // ---------- Stedsnavn ved punktene ----------
@@ -80,6 +82,8 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 	let turforslag = null;
 	let kommuneturer = null;
 	let turLag = null;
+	/** Linjene ([lng, lat]) til turen som er tegnet, til «Følg meg på turen». */
+	let tegnedeLinjer = [];
 	/** Den åpne turen: { del, nr } for en rute fra Kartverket, { egen: id } for din egen, { forslag: id }, eller null. */
 	let valgtTur = null;
 	/** Radene i egne_turer, med `punkter` og `linje` lest fra JSON. */
@@ -95,6 +99,7 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 	function tegnTur(linjer, punkter = []) {
 		turLag?.remove();
 		turLag = null;
+		tegnedeLinjer = linjer ?? [];
 		if (!linjer?.length) return;
 		const ll = linjer.map((l) => l.map(([lng, lat]) => [lat, lng]));
 		// Alle kantene først, så fargen: ellers dekker kanten til neste bit enden av forrige (stiplet)
@@ -202,7 +207,8 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 			`<h2><span class="prikk-tur"></span>${esc(turNavn(turData, i, n))}</h2>
 			${turInfoHtml(turData, i, n)}
 			<div class="actions">
-				<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+				${FØLG_KNAPP}
+				<a href="${til3d}&amp;fly=1" class="secondary" data-se-3d>Fly turen i 3D</a>
 				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
 				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
 			</div>
@@ -226,7 +232,8 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 			<p class="tur-fakta">Ca. ${km} km · ${gangtidTekst(t.km)}</p>
 			<p class="muted">Din egen tur${erEier() ? "" : ", lagret bare på denne enheten"}. ${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
 			<div class="actions">
-				<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+				${FØLG_KNAPP}
+				<a href="${til3d}&amp;fly=1" class="secondary" data-se-3d>Fly turen i 3D</a>
 				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
 				<button type="button" class="secondary" data-endre-egen-tur="${t.id}">Forleng eller endre turen</button>
 				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
@@ -259,7 +266,8 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 			<p class="tur-fakta">${forslagFakta(t)} · ${gangtidTekst(t.km)}</p>
 			<p>${esc(t.beskrivelse)}</p>
 			<div class="actions">
-				<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+				${FØLG_KNAPP}
+				<a href="${til3d}&amp;fly=1" class="secondary" data-se-3d>Fly turen i 3D</a>
 				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
 				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
 			</div>
@@ -294,7 +302,8 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 			<p class="tur-fakta">${kommuneturLengde(t)} · ${gangtidTekst(t.km)}</p>
 			<p>${kommuneturOppgitt(t)}</p>
 			<div class="actions">
-				<a href="${esc(gruppe.lenke)}" target="_blank" rel="noopener">Kommunens beskrivelse</a>
+				${FØLG_KNAPP}
+				<a href="${esc(gruppe.lenke)}" class="secondary" target="_blank" rel="noopener">Kommunens beskrivelse</a>
 				<a href="${til3d}&amp;fly=1" class="secondary" data-se-3d>Fly turen i 3D</a>
 				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
 				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
@@ -324,7 +333,8 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 			<div class="badge badge-meldt">Meldt av en bruker – ikke en merket sti fra Kartverket</div>
 			<p class="muted">${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
 			<div class="actions">
-				<a href="${til3d}&amp;fly=1" data-se-3d>Fly turen i 3D</a>
+				${FØLG_KNAPP}
+				<a href="${til3d}&amp;fly=1" class="secondary" data-se-3d>Fly turen i 3D</a>
 				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
 				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
 			</div>
@@ -446,6 +456,8 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		delEiersTurer,
 		lagre,
 		stier,
+		/** Turen som er åpen, med navnet fra infoboksen og linjene som er tegnet. */
+		åpen: () => ({ navn: $("#sheet-content h2")?.textContent ?? "", linjer: tegnedeLinjer }),
 		/** Den lagrede turen med id-en (slik den sist ble lest), eller undefined. */
 		egen: (id) => egneTurer.find((t) => t.id === id),
 	};

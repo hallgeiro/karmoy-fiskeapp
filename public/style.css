@@ -1357,3 +1357,36 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .sone-gruppe:last-of-type { border-bottom: 1px solid var(--border); margin-bottom: 8px; }
 .sone-gruppe .salg-liste { margin-left: 4px; }
 .sone-gruppe[open] summary { color: var(--accent); }
+
+/* ---------- Følg meg på turen og nødhjelp ---------- */
+/* Øverst, så boksen ikke dekkes av infoboksen eller veien nederst; plass til kartknappene til høyre */
+.folg-boks { top: calc(64px + var(--safe-top)); bottom: auto; right: 70px; margin: 0; max-width: 360px; border-left: 5px solid var(--border); }
+.folg-boks.folg-på { border-left-color: var(--status-fiskekort); }
+.folg-boks.folg-borte { border-left-color: var(--danger); }
+.folg-boks .vei-knapper button { flex: 1 1 0; min-height: var(--trykk-min); }
+.folg-boks .vei-knapper button[hidden] { display: none; }
+.folg-boks .vei-knapper .nod-knapp { color: var(--danger); border-color: var(--danger); }
+@media (min-width: 720px) { .folg-boks { left: 440px; right: auto; } }
+.nod-rund { color: var(--danger); font: 800 var(--tekst-s)/1 system-ui, sans-serif; }
+.nodhjelp {
+	width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 16px; border: 0; border-radius: var(--radius-l);
+	background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+.nodhjelp::backdrop { background: rgba(0, 0, 0, 0.55); }
+.nodhjelp .sheet-close { float: right; }
+.nodhjelp h2 { margin: 6px 0 12px; font-size: var(--tekst-xl); }
+.nodhjelp h3 { margin: 16px 0 4px; font-size: var(--tekst-m); }
+.nod-numre { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nod-numre a {
+	display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: var(--radius-m);
+	background: var(--danger); color: var(--surface); text-decoration: none; font-weight: 700;
+}
+.nod-numre b { font-size: 1.75rem; line-height: 1.2; }
+.nod-numre small { display: block; font-weight: 400; font-size: var(--tekst-xs); }
+.nod-tall { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 4px 0; }
+.nod-tall b { display: block; font-size: 1.75rem; line-height: 1.2; font-variant-numeric: tabular-nums; user-select: all; }
+.nod-leter { font-weight: 600; }
+.nod-send {
+	display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: var(--trykk-min); margin: 8px 0;
+	border: 0; border-radius: var(--radius-m); background: var(--accent); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer;
+}
