@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.721):
+  **Gå fra et vann til en topp i 3D.** Trykk på en topp i 3D, på prikken eller på navnet, så flyr kameraet
+  dit, akkurat som når du trykker på et annet vann. Før kom bare navnet opp (eieren 2026-12-23: «får ikke
+  gå over til den toppen»). Derfra kan du trykke deg videre til en ny topp eller tilbake til et vann, og
+  «Fly rundt» går rundt toppen. Åpnet du 3D for en merket tur og hoppet videre, går et trykk på streken
+  tilbake til turen. Ligger et vann og en topp tett sammen, velges det du trykket nærmest.
+
 - **2026.12.23** (v1.0.718):
   **«Nærmest meg» i listene.** Knappen øverst i listene over vann, topper og turer setter det som er nærmest
   deg først og viser avstanden i luftlinje. Trykk igjen for å få gruppene tilbake. Posisjonen brukes bare i

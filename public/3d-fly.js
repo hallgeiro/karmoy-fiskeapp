@@ -1,6 +1,6 @@
 // Kameraet i 3D: veien til vannet («Fly veien», rute.js og veivalg.js), «Fly rundt», «Spill av dagen»
 // og fartsvalget. Delt ut av 3d.js (gjennomgangen 2026-12-21).
-import { $, AVSTAND, AVSTAND_NØKKEL, FART, FART_NØKKEL, FART_STANDARD, FLY_TIL_MS, FLYFOTO_MAKS_ZOOM, KORT_TUR_M, HELE_RUTA_MAKS_ZOOM, MELDING_MS, MINUTTER_PER_DØGN, NÆRBILDE, TERRENG_MAKS_ZOOM, TERRENG_URL, tilstand, visMelding } from "/3d-felles.js";
+import { $, AVSTAND, AVSTAND_NØKKEL, FART, FART_NØKKEL, FART_STANDARD, FLY_TIL_MS, FLYFOTO_MAKS_ZOOM, KORT_TUR_M, HELE_RUTA_MAKS_ZOOM, MELDING_MS, MINUTTER_PER_DØGN, NÆRBILDE, TERRENG_MAKS_ZOOM, TERRENG_URL, tilstand, valgtSted, visMelding } from "/3d-felles.js";
 import { flyfotoMinne } from "/3d-fliser.js";
 import { oppdaterSol } from "/3d-himmel.js";
 import { visNavnIgjen, visNavnVedKamera } from "/3d-navn.js";
@@ -444,9 +444,10 @@ export function startFly({ zoom = null } = {}) {
 	const runde = ++flyRunde;
 	flyRoterer = false;
 	// Lavere vinkel mens kameraet går rundt (færre kartbilder mot horisonten, mindre hakking),
-	// og vannet midt i bildet så kameraet går i ring rundt det
+	// og vannet eller toppen midt i bildet så kameraet går i ring rundt det
+	const sted = valgtSted();
 	const pitch = Math.min(tilstand.kart.getPitch(), FLY_PITCH);
-	tilstand.kart.easeTo({ ...(tilstand.valgt ? { center: [tilstand.valgt.lng, tilstand.valgt.lat] } : {}), ...(zoom === null ? {} : { zoom }), pitch, duration: zoom === null ? FLY_START_MS : FLY_TIL_MS });
+	tilstand.kart.easeTo({ ...(sted ? { center: [sted.lng, sted.lat] } : {}), ...(zoom === null ? {} : { zoom }), pitch, duration: zoom === null ? FLY_START_MS : FLY_TIL_MS });
 	tilstand.kart.once("moveend", () => runde === flyRunde && roter());
 	visPanel();
 }
