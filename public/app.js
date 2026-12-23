@@ -24,6 +24,7 @@ import { riktigId } from "/samme-sted.js";
 import { antallTips, lagPlasstips } from "/plasstips.js";
 import { fellesNåHtml, hentNå, hentVenterAntall, meldRetting, meldVarsel, rettingerHtml, startDeling, tell, venterTekst } from "/deling.js";
 import { reglerHtml } from "/regler.js";
+import { visStedsvær } from "/stedsvaer.js";
 import { kobleFlytting } from "/flytt.js";
 import { artListeHtml, artMenyTittel, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
@@ -777,6 +778,7 @@ function åpneSjø(p, fane = "info") {
 		if (!el || åpentVann !== p || !rader.length) return;
 		el.innerHTML = sjøArterHtml(p, rader.map((r) => r.art));
 	});
+	visStedsvær($("#sheet-content"), p);
 	tidevann = null;
 	hentTidevann(p).then((data) => {
 		const el = $("#sheet-content [data-tidevann]");

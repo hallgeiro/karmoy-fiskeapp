@@ -24,6 +24,19 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-23 (trygghet på tur og bedre oversikt)
+
+Eieren ba om alt det Claude mente manglet i appen. Slått sammen: «Følg meg på turen» og «SOS» (PR 205, v1.0.715),
+«Nærmest meg», «Del» og lakseelvene (PR 206, v1.0.718). Vær de neste timene og farevarsler fra Meteorologisk
+institutt (v1.0.720) er i en egen pull request. Kart uten nett for hele kommunen venter på Kartverket.
+Ikke prøvd på telefon, og ikke bekreftet av eieren.
+
+- **Lakseelvene leses på nytt hver vår** (`LAKSEFORSKRIFT` i `public/lakseelver.js`). For Etneelva er forskriften
+  og elveeierlaget uenige om tiden; appen viser begge.
+- **Meteorologisk institutt krever `User-Agent`** som sier hvem tjenesten er. Den settes i `worker/vaer.js`.
+- `wrangler dev` i skyøkta når ikke api.met.no selv om verten er tillatt. `svarVær` ble derfor kjørt rett i Node
+  (`NODE_USE_ENV_PROXY=1`) mot et ekte kulingvarsel.
+
 ## Fra en parallell tråd 2026-12-23 (veien mellom kommuner)
 
 Eieren fikk feil på «Fra sist» etter bytte av kommune. To årsaker: (1) startstedet ble sjekket mot

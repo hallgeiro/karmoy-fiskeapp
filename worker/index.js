@@ -23,6 +23,8 @@
  *   GET  /api/admin/venter-antall – bare tallet, til knappen på kartet hos eieren (krever nøkkelen)
  *   POST /api/admin/vurder – godkjenn eller avvis (krever nøkkelen)
  *   GET  /api/vaer         – værvarselet for ?kommune=… fra Open-Meteo, mellomlagret 15 min (worker/vaer.js)
+ *                            eller for ett sted med ?lat=…&lon=… (med vindkast)
+ *   GET  /api/farevarsel   – farevarslene fra Meteorologisk institutt for ?lat=…&lon=…, mellomlagret 5 min (worker/vaer.js)
  *   GET  /api/tidevann     – flo og fjære fra Kartverket for ?lat=…&lon=…, mellomlagret 6 timer (worker/vaer.js)
  *   PUT/GET/DELETE /api/overforing/<id> – kryptert backup på vei til ny telefon, høyst 24 timer i R2 (worker/overforing.js)
  *   GET  /fliser/<kilde>/<z>/<x>/<y>.png – kartbilder, mellomlagret i Cloudflare (worker/fliser.js)

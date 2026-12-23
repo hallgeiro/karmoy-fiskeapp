@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.720):
+  **Været de neste tolv timene på turer og sjøfiskeplasser.** Infoboksen viser temperatur, nedbør, vind og
+  vindkast for stedet, i bolker på tre timer. Vindkast på 14 m/s eller mer er uthevet. Uten nett vises siste
+  lagrede varsel for kommunen.
+
+  **Farevarsler fra Meteorologisk institutt** står øverst i infoboksen når de gjelder på stedet, med nivå,
+  tid og rådet deres. Kan de ikke hentes, sier appen det.
+
 - **2026.12.23** (v1.0.718):
   **«Nærmest meg» i listene.** Knappen øverst i listene over vann, topper og turer setter det som er nærmest
   deg først og viser avstanden i luftlinje. Trykk igjen for å få gruppene tilbake. Posisjonen brukes bare i

@@ -8,6 +8,7 @@ import { IMPORT_BOKS } from "/kommune.js";
 import { gåturTilAdresse } from "/gatur.js";
 import { merkEndret } from "/logg.js";
 import { gangtidTekst } from "/rute.js";
+import { STEDSVÆR_FELT, visStedsvær } from "/stedsvaer.js";
 import { TUR_FARGE, TUR_KANT, forslagFakta, kommuneturLengde, kommuneturOppgitt, lastKommuneturer, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn, turerNærHtml } from "/turer.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -186,6 +187,9 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 	/** Viser infoboksen for en tur (lav på mobil) og flytter kartet så hele turen synes over eller ved siden av den. */
 	function visTurArk(html, punkter) {
 		$("#sheet-content").innerHTML = html;
+		// Været gjelder midt på turen; varselet er uansett for et område på om lag en kilometer
+		const [lng, lat] = punkter[Math.floor(punkter.length / 2)];
+		visStedsvær($("#sheet-content"), { lat, lng }, "midten av turen");
 		const sheet = $("#sheet");
 		sheet.classList.add(SHEET_TUR);
 		sheet.hidden = false;
@@ -223,6 +227,7 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
 				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
 			</div>
+			${STEDSVÆR_FELT}
 			${turKildeHtml(turData, norgeskart)}`,
 			punkter,
 		);
@@ -249,6 +254,7 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 				<button type="button" class="secondary" data-endre-egen-tur="${t.id}">Forleng eller endre turen</button>
 				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
 			</div>
+			${STEDSVÆR_FELT}
 			${
 				erEier()
 					? `<p class="muted">${eierDelteTurer().includes(t.id) ? "Turen er delt med alle og står i turlista hos andre under «Meldt av brukere»." : "Turen deles med alle når du har nett."} Du er appens eier, så den trenger ikke godkjenning. Sletter du turen, forsvinner den for andre også.</p>`
@@ -282,6 +288,7 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
 				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
 			</div>
+			${STEDSVÆR_FELT}
 			<details class="tur-mer">
 				<summary>Om traseen og kilden</summary>
 				<p class="muted">Turen er fra ${kilde}. Sporet derfra brukes ikke. Appen har funnet ${t.punkter.map((p) => esc(p.navn)).join(" → ")} i Kartverkets stedsnavn og regnet gangveien mellom dem i Kartverkets kart, så traseen kan avvike fra den kjente turen. Høydeforskjeller er ikke med.</p>
@@ -319,6 +326,7 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
 				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
 			</div>
+			${STEDSVÆR_FELT}
 			<details class="tur-mer">
 				<summary>Om traseen og kilden</summary>
 				<p class="muted">Turen er fra ${kilde}s side «Turar og kart» (${esc(gruppe.navn)}), der du finner tilkomst, parkering og beskrivelse. Appen har lest stien ut av <a href="${esc(kommuneturer.kilde.kart)}" target="_blank" rel="noopener">kommunens turkart</a> (hentet ${visDato(kommuneturer.hentet)}) og valgt starten selv: P-merket i turkartet som gir en tur så lang som kommunen oppgir. Starten og traseen er derfor omtrentlige og kan avvike fra kommunens tur. Gangtiden er appens anslag uten høydeforskjeller.</p>
@@ -349,6 +357,7 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 				<a href="${til3d}" class="secondary" data-se-3d>Se i 3D</a>
 				<button type="button" class="secondary" data-vis-turliste>Alle turer</button>
 			</div>
+			${STEDSVÆR_FELT}
 			<p class="muted">Laget i appen av en bruker og godkjent av appens eier ${esc(visDato(t.dato))}. Gangveien er regnet ut fra Kartverkets kart; sjekk terrenget selv.</p>`,
 			t.linje,
 		);
