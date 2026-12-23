@@ -4,12 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.23** (v1.0.701):
+- **2026.12.23** (v1.0.705):
   **Bare én markør på toppen i 3D** (eieren 2026-12-23: «når vi velger å fly rundt på en topp får den to
   markører»). Når du åpner en topp i 3D eller flyr rundt den, står bare merket med navn og høyde. Før sto
   den vanlige brune prikken like under. Noen topper har to navn hos Kartverket, få meter fra hverandre
   (f.eks. Rossafjellet og Nora Rossafjellet); da vises bare den du åpnet. Toppene rundt er som før, og
   vann og turer hadde ikke feilen.
+
+- **2026.12.23** (v1.0.701):
   **Doble oppføringer er tatt bort** (eieren 2026-12-23: «det er noen doble oppføringer (se bl.a. helt
   nord i Sveio)»). Holsvika og Leirvågen nord i Sveio, og 15 andre steder i seks kommuner, fikk to merker når
   «Sjøfiske fra land» var på: ett som fiskeplass og ett som friluftsområde. Nå vises bare fiskeplassen,
