@@ -19,13 +19,10 @@ Sist gått gjennom: 2026-12-23 (v1.0.695).
 
 ## Neste oppgave
 
-- [ ] **Haster, venter på eieren: Esri-rutenøkkelen for `turogfisk.no`.** «Vis veien hit» og «Fly veien»
-      feiler på den nye adressen med «Fant ikke veien: Invalid Token» (sjekket 2026-12-23). Oppskrift:
-      [docs/domene.md](../docs/domene.md), steg 4. Lages det en ny nøkkel, skal den inn i `public/nokler.js`.
 - [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** `turogfisk.no` er lagt inn i `wrangler.jsonc`
       (v1.0.595) og er hovedadressen i koden (v1.0.613; eieren 2026-12-22: «Turogfisk.no virker»).
       Den gamle adressen sender rett videre til `turogfisk.no` (v1.0.616). Gjenstår hos eieren:
-      videresending fra `.com` og Esri-rutenøkkelen. Koden er klar (`APP_ADRESSE` i
+      videresending fra `.com`, og å si når den nye Esri-rutenøkkelen utløper. Koden er klar (`APP_ADRESSE` i
       `public/kommuner.js`); oppskriften, også for flytting av loggen og den gamle adressen, står i
       [docs/domene.md](../docs/domene.md).
 - [ ] **Sjøfiske, turforslag og stikart for andre kommuner enn Karmøy:** `hent-sjofiske.py`

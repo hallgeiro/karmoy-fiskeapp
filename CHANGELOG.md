@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.709):
+  **«Vis veien hit» virker på turogfisk.no.** Tjenesten som regner ut kjøreveien (Esri), godtok bare den
+  gamle adressen, så alle veier feilet med «Invalid Token» etter at appen flyttet. Nå bruker appen en ny
+  nøkkel som gjelder turogfisk.no.
+
 - **2026.12.23** (v1.0.707):
   **Veien kan starte i en annen kommune** (eieren 2026-12-23: «får feil når jeg velger vei fra tidligere
   valgt punkt i en kommune inn i en annen»). Valgte du et sted i Etne eller øst i Vindafjord og byttet til
