@@ -3,6 +3,7 @@
 	"plasser": [
 		{
 			"id": "sjo-401",
+			"friluft": "fr-otertong",
 			"navn": "Otertong",
 			"adkomst": "Skiltet fra Skjold mot Skjoldastraumen og Nedstrand. Parkering, så en halv kilometer på grusvei og sti. Toalett og bålplasser.",
 			"annet": "Stort friluftsområde der du kan fiske langs svaberg (kommunen). Sjøørret i de grunne vikene på nord- og sørsiden av halvøya; bifangst av torsk, sei, lyr og makrell. Le fra flere vindretninger (turblogg 2019).",
@@ -14,6 +15,7 @@
 		},
 		{
 			"id": "sjo-402",
+			"friluft": "fr-lie",
 			"navn": "Lie badeplass",
 			"adkomst": "Skiltet fra E134 noen kilometer før Isvik. Parkering nesten nede ved stranda. Toalett.",
 			"annet": "Sjøørret på begge sider av bekken, helst øst for den. Langgrunt, så vadere anbefales. Du kan også fiske fra piren. Sørvendt og i le for nordavind.",
@@ -25,6 +27,7 @@
 		},
 		{
 			"id": "sjo-403",
+			"friluft": "fr-gardavika",
 			"navn": "Gardavika",
 			"adkomst": "Parkering og toalett ved friluftsområdet, 2 km sør for Svollandsnes.",
 			"annet": "Barnevennlig område med gode forhold for fiske. Brygge.",
@@ -45,6 +48,7 @@
 		},
 		{
 			"id": "sjo-405",
+			"friluft": "fr-skjeljavika",
 			"navn": "Skjeljavika",
 			"adkomst": "Parkering ved friluftsområdet, 3 km sør for Vikebygd.",
 			"annet": "Friluftsområde tilrettelagt for bading og med gode fiskeplasser. Toalett.",
@@ -55,6 +59,7 @@
 		},
 		{
 			"id": "sjo-406",
+			"friluft": "fr-vedvika",
 			"navn": "Vedvika",
 			"adkomst": "Parkering ved friluftsområdet, mellom Innbjoa og Utbjoa.",
 			"annet": "Badestrand og svaberg du kan fiske fra. Toalett.",
@@ -75,6 +80,7 @@
 		},
 		{
 			"id": "sjo-408",
+			"friluft": "fr-romsa",
 			"navn": "Romsa-øyene",
 			"adkomst": "Adkomst med båt. Parkering i Apalvika på Bjoa.",
 			"annet": "Gode fiskeplasser både fra land og fra båt. Toalett og brygger.",
@@ -159,6 +165,7 @@
 		},
 		{
 			"id": "sjo-416",
+			"friluft": "fr-kvaloy",
 			"navn": "Kvaløy friluftsområde",
 			"adkomst": "Parkering ved friluftsområdet.",
 			"annet": "Friluftsområde med knauser og strender.",

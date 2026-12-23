@@ -13,7 +13,7 @@ const hash = (tekst) => createHash("sha256").update(tekst).digest("hex").slice(0
  * fingeravtrykket av den inn her.
  */
 const PUBLISERT = {
-	enhet: ["ea2f54a2440868cd"],
+	enhet: ["ea2f54a2440868cd", "41f8607cf024ecc4"],
 	server: ["ac3f9579aa659920", "faa5b2d75f123002"],
 };
 

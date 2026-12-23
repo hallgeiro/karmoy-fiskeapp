@@ -1,8 +1,8 @@
--- versjon: 8b969c6b
+-- versjon: 013f0fa7
 -- GENERERT av scripts/hent-vann.mjs – ikke rediger for hånd.
 -- Endre konfigurasjonen i skriptet og kjør `npm run vann:hent` på nytt.
 --
--- Vann og tjern i Sveio kommune (4612) fra Kartverkets stedsnavnregister (SSR), hentet 2026-12-22.
+-- Vann og tjern i Sveio kommune (4612) fra Kartverkets stedsnavnregister (SSR), hentet 2026-12-23.
 -- Stedsnavn © Kartverket, CC BY 4.0. Bare punkt, ikke omriss. Sveio har ikke fiskekart; status fra Vigdar Grunneigarlags oversikt over fiskeplassene i Vigdarvassdraget (Inatur, desember 2026).
 -- Arter: fiskefunn fra GBIF.org (CC BY 4.0):
 --   Fish Status Survey of Nordic Lakes 1996: fish species, lost stocks and stocking in 3 622 lakes in Norway, Sweden and Finland
@@ -13,7 +13,7 @@
 --   Norwegian Species Observation Service
 --   Registrering av fremmede fiskearter 2014
 --   iNaturalist Research-grade Observations
--- 200 vann: 16 fiskekort, 0 forbud (vasspest), 0 forbud (drikkevann), 0 forbud (annet), 184 ukjent grunneier.
+-- 199 vann: 16 fiskekort, 0 forbud (vasspest), 0 forbud (drikkevann), 0 forbud (annet), 183 ukjent grunneier.
 DROP TABLE IF EXISTS ferskvann;
 CREATE TABLE ferskvann (
 	id          TEXT PRIMARY KEY,  -- OSM-id: 'w123' (way) eller 'r456' (relation)
@@ -140,8 +140,7 @@ INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, sal
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s914166', 'Midtstemmetjørna', 'ukjent_grunneier', NULL, 59.5225, 5.34339, NULL, NULL, NULL, NULL, 'karpe', 'gbif', '{"karpe":[2023,2023,1]}', NULL, NULL, NULL);
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s185857', 'Mjuketjørna', 'ukjent_grunneier', NULL, 59.6194, 5.39653, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s791843', 'Mjånestjørna', 'ukjent_grunneier', NULL, 59.63667, 5.3913, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
-INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s125084', 'Moldbrekkvatnet', 'ukjent_grunneier', NULL, 59.56695, 5.43891, NULL, NULL, NULL, NULL, 'ørret, ål', 'gbif', '{"ørret":[1989,1989,1],"ål":[1989,1989,1]}', NULL, NULL, NULL);
-INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s549218', 'Moldbrekkvatnet', 'ukjent_grunneier', NULL, 59.57651, 5.43855, NULL, NULL, NULL, NULL, 'ørret, ål', 'gbif', '{"ørret":[1989,1989,1],"ål":[1989,1989,1]}', NULL, NULL, NULL);
+INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s125084', 'Moldbrekkvatnet', 'ukjent_grunneier', NULL, 59.56695, 5.43891, NULL, NULL, NULL, NULL, 'ørret, ål', 'gbif', '{"ørret":[1989,1989,2],"ål":[1989,1989,2]}', NULL, NULL, NULL);
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s488377', 'Mørkatjørna', 'ukjent_grunneier', NULL, 59.59003, 5.48979, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s124189', 'Mørkavatnet', 'ukjent_grunneier', NULL, 59.56315, 5.34416, NULL, NULL, NULL, NULL, 'ål', 'gbif', '{"ål":[2013,2013,1]}', NULL, NULL, NULL);
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s306776', 'Mørkavatnet', 'ukjent_grunneier', NULL, 59.58832, 5.44974, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);

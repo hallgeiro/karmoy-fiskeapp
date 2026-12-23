@@ -4,6 +4,20 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.701):
+  **Doble oppføringer er tatt bort** (eieren 2026-12-23: «det er noen doble oppføringer (se bl.a. helt
+  nord i Sveio)»). Holsvika og Leirvågen nord i Sveio, og 15 andre steder i seks kommuner, fikk to merker når
+  «Sjøfiske fra land» var på: ett som fiskeplass og ett som friluftsområde. Nå vises bare fiskeplassen,
+  med lenke til friluftsområdet. Slår du av sjøfiske, er friluftsområdet tilbake.
+
+  Fire vann og ni topper sto to ganger fordi Kartverket har to stedsnavn på samme sted, for eksempel
+  Grasvatnet og Storesåt på Karmøy, Moldbrekkvatnet og Tveitefjellet i Sveio og Steinslandsnuten i
+  Vindafjord. Nå står de én gang. Fangster, erfaringer og toppbesøk du har lagret på den doble, er flyttet
+  til den som er igjen. Ulike steder med samme navn, som de to Krokavatnet i Sveio, er ikke slått sammen.
+
+  Søket i alle kommunene viser et vann eller en topp på kommunegrensa én gang («Haugesund og Sveio»),
+  ikke én gang per kommune.
+
 - **2026.12.23** (v1.0.694):
   **Navn i 3D også rundt turer og topper, og langs flyturen** (eieren 2026-12-23: «turer og topper bør
   også vise navn slik som når vann er valgt … når ruter flys bør navn på ting vises langs flyturen»).

@@ -177,6 +177,9 @@ Vannene står i `scripts/kommuner/<id>.mjs`:
   konfigurasjonen. Les den lista: navn staves ofte ulikt i fiskekartet og i SSR.
 - SSR har doble oppføringer for samme vann med ulik skrivemåte. Skriptet fjerner de fleste; resten
   tas ut med `SAMME_VANN` (Bokn: «Vatlandsvatnet» midt i Vatnalandsvatnet).
+- Har de to samme navn, eller gjelder det en topp, føres id-ene opp i `public/samme-sted.js` (felles for
+  alle kommunene, id-ene er Kartverkets). Se på begge punktene i Kartverkets kart først: ulike vann kan
+  ha samme navn. Er kommunen alt publisert, skal en ny endring i `public/skjema.js` flytte det brukeren har lagret.
 
 ### Sjøfiske: `scripts/hent-sjofiske.py` → `sjofiske.json`
 
@@ -188,7 +191,8 @@ mot kysten i Kartverkets kart. Fargene, prikkbredden og sidetallet står som kon
 For en annen kommune kan skriptet ikke brukes som det er. Det som kan gjenbrukes, er filformatet
 appen leser, og framgangsmåten hvis kommunen har et tilsvarende kart. Har kommunen ingen liste over
 sjøfiskeplasser, lar du `sjofiske.json` være en tom liste eller tar ut valget «Sjøfiske fra land».
-Formatet: se en oppføring i `public/data/sjofiske.json` og `public/sjofiske.js`.
+Formatet: se en oppføring i `public/data/sjofiske.json` og `public/sjofiske.js`. Ligger plassen i et av
+friluftsområdene i `friluft.json`, skal den ha `friluft: "<id>"`, ellers får stedet to merker i kartet.
 
 ### Turer: `scripts/hent-turer.mjs` → `turer.json`
 

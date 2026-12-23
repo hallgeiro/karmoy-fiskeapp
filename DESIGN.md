@@ -69,6 +69,7 @@ Nettleser – kartet (index.html)
 ├── deling.js              Deling med andre: artsmeldinger (kø uten nett), godkjente arter og turer
 ├── godkjenn.html, godkjenn.js  Eierens godkjenningsside (egen side, nøkkelen ADMIN_NOKKEL)
 ├── friluft.js             Friluftsområder fra Friluftsrådet Vest (tillegg i kommunene med FRILUFT_SIDE)
+├── samme-sted.js          Vann og topper som står to ganger hos Kartverket: hvilken oppføring som er beholdt
 ├── topper.js              Topper og topptelling (tillegg, også i 3D; besøk i tabellen toppbesok)
 ├── ringer.js, vannkart.js Ringer i vannet; vann lest fra Kartverkets kart
 ├── flyfotolag.js          Flyfotolaget i kartet med farget vannflate (vannflate.js)
@@ -383,7 +384,7 @@ Appen sier det der opplysningene vises.
 
 - Vannene har ikke omriss så lenge dataene kommer fra SSR (Overpass svarer ikke fra byggemiljøet).
   Kjør `npm run vann:hent` fra en vanlig maskin for å prøve OpenStreetMap igjen.
-- Arter er bare kjent for vann der fiskekartet eller GBIF har opplysninger (65 av 135 vann).
+- Arter er bare kjent for vann der fiskekartet eller GBIF har opplysninger (65 av 134 vann).
   GBIF-funn kan være gamle (1970–2025).
 - Det brukerne melder, er bare så godt som eierens godkjenning; arter, turer og tips om fiskeplasser kan være feil. Et tips er ikke kontrollert mot noen kilde, og appen sier det i infoboksen.
 - Fangstloggen ligger bare i nettleseren på én enhet. Varig lagring avgjøres av nettleseren;

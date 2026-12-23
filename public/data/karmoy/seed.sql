@@ -1,8 +1,8 @@
--- versjon: 7e178685
+-- versjon: bfd207ba
 -- GENERERT av scripts/hent-vann.mjs – ikke rediger for hånd.
 -- Endre konfigurasjonen i skriptet og kjør `npm run vann:hent` på nytt.
 --
--- Vann og tjern i Karmøy kommune (1149) fra Kartverkets stedsnavnregister (SSR), hentet 2026-12-17.
+-- Vann og tjern i Karmøy kommune (1149) fra Kartverkets stedsnavnregister (SSR), hentet 2026-12-23.
 -- Stedsnavn © Kartverket, CC BY 4.0. Bare punkt, ikke omriss. Status fra Karmøy kommunes fiskekart og nettside.
 -- Arter: kommunens fiskekart + fiskefunn fra GBIF.org (CC BY 4.0):
 --   Biodiversity data from Miljolare.no
@@ -13,7 +13,7 @@
 --   Norwegian Species Observation Service
 --   Norwegian freshwater lake fish inventory
 --   Vannmiljø - artsforekomster
--- 135 vann: 43 fiskekort, 3 forbud (vasspest), 0 forbud (drikkevann), 12 forbud (annet), 77 ukjent grunneier.
+-- 134 vann: 43 fiskekort, 3 forbud (vasspest), 0 forbud (drikkevann), 12 forbud (annet), 76 ukjent grunneier.
 DROP TABLE IF EXISTS ferskvann;
 CREATE TABLE ferskvann (
 	id          TEXT PRIMARY KEY,  -- OSM-id: 'w123' (way) eller 'r456' (relation)
@@ -48,7 +48,6 @@ INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, sal
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s244563', 'Fiskåvatnet', 'forbud_vasspest', NULL, 59.33485, 5.26423, NULL, NULL, NULL, 'Vasspest er påvist i dette vannet. Ikke fisk her, og ikke flytt båt, utstyr, vann eller planter til andre vassdrag – vasspest sprer seg lett med plantebiter.', 'ørret, abbor', 'gbif', '{"ørret":[1993,1999,4],"abbor":[1993,1993,3]}', NULL, NULL, NULL);
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s59936', 'Fosenvatnet', 'ukjent_grunneier', NULL, 59.30038, 5.35136, NULL, NULL, NULL, NULL, 'ørret', 'gbif', '{"ørret":[1983,1983,1]}', NULL, NULL, NULL);
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s791983', 'Grasvatnet', 'ukjent_grunneier', NULL, 59.32039, 5.26495, NULL, NULL, NULL, NULL, 'ørret', 'gbif', '{"ørret":[1993,1999,2]}', NULL, NULL, NULL);
-INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s909318', 'Grasvatnet', 'ukjent_grunneier', NULL, 59.32176, 5.26472, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s730565', 'Grodvatnet', 'fiskekort', 'Avaldsnes', 59.33158, 5.23483, NULL, NULL, '[{"type":"butikk","navn":"MX Sport Kopervik","adresse":"Henrik Klausens gt. 2, 4250 Kopervik","telefon":["52 85 12 88","946 17 676"]}]', NULL, 'ørret, ål, trepigget stingsild', 'fiskekart,gbif', '{"ørret":[1973,1999,3],"ål":[1973,1973,1],"trepigget stingsild":[1973,1973,1]}', NULL, '35', 'Ta av fra RV 47 og følg RV 158 (Helganesvegen) ca. 1,5 km. Ta av til venstre og følg Kvalavågvegen (off. veg) ca. 1,5 km.');
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s545544', 'Grydviksvatnet', 'ukjent_grunneier', NULL, 59.28096, 5.34729, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 INSERT INTO ferskvann (id, navn, status, sone, lat, lng, areal_m2, geometri, salg, advarsel, arter, arter_kilde, arter_gbif, beskrivelse, kartnr, adkomst) VALUES ('s183385', 'Grøtheimsvatnet', 'fiskekort', 'Vest-Karmøy', 59.16373, 5.21816, NULL, NULL, '[{"type":"vipps","navn":"Vipps","nummer":"629636","mottaker":"Vest-Karmøy grunneierlag","info":"Skriv inn Vipps-nummeret i Vipps-appen, så ser du hva kortene koster."},{"type":"butikk","navn":"MX Sport Kopervik","adresse":"Henrik Klausens gt. 2, 4250 Kopervik","telefon":["52 85 12 88","946 17 676"]},{"type":"butikk","navn":"Basen Redskaper AS","adresse":"Kanalveien, 4280 Skudeneshavn","telefon":["52 82 72 70"]}]', NULL, 'ørret', 'fiskekart,gbif', '{"ørret":[1993,1993,3]}', NULL, '2', 'Ta av til venstre fra RV 47 ved Kyrkjeleite og kjør ca. 500 m.');

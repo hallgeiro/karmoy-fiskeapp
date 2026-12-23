@@ -14,6 +14,7 @@
 		},
 		{
 			"id": "sjo-202",
+			"friluft": "fr-sovik",
 			"navn": "Søvik",
 			"adkomst": "Stor parkeringsplass og turvei, noe bratt (Friluftsrådet Vest).",
 			"annet": "Sjøørret: bloggeren har fått fin fisk her før. Badestrand.",
@@ -54,6 +55,7 @@
 		},
 		{
 			"id": "sjo-206",
+			"friluft": "fr-dragavika",
 			"navn": "Dragavika",
 			"forslag": true,
 			"adkomst": "Stor parkeringsplass, turvei og toalett.",
