@@ -51,6 +51,24 @@ export function avstandM(a, b) {
 	return Math.hypot(dx, a.lat - b.lat) * MERIDIAN_M_PER_GRAD;
 }
 
+/**
+ * Stedene ({ lng, lat }) som ligger innen `radiusM` meter fra et av `punkter` ([lng, lat]: ett punkt
+ * eller en hel linje), de nærmeste først og høyst `maks`. Brukes til navnelappene i 3D.
+ */
+export function stederNær(steder, punkter, { radiusM, maks }) {
+	const avstandTil = (s) => {
+		let minst = Infinity;
+		for (const [lng, lat] of punkter) minst = Math.min(minst, avstandM(s, { lng, lat }));
+		return minst;
+	};
+	return steder
+		.map((s) => ({ s, avstand: avstandTil(s) }))
+		.filter((x) => x.avstand <= radiusM)
+		.sort((a, b) => a.avstand - b.avstand)
+		.slice(0, maks)
+		.map((x) => x.s);
+}
+
 /** Om et punkt { lng, lat } ligger innenfor området appen dekker. */
 export function innenforOmrådet({ lng, lat }) {
 	const [[v, s], [ø, n]] = KARMØY_OMRÅDE;

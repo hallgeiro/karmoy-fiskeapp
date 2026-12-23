@@ -168,7 +168,9 @@ describe("tips om fiskeplasser", () => {
 		expect(t).toMatchObject({ kommune: "tysvaer", navn: "Kaien i Hervik", tekst: "Dypt rett utenfor kaien. Ring Ola b", lat: 59.33123, lng: 5.61988 });
 		expect((await kall(env, "POST", "/api/admin/vurder", { type: "plasstips", id: t.id, status: "godkjent" })).status).toBe(401);
 		expect((await kall(env, "POST", "/api/admin/vurder", { type: "plasstips", id: t.id, status: "godkjent" }, { nøkkel: NØKKEL })).status).toBe(200);
-		expect(await godkjente(env)).toMatchObject([{ id: t.id, kommune: "tysvaer", navn: "Kaien i Hervik", dato: "2026-12-22" }]);
+		// Datoen er dagen eieren godkjente tipset (D1 skriver tiden i UTC)
+		const iDag = new Date().toISOString().slice(0, 10);
+		expect(await godkjente(env)).toMatchObject([{ id: t.id, kommune: "tysvaer", navn: "Kaien i Hervik", dato: iDag }]);
 		// «Skjul igjen» tar det bort for alle
 		await kall(env, "POST", "/api/admin/vurder", { type: "plasstips", id: t.id, status: "venter" }, { nøkkel: NØKKEL });
 		expect(await godkjente(env)).toEqual([]);

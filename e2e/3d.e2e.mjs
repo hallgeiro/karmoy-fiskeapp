@@ -172,6 +172,9 @@ test("3D viser en tur fra turlista med navn og hele ruta", async ({ page }) => {
 	await expect(page.locator("#vann-status")).toContainText("Merket tur", { timeout: 60000 });
 	await expect(page.locator("#vann-navn")).toHaveText("Fotvatnet rundt");
 	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#tur-0");
+	await expect(page.locator(".turmerke3d")).toContainText("Fotvatnet rundt");
+	// Vannet turen går rundt, har navnelapp
+	await expect(page.locator(".nabo3d", { hasText: "Fotvatnet" }).first()).toBeAttached();
 	// En rute som deler stibiten med andre, valgt i lista
 	await page.goto("/3d.html?tur=236&rute=6");
 	await expect(page.locator("#vann-navn")).toHaveText("Per Evan stien", { timeout: 60000 });
@@ -184,6 +187,9 @@ test("3D viser en topp fra kartet med navn og høyde", async ({ page }) => {
 	await expect(page.locator("#vann-status")).toContainText("ca. 171 moh.");
 	await expect(page.locator(".toppmerke3d")).toBeVisible();
 	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#topp-t547660");
+	// Navnene på vannene og toppene rundt, som rundt et vann (eieren 2026-12-23)
+	await expect(page.locator(".nabo3d").first()).toBeAttached({ timeout: 30000 });
+	await expect(page.locator(".nabo3d", { hasText: "Dyrafjellet" })).toHaveCount(0);
 });
 
 test("3D viser en gåtur fra kartet med punktene øverst", async ({ page }) => {
@@ -214,9 +220,15 @@ test("3D viser et turforslag med traseen fra turlista, ikke en ny utregning", as
 	await expect(page.locator("#vann-status")).toContainText("Åkrasanden → Stavasanden");
 	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei");
 	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#forslag-akrasanden-stavasanden");
+	// Turens navn står i kartet, og punktene og stedene langs turen har navn (eieren 2026-12-23)
+	await expect(page.locator(".turmerke3d")).toContainText("Kyststi Åkrasanden–Stavasanden");
+	await expect(page.locator(".turpunkt3d", { hasText: "Åkrasanden" })).toBeVisible();
+	await expect(page.locator(".turpunkt3d", { hasText: "Stavasanden" })).toBeVisible();
 	// «Fly turen» står framme, ikke under «Veien»
 	await page.click("#fly-turen");
 	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true");
+	// Navnene følger kameraet langs turen, og de faste punktene blir stående
+	await expect(page.locator(".turpunkt3d", { hasText: "Åkrasanden" })).toBeAttached();
 });
 
 test("3D: «Fra meg» når en tur vises gir veien til turen og så hele turen", async ({ page }) => {
