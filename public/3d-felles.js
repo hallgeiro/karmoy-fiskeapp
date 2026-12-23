@@ -69,7 +69,7 @@ export const FART = {
 export const FART_STANDARD = "sakte";
 export const FART_NØKKEL = "3d-fart";
 /**
- * Hvor nær terrenget kameraet er i «Fly veien» og «Fly turen» (eieren 2026-12-22: «litt nærmere
+ * Hvor nær terrenget kameraet er i «Fly rundt», «Fly veien» og «Fly turen» (eieren 2026-12-22: «litt nærmere
  * terrenget, eller velge det. Kan være veldig nyttig på korte turer»). `zoom` legges til kameraets
  * zoom: ett nivå er halve avstanden, omtrent 310 m over bakken i stedet for 620 m på en telefon. Et helt nivå,
  * så kartbildene som hentes på forhånd, er de samme rutene ett nivå finere (sonerNær i flislast.js);

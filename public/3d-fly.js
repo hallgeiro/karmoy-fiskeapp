@@ -324,7 +324,7 @@ export function startVeiFly({ fortsett = false } = {}) {
 		if (u >= sist) {
 			// Framme: fortsett med «Fly rundt» rundt vannet til brukeren trykker Stopp (eieren 2026-12-17)
 			stoppVeiFly({ framme: true });
-			startFly({ zoom: NÆRBILDE.zoom });
+			startFly({ zoom: rundtZoom(avstandNå()) });
 			return;
 		}
 		hentFram();
@@ -426,6 +426,16 @@ export const FLY_PITCH = 62;
 /** «Fly rundt» fra lenger unna enn dette zoomer inn hit først (NÆRBILDE er 14,6). */
 const FLY_MIN_ZOOM = 13;
 const FLY_START_MS = 800;
+/** Byttes avstanden mens kameraet går rundt, glir det til den nye høyden over så lang tid. */
+const RUNDT_ZOOM_MS = 1500;
+/** Kameraets zoom i «Fly rundt» for «Høyt» (som når vannet åpnes) og «Nært» (halve avstanden). */
+const rundtZoom = (avstand) => NÆRBILDE.zoom + AVSTAND[avstand].zoom;
+/** Fra denne zoomen, midt mellom de to, står det «Nært» på knappen når runden begynner. */
+const RUNDT_NÆRT_FRA = (rundtZoom("høyt") + rundtZoom("nært")) / 2;
+/** Avstanden kameraet har i «Fly rundt» nå («høyt» eller «nært»). */
+let rundtAvstand = "høyt";
+/** Zoomen kameraet er på vei til mens det går rundt, eller null når avstanden ikke er byttet. */
+let rundtNyZoom = null;
 export let tidRaf = null;
 
 /**
@@ -433,12 +443,17 @@ export let tidRaf = null;
  * samme bilde som tegnes; da koden selv snudde kameraet i hvert bilde, ble gangen ujevn («hopp»).
  */
 /**
- * Starter «Fly rundt». `zoom` flytter kameraet til den zoomen først (etter «Fly veien»).
+ * Starter «Fly rundt». `zoom` flytter kameraet til den zoomen først (etter «Fly veien», og når
+ * avstanden byttes før runden er i gang). Uten `zoom` går det til avstanden brukeren har valgt
+ * («Høyt» eller «Nært»), og er ingen valgt, blir høyden stående som den er.
  */
 export function startFly({ zoom = null } = {}) {
 	stoppVeiFly();
 	// Langt unna går kameraet i ring rundt et lite punkt; zoom inn først (eieren 2026-12-18)
+	if (zoom === null && tilstand.avstandValgt) zoom = rundtZoom(tilstand.avstandValgt);
 	if (zoom === null && tilstand.kart.getZoom() < FLY_MIN_ZOOM) zoom = FLY_MIN_ZOOM;
+	rundtAvstand = (zoom ?? tilstand.kart.getZoom()) >= RUNDT_NÆRT_FRA ? "nært" : "høyt";
+	rundtNyZoom = null;
 	const knapp = $("#fly-rundt");
 	knapp.setAttribute("aria-pressed", "true");
 	const runde = ++flyRunde;
@@ -449,6 +464,7 @@ export function startFly({ zoom = null } = {}) {
 	const pitch = Math.min(tilstand.kart.getPitch(), FLY_PITCH);
 	tilstand.kart.easeTo({ ...(sted ? { center: [sted.lng, sted.lat] } : {}), ...(zoom === null ? {} : { zoom }), pitch, duration: zoom === null ? FLY_START_MS : FLY_TIL_MS });
 	tilstand.kart.once("moveend", () => runde === flyRunde && roter());
+	visAvstand();
 	visPanel();
 }
 
@@ -456,7 +472,8 @@ export function startFly({ zoom = null } = {}) {
  * Roterer kameraet steg for steg med farten som er valgt nå. Kalles også når farten byttes mens
  * kameraet går rundt: da avbrytes steget som går, og et nytt begynner fra der kameraet står. Før slo
  * et nytt fartsvalg først inn ved neste steg, opptil 15 sekunder senere på «Sakte» («hastigheten
- * endrer seg ikke», eieren 2026-12-22).
+ * endrer seg ikke», eieren 2026-12-22). Er avstanden byttet (rundtNyZoom), glir kameraet dit i det
+ * første steget mens det fortsetter å gå rundt.
  */
 function roter() {
 	// Ny runde: «moveend» fra steget som avbrytes av easeTo under, skal ikke starte et steg til
@@ -464,8 +481,18 @@ function roter() {
 	flyRoterer = true;
 	const neste = () => {
 		if (runde !== flyRunde) return;
-		const varighet = (FART[tilstand.fart].rundeSek * 1000 * FLY_STEG_GRADER) / 360;
-		tilstand.kart.easeTo({ bearing: tilstand.kart.getBearing() + FLY_STEG_GRADER, duration: varighet, easing: (t) => t });
+		const msPerGrad = (FART[tilstand.fart].rundeSek * 1000) / 360;
+		const bearing = tilstand.kart.getBearing();
+		if (rundtNyZoom !== null) {
+			tilstand.kart.easeTo({ zoom: rundtNyZoom, bearing: bearing + RUNDT_ZOOM_MS / msPerGrad, duration: RUNDT_ZOOM_MS, easing: (t) => t });
+			tilstand.kart.once("moveend", () => {
+				if (runde !== flyRunde) return;
+				rundtNyZoom = null;
+				neste();
+			});
+			return;
+		}
+		tilstand.kart.easeTo({ bearing: bearing + FLY_STEG_GRADER, duration: msPerGrad * FLY_STEG_GRADER, easing: (t) => t });
 		tilstand.kart.once("moveend", neste);
 	};
 	neste();
@@ -481,7 +508,9 @@ export function stoppFly() {
 	$("#fly-rundt").setAttribute("aria-pressed", "false");
 	flyRunde++;
 	flyRoterer = false;
+	rundtNyZoom = null;
 	tilstand.kart.stop();
+	visAvstand();
 	visPanel();
 }
 
@@ -546,7 +575,7 @@ export function velgFart(ny) {
 	}
 }
 
-// ---------- Kameraavstand i «Fly veien» ----------
+// ---------- Kameraavstand i «Fly veien» og «Fly rundt» ----------
 const AVSTAND_NAVN = { høyt: "Høyt", nært: "Nært" };
 const AVSTAND_HJELP = { høyt: "høyt over terrenget", nært: "nær terrenget" };
 
@@ -561,19 +590,22 @@ export function lesAvstand() {
 	return null;
 }
 
-/** Avstanden som gjelder nå: brukerens valg, ellers nært på korte turer og høyt på lengre. */
+/** Avstanden i «Fly veien»: brukerens valg, ellers nært på korte turer og høyt på lengre. */
 function avstandNå() {
 	if (tilstand.avstandValgt) return tilstand.avstandValgt;
 	return veiLengdeM !== null && veiLengdeM < KORT_TUR_M ? "nært" : "høyt";
 }
 
+/** Avstanden knappene viser: den kameraet har i «Fly rundt», ellers den «Fly veien» bruker. */
+const vistAvstand = () => (flyr() ? rundtAvstand : avstandNå());
+
 /** Skriver avstanden som gjelder, på knappene (én knapp som bytter ved trykk, som farten). */
 function visAvstand() {
-	const nå = avstandNå();
+	const nå = vistAvstand();
 	for (const b of document.querySelectorAll("[data-avstand-syklus]")) {
 		b.textContent = AVSTAND_NAVN[nå];
 		b.setAttribute("aria-label", `Kamera: ${AVSTAND_HJELP[nå]}. Trykk for å bytte.`);
-		b.title = "Hvor nær terrenget kameraet flyr i Fly veien og Fly turen";
+		b.title = "Hvor nær terrenget kameraet flyr i Fly rundt, Fly veien og Fly turen";
 	}
 }
 
@@ -583,15 +615,24 @@ export function settAvstand(valgt) {
 	visAvstand();
 }
 
+/** Flytter kameraet til den nye avstanden mens «Fly rundt» går, eller er på vei på plass. */
+function byttRundtAvstand(ny) {
+	if (!flyRoterer) return startFly({ zoom: rundtZoom(ny) });
+	rundtAvstand = ny;
+	rundtNyZoom = rundtZoom(ny);
+	roter();
+}
+
 /** Bytter mellom høyt og nært. Valget huskes, og slår inn med en gang når kameraet flyr. */
 export function byttAvstand() {
 	const rekke = Object.keys(AVSTAND);
-	tilstand.avstandValgt = rekke[(rekke.indexOf(avstandNå()) + 1) % rekke.length];
+	tilstand.avstandValgt = rekke[(rekke.indexOf(vistAvstand()) + 1) % rekke.length];
 	try {
 		localStorage.setItem(AVSTAND_NØKKEL, tilstand.avstandValgt);
 	} catch {
 		// Valget gjelder likevel til siden lukkes
 	}
+	if (flyr()) byttRundtAvstand(tilstand.avstandValgt);
 	visAvstand();
 	veiNyAvstand?.();
 }

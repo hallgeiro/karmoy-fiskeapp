@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.740):
+  **«Høyt» og «Nært» virker i «Fly rundt».** Knappen sto der mens kameraet gikk rundt et vann eller en
+  topp, men gjorde ikke noe: den virket bare langs veier og turer. Nå glir kameraet nærmere eller lenger unna
+  med en gang du trykker, og fortsetter å gå rundt. «Nært» er halve avstanden. Valget huskes, og gjelder også neste
+  gang du trykker «Fly rundt». Ikke prøvd på telefon.
+
 - **2026.12.23** (v1.0.737):
   **Krabbe sør i Karmsundet.** «Krabbe og hummer» har fått et lokalt tips: kysten fra sør for Kopervik og ned til
   Skudeneshavn, i lilla så det skilles fra Fiskeridirektoratets områder. Mattilsynets råd om ikke å spise krabbe

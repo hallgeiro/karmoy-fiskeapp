@@ -24,6 +24,13 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-23 («Høyt» og «Nært» i «Fly rundt», v1.0.740)
+
+Eieren: «det skjer ikke noe når je trykker på knappene». Knappen sto i «Fly rundt» fra v1.0.663, men bare
+«Fly veien» brukte valget. Nå gir den zoom 14,6 eller 15,6 (`rundtZoom` i `3d-fly.js`), også før kameraet er på
+plass. Har brukeren valgt en avstand, går «Fly rundt» alltid dit; ellers blir høyden stående som den er.
+Testet i Chromium rundt et vann, en topp i Etne og etter en tur, ikke bekreftet av eieren på telefon.
+
 ## Fra en parallell tråd 2026-12-23 (krabbe og hummer, v1.0.735)
 
 Eieren: «Gode krabbefiske og hummerplasser kan være en ide å ta med». Fiskeridirektoratets åpne kart har ni
