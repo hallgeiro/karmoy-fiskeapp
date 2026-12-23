@@ -28,7 +28,7 @@ hva som ble gjort, testet og lært i hver økt.
 
 Eieren ba om alt det Claude mente manglet i appen. Slått sammen: «Følg meg på turen» og «SOS» (PR 205, v1.0.715),
 «Nærmest meg», «Del» og lakseelvene (PR 206, v1.0.718). Vær de neste timene og farevarsler fra Meteorologisk
-institutt (v1.0.720) er i en egen pull request. Kart uten nett for hele kommunen venter på Kartverket.
+institutt (v1.0.726) er i en egen pull request. Kart uten nett for hele kommunen venter på Kartverket.
 Ikke prøvd på telefon, og ikke bekreftet av eieren.
 
 - **Lakseelvene leses på nytt hver vår** (`LAKSEFORSKRIFT` i `public/lakseelver.js`). For Etneelva er forskriften
