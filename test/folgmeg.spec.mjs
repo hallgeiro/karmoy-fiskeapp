@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BORTE_MS, lagTurvakt, nærmestPåTur, visAvstand } from "../public/folgmeg.js";
+import { BORTE_MS, lagTurvakt } from "../public/folgmeg.js";
+import { nærmestPåTur, visAvstand } from "../public/naermeg.js";
 import { nødmelding, posisjonHtml, posisjonTall } from "../public/nodhjelp.js";
 
 /** Rett østover ved 59,3° nord, og en egen bit lenger nord. */

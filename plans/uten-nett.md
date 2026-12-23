@@ -3,6 +3,12 @@
 > **Status: FORSLAG – 2026-12-16.** Eieren spurte om en databaseløsning med lokal lagring av alt
 > som hentes i dag. Ikke startet.
 
+> **2026-12-23: venter på Kartverket.** [Vilkårene](https://www.kartverket.no/api-og-data/vilkar-for-bruk)
+> sier at kartene på zoom 12–20 i WMS og cache er Geovekst-data som kan brukes som de er i tjenester, men at
+> det kreves «særskild løyve» for å kopiere dem. Spørsmålet til post@kartverket.no gjelder nedlasting av en
+> kommune til telefonen, mellomlagringen appen har i dag, og N50 raster som alternativ. Forslag 1 bygges ikke
+> før svaret er kommet.
+
 ## Slik er det i dag
 Appen har allerede en lokal database (SQLite i nettleseren, OPFS):
 - Vann (fra `seed.sql`), fangster, erfaringer, bilder og mål: lagret lokalt.

@@ -72,6 +72,7 @@
 	<section id="sheet" class="sheet" aria-live="polite" hidden>
 		<div class="sheet-handle" aria-hidden="true"></div>
 		<button class="sheet-close" data-lukk aria-label="Lukk">×</button>
+		<button type="button" class="sheet-del" data-del-sted aria-label="Del med andre" title="Del"><svg class="ikon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="M8.7 10.800l6.6-3.600M8.7 13.200l6.6 3.6"/></svg></button>
 		<div id="sheet-content"></div>
 	</section>
 
@@ -97,6 +98,7 @@
 		<button class="sheet-close" data-lukk aria-label="Lukk">×</button>
 		<h2 id="turliste-title">Turer</h2>
 		<ul id="turliste-valg" class="valgliste"></ul>
+		<button type="button" class="naer-knapp" data-naer="#turliste" aria-pressed="false">Nærmest meg</button>
 		<div id="turliste-content"></div>
 	</section>
 
@@ -107,6 +109,7 @@
 		<h2 id="vannliste-title">Vann <span data-i-kommunen></span></h2>
 		<label class="vannliste-søk"><span>Søk på navn eller art</span>
 			<input type="search" id="vannliste-søk" autocomplete="off" enterkeyhint="search" placeholder="F.eks. ørret"></label>
+		<button type="button" class="naer-knapp" data-naer="#vannliste" aria-pressed="false">Nærmest meg</button>
 		<div id="vannliste-content"></div>
 	</section>
 
@@ -117,6 +120,7 @@
 		<h2 id="toppliste-title">Topper <span data-i-kommunen></span></h2>
 		<label class="vannliste-søk"><span>Søk på navn</span>
 			<input type="search" id="toppliste-søk" autocomplete="off" enterkeyhint="search" placeholder="F.eks. fjell"></label>
+		<button type="button" class="naer-knapp" data-naer="#toppliste" aria-pressed="false">Nærmest meg</button>
 		<div id="toppliste-content"></div>
 	</section>
 
@@ -140,6 +144,8 @@
 			<dd data-bare-kommune="karmoy">Sjøfiskeplassene (navn, parkering og adkomst, fisk) er fra kommunens <a href="https://www.karmoy.kommune.no/_f/p1/i62e78360-4026-41be-8709-f2ca6d82222c/tur-og-fiskekart-for-karmoy-kommune.pdf" target="_blank" rel="noopener">tur- og fiskekart</a>; posisjonen er lest av kartet og rettet mot Kartverkets kystlinje (noen titalls meter). Regler fra <a href="https://www.karmoy.kommune.no/innbygger/kultur-og-fritid/tur-og-friluftsliv/jeg-vil-ut-pa-tur/fritidsfiske/" target="_blank" rel="noopener">Karmøy kommune</a>, minstemål fra <a href="https://www.fiskeridir.no/fritidsfiske/minstemaal" target="_blank" rel="noopener">Fiskeridirektoratet</a> (lest 18.12.2026).</dd>
 			<dt data-bare-sjofiske data-ikke-kommune="karmoy">Sjøfiske fra land</dt>
 			<dd data-bare-sjofiske data-ikke-kommune="karmoy">Kommunen har ikke noe sjøfiskekart. Plassene er satt sammen for hånd fra kilder som sier at det fiskes der: Vindafjord kommunes side om fiske i sjø, Utsira kommunes side «Fisking», bygdesiden Skjoldastraumen.no, Friluftsrådet Vest, en lokal turblogg, forumet Fiskersiden og brosjyren Fritidsfiske (2013) slik Haugesunds Avis gjengir den. Kilden står med lenke i infoboksen for hver plass, og teksten er appens sammendrag av den. Oransje merker er forslag: offentlige steder ved sjøen (friluftsområder og et nes langs Nordsjøløypa) der appen ikke har funnet noen kilde for fiske. Dybden ved forslagene er lest av Kartverkets dybdekurver og er grov. Posisjonen er fra Kartverkets stedsnavn eller kildens kart og kan ligge et stykke fra der du faktisk fisker. Fredningssoner og vårfredning er lest i forskriftene på Lovdata 22.12.2026. Minstemål: <a href="https://www.fiskeridir.no/fritidsfiske/minstemaal" target="_blank" rel="noopener">Fiskeridirektoratet</a>.</dd>
+			<dt>Laks og sjøørret i elv</dt>
+			<dd>Fisketid, kvoter og stengte dager: <a href="https://lovdata.no/dokument/SF/forskrift/2021-03-15-798" target="_blank" rel="noopener">forskriften på Lovdata</a>, lest 23.12.2026. Fiskekort: Vindafjord kommunes side om laksefiske og Etne Elveigarlag.</dd>
 			<dt data-bare-sjofiske>Flo og fjære (sjøfiske)</dt>
 			<dd data-bare-sjofiske><a href="https://vannstand.kartverket.no/tideapi_no.html" target="_blank" rel="noopener">Kartverkets vannstandstjeneste</a> (CC BY 4.0): beregnet tidevann for hver sjøplass. Koordinatene til plassen, avrundet til om lag 1 km, sendes til Kartverket via appens server. Siste svar lagres på telefonen.</dd>
 			<dt data-bare-friluft>Friluftsområder</dt>

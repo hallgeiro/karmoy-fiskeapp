@@ -107,6 +107,9 @@ export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/haugesund";
 /** Kommunens egne turer i turlista (kommuneturer.json, se Vindafjord): ikke hentet for denne kommunen. */
 export const KOMMUNETURER = false;
 
+/** Lakseelvene i kommunen (lakseelver.js): fisketid og kvote fra forskriften på Lovdata (vedlegg I og II, lest 2026-12-23), punktet fra Kartverkets stedsnavn. `åpen: null` er ikke åpnet for fiske. */
+export const LAKSEELVER = [{ navn: "Kvaleelva (Kvalaelva)", lat: 59.43749, lng: 5.27046, åpen: null }];
+
 /** Lenkene under turlista. */
 export const TURLENKER = [
 	{ navn: "DNT: 8 fine turer i Haugesund", kort: "DNTs turtips", lenke: KILDER.dnt },

@@ -99,6 +99,9 @@ export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/bokn-kommune";
 /** Kommunens egne turer i turlista (kommuneturer.json, se Vindafjord): ikke hentet for denne kommunen. */
 export const KOMMUNETURER = false;
 
+/** Lakseelver (lakseelver.js): ingen elver i kommunen står i forskriften på Lovdata (vedlegg I og II, lest 2026-12-23). */
+export const LAKSEELVER = [];
+
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Kommunen: Friluftsliv", kort: "kommunens side om friluftsliv", lenke: KILDER.utPåTur }];
 

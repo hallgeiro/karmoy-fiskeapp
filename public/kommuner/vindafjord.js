@@ -151,6 +151,16 @@ export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/vindafjord";
 /** Turene kommunen beskriver på nettsiden sin, med traseen lest ut av kommunens turkart: public/data/vindafjord/kommuneturer.json (`npm run kommunetur:hent`, se DESIGN.md). */
 export const KOMMUNETURER = true;
 
+/** Lakseelvene i kommunen (lakseelver.js): fisketid og kvote fra forskriften på Lovdata (vedlegg I og II, lest 2026-12-23), punktet fra Kartverkets stedsnavn. `åpen: null` er ikke åpnet for fiske. */
+export const LAKSEELVER = [
+	{ navn: "Vikedalselva", lat: 59.51298, lng: 5.91817, åpen: { laks: ["07-01", "08-15"] }, stengteDager: ["mandag", "tirsdag"], kvote: "1 laks per fisker per døgn", midtsesong: true, kort: { navn: "vikedalselva.no", lenke: "https://www.vikedalselva.no/" } },
+	{ navn: "Rødneelva", lat: 59.57253, lng: 5.89148, åpen: { laks: ["07-01", "08-15"] }, stengteDager: ["mandag", "tirsdag", "onsdag", "torsdag"], kvote: "2 laks per fisker per døgn", kort: { navn: "kommunens side om laksefiske", lenke: KOMMUNENS_LAKSESIDE } },
+	{ navn: "Åmselva", lat: 59.47904, lng: 5.73317, åpen: { laks: ["08-01", "08-31"] }, kvote: "1 laks per fisker per døgn", kort: { navn: "kommunens side om laksefiske", lenke: KOMMUNENS_LAKSESIDE } },
+	{ navn: "Svendsbøelva", lat: 59.54143, lng: 5.57312, åpen: { laks: ["08-01", "08-31"] }, kvote: "2 laks per fisker per døgn", kort: { navn: "kommunens side om laksefiske", lenke: KOMMUNENS_LAKSESIDE } },
+	{ navn: "Vågselva", lat: 59.5917, lng: 5.73182, åpen: { laks: ["08-01", "08-31"] }, kvote: "1 laks per fisker per døgn", kort: { navn: "kommunens side om laksefiske", lenke: KOMMUNENS_LAKSESIDE } },
+	{ navn: "Oselva", lat: 59.60695, lng: 5.83103, åpen: null },
+];
+
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Turforslag på UT.no", kort: "UT.no", lenke: KILDER.utno }];
 

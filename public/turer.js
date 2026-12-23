@@ -5,6 +5,7 @@
 
 import { esc } from "./felles.js";
 import { DATA_MAPPE, I_KOMMUNEN, KOMMUNETURER, STIKART_WMS, TURLENKER } from "./kommune.js";
+import { nærmestPåTur, visAvstand } from "./naermeg.js";
 
 // ---------- Konstanter ----------
 
@@ -290,7 +291,7 @@ function kommuneturerHtml(data) {
 			(g) => `<details class="tur-gruppe">
 				<summary>${esc(g.navn)} <small>${g.turer.length} ${g.turer.length === 1 ? "tur" : "turer"}</small></summary>
 				<ul class="turliste">${g.turer
-					.map((t) => `<li><button type="button" data-forslag="${esc(t.id)}"><span class="prikk-tur prikk-kommune"></span><span><strong>${esc(t.navn)}</strong><small>${[kommuneturLengde(t), GRADERING[t.gradering]].filter(Boolean).join(" · ")}</small></span></button></li>`)
+					.map((t) => RAD.kommune(t))
 					.join("")}</ul>
 			</details>`,
 		)
@@ -327,6 +328,39 @@ function andreTurkilderHtml() {
 }
 
 /**
+ * Radene i turlista, én funksjon per slag, så lista etter slag og «Nærmest meg» har de samme knappene.
+ * `foran` er avstanden som settes først i linja under navnet.
+ */
+const turRad = (attributter, prikk, navn, under) => `<li><button type="button" ${attributter}><span class="prikk-tur${prikk}"></span><span><strong>${esc(navn)}</strong><small>${under}</small></span></button></li>`;
+const RAD = {
+	egen: (t, foran = "") => turRad(`data-egen-tur="${t.id}"`, " prikk-egen", t.navn, `${foran}${km(t.km)} · din egen tur`),
+	forslag: (t, foran = "") => turRad(`data-forslag="${esc(t.id)}"`, " prikk-forslag", t.navn, `${foran}${forslagFakta(t)}`),
+	kommune: (t, foran = "") => turRad(`data-forslag="${esc(t.id)}"`, " prikk-kommune", t.navn, `${foran}${[kommuneturLengde(t), GRADERING[t.gradering]].filter(Boolean).join(" · ")}`),
+	felles: (t, foran = "") => turRad(`data-felles-tur="${t.id}"`, " prikk-felles", t.navn, `${foran}${km(t.km)} · meldt av en bruker`),
+	rute: (r, foran = "") => turRad(`data-tur-del="${r.del}" data-tur-rute="${r.nr}"`, "", r.navn, `${foran}${ruteFakta(r)}${r.vedlikehold ? ` · ${esc(r.vedlikehold)}` : ""}`),
+};
+
+/**
+ * Alle turene i turlista som én liste, de nærmeste først. Avstanden er i luftlinje fra `nær` ({ lng, lat })
+ * til det nærmeste punktet på turen, ikke til starten: Kartverkets ruter har ingen oppgitt start.
+ */
+export function turerNærHtml(nær, data, egne, forslag = null, felles = [], kommune = null) {
+	const alle = [
+		...egne.map((t) => ({ t, rad: RAD.egen, linjer: [t.linje] })),
+		...(forslag?.turer ?? []).map((t) => ({ t, rad: RAD.forslag, linjer: [t.linje] })),
+		...(kommune?.turer ?? []).map((t) => ({ t, rad: RAD.kommune, linjer: [t.linje] })),
+		...felles.map((t) => ({ t, rad: RAD.felles, linjer: [t.linje] })),
+		...(data ? navngitteRuter(data) : []).map((t) => ({ t, rad: RAD.rute, linjer: t.deler.map((d) => data.deler[d].linje) })),
+	]
+		.map((x) => ({ ...x, meter: nærmestPåTur(x.linjer, nær).meter }))
+		.sort((a, b) => a.meter - b.meter);
+	if (!alle.length) return `<p class="muted">Turene hentes fra nettet. Prøv igjen når du har dekning.</p>`;
+	return `<h3>Nærmest deg</h3>
+		<ul class="turliste">${alle.map((x) => x.rad(x.t, `${visAvstand(x.meter)} unna · `)).join("")}</ul>
+		<p class="muted">Avstanden er i luftlinje til det nærmeste punktet på turen, ikke til starten.</p>`;
+}
+
+/**
  * Turlista: dine egne turer (tabellen egne_turer, `egne`), turforslagene (`forslag`, se lastTurforslag),
  * kommunens turer (`kommune`, se lastKommuneturer), turer brukerne har delt (`felles`, deling.js) og
  * Kartverkets navngitte ruter. Knappene har
@@ -336,26 +370,26 @@ function andreTurkilderHtml() {
 export function turlisteHtml(data, egne, forslag = null, felles = [], kommune = null) {
 	const mine = egne.length
 		? `<ul class="turliste">${egne
-				.map((t) => `<li><button type="button" data-egen-tur="${t.id}"><span class="prikk-tur prikk-egen"></span><span><strong>${esc(t.navn)}</strong><small>${km(t.km)} · din egen tur</small></span></button></li>`)
+				.map((t) => RAD.egen(t))
 				.join("")}</ul>`
 		: `<p class="muted">Ingen ennå. Trykk «Lag egen tur», trykk i kartet der du vil gå, og lagre turen med et navn.</p>`;
 	const merkede = data
 		? `<ul class="turliste">${navngitteRuter(data)
-				.map((r) => `<li><button type="button" data-tur-del="${r.del}" data-tur-rute="${r.nr}"><span class="prikk-tur"></span><span><strong>${esc(r.navn)}</strong><small>${ruteFakta(r)}${r.vedlikehold ? ` · ${esc(r.vedlikehold)}` : ""}</small></span></button></li>`)
+				.map((r) => RAD.rute(r))
 				.join("")}</ul>
 			<p class="muted">Rutene som lag og foreninger har meldt inn til <a href="${TUR_KILDER.turrutebasen}" target="_blank" rel="noopener">Kartverkets turrutebase</a>. Mange stier ${esc(I_KOMMUNEN)} er ikke med${andreTurkilderHtml()}.</p>`
 		: `<p class="muted">Turene hentes fra nettet. Prøv igjen når du har dekning.</p>`;
 	const forslagHtml = forslag?.turer.length
 		? `<h3>Turforslag</h3>
 			<ul class="turliste">${forslag.turer
-				.map((t) => `<li><button type="button" data-forslag="${esc(t.id)}"><span class="prikk-tur prikk-forslag"></span><span><strong>${esc(t.navn)}</strong><small>${forslagFakta(t)}</small></span></button></li>`)
+				.map((t) => RAD.forslag(t))
 				.join("")}</ul>
 			<p class="muted">Kjente turer fra DNT og andre. Traseen er regnet ut av appen gjennom stedene, ikke turens eget spor.</p>`
 		: "";
 	// Turer andre har laget og delt, godkjent av eieren (deling.js): egen prikk, aldri lik Kartverkets
 	const delte = felles.length
 		? `<h3>Meldt av brukere</h3><ul class="turliste">${felles
-				.map((t) => `<li><button type="button" data-felles-tur="${t.id}"><span class="prikk-tur prikk-felles"></span><span><strong>${esc(t.navn)}</strong><small>${km(t.km)} · meldt av en bruker</small></span></button></li>`)
+				.map((t) => RAD.felles(t))
 				.join("")}</ul>
 			<p class="muted">Turer andre har laget i appen og delt. Appens eier har sett på dem, men de er ikke merkede stier.</p>`
 		: "";

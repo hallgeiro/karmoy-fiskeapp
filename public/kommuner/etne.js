@@ -138,6 +138,13 @@ export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/etne";
 /** Kommunens egne turer i turlista (kommuneturer.json, se Vindafjord): ikke hentet for denne kommunen. */
 export const KOMMUNETURER = false;
 
+/** Lakseelvene i kommunen (lakseelver.js): fisketid og kvote fra forskriften på Lovdata (vedlegg I og II, lest 2026-12-23), punktet fra Kartverkets stedsnavn. `åpen: null` er ikke åpnet for fiske. `egenTid` er tiden Etne Elveigarlag selv oppgir for 2026; den er ulik forskriften, og appen viser begge. */
+export const LAKSEELVER = [
+	{ navn: "Etneelva (Etnevassdraget)", lat: 59.66626, lng: 5.94736, åpen: { laks: ["06-15", "08-15"], sjøørret: ["06-15", "08-15"] }, egenTid: ["06-25", "08-25"], midtsesong: true, kort: { navn: "Fiskereglar Etneelva 2026 (Etne Elveigarlag)", lenke: "https://lakseelver.no/sites/default/files/Fiskereglar%20Etneelva%202026.pdf" } },
+	{ navn: "Fjæraelva", lat: 59.87684, lng: 6.40024, åpen: { sjøørret: ["07-15", "09-15"] } },
+	{ navn: "Mosneselva", lat: 59.86656, lng: 6.32955, åpen: { laks: ["07-01", "09-15"], sjøørret: ["07-01", "09-15"] } },
+];
+
 /** Lenkene under turlista. */
 export const TURLENKER = [
 	{ navn: "DNT: hytte til hytte i Etnefjellene", kort: "DNTs turer fra hytte til hytte", lenke: KILDER.dnt },

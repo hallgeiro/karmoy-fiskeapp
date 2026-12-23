@@ -81,7 +81,7 @@ const FILER = { karmoy, bokn, haugesund, sveio, utsira, vindafjord, etne, tysvae
 const ROT = new URL("../public", import.meta.url).pathname;
 const FELT = [
 	"KOMMUNE_ID", "KOMMUNE_NAVN", "I_KOMMUNEN", "KOMMUNENR", "KART_OMRÅDE", "KART_STARTUTSNITT", "KART_SENTRUM", "IMPORT_BOKS", "LANDSDELER", "SONER", "SONE_VISNINGSNAVN",
-	"SONEMERKING", "STANDARD_STATUS", "UTSALG", "SALG_PER_SONE", "GRUNNEIERLAG", "KILDER", "STIKART_WMS", "SJØFISKE", "FRILUFT_SIDE", "KOMMUNETURER", "TURLENKER", "KILDE_FISKEKORT", "TEKST",
+	"SONEMERKING", "STANDARD_STATUS", "UTSALG", "SALG_PER_SONE", "GRUNNEIERLAG", "KILDER", "STIKART_WMS", "SJØFISKE", "FRILUFT_SIDE", "LAKSEELVER", "KOMMUNETURER", "TURLENKER", "KILDE_FISKEKORT", "TEKST",
 ];
 
 describe("lista over kommunene (kommuner.js)", () => {
@@ -136,6 +136,18 @@ describe.each(Object.entries(FILER))("innstillingene for %s", (id, fil) => {
 		expect(Object.keys(fil.SALG_PER_SONE)).toEqual(fil.SONER);
 		expect(Object.keys(fil.GRUNNEIERLAG)).toEqual(fil.SONER);
 		for (const steder of Object.values(fil.SALG_PER_SONE)) for (const sted of steder) expect(Object.values(fil.UTSALG)).toContain(sted);
+	});
+
+	it("har lakseelver innenfor kartet, med gyldige tider og uten private kontakter", () => {
+		for (const elv of fil.LAKSEELVER) {
+			expect(iOmråde([elv.lng, elv.lat], fil.KART_OMRÅDE), elv.navn).toBe(true);
+			for (const [fra, til] of [...Object.values(elv.åpen ?? {}), ...(elv.egenTid ? [elv.egenTid] : [])]) {
+				expect(fra).toMatch(/^\d\d-\d\d$/);
+				expect(til > fra, elv.navn).toBe(true);
+			}
+			if (elv.kort) expect(elv.kort.lenke).toMatch(/^https:\/\//);
+			expect(JSON.stringify(elv)).not.toMatch(/\d{8}|\d{3} \d{2} \d{3}/);
+		}
 	});
 
 	it("har tekstene som hører til måten kommunen viser fiskekort på", () => {

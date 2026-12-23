@@ -96,6 +96,9 @@ export const FRILUFT_SIDE = "https://www.frivest.no/lokalt/sveio";
 /** Kommunens egne turer i turlista (kommuneturer.json, se Vindafjord): ikke hentet for denne kommunen. */
 export const KOMMUNETURER = false;
 
+/** Lakseelvene i kommunen (lakseelver.js): fisketid og kvote fra forskriften på Lovdata (vedlegg I og II, lest 2026-12-23), punktet fra Kartverkets stedsnavn. `åpen: null` er ikke åpnet for fiske. */
+export const LAKSEELVER = [{ navn: "Fjonselva", lat: 59.51179, lng: 5.44063, åpen: { laks: ["07-01", "09-15"], sjøørret: ["07-01", "09-15"] } }];
+
 /** Lenkene under turlista. Appen har ingen bekreftet turside for Sveio ennå. */
 export const TURLENKER = [{ navn: "DNT: Nipastien", kort: "DNTs omtale av Nipastien", lenke: KILDER.dntNipastien }];
 

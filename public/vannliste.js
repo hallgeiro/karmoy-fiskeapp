@@ -7,6 +7,7 @@
 
 import { esc } from "./felles.js";
 import { LANDSDELER } from "./kommune.js";
+import { nærmesteFørst } from "./naermeg.js";
 import { forenkle } from "./sok.js";
 
 /**
@@ -19,8 +20,8 @@ const FISKERETT = ["fiskekort", "fritt", "usikkert", "egen", "ukjent", "forbud"]
  * Linja under navnet. I en landsdel står fiskeretten først (gruppa sier den ikke); ellers sonen
  * (kommunens, eller brukerens egen merking). Så artene og om du har fisket der.
  */
-function undertekst(v, { rad, egenSone, harFisket }) {
-	const deler = [];
+function undertekst(v, { rad, egenSone, harFisket, avstand }) {
+	const deler = avstand ? [avstand] : [];
 	if (rad) deler.push(rad.navn);
 	else if (v.sone) deler.push(esc(v.sone));
 	else if (egenSone) deler.push(`${esc(egenSone)} (din merking)`);
@@ -38,8 +39,10 @@ function delInfo(vann, kategori) {
 /**
  * Gruppene i lista: { id, navn, pin, info, vann, medRett }. Med landsdeler er det én gruppe per del,
  * med vannene etter fiskerett og så navn; ellers én per rad i tegnforklaringen, sortert på navn.
+ * Med `nær` (posisjonen din, { lng, lat }) er det én gruppe med alle vannene, de nærmeste først.
  */
-function grupperFor(vann, { rader, kategori, landsdeler }) {
+function grupperFor(vann, { rader, kategori, landsdeler, nær }) {
+	if (nær) return [{ id: "naer", navn: "Nærmest deg", pin: "", info: `<span data-antall-vist>${vann.length}</span> vann, avstand i luftlinje`, vann: nærmesteFørst(vann, nær), medRett: true }];
 	const påNavn = (a, b) => a.navn.localeCompare(b.navn, "nb");
 	if (landsdeler) {
 		const rett = (v) => FISKERETT.indexOf(kategori(v));
@@ -63,9 +66,9 @@ function grupperFor(vann, { rader, kategori, landsdeler }) {
  * (navn og arter, forenklet) som søkefeltet filtrerer på. `åpne` er id-ene til gruppene som skal stå
  * åpne (se åpneGrupper); de andre er lukket. `landsdeler` er kommunens LANDSDELER (byttes ut i testene).
  */
-export function vannlisteHtml(vann, { rader, kategori, egenSone = () => undefined, fisket = new Set(), åpne = new Set(), landsdeler = LANDSDELER }) {
+export function vannlisteHtml(vann, { rader, kategori, egenSone = () => undefined, fisket = new Set(), åpne = new Set(), landsdeler = LANDSDELER, nær = null }) {
 	if (!vann.length) return `<p class="muted">Vannene er ikke hentet ennå. Prøv igjen når du har dekning.</p>`;
-	const grupper = grupperFor(vann, { rader, kategori, landsdeler }).filter((g) => g.vann.length);
+	const grupper = grupperFor(vann, { rader, kategori, landsdeler, nær }).filter((g) => g.vann.length);
 	const html = grupper
 		.map((g) => {
 			// En kommune med bare én gruppe har ingenting å velge mellom: vis vannene med en gang
@@ -76,7 +79,7 @@ export function vannlisteHtml(vann, { rader, kategori, egenSone = () => undefine
 				.map((v) => {
 					const rad = rader.find((r) => r.id === kategori(v));
 					return `<li><button type="button" data-vann="${esc(v.id)}" data-søk="${esc(forenkle(`${v.navn} ${v.arter.join(" ")}`))}">
-					<span class="pin ${rad.pin}">${rad.tekst}</span><span><strong>${esc(v.navn)}</strong><small>${undertekst(v, { rad: g.medRett ? rad : null, egenSone: egenSone(v)?.sone, harFisket: fisket.has(v.id) })}</small></span></button></li>`;
+					<span class="pin ${rad.pin}">${rad.tekst}</span><span><strong>${esc(v.navn)}</strong><small>${undertekst(v, { rad: g.medRett ? rad : null, egenSone: egenSone(v)?.sone, harFisket: fisket.has(v.id), avstand: v.avstand })}</small></span></button></li>`;
 				})
 				.join("")}</ul>
 		</details>`;
