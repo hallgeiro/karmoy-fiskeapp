@@ -2,7 +2,7 @@
 // topp eller en tur), og langs veien mens kameraet flyr den (eieren 2026-12-23: «turer og topper bør
 // også vise navn slik som når vann er valgt … når ruter flys bør navn på ting vises langs flyturen»).
 // Hver lapp flyttes av kartet i hvert bilde, så det vises bare noen få om gangen.
-import { MELDING_MS, NABO_MAKS, NABO_RADIUS_M, prikkStil, tilstand, visMelding } from "/3d-felles.js";
+import { NABO_MAKS, NABO_RADIUS_M, prikkStil, tilstand } from "/3d-felles.js";
 import { esc } from "/felles.js";
 import { RUTE_FARGE_3D } from "/3d-fly.js";
 import { avstandM, stederNær } from "/rute.js";
@@ -40,10 +40,12 @@ let hvile = null;
 /** Øker hver gang noe nytt skal vises, så et sent svar fra topplasten ikke tegner over det. */
 let runde = 0;
 let velgVann = () => {};
+let velgTopp = () => {};
 
-/** 3d.js gir funksjonen som velger et vann (et trykk på en vann-lapp går dit). */
+/** 3d.js gir funksjonene som velger et vann og en topp (et trykk på en lapp går dit). */
 export function kobleNavn(valg) {
 	velgVann = valg.velgVann;
+	velgTopp = valg.velgTopp;
 }
 
 // ---------- Topper ----------
@@ -86,11 +88,11 @@ function lagLapp(s) {
 	}
 	el.type = "button";
 	if (s.topp) {
-		el.setAttribute("aria-label", `Topp: ${toppTekst(s)}`);
+		el.setAttribute("aria-label", `Gå til toppen ${toppTekst(s)}`);
 		el.innerHTML = `<span class="status-prikk" style="background:${besøkte.has(s.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>${esc(s.navn)}`;
 		el.addEventListener("click", (e) => {
 			e.stopPropagation();
-			visMelding(`▲ ${toppTekst(s)}${besøkte.has(s.id) ? " · du har vært her" : ""}`, MELDING_MS);
+			velgTopp(s.id);
 		});
 		return el;
 	}

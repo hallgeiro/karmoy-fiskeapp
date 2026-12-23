@@ -36,6 +36,12 @@ Ikke prøvd på telefon, og ikke bekreftet av eieren.
 - **Meteorologisk institutt krever `User-Agent`** som sier hvem tjenesten er. Den settes i `worker/vaer.js`.
 - `wrangler dev` i skyøkta når ikke api.met.no selv om verten er tillatt. `svarVær` ble derfor kjørt rett i Node
   (`NODE_USE_ENV_PROXY=1`) mot et ekte kulingvarsel.
+## Fra en parallell tråd 2026-12-23 (hopp til topper i 3D, v1.0.721)
+
+Et trykk på en topp i 3D (prikk eller navnelapp) viste bare navnet. Nå går `velgTopp` i `3d.js` dit, som
+`velgVann`, og `velgTur` går tilbake til den merkede turen 3D ble åpnet for. Toppen som vises, står i
+`tilstand.topp`; `valgtSted()` gir vannet eller toppen. Turforslag og gåturer forsvinner fortsatt når noe annet
+velges, og «Veien» virker bare til vann, sjøplasser og turer. Testet i Chromium, ikke bekreftet av eieren på telefon.
 
 ## Fra en parallell tråd 2026-12-23 (veien mellom kommuner)
 

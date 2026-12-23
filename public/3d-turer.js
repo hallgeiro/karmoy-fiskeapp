@@ -1,6 +1,6 @@
 // Turer og topper i 3D: gåturen fra kartet, turforslag, merkede turer fra turlista og toppene.
 // Delt ut av 3d.js (gjennomgangen 2026-12-21).
-import { $, FLY_TIL_MS, HELE_RUTA_MAKS_ZOOM, MELDING_MS, NÆRBILDE, tilstand, visMelding } from "/3d-felles.js";
+import { $, FLY_TIL_MS, HELE_RUTA_MAKS_ZOOM, MELDING_MS, NÆRBILDE, tilstand, valgtSted, visMelding } from "/3d-felles.js";
 import { FLY_PITCH, RUTE_FARGE_3D, startFly, startVeiFly, vei, visVeiValg } from "/3d-fly.js";
 import { alleTopperTegnes, mineTopper, SAMME_STED_M, visNavnLangsTur, visNavnRundt } from "/3d-navn.js";
 import { esc } from "/felles.js";
@@ -126,17 +126,33 @@ export async function visTurer3d() {
 
 /**
  * Tegner toppene når tillegget er slått på i kartet (valget deles via localStorage), eller når 3D er
- * åpnet for en topp. Da vises navnet og høyden øverst, og kameraet flyr til toppen.
+ * åpnet for en topp, som da vises med visTopp3d.
  */
 export async function visTopper3d() {
 	if (!visTopperValgt() && tilstand.startTopp === null) return;
 	const data = await lastTopper();
 	if (!data) return visMelding("Fant ikke toppene. Sjekk nettet og prøv igjen.", MELDING_MS);
-	const besøkte = await mineTopper();
-	alleTopperTegnes();
-	tilstand.kart.getSource("topper").setData(topperSomGeojson(data.topper, besøkte));
 	const t = data.topper.find((x) => x.id === tilstand.startTopp);
-	if (!t || tilstand.valgt) return;
+	// Noe annet kan være valgt mens toppene lastet
+	if (t && !valgtSted()) return visTopp3d(t, { fly: tilstand.startToppFly });
+	tegnTopper(data.topper, await mineTopper());
+}
+
+function tegnTopper(topper, besøkte) {
+	alleTopperTegnes();
+	tilstand.kart.getSource("topper").setData(topperSomGeojson(topper, besøkte));
+}
+
+/**
+ * Viser toppen `t` (fra topper.json): navn og høyde øverst, merket i kartet og navnene rundt, og
+ * kameraet flyr dit. Med `fly` begynner «Fly rundt» når kameraet er framme. Alle toppene tegnes, så
+ * det går an å hoppe videre. Det som var valgt før, må være ryddet bort (velgTopp i 3d.js).
+ */
+export async function visTopp3d(t, { fly = false } = {}) {
+	tilstand.topp = t;
+	const [{ topper }, besøkte] = await Promise.all([lastTopper(), mineTopper()]);
+	if (tilstand.topp !== t) return; // noe annet er valgt i mellomtiden
+	tegnTopper(topper, besøkte);
 	$("#vann-navn").textContent = t.navn;
 	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${besøkte.has(t.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>${esc(t.type)}${t.moh == null ? "" : ` · ca. ${t.moh} moh.`}${besøkte.has(t.id) ? " · du har vært her" : ""}`;
 	$("#tilbake").href = `/#topp-${encodeURIComponent(t.id)}`;
@@ -148,10 +164,10 @@ export async function visTopper3d() {
 	tilstand.markør = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([t.lng, t.lat]).addTo(tilstand.kart);
 	// Merket er nok: uten filteret sto prikken til toppen (og til en topp med to navn) rett under det,
 	// så toppen så ut til å ha to markører (eieren 2026-12-23)
-	const sammeSted = data.topper.filter((x) => avstandM(x, t) <= SAMME_STED_M).map((x) => x.id);
+	const sammeSted = topper.filter((x) => avstandM(x, t) <= SAMME_STED_M).map((x) => x.id);
 	tilstand.kart.setFilter("topp", ["!", ["in", ["get", "id"], ["literal", sammeSted]]]);
 	// De nærmeste vannene og toppene får navnet sitt, som rundt et vann (eieren 2026-12-23)
 	visNavnRundt({ punkter: [[t.lng, t.lat]], uten: sammeSted });
-	tilstand.kart.easeTo({ center: [t.lng, t.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
-	if (tilstand.startToppFly) tilstand.kart.once("moveend", () => startFly());
+	tilstand.kart.flyTo({ center: [t.lng, t.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
+	if (fly) tilstand.kart.once("moveend", () => tilstand.topp === t && startFly());
 }

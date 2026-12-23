@@ -12,7 +12,7 @@ import { kobleNavn, skjulNavn, visNavnRundt } from "/3d-navn.js";
 import { hentVær, oppdaterSol, REGN_LAG, settNå, snuVindpil } from "/3d-himmel.js";
 import { værTekst } from "/3d-lys.js";
 import { ringerFor, ringerFor3d, visRinger3d } from "/3d-ringer.js";
-import { visForslag3d, visGåtur3d, visTopper3d, visTurer3d } from "/3d-turer.js";
+import { visForslag3d, visGåtur3d, visTopp3d, visTopper3d, visTurer3d } from "/3d-turer.js";
 import { lastVann, statusTekst, vannSomGeojson } from "/3d-vann.js";
 import { klar, query } from "/db.js";
 import { tell } from "/deling.js";
@@ -25,7 +25,7 @@ import { avstandM, RUTE_KANT } from "/rute.js";
 import { hindreSidezoom } from "/sidezoom.js";
 import { lastSjøplasser } from "/sjofiske.js";
 import { glitterSkala } from "/sjopynt.js";
-import { TOPP_BESØKT_FARGE, TOPP_FARGE, TOPP_MIN_ZOOM, toppTekst } from "/topper.js";
+import { lastTopper, TOPP_BESØKT_FARGE, TOPP_FARGE, TOPP_MIN_ZOOM } from "/topper.js";
 import { TUR_FARGE, TUR_KANT } from "/turer.js";
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 
@@ -117,6 +117,7 @@ function visFangster(v) {
 
 function visValgt(v) {
 	tilstand.valgt = v;
+	tilstand.topp = null;
 	$("#vann-navn").textContent = v ? v.navn : "Se i 3D";
 	$("#vann-status").innerHTML = v ? `<span class="status-prikk${v.egen ? " egen" : ""}" style="${esc(prikkStil(v))}"></span>${esc(statusTekst(v))}` : "Trykk på et vann";
 	document.title = v ? `${v.navn} i 3D – ${APP_NAVN}` : `Se i 3D – ${APP_NAVN}`;
@@ -133,7 +134,6 @@ function visValgt(v) {
 	tilstand.markør = new maplibregl.Marker({ element: lagMarkørElement(v), anchor: "bottom" }).setLngLat([v.lng, v.lat]).addTo(tilstand.kart);
 }
 
-
 function velgVann(id) {
 	const v = tilstand.alleVann.find((x) => x.id === id) ?? tilstand.sjøPlasser.find((x) => x.id === id);
 	if (!v) return;
@@ -148,6 +148,34 @@ function velgVann(id) {
 	ringerFor(v.id);
 	tilstand.kart.flyTo({ center: [v.lng, v.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
 	tilstand.kart.once("moveend", () => ringerFor3d === v.id && visRinger3d(v));
+	oppdaterSol();
+}
+
+/** Rydder bort det som er valgt (vann, topp, tur og veien dit) før noe annet enn et vann vises. */
+function forlatValgt(adresse) {
+	stoppFly();
+	tilstand.tur3d = null;
+	vei.skjul();
+	ringerFor(null);
+	history.replaceState(null, "", adresse);
+	visValgt(null);
+	visMelding("");
+}
+
+/** Går til en topp fra et vann, en tur eller en annen topp (eieren 2026-12-23). */
+async function velgTopp(id) {
+	const t = (await lastTopper())?.topper.find((x) => x.id === id);
+	if (!t) return;
+	forlatValgt(`?topp=${encodeURIComponent(id)}`);
+	visTopp3d(t);
+	oppdaterSol();
+}
+
+/** Går tilbake til turen 3D ble åpnet for; streken står i kartet også etter et hopp til et vann eller en topp. */
+function velgTur() {
+	forlatValgt(`?tur=${tilstand.startTur}&rute=${tilstand.startTurRute}`);
+	tilstand.startTurFly = false;
+	visTurer3d();
 	oppdaterSol();
 }
 
@@ -298,19 +326,19 @@ function lagKart(vann, start) {
 		if (vei.trykk(e.lngLat)) return;
 		const { x, y } = e.point;
 		const boks = [[x - TREFF_PX, y - TREFF_PX], [x + TREFF_PX, y + TREFF_PX]];
-		const treff = tilstand.kart.queryRenderedFeatures(boks, { layers: ["vann-ring"] });
+		const treff = tilstand.kart.queryRenderedFeatures(boks, { layers: ["vann-ring", "topp"] });
 		if (!treff.length) {
-			const topp = tilstand.kart.queryRenderedFeatures(boks, { layers: ["topp"] })[0];
-			if (topp) return visMelding(`▲ ${toppTekst(topp.properties)}${topp.properties.besøkt ? " · du har vært her" : ""}`, MELDING_MS);
 			const sti = tilstand.kart.queryRenderedFeatures(boks, { layers: ["tur"] })[0];
-			if (sti) visMelding(`${sti.properties.navn} – merket tur (Kartverket)`, MELDING_MS);
-			return;
+			if (!sti) return;
+			if (!tilstand.tur3d) return velgTur();
+			return visMelding(`${sti.properties.navn} – merket tur (Kartverket)`, MELDING_MS);
 		}
 		// Nærmeste sirkel til trykket, hvis flere er innenfor
 		const nærmest = treff
-			.map((f) => ({ id: f.properties.id, p: tilstand.kart.project(f.geometry.coordinates) }))
+			.map((f) => ({ id: f.properties.id, topp: f.layer.id === "topp", p: tilstand.kart.project(f.geometry.coordinates) }))
 			.sort((a, b) => Math.hypot(a.p.x - x, a.p.y - y) - Math.hypot(b.p.x - x, b.p.y - y))[0];
-		velgVann(nærmest.id);
+		if (nærmest.topp) velgTopp(nærmest.id);
+		else velgVann(nærmest.id);
 	});
 	// Navnelappene for nabovann ligger oppå hverandre på avstand; vis dem bare når du er nær
 	const visNabolapper = () => tilstand.kart.getContainer().classList.toggle("nabo-skjult", tilstand.kart.getZoom() < NABO_MIN_ZOOM);
@@ -408,13 +436,14 @@ function koble() {
 	matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
 		if (!tilstand.stilKlar) return;
 		tilstand.kart.getSource("vann").setData(vannSomGeojson(tilstand.alleVann, fargeFor, kantFor));
-		visValgt(tilstand.valgt);
+		// En topp eller en tur har ingen statusfarger og skal bli stående
+		if (tilstand.valgt) visValgt(tilstand.valgt);
 	});
 }
 
 async function start() {
 	koble();
-	kobleNavn({ velgVann });
+	kobleNavn({ velgVann, velgTopp });
 	settNå();
 	if (!navigator.onLine) visMelding("3D-visningen krever nett. Det vanlige kartet virker uten nett.");
 	try {

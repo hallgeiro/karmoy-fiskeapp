@@ -96,7 +96,7 @@ Nettleser – kartet (index.html)
 └── versjon.json           Versjon/dato, skrives ved publisering
 
 Nettleser – 3D (3d.html, krever nett)
-├── 3d.js                  Oppstart, MapLibre-kartet og stilen, valgt vann og dine fangster
+├── 3d.js                  Oppstart, MapLibre-kartet og stilen, valgt vann, hopp mellom vann, topper og turen, og dine fangster
 ├── 3d-felles.js           Tilstanden delene deler (`tilstand`), felles konstanter, meldingen øverst
 ├── 3d-vann.js             Vannene fra databasen på enheten, med brukerens egne soner (rene funksjoner)
 ├── 3d-himmel.js           Sol, himmel, skygger, vær og regn for klokkeslettet i panelet
