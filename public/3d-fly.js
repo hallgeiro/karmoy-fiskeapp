@@ -3,6 +3,7 @@
 import { $, AVSTAND, AVSTAND_NØKKEL, FART, FART_NØKKEL, FART_STANDARD, FLY_TIL_MS, FLYFOTO_MAKS_ZOOM, KORT_TUR_M, HELE_RUTA_MAKS_ZOOM, MELDING_MS, MINUTTER_PER_DØGN, NÆRBILDE, TERRENG_MAKS_ZOOM, TERRENG_URL, tilstand, visMelding } from "/3d-felles.js";
 import { flyfotoMinne } from "/3d-fliser.js";
 import { oppdaterSol } from "/3d-himmel.js";
+import { visNavnIgjen, visNavnVedKamera } from "/3d-navn.js";
 import { esc } from "/felles.js";
 import { fartFor, fliserLangs, lagFlisKø, sonerFor, sonerNær } from "/flislast.js";
 import { ESRI_RUTE_NØKKEL } from "/nokler.js";
@@ -26,6 +27,8 @@ const VEI_SNU_GRADER = 30;
 /** En sving fordeles over så mange steg før og etter (myke svinger, eieren 2026-12-21). */
 const VEI_SVING_STEG = 3;
 const VEI_ZOOM = 15.2;
+/** Navnelappene gjelder stedet så mange steg foran kameraets midtpunkt: det er der en ser. */
+const VEI_NAVN_FRAM = 2;
 /**
  * Før «Fly veien» starter, venter kameraet over startpunktet til kartbildene der er lastet, så turen
  * ikke begynner rutete og uklar (eieren 2026-12-21). Går nettet tregt, flyr det likevel etter så lang tid.
@@ -287,6 +290,7 @@ export function startVeiFly({ fortsett = false } = {}) {
 		hentFram();
 	};
 	let andel = 1;
+	let navnSteg = -1;
 	let vinkel = FLY_PITCH;
 	let forrige = null;
 	const bilde = (nå) => {
@@ -309,6 +313,11 @@ export function startVeiFly({ fortsett = false } = {}) {
 		const friSikt = friVinkel({ midt, kurs: retning, avstand: kameraAvstandM(zoom, midt[1]), vinkler: [FLY_PITCH, ...VEI_BRATTERE_VINKLER], klaring: VEI_KLARING_M, høyde: bakkeHøyde });
 		vinkel = Math.abs(friSikt - vinkel) < VINKEL_NÆR_NOK ? friSikt : vinkel + (friSikt - vinkel) * mykt;
 		tilstand.kart.jumpTo({ center: midt, bearing: retning, zoom, pitch: vinkel });
+		// Navnene på det kameraet flyr forbi, regnet på nytt for hvert punkt på veien (ikke hvert bilde)
+		if (Math.floor(u) !== navnSteg) {
+			navnSteg = Math.floor(u);
+			visNavnVedKamera(p[Math.min(sist, navnSteg + VEI_NAVN_FRAM)], avstand.zoom);
+		}
 		if (u >= sist) {
 			// Framme: fortsett med «Fly rundt» rundt vannet til brukeren trykker Stopp (eieren 2026-12-17)
 			stoppVeiFly({ framme: true });
@@ -376,6 +385,8 @@ export function stoppVeiFly({ framme = false } = {}) {
 	veiNyAvstand = null;
 	lasterKartet = false;
 	tilstand.kart.stop();
+	// Navnene som sto før flyturen (rundt vannet eller langs turen) kommer tilbake
+	visNavnIgjen();
 	visVeiValg();
 	visPanel();
 }

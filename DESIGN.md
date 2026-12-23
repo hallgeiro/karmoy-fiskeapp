@@ -103,6 +103,7 @@ Nettleser – 3D (3d.html, krever nett)
 ├── 3d-ringer.js           Ringer, fiskevak, solglitter og måker
 ├── 3d-fly.js              Veien til vannet, «Fly veien», «Fly rundt», «Spill av dagen», farten og kameraavstanden («Høyt / Nært»)
 ├── 3d-turer.js            Gåtur, turforslag, merkede turer og topper
+├── 3d-navn.js             Navnelappene rundt det som vises og langs «Fly veien»
 ├── flislast.js            Kartbildene langs veien hentes foran kameraet i «Fly veien» (bare i minnet)
 ├── 3d-lys.js              Lys, skygger, sol- og værtekst og regn (rene beregninger)
 ├── vannflate.js           Farget vannflate i flyfotoet (3D og kartet): blått, grunt mot land, bølger

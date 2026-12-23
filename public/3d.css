@@ -185,6 +185,9 @@
 }
 .nabo3d .status-prikk { width: 8px; height: 8px; border-width: 1px; }
 .nabo-skjult .nabo3d { visibility: hidden; }
+/* Turens egne punkter er ikke knapper, og de står også når hele turen vises langt unna */
+.nabo3d.turpunkt3d { cursor: default; pointer-events: none; }
+.nabo-skjult .nabo3d.turpunkt3d { visibility: visible; }
 
 /* Dine fangster: samme fiskemerke som i det vanlige kartet, så de ikke forveksles med kommunens status */
 .fangst3d {

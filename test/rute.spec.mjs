@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs, mykKurs, banePunkt, kursVed, friVinkel } from "../public/rute.js";
+import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs, mykKurs, banePunkt, kursVed, friVinkel, stederNær } from "../public/rute.js";
 
 // Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
 const SVAR = {
@@ -347,5 +347,21 @@ describe("friVinkel", () => {
 	it("regner sikten som fri der høyden ikke er kjent", () => {
 		expect(friVinkel({ ...felles, høyde: () => null })).toBe(62);
 		expect(friVinkel({ ...felles, høyde: (lng, lat) => (lat === midt[1] ? 100 : null) })).toBe(62);
+	});
+});
+
+describe("stederNær (navnelappene i 3D)", () => {
+	const steder = [
+		{ id: "a", lng: 5.3, lat: 59.3 },
+		{ id: "b", lng: 5.3, lat: 59.305 },
+		{ id: "c", lng: 5.3, lat: 59.35 },
+	];
+	it("gir stedene nær linja, de nærmeste først", () => {
+		const linje = [[5.3, 59.306], [5.3, 59.31]];
+		expect(stederNær(steder, linje, { radiusM: 1000, maks: 5 }).map((s) => s.id)).toEqual(["b", "a"]);
+	});
+	it("gir høyst maks steder, og ingen langt unna", () => {
+		expect(stederNær(steder, [[5.3, 59.3]], { radiusM: 1000, maks: 1 }).map((s) => s.id)).toEqual(["a"]);
+		expect(stederNær(steder, [[6, 60]], { radiusM: 1000, maks: 5 })).toEqual([]);
 	});
 });
