@@ -103,6 +103,16 @@ Tysvær, Vindafjord og Etne v1.0.593); det som gjenstår for hver, står i punkt
 v1.0.555. Appen blir på Cloudflare; domenene står hos Domeneshop, og det som er Cloudflare-spesifikt,
 er fortsatt bare Workeren (`worker/`), D1, R2 og mellomlagringen av kartbilder.
 
+## Trygghet på tur og bedre oversikt (eieren 2026-12-23: «Gjør det i den rekkefølgen du anbefaler, ta resten også»)
+
+Gjort: «Følg meg på turen» og «SOS» (v1.0.715). Ikke prøvd på telefon ute på tur. Resten, i rekkefølge:
+
+- [ ] **Kart uten nett for hele kommunen.** Kartverkets vilkår sjekkes først. [Bakgrunn](uten-nett.md).
+- [ ] **Vær de neste timene og farevarsler** på turer og sjøplasser (MET MetAlerts).
+- [ ] **«Nær meg»** i listene over vann og turer.
+- [ ] **Del-knapp** for et sted eller en tur.
+- [ ] **Lakseelvene** med sesong, kort og regler (Etneelva, elvene i Vindafjord). Må holdes ved like hvert år.
+
 ## Venter på eieren
 
 Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
