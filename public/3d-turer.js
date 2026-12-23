@@ -2,14 +2,18 @@
 // Delt ut av 3d.js (gjennomgangen 2026-12-21).
 import { $, FLY_TIL_MS, HELE_RUTA_MAKS_ZOOM, MELDING_MS, NÆRBILDE, tilstand, visMelding } from "/3d-felles.js";
 import { FLY_PITCH, RUTE_FARGE_3D, startFly, startVeiFly, vei, visVeiValg } from "/3d-fly.js";
+import { alleTopperTegnes, mineTopper, visNavnLangsTur, visNavnRundt } from "/3d-navn.js";
 import { esc } from "/felles.js";
 import { gåturTekst, lagGåtur } from "/gatur.js";
 import { APP_NAVN } from "/kommune.js";
-import { ruteSomGeojson } from "/rute.js";
+import { jevnePunkter, ruteSomGeojson } from "/rute.js";
 import { erNummerNavn, stedVed } from "/stedsnavn.js";
-import { besøkteTopper, lastTopper, TOPP_BESØKT_FARGE, TOPP_FARGE, topperSomGeojson, toppTekst, visTopperValgt } from "/topper.js";
+import { lastTopper, TOPP_BESØKT_FARGE, TOPP_FARGE, topperSomGeojson, toppTekst, visTopperValgt } from "/topper.js";
 import { forslagFakta, kommuneturLengde, lastKommuneturer, lastTurer, lastTurforslag, punkterFor, ruteLinje, ruteNr, TUR_FARGE, turNavn, turSomGeojson } from "/turer.js";
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
+
+/** Turens navn står midt på turen, regnet i steg på så mange meter langs den. */
+const TUR_MIDT_STEG_M = 50;
 
 // ---------- Gåtur fra kartet (gatur.js) ----------
 
@@ -29,7 +33,7 @@ export async function visGåtur3d(punkter, fly, navn = "Gåtur") {
 	visMelding("");
 	// Punkter uten eget navn får nærmeste stedsnavn fra Kartverket (eieren 2026-12-21)
 	const navnene = await Promise.all(punkter.map(async (p) => (erNummerNavn(p.navn) ? ((await stedVed(p))?.navn ?? p.navn) : p.navn)));
-	visGåturLinje({ linje: tur.linje, tekst: gåturTekst(tur), navn, status: navnene.join(" → ") }, fly);
+	visGåturLinje({ linje: tur.linje, tekst: gåturTekst(tur), navn, status: navnene.join(" → "), punkter: punkter.map((p, i) => ({ navn: erNummerNavn(navnene[i]) ? "" : navnene[i], lng: p.lng, lat: p.lat })) }, fly);
 }
 
 /**
@@ -47,16 +51,31 @@ export async function visForslag3d(id, fly) {
 	if (!t && !fraKommunen) return visMelding("Fant ikke turen. Sjekk nettet og prøv igjen.", MELDING_MS);
 	$("#tilbake").href = `/#forslag-${encodeURIComponent(id)}`;
 	if (fraKommunen) return visGåturLinje({ linje: fraKommunen.linje, tekst: kommuneturLengde(fraKommunen), navn: fraKommunen.navn, status: fraKommunen.rundtur ? `Rundtur om ${fraKommunen.mål}` : `Til ${fraKommunen.mål}` }, fly);
-	visGåturLinje({ linje: t.linje, tekst: forslagFakta(t), navn: t.navn, status: t.punkter.map((p) => p.navn).join(" → ") }, fly);
+	visGåturLinje({ linje: t.linje, tekst: forslagFakta(t), navn: t.navn, status: t.punkter.map((p) => p.navn).join(" → "), punkter: t.punkter }, fly);
 }
 
-/** Tegner en ferdig gåtur ({ linje, tekst, navn, status }) og flytter kameraet så hele turen synes. */
-function visGåturLinje({ linje, tekst, navn, status }, fly) {
+/**
+ * Merket med turens navn midt på turen, som navnet over et vann (eieren 2026-12-23), og navnene på
+ * det som ligger langs den. `punkter` er turens egne navngitte punkter ({ navn, lng, lat }).
+ */
+function visTurNavn(navn, linje, farge, punkter = []) {
+	const jevn = jevnePunkter(linje, TUR_MIDT_STEG_M);
+	const el = document.createElement("div");
+	el.className = "markør3d turmerke3d";
+	el.innerHTML = `<span class="navn">${esc(navn)}</span><span class="stang"></span><span class="fot" style="background:${farge}"></span>`;
+	tilstand.markør?.remove();
+	tilstand.markør = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat(jevn[Math.floor(jevn.length / 2)]).addTo(tilstand.kart);
+	visNavnLangsTur(linje, punkter);
+}
+
+/** Tegner en ferdig gåtur ({ linje, tekst, navn, status, punkter }) og flytter kameraet så hele turen synes. */
+function visGåturLinje({ linje, tekst, navn, status, punkter = [] }, fly) {
 	tilstand.tur3d = tilstand.gåturRute = { vei: linje, første: null, siste: null, tekst, iRuteLag: true };
 	$("#vann-navn").textContent = navn;
 	$("#vann-status").innerHTML = `<span class="status-prikk" style="background:${RUTE_FARGE_3D}"></span>${esc(status)}`;
 	document.title = `${navn} i 3D – ${APP_NAVN}`;
 	tilstand.kart.getSource("rute").setData(ruteSomGeojson(tilstand.gåturRute));
+	visTurNavn(navn, linje, RUTE_FARGE_3D, punkter);
 	visVeiValg();
 	const lng = tilstand.gåturRute.vei.map((p) => p[0]);
 	const lat = tilstand.gåturRute.vei.map((p) => p[1]);
@@ -89,6 +108,7 @@ export async function visTurer3d() {
 	document.title = `${navn} i 3D – ${APP_NAVN}`;
 	// «Fly veien» flyr langs turen, satt sammen til én linje
 	tilstand.tur3d = tilstand.gåturRute = { vei: ruteLinje(data, tilstand.startTur, nr), første: null, siste: null, tekst: navn, iRuteLag: false };
+	visTurNavn(navn, tilstand.tur3d.vei, TUR_FARGE);
 	visVeiValg();
 	const punkter = punkterFor(data, tilstand.startTur, nr);
 	const lng = punkter.map((p) => p[0]);
@@ -104,16 +124,6 @@ export async function visTurer3d() {
 
 // ---------- Topper (tillegg, se topper.js) ----------
 
-/** Toppene du har vært på (tabellen toppbesok), eller ingen når databasen ikke kan åpnes. */
-async function mineTopper() {
-	try {
-		const { query } = await import("/db.js");
-		return await besøkteTopper(query);
-	} catch {
-		return new Set();
-	}
-}
-
 /**
  * Tegner toppene når tillegget er slått på i kartet (valget deles via localStorage), eller når 3D er
  * åpnet for en topp. Da vises navnet og høyden øverst, og kameraet flyr til toppen.
@@ -123,6 +133,7 @@ export async function visTopper3d() {
 	const data = await lastTopper();
 	if (!data) return visMelding("Fant ikke toppene. Sjekk nettet og prøv igjen.", MELDING_MS);
 	const besøkte = await mineTopper();
+	alleTopperTegnes();
 	tilstand.kart.getSource("topper").setData(topperSomGeojson(data.topper, besøkte));
 	const t = data.topper.find((x) => x.id === tilstand.startTopp);
 	if (!t || tilstand.valgt) return;
@@ -135,6 +146,8 @@ export async function visTopper3d() {
 	el.innerHTML = `<span class="navn">▲ ${esc(toppTekst(t))}</span><span class="stang"></span><span class="fot" style="background:${besøkte.has(t.id) ? TOPP_BESØKT_FARGE : TOPP_FARGE}"></span>`;
 	tilstand.markør?.remove();
 	tilstand.markør = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([t.lng, t.lat]).addTo(tilstand.kart);
+	// De nærmeste vannene og toppene får navnet sitt, som rundt et vann (eieren 2026-12-23)
+	visNavnRundt({ punkter: [[t.lng, t.lat]], uten: t.id });
 	tilstand.kart.easeTo({ center: [t.lng, t.lat], ...NÆRBILDE, duration: FLY_TIL_MS });
 	if (tilstand.startToppFly) tilstand.kart.once("moveend", () => startFly());
 }

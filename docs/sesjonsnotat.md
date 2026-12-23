@@ -25,6 +25,26 @@ for hva som ikke er prøvd på telefon.
 hva som ble gjort, testet og lært i hver økt.
 
 ## Oppsummering 2026-12-23 (kvelden 22.12: PR 178–197, v1.0.594–693)
+## Fra en parallell tråd 2026-12-23: navn rundt turer og topper og langs flyturen i 3D
+
+Laget i tråden «Vis navn langs turer og topper» (derfor ikke en full oppsummering, og ingenting er
+flyttet til arkivet her).
+
+- **Gjort (v1.0.694; om den er live: se GitHub):** eieren skrev «turer og topper bør også vise navn slik
+  som når vann er valgt (og de nærmeste når vi flyr rundt) når ruter flys bør navn på ting vises langs
+  flyturen». Ny fil `public/3d-navn.js` styrer alle navnelappene i 3D (nabolappene for vann flyttet dit
+  fra `3d.js`). Topp: nærmeste vann og topper. Tur: turens navn midt på, turens punkter og det som
+  ligger innen 800 m. «Fly veien/turen»: lappene regnes ut for hvert punkt på veien (150 m), høyst 6,
+  innen 1200 m (600 m når kameraet flyr nært), og det som sto før, kommer tilbake når flyturen stopper.
+  Toppene med lapp får prikken sin i kartet selv om tillegget «topper» er av.
+- **Testet:** `npx vitest run`, 3D-testene i Playwright (topp, tur, turforslag med «Fly turen») på
+  mobil og bred skjerm, og bilder med ekte kartbilder (`npx wrangler dev --local`) på 390 px i lyst tema
+  (`navnelapper/` i prosjektmappa). **Ikke testet:** telefon, andre kommuner enn Karmøy, lange
+  flyturer med mange vann langs veien (om lappene blir for mange eller hakker). **Ikke bekreftet av eieren.**
+- **Lærdom:** lappene er HTML-markører som kartet flytter i hvert bilde; regn dem ikke ut i hvert bilde,
+  og la lapper som fortsatt gjelder, stå (ellers blinker de).
+
+## Fra en parallell tråd 2026-12-22: blått vann i flyfotoet og i 3D
 
 **Claude: si dette til Hallgeir først, kort.** Kvelden gikk i mange tråder samtidig. PR 178 til 197
 er slått sammen, og siste versjon er **v1.0.693** (PR 197). Avsnittene trådene skrev underveis

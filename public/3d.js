@@ -3,10 +3,12 @@
 // lagres ikke for bruk uten nett (Esris vilkår), og service workeren rører dem ikke.
 // Plan og valg: plans/3d-visning.md.
 // Sida er delt i flere filer: 3d-felles.js (tilstand og konstanter), 3d-himmel.js (sol og vær),
-// 3d-fliser.js (kartbildene), 3d-ringer.js, 3d-fly.js (veien og kameraet) og 3d-turer.js.
-import { $, fargeFor, kantFor, prikkStil, FART, FLY_TIL_MS, FLYFOTO_MAKS_ZOOM, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, KOMMUNE_UTSNITT, MELDING_MS, NABO_MAKS, NABO_MIN_ZOOM, NABO_RADIUS_M, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, OVERSIKT_LUFT_PX, PANEL_SAMMEN_NØKKEL, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
+// 3d-fliser.js (kartbildene), 3d-ringer.js, 3d-fly.js (veien og kameraet), 3d-turer.js og 3d-navn.js
+// (navnelappene rundt det som vises og langs flyturen).
+import { $, fargeFor, kantFor, prikkStil, FART, FLY_TIL_MS, FLYFOTO_MAKS_ZOOM, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, KOMMUNE_UTSNITT, MELDING_MS, NABO_MIN_ZOOM, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, OVERSIKT_LUFT_PX, PANEL_SAMMEN_NØKKEL, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
 import { hentFlyfoto, hentNattlys, hentTerreng } from "/3d-fliser.js";
 import { byttAvstand, flyr, flyrVeien, lesAvstand, lesFart, RUTE_FARGE_3D, RUTE_KANT_3D_OPASITET, ruteFraAdressen, settAvstand, startFly, startTid, startVeiFly, stoppFly, stoppTid, stoppVeiFly, tidRaf, vei, veiFra, velgFart, visVeien, visVeiValg } from "/3d-fly.js";
+import { kobleNavn, skjulNavn, visNavnRundt } from "/3d-navn.js";
 import { hentVær, oppdaterSol, REGN_LAG, settNå, snuVindpil } from "/3d-himmel.js";
 import { værTekst } from "/3d-lys.js";
 import { ringerFor, ringerFor3d, visRinger3d } from "/3d-ringer.js";
@@ -44,9 +46,6 @@ const KILDE_TERRENG =
 	'<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen m.fl.</a>), ' +
 	'her <a href="https://www.kartverket.no/" target="_blank" rel="noopener">© Kartverket</a> 10 m terrengmodell (CC BY 4.0)';
 
-// ---------- Tilstand ----------
-let naboMarkører = [];
-
 // ---------- Valgt vann ----------
 function lagMarkørElement(v) {
 	const el = document.createElement("div");
@@ -57,31 +56,11 @@ function lagMarkørElement(v) {
 
 /**
  * Navnelapper for de nærmeste vannene rundt det valgte, så du kan trykke deg videre i 3D
- * (eieren 2026-12-16). Bare noen få, fordi hver lapp flyttes i hvert bilde.
+ * (eieren 2026-12-16). Ved en sjøplass er naboene de andre sjøplassene.
  */
 function visNaboer(v) {
-	for (const m of naboMarkører) m.remove();
-	naboMarkører = [];
-	if (!v) return;
-	// Ved en sjøplass er naboene de andre sjøplassene, ellers vannene
-	const naboer = (v.sjø ? tilstand.sjøPlasser : tilstand.alleVann)
-		.filter((n) => n.id !== v.id)
-		.map((n) => ({ n, avstand: avstandM(v, n) }))
-		.filter((x) => x.avstand <= NABO_RADIUS_M)
-		.sort((a, b) => a.avstand - b.avstand)
-		.slice(0, NABO_MAKS);
-	for (const { n } of naboer) {
-		const el = document.createElement("button");
-		el.type = "button";
-		el.className = "nabo3d";
-		el.setAttribute("aria-label", `Gå til ${n.navn}`);
-		el.innerHTML = `<span class="status-prikk${n.egen ? " egen" : ""}" style="${esc(prikkStil(n))}"></span>${esc(n.navn)}`;
-		el.addEventListener("click", (e) => {
-			e.stopPropagation();
-			velgVann(n.id);
-		});
-		naboMarkører.push(new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -8] }).setLngLat([n.lng, n.lat]).addTo(tilstand.kart));
-	}
+	if (!v) return skjulNavn();
+	visNavnRundt({ punkter: [[v.lng, v.lat]], slag: v.sjø ? "sjø" : "vann", uten: v.id });
 }
 
 // ---------- Dine fangster ----------
@@ -433,6 +412,7 @@ function koble() {
 
 async function start() {
 	koble();
+	kobleNavn({ velgVann });
 	settNå();
 	if (!navigator.onLine) visMelding("3D-visningen krever nett. Det vanlige kartet virker uten nett.");
 	try {

@@ -4,6 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.23** (v1.0.694):
+  **Navn i 3D også rundt turer og topper, og langs flyturen** (eieren 2026-12-23: «turer og topper bør
+  også vise navn slik som når vann er valgt … når ruter flys bør navn på ting vises langs flyturen»).
+  Åpner du en topp i 3D, står navnene på de nærmeste vannene og toppene rundt, som rundt et vann. Åpner
+  du en tur, står turens navn midt på turen, punktene den går mellom (f.eks. Åkrasanden og
+  Stavasanden) og navnene på vann og topper like ved. Mens kameraet flyr veien eller turen, får det du
+  flyr forbi navnet sitt, og navnene bytter seg ut underveis. Trykk på et vann for å gå dit, eller på
+  en topp for høyden. Krever nett, som resten av 3D.
+
 - **2026.12.23** (v1.0.692):
   **Ryddigere utseende: 13 forbedringer** (eieren 2026-12-22: «Ta alle i rekkefølge»).
   Når du åpner et vann, står statusen («Godkjent fiskevann · Sone …», «Fritt fiske», «Usikkert» eller
