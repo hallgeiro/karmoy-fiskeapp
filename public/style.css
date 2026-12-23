@@ -16,6 +16,7 @@
 	--fersk: #4a9bd1;
 	--sjo: #1d4e89;
 	--friluft: #b0307a;
+	--skalldyr: #0f766e;
 	--sjo-bg: #e3edf8;
 	--tur: #d9620b;
 	--tur-bg: #fdeee2;
@@ -63,6 +64,7 @@
 		--fersk: #8cc8ee;
 		--sjo: #6aa6e8;
 		--friluft: #f08cc0;
+		--skalldyr: #4fc4b8;
 		--sjo-bg: #16263a;
 		--tur: #f08a3c;
 		--tur-bg: #3a2414;
@@ -195,11 +197,11 @@ body {
    Et ark nedenfra som de andre panelene (.sheet), med håndtak og lukkekryss. */
 .legend ul, .valgliste { list-style: none; margin: 0; padding: 0; }
 :is(.legend, .valgliste) li { margin: 2px 0; font-size: var(--tekst-m); font-weight: 600; }
-:is(.legend, .valgliste) li button[data-filter], :is(.legend, .valgliste) li button[data-fersk], :is(.legend, .valgliste) li button[data-sjo], :is(.legend, .valgliste) li button[data-friluft], :is(.legend, .valgliste) li button[data-topp], .art-liste button[data-art] {
+:is(.legend, .valgliste) li button[data-filter], :is(.legend, .valgliste) li button[data-fersk], :is(.legend, .valgliste) li button[data-sjo], :is(.legend, .valgliste) li button[data-friluft], :is(.legend, .valgliste) li button[data-skalldyr], :is(.legend, .valgliste) li button[data-topp], .art-liste button[data-art] {
 	display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 6px;
 	border: 0; border-radius: var(--radius-s); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-:is(.legend, .valgliste) li button[data-filter]:hover, :is(.legend, .valgliste) li button[data-fersk]:hover, :is(.legend, .valgliste) li button[data-sjo]:hover, :is(.legend, .valgliste) li button[data-friluft]:hover, :is(.legend, .valgliste) li button[data-topp]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:is(.legend, .valgliste) li button[data-filter]:hover, :is(.legend, .valgliste) li button[data-fersk]:hover, :is(.legend, .valgliste) li button[data-sjo]:hover, :is(.legend, .valgliste) li button[data-friluft]:hover, :is(.legend, .valgliste) li button[data-skalldyr]:hover, :is(.legend, .valgliste) li button[data-topp]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 :is(.legend, .valgliste) li button[aria-pressed="false"] { opacity: 0.5; }
 :is(.legend, .valgliste) li button[aria-pressed="false"] > span:nth-child(2) { text-decoration: line-through; }
 :is(.legend, .valgliste) li .pin { width: 22px; height: 22px; }
@@ -432,13 +434,27 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 /* Omtrentlig sted (området har ingen veibeskrivelse): lysere, med stiplet kant i områdets farge */
 .friluft-marker .pin-friluft.pin-omtrentlig { background: color-mix(in srgb, var(--friluft) 35%, var(--surface)); border: 2px dashed var(--friluft); }
 .friluft-info p { margin: 6px 0 0; }
+/* Krabbe og hummer (tillegg): områder i kartet, så radene har en flate og ikke et punkt. Kartet er lyst også i
+   mørk modus, så fargene i kartet er faste. Rødt er forbud, som ellers: fredningsområdene for hummer. */
+.pin-skalldyr { background: color-mix(in srgb, var(--skalldyr) 35%, var(--surface)); border: 2px solid var(--skalldyr); border-radius: 4px; }
+.pin-hummerfredet { background: color-mix(in srgb, var(--danger) 25%, var(--surface)); border: 2px dashed var(--danger); border-radius: 4px; }
+:is(.legend, .valgliste) li :is(.pin-skalldyr, .pin-hummerfredet) { width: 22px; height: 15px; margin: 0; }
+.legend .legend-fredet { display: flex; align-items: center; gap: 10px; padding-top: 6px; padding-bottom: 6px; }
+.skalldyr-felt { stroke: #0f766e; stroke-width: 2; stroke-opacity: 0.9; fill: #0f766e; fill-opacity: 0.2; }
+.skalldyr-fredet { stroke: #c62828; stroke-width: 2; stroke-dasharray: 6 5; stroke-opacity: 1; fill: #c62828; fill-opacity: 0.22; }
+.leaflet-tooltip.skalldyr-lapp { padding: 1px 6px; border: 0; border-radius: var(--radius-s); background: rgb(255 255 255 / 0.88); color: #0b5a54; font-size: 12px; font-weight: 700; box-shadow: none; pointer-events: none; }
+.leaflet-tooltip.skalldyr-lapp-fredet { color: #a31515; }
+/* Zoomet langt ut ligger lappene oppå hverandre */
+#map[data-merker="liten"] .skalldyr-lapp { display: none; }
+.skalldyr-info p { margin: 6px 0 0; }
+.skalldyr-forbud { padding: 6px 8px; border-left: 3px solid var(--danger); background: var(--danger-bg); }
 /* Ferskvannsfiske: lyseblå og rund som et vann. Statusradene under er rykket inn med en strek til venstre */
 .pin-fersk { background: var(--fersk); }
 .legend .legend-under { margin-left: 16px; padding-left: 8px; border-left: 2px solid var(--border); }
 .legend .legend-hint.legend-under { margin-top: 0; padding-top: 6px; padding-bottom: 4px; }
 /* Ferskvannsfiske, sjøfiske og topper er valg som slås av og på: ikke gjennomstreket som et skjult filter */
-:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-tur], [data-topp])[aria-pressed="false"] { opacity: 1; }
-:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-tur], [data-topp])[aria-pressed="false"] > span:nth-child(2) { text-decoration: none; }
+:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-skalldyr], [data-tur], [data-topp])[aria-pressed="false"] { opacity: 1; }
+:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-skalldyr], [data-tur], [data-topp])[aria-pressed="false"] > span:nth-child(2) { text-decoration: none; }
 .badge-sjo { background: var(--sjo-bg); color: var(--sjo); }
 /* Tips fra brukere: lilla som «Meldt av brukere», så de skilles fra plassene som har en kilde */
 .pin-sjo-tips { background: var(--fisket); }
@@ -453,7 +469,7 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .sjo-sone { margin: 8px 0; padding: 8px 10px; border-left: 3px solid var(--sjo); background: var(--sjo-bg); font-size: var(--tekst-s); }
 .sjo-regler h3 { margin: 14px 0 4px; font-size: var(--tekst-m); }
 .sjo-regler p { margin: 0 0 8px; font-size: var(--tekst-s); }
-.legend :is(.legend-sjo, .legend-friluft) { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.legend :is(.legend-sjo, .legend-skalldyr, .legend-friluft) { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
 .sheet h3 { font-size: var(--tekst-m); margin: 14px 0 6px; }
 .muted { color: var(--muted); font-size: var(--tekst-s); margin: 4px 0; }
 .salg-liste { list-style: none; margin: 0; padding: 0; }

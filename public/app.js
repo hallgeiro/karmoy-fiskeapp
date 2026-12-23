@@ -6,7 +6,7 @@ import { klar, query, run } from "/db.js";
 import { følgFilmer } from "/artfilm.js";
 import { bildeGruppe } from "/bilder.js";
 import { KARMØY_OMRÅDE, STATUS, esc } from "/felles.js";
-import { FRILUFT_SIDE, KART_STARTUTSNITT, KOMMUNE_ID, KOMMUNE_NAVN, LAKSEELVER, SJØFISKE, SONER, TEKST } from "/kommune.js";
+import { FRILUFT_SIDE, I_KOMMUNEN, KART_STARTUTSNITT, KOMMUNE_ID, KOMMUNE_NAVN, KOMMUNENR, LAKSEELVER, SJØFISKE, SONER, TEKST } from "/kommune.js";
 import { DATAFILER, kobleKommunevalg, settKommunetekster } from "/kommunevalg.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { lagFlyfotoLag } from "/flyfotolag.js";
@@ -20,6 +20,7 @@ import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
 import { antallForslag, arterVedPlassen, lastSjøplasser, sjøArterHtml } from "/sjofiske.js";
 import { FRILUFT_NØKKEL, friluftHtml, lastFriluft } from "/friluft.js";
+import { KARMSUNDET_HTML, SKALLDYR_NØKKEL, artTekst, feltHtml, feltIKommunen, fredetHtml, lastSkalldyr } from "/skalldyr.js";
 import { riktigId } from "/samme-sted.js";
 import { antallTips, lagPlasstips } from "/plasstips.js";
 import { fellesNåHtml, hentNå, hentVenterAntall, meldRetting, meldVarsel, rettingerHtml, startDeling, tell, venterTekst } from "/deling.js";
@@ -255,7 +256,7 @@ function initMap() {
 	});
 
 	// Mens du velger startsted for veien, er et trykk i kartet startstedet (ellers lukkes paneler)
-	map.on("click", (e) => plasstips.trykk(e.latlng) || vei.trykk(e.latlng) || egentur.trykk(e.latlng) || lukkAlt());
+	map.on("click", (e) => brukTrykk(e.latlng) || lukkAlt());
 	return map;
 }
 /** Kartet lages med en gang fila lastes, så delene under (toppene, turene) kan få det med seg. */
@@ -431,7 +432,7 @@ function raderFor(vann) {
 
 function visTegnforklaring(vann) {
 	const { rader, antall } = raderFor(vann);
-	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length - antallForslag(sjøPlasser) - antallTips(sjøPlasser), antallSjøForslag: antallForslag(sjøPlasser), antallSjøTips: antallTips(sjøPlasser), harSjø: SJØFISKE, sjøFraKart: !TEKST.sjøregler, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length, harLakseelver: LAKSEELVER.length > 0 });
+	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length - antallForslag(sjøPlasser) - antallTips(sjøPlasser), antallSjøForslag: antallForslag(sjøPlasser), antallSjøTips: antallTips(sjøPlasser), harSjø: SJØFISKE, sjøFraKart: !TEKST.sjøregler, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length, harLakseelver: LAKSEELVER.length > 0, visSkalldyr, skalldyrTekst: skalldyrTekst(), skalldyrRåd: KARMSUNDET_HTML });
 	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
 	const ferskArter = visFersk ? artTelling(vann) : [];
@@ -455,6 +456,8 @@ $("#legend").addEventListener("click", (e) => {
 	if (e.target.closest("[data-sjo]")) return veksleSjø();
 	if (e.target.closest("[data-vannliste]")) return veksle("#vannliste");
 	if (e.target.closest("[data-lakseelver]")) return visLakseelver();
+	if (e.target.closest("[data-skalldyr]")) return veksleSkalldyr();
+	if (e.target.closest("[data-skalldyr-regler]")) return visSkalldyrRegler();
 	if (e.target.closest("[data-tips-plass]")) return plasstips.start();
 	if (e.target.closest("[data-friluft]")) return veksleFriluft();
 	if (e.target.closest("[data-fersk]")) {
@@ -748,6 +751,71 @@ async function veksleFriluft() {
 	await tegnFriluft();
 	visTegnforklaring(alleVann);
 }
+
+// ---------- Krabbe og hummer (valg i tegnforklaringen, se skalldyr.js) ----------
+let visSkalldyr = false;
+try {
+	visSkalldyr = localStorage.getItem(SKALLDYR_NØKKEL) === "1";
+} catch {
+	/* privat modus */
+}
+let skalldyrData = null;
+let skalldyrLag = null;
+/** Feltene ligger under fredningsområdene, og begge under vannflatene og markørene (overlayPane er 400). */
+const SKALLDYR_FLATER = { felt: 390, fredet: 395 };
+for (const [navn, z] of Object.entries(SKALLDYR_FLATER)) map.createPane(`skalldyr-${navn}`).style.zIndex = z;
+
+/** Sant når trykket i kartet ble brukt til å peke ut et punkt (tips, startsted eller egen tur). */
+const brukTrykk = (punkt) => plasstips.trykk(punkt) || vei.trykk(punkt) || egentur.trykk(punkt);
+
+/** Én flate i kartet med navnelapp og vindu. Mens du peker ut punkter i kartet, brukes trykket til det. */
+function skalldyrFlate(type, område, lapp, html) {
+	return L.polygon(område.områder, { pane: `skalldyr-${type}`, className: `skalldyr-flate skalldyr-${type}` })
+		.bindTooltip(lapp, { permanent: true, direction: "center", className: `skalldyr-lapp skalldyr-lapp-${type}`, interactive: false })
+		.on("click", (e) => {
+			L.DomEvent.stopPropagation(e);
+			if (brukTrykk(e.latlng)) return;
+			L.popup({ maxWidth: 280 }).setLatLng(e.latlng).setContent(html).openOn(map);
+		});
+}
+
+/** Viser eller skjuler områdene for krabbe og hummer etter `visSkalldyr`. */
+async function tegnSkalldyr() {
+	skalldyrLag?.remove();
+	skalldyrLag = null;
+	if (!visSkalldyr) return;
+	skalldyrData ??= await lastSkalldyr();
+	if (!skalldyrData) return toast("Områdene for krabbe og hummer hentes fra nettet. Prøv igjen når du har dekning.");
+	skalldyrLag = L.layerGroup([
+		...skalldyrData.felt.map((f) => skalldyrFlate("felt", f, artTekst(f), feltHtml(f))),
+		...skalldyrData.fredet.map((o) => skalldyrFlate("fredet", o, "Hummerfredning", fredetHtml(o))),
+	]).addTo(map);
+}
+
+/** Sier fra når kommunen ikke har noen egne områder, så et tomt kart ikke leses som at det ikke er krabbe der. */
+function skalldyrTekst() {
+	if (!skalldyrData || feltIKommunen(skalldyrData, KOMMUNENR)) return "";
+	return `Fiskeridirektoratet har ingen registrerte områder for krabbe eller hummer ${I_KOMMUNEN}. Kartet viser dem i nabokommunene.`;
+}
+
+async function veksleSkalldyr() {
+	visSkalldyr = !visSkalldyr;
+	try {
+		localStorage.setItem(SKALLDYR_NØKKEL, visSkalldyr ? "1" : "0");
+	} catch {
+		/* privat modus */
+	}
+	await tegnSkalldyr();
+	visTegnforklaring(alleVann);
+}
+
+/** Åpner «Regler & kort» ved avsnittet om krabbe og hummer, fra fiskemenyen og fra vinduet i kartet. */
+function visSkalldyrRegler() {
+	map.closePopup();
+	veksle("#regler");
+	$("#skalldyr")?.scrollIntoView({ block: "start" });
+}
+map.getContainer().addEventListener("click", (e) => e.target.closest("[data-skalldyr-regler]") && visSkalldyrRegler());
 
 /** Flo og fjære for sjøplassen som er åpen (byttes mellom i dag og i morgen uten ny henting). */
 let tidevann = null;
@@ -1343,6 +1411,7 @@ async function init() {
 
 	await tegnSjø();
 	await tegnFriluft();
+	await tegnSkalldyr();
 	visTegnforklaring(alleVann);
 	// Fra 3D («tilbake» fra en tur): åpne turen; #turer åpner turlista
 	const tur = location.hash.match(/^#tur-(\d+)(?:-(\d+))?$/);
