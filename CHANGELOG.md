@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.24** (v1.0.742):
+  **Sjøfiskeplassene vises langs turene i 3D.** Når du flyr en tur langs sjøen, for eksempel kyststien
+  Åkrasanden–Stavasanden, dukker fiskeplassene opp med navn og prikk etter hvert som du nærmer deg, og de står
+  der også før du flyr. Før kom de bare når 3D ble åpnet fra en sjøfiskeplass. Det gjelder alle turer, veien til
+  et vann og toppene, i alle kommunene med sjøfiskeplasser. Trykk på en plass for å gå dit. Forslag er oransje og tips fra
+  brukere lilla, som i kartet, og teksten øverst sier at de ikke er bekreftet. Ikke prøvd på telefon.
+
 - **2026.12.23** (v1.0.740):
   **«Høyt» og «Nært» virker i «Fly rundt».** Knappen sto der mens kameraet gikk rundt et vann eller en
   topp, men gjorde ikke noe: den virket bare langs veier og turer. Nå glir kameraet nærmere eller lenger unna

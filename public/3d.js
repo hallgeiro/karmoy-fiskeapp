@@ -180,6 +180,15 @@ function velgTur() {
 }
 
 // ---------- Kart ----------
+/** Prikken til et vann og en sjøfiskeplass; fargene følger med i dataene (vannSomGeojson). */
+const VANNPRIKK = {
+	"circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 9],
+	"circle-color": ["get", "farge"],
+	"circle-stroke-color": ["get", "kant"],
+	"circle-stroke-width": 2,
+	"circle-pitch-alignment": "map",
+};
+
 function lagStil(vann) {
 	return {
 		version: 8,
@@ -201,6 +210,8 @@ function lagStil(vann) {
 			vann: { type: "geojson", data: vannSomGeojson(vann, fargeFor, kantFor) },
 			rute: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Rute: Esri" },
 			turer: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Turstier: © Kartverket (Turrutebasen)" },
+			// Sjøfiskeplassene med navnelapp (3d-navn.js); prikken viser hvor på stranda plassen er
+			sjo: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
 			topper: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Topper: © Kartverket (stedsnavn, høydedata)" },
 		},
 		layers: [
@@ -238,17 +249,13 @@ function lagStil(vann) {
 					"circle-stroke-width": 1.5,
 				},
 			},
+			// Sjøfiskeplassene: som vannprikkene, bare så nær at navnelappene også vises
+			{ id: "sjo-ring", type: "circle", source: "sjo", minzoom: NABO_MIN_ZOOM, paint: VANNPRIKK },
 			{
 				id: "vann-ring",
 				type: "circle",
 				source: "vann",
-				paint: {
-					"circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 4, 15, 9],
-					"circle-color": ["get", "farge"],
-					"circle-stroke-color": ["get", "kant"],
-					"circle-stroke-width": 2,
-					"circle-pitch-alignment": "map",
-				},
+				paint: VANNPRIKK,
 			},
 		],
 		terrain: { source: "terreng", exaggeration: TERRENG_FORSTERKNING },
@@ -326,7 +333,7 @@ function lagKart(vann, start) {
 		if (vei.trykk(e.lngLat)) return;
 		const { x, y } = e.point;
 		const boks = [[x - TREFF_PX, y - TREFF_PX], [x + TREFF_PX, y + TREFF_PX]];
-		const treff = tilstand.kart.queryRenderedFeatures(boks, { layers: ["vann-ring", "topp"] });
+		const treff = tilstand.kart.queryRenderedFeatures(boks, { layers: ["vann-ring", "sjo-ring", "topp"] });
 		if (!treff.length) {
 			const sti = tilstand.kart.queryRenderedFeatures(boks, { layers: ["tur"] })[0];
 			if (!sti) return;
@@ -348,7 +355,7 @@ function lagKart(vann, start) {
 	const skalerGlitter = () => tilstand.kart.getContainer().style.setProperty("--glitter-skala", glitterSkala(tilstand.kart.getZoom()).toFixed(2));
 	tilstand.kart.on("zoom", skalerGlitter);
 	tilstand.kart.once("load", skalerGlitter);
-	for (const lag of ["vann-ring", "tur", "topp"]) {
+	for (const lag of ["vann-ring", "sjo-ring", "tur", "topp"]) {
 		tilstand.kart.on("mouseenter", lag, () => (tilstand.kart.getCanvas().style.cursor = "pointer"));
 		tilstand.kart.on("mouseleave", lag, () => (tilstand.kart.getCanvas().style.cursor = ""));
 	}
