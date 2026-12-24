@@ -47,6 +47,11 @@ describe("vannene i 3D", () => {
 		expect(statusTekst({ sjø: true, nr: 12 })).toBe("Sjøfiskeplass nr. 12 – gratis fra land");
 	});
 
+	it("sier at et forslag og et tips ikke er en bekreftet sjøfiskeplass", () => {
+		expect(statusTekst({ sjø: true, forslag: true })).toBe("Forslag – ingen kilde sier at det fiskes her");
+		expect(statusTekst({ sjø: true, tips: true })).toBe("Tips fra en bruker – ikke bekreftet av en kilde");
+	});
+
 	it("gir hver prikk fyll og kant", () => {
 		const geo = vannSomGeojson([KORT], () => "#111111", () => "#ffffff");
 		expect(geo.features[0]).toEqual({ type: "Feature", geometry: { type: "Point", coordinates: [5.35, 59.38] }, properties: { id: "s1", navn: "Aksnesvatnet", farge: "#111111", kant: "#ffffff" } });

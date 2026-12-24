@@ -2,10 +2,12 @@
 // topp eller en tur), og langs veien mens kameraet flyr den (eieren 2026-12-23: «turer og topper bør
 // også vise navn slik som når vann er valgt … når ruter flys bør navn på ting vises langs flyturen»).
 // Hver lapp flyttes av kartet i hvert bilde, så det vises bare noen få om gangen.
-import { NABO_MAKS, NABO_RADIUS_M, prikkStil, tilstand } from "/3d-felles.js";
+import { NABO_MAKS, NABO_RADIUS_M, fargeFor, kantFor, prikkStil, tilstand } from "/3d-felles.js";
+import { vannSomGeojson } from "/3d-vann.js";
 import { esc } from "/felles.js";
 import { RUTE_FARGE_3D } from "/3d-fly.js";
 import { avstandM, stederNær } from "/rute.js";
+import { lastSjøplasser } from "/sjofiske.js";
 import { besøkteTopper, lastTopper, TOPP_BESØKT_FARGE, TOPP_FARGE, topperSomGeojson, toppTekst } from "/topper.js";
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 
@@ -69,6 +71,15 @@ function lastNavnTopper() {
 	return topperLaster;
 }
 
+/**
+ * Laster sjøfiskeplassene til navnelappene (lastSjøplasser husker dem etter første gang). Før ble de bare
+ * lastet når 3D ble åpnet for en sjøplass, så langs en tur ved sjøen manglet de (eieren 2026-12-24).
+ */
+async function lastNavnSjøplasser() {
+	const plasser = await lastSjøplasser();
+	if (plasser.length) tilstand.sjøPlasser = plasser;
+}
+
 /** Sier fra at alle toppene tegnes i kartet, så navnelappene ikke bytter dem ut med bare sine egne. */
 export function alleTopperTegnes() {
 	alleTopperVises = true;
@@ -120,8 +131,11 @@ function visLapper(steder) {
 		if (lapper.has(nøkkel)) continue;
 		lapper.set(nøkkel, new maplibregl.Marker({ element: lagLapp(s), anchor: "bottom", offset: [0, -8] }).setLngLat([s.lng, s.lat]).addTo(tilstand.kart));
 	}
+	if (!tilstand.stilKlar) return;
+	// Sjøplassene med lapp får en prikk der de ligger; vannene har sin fra før
+	tilstand.kart.getSource("sjo").setData(vannSomGeojson(steder.filter((s) => s.sjø), fargeFor, kantFor));
 	// Toppene med lapp får prikken sin i kartet også når tillegget «topper» er av
-	if (!alleTopperVises && tilstand.stilKlar) tilstand.kart.getSource("topper").setData(topperSomGeojson(steder.filter((s) => s.topp), besøkte));
+	if (!alleTopperVises) tilstand.kart.getSource("topper").setData(topperSomGeojson(steder.filter((s) => s.topp), besøkte));
 }
 
 /** Stedene det kan stå navn på: bare sjøplassene eller bare vannene, eller alt (med toppene). */
@@ -140,14 +154,14 @@ function tegn({ punkter, slag = "alt", uten = [], radiusM = NABO_RADIUS_M, maks 
  * Viser navnene på det som ligger nærmest `punkter` ([lng, lat], ett punkt eller en hel tur).
  * `slag` er «vann», «sjø» eller «alt» (vann, sjøplasser og topper), `uten` er id-ene til det som
  * allerede har merket sitt i kartet, og `faste` er turens egne punkter ({ navn, lng, lat }), som
- * alltid vises. Toppene lastes ved første bruk og kommer da litt etter.
+ * alltid vises. Toppene og sjøplassene lastes ved første bruk og kommer da litt etter, hver for seg.
  */
 export function visNavnRundt(valg) {
 	hvile = valg;
 	const denne = ++runde;
 	tegn(valg);
 	if (valg.slag && valg.slag !== "alt") return;
-	lastNavnTopper().then(() => denne === runde && tegn(valg));
+	for (const last of [lastNavnTopper, lastNavnSjøplasser]) last().then(() => denne === runde && tegn(valg));
 }
 
 /** Tar bort alle navnelappene (ingenting er valgt). */
@@ -169,6 +183,7 @@ export function visNavnLangsTur(linje, punkter = []) {
 export function visNavnVedKamera(punkt, nivåer = 0) {
 	runde++;
 	lastNavnTopper();
+	lastNavnSjøplasser();
 	tegn({ punkter: [punkt], uten: hvile?.uten ?? [], radiusM: FLY_NAVN_RADIUS_M / 2 ** nivåer, maks: FLY_NAVN_MAKS, faste: hvile?.faste ?? [] });
 }
 

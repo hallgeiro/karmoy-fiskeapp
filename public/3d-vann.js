@@ -32,6 +32,8 @@ export async function lastVann(query) {
 
 /** Linja under navnet på et valgt vann eller en sjøplass. Egen merking skal ikke se ut som kommunens. */
 export function statusTekst(v) {
+	if (v.forslag) return "Forslag – ingen kilde sier at det fiskes her";
+	if (v.tips) return "Tips fra en bruker – ikke bekreftet av en kilde";
 	if (v.sjø) return v.nr ? `Sjøfiskeplass nr. ${v.nr} – gratis fra land` : "Sjøfiskeplass – gratis fra land";
 	if (v.egen) return `Din egen merking: ${v.egen.sone} – ikke bekreftet av kommunen`;
 	return (STATUS[v.status] ?? STATUS.ukjent_grunneier).forklaring;

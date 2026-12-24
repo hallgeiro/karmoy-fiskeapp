@@ -24,6 +24,12 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-24 (sjøfiskeplasser langs turene i 3D, v1.0.742)
+
+Eieren: «Når jeg flyr turen åkrehamn stavasanden i 3d så dukker ikke sjøfiskeplassene opp langs turen».
+`tilstand.sjøPlasser` ble bare fylt når 3D ble åpnet for en sjøplass; nå laster `3d-navn.js` dem til navnelappene, og
+de får en prikk (laget `sjo-ring`). Testet i Chromium, ikke bekreftet av eieren på telefon.
+
 ## Fra en parallell tråd 2026-12-23 («Høyt» og «Nært» i «Fly rundt», v1.0.740)
 
 Eieren: «det skjer ikke noe når je trykker på knappene». Knappen sto i «Fly rundt» fra v1.0.663, men bare

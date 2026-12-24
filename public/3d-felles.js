@@ -92,8 +92,13 @@ const PRIKK_KANT = "#ffffff";
 const EGEN_FYLL = "#ffffff";
 const cssFarge = (navn) => getComputedStyle(document.documentElement).getPropertyValue(navn).trim();
 export const statusFarge = (status) => cssFarge((STATUS[status] ?? STATUS.ukjent_grunneier).cssVar);
-/** Farge for et vann eller en sjøfiskeplass (sjøplassene er mørkeblå, som i kartet). */
-export const fargeFor = (v) => (v.sjø ? cssFarge("--sjo") : v.egen ? EGEN_FYLL : statusFarge(v.status));
+/** Farge for en sjøfiskeplass, som i kartet: mørkeblå, oransje for et forslag og lilla for et tips. */
+const sjøFarge = (p) => cssFarge(p.forslag ? "--status-usikkert" : p.tips ? "--fisket" : "--sjo");
+/** Farge for et vann eller en sjøfiskeplass. */
+export const fargeFor = (v) => {
+	if (v.sjø) return sjøFarge(v);
+	return v.egen ? EGEN_FYLL : statusFarge(v.status);
+};
 /**
  * Kanten rundt prikken. Brukerens egen merking er snudd (hvit prikk med grønn kant), så den aldri
  * ser ut som kommunens fiskekortvann (grønn prikk med hvit kant).
@@ -112,7 +117,7 @@ export const tilstand = {
 	/** MapLibre-kartet (settes i lagKart i 3d.js). */
 	kart: null,
 	alleVann: [],
-	/** Sjøfiskeplassene (tillegg, se sjofiske.js): lastes når 3D åpnes for en sjøplass. */
+	/** Sjøfiskeplassene (tillegg, se sjofiske.js): lastes når 3D åpnes for en sjøplass, og til navnelappene (3d-navn.js). */
 	sjøPlasser: [],
 	/** Vannet eller sjøplassen som er valgt, eller null. */
 	valgt: null,
