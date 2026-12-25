@@ -197,11 +197,11 @@ body {
    Et ark nedenfra som de andre panelene (.sheet), med håndtak og lukkekryss. */
 .legend ul, .valgliste { list-style: none; margin: 0; padding: 0; }
 :is(.legend, .valgliste) li { margin: 2px 0; font-size: var(--tekst-m); font-weight: 600; }
-:is(.legend, .valgliste) li button[data-filter], :is(.legend, .valgliste) li button[data-fersk], :is(.legend, .valgliste) li button[data-sjo], :is(.legend, .valgliste) li button[data-friluft], :is(.legend, .valgliste) li button[data-skalldyr], :is(.legend, .valgliste) li button[data-topp], .art-liste button[data-art] {
+:is(.legend, .valgliste) li button[data-filter], :is(.legend, .valgliste) li button[data-fersk], :is(.legend, .valgliste) li button[data-sjo], :is(.legend, .valgliste) li button[data-friluft], :is(.legend, .valgliste) li button[data-skalldyr], :is(.legend, .valgliste) li button[data-topp], :is(.legend, .valgliste) li button[data-stilag], .art-liste button[data-art] {
 	display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 6px;
 	border: 0; border-radius: var(--radius-s); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
-:is(.legend, .valgliste) li button[data-filter]:hover, :is(.legend, .valgliste) li button[data-fersk]:hover, :is(.legend, .valgliste) li button[data-sjo]:hover, :is(.legend, .valgliste) li button[data-friluft]:hover, :is(.legend, .valgliste) li button[data-skalldyr]:hover, :is(.legend, .valgliste) li button[data-topp]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:is(.legend, .valgliste) li button[data-filter]:hover, :is(.legend, .valgliste) li button[data-fersk]:hover, :is(.legend, .valgliste) li button[data-sjo]:hover, :is(.legend, .valgliste) li button[data-friluft]:hover, :is(.legend, .valgliste) li button[data-skalldyr]:hover, :is(.legend, .valgliste) li button[data-topp]:hover, :is(.legend, .valgliste) li button[data-stilag]:hover, .art-liste button[data-art]:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 :is(.legend, .valgliste) li button[aria-pressed="false"] { opacity: 0.5; }
 :is(.legend, .valgliste) li button[aria-pressed="false"] > span:nth-child(2) { text-decoration: line-through; }
 :is(.legend, .valgliste) li .pin { width: 22px; height: 22px; }
@@ -459,8 +459,8 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 .legend .legend-under { margin-left: 16px; padding-left: 8px; border-left: 2px solid var(--border); }
 .legend .legend-hint.legend-under { margin-top: 0; padding-top: 6px; padding-bottom: 4px; }
 /* Ferskvannsfiske, sjøfiske og topper er valg som slås av og på: ikke gjennomstreket som et skjult filter */
-:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-skalldyr], [data-tur], [data-topp])[aria-pressed="false"] { opacity: 1; }
-:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-skalldyr], [data-tur], [data-topp])[aria-pressed="false"] > span:nth-child(2) { text-decoration: none; }
+:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-skalldyr], [data-tur], [data-topp], [data-stilag])[aria-pressed="false"] { opacity: 1; }
+:is(.legend, .valgliste) li button:is([data-fersk], [data-sjo], [data-friluft], [data-skalldyr], [data-tur], [data-topp], [data-stilag])[aria-pressed="false"] > span:nth-child(2) { text-decoration: none; }
 .badge-sjo { background: var(--sjo-bg); color: var(--sjo); }
 /* Tips fra brukere: lilla som «Meldt av brukere», så de skilles fra plassene som har en kilde */
 .pin-sjo-tips { background: var(--fisket); }
@@ -1337,6 +1337,11 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .topp-marker span::after, :is(.legend, .valgliste) li .pin.pin-topp::after, .prikk-topp::after {
 	content: ""; display: block; width: 100%; height: 100%; background: #6d4c2f;
 	clip-path: polygon(50% 22%, 86% 90%, 14% 90%);
+}
+/* Stier på flyfoto (stilag.js): en stiplet strek i lagets farger */
+:is(.legend, .valgliste) li .pin.pin-stilag {
+	width: 20px; height: 7px; border: 0; border-radius: 3px; box-shadow: none; margin: 0 1px;
+	background: repeating-linear-gradient(90deg, #ffec82 0 4px, #26160a 4px 6px);
 }
 .topp-marker.besokt span::after, .prikk-topp.besokt::after { background: #d4a017; }
 .topp-marker.selected span { background: var(--accent); }

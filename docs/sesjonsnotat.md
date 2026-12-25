@@ -24,6 +24,14 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-26 (stier på flyfoto, v1.0.745)
+
+Eieren: «De stiplete stiene som ligger i kartet burde være på et eget lag som kan legges opp på flyfotoene».
+`stilag.js` leser dem ut av Kartverkets kartbilder (sti og traktorvei) og tegner dem over flyfotoet og i 3D; valget
+deles med 3D (`localStorage` «stilag»). «Lag egen tur» flytter punkter inn på nærmeste sti (28 piksler på skjermen,
+høyst 200 m). Kommunens turkart (`/fliser/turstier`) vises ikke i laget, for det finnes bare for Karmøy, men gangveien
+bruker det fortsatt. Testet i Chromium med ekte kartbilder fra Karmøy, Haugesund og Etne, ikke bekreftet av eieren på telefon.
+
 ## Fra en parallell tråd 2026-12-26 (veien til vannet følger stiene, v1.0.744)
 
 Eieren: «ruten skal følge stier til vannet». Gåstykket var en rett linje når den ikke krysset vann. Nå følger det

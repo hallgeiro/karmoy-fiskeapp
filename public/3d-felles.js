@@ -26,6 +26,8 @@ export const TERRENG_PROTOKOLL = "terreng";
  * er klare i det kartet ber om dem. Bare i minnet mens siden er åpen; ingenting lagres (Esris vilkår).
  */
 export const FLYFOTO_PROTOKOLL = "flyfoto";
+/** De stiplede stiene fra kartet over flyfotoet (stilag.js). */
+export const STILAG_PROTOKOLL = "stilag";
 /**
  * Det dypeste nivået Esri har flyfoto på hos oss: nivå 19 ga 404 på alle stedene som ble prøvd i de
  * åtte kommunene 2026-12-22. Kartet forstørrer nivå 18 når det zoomes lenger inn (som i det vanlige kartet).

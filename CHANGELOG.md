@@ -4,6 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.26** (v1.0.745):
+  **Stiene i kartet vises på flyfotoet.** De stiplede stiene og traktorveiene fra Kartverkets kart ligger nå som et
+  eget lag over flyfotoet, i gult, i alle kommunene og også i 3D. Før forsvant de når du byttet til flyfoto. Laget
+  er på til du slår det av: trykk på turikonet og velg «Stier på flyfoto». Stiene kommer fram når du zoomer inn.
+
+  **Punktene i «Lag egen tur» legges på stien.** Trykker du nær en stiplet sti, flyttes punktet inn på den, så
+  turen starter og svinger der stien går. Vil du ha punktet ved siden av stien, zoom inn og trykk der.
+  Ikke prøvd på telefon.
+
 - **2026.12.26** (v1.0.744):
   **Veien til vannet følger stiene helt fram.** Det stiplede stykket fra der bilveien slutter, følger nå stiene
   i kartet til vannkanten. Før var det en rett linje når den ikke krysset et annet vann, som fra Åkrehamn til
