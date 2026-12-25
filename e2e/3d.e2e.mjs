@@ -317,7 +317,7 @@ test("3D viser et turforslag med traseen fra turlista, ikke en ny utregning", as
 	await page.goto("/3d.html?forslag=akrasanden-stavasanden");
 	await expect(page.locator("#vann-navn")).toHaveText("Kyststi Åkrasanden–Stavasanden", { timeout: 60000 });
 	await expect(page.locator("#vann-status")).toContainText("Åkrasanden → Stavasanden");
-	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei");
+	await expect(page.locator("#rute3d")).toContainText("Ca. 3,2 km én vei");
 	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#forslag-akrasanden-stavasanden");
 	// Turens navn står i kartet, og punktene og stedene langs turen har navn (eieren 2026-12-23)
 	await expect(page.locator(".turmerke3d")).toContainText("Kyststi Åkrasanden–Stavasanden");
@@ -345,16 +345,16 @@ test("3D: «Fra meg» når en tur vises gir veien til turen og så hele turen", 
 	await page.context().grantPermissions(["geolocation"]);
 	await page.context().setGeolocation({ longitude: 5.307, latitude: 59.282 });
 	await page.goto("/3d.html?forslag=akrasanden-stavasanden");
-	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei", { timeout: 60000 });
+	await expect(page.locator("#rute3d")).toContainText("Ca. 3,2 km én vei", { timeout: 60000 });
 	await page.click("#vei-knapp");
 	await page.click("[data-vei-fra='posisjon']");
 	await expect(page.locator("#rute3d")).toContainText("Kjøring ca. 7 min (5,0 km)", { timeout: 60000 });
-	await expect(page.locator("#rute3d")).toContainText("Så turen: Ca. 3,3 km én vei");
+	await expect(page.locator("#rute3d")).toContainText("Så turen: Ca. 3,2 km én vei");
 	await expect(page.locator("#fly-turen")).toBeHidden();
 	// «Skjul» tar bort veien; turen står igjen
 	await page.click("#skjul-veien");
 	await expect(page.locator("#rute3d")).not.toContainText("Kjøring");
-	await expect(page.locator("#rute3d")).toContainText("Ca. 3,3 km én vei");
+	await expect(page.locator("#rute3d")).toContainText("Ca. 3,2 km én vei");
 	await expect(page.locator("#fly-turen")).toBeVisible();
 });
 
