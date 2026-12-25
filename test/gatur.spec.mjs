@@ -39,6 +39,18 @@ describe("gåtur fra A til B", () => {
 		expect(tur.linje).toHaveLength(5);
 	});
 
+	it("flytter punktene inn på stien før gangveien regnes, og lar dem stå når ingen sti er nær", async () => {
+		const { tur, kall } = lag();
+		tur.start();
+		await tur.leggTil({ ...A }, new Promise((klar) => setTimeout(() => klar({ lng: 5.2701, lat: 59.2201 }), 5)));
+		await tur.leggTil({ ...C }, Promise.resolve(null));
+		await tur.leggTil({ ...A, navn: "Punkt 3" }, Promise.reject(new Error("uten nett")));
+		expect(tur.punkter[0]).toEqual({ ...A, lng: 5.2701, lat: 59.2201 });
+		expect(kall[0].fra).toEqual([5.2701, 59.2201]);
+		expect(kall[0].til).toEqual([C.lng, C.lat]);
+		expect(kall[1].til).toEqual([A.lng, A.lat]);
+	});
+
 	it("angrer siste punkt og tåler at gangveien ikke finnes", async () => {
 		const { tur } = lag({ beregn: async () => null });
 		tur.start();

@@ -5,7 +5,18 @@ import { deflateSync } from "node:zlib";
 import { crc32 } from "node:zlib";
 
 /** PNG med én farge (RGBA), laget her så testene ikke trenger bildefiler. */
-export function lagPng(størrelse, [r, g, b, a]) {
+export function lagPng(størrelse, farge) {
+	return lagPngAv(størrelse, () => farge);
+}
+
+/** Kartrute på land med en rød, stiplet sti hver STI_AVSTAND. pikselrad (rad 16, 48 …), som i Kartverkets kart. */
+export const STI_AVSTAND = 32;
+export function lagStiKart() {
+	return lagPngAv(256, (x, y) => (y % STI_AVSTAND === STI_AVSTAND / 2 && x % 8 < 5 ? [195, 30, 40, 255] : [241, 241, 224, 255]));
+}
+
+/** PNG der `farge(x, y)` gir fargen (RGBA) på hver piksel. */
+function lagPngAv(størrelse, farge) {
 	const bit = (type, data) => {
 		const lengde = Buffer.alloc(4);
 		lengde.writeUInt32BE(data.length);
@@ -18,8 +29,8 @@ export function lagPng(størrelse, [r, g, b, a]) {
 	ihdr.writeUInt32BE(størrelse, 0);
 	ihdr.writeUInt32BE(størrelse, 4);
 	ihdr.set([8, 6, 0, 0, 0], 8); // 8 bit, RGBA
-	const rad = Buffer.concat([Buffer.from([0]), Buffer.from(Array(størrelse).fill([r, g, b, a]).flat())]);
-	const data = deflateSync(Buffer.concat(Array(størrelse).fill(rad)));
+	const rader = Array.from({ length: størrelse }, (_, y) => Buffer.from([0, ...Array.from({ length: størrelse }, (_, x) => farge(x, y)).flat()]));
+	const data = deflateSync(Buffer.concat(rader));
 	return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), bit("IHDR", ihdr), bit("IDAT", data), bit("IEND", Buffer.alloc(0))]);
 }
 

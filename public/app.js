@@ -10,6 +10,7 @@ import { FRILUFT_SIDE, I_KOMMUNEN, KART_STARTUTSNITT, KOMMUNE_ID, KOMMUNE_NAVN, 
 import { DATAFILER, kobleKommunevalg, settKommunetekster } from "/kommunevalg.js";
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { lagFlyfotoLag } from "/flyfotolag.js";
+import { lagreVisStilag, lagStilag, visStilagValgt } from "/stilag.js";
 import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
 import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
@@ -205,6 +206,11 @@ const MERKER_SMÅ_UNDER = 11;
 const MERKER_FULL_FRA = 12.5;
 const merkeTrinn = (zoom) => (zoom < MERKER_SMÅ_UNDER ? "liten" : zoom < MERKER_FULL_FRA ? "middels" : "full");
 
+/** Om de stiplede stiene ligger over flyfotoet (raden «Stier på flyfoto» i turlista). */
+let visStier = visStilagValgt();
+/** Viser eller skjuler stilaget etter valget og kartlaget; settes av initMap. */
+let visStilag = () => {};
+
 /** Lager Leaflet-kartet med Kartverkets kart eller flyfoto og knappen som bytter mellom dem. */
 function initMap() {
 	const map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: kartgrense(), minZoom: MIN_ZOOM }).fitBounds(KARMOY_BOUNDS);
@@ -232,6 +238,11 @@ function initMap() {
 	}
 	kartlag[valgt].addTo(map);
 
+	// Stiene fra kartet over flyfotoet (stilag.js); i det vanlige kartet er de tegnet fra før
+	const stilag = lagStilag(L, { maxZoom: 18, zIndex: 2 });
+	visStilag = () => (valgt === "Flyfoto" && visStier ? stilag.addTo(map) : stilag.remove());
+	visStilag();
+
 	// Én rund knapp under «Min posisjon» bytter mellom kart og flyfoto (tar mindre plass enn en meny).
 	// Knappen viser det du bytter TIL.
 	const knapp = $("#kartlag");
@@ -248,6 +259,7 @@ function initMap() {
 		map.removeLayer(kartlag[valgt]);
 		valgt = valgt === "Kart" ? "Flyfoto" : "Kart";
 		kartlag[valgt].addTo(map);
+		visStilag();
 		visKnapp();
 		try {
 			localStorage.setItem(KARTLAG_NØKKEL, valgt);
@@ -434,7 +446,7 @@ function raderFor(vann) {
 function visTegnforklaring(vann) {
 	const { rader, antall } = raderFor(vann);
 	$("#legend-list").innerHTML = tegnforklaringHtml({ rader, antall, skjulte, visFersk, antallFersk: vann.length, visSjø, antallSjø: sjøPlasser.length - antallForslag(sjøPlasser) - antallTips(sjøPlasser), antallSjøForslag: antallForslag(sjøPlasser), antallSjøTips: antallTips(sjøPlasser), harSjø: SJØFISKE, sjøFraKart: !TEKST.sjøregler, harFriluft: Boolean(FRILUFT_SIDE), visFriluft, antallFriluft: friluftOmråder.length, harLakseelver: LAKSEELVER.length > 0, visSkalldyr, skalldyrTekst: skalldyrTekst(), skalldyrRåd: KARMSUNDET_HTML });
-	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall);
+	$("#turliste-valg").innerHTML = toppValgHtml(toppkart.vises, toppkart.antall, visStier);
 	// Menyen (<details>) ligger i index.html og beholder åpen/lukket mens innholdet tegnes på nytt
 	const ferskArter = visFersk ? artTelling(vann) : [];
 	const sjøArter = visSjø ? artTelling(sjøPlasser.map((p) => ({ arter: arterVedPlassen(p) }))) : [];
@@ -1105,6 +1117,12 @@ $("#toppliste-content").addEventListener("click", async (e) => {
 $("#turliste-valg").addEventListener("click", (e) => {
 	if (e.target.closest("[data-toppliste]")) return veksle("#toppliste");
 	if (e.target.closest("[data-topp]")) toppkart.veksle();
+	if (e.target.closest("[data-stilag]")) {
+		visStier = !visStier;
+		lagreVisStilag(visStier);
+		visStilag();
+		e.target.closest("[data-stilag]").setAttribute("aria-pressed", String(visStier));
+	}
 });
 // ---------- Eierens knapp: det som venter på godkjenning ----------
 

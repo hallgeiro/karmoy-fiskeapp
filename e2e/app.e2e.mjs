@@ -1,6 +1,6 @@
 // Kartet, infoboksen, Fisketider, Min logg og oppstart uten nett.
 import { expect, test } from "@playwright/test";
-import { falskeTjenester, lagPng, samleFeil, ventPåVann } from "./hjelp.mjs";
+import { falskeTjenester, lagPng, lagStiKart, samleFeil, STI_AVSTAND, ventPåVann } from "./hjelp.mjs";
 
 /** Aksnesvatnet: godkjent fiskevann med ørret og gjedde. Grodvatnet har ål (fredet). */
 const AKSNES = "s123643";
@@ -669,4 +669,44 @@ test("fiskepanelet er et ark med lukkekryss, tom logg ber om første fangst, og 
 	// Det som kan trykkes i bunnmenyen og i lista, er minst 44 px høyt
 	const høyde = await page.locator("#nav-regler").evaluate((e) => e.getBoundingClientRect().height);
 	expect(høyde).toBeGreaterThanOrEqual(44);
+});
+
+test("stiene fra kartet ligger over flyfotoet, og punktene i en egen tur flyttes inn på stien", async ({ page }) => {
+	// Kartruter med stiplede stier så tett at det alltid er en like ved der du trykker
+	await page.context().route(
+		(url) => url.pathname.startsWith("/fliser/topo/"),
+		(rute) => rute.fulfill({ status: 200, contentType: "image/png", body: lagStiKart() }),
+	);
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator(".stilag")).toHaveCount(0);
+	await page.click("#kartlag");
+	// Kartet åpner med hele kommunen, og der tegner Kartverket ingen stier (STILAG_MIN_ZOOM)
+	await expect(page.locator(".stilag canvas")).toHaveCount(0);
+	// Kartet zoomer inn når et vann åpnes
+	await page.locator('.leaflet-marker-icon[title="Aksnesvatnet"]').first().dispatchEvent("click");
+	await expect(page.locator("#sheet")).toBeVisible();
+	await page.waitForTimeout(1500);
+	await page.click("#sheet [data-lukk]");
+	await expect(page.locator(".stilag canvas").first()).toBeVisible();
+	await page.click("#turer-knapp");
+	await page.click("[data-stilag]");
+	await expect(page.locator("[data-stilag]")).toHaveAttribute("aria-pressed", "false");
+	await expect(page.locator(".stilag")).toHaveCount(0);
+	await page.click("[data-stilag]");
+	await expect(page.locator(".stilag canvas").first()).toBeVisible();
+	await page.click("[data-ny-tur]");
+	await page.mouse.click(200, 300);
+	await page.mouse.click(200, 380);
+	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
+	await expect(page.locator("#gatur-boks a[data-se-3d]")).toBeVisible({ timeout: 30000 });
+	const adresse = await page.locator("#gatur-boks a[data-se-3d]").getAttribute("href");
+	const punkter = decodeURIComponent(new URL(adresse, "http://localhost").searchParams.get("gatur")).split("~").map((p) => p.split(",").map(Number));
+	expect(punkter).toHaveLength(2);
+	// På stien: midt i en av pikselradene med sti i kartruta på nivå 15
+	const rad = (lat) => {
+		const φ = (lat * Math.PI) / 180;
+		return (((1 - Math.log(Math.tan(φ) + 1 / Math.cos(φ)) / Math.PI) / 2) * 2 ** 15 * 256) % STI_AVSTAND;
+	};
+	for (const [, lat] of punkter) expect(Math.abs(rad(lat) - STI_AVSTAND / 2 - 0.5)).toBeLessThan(1);
 });

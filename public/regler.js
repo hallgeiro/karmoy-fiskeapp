@@ -130,6 +130,8 @@ export function reglerHtml(lagring) {
 				<p>Toppene har sin egen liste: trykk på turikonet og velg «Velg topp fra liste». Øverst står toppene appen har en tur til${LANDSDELER ? "" : ", og resten er delt etter høyde"}. Trykk på en topp for å se den i kartet; har appen en tur dit, står den under «Tur hit».</p></li>
 			<li><h3>${ikon("vind")} Vær og farevarsler</h3>
 				<p>Åpne en tur eller en sjøfiskeplass for å se været de neste tolv timene der. Vindkast på 14 m/s eller mer er uthevet. Gjelder et farevarsel fra Meteorologisk institutt på stedet, står det øverst. For en tur gjelder varselet midten av turen, så sjekk selv når turen er lang. Uten nett viser appen siste lagrede varsel for kommunen og ingen farevarsler.</p></li>
+			<li><h3>${ikon("støvel")} Stier på flyfoto og egne turer</h3>
+				<p>Bytter du til flyfoto og zoomer inn, ligger de stiplede stiene fra kartet over bildet i gult. Slå dem av og på med turikonet. Når du lager en egen tur og trykker nær en sti, legges punktet på stien, og turen følger stiene der det går. En sti i kartet kan være gjengrodd eller vanskelig å se i terrenget.</p></li>
 			<li><h3>${ikon("støvel")} Følg meg på turen</h3>
 				<p>Åpne en tur og trykk «Følg meg på turen». Da flytter prikken din seg i kartet mens du går, og appen sier fra når du har kommet bort fra turen. Det virker bare med appen åpen og skjermen på, og det bruker mer batteri enn vanlig. Posisjonen din lagres ikke og sendes ikke.</p></li>
 			<li><h3>${ikon("varsel")} Nødhjelp</h3>
