@@ -8,6 +8,7 @@ import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { merkEndret } from "/logg.js";
 import { RUTE_FARGE, RUTE_KANT } from "/rute.js";
 import { stedVed } from "/stedsnavn.js";
+import { stiVed } from "/stilag.js";
 import { toppTekst } from "/topper.js";
 import { stedEtiketter } from "/turkart.js";
 
@@ -28,6 +29,18 @@ export function lagEgenTur({ map, toast, turkart, toppkart, lukkAlt, skjulVei })
 		// Kartverkets merkede turstier foretrekkes, også når tillegget «Turstier» er av
 		stier: () => turkart.stier(),
 	});
+
+	/** Et trykk så nær en stiplet sti i kartet (på skjermen) flyttes inn på stien (eieren 2026-12-25). */
+	const STI_NÆR_PX = 28;
+	/** Lenger enn dette flyttes punktet aldri, heller ikke når kartet er zoomet ut. */
+	const STI_NÆR_MAKS_M = 200;
+
+	/** Nærmeste sti til trykket, eller null. Zoom inn for å sette et punkt ved siden av stien. */
+	function stiVedTrykk(punkt) {
+		const p = map.latLngToContainerPoint([punkt.lat, punkt.lng]);
+		const kant = map.containerPointToLatLng([p.x + STI_NÆR_PX, p.y]);
+		return stiVed(punkt, Math.min(STI_NÆR_MAKS_M, map.distance([punkt.lat, punkt.lng], kant)));
+	}
 
 	/** Et trykk nærmere en topp enn dette får spørsmålet «Mente du toppen …?» (eieren 2026-12-21). */
 	const TOPP_NÆR_M = 250;
@@ -55,7 +68,7 @@ export function lagEgenTur({ map, toast, turkart, toppkart, lukkAlt, skjulVei })
 			return true;
 		}
 		const punkt = { lng, lat, navn: `Punkt ${gåtur.punkter.length + 1}` };
-		leggTilGåtur(punkt);
+		leggTilGåtur(punkt, stiVedTrykk(punkt));
 		// Punktet får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «sør for Strigvatnet»
 		stedVed(punkt).then((treff) => {
 			// Har du gitt punktet et eget navn i mellomtiden, står det
@@ -193,8 +206,8 @@ export function lagEgenTur({ map, toast, turkart, toppkart, lukkAlt, skjulVei })
 	}
 
 	/** Legger til et punkt og viser hele turen når gangveien er regnet ut. */
-	async function leggTilGåtur(punkt) {
-		await gåtur.leggTil(punkt);
+	async function leggTilGåtur(punkt, flytt = null) {
+		await gåtur.leggTil(punkt, flytt);
 		// «Lag tur hit» fra en topp: første punkt er starten, så går turen til toppen
 		if (turMålVenter && gåtur.punkter.length === 1) {
 			const mål = turMålVenter;
@@ -254,7 +267,7 @@ export function lagEgenTur({ map, toast, turkart, toppkart, lukkAlt, skjulVei })
 		const hjelp = !n
 			? turMålVenter
 				? `Trykk i kartet der du starter, eller på et av stedene dine. Turen går til ${turMålVenter.navn}.`
-				: "Trykk i kartet der du starter, eller på et vann eller en sjøplass."
+				: "Trykk i kartet der du starter, eller på et vann eller en sjøplass. Trykk nær en stiplet sti, så legges punktet på stien."
 			: n === 1
 				? "Trykk der du vil gå. Flere trykk legger til steder å gå innom."
 				: gåtur.regner

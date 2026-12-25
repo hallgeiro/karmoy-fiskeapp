@@ -31,6 +31,13 @@ lagt innom de er festet til stiene». Turforslagene regnes nå av `scripts/stiru
 vest for Melstokkevatnet (begge er merket; østsiden valgt), og at det ikke finnes et offisielt løypekart på nettet.
 karmoynytt.no kan ikke åpnes fra skyøkta. Lærdom: se på linja i kartet, ikke bare på tallene; kyststiene
 valgte først veien og trengte `via`-punkter. Testet i Chromium, ikke bekreftet av eieren på telefon.
+## Fra en parallell tråd 2026-12-26 (stier på flyfoto, v1.0.745)
+
+Eieren: «De stiplete stiene som ligger i kartet burde være på et eget lag som kan legges opp på flyfotoene».
+`stilag.js` leser dem ut av Kartverkets kartbilder (sti og traktorvei) og tegner dem over flyfotoet og i 3D; valget
+deles med 3D (`localStorage` «stilag»). «Lag egen tur» flytter punkter inn på nærmeste sti (28 piksler på skjermen,
+høyst 200 m). Kommunens turkart (`/fliser/turstier`) vises ikke i laget, for det finnes bare for Karmøy, men gangveien
+bruker det fortsatt. Testet i Chromium med ekte kartbilder fra Karmøy, Haugesund og Etne, ikke bekreftet av eieren på telefon.
 
 ## Fra en parallell tråd 2026-12-26 (veien til vannet følger stiene, v1.0.744)
 

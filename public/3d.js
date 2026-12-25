@@ -5,7 +5,7 @@
 // Sida er delt i flere filer: 3d-felles.js (tilstand og konstanter), 3d-himmel.js (sol og vær),
 // 3d-fliser.js (kartbildene), 3d-ringer.js, 3d-fly.js (veien og kameraet), 3d-turer.js og 3d-navn.js
 // (navnelappene rundt det som vises og langs flyturen).
-import { $, fargeFor, kantFor, prikkStil, FART, FLY_TIL_MS, FLYFOTO_MAKS_ZOOM, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, KOMMUNE_UTSNITT, MELDING_MS, NABO_MIN_ZOOM, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, OVERSIKT_LUFT_PX, PANEL_SAMMEN_NØKKEL, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
+import { $, fargeFor, kantFor, prikkStil, FART, FLY_TIL_MS, FLYFOTO_MAKS_ZOOM, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, KOMMUNE_UTSNITT, MELDING_MS, NABO_MIN_ZOOM, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, OVERSIKT_LUFT_PX, PANEL_SAMMEN_NØKKEL, STILAG_PROTOKOLL, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
 import { hentFlyfoto, hentNattlys, hentTerreng } from "/3d-fliser.js";
 import { byttAvstand, flyr, flyrVeien, lesAvstand, lesFart, RUTE_FARGE_3D, RUTE_KANT_3D_OPASITET, ruteFraAdressen, settAvstand, startFly, startTid, startVeiFly, stoppFly, stoppTid, stoppVeiFly, tidRaf, vei, veiFra, velgFart, visVeien, visVeiValg } from "/3d-fly.js";
 import { kobleNavn, skjulNavn, visNavnRundt } from "/3d-navn.js";
@@ -26,6 +26,7 @@ import { hindreSidezoom } from "/sidezoom.js";
 import { lastSjøplasser } from "/sjofiske.js";
 import { glitterSkala } from "/sjopynt.js";
 import { lastTopper, TOPP_BESØKT_FARGE, TOPP_FARGE, TOPP_MIN_ZOOM } from "/topper.js";
+import { hentStiflis, STILAG_MAKS_ZOOM_3D, STILAG_MIN_ZOOM, visStilagValgt } from "/stilag.js";
 import { TUR_FARGE, TUR_KANT } from "/turer.js";
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 
@@ -207,6 +208,7 @@ function lagStil(vann) {
 				maxzoom: NATTLYS_MAKS_ZOOM,
 				attribution: KILDE_NATTLYS,
 			},
+			stilag: { type: "raster", tiles: [`${STILAG_PROTOKOLL}://{z}/{x}/{y}`], tileSize: 256, minzoom: STILAG_MIN_ZOOM, maxzoom: STILAG_MAKS_ZOOM_3D, attribution: "Stier: © Kartverket" },
 			vann: { type: "geojson", data: vannSomGeojson(vann, fargeFor, kantFor) },
 			rute: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Rute: Esri" },
 			turer: { type: "geojson", data: { type: "FeatureCollection", features: [] }, attribution: "Turstier: © Kartverket (Turrutebasen)" },
@@ -228,6 +230,8 @@ function lagStil(vann) {
 					"hillshade-accent-color": "#0d1a2b",
 				},
 			},
+			// De stiplede stiene fra kartet; valget «Stier på flyfoto» deles med kartet (localStorage)
+			{ id: "stilag", type: "raster", source: "stilag", layout: { visibility: visStilagValgt() ? "visible" : "none" }, paint: { "raster-fade-duration": 0 } },
 			{ id: "nattlys", type: "raster", source: "nattlys", paint: { "raster-opacity": 0, "raster-fade-duration": 0 } },
 			// Den valgte turen fra turlista (?tur=…): under veien, så veien alltid synes
 			{ id: "tur-kant", type: "line", source: "turer", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": TUR_KANT, "line-opacity": 0.8, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 3.5, 15, 7] } },
@@ -275,6 +279,7 @@ function lagKart(vann, start) {
 	maplibregl.addProtocol(NATTLYS_PROTOKOLL, hentNattlys);
 	maplibregl.addProtocol(TERRENG_PROTOKOLL, hentTerreng);
 	maplibregl.addProtocol(FLYFOTO_PROTOKOLL, hentFlyfoto);
+	maplibregl.addProtocol(STILAG_PROTOKOLL, hentStiflis);
 	tilstand.kart = new maplibregl.Map({
 		container: "kart3d",
 		style: lagStil(vann),

@@ -18,6 +18,8 @@ const SKYGGE_STYRKE_STEG = 0.05;
 const TERRENG_MIN_INTERVALL_MS = 2000;
 const NATTLYS_STEG = 0.1;
 const LYSSTYRKE_STEG = 0.05;
+/** Stiene over flyfotoet mørkner med bakken, men aldri mer enn dette, så de kan ses om natta. */
+const STIER_MIN_LYS = 0.55;
 /**
  * Hvor mye av natt-fargetonen som legges over hele kartet (også over nattlyset). Resten av mørket
  * ligger i flyfotoets lysstyrke under nattlyset, så lysene ikke dempes (eieren 2026-12-17: «enda
@@ -207,6 +209,7 @@ export function oppdaterSol({ avspilling = false } = {}) {
 	// Mørkere bakke uten å dempe lysene: lysstyrken på flyfotoet, i steg (hver endring tegner terrenget)
 	const mørkBakke = lys.lysstyrke * (1 - lys.toneStyrke * (1 - TONE_OVER_LYS)) * (1 - SKY_MØRKE * sky) * (1 - REGN_MØRKE * regn);
 	settTerreng("lysstyrke", "flyfoto", "raster-brightness-max", avrund(mørkBakke, LYSSTYRKE_STEG));
+	settTerreng("stilys", "stilag", "raster-brightness-max", avrund(Math.max(STIER_MIN_LYS, mørkBakke), LYSSTYRKE_STEG));
 }
 
 

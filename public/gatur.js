@@ -98,6 +98,8 @@ async function stikilder() {
 export function lagGåtur({ tegn, stier = async () => null, beregn = gangveiMellom }) {
 	/** Etappene slik de ble regnet ut, før avstikkere er tatt bort. */
 	let rå = [];
+	/** Punkter som flyttes inn på en sti (se leggTil): løftet er ferdig når punktet står der det skal. */
+	const flyttes = new WeakMap();
 	const tur = {
 		/** Om trykk i kartet legger til punkter. */
 		aktiv: false,
@@ -130,10 +132,22 @@ export function lagGåtur({ tegn, stier = async () => null, beregn = gangveiMell
 			tegn();
 		},
 
-		/** Legger til et punkt og regner gangveien fra forrige. Gir false når turen ikke er aktiv. */
-		async leggTil(punkt) {
+		/**
+		 * Legger til et punkt og regner gangveien fra forrige. Gir false når turen ikke er aktiv. `flytt` er
+		 * et løfte om et bedre sted ({ lng, lat }, nærmeste sti) eller null: punktet vises med en gang der du
+		 * trykket, og flyttes før gangveien til og fra det regnes ut.
+		 */
+		async leggTil(punkt, flytt = null) {
 			if (!tur.aktiv) return false;
 			tur.punkter.push(punkt);
+			if (flytt) {
+				const flyttet = flytt.then((sted) => {
+					if (!sted || !tur.punkter.includes(punkt)) return;
+					Object.assign(punkt, { lng: sted.lng, lat: sted.lat });
+					tegn();
+				}, () => {});
+				flyttes.set(punkt, flyttet);
+			}
 			const i = tur.punkter.length - 1;
 			if (i === 0) {
 				tegn();
@@ -193,6 +207,9 @@ export function lagGåtur({ tegn, stier = async () => null, beregn = gangveiMell
 	/** Etappe til punkt nr. `i`: fra der forrige etappe sluttet (vannkanten når forrige var et vann). */
 	async function regnEtappe(i) {
 		const til = tur.punkter[i];
+		await Promise.all([flyttes.get(tur.punkter[i - 1]), flyttes.get(til)]);
+		// Punktet kan være angret mens det ble flyttet
+		if (tur.punkter[i] !== til) return null;
 		const forrige = rå[i - 2];
 		const fraPunkt = tur.punkter[i - 1];
 		const fra = fraPunkt.vann && forrige ? forrige.linje.at(-1) : [fraPunkt.lng, fraPunkt.lat];

@@ -26,6 +26,8 @@ describe("tegnforklaringen", () => {
 		expect(html).not.toContain("data-topp");
 		expect(toppValgHtml(true, 412)).toContain('data-topp aria-pressed="true"');
 		expect(toppValgHtml(false, 412)).toContain("topper fra Kartverket (412)");
+		expect(toppValgHtml(false, 412, true)).toContain('data-stilag aria-pressed="true"');
+		expect(toppValgHtml(false, 412, false)).toContain('data-stilag aria-pressed="false"');
 		expect(filterStatusHtml(10, 135, true)).toContain("Viser 10 av 135 vann (vann uten kjente arter skjules)");
 	});
 
