@@ -4,6 +4,18 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.26** (v1.0.744):
+  **Veien til vannet følger stiene helt fram.** Det stiplede stykket fra der bilveien slutter, følger nå stiene
+  i kartet til vannkanten. Før var det en rett linje når den ikke krysset et annet vann, som fra Åkrehamn til
+  Vaulen. Det spiller ingen rolle hvor i vannet merket står: ruta slutter der stien når vannet. Appen finner
+  også hvor stiene begynner, så to ulike stier fra samme side vises hver for seg. Fra Åkrehamn til Vaulen er
+  det nå én nord og én sør for Strigvatnet. «Annen rute» blar gjennom inntil fem valg (før tre), og teksten sier
+  fra når en del av veien går uten sti. Det gjelder alle vann og sjøfiskeplasser i alle kommunene, i kartet og
+  i 3D. Gangtiden er ofte lengre enn før, fordi stien er lengre enn den rette linja. Ikke prøvd på telefon.
+
+  **For utvikling:** testen av Fisketider tåler at det beste vinduet noen dager er skumringen eller månen, og
+  testen av kyststien i 3D venter til kameraet er fremme på en treg testmaskin.
+
 - **2026.12.24** (v1.0.742):
   **Sjøfiskeplassene vises langs turene i 3D.** Når du flyr en tur langs sjøen, for eksempel kyststien
   Åkrasanden–Stavasanden, dukker fiskeplassene opp med navn og prikk etter hvert som du nærmer deg, og de står

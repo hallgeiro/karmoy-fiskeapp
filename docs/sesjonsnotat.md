@@ -24,6 +24,14 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-26 (veien til vannet følger stiene, v1.0.744)
+
+Eieren: «ruten skal følge stier til vannet». Gåstykket var en rett linje når den ikke krysset vann. Nå følger det
+alltid stiene, og stistartene sendes til Esri som mål; se [../plans/rutevalg.md](../plans/rutevalg.md), del F.
+Lærdom: rutenøkkelen virker bare på turogfisk.no, så ruter testes ved å åpne turogfisk.no i Playwright og bytte ut
+de endrede filene med de lokale (`page.route`, service worker blokkert). Prøvd på vann i Karmøy, Vindafjord og
+Sveio i Chromium, ikke bekreftet av eieren på telefon.
+
 ## Fra en parallell tråd 2026-12-24 (sjøfiskeplasser langs turene i 3D, v1.0.742)
 
 Eieren: «Når jeg flyr turen åkrehamn stavasanden i 3d så dukker ikke sjøfiskeplassene opp langs turen».

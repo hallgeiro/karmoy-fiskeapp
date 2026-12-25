@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { KOST_GÅTUR } from "../public/gangvei.js";
 import { gåturFraAdresse, gåturTekst, gåturTilAdresse, kuttAvstikker, lagGåtur } from "../public/gatur.js";
 
 const A = { lng: 5.27, lat: 59.22, navn: "Punkt 1" };
@@ -30,7 +31,7 @@ describe("gåtur fra A til B", () => {
 		await tur.leggTil(C);
 		expect(kall).toHaveLength(2);
 		expect(kall[0].valg.tilVann).toBe(true);
-		expect(kall[0].valg.kostnader.sti).toBeLessThan(kall[0].valg.kostnader.terreng);
+		expect(KOST_GÅTUR.sti).toBeLessThan(KOST_GÅTUR.terreng);
 		// Neste etappe starter ved vannkanten der forrige sluttet, ikke midt i vannet
 		expect(kall[1].fra).toEqual([5.251, 59.201]);
 		expect(tur.km).toBe(4);

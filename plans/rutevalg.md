@@ -66,6 +66,22 @@ Det opprinnelige forslaget:
   Buadal; gjør den ikke det, vises gåstykket som før, men med teksten «krysser vann – gå rundt».
 - Ikke gjett stier: en sti vises bare når den kommer fra en kilde (Esri eller Kartverket).
 
+### F. Gåstykket følger alltid stiene – GJORT (v1.0.744)
+Eieren 2026-12-25: ruta til Vaulen fra Åkrehamn gikk i rett linje fra Åkravegen, og «ruten skal følge
+stier til vannet». Det finnes to gode stier dit, nord og sør for Strigvatnet. Årsak: gangveien ble bare
+regnet ut når den rette linja krysset et annet vann (C). Slik det ble:
+- Gåstykket regnes alltid som i «Lag egen tur» (`gangveiLangsStier` i `public/gatur.js`): samme kostnader
+  (terreng 2,6 og sti 0,8), Turrutebasen og kommunens turkart. Det slutter der stien først når vannet,
+  uansett hvor merket står. Rett linje bare når kartet mangler eller vannet ikke kan nås.
+- Teksten sier om det er sti hele veien, delvis eller ikke i det hele tatt (`stiAndel`).
+- `finnStistarter` i `public/gangvei.js` går fra vannkanten og utover og finner der stiene møter kjørbar vei
+  (sammenhengende grå strek; traktorvei er stiplet). Inntil åtte slike steder sendes til Esri i tillegg til de
+  17 målene. Uten dem ble Myrdalvegen, der den sørlige stien starter, aldri funnet. 25 ruter per trykk gir om
+  lag 800 trykk i måneden gratis (før 1 150).
+- To ruter fra samme side vises begge når de når vannet hvert sitt sted (200 m). Høyst fem valg, før tre.
+- Begynner stien før veien slutter, slutter kjøringen der (`kuttTilbakeLangsVeien`).
+- Ikke med: høydeforskjeller, og om veien er åpen for bil eller har parkering.
+
 ### E. Samme rutevalg i 3D – GJORT (v1.0.216)
 Eieren 2026-12-18: tre ruter til Røyningsvatnet i kartet, men 3D viste alltid den første. Nå har
 ruteboksen «Fly veien i 3D», og «Se i 3D» i infoboksen tar med ruta når den vises til det vannet:
