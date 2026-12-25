@@ -11,7 +11,7 @@
 - «Ta bort de turene som ligger på kartet, turer må velges før de viser.»
 - «Dersom noen legger inn en tur som er gyldig, kan den komme som valgbar tur for alle.»
 - Karmøymarsjen: eieren valgte «Vent med Karmøymarsjen», og 2026-12-26 «Legg inn i turvalget, husk at de skal festes til
-  de stiplede stiene i kartet». Lagt inn i v1.0.747.
+  de stiplede stiene i kartet». Lagt inn i v1.0.752.
 
 ## Hva som var rotete (sett i Chromium 2026-12-21)
 
@@ -51,7 +51,7 @@ plass og Allmannamyr gjør ikke det (da må du trykke i kartet).
 Turer eieren har foreslått, som kan lages slik (ikke i appen ennå):
 - Karmøymarsjen: Kopervik (Eidsbakkane) – Eide – Olavsvang – Storesåtdalen – Melstokkevatnet –
   Bolleshaugane – Søre Sålefjell – Øvre Buadalsvatnet – Stiklemyrene – Kristians plass – Burmavegen –
-  Holmavatnet – Mjåvatnet – Røyningsbu – Allmannamyr – Skudeneshavn. Lagt inn som turforslag i v1.0.747 (stedene fra UT.no og Haugesunds Avis).
+  Holmavatnet – Mjåvatnet – Røyningsbu – Allmannamyr – Skudeneshavn. Lagt inn som turforslag i v1.0.752 (stedene fra UT.no og Haugesunds Avis).
 - Kyst og kulturhistorie: Syreneset fort (ca. 2,6 km t/r), kyststiene rundt Åkrasanden, Stavasanden og
   Sandve, Dueglåp (rundtur fra Langåker om Taravika).
 - Skog, vann og familie: rundt Fotvatnet (finnes fra Kartverket), Speiderplassen på Åkra og Åkramarka
@@ -125,7 +125,7 @@ stier, uten å kopiere sporene fra DNT/UT.no eller Komoot.
   eller målet finnes ikke som navn i SSR), Visnes (0,4 km), Rambaskårsfjellet og Fotvatnet (finnes
   fra Kartverket).
 
-- Festet til stiene (eieren 2026-12-26: «Se på alle turene som er lagt innom de er festet til stiene», v1.0.747):
+- Festet til stiene (eieren 2026-12-26: «Se på alle turene som er lagt innom de er festet til stiene», v1.0.752):
   alle turforslagene følger de stiplede stiene i Kartverkets kart (`scripts/stirute.mjs`). Målt på zoom 16 ligger
   88–99 % av hver tur innen 6 m fra en tegnet sti eller vei (før 58–86 %). Resten er stykker uten sti i kartet, som siste del
   opp til en topp. Dueglåp er unntaket: kartet har ingen sti langs sjøen der, så den gamle linja står. Turene fra

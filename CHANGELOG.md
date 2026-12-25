@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.26** (v1.0.747):
+- **2026.12.26** (v1.0.752):
   **Karmøymarsjen ligger i turlista.** Turmarsjen til Skudenes Fjellag fra Karmøyhallen i Kopervik over Søre
   Sålefjell, Burmavegen og Røyningsbu til Skudeneshavn, ca. 21 km. Ruta er satt sammen av beskrivelsene hos UT.no og i
   Haugesunds Avis. Vi har ikke funnet et offisielt løypekart, så følg merkingen (rød K) der den avviker fra linja.
@@ -17,6 +17,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   På mobil vises hele turen over infoboksen, også når den ligger helt sør i kommunen. Før ble sørenden
   av Karmøymarsjen liggende bak boksen.
+
 - **2026.12.26** (v1.0.745):
   **Stiene i kartet vises på flyfotoet.** De stiplede stiene og traktorveiene fra Kartverkets kart ligger nå som et
   eget lag over flyfotoet, i gult, i alle kommunene og også i 3D. Før forsvant de når du byttet til flyfoto. Laget
