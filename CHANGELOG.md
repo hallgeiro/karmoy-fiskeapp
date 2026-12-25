@@ -13,7 +13,8 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   fra når en del av veien går uten sti. Det gjelder alle vann og sjøfiskeplasser i alle kommunene, i kartet og
   i 3D. Gangtiden er ofte lengre enn før, fordi stien er lengre enn den rette linja. Ikke prøvd på telefon.
 
-  **For utvikling:** testen av Fisketider tåler at det beste vinduet noen dager er skumringen eller månen.
+  **For utvikling:** testen av Fisketider tåler at det beste vinduet noen dager er skumringen eller månen, og
+  testen av kyststien i 3D venter til kameraet er fremme på en treg testmaskin.
 
 - **2026.12.24** (v1.0.742):
   **Sjøfiskeplassene vises langs turene i 3D.** Når du flyr en tur langs sjøen, for eksempel kyststien
