@@ -14,7 +14,7 @@ import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VAL
 import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { filtrerVannliste, vannlisteHtml, åpneGrupper } from "/vannliste.js";
-import { RUTE_FARGE, RUTE_KANT, hentPosisjon, lesStartsted, områdeMedRute, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
+import { RUTE_FARGE, RUTE_KANT, heleLinja, hentPosisjon, lesStartsted, områdeMedRute, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { lagVeivalg } from "/veivalg.js";
 import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
@@ -143,7 +143,7 @@ function tegnRute() {
 		deler.push(L.polyline(linje, { color: RUTE_KANT, weight: 9, opacity: 0.9, interactive: false }));
 		deler.push(L.polyline(linje, { color: RUTE_FARGE, weight: 5, interactive: false }));
 	}
-	// Rette stykker i terrenget (til veien og fra veien til vannet): stiplet
+	// Stykkene til fots (til veien, og langs stien til vannet): stiplet
 	for (const stykke of [rute.første, rute.siste]) {
 		if (!stykke) continue;
 		const strek = stykkeLinje(stykke).map(tilLatLng);
@@ -156,7 +156,7 @@ function tegnRute() {
 	lukkVann();
 	settKartgrense([[fra.lng, fra.lat], ...rute.vei, [v.lng, v.lat]]);
 	// Plass til tittelen øverst og meldingen og menyen nederst
-	map.fitBounds(L.latLngBounds([[fra.lat, fra.lng], ...linje, [v.lat, v.lng]]), { paddingTopLeft: [40, 90], paddingBottomRight: [40, 260] });
+	map.fitBounds(L.latLngBounds([...heleLinja(rute).map(tilLatLng), [fra.lat, fra.lng], [v.lat, v.lng]]), { paddingTopLeft: [40, 90], paddingBottomRight: [40, 260] });
 	visRuteBoks();
 }
 

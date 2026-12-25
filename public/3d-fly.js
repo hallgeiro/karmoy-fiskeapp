@@ -6,10 +6,9 @@ import { oppdaterSol } from "/3d-himmel.js";
 import { visNavnIgjen, visNavnVedKamera } from "/3d-navn.js";
 import { esc, KARMØY_OMRÅDE } from "/felles.js";
 import { fartFor, fliserLangs, lagFlisKø, sonerFor, sonerNær } from "/flislast.js";
-import { ESRI_RUTE_NØKKEL } from "/nokler.js";
-import { avstandM, banePunkt, friVinkel, heleLinja, hentRutevalg, hovedKurs, jevnePunkter, kursVed, lesStartsted, mykKurs, områdeMedRute, retning, ruteOverskrift, ruteSomGeojson, ruteTekst } from "/rute.js";
+import { avstandM, banePunkt, friVinkel, heleLinja, hovedKurs, jevnePunkter, kursVed, lesStartsted, mykKurs, områdeMedRute, retning, ruteOverskrift, ruteSomGeojson, ruteTekst } from "/rute.js";
 import { lagTerrengFlis } from "/terreng.js";
-import { lagVeivalg } from "/veivalg.js";
+import { hentVeier, lagVeivalg } from "/veivalg.js";
 
 /**
  * Lengste tidssteg (ms) «Spill av dagen» tar i ett bilde. Når et bilde tar lang tid (nye kartbilder
@@ -110,7 +109,7 @@ export const vei = lagVeivalg({
 	tegn: () => visRutevalg(),
 	// Til en tur går veien til der turen starter, som til en sjøplass: ett mål, selve punktet
 	hent: async (fra, mål) => {
-		const valg = await hentRutevalg(fra, mål, ESRI_RUTE_NØKKEL, { sjø: mål.sjø });
+		const valg = await hentVeier(fra, mål);
 		return mål.turStart ? valg.map((r) => ({ ...r, tilTur: true })) : valg;
 	},
 	// Veien tas bort; turen som vises (om noen) blir stående

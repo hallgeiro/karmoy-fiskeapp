@@ -3,10 +3,10 @@
 // Kartverkets kart (gangvei.js). Stier og Kartverkets merkede turstier foretrekkes, vann og sjø går
 // den utenom. Det er et forslag ut fra kartet, ikke en merket rute. Brukes av kartet (app.js) og 3D.
 
-import { KOST_GÅTUR, gangveiMellom } from "./gangvei.js";
+import { gangveiMellom, stistarterVed } from "./gangvei.js";
 import { gangtidTekst } from "./rute.js";
 import { erNummerNavn } from "./stedsnavn.js";
-import { stikartFlis } from "./turer.js";
+import { lastTurer, stikartFlis } from "./turer.js";
 
 /** Skilletegn mellom punktene i adressen til 3D (?gatur=…). */
 const SKILLE = "~";
@@ -63,6 +63,28 @@ export function kuttAvstikker(inn, ut) {
 		{ ...inn, linje: [...bak.slice(a.i + 1).reverse(), møte], km: Math.max(0, inn.km - felles / 1000) },
 		{ ...ut, linje: [møte, ...ut.linje.slice(b.i + 1)], km: Math.max(0, ut.km - felles / 1000) },
 	];
+}
+
+// ---------- Gåstykket til et vann ----------
+
+/**
+ * Gangveien fra der bilveien slutter til et vann eller en plass, langs de samme stiene som «Lag egen
+ * tur»: Kartverkets kart, merkede turstier og kommunens turkart. `fra` og `til` er [lng, lat]. Uten
+ * `tilPunkt` slutter den ved vannkanten der stien når vannet, uansett hvor i vannet `til` ligger (eieren
+ * 2026-12-25). Gir { linje, km, stiAndel } eller null, som gangveiMellom.
+ */
+export async function gangveiLangsStier(fra, til, { tilPunkt = false } = {}) {
+	return gangveiMellom(fra, til, { tilVann: !tilPunkt, ...(await stikilder()) });
+}
+
+/** Stedene [lng, lat] der stiene til vannet `vann` ([lng, lat]) møter kjørbar vei (stistarterVed). */
+export async function stistarterTil(vann) {
+	return stistarterVed(vann, await stikilder());
+}
+
+/** Kartverkets merkede turstier og kommunens stikart, som gangveien foretrekker. */
+async function stikilder() {
+	return { stier: (await lastTurer())?.deler.map((d) => d.linje) ?? [], stiFliser: stikartFlis };
 }
 
 // ---------- Gåturen ----------
@@ -176,7 +198,7 @@ export function lagGåtur({ tegn, stier = async () => null, beregn = gangveiMell
 		const fra = fraPunkt.vann && forrige ? forrige.linje.at(-1) : [fraPunkt.lng, fraPunkt.lat];
 		try {
 			// Kartverkets merkede turstier og kommunens turkart foretrekkes
-			const valg = { kostnader: KOST_GÅTUR, stier: (await stier()) ?? [], stiFliser: stikartFlis };
+			const valg = { stier: (await stier()) ?? [], stiFliser: stikartFlis };
 			const vei = await beregn(fra, [til.lng, til.lat], { ...valg, tilVann: !!til.vann });
 			// Små vann synes ikke alltid som vann i kartet; gå da til selve punktet
 			return vei ?? (til.vann ? await beregn(fra, [til.lng, til.lat], { ...valg, tilVann: false }) : null);

@@ -3,6 +3,7 @@
 // kartet». Hvordan ruta tegnes og hvordan meldinger vises, gir kartet og 3D selv
 // (plans/rydding.md, steg 2; før sto denne flyten to steder).
 
+import { gangveiLangsStier, stistarterTil } from "./gatur.js";
 import { ESRI_RUTE_NØKKEL } from "./nokler.js";
 import { hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStartsted } from "./rute.js";
 
@@ -10,6 +11,9 @@ import { hentPosisjon, hentRutevalg, innenforOmrådet, lagreStartsted, lesStarts
 export const HENTER_VEI_MS = 20000;
 /** Hvor lenge feilmeldinger og «trykk i kartet» står. */
 const MELDING_MS = 8000;
+
+/** Rutevalgene fra `fra` til `mål` ({ lng, lat, sjø? }): bilvei fra Esri, så stier fram til målet. */
+export const hentVeier = (fra, mål) => hentRutevalg(fra, mål, ESRI_RUTE_NØKKEL, { sjø: mål.sjø, gangvei: gangveiLangsStier, stistarter: stistarterTil });
 
 /**
  * Lager vei-tilstanden for én visning.
@@ -24,7 +28,7 @@ export function lagVeivalg({
 	tegn,
 	skjul,
 	førStartvalg = () => {},
-	hent = (fra, vann) => hentRutevalg(fra, vann, ESRI_RUTE_NØKKEL, { sjø: vann.sjø }),
+	hent = hentVeier,
 	posisjon = hentPosisjon,
 	lesSted = lesStartsted,
 	lagreSted = lagreStartsted,

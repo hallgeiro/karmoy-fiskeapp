@@ -1,11 +1,11 @@
 // Veien til vannet: kjørerute fra Esri routing, felles for det vanlige kartet og 3D.
-import { gangveiTil } from "./gangvei.js";
 import { START_OMRÅDE } from "./kommuner.js";
 import { erVannVed } from "./vannkart.js";
 //
 // Esri sine ruter følger veinettet og slutter ved nærmeste vei, ofte 1–3 km fra vannet (Esri har
-// ikke stiene i terrenget). Det siste stykket vises derfor som en stiplet rett linje med lengde,
-// ikke som en sti vi ikke kjenner (eieren 2026-12-16). Startstedet er posisjonen din eller et sted
+// ikke stiene i terrenget). Det siste stykket følger derfor stiene i kartet fram til vannkanten
+// (gangveiLangsStier i gatur.js; eieren 2026-12-25: «ruten skal følge stier til vannet»), og er en rett
+// linje bare når kartet mangler eller vannet ikke kan nås. Startstedet er posisjonen din eller et sted
 // du velger i kartet; uten startsted på Haugalandet (START_OMRÅDE) lages ingen rute. Esri tillater ikke
 // lagring av rutene, så de holdes bare i minnet mens de vises.
 
@@ -34,16 +34,26 @@ const GANGTID_STEG_MIN = 5;
 /**
  * Flere rutevalg (eieren 2026-12-18: ruta kom fra feil side av Nedre Buadalsvatnet). Esri flytter et
  * mål til nærmeste vei; mål midt i vannet gir derfor bare veien nærmest midten. Vi ber i tillegg om
- * ruter til punkter i åtte retninger, så langt ut fra midten, og lar gåstykket gå derfra til vannet.
+ * ruter til punkter i åtte retninger, så langt ut fra midten, og lar gåstykket gå derfra til vannet. I tillegg
+ * kommer stedene der stiene til vannet møter veien (stistarterTil i gatur.js, høyst åtte).
  */
 const RETNINGER = ["nord", "nordøst", "øst", "sørøst", "sør", "sørvest", "vest", "nordvest"];
 const MÅL_AVSTANDER_M = [600, 1500];
 /** Ruter som ender ved veien innenfor så mange meter fra hverandre, regnes som samme rute. */
 const SAMME_VEI_M = 150;
-/** Så mange av de raskeste rutene får sjekket gåstykket mot vann før de tre beste velges. */
-const MAKS_KANDIDATER = 5;
+/** Så mange av de raskeste rutene (regnet i luftlinje) får regnet ut gåstykket før de beste velges. */
+const MAKS_KANDIDATER = 10;
 /** Så mange rutevalg vises høyst. */
-export const MAKS_RUTEVALG = 3;
+export const MAKS_RUTEVALG = 5;
+/** To ruter fra samme side er samme rute når gåstykkene når vannet innenfor så mange meter fra hverandre. */
+const SAMME_ANKOMST_M = 200;
+/** To linjer nærmere hverandre enn dette (meter) er samme vei eller sti. */
+const SAMME_LINJE_M = 20;
+const LINJE_STEG_M = 10;
+/** Går mer enn så stor del av gåstykket på sti eller vei i kartet, sier teksten bare «langs stier i kartet». */
+const HELT_PÅ_STI = 0.9;
+/** Mindre enn dette, og teksten sier at det ikke er sti i kartet. */
+const NESTEN_UTEN_STI = 0.1;
 
 // ---------- Ren logikk (testes i test/rute.spec.mjs) ----------
 
@@ -147,21 +157,28 @@ export function ruteOverskrift(rute) {
 	return rute.side ? `Fra ${rute.side}: ca. ${tid} i alt` : `Ca. ${tid} i alt`;
 }
 
+/** Hva gåstykket følger, i parentes: stier i kartet, delvis stier, eller ingen sti. */
+function stiTekst({ km, stiAndel = 0 }) {
+	if (stiAndel >= HELT_PÅ_STI) return "(langs stier i kartet)";
+	if (stiAndel < NESTEN_UTEN_STI) return "(ingen sti i kartet, utenom vann)";
+	return `(langs stier i kartet, men ca. ${tall(Math.max(0.1, km * (1 - stiAndel)), 1)} km uten sti)`;
+}
+
 /** Kort tekst om ruta, f.eks. «Kjøring ca. 7 min (4,6 km), så ca. 3,0 km i terrenget uten vei.» */
 export function ruteTekst(rute) {
 	const RETT = rute.siste?.linje
-		? "(utenom vann etter Kartverkets kart, ikke merket sti)"
+		? stiTekst(rute.siste)
 		: rute.siste?.overVann
 			? "(rett linje over vann – gå rundt)"
 			: "(rett linje, ikke sti)";
 	const MÅL = rute.tilTur ? "der turen starter" : rute.tilPlass ? "fiskeplassen" : "vannkanten";
 	if (!rute.vei.length) {
-		return rute.siste ? `Ingen vei å kjøre herfra: ca. ${tall(rute.siste.km, 1)} km i terrenget til ${MÅL} ${RETT}, ${gangtidTekst(rute.siste.km)}.` : "Du er framme.";
+		return rute.siste ? `Ingen vei å kjøre herfra: ca. ${tall(rute.siste.km, 1)} km ${rute.siste.linje ? "til fots" : "i terrenget"} til ${MÅL} ${RETT}, ${gangtidTekst(rute.siste.km)}.` : "Du er framme.";
 	}
 	const deler = [];
 	if (rute.første) deler.push(`ca. ${tall(rute.første.km, 1)} km til veien (${gangtidTekst(rute.første.km)})`);
 	deler.push(`kjøring ca. ${Math.max(1, Math.round(rute.minutter))} min (${tall(rute.km, 1)} km)`);
-	if (rute.siste) deler.push(`så ca. ${tall(rute.siste.km, 1)} km i terrenget til ${MÅL} ${RETT}, ${gangtidTekst(rute.siste.km)}`);
+	if (rute.siste) deler.push(`så ca. ${tall(rute.siste.km, 1)} km ${rute.siste.linje ? "til fots" : "i terrenget"} til ${MÅL} ${RETT}, ${gangtidTekst(rute.siste.km)}`);
 	const tekst = deler.join(", ");
 	return `${tekst[0].toUpperCase()}${tekst.slice(1)}.`;
 }
@@ -191,17 +208,64 @@ function veiSlutt(rute) {
 	return rute.vei.length ? rute.vei[rute.vei.length - 1] : rute.siste?.fra ?? null;
 }
 
+/** Om to ruter når vannet samme sted. Uten gangvei på begge vet vi det ikke, og regner dem som like. */
+function sammeAnkomst(a, b) {
+	if (!a.siste?.linje || !b.siste?.linje) return true;
+	const [p, q] = [a.siste.til, b.siste.til];
+	return avstandM({ lng: p[0], lat: p[1] }, { lng: q[0], lat: q[1] }) < SAMME_ANKOMST_M;
+}
+
+/** Det nærmeste av `punkter` til `p` (alle [lng, lat]): nummeret `i` og avstanden `m` i meter. */
+function nærmestIndeks([lng, lat], punkter) {
+	let best = { i: -1, m: Infinity };
+	punkter.forEach(([x, y], i) => {
+		const m = avstandM({ lng, lat }, { lng: x, lat: y });
+		if (m < best.m) best = { i, m };
+	});
+	return best;
+}
+
 /**
- * Velger rutevalgene som vises: raskeste først (kjøring pluss gange), og bare én rute per side av
- * vannet og per sted der veien slutter (innen SAMME_VEI_M), høyst `maks`. Slik blir forslagene ulike
- * («fra vest», «fra nord») i stedet for tre varianter fra samme kant.
+ * Tar bort det som både kjøres og gås. Begynner stien et stykke før der Esri slutter, går gåstykket
+ * tilbake langs bilveien; da slutter kjøringen der gåstykket forlater den. Lengde og tid for kjøringen
+ * kortes like mye som linja.
+ */
+export function kuttTilbakeLangsVeien(rute) {
+	if (!rute.vei.length || !rute.siste?.linje) return rute;
+	const vei = jevnePunkter(rute.vei, LINJE_STEG_M);
+	const gå = jevnePunkter(rute.siste.linje, LINJE_STEG_M);
+	let skille = null;
+	for (let j = 0; j < gå.length; j++) {
+		const { i, m } = nærmestIndeks(gå[j], vei);
+		if (m > SAMME_LINJE_M) break;
+		skille = { i, j };
+	}
+	// Minst ett punkt av bilveien skal stå igjen, og noen få meter er ikke verdt å kutte
+	if (!skille || skille.i < 1 || (vei.length - 1 - skille.i) * LINJE_STEG_M < SISTE_STYKKE_MIN_M) return rute;
+	const andel = skille.i / (vei.length - 1);
+	const linje = [vei[skille.i], ...gå.slice(skille.j + 1)];
+	const km = Math.max(0, rute.siste.km - (skille.j * LINJE_STEG_M) / 1000);
+	return {
+		...rute,
+		vei: vei.slice(0, skille.i + 1),
+		km: rute.km * andel,
+		minutter: rute.minutter * andel,
+		siste: km * 1000 >= SISTE_STYKKE_MIN_M ? { ...rute.siste, fra: linje[0], linje, km } : null,
+	};
+}
+
+/**
+ * Velger rutevalgene som vises: raskeste først (kjøring pluss gange), høyst `maks`. To ruter regnes som
+ * samme når veien slutter samme sted (innen SAMME_VEI_M), eller når de kommer fra samme side og når vannet
+ * samme sted (innen SAMME_ANKOMST_M). Slik blir forslagene ulike, men to stier fra samme side til hver sin
+ * del av vannet vises begge (eieren 2026-12-25).
  */
 export function velgRutevalg(ruter, maks = MAKS_RUTEVALG) {
 	const valgt = [];
 	for (const rute of [...ruter].sort((a, b) => samletMinutter(a) - samletMinutter(b))) {
 		const slutt = veiSlutt(rute);
 		const sammeSom = (r) => {
-			if (r.side && r.side === rute.side) return true;
+			if (r.side && r.side === rute.side && sammeAnkomst(r, rute)) return true;
 			const s = veiSlutt(r);
 			return s && slutt && avstandM({ lng: s[0], lat: s[1] }, { lng: slutt[0], lat: slutt[1] }) < SAMME_VEI_M;
 		};
@@ -238,7 +302,7 @@ export function rutemål(vann) {
 	return mål;
 }
 
-/** Punktene i et stykke i terrenget: gangveien rundt vann når den finnes, ellers rett linje. */
+/** Punktene i et stykke i terrenget: gangveien langs stiene når den finnes, ellers rett linje. */
 export function stykkeLinje(stykke) {
 	return stykke.linje ?? [stykke.fra, stykke.til];
 }
@@ -419,11 +483,12 @@ export function friVinkel({ midt, kurs, avstand, vinkler, klaring, høyde }) {
  * gange). Med `sjø` er `vann` en sjøfiskeplass: én rute til selve plassen. Ellers går alle målene
  * i rutemål() i ett kall til Esri (`RouteName` per rute); Esri teller hver
  * rute (20 000 gratis i måneden). Hver rute får `side`: retningen fra vannet til der veien slutter.
- * `hent` (Esri-kallet) og `erVann` kan byttes ut i testene.
+ * `gangvei(fra, til, { tilPunkt })` gir gåstykket langs stiene, og `stistarter(vann)` stedene der de møter
+ * veien (gatur.js). `hent` (Esri-kallet) og `erVann` kan byttes ut i testene.
  */
-export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann = (p) => erVannVed(p, STRAND_ZOOM), gangvei = gangveiTil, sjø = false } = {}) {
-	// En sjøfiskeplass ligger på land ved sjøen: ett mål (selve plassen), og gåstykket går rett dit
-	const mål = sjø ? [[vann.lng, vann.lat]] : rutemål(vann);
+export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann = (p) => erVannVed(p, STRAND_ZOOM), gangvei, stistarter = async () => [], sjø = false }) {
+	// En sjøfiskeplass ligger på land ved sjøen: ett mål (selve plassen), og gåstykket går helt dit
+	const mål = sjø ? [[vann.lng, vann.lat]] : [...rutemål(vann), ...(await stistarter([vann.lng, vann.lat]))];
 	const stopp = mål.flatMap((mål, i) => [
 		{ geometry: { x: fra.lng, y: fra.lat }, attributes: { Name: "start", RouteName: String(i) } },
 		{ geometry: { x: mål[0], y: mål[1] }, attributes: { Name: "mål", RouteName: String(i) } },
@@ -436,38 +501,37 @@ export async function hentRutevalg(fra, vann, nøkkel, { hent = hentEsri, erVann
 		return { ...r, side: slutt ? sideFor(retning(midt, slutt)) : undefined };
 	};
 	// Én rute til plassen; siden («fra nord») sier lite når det ikke er noe å velge mellom. Gåstykket
-	// går rundt viker og vann som ligger mellom veien og plassen (eieren 2026-12-18, Stoknes).
+	// følger stiene og går rundt viker og vann (eieren 2026-12-18, Stoknes).
 	if (sjø) {
-		const tilPlass = await Promise.all(ruter.map((r) => gåUtenomVann({ ...r, tilPlass: true }, midt, erVann, gangvei, { tilPunkt: true })));
+		const tilPlass = await Promise.all(ruter.map((r) => gåLangsSti({ ...r, tilPlass: true }, midt, erVann, gangvei, { tilPunkt: true })));
 		return velgRutevalg(tilPlass);
 	}
-	const kandidater = velgRutevalg(await Promise.all(ruter.map(async (r) => medSide(await sluttVedStrandkanten(r, erVann)))), MAKS_KANDIDATER);
-	const utenomVann = [];
-	for (const r of kandidater) utenomVann.push(await gåUtenomVann(r, midt, erVann, gangvei));
-	return velgRutevalg(utenomVann);
+	// Uten `side` slås bare ruter som slutter samme sted sammen her: stiene må regnes ut før vi vet om de er ulike
+	const kandidater = velgRutevalg(await Promise.all(ruter.map((r) => sluttVedStrandkanten(r, erVann))), MAKS_KANDIDATER);
+	const langsSti = [];
+	for (const r of kandidater) {
+		// Kandidatene kommer etter luftlinje, som er det korteste det kan bli: resten kan ikke slå de valgte
+		const valgt = velgRutevalg(langsSti);
+		if (valgt.length === MAKS_RUTEVALG && samletMinutter(r) >= samletMinutter(valgt.at(-1))) break;
+		langsSti.push(medSide(await gåLangsSti(r, midt, erVann, gangvei)));
+	}
+	return velgRutevalg(langsSti);
 }
 
 /**
- * Går det rette gåstykket over et annet vann, byttes det med en gangvei rundt (gangvei.js, etter
- * Kartverkets kart). Finnes ingen, beholdes den rette linja med `overVann`, så teksten sier fra.
- * Med `tilPunkt` er målet selve punktet (en sjøfiskeplass på land), ikke vannet det ligger i.
+ * Bytter det rette gåstykket med gangveien langs stiene, utenom vann. Finnes ingen, beholdes den rette
+ * linja, med `overVann` når den krysser et annet vann, så teksten sier fra. Med `tilPunkt` er målet selve
+ * punktet (en sjøfiskeplass på land), ikke vannet det ligger i.
  */
-async function gåUtenomVann(rute, midt, erVann, gangvei, { tilPunkt = false } = {}) {
+async function gåLangsSti(rute, midt, erVann, gangvei, { tilPunkt = false } = {}) {
 	const stykke = rute.siste;
 	if (!stykke) return rute;
+	const vei = await gangvei(stykke.fra, midt, { tilPunkt });
+	if (vei) return kuttTilbakeLangsVeien({ ...rute, siste: { ...vei, fra: stykke.fra, til: vei.linje.at(-1) } });
 	// Det siste punktet ligger ved målvannet; resten av linja skal være land
 	const punkter = jevnePunkter([stykke.fra, stykke.til], STRAND_STEG_M).slice(0, -2);
-	let over = false;
-	for (const p of punkter) {
-		if ((await erVann(p)) === true) {
-			over = true;
-			break;
-		}
-	}
-	if (!over) return rute;
-	const vei = await gangvei(stykke.fra, midt, { tilPunkt });
-	if (!vei) return { ...rute, siste: { ...stykke, overVann: true } };
-	return { ...rute, siste: { fra: stykke.fra, til: vei.linje[vei.linje.length - 1], km: vei.km, linje: vei.linje } };
+	for (const p of punkter) if ((await erVann(p)) === true) return { ...rute, siste: { ...stykke, overVann: true } };
+	return rute;
 }
 
 /** Esri-kallet: `stopp` er stoppene som tekst (JSON eller «x,y;x,y»), svaret som objekt. */

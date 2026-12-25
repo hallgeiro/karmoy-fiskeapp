@@ -495,7 +495,8 @@ test("Fisketider viser svaret først, og tabellen og været bak «Vis detaljer»
 	await expect(page.locator(".ft-svg")).toBeVisible();
 	// Med varsel står vinden og skydekket fra varselet i tabellen (uten varsel står det «–»)
 	await expect(page.locator(".ft-tabell tbody tr").first()).toContainText("Vind 6 m/s fra SV");
-	await expect(page.locator(".ft-v-beste")).toContainText(/★ \d\d:\d\d–\d\d:\d\d grålysning/);
+	// Hvilket vindu som er best, skifter med månen fra dag til dag
+	await expect(page.locator(".ft-v-beste")).toContainText(/★ \d\d:\d\d–\d\d:\d\d (grålysning|skumring|månen)/);
 	// En annen dag i tabellen bytter døgnfiguren, og detaljene står åpne etterpå
 	await page.locator(".ft-tabell .ft-dag").nth(1).click();
 	await expect(page.locator(".ft-tabell tbody tr").nth(1)).toHaveClass(/valgt/);

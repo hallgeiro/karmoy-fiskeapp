@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, områdeMedRute, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, hovedKurs, mykKurs, banePunkt, kursVed, friVinkel, stederNær } from "../public/rute.js";
+import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, områdeMedRute, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, kuttTilbakeLangsVeien, hovedKurs, mykKurs, banePunkt, kursVed, friVinkel, stederNær } from "../public/rute.js";
 
 // Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
 const SVAR = {
@@ -138,6 +138,9 @@ describe("rute", () => {
 		/** Esri-rute (f=json) som ender i `slutt`. */
 		const esriRute = (slutt, min) => ({ attributes: { Total_Kilometers: 5, Total_TravelTime: min }, geometry: { paths: [[[KOPERVIK.lng, KOPERVIK.lat], slutt]] } });
 
+		/** Som når kartet mangler: rett linje. */
+		const ingenVei = async () => null;
+
 		it("sender midten og punkter i åtte retninger, 600 m og 1,5 km ut", () => {
 			const mål = rutemål(BUADAL);
 			expect(mål).toHaveLength(17);
@@ -189,7 +192,7 @@ describe("rute", () => {
 				kall.push(JSON.parse(stopp));
 				return { routes: { features: [esriRute([5.2622, 59.2682], 7.4), esriRute([5.2622, 59.2682], 7.4), esriRute([5.2337, 59.2423], 19)] } };
 			};
-			const valg = await hentRutevalg(KOPERVIK, BUADAL, "nøkkel", { hent, erVann: rundtVann });
+			const valg = await hentRutevalg(KOPERVIK, BUADAL, "nøkkel", { hent, erVann: rundtVann, gangvei: ingenVei });
 			expect(kall).toHaveLength(1);
 			expect(kall[0].features).toHaveLength(34);
 			expect(new Set(kall[0].features.map((f) => f.attributes.RouteName)).size).toBe(17);
@@ -199,7 +202,7 @@ describe("rute", () => {
 			expect(avstandM({ lng: kant[0], lat: kant[1] }, BUADAL)).toBeGreaterThan(290);
 		});
 
-		it("bytter et gåstykke over et annet vann med gangveien rundt, og sier fra når den ikke finnes", async () => {
+		it("følger gangveien langs stiene, også uten vann i veien, og sier fra når den ikke finnes", async () => {
 			// Et annet vann som et belte 500–700 m nord for BUADAL; målvannet har radius 300 m
 			const beltet = ([lng, lat]) => {
 				const nord = avstandM({ lng: BUADAL.lng, lat }, BUADAL) * Math.sign(lat - BUADAL.lat);
@@ -207,20 +210,54 @@ describe("rute", () => {
 			};
 			const erVann = async (p) => (await rundtVann(p)) || beltet(p);
 			const hent = async () => ({ routes: { features: [esriRute([BUADAL.lng, 59.2512], 7)] } }); // ca. 1 km nord
-			const rundt = { linje: [[BUADAL.lng, 59.2512], [BUADAL.lng + 0.01, 59.247], [BUADAL.lng, 59.2444]], km: 1.4 };
+			const rundt = { linje: [[BUADAL.lng, 59.2512], [BUADAL.lng + 0.01, 59.247], [BUADAL.lng, 59.2444]], km: 1.4, stiAndel: 1 };
 			const [medVei] = await hentRutevalg(KOPERVIK, BUADAL, "n", { hent, erVann, gangvei: async () => rundt });
 			expect(medVei.siste.linje).toEqual(rundt.linje);
 			expect(medVei.siste.km).toBe(1.4);
-			expect(ruteTekst(medVei)).toContain("utenom vann");
+			expect(ruteTekst(medVei)).toContain("til fots til vannkanten (langs stier i kartet)");
 			expect(heleLinja(medVei).slice(-3)).toEqual(rundt.linje);
 			const [utenVei] = await hentRutevalg(KOPERVIK, BUADAL, "n", { hent, erVann, gangvei: async () => null });
 			expect(utenVei.siste.overVann).toBe(true);
 			expect(ruteTekst(utenVei)).toContain("over vann – gå rundt");
-			// Uten vann i veien: rett linje som før, gangveien regnes ikke ut
-			let regnet = false;
-			const [rett] = await hentRutevalg(KOPERVIK, BUADAL, "n", { hent, erVann: rundtVann, gangvei: async () => ((regnet = true), rundt) });
-			expect(regnet).toBe(false);
+			// Uten annet vann i veien følger den også stien (eieren 2026-12-25, Vaulen fra Åkrehamn)
+			const [sti] = await hentRutevalg(KOPERVIK, BUADAL, "n", { hent, erVann: rundtVann, gangvei: async () => rundt });
+			expect(sti.siste.linje).toEqual(rundt.linje);
+			const [rett] = await hentRutevalg(KOPERVIK, BUADAL, "n", { hent, erVann: rundtVann, gangvei: ingenVei });
 			expect(ruteTekst(rett)).toContain("rett linje, ikke sti");
+			// Teksten er ærlig om hvor mye som er sti
+			const medAndel = (stiAndel) => ruteTekst({ ...sti, siste: { ...sti.siste, km: 2, stiAndel } });
+			expect(medAndel(0.75)).toContain("(langs stier i kartet, men ca. 0,5 km uten sti)");
+			expect(medAndel(0)).toContain("(ingen sti i kartet, utenom vann)");
+		});
+
+		it("viser to stier fra samme side når de når vannet hvert sitt sted, og sender stistartene til Esri", async () => {
+			const nord = [5.24, 59.242];
+			const sør = [5.24, 59.2395];
+			const kall = [];
+			const hent = async (stopp) => (kall.push(JSON.parse(stopp)), { routes: { features: [esriRute(nord, 8), esriRute(sør, 9)] } });
+			const tilVannet = (sørligst) => async (fra) => ({ linje: [fra, [5.262, fra === nord || !sørligst ? 59.243 : 59.2395]], km: 1.3, stiAndel: 1 });
+			const valg = (gangvei) => hentRutevalg(KOPERVIK, BUADAL, "n", { hent, erVann: rundtVann, gangvei, stistarter: async () => [sør] });
+			const to = await valg(async (fra) => tilVannet(true)(fra[1] === nord[1] ? nord : fra));
+			expect(to.map((r) => r.side)).toEqual(["vest", "vest"]);
+			expect(kall[0].features).toHaveLength(36);
+			expect(kall[0].features.at(-1).geometry).toEqual({ x: sør[0], y: sør[1] });
+			// Når de vannet samme sted, er de samme valg
+			expect(await valg(tilVannet(false))).toHaveLength(1);
+		});
+
+		it("slutter å kjøre der stien tar av fra veien i stedet for å gå tilbake", () => {
+			// Veien går 1 km rett øst; stien tar av nordover 400 m før veien slutter
+			const lng = (m) => 5.25 + m / (111320 * Math.cos((59.25 * Math.PI) / 180));
+			const lat = (m) => 59.25 + m / 111320;
+			const r = { vei: [[lng(0), lat(0)], [lng(1000), lat(0)]], km: 1, minutter: 2, første: null, siste: { fra: [lng(1000), lat(0)], til: [lng(600), lat(500)], km: 0.9, linje: [[lng(1000), lat(0)], [lng(600), lat(0)], [lng(600), lat(500)]], stiAndel: 1 } };
+			const kuttet = kuttTilbakeLangsVeien(r);
+			expect(kuttet.km).toBeCloseTo(0.6, 1);
+			expect(kuttet.minutter).toBeCloseTo(1.2, 1);
+			expect(kuttet.siste.km).toBeCloseTo(0.5, 1);
+			expect(kuttet.siste.fra).toEqual(kuttet.vei.at(-1));
+			// Tar stien av ved veiens ende, er ruta uendret
+			const rett = { ...r, siste: { ...r.siste, linje: [[lng(1000), lat(0)], [lng(1000), lat(500)]], km: 0.5 } };
+			expect(kuttTilbakeLangsVeien(rett)).toBe(rett);
 		});
 
 		it("går til selve sjøfiskeplassen med ett mål, og rundt viker som ligger mellom", async () => {
@@ -230,12 +267,11 @@ describe("rute", () => {
 				return { routes: { features: [esriRute([5.17, 59.21], 12)] } };
 			};
 			const plass = { lng: 5.1655, lat: 59.2091 };
-			// Ikke vann mellom veien og plassen: rett linje, gangveien regnes ikke ut
+			// Ikke vann mellom veien og plassen: finnes ingen gangvei, blir det rett linje
 			let gangvei = null;
 			const [r] = await hentRutevalg(KOPERVIK, plass, "n", { hent, erVann: async () => false, gangvei: async (...a) => ((gangvei = a), null), sjø: true });
 			expect(kall[0].features).toHaveLength(2);
 			expect(r.siste.til).toEqual([plass.lng, plass.lat]);
-			expect(gangvei).toBeNull();
 			expect(r.side).toBeUndefined();
 			expect(ruteTekst(r)).toContain("til fiskeplassen (rett linje");
 			// En vik i veien (eieren 2026-12-18, Stoknes): gangvei til selve plassen
@@ -244,11 +280,11 @@ describe("rute", () => {
 			expect(gangvei[1]).toEqual([plass.lng, plass.lat]);
 			expect(gangvei[2]).toEqual({ tilPunkt: true });
 			expect(vik.siste.linje).toEqual(rundt.linje);
-			expect(ruteTekst(vik)).toContain("til fiskeplassen (utenom vann");
+			expect(ruteTekst(vik)).toContain("til fots til fiskeplassen (ingen sti i kartet, utenom vann)");
 		});
 
 		it("melder fra når Esri ikke finner noen rute", async () => {
-			await expect(hentRutevalg(KOPERVIK, BUADAL, "nøkkel", { hent: async () => ({ routes: { features: [] } }), erVann: rundtVann })).rejects.toThrow("fant ingen rute");
+			await expect(hentRutevalg(KOPERVIK, BUADAL, "nøkkel", { hent: async () => ({ routes: { features: [] } }), erVann: rundtVann, gangvei: ingenVei })).rejects.toThrow("fant ingen rute");
 		});
 
 		it("overskriften sier hvilken side og samlet tid", () => {
