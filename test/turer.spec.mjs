@@ -171,3 +171,16 @@ describe("turforslag.json for hver kommune", () => {
 		});
 	}
 });
+
+describe("Karmøymarsjen", () => {
+	it("går fra Kopervik til Skudeneshavn over Søre Sålefjell og Røyningsbu, og lengden stemmer med linja", () => {
+		const { turer } = JSON.parse(readFileSync("public/data/karmoy/turforslag.json", "utf8"));
+		const tur = turer.find((t) => t.id === "karmoymarsjen");
+		expect(tur.punkter.map((p) => p.navn)).toEqual(["Karmøyhallen", "Søre Sålefjell", "Burmavegen", "Røyningsbu", "Skudehallen"]);
+		const meter = ([a, b], [c, d]) => Math.hypot((c - a) * 111_320 * Math.cos((b * Math.PI) / 180), (d - b) * 111_320);
+		const steg = tur.linje.slice(1).map((p, i) => meter(tur.linje[i], p));
+		expect(steg.reduce((sum, m) => sum + m, 0) / 1000).toBeCloseTo(tur.km, 0);
+		// Lengste steg er en rett del av Burmavegen (301 m); lengre betyr at linja ikke følger sti eller vei
+		expect(Math.max(...steg)).toBeLessThan(400);
+	});
+});

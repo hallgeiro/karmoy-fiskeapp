@@ -4,6 +4,20 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.26** (v1.0.747):
+  **Karmøymarsjen ligger i turlista.** Turmarsjen til Skudenes Fjellag fra Karmøyhallen i Kopervik over Søre
+  Sålefjell, Burmavegen og Røyningsbu til Skudeneshavn, ca. 21 km. Ruta er satt sammen av beskrivelsene hos UT.no og i
+  Haugesunds Avis. Vi har ikke funnet et offisielt løypekart, så følg merkingen (rød K) der den avviker fra linja.
+
+  **Turforslagene følger stiene i kartet.** Linjene ligger nå midt på de stiplede stiene i stedet for noen
+  meter ved siden av. «Haugesund på langs» går på stiene gjennom Byheiene der den før tok veien gjennom byen eller rett
+  over terrenget, så lengdene er endret (originalen 12 km, den lange 18 km). Nipastien følger nå stien
+  mellom Emberland og Tveita. Der kartet ikke har sti, for eksempel siste stykke opp til noen topper og langs sjøen ved Dueglåp, går
+  linja fortsatt over terrenget. Ikke prøvd på telefon.
+
+  På mobil vises hele turen over infoboksen, også når den ligger helt sør i kommunen. Før ble sørenden
+  av Karmøymarsjen liggende bak boksen.
+
 - **2026.12.26** (v1.0.744):
   **Veien til vannet følger stiene helt fram.** Det stiplede stykket fra der bilveien slutter, følger nå stiene
   i kartet til vannkanten. Før var det en rett linje når den ikke krysset et annet vann, som fra Åkrehamn til

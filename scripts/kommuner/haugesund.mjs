@@ -146,6 +146,15 @@ export const TURFORSLAG = [
 		kilde: "turtips",
 		beskrivelse: "Langs sjøkanten på gruslagt sti og vei fra Killingøy til fyrlykta på Kvalen. Kilden kaller målet Kvalen fyr; i Kartverkets stedsnavn heter det Kvalen lykt.",
 		oppgitt: { km: 2.3, tur_retur: false },
-		steder: [{ navn: "Killingøy", type: "Adressenavn" }, { navn: "Kvalen lykt" }],
+		steder: [
+			{ navn: "Killingøy", type: "Adressenavn" },
+			// Den stiplede stien langs sjøen forbi Krosshaugen og Lahammaren, ikke fylkesveien
+			{ via: [5.25596, 59.42798] },
+			{ via: [5.25603, 59.42884] },
+			{ via: [5.25483, 59.4297] },
+			{ via: [5.25257, 59.43137] },
+			{ via: [5.25098, 59.4321] },
+			{ navn: "Kvalen lykt" },
+		],
 	},
 ];
