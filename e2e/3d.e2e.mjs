@@ -324,7 +324,8 @@ test("3D viser et turforslag med traseen fra turlista, ikke en ny utregning", as
 	await expect(page.locator(".turpunkt3d", { hasText: "Åkrasanden" })).toBeVisible();
 	await expect(page.locator(".turpunkt3d", { hasText: "Stavasanden" })).toBeVisible();
 	// Sjøfiskeplassene langs turen har navn også når 3D ikke er åpnet for en sjøplass (eieren 2026-12-24)
-	await expect(page.locator(".nabo3d", { hasText: "Farlandshammaren" })).toBeVisible();
+	// Navnene vises først når kameraet er fremme (NABO_MIN_ZOOM), og innflygingen er treg uten skjermkort
+	await expect(page.locator(".nabo3d", { hasText: "Farlandshammaren" })).toBeVisible({ timeout: 30000 });
 	expect(await page.evaluate(async () => (await (await import("/3d-felles.js")).tilstand.kart.getSource("sjo").getData()).features.map((f) => f.properties.navn))).toContain("Farlandshammaren");
 	// «Fly turen» står framme, ikke under «Veien»
 	await page.click("#fly-turen");
