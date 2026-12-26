@@ -27,8 +27,8 @@ hva som ble gjort, testet og lært i hver økt.
 ## Fra en parallell tråd 2026-12-26 (Karmøymarsjen og turene på stiene, v1.0.752)
 
 Eieren: «Legg inn i turvalget, husk at de skal festes til de stiplede stiene i kartet» og «Se på alle turene som er
-lagt innom de er festet til stiene». Turforslagene regnes nå av `scripts/stirute.mjs`. Usikkert i Karmøymarsjen: øst eller
-vest for Melstokkevatnet (begge er merket; østsiden valgt), og at det ikke finnes et offisielt løypekart på nettet.
+lagt innom de er festet til stiene». Turforslagene regnes nå av `scripts/stirute.mjs`. Karmøymarsjen går vest for
+Melstokkevatnet (eieren 2026-12-26, rettet i v1.0.755; UT.no beskriver østsiden). Usikkert: det finnes ikke et offisielt løypekart på nettet.
 karmoynytt.no kan ikke åpnes fra skyøkta. Lærdom: se på linja i kartet, ikke bare på tallene; kyststiene
 valgte først veien og trengte `via`-punkter. Testet i Chromium, ikke bekreftet av eieren på telefon.
 ## Fra en parallell tråd 2026-12-26 (stier på flyfoto, v1.0.745)

@@ -225,20 +225,26 @@ export const TURFORSLAG = [
 		navn: "Karmøymarsjen",
 		kilde: "utnoSkudenes",
 		beskrivelse:
-			"Turmarsjen til Skudenes Fjellag på langs av Sør-Karmøy, merket med rød K. Fra Karmøyhallen gjennom lysløypa ved Liarlund, øst for Melstokkevatnet og over Søre Sålefjell. Til høyre på Burmavegen, så grusveien sørover mellom Holmavatna og sti forbi Mjåvatnet til Røyningsbu og vest for Ilsvatnet til idrettsanlegget i Skudeneshavn. Appen har ikke funnet et offisielt løypekart: følg merkingen der den avviker fra linja.",
+			"Turmarsjen til Skudenes Fjellag på langs av Sør-Karmøy, merket med rød K. Fra Karmøyhallen gjennom lysløypa ved Liarlund, vest for Melstokkevatnet og over Søre Sålefjell. Til høyre på Burmavegen, så grusveien sørover mellom Holmavatna og sti forbi Mjåvatnet til Røyningsbu og vest for Ilsvatnet til idrettsanlegget i Skudeneshavn. Appen har ikke funnet et offisielt løypekart: følg merkingen der den avviker fra linja.",
 		// Haugesunds Avis 2017: «20 kilometer lange Karmøymarsjen»
 		oppgitt: { km: 20, tur_retur: false },
 		// Rekkefølgen er satt sammen av UT.no (114604 nord, 115458 sør: «K-er», vest for Ilsvatnet) og Haugesunds Avis
-		// (2015: K-stien, østsiden av Melstokkevatnet). `via` ligger på de stiplede stiene og veiene i Kartverkets kart,
+		// (2015: K-stien, merket på begge sider av Melstokkevatnet). Marsjen går på vestsiden (eieren 2026-12-26);
+		// UT.no beskriver østsiden. `via` ligger på de stiplede stiene og veiene i Kartverkets kart,
 		// så linja følger dem (eieren 2026-12-26: «festes til de stiplede stiene i kartet»).
 		steder: [
 			{ navn: "Karmøyhallen", punkt: [5.28755, 59.28007] },
 			{ via: [5.28957, 59.27094] },
 			{ via: [5.28493, 59.26309] },
 			{ via: [5.29289, 59.26092] },
-			{ via: [5.29665, 59.25532] },
-			{ via: [5.29954, 59.25245] },
-			{ via: [5.3036, 59.25037] },
+			{ via: [5.2953, 59.25476] },
+			{ via: [5.29197, 59.25434] },
+			{ via: [5.28928, 59.25309] },
+			{ via: [5.28947, 59.2515] },
+			{ via: [5.28795, 59.24963] },
+			{ via: [5.28792, 59.24804] },
+			{ via: [5.28874, 59.24673] },
+			{ via: [5.29283, 59.24667] },
 			{ via: [5.29652, 59.24526] },
 			{ via: [5.29148, 59.24234] },
 			{ navn: "Søre Sålefjell" },
