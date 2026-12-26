@@ -24,6 +24,12 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-26 (hele turen fyller skjermen, v1.0.757)
+
+Eieren: «Når hele karmøy marsjen skal [v]ises så zoomes det veldig langt ut». Kartet: `visHeleTuren` i `turkart.js` lar
+Leaflet stoppe mellom hele zoomnivåer. 3D: `kameraForTur` i `rute.js` regner med vinkelen på kameraet, som `fitBounds`
+ikke gjør. Testet i Chromium, ikke bekreftet av eieren på telefon.
+
 ## Fra en parallell tråd 2026-12-26 (Karmøymarsjen og turene på stiene, v1.0.752)
 
 Eieren: «Legg inn i turvalget, husk at de skal festes til de stiplede stiene i kartet» og «Se på alle turene som er

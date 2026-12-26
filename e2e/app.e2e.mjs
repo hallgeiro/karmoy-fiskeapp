@@ -136,6 +136,20 @@ test("turer: ingen i kartet før du velger en i turlista, så bare den", async (
 	await expect(page.locator("#sheet-content a[href='/3d.html?tur=0']")).toBeVisible();
 });
 
+test("turer: en lang tur fyller plassen i kartet og synes i sin helhet", async ({ page }) => {
+	await page.goto("/#forslag-karmoymarsjen");
+	await expect(page.locator("#sheet-content h2")).toHaveText("Karmøymarsjen");
+	const smal = page.viewportSize().width < 720;
+	/** Turens andel av høyden den har plass til: over infoboksen på mobil, over menyen på bred skjerm. */
+	const andel = () => page.evaluate((mobil) => {
+		const tur = document.querySelector('.leaflet-overlay-pane path[stroke="#d9620b"]').getBoundingClientRect();
+		const bunn = mobil ? document.querySelector("#sheet").offsetTop : document.querySelector("#map").getBoundingClientRect().bottom;
+		return tur.top >= 0 && tur.bottom <= bunn ? tur.height / bunn : 0;
+	}, smal);
+	// Med hele zoomnivåer var andelen under 0,5 (eieren 2026-12-26: «zoomes det veldig langt ut»)
+	await expect.poll(andel, { timeout: 15000 }).toBeGreaterThan(0.65);
+});
+
 test("topper: tillegg, infoboks med høyde og «Jeg har vært her» i topptellingen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);

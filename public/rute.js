@@ -103,6 +103,82 @@ export function områdeMedRute(område, punkter) {
 	return [[v, s], [ø, n]];
 }
 
+// ---------- Hele turen i 3D ----------
+
+/** Bredden på verden i MapLibre ved zoom 0 (piksler) og jordas omkrets (meter). */
+const VERDEN_PX = 512;
+const OMKRETS_M = 40075017;
+/** Avstanden fra kameraet til midten av bildet, i skjermhøyder (MapLibres synsvinkel, 36,87°). */
+const KAMERA_AVSTAND = 1.5;
+/** Så høyt over bakken kan turen gå (andel av turens utstrekning, og høyst meter) og fortsatt synes. */
+const HØYDE_ANDEL = 0.2;
+const HØYDE_MAKS_M = 800;
+
+/**
+ * Kamera ({ center, zoom }) som viser hele turen så stor som mulig når kartet ses på skrå, med nord
+ * opp. MapLibres fitBounds regner som om kartet ble sett rett ovenfra, og en lang tur fra nord til sør
+ * fylte da bare halve plassen (eieren 2026-12-26).
+ * @param {number[][]} punkter turen som [lng, lat]
+ * @param {{ bredde: number, høyde: number, luft: { top: number, bottom: number, left: number, right: number }, pitch: number, maksZoom: number }} valg skjermen i piksler, vinkelen i grader
+ */
+export function kameraForTur(punkter, { bredde, høyde, luft, pitch, maksZoom }) {
+	const mercator = ([lng, lat]) => [(lng + 180) / 360, 0.5 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI)];
+	const p = punkter.map(mercator);
+	const midt = (i) => (Math.min(...p.map((q) => q[i])) + Math.max(...p.map((q) => q[i]))) / 2;
+	const spenn = (i) => Math.max(...p.map((q) => q[i])) - Math.min(...p.map((q) => q[i]));
+	const perMeter = 1 / (OMKRETS_M * Math.cos((punkter[0][1] * Math.PI) / 180));
+	const løft = Math.min(HØYDE_ANDEL * Math.hypot(spenn(0), spenn(1)), HØYDE_MAKS_M * perMeter);
+	const [sin, cos] = [Math.sin((pitch * Math.PI) / 180), Math.cos((pitch * Math.PI) / 180)];
+	const d = KAMERA_AVSTAND * høyde;
+	const mål = { v: luft.left - bredde / 2, h: bredde / 2 - luft.right, o: høyde / 2 - luft.top, n: luft.bottom - høyde / 2 };
+
+	/** Turens ytterkanter på skjermen fra midten (opp er pluss), eller null når noe er bak kameraet. */
+	const ytterkanter = (c, s) => {
+		const k = { v: Infinity, h: -Infinity, o: -Infinity, n: Infinity };
+		for (const [mx, my] of p) {
+			const x = (mx - c[0]) * s;
+			const y = (c[1] - my) * s;
+			for (const z of [0, løft * s]) {
+				const dybde = d + y * sin - z * cos;
+				if (dybde < d / 10) return null;
+				const opp = (d * (y * cos + z * sin)) / dybde;
+				k.v = Math.min(k.v, (d * x) / dybde);
+				k.h = Math.max(k.h, (d * x) / dybde);
+				k.o = Math.max(k.o, opp);
+				k.n = Math.min(k.n, opp);
+			}
+		}
+		return k;
+	};
+
+	/** Midten som gir turen lik luft på alle kanter ved denne zoomen, eller null når den ikke får plass. */
+	const midtFor = (zoom) => {
+		const s = VERDEN_PX * 2 ** zoom;
+		let c = [midt(0), midt(1)];
+		for (let i = 0; i < 25; i++) {
+			const k = ytterkanter(c, s);
+			if (!k) return null;
+			const [dx, dy] = [(k.v + k.h - mål.v - mål.h) / 2, (k.o + k.n - mål.o - mål.n) / 2];
+			if (Math.hypot(dx, dy) < 1) return k.h - k.v <= mål.h - mål.v && k.o - k.n <= mål.o - mål.n ? c : null;
+			c = [c[0] + dx / s, c[1] - dy / cos / s];
+		}
+		return null;
+	};
+
+	let [lav, høy] = [0, maksZoom];
+	let c = midtFor(maksZoom);
+	if (c) lav = maksZoom;
+	while (høy - lav > 0.02) {
+		const zoom = (lav + høy) / 2;
+		const funnet = midtFor(zoom);
+		if (funnet) [lav, c] = [zoom, funnet];
+		else høy = zoom;
+	}
+	if (!c) return null;
+	const lat = (Math.atan(Math.exp((0.5 - c[1]) * 2 * Math.PI)) * 360) / Math.PI - 90;
+	return { center: [c[0] * 360 - 180, lat], zoom: lav };
+}
+
 /** Rett stykke i terrenget mellom to punkter [lng, lat], eller null når det er for kort til å vises. */
 function terrengStykke(a, b) {
 	const m = avstandM({ lng: a[0], lat: a[1] }, { lng: b[0], lat: b[1] });
