@@ -10,7 +10,7 @@ import { RUTE_FARGE, RUTE_KANT } from "/rute.js";
 import { stedVed } from "/stedsnavn.js";
 import { stiVed } from "/stilag.js";
 import { toppTekst } from "/topper.js";
-import { stedEtiketter } from "/turkart.js";
+import { stedEtiketter, visHeleTuren } from "/turkart.js";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -217,10 +217,11 @@ export function lagEgenTur({ map, toast, turkart, toppkart, lukkAlt, skjulVei })
 		if (gåtur.punkter.length < 2 || gåtur.regner) return;
 		const bred = matchMedia("(min-width: 720px)").matches;
 		const boks = $("#gatur-boks").offsetHeight;
-		map.flyToBounds(
+		visHeleTuren(
+			map,
 			L.latLngBounds(gåtur.linje.map(([lng, lat]) => [lat, lng])),
 			// Turboksen ligger nederst; la turen synes over den
-			{ paddingTopLeft: bred ? [60, 80] : [30, 80], paddingBottomRight: bred ? [80, boks + 100] : [70, boks + 100], maxZoom: 16, duration: 0.6 },
+			{ paddingTopLeft: bred ? [60, 80] : [30, 80], paddingBottomRight: bred ? [80, boks + 100] : [70, boks + 100] },
 		);
 	}
 

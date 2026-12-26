@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.26** (v1.0.757):
+  **Hele turen fyller skjermen bedre.** Når en tur åpnes, zoomer kartet så nært det går mens hele turen synes. Før
+  hoppet kartet mellom hele zoomtrinn, og lange turer som Karmøymarsjen ble vist langt unna. Det gjelder alle
+  turer i turlista og «Lag egen tur». I 3D regner appen nå med at kameraet ser på skrå, så Karmøymarsjen vises
+  omtrent dobbelt så stor. Ikke prøvd på telefon.
+
 - **2026.12.26** (v1.0.755):
   **Karmøymarsjen går vest for Melstokkevatnet.** Den lå på østsiden, som UT.no beskriver. Stien er merket på begge
   sider, og marsjen går på vestsiden (eieren). Linja følger den stiplede stien over Oskereiddalen og langs vestsiden

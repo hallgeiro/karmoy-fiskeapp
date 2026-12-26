@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, områdeMedRute, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, kuttTilbakeLangsVeien, hovedKurs, mykKurs, banePunkt, kursVed, friVinkel, stederNær } from "../public/rute.js";
+import { avstandM, finnStrandkant, gangMinutter, heleLinja, hentRutevalg, innenforOmrådet, jevnePunkter, lesEsriRute, lesEsriRuter, områdeMedRute, retning, ruteOverskrift, rutemål, ruteSomGeojson, ruteTekst, samletMinutter, sideFor, velgRutevalg, kuttTilbakeLangsVeien, hovedKurs, mykKurs, banePunkt, kursVed, friVinkel, stederNær, kameraForTur } from "../public/rute.js";
 
 // Forenklet Esri-svar (samme form som Route_World/solve med f=json og outSR=4326)
 const SVAR = {
@@ -415,5 +415,24 @@ describe("stederNær (navnelappene i 3D)", () => {
 	it("gir høyst maks steder, og ingen langt unna", () => {
 		expect(stederNær(steder, [[5.3, 59.3]], { radiusM: 1000, maks: 1 }).map((s) => s.id)).toEqual(["a"]);
 		expect(stederNær(steder, [[6, 60]], { radiusM: 1000, maks: 5 })).toEqual([]);
+	});
+});
+
+describe("kameraForTur (hele turen i 3D)", () => {
+	const skjerm = { bredde: 390, høyde: 664, luft: { top: 110, bottom: 190, left: 40, right: 70 }, maksZoom: 16 };
+	// Om lag Karmøymarsjen: 14 km fra nord til sør
+	const lang = [[5.2876, 59.2801], [5.2611, 59.2104], [5.2531, 59.1547]];
+
+	it("viser en lang tur nærmere på skrå enn rett ovenfra, der den er like lang som på kartet", () => {
+		const skrå = kameraForTur(lang, { ...skjerm, pitch: 62 });
+		const ovenfra = kameraForTur(lang, { ...skjerm, pitch: 0 });
+		expect(skrå.zoom).toBeGreaterThan(ovenfra.zoom + 0.7);
+		expect(skrå.center[0]).toBeGreaterThan(5.2);
+		expect(skrå.center[0]).toBeLessThan(5.35);
+	});
+
+	it("zoomer ikke nærmere enn maksZoom på en kort tur, og gir null når skjermen ikke har plass", () => {
+		expect(kameraForTur([[5.25, 59.2], [5.2502, 59.2001]], { ...skjerm, pitch: 62 }).zoom).toBe(16);
+		expect(kameraForTur(lang, { ...skjerm, høyde: 200, pitch: 62 })).toBeNull();
 	});
 });

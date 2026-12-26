@@ -6,7 +6,7 @@ import { alleTopperTegnes, mineTopper, SAMME_STED_M, visNavnLangsTur, visNavnRun
 import { esc } from "/felles.js";
 import { gåturTekst, lagGåtur } from "/gatur.js";
 import { APP_NAVN } from "/kommune.js";
-import { avstandM, jevnePunkter, ruteSomGeojson } from "/rute.js";
+import { avstandM, jevnePunkter, kameraForTur, ruteSomGeojson } from "/rute.js";
 import { erNummerNavn, stedVed } from "/stedsnavn.js";
 import { lastTopper, TOPP_BESØKT_FARGE, TOPP_FARGE, topperSomGeojson, toppTekst, visTopperValgt } from "/topper.js";
 import { forslagFakta, kommuneturLengde, lastKommuneturer, lastTurer, lastTurforslag, punkterFor, ruteLinje, ruteNr, TUR_FARGE, turNavn, turSomGeojson } from "/turer.js";
@@ -68,6 +68,15 @@ function visTurNavn(navn, linje, farge, punkter = []) {
 	visNavnLangsTur(linje, punkter);
 }
 
+/** Flytter kameraet så hele turen ([lng, lat]) fyller plassen mellom navnet øverst og panelet nederst. */
+function visHeleTuren3d(punkter) {
+	const { clientWidth: bredde, clientHeight: høyde } = tilstand.kart.getContainer();
+	const luft = { top: 110, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 };
+	const kamera = kameraForTur(punkter, { bredde, høyde, luft, pitch: FLY_PITCH, maksZoom: HELE_RUTA_MAKS_ZOOM });
+	if (!kamera) return;
+	tilstand.kart.flyTo({ ...kamera, pitch: FLY_PITCH, bearing: 0, duration: FLY_TIL_MS });
+}
+
 /** Tegner en ferdig gåtur ({ linje, tekst, navn, status, punkter }) og flytter kameraet så hele turen synes. */
 function visGåturLinje({ linje, tekst, navn, status, punkter = [] }, fly) {
 	tilstand.tur3d = tilstand.gåturRute = { vei: linje, første: null, siste: null, tekst, iRuteLag: true };
@@ -77,14 +86,7 @@ function visGåturLinje({ linje, tekst, navn, status, punkter = [] }, fly) {
 	tilstand.kart.getSource("rute").setData(ruteSomGeojson(tilstand.gåturRute));
 	visTurNavn(navn, linje, RUTE_FARGE_3D, punkter);
 	visVeiValg();
-	const lng = tilstand.gåturRute.vei.map((p) => p[0]);
-	const lat = tilstand.gåturRute.vei.map((p) => p[1]);
-	tilstand.kart.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
-		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
-		pitch: FLY_PITCH,
-		maxZoom: HELE_RUTA_MAKS_ZOOM,
-		duration: FLY_TIL_MS,
-	});
+	visHeleTuren3d(linje);
 	if (fly) startVeiFly();
 }
 
@@ -110,15 +112,7 @@ export async function visTurer3d() {
 	tilstand.tur3d = tilstand.gåturRute = { vei: ruteLinje(data, tilstand.startTur, nr), første: null, siste: null, tekst: navn, iRuteLag: false };
 	visTurNavn(navn, tilstand.tur3d.vei, TUR_FARGE);
 	visVeiValg();
-	const punkter = punkterFor(data, tilstand.startTur, nr);
-	const lng = punkter.map((p) => p[0]);
-	const lat = punkter.map((p) => p[1]);
-	tilstand.kart.fitBounds([[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], {
-		padding: { top: 90, bottom: $(".panel3d").offsetHeight + 30, left: 40, right: 70 },
-		pitch: FLY_PITCH,
-		maxZoom: HELE_RUTA_MAKS_ZOOM,
-		duration: FLY_TIL_MS,
-	});
+	visHeleTuren3d(punkterFor(data, tilstand.startTur, nr));
 	if (tilstand.startTurFly) tilstand.kart.once("moveend", () => startVeiFly());
 }
 

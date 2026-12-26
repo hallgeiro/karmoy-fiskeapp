@@ -46,11 +46,31 @@ const TUR_BREDDE = 5;
 const START_NAVN = "Start";
 /** Korte turer zoomes ikke lenger inn enn dette (Kartverkets kart blir uskarpt over zoom 17). */
 const TUR_MAKS_ZOOM = 16;
+/**
+ * Zoomsteg når en hel tur skal synes. Leaflet runder ellers ned til et helt zoomnivå, og turen kunne
+ * bli bare halvparten så stor som det var plass til («zoomes det veldig langt ut», eieren 2026-12-26).
+ */
+const HEL_TUR_ZOOMSTEG = 0.1;
 /** Infoboksen for en tur er lav på mobil, så turen synes over den (se .sheet-tur i style.css). */
 export const SHEET_TUR = "sheet-tur";
 /** Hovedknappen for en tur: følger deg i kartet mens du går (folgmeg.js). */
 const FØLG_KNAPP = `<button type="button" data-folg-tur>Følg meg på turen</button>`;
 
+/** Kjører `flytt` mens kartet kan stoppe mellom to hele zoomnivåer. Ellers zoomer kartet i hele steg. */
+function medFinZoom(map, flytt) {
+	const steg = map.options.zoomSnap;
+	map.options.zoomSnap = HEL_TUR_ZOOMSTEG;
+	try {
+		flytt();
+	} finally {
+		map.options.zoomSnap = steg;
+	}
+}
+
+/** Flytter kartet så hele `grense` (L.LatLngBounds) fyller plassen innenfor `luft` (Leaflets padding-valg). */
+export function visHeleTuren(map, grense, luft) {
+	medFinZoom(map, () => map.flyToBounds(grense, { ...luft, maxZoom: TUR_MAKS_ZOOM, duration: 0.6 }));
+}
 
 // ---------- Stedsnavn ved punktene ----------
 
@@ -192,6 +212,7 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		const ytre = map.options.maxBounds;
 		if (!ytre) return;
 		const luft = L.point(paddingTopLeft).add(paddingBottomRight);
+		// Helt zoomnivå (rundet ned) gir litt mer plass enn turen trenger, aldri mindre
 		const zoom = Math.min(map.getBoundsZoom(grense, false, luft), TUR_MAKS_ZOOM);
 		// Hele kartets høyde under turen er nok uansett hvor i utsnittet den havner
 		const sør = map.unproject(map.project(grense.getSouthWest(), zoom).add([0, map.getSize().y]), zoom);
@@ -214,9 +235,9 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		const under = $("#map").getBoundingClientRect().bottom - sheet.offsetTop;
 		const grense = L.latLngBounds(punkter.map(([lng, lat]) => [lat, lng]));
 		// Infoboksen ligger til venstre på bred skjerm og nederst på mobil
-		const luft = bred ? { paddingTopLeft: [460, 60], paddingBottomRight: [60, 60] } : { paddingTopLeft: [30, 70], paddingBottomRight: [30, under + 30] };
+		const luft = bred ? { paddingTopLeft: [460, 60], paddingBottomRight: [60, 60] } : { paddingTopLeft: [30, 70], paddingBottomRight: [30, under + 20] };
 		if (!bred) utvidSørover(grense, luft);
-		map.flyToBounds(grense, { ...luft, maxZoom: TUR_MAKS_ZOOM, duration: 0.6 });
+		visHeleTuren(map, grense, luft);
 	}
 
 	/** Åpner ruta som stibit nr. `i` hører til (ruta `nr` når den er valgt i lista) fra Kartverket. */
