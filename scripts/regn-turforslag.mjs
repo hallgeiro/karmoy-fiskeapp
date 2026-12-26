@@ -6,12 +6,13 @@
  *   npm run dev                                   # appen må kjøre (gangveien regnes i nettleseren)
  *   npm run turforslag:regn                       # slår opp stedene i Kartverkets stedsnavn og regner turene
  *   npm run turforslag:regn -- --kommune haugesund
+ *   npm run turforslag:regn -- --tur karmoymarsjen  # bare den turen; de andre i fila står urørt
  *
  * Lista over turer er håndplukket og står i scripts/kommuner/<id>.mjs (TURFORSLAG og
  * TURFORSLAG_KILDER): kjente turer som eieren har pekt på. Sporene fra kildene har ingen åpen lisens
  * og kopieres ikke. I stedet slås stedene i beskrivelsen opp i Kartverkets stedsnavn (SSR, CC BY 4.0),
- * og gangveien mellom dem regnes som en gåtur (gatur.js: Kartverkets kart, merkede turstier og
- * kommunens turkart). Traseen er derfor et forslag fra appen, ikke turens offisielle spor; appen sier det.
+ * og gangveien mellom dem regnes langs de stiplede stiene i Kartverkets kart (stirute.mjs), med kommunens
+ * turkart der de mangler. Traseen er derfor et forslag fra appen, ikke turens offisielle spor; appen sier det.
  *
  * Bare turer der start og mål står som navn i SSR, er med. Navn som står i sjøen (Dueglåp og Taravika
  * er «Vik i sjø») flyttes til nærmeste land i Kartverkets kart (`påLand`, eieren 2026-12-21).
@@ -22,6 +23,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { DATA_MAPPE, KOMMUNE_ID, KOMMUNE_NAVN, KOMMUNENR } from "../public/kommune.js";
+import { stirute } from "./stirute.mjs";
 
 /** Kommunens liste over turforslag og kildene deres (se feltene i scripts/kommuner/karmoy.mjs). */
 const { TURFORSLAG: TURER = [], TURFORSLAG_KILDER: KILDER = {} } = await import(/* @vite-ignore */ `./kommuner/${KOMMUNE_ID}.mjs`);
@@ -35,6 +37,8 @@ const KRYSS_MAKS_M = 25;
 const APP_URL = process.env.APP_URL ?? "http://localhost:8787/";
 const UT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", DATA_MAPPE, "turforslag.json");
 const DESIMALER = 5;
+/** Id-en etter `--tur`: regn bare den turen på nytt. Uten valget regnes alle. */
+const BARE_TUR = process.argv.includes("--tur") ? process.argv[process.argv.indexOf("--tur") + 1] : null;
 /** Tidsfrist for å regne én tur i nettleseren (lange turer laster mange kartfliser). */
 const REGN_TIDSFRIST_MS = 180_000;
 
@@ -48,8 +52,9 @@ const LAND_ZOOM = 17;
 
 const rund = (n) => Math.round(n * 10 ** DESIMALER) / 10 ** DESIMALER;
 
-/** Slår opp et sted i SSR (bare den valgte kommunen). Med flere treff: riktig type, ellers nærmest `nær`. */
-async function finnSted({ navn, type, nær, kryss, vis }) {
+/** Slår opp et sted i SSR (bare den valgte kommunen; `punkt` er alt kjent). Med flere treff: riktig type, ellers nærmest `nær`. */
+async function finnSted({ navn, type, nær, kryss, vis, punkt }) {
+	if (punkt) return { navn, lng: punkt[0], lat: punkt[1] };
 	if (kryss) return finnKryss(navn, kryss, vis ?? navn);
 	const søk = new URLSearchParams({ sok: navn, knr: KOMMUNENR, utkoordsys: "4326", treffPerSide: "20" });
 	const svar = await fetch(`${SSR_URL}?${søk}`);
@@ -140,6 +145,8 @@ async function nærmesteLand(side, { navn, lng, lat }) {
 
 async function main() {
 	if (!TURER.length) throw new Error(`Ingen liste over turforslag for ${KOMMUNE_NAVN}: legg TURFORSLAG i scripts/kommuner/${KOMMUNE_ID}.mjs`);
+	if (BARE_TUR && !TURER.some((t) => t.id === BARE_TUR)) throw new Error(`Ingen tur med id «${BARE_TUR}» i scripts/kommuner/${KOMMUNE_ID}.mjs`);
+	const gamle = JSON.parse(await fs.readFile(UT, "utf8").catch(() => '{"turer":[]}'));
 	const nettleser = await chromium.launch();
 	const side = await nettleser.newPage();
 	// Appen skal regne gangveien i samme kommune som lista gjelder (kommunens turstier og kartutsnitt)
@@ -147,33 +154,22 @@ async function main() {
 	await side.goto(APP_URL);
 	const turer = [];
 	for (const tur of TURER) {
+		if (tur.beholdLinje || (BARE_TUR && tur.id !== BARE_TUR)) {
+			const gammel = gamle.turer.find((t) => t.id === tur.id);
+			if (!gammel) throw new Error(`«${tur.id}» er ikke regnet før: kjør uten --tur (og uten beholdLinje)`);
+			turer.push(gammel);
+			continue;
+		}
 		const punkter = [];
 		for (const s of tur.steder) {
 			const sted = s.via ? { navn: null, lng: s.via[0], lat: s.via[1] } : await finnSted(s);
 			if (s.påLand) Object.assign(sted, await nærmesteLand(side, sted));
 			punkter.push({ ...sted, ...(s.vann ? { vann: true } : {}), ...(s.rett ? { rett: true } : {}) });
 		}
-		const svar = await side.evaluate(
-			async ({ punkter, frist }) => {
-				const { lagGåtur } = await import("/gatur.js");
-				const { lastTurer } = await import("/turer.js");
-				const { gangveiMellom } = await import("/gangvei.js");
-				const meter = ([a, b], [c, d]) => Math.hypot((c - a) * 111_320 * Math.cos((b * Math.PI) / 180), (d - b) * 111_320);
-				// `rett`: en rett strek dit, ikke gangvei i kartet
-				const beregn = (fra, til, valg) => {
-					const p = punkter.find((q) => q.lng === til[0] && q.lat === til[1]);
-					if (p?.rett) return { linje: [fra, til], km: meter(fra, til) / 1000 };
-					return gangveiMellom(fra, til, valg);
-				};
-				const g = lagGåtur({ tegn: () => {}, beregn, stier: async () => (await lastTurer())?.deler.map((d) => d.linje) ?? null });
-				g.start();
-				const tidsfrist = new Promise((_, avvis) => setTimeout(() => avvis(new Error("tidsfrist")), frist));
-				for (const p of punkter) await Promise.race([g.leggTil(p), tidsfrist]);
-				return { linje: g.linje, km: g.km, mangler: g.etapper.filter((e) => !e).length };
-			},
-			{ punkter, frist: REGN_TIDSFRIST_MS },
-		);
-		if (svar.mangler) throw new Error(`${tur.navn}: fant ingen gangvei for ${svar.mangler} etappe(r)`);
+		let klokke;
+		const frist = new Promise((_, avvis) => (klokke = setTimeout(() => avvis(new Error(`${tur.navn}: tidsfrist`)), REGN_TIDSFRIST_MS)));
+		const svar = await Promise.race([side.evaluate(stirute, { punkter }), frist]);
+		clearTimeout(klokke);
 		const { steder, ...resten } = tur;
 		const navngitte = punkter.filter((p) => p.navn).map(({ rett, ...p }) => p);
 		turer.push({ ...resten, kilde: KILDER[tur.kilde], punkter: navngitte, km: Math.round(svar.km * 10) / 10, linje: svar.linje.map(([lng, lat]) => [rund(lng), rund(lat)]) });

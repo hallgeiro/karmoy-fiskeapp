@@ -130,7 +130,6 @@ Valg og ting bare eieren kan gjøre. Ingenting av dette hindrer annet arbeid.
       `karmoy-fiskeapp-overforing-eu` med EU-jurisdiksjon i Cloudflare-dashbordet, så bytter Claude
       bindingen. [Plan](overforing-eu.md).
 - [ ] **Synlig «© Kartverket» i versjonslinja:** ja eller nei. [Plan](kartkreditering.md).
-- [ ] **Karmøymarsjen som tur:** eieren sa «Vent». Traseen står i [turliste.md](turliste.md), del C.
 - [ ] **Velg innsteg selv** (del D i [rutevalg.md](rutevalg.md)): venter på at eieren sier ja.
 - [ ] **Mer lagret for bruk uten nett:** eieren valgte 2026-12-16 å la det ligge. [Plan](uten-nett.md).
 - [ ] **Prøv kveldens endringer på telefon** (v1.0.594–695): vannlista, topplista, det nye utseendet,

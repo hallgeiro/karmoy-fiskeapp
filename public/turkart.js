@@ -184,6 +184,20 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		}
 	}
 
+	/**
+	 * Flytter kartets yttergrense sørover så en tur nær sørkanten av kommunen kan stå over infoboksen
+	 * på mobil. Ellers skyver grensa kartet tilbake, og sørenden blir liggende bak boksen.
+	 */
+	function utvidSørover(grense, { paddingTopLeft, paddingBottomRight }) {
+		const ytre = map.options.maxBounds;
+		if (!ytre) return;
+		const luft = L.point(paddingTopLeft).add(paddingBottomRight);
+		const zoom = Math.min(map.getBoundsZoom(grense, false, luft), TUR_MAKS_ZOOM);
+		// Hele kartets høyde under turen er nok uansett hvor i utsnittet den havner
+		const sør = map.unproject(map.project(grense.getSouthWest(), zoom).add([0, map.getSize().y]), zoom);
+		map.setMaxBounds(L.latLngBounds(ytre).extend([sør.lat, grense.getWest()]));
+	}
+
 	/** Viser infoboksen for en tur (lav på mobil) og flytter kartet så hele turen synes over eller ved siden av den. */
 	function visTurArk(html, punkter) {
 		$("#sheet-content").innerHTML = html;
@@ -198,11 +212,11 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		// Kartet bak infoboksen og menyen nederst (menyen ligger også over kartet). offsetTop, for
 		// infoboksen glir opp med transform når den åpnes.
 		const under = $("#map").getBoundingClientRect().bottom - sheet.offsetTop;
-		map.flyToBounds(
-			L.latLngBounds(punkter.map(([lng, lat]) => [lat, lng])),
-			// Infoboksen ligger til venstre på bred skjerm og nederst på mobil
-			bred ? { paddingTopLeft: [460, 60], paddingBottomRight: [60, 60], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 } : { paddingTopLeft: [30, 70], paddingBottomRight: [30, under + 30], maxZoom: TUR_MAKS_ZOOM, duration: 0.6 },
-		);
+		const grense = L.latLngBounds(punkter.map(([lng, lat]) => [lat, lng]));
+		// Infoboksen ligger til venstre på bred skjerm og nederst på mobil
+		const luft = bred ? { paddingTopLeft: [460, 60], paddingBottomRight: [60, 60] } : { paddingTopLeft: [30, 70], paddingBottomRight: [30, under + 30] };
+		if (!bred) utvidSørover(grense, luft);
+		map.flyToBounds(grense, { ...luft, maxZoom: TUR_MAKS_ZOOM, duration: 0.6 });
 	}
 
 	/** Åpner ruta som stibit nr. `i` hører til (ruta `nr` når den er valgt i lista) fra Kartverket. */
@@ -291,7 +305,7 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 			${STEDSVÆR_FELT}
 			<details class="tur-mer">
 				<summary>Om traseen og kilden</summary>
-				<p class="muted">Turen er fra ${kilde}. Sporet derfra brukes ikke. Appen har funnet ${t.punkter.map((p) => esc(p.navn)).join(" → ")} i Kartverkets stedsnavn og regnet gangveien mellom dem i Kartverkets kart, så traseen kan avvike fra den kjente turen. Høydeforskjeller er ikke med.</p>
+				<p class="muted">Turen er fra ${kilde}. Sporet derfra brukes ikke. Appen har funnet ${t.punkter.map((p) => esc(p.navn)).join(" → ")} i Kartverkets kart og stedsnavn og lagt turen langs stiene og veiene i kartet mellom dem. Der kartet ikke har sti, går linja over terrenget. Traseen kan avvike fra den kjente turen. Høydeforskjeller er ikke med.</p>
 			</details>`,
 			t.linje,
 		);

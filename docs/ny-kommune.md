@@ -217,10 +217,13 @@ Lista over turer er håndplukket per kommune og står i `scripts/kommuner/<id>.m
 rekkefølge slik de heter i SSR. `npm run turforslag:regn -- --kommune <id>` slår opp stedene og regner
 gangveien i Chromium mot appen som kjører lokalt, med den kommunen valgt. Uten liste lar du fila være
 tom. Erfaring fra Haugesund (2026-12-22): en kilde uten kart gir en kortere trase enn kilden oppgir når
-steder i beskrivelsen ikke står i SSR (10 km mot 12 km for «Haugesund på langs»); si det i
+steder i beskrivelsen ikke står i SSR (18 km mot 20 km for «Haugesund på langs – den lange»); si det i
 beskrivelsen. Turer som starter på en parkeringsplass uten navn i SSR, kan ikke lages uten at eieren
 peker ut starten. Der stiene ligger i Kartverkets turrutebase, treffer utregningen godt (Nipastien i
-Sveio: 12,6 km mot kildens 12,5). Legg også en «Turforslag»-linje med `data-bare-kommune="<id>"` i «© Kilder».
+Sveio: 12,9 km mot kildens 12,5).
+Gangveien regnes av `scripts/stirute.mjs`, som følger de stiplede stiene i Kartverkets kart. Se alltid på linja
+i kartet etterpå: velger den en vei der turen skal gå på en sti ved siden av, legger du inn `via`-punkter på
+stien (som for kyststiene). `--tur <id>` regner bare én tur og lar de andre stå. Legg også en «Turforslag»-linje med `data-bare-kommune="<id>"` i «© Kilder».
 
 ### Kommunens turer: `scripts/hent-kommuneturer.py` → `kommuneturer.json`
 

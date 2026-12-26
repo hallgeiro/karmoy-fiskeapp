@@ -122,6 +122,7 @@ export const TURFORSLAG_KILDER = {
 	dnt: { navn: "DNT Haugesund Turistforening, turtips på Karmøy", lenke: "https://www.dnt.no/dnt-der-du-er/haugesund-turistforening/lokale-turtips/turtips-karmoy/" },
 	komoot: { navn: "Komoot, vandring rundt Karmøy", lenke: "https://www.komoot.com/guide/664210/vandring-rundt-karmy" },
 	eieren: { navn: "Eierens liste over kjente turer (2026-12-21)", lenke: null },
+	utnoSkudenes: { navn: "UT.no, «Burmavegen – Røyningsbu – Skudeneshavn» (søndre halvdel)", lenke: "https://ut.no/turforslag/115458/burmavegen-ryningsbu-skudeneshavn" },
 };
 
 /**
@@ -137,7 +138,9 @@ const LANGÅKER_HOVEDVEI = { navn: "Vestre Karmøyveg", type: "Adressenavn", kry
  * kilden oppgir, `tur_retur` at den gjelder fram og tilbake. `kryss` gjør et adressenavn (en vei) om til
  * punktet der veien møter en annen vei, `vis` er navnet appen viser for punktet. `via` er et punkt
  * [lng, lat] turen skal innom uten å vises som sted; `rett` gjør etappen fram til punktet til en rett
- * strek (der eieren har vist traseen og kartet ikke har sti).
+ * strek (der eieren har vist traseen og kartet ikke har sti). `punkt` [lng, lat] er et navngitt sted som ikke
+ * står i SSR, lest av Kartverkets kart. `beholdLinje: true`
+ * lar linja i turforslag.json stå (den regnes ikke på nytt).
  */
 export const TURFORSLAG = [
 	{
@@ -164,6 +167,8 @@ export const TURFORSLAG = [
 		kilde: "eieren",
 		beskrivelse: "Turmål med jettegryter og huler, gått som rundtur fra hovedveien (Vestre Karmøyveg) ved Langåker om Taravika.",
 		oppgitt: null,
+		// Kartet har ingen sti langs sjøen mellom Taravika og Dueglåp, så linja fra 2026-12-21 beholdes i stedet for en omvei på vei
+		beholdLinje: true,
 		// Langåker er en gard, ikke et startpunkt: turen starter der Taravikvegen går fra hovedveien (eieren 2026-12-21)
 		steder: [LANGÅKER_HOVEDVEI, { navn: "Taravika", nær: [59.2167, 5.181], påLand: true }, { navn: "Dueglåp", påLand: true }, LANGÅKER_HOVEDVEI],
 	},
@@ -199,12 +204,67 @@ export const TURFORSLAG = [
 		// Stavavegen rett over dynene, ikke ned til veien og opp igjen. Punktene er lest av eierens skisser over flyfoto.
 		steder: [
 			{ navn: "Åkrasanden", type: "Strand" },
+			// Den stiplede stien langs stranda, ikke Vestre Karmøyveg
+			{ via: [5.19453, 59.25113] },
+			{ via: [5.19547, 59.25016] },
+			{ via: [5.19657, 59.24861] },
+			{ via: [5.19618, 59.2468] },
+			{ via: [5.19382, 59.2453] },
+			{ via: [5.1915, 59.244] },
+			{ via: [5.19225, 59.24262] },
 			// Fra Boden rett sør på stien langs jordene til Stavavegen, ikke om Søre Liknesveg (eierens grønne strek)
 			{ via: [5.18849, 59.23702] },
 			{ via: [5.18858, 59.23351] },
 			{ via: [5.18538, 59.232] },
 			{ via: [5.18407, 59.23198], rett: true },
 			{ navn: "Stavasanden", type: "Strand", rett: true },
+		],
+	},
+	{
+		id: "karmoymarsjen",
+		navn: "Karmøymarsjen",
+		kilde: "utnoSkudenes",
+		beskrivelse:
+			"Turmarsjen til Skudenes Fjellag på langs av Sør-Karmøy, merket med rød K. Fra Karmøyhallen gjennom lysløypa ved Liarlund, øst for Melstokkevatnet og over Søre Sålefjell. Til høyre på Burmavegen, så grusveien sørover mellom Holmavatna og sti forbi Mjåvatnet til Røyningsbu og vest for Ilsvatnet til idrettsanlegget i Skudeneshavn. Appen har ikke funnet et offisielt løypekart: følg merkingen der den avviker fra linja.",
+		// Haugesunds Avis 2017: «20 kilometer lange Karmøymarsjen»
+		oppgitt: { km: 20, tur_retur: false },
+		// Rekkefølgen er satt sammen av UT.no (114604 nord, 115458 sør: «K-er», vest for Ilsvatnet) og Haugesunds Avis
+		// (2015: K-stien, østsiden av Melstokkevatnet). `via` ligger på de stiplede stiene og veiene i Kartverkets kart,
+		// så linja følger dem (eieren 2026-12-26: «festes til de stiplede stiene i kartet»).
+		steder: [
+			{ navn: "Karmøyhallen", punkt: [5.28755, 59.28007] },
+			{ via: [5.28957, 59.27094] },
+			{ via: [5.28493, 59.26309] },
+			{ via: [5.29289, 59.26092] },
+			{ via: [5.29665, 59.25532] },
+			{ via: [5.29954, 59.25245] },
+			{ via: [5.3036, 59.25037] },
+			{ via: [5.29652, 59.24526] },
+			{ via: [5.29148, 59.24234] },
+			{ navn: "Søre Sålefjell" },
+			{ via: [5.27602, 59.23523] },
+			{ via: [5.27435, 59.23238] },
+			{ via: [5.26407, 59.22974] },
+			{ via: [5.26388, 59.22133] },
+			{ via: [5.26826, 59.21756] },
+			{ via: [5.26176, 59.21245] },
+			{ navn: "Burmavegen", punkt: [5.26107, 59.21038] },
+			{ via: [5.25077, 59.21271] },
+			{ via: [5.24594, 59.20885] },
+			{ via: [5.23963, 59.20284] },
+			{ via: [5.24217, 59.20184] },
+			{ via: [5.23963, 59.195] },
+			{ via: [5.23805, 59.19179] },
+			{ via: [5.24285, 59.18597] },
+			{ via: [5.24897, 59.18341] },
+			{ navn: "Røyningsbu", type: "Turisthytte" },
+			{ via: [5.24103, 59.18219] },
+			{ via: [5.24141, 59.17794] },
+			{ via: [5.24678, 59.16883] },
+			{ via: [5.24648, 59.1625] },
+			{ via: [5.25114, 59.15962] },
+			{ via: [5.25498, 59.15738] },
+			{ navn: "Skudehallen", punkt: [5.25314, 59.15469] },
 		],
 	},
 ];
