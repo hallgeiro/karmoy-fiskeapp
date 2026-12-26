@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.26** (v1.0.755):
+  **Karmøymarsjen går vest for Melstokkevatnet.** Den lå på østsiden, som UT.no beskriver. Stien er merket på begge
+  sider, og marsjen går på vestsiden (eieren). Linja følger den stiplede stien over Oskereiddalen og langs vestsiden
+  til Bolleshaugane, og turen er nå ca. 21 km. Ikke prøvd på telefon.
+
 - **2026.12.26** (v1.0.752):
   **Karmøymarsjen ligger i turlista.** Turmarsjen til Skudenes Fjellag fra Karmøyhallen i Kopervik over Søre
   Sålefjell, Burmavegen og Røyningsbu til Skudeneshavn, ca. 21 km. Ruta er satt sammen av beskrivelsene hos UT.no og i
