@@ -14,8 +14,9 @@ test.afterEach(() => expect(feil.filter((f) => !f.includes("GL Driver")), "feil 
 /** Kameraets zoom i 3D-kartet. */
 const zoom3d = (page) => page.evaluate(async () => (await import("/3d-felles.js")).tilstand.kart.getZoom());
 
-// 3D tegnes uten skjermkort (SwiftShader) og er tregt på GitHubs maskiner
-test.setTimeout(120000);
+// 3D tegnes uten skjermkort (SwiftShader) og er tregt på GitHubs maskiner. En test
+// som tar litt over ett minutt på en vanlig maskin der, tok over to på en treg (målt 2026-12-28)
+test.setTimeout(180000);
 
 /**
  * Åpner 3D for et vann og venter til kartet er lastet (statuslinja fylles ut når kartet er klart).

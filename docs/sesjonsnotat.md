@@ -24,6 +24,13 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-28 (turlista etter avstand til starten, v1.0.794)
+
+Eieren: «de turene med start nærmest meg [bør] komme øverst» og «en mer oversiktelig måte å vise dem på». Se del F i
+[../plans/turliste.md](../plans/turliste.md). Appen spør nå om posisjonen når turlista åpnes. Testet i Chromium på mobil og bred
+skjerm; ikke prøvd på telefon, der spørsmålet om posisjon og ventetiden på GPS bør ses på. Lærdom: i nettlesertestene uten
+posisjon står turene i lukkede nedtrekk; bruk `åpneTurgruppe` i `e2e/hjelp.mjs`.
+
 ## Fra en parallell tråd 2026-12-28 (mer realistiske måker, v1.0.787)
 
 Eieren: «måke animasjonen, de bør også få et mer realistisk preg». `sjopynt.js` tegner nå måken med arm og hånd i hver vinge
@@ -79,6 +86,7 @@ lagt innom de er festet til stiene». Turforslagene regnes nå av `scripts/stiru
 Melstokkevatnet (eieren 2026-12-26, rettet i v1.0.755; UT.no beskriver østsiden). Usikkert: det finnes ikke et offisielt løypekart på nettet.
 karmoynytt.no kan ikke åpnes fra skyøkta. Lærdom: se på linja i kartet, ikke bare på tallene; kyststiene
 valgte først veien og trengte `via`-punkter. Testet i Chromium, ikke bekreftet av eieren på telefon.
+
 ## Fra en parallell tråd 2026-12-26 (stier på flyfoto, v1.0.745)
 
 Eieren: «De stiplete stiene som ligger i kartet burde være på et eget lag som kan legges opp på flyfotoene».

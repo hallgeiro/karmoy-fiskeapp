@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { KOMMUNER } from "../public/kommuner.js";
-import { TUR_FARGE, TUR_UTEN_NAVN_FARGE, forslagFakta, kommuneturLengde, kommuneturOppgitt, navngitteRuter, ruteDeler, ruteFakta, ruteLinje, ruteNr, turFarge, turlisteHtml, turNavn } from "../public/turer.js";
+import { TUR_FARGE, TUR_UTEN_NAVN_FARGE, forslagFakta, kommuneturLengde, kommuneturOppgitt, navngitteRuter, ruteDeler, ruteEnder, ruteFakta, ruteLinje, ruteNr, turFarge, turlisteHtml, turNavn, turvalgHtml } from "../public/turer.js";
 
 /** Tre biter av en rundtur, lagret i tilfeldig rekkefølge og retning, og én bit uten navn. */
 const DATA = {
@@ -71,7 +71,70 @@ describe("turlista og valgt rute", () => {
 		expect(html).toContain('data-egen-tur="7"');
 		expect(html).toContain("&lt;b&gt;Min&lt;/b&gt;");
 		expect(html).toContain('data-tur-rute="1"');
-		expect(turlisteHtml(null, [])).toContain("Ingen ennå");
+		expect(turlisteHtml(null, [])).toContain("når du har dekning");
+		expect(turlisteHtml(DELT, [])).not.toContain("Mine turer");
+	});
+});
+
+describe("turlista etter avstand", () => {
+	const HER = { lng: 0, lat: 0 };
+	const tur = (id, lng, km = 2) => ({ id, navn: `Tur ${id}`, km, oppgitt: null, punkter: [{ navn: "A" }, { navn: "B" }], linje: [[lng, 0], [0, 0]] });
+	const ider = (html) => [...html.matchAll(/data-forslag="([^"]+)"/g)].map((m) => m[1]);
+
+	it("sorterer etter starten, også når en annen tur går forbi deg", () => {
+		const html = turlisteHtml(null, [], { turer: [tur("langt", 0.3), tur("naer", 0.1)] }, [], null, { nær: HER });
+		expect(ider(html)).toEqual(["naer", "langt"]);
+		expect(html).toContain('<span class="tur-avstand">11,1 km<small>unna</small></span>');
+	});
+
+	it("bruker den nærmeste enden av Kartverkets ruter, og nærmeste punkt på en rundtur", () => {
+		expect(ruteEnder(DELT, DELT.ruter[0]).map((p) => p.lng)).toEqual([0, 3]);
+		const rundt = { deler: [{ linje: [[0, 0], [1, 0], [1, 1]] }, { linje: [[1, 1], [0, 1], [0, 0]] }], ruter: [{ navn: "Rundt", deler: [0, 1], km: 4 }] };
+		expect(ruteEnder(rundt, rundt.ruter[0])).toEqual([]);
+		expect(turlisteHtml(rundt, [], null, [], null, { nær: { lng: 1.1, lat: 0 } })).toContain("11,1 km<small>unna");
+		// Én bit som går i ring har heller ingen ende
+		expect(ruteEnder({ deler: [{ linje: [[0, 0], [1, 0], [0, 0]] }] }, { deler: [0] })).toEqual([]);
+	});
+
+	it("viser de 10 nærmeste til du ber om alle", () => {
+		const turer = Array.from({ length: 12 }, (_, i) => tur(`t${i}`, 0.1 + i / 100));
+		const html = turlisteHtml(null, [], { turer }, [], null, { nær: HER });
+		expect(ider(html)).toHaveLength(10);
+		expect(html).toContain("Vis alle 12 turene");
+		const alle = turlisteHtml(null, [], { turer }, [], null, { nær: HER, visAlle: true });
+		expect(ider(alle)).toHaveLength(12);
+		expect(alle).not.toContain("data-vis-alle-turer");
+	});
+
+	it("samme tur fra to bygder står én gang, med begge bygdene", () => {
+		const t = (id, gruppe, lng = 0.1) => ({ id, gruppe, navn: "Vadhytta", km: 3.9, rundtur: false, gradering: null, linje: [[lng, 0], [0, 0]] });
+		const kommune = { kilde: { navn: "K", lenke: "https://x/" }, antall_hos_kommunen: 3, grupper: [{ id: "a", navn: "Ølensvåg" }, { id: "b", navn: "Bjoa" }], turer: [t("a1", "a"), t("b1", "b"), t("b2", "b", 0.2)] };
+		const html = turlisteHtml(null, [], null, [], kommune, { nær: HER });
+		expect(ider(html)).toEqual(["a1", "b2"]);
+		expect(html).toContain("Ølensvåg og Bjoa");
+		expect(ider(turlisteHtml(null, [], null, [], kommune))).toEqual(["a1", "b1", "b2"]);
+	});
+
+	it("søk og lengde begrenser lista, og åpner gruppene med treff", () => {
+		const forslag = { turer: [tur("kort", 0.1, 2.9), tur("middels", 0.1, 6), tur("lang", 0.1, 6.1)] };
+		const vis = (valg) => turlisteHtml(null, [], forslag, [], null, valg);
+		expect(ider(vis({ valg: "kort" }))).toEqual(["kort"]);
+		expect(ider(vis({ valg: "middels" }))).toEqual(["middels"]);
+		expect(ider(vis({ valg: "lang", nær: HER }))).toEqual(["lang"]);
+		expect(ider(vis({ søk: "TUR mid" }))).toEqual(["middels"]);
+		expect(vis({ søk: "finnes ikke" })).toContain("Ingen turer passer");
+		const to = (valg) => turlisteHtml(DELT, [], forslag, [], null, valg);
+		expect(to({})).not.toContain(" open");
+		expect(to({ søk: "tur" })).toContain('data-gruppe="forslag" open data-åpnet-av-søk');
+		expect(to({ åpne: new Set(["merkede"]) })).toContain('data-gruppe="merkede" open>');
+	});
+
+	it("viser lengdevalgene bare når lista er lang, og «Mine» bare når du har egne turer", () => {
+		const turer = Array.from({ length: 11 }, (_, i) => tur(`t${i}`, i));
+		expect(turvalgHtml(null, [], { turer: turer.slice(1) }, [], null)).toBe("");
+		expect(turvalgHtml(null, [], { turer }, [], null, "kort")).toContain('data-turvalg="kort" aria-pressed="true"');
+		expect(turvalgHtml(null, [], { turer }, [], null)).not.toContain("Mine");
+		expect(turvalgHtml(null, [{ id: 1, navn: "Min", km: 1 }], { turer }, [], null)).toContain("Mine");
 	});
 });
 
@@ -84,7 +147,7 @@ describe("turforslag", () => {
 	});
 
 	it("står mellom dine turer og Kartverkets i lista", () => {
-		const html = turlisteHtml(DELT, [], { turer: [{ id: "x-y", navn: "Til Y", km: 1, oppgitt: null, punkter: [punkt("X"), punkt("Y")] }] });
+		const html = turlisteHtml(DELT, [{ id: 7, navn: "Min", km: 2 }], { turer: [{ id: "x-y", navn: "Til Y", km: 1, oppgitt: null, punkter: [punkt("X"), punkt("Y")] }] });
 		expect(html.indexOf("Mine turer")).toBeLessThan(html.indexOf("Turforslag"));
 		expect(html.indexOf("Turforslag")).toBeLessThan(html.indexOf("Merkede turer"));
 		expect(html).toContain('data-forslag="x-y"');
@@ -110,9 +173,9 @@ describe("kommunens turer (kommuneturer.json)", () => {
 	});
 
 	it("står i turlista med én nedtrekk per bygd som har turer, i kommunens rekkefølge", () => {
-		const html = turlisteHtml(DELT, [], null, [], KOMMUNE);
+		const html = turlisteHtml(DELT, [{ id: 7, navn: "Min", km: 2 }], null, [], KOMMUNE);
 		expect(html).toContain("Turer fra Vindafjord kommune");
-		expect(html.match(/<details class="tur-gruppe">/g)).toHaveLength(2);
+		expect(html.match(/data-gruppe="kommune-/g)).toHaveLength(2);
 		expect(html.indexOf("Ølen")).toBeLessThan(html.indexOf("Vats"));
 		expect(html).not.toContain("Bjoa");
 		expect(html).toContain("2 turer");
@@ -122,7 +185,7 @@ describe("kommunens turer (kommuneturer.json)", () => {
 		expect(html).toContain("3 av 5 turer er med");
 		expect(html.indexOf("Mine turer")).toBeLessThan(html.indexOf("Turer fra Vindafjord kommune"));
 		expect(html.indexOf("Turer fra Vindafjord kommune")).toBeLessThan(html.indexOf("Merkede turer"));
-		expect(turlisteHtml(DELT, [], null, [], null)).not.toContain("tur-gruppe");
+		expect(turlisteHtml(DELT, [], null, [], null)).not.toContain("kommune-");
 	});
 
 	const DATA_ROT = new URL("../public/data/", import.meta.url).pathname;

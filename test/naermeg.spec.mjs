@@ -4,7 +4,7 @@ import { delLenke } from "../public/del.js";
 import { nærmesteFørst } from "../public/naermeg.js";
 import { statusRader } from "../public/tegnforklaring.js";
 import { topplisteHtml } from "../public/toppliste.js";
-import { turerNærHtml, turlisteHtml } from "../public/turer.js";
+import { turlisteHtml } from "../public/turer.js";
 import { vannlisteHtml } from "../public/vannliste.js";
 
 const HER = { lng: 5.3, lat: 59.3 };
@@ -32,7 +32,7 @@ describe("Nærmest meg", () => {
 		const [data, forslag] = [les("turer"), les("turforslag")];
 		const knapper = (html) => [...html.matchAll(/data-(?:tur-rute|forslag|egen-tur)="([^"]+)"/g)].map((m) => m[1]);
 		const start = forslag.turer.find((t) => t.id === "martasetra-fra-vea").linje[0];
-		const html = turerNærHtml({ lng: start[0], lat: start[1] }, data, [], forslag);
+		const html = turlisteHtml(data, [], forslag, [], null, { nær: { lng: start[0], lat: start[1] }, visAlle: true });
 		expect(knapper(html).sort()).toEqual(knapper(turlisteHtml(data, [], forslag)).sort());
 		expect(knapper(html)[0]).toBe("martasetra-fra-vea");
 	});

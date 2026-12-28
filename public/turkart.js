@@ -10,7 +10,8 @@ import { merkEndret } from "/logg.js";
 import { gangtidTekst } from "/rute.js";
 import { punktnavn, stederITuren } from "/stedsnavn.js";
 import { STEDSVÆR_FELT, visStedsvær } from "/stedsvaer.js";
-import { TUR_FARGE, TUR_KANT, forslagFakta, kommuneturLengde, kommuneturOppgitt, lastKommuneturer, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn, turerNærHtml } from "/turer.js";
+import { åpneGrupper } from "/vannliste.js";
+import { TUR_FARGE, TUR_KANT, forslagFakta, kommuneturLengde, kommuneturOppgitt, lastKommuneturer, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn, turvalgHtml } from "/turer.js";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -94,13 +95,13 @@ export function stedEtiketter(punkter) {
  * 2026-12-21); da tegnes bare den. Resten av appen gir med det turene trenger derfra:
  * - `toast(tekst)` viser en kort melding
  * - `tømInfoboks()` lukker vann, topp og paneler før en tur åpnes
- * - `lukkAlt()` og `åpnePanel(sel)` lukker alt og åpner et panel
+ * - `lukkAlt()` lukker alt, og `åpneTurliste()` åpner turlista
  * - `nyTur()` starter «Lag egen tur», og `endreTur(id)` åpner en lagret tur der
  * - `lastEgneSteder()` leser stedene du har gitt navn på nytt
  * - `kjenteSteder()` gir vannene og toppene, til navn på punkter når Kartverket ikke svarer
- * @param {{ map: L.Map, toast: (tekst: string) => void, tømInfoboks: () => void, lukkAlt: () => void, åpnePanel: (sel: string) => void, nyTur: () => void, endreTur: (id: number) => void, lastEgneSteder: () => Promise<void>, kjenteSteder: () => Promise<object[]> }} valg
+ * @param {{ map: L.Map, toast: (tekst: string) => void, tømInfoboks: () => void, lukkAlt: () => void, åpneTurliste: () => void, nyTur: () => void, endreTur: (id: number) => void, lastEgneSteder: () => Promise<void>, kjenteSteder: () => Promise<object[]> }} valg
  */
-export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTur, endreTur, lastEgneSteder, kjenteSteder }) {
+export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpneTurliste, nyTur, endreTur, lastEgneSteder, kjenteSteder }) {
 	let turData = null;
 	let turforslag = null;
 	let kommuneturer = null;
@@ -149,10 +150,22 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 
 	/** Posisjonen lista er sortert etter («Nærmest meg»), eller null når turene står etter slag. */
 	let nær = null;
+	/** Valget over lista (id fra TURVALG i turer.js), eller null når alle lengder vises. */
+	let valg = null;
+	/** Sann når brukeren har trykket «Vis alle» i lista etter avstand. */
+	let visAlle = false;
 	function tegnListe() {
 		const turer = [turData, egneTurer, turforslag, andresTurer(), kommuneturer];
-		$("#turliste-content").innerHTML = nær ? turerNærHtml(nær, ...turer) : turlisteHtml(...turer);
+		// Den siste egne turen kan være slettet mens «Mine» var valgt
+		if (valg === "mine" && !egneTurer.length) valg = null;
+		const knapper = turvalgHtml(...turer, valg);
+		$("#turliste-lengde").innerHTML = knapper;
+		$("#turliste-filter").hidden = !knapper;
+		// Søk og valg gjelder ikke når feltene er skjult: da kunne ikke brukeren fjerne dem
+		const filter = knapper ? { søk: $("#turliste-søk").value, valg } : {};
+		$("#turliste-content").innerHTML = turlisteHtml(...turer, { ...filter, nær, visAlle, åpne: åpneGrupper($("#turliste-content")) });
 	}
+	$("#turliste-søk").addEventListener("input", tegnListe);
 
 	/**
 	 * Fyller turlista: dine egne turer, turforslagene, kommunens turer, brukernes turer og Kartverkets
@@ -491,10 +504,15 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 	}
 
 	document.addEventListener("click", async (e) => {
-		if (e.target.closest("[data-vis-turliste]")) {
-			lukkAlt();
-			await visTurliste();
-			return åpnePanel("#turliste");
+		if (e.target.closest("[data-vis-turliste]")) return åpneTurliste();
+		if (e.target.closest("[data-vis-alle-turer]")) {
+			visAlle = true;
+			return tegnListe();
+		}
+		const lengde = e.target.closest("[data-turvalg]");
+		if (lengde) {
+			valg = lengde.dataset.turvalg === valg ? null : lengde.dataset.turvalg;
+			return tegnListe();
 		}
 		const rute = e.target.closest("[data-tur-rute]");
 		if (rute) return åpneTur(Number(rute.dataset.turDel ?? valgtTur?.del), Number(rute.dataset.turRute));

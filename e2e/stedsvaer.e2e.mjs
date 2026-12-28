@@ -1,6 +1,6 @@
 // Været de neste timene og farevarsler på en tur og en sjøfiskeplass.
 import { expect, test } from "@playwright/test";
-import { falskeTjenester, samleFeil, ventPåVann } from "./hjelp.mjs";
+import { falskeTjenester, samleFeil, ventPåVann, åpneTurgruppe } from "./hjelp.mjs";
 
 const TIME = 3600000;
 const kuling = () => ({
@@ -35,6 +35,7 @@ test("turen viser været midt på turen, og sier fra når farevarslene ikke kan 
 	await page.context().route("**/api/farevarsel?*", (r) => r.abort());
 	await page.goto("/#turer");
 	await ventPåVann(page);
+	await åpneTurgruppe(page, "Turforslag");
 	await page.locator("#turliste-content .turliste button").first().click();
 	const vær = page.locator("#sheet-content [data-stedsvaer]");
 	await expect(vær).toContainText("Varsel for midten av turen");

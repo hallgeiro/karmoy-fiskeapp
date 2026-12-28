@@ -39,6 +39,13 @@ en regnbue. På mobil dekket infoboksen hele ruta, og den hadde sju knapper. Det
   fra punktene (`?gatur=`). «Slett turen» krever to trykk.
 - Ikke med ennå: endre navn, flytte punkter.
 
+## F. Nærmeste start øverst og kortere liste – GJORT (v1.0.794)
+
+Eieren 2026-12-28: «Når jeg går inn på turer så bør de turene med start nærmest meg komme øverst. Det begynner også å bli
+mange turer nå så vi må finne en mer oversiktelig måte å vise dem på.» Lista sorteres etter posisjonen når den åpnes, viser
+de 10 nærmeste, og har søk og valg for lengde. Uten posisjon står turene i lukkede nedtrekk etter kilde. Se «Turlista» i
+[DESIGN.md](../DESIGN.md).
+
 ## C. Tur fra beskrivelse – NESTE
 
 Du skriver stedene i rekkefølge (f.eks. «Kopervik, Eide, Storesåtdalen, Søre Sålefjell, Røyningsbu,

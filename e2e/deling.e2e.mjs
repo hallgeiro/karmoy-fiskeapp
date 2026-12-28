@@ -1,7 +1,7 @@
 // Deling med andre (deling.js): arter og turer andre har meldt og eieren godkjent, og avkrysningen i
 // loggskjemaet. Serverdelen (worker/index.js) besvares av testen; den testes selv i test/worker.spec.mjs.
 import { expect, test } from "@playwright/test";
-import { falskeTjenester, samleFeil, ventPåVann } from "./hjelp.mjs";
+import { falskeTjenester, samleFeil, ventPåVann, åpneTurgruppe } from "./hjelp.mjs";
 
 /** Aksnesvatnet: ørret og gjedde fra kommunen og GBIF. */
 const AKSNES = "s123643";
@@ -76,6 +76,7 @@ test("godkjente turer fra brukerne står i turlista under «Meldt av brukere»",
 	await page.click("#turer-knapp");
 	const tur = page.locator("[data-felles-tur]");
 	await expect(tur).toContainText("Rundt Aksnesvatnet");
+	await åpneTurgruppe(page, "Meldt av brukere");
 	await tur.click();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Rundt Aksnesvatnet");
 	await expect(page.locator("#sheet-content .badge-meldt")).toContainText("ikke en merket sti fra Kartverket");
@@ -93,6 +94,7 @@ test("delte turer står i turlista også uten nett, fra kopien på enheten", asy
 	await page.click("#turer-knapp");
 	const tur = page.locator("[data-felles-tur]");
 	await expect(tur).toContainText("Rundt Aksnesvatnet");
+	await åpneTurgruppe(page, "Meldt av brukere");
 	await tur.click();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Rundt Aksnesvatnet");
 	// Nettleseren skriver det avbrutte kallet i konsollen; det er ventet her, alt annet er feil
@@ -163,6 +165,7 @@ test("nettleserens tilbakeknapp fra 3D åpner turen igjen, og punkter uten navn 
 	await page.goto("/");
 	await ventPåVann(page);
 	await page.click("#turer-knapp");
+	await åpneTurgruppe(page, "Meldt av brukere");
 	await page.locator("[data-felles-tur]").click();
 	await expect(page.locator("#sheet-content h2")).toHaveText("Rundt Aksnesvatnet");
 	await expect(page.locator("#sheet-content")).not.toContainText("Punkt 1");
@@ -198,6 +201,7 @@ test("på eierens enhet deles egne turer med alle uten godkjenning", async ({ pa
 	await page.reload();
 	await ventPåVann(page);
 	await page.click("#turer-knapp");
+	await åpneTurgruppe(page, "Mine turer");
 	await page.locator("[data-egen-tur]", { hasText: "Min runde" }).click();
 	await expect(page.locator("#sheet-content")).toContainText("Turen er delt med alle");
 	expect(sendt.length).toBe(1);

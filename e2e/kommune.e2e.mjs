@@ -486,7 +486,8 @@ test("Vindafjord har kommunens turer i turlista, én nedtrekk per bygd, og turen
 	await page.locator("#turer-knapp").click();
 	const liste = page.locator("#turliste-content");
 	await expect(liste.locator("h3", { hasText: "Turer fra Vindafjord kommune" })).toBeVisible();
-	await expect(liste.locator("details.tur-gruppe")).toHaveCount(9);
+	// Ni bygder, og Kartverkets merkede turer
+	await expect(liste.locator("details.tur-gruppe")).toHaveCount(10);
 	await expect(liste.locator("details.tur-gruppe summary").first()).toContainText("Ølen");
 	// Lukket til du åpner bygda
 	const tur = liste.locator("[data-forslag='vindafjord-olen-rundtur-roafjellet']");

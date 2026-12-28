@@ -6,6 +6,8 @@
 import { esc } from "./felles.js";
 import { DATA_MAPPE, I_KOMMUNEN, KOMMUNETURER, STIKART_WMS, TURLENKER } from "./kommune.js";
 import { nærmestPåTur, visAvstand } from "./naermeg.js";
+import { avstandM } from "./rute.js";
+import { forenkle } from "./sok.js";
 
 // ---------- Konstanter ----------
 
@@ -278,29 +280,6 @@ export function kommuneturOppgitt(t) {
 	return deler.join(" · ");
 }
 
-/**
- * Kommunens turer i turlista, delt inn som hos kommunen: én nedtrekk per gruppe (bygd), og bare
- * gruppene som har turer (eieren 2026-12-22: «samme inndeling som dem med nedtrekk»).
- */
-function kommuneturerHtml(data) {
-	if (!data?.turer.length) return "";
-	const grupper = data.grupper
-		.map((g) => ({ ...g, turer: data.turer.filter((t) => t.gruppe === g.id) }))
-		.filter((g) => g.turer.length)
-		.map(
-			(g) => `<details class="tur-gruppe">
-				<summary>${esc(g.navn)} <small>${g.turer.length} ${g.turer.length === 1 ? "tur" : "turer"}</small></summary>
-				<ul class="turliste">${g.turer
-					.map((t) => RAD.kommune(t))
-					.join("")}</ul>
-			</details>`,
-		)
-		.join("");
-	return `<h3>Turer fra ${esc(data.kilde.navn)}</h3>
-		${grupper}
-		<p class="muted">Turene <a href="${esc(data.kilde.lenke)}" target="_blank" rel="noopener">kommunen beskriver</a>, delt inn som der. Appen har lest stien ut av kommunens turkart; starten er P-merket i kartet og er omtrentlig. ${data.turer.length} av ${data.antall_hos_kommunen} turer er med: de der appen fant stien og lengden stemmer med kommunens.</p>`;
-}
-
 /** Kilden og lenkene til flere turer, sammenfoldet nederst i infoboksen for en tursti. */
 export function turKildeHtml(data, norgeskart) {
 	return `<details class="tur-mer">
@@ -327,78 +306,167 @@ function andreTurkilderHtml() {
 	return `; se ${lenker.length > 1 ? `${lenker.slice(0, -1).join(", ")} og ${lenker.at(-1)}` : lenker[0]}`;
 }
 
+// ---------- Turlista ----------
+
+/** Så mange turer vises når lista står etter avstand; resten kommer med «Vis alle». Kortere lister har heller ikke søk og lengdevalg. */
+export const ANTALL_FØRST = 10;
+
+/** Valgene over lista: en tur er med når `har(x)` er sann (x fra alleTurer). Lengden er den som står på raden. */
+const TURVALG = [
+	{ id: "kort", navn: "Under 3 km", har: (x) => x.km < 3 },
+	{ id: "middels", navn: "3–6 km", har: (x) => x.km >= 3 && x.km <= 6 },
+	{ id: "lang", navn: "Over 6 km", har: (x) => x.km > 6 },
+	{ id: "mine", navn: "Mine", har: (x) => x.slag === "egen" },
+];
+
+/** To stiender nærmere hverandre enn dette er samme sted: et lite hull mellom to biter, ikke en ende på ruta. */
+const SAMME_ENDE_M = 30;
+
+const somPunkt = ([lng, lat]) => ({ lng, lat });
+
 /**
- * Radene i turlista, én funksjon per slag, så lista etter slag og «Nærmest meg» har de samme knappene.
- * `foran` er avstanden som settes først i linja under navnet.
+ * Stedene en av Kartverkets ruter kan startes fra: endene av stibitene der ingen annen bit fortsetter.
+ * Turrutebasen oppgir ikke start. Tom liste for en rundtur uten ender.
  */
-const turRad = (attributter, prikk, navn, under) => `<li><button type="button" ${attributter}><span class="prikk-tur${prikk}"></span><span><strong>${esc(navn)}</strong><small>${under}</small></span></button></li>`;
+export function ruteEnder(data, rute) {
+	const biter = rute.deler.map((d) => data.deler[d].linje);
+	const ender = biter.flatMap((l, bit) => [l[0], l.at(-1)].map((p) => ({ ...somPunkt(p), bit })));
+	return ender.filter((e, i) => ender.every((f, j) => i === j || avstandM(e, f) > (f.bit === e.bit ? 0 : SAMME_ENDE_M)));
+}
+
+/** Meter i luftlinje fra `nær` til starten av turen; for Kartverkets ruter til den nærmeste enden, eller nærmeste punkt på en rundtur. */
+function meterTilStart({ slag, t }, data, nær) {
+	if (slag !== "rute") return avstandM(nær, somPunkt(t.linje[0]));
+	const ender = ruteEnder(data, t);
+	if (!ender.length) return nærmestPåTur(t.deler.map((d) => data.deler[d].linje), nær).meter;
+	return Math.min(...ender.map((p) => avstandM(nær, p)));
+}
+
+/** Alle turene i turlista som én liste: { slag, t, km, gruppe } der `slag` er nøkkelen i RAD og `gruppe` bygda til en av kommunens turer. */
+function alleTurer(data, egne, forslag, felles, kommune) {
+	const bygd = new Map((kommune?.grupper ?? []).map((g) => [g.id, g.navn]));
+	return [
+		...egne.map((t) => ({ slag: "egen", t })),
+		...(forslag?.turer ?? []).map((t) => ({ slag: "forslag", t })),
+		...(kommune?.turer ?? []).map((t) => ({ slag: "kommune", t, gruppe: bygd.get(t.gruppe) })),
+		...felles.map((t) => ({ slag: "felles", t })),
+		...(data ? navngitteRuter(data) : []).map((t) => ({ slag: "rute", t })),
+	].map((x) => ({ ...x, km: Math.round(x.t.km * 10) / 10 }));
+}
+
+/**
+ * Kommunen fører samme tur under to bygder når den kan gås fra begge. I lista etter avstand står den én
+ * gang, med begge bygdene. Samme navn med en annen start eller lengde er en annen tur.
+ */
+function slåSammenBygder(turer) {
+	const sett = new Map();
+	for (const x of turer) {
+		const nøkkel = x.slag === "kommune" ? `${x.t.navn}|${x.km}|${x.t.linje[0]}` : x;
+		const før = sett.get(nøkkel);
+		sett.set(nøkkel, før ? { ...før, gruppe: `${før.gruppe} og ${x.gruppe}` } : x);
+	}
+	return [...sett.values()];
+}
+
+/**
+ * Radene i turlista, én funksjon per slag: bare det som skiller turene fra hverandre. Hvem som
+ * vedlikeholder ruta, og at gradering mangler, står i infoboksen. Avstanden til starten står til høyre når
+ * lista er sortert etter den.
+ */
+const turRad = (attributter, prikk, navn, under, meter) =>
+	`<li><button type="button" ${attributter}><span class="prikk-tur${prikk}"></span><span><strong>${esc(navn)}</strong><small>${under}</small></span>${meter == null ? "" : `<span class="tur-avstand">${visAvstand(meter)}<small>unna</small></span>`}</button></li>`;
 const RAD = {
-	egen: (t, foran = "") => turRad(`data-egen-tur="${t.id}"`, " prikk-egen", t.navn, `${foran}${km(t.km)} · din egen tur`),
-	forslag: (t, foran = "") => turRad(`data-forslag="${esc(t.id)}"`, " prikk-forslag", t.navn, `${foran}${forslagFakta(t)}`),
-	kommune: (t, foran = "") => turRad(`data-forslag="${esc(t.id)}"`, " prikk-kommune", t.navn, `${foran}${[kommuneturLengde(t), GRADERING[t.gradering]].filter(Boolean).join(" · ")}`),
-	felles: (t, foran = "") => turRad(`data-felles-tur="${t.id}"`, " prikk-felles", t.navn, `${foran}${km(t.km)} · meldt av en bruker`),
-	rute: (r, foran = "") => turRad(`data-tur-del="${r.del}" data-tur-rute="${r.nr}"`, "", r.navn, `${foran}${ruteFakta(r)}${r.vedlikehold ? ` · ${esc(r.vedlikehold)}` : ""}`),
+	egen: ({ t, meter }) => turRad(`data-egen-tur="${t.id}"`, " prikk-egen", t.navn, `${km(t.km)} · din egen tur`, meter),
+	forslag: ({ t, meter }) => turRad(`data-forslag="${esc(t.id)}"`, " prikk-forslag", t.navn, forslagFakta(t), meter),
+	// Bygda står på raden bare når lista går etter avstand; ellers er den overskriften
+	kommune: ({ t, meter, gruppe }) => turRad(`data-forslag="${esc(t.id)}"`, " prikk-kommune", t.navn, [kommuneturLengde(t), GRADERING[t.gradering], meter != null && gruppe && esc(gruppe)].filter(Boolean).join(" · "), meter),
+	felles: ({ t, meter }) => turRad(`data-felles-tur="${t.id}"`, " prikk-felles", t.navn, `${km(t.km)} · meldt av en bruker`, meter),
+	rute: ({ t, meter }) => turRad(`data-tur-del="${t.del}" data-tur-rute="${t.nr}"`, "", t.navn, [km(t.km), GRADERING[t.gradering], SPESIAL[t.type]].filter(Boolean).join(" · "), meter),
 };
 
 /**
- * Alle turene i turlista som én liste, de nærmeste først. Avstanden er i luftlinje fra `nær` ({ lng, lat })
- * til det nærmeste punktet på turen, ikke til starten: Kartverkets ruter har ingen oppgitt start.
+ * Knappene for lengde og egne turer over lista; tom når lista er så kort at den ikke trenger dem.
+ * «Mine» er med når du har egne turer. `valg` er id-en til den som er valgt.
  */
-export function turerNærHtml(nær, data, egne, forslag = null, felles = [], kommune = null) {
-	const alle = [
-		...egne.map((t) => ({ t, rad: RAD.egen, linjer: [t.linje] })),
-		...(forslag?.turer ?? []).map((t) => ({ t, rad: RAD.forslag, linjer: [t.linje] })),
-		...(kommune?.turer ?? []).map((t) => ({ t, rad: RAD.kommune, linjer: [t.linje] })),
-		...felles.map((t) => ({ t, rad: RAD.felles, linjer: [t.linje] })),
-		...(data ? navngitteRuter(data) : []).map((t) => ({ t, rad: RAD.rute, linjer: t.deler.map((d) => data.deler[d].linje) })),
-	]
-		.map((x) => ({ ...x, meter: nærmestPåTur(x.linjer, nær).meter }))
-		.sort((a, b) => a.meter - b.meter);
-	if (!alle.length) return `<p class="muted">Turene hentes fra nettet. Prøv igjen når du har dekning.</p>`;
-	return `<h3>Nærmest deg</h3>
-		<ul class="turliste">${alle.map((x) => x.rad(x.t, `${visAvstand(x.meter)} unna · `)).join("")}</ul>
-		<p class="muted">Avstanden er i luftlinje til det nærmeste punktet på turen, ikke til starten.</p>`;
+export function turvalgHtml(data, egne, forslag, felles, kommune, valg = null) {
+	const turer = alleTurer(data, egne, forslag, felles, kommune);
+	if (turer.length <= ANTALL_FØRST) return "";
+	return TURVALG.filter((v) => v.id !== "mine" || egne.length)
+		.map((v) => `<button type="button" data-turvalg="${v.id}" aria-pressed="${v.id === valg}">${v.navn}</button>`)
+		.join("");
+}
+
+/** Gruppene i lista når den står etter slag, i rekkefølge, med teksten om kilden. Kommunens turer har én gruppe per bygd. */
+function turgrupper(data, kommune) {
+	return [
+		{ id: "mine", navn: "Mine turer", har: (x) => x.slag === "egen" },
+		{ id: "forslag", navn: "Turforslag", har: (x) => x.slag === "forslag", om: "Kjente turer fra DNT og andre. Traseen er regnet ut av appen gjennom stedene, ikke turens eget spor." },
+		...(kommune?.grupper ?? []).map((g) => ({ id: `kommune-${g.id}`, navn: esc(g.navn), kommune: true, har: (x) => x.slag === "kommune" && x.t.gruppe === g.id })),
+		{ id: "felles", navn: "Meldt av brukere", har: (x) => x.slag === "felles", om: "Turer andre har laget i appen og delt. Appens eier har sett på dem, men de er ikke merkede stier." },
+		{
+			id: "merkede",
+			navn: "Merkede turer (Kartverket)",
+			har: (x) => x.slag === "rute",
+			om: `Rutene som lag og foreninger har meldt inn til <a href="${TUR_KILDER.turrutebasen}" target="_blank" rel="noopener">Kartverkets turrutebase</a>. Mange stier ${esc(I_KOMMUNEN)} er ikke med${data ? andreTurkilderHtml() : ""}.`,
+		},
+	];
+}
+
+/** Overskriften over kommunens bygder, og hvor turene er fra. */
+const kommuneOverskrift = (kommune) => `<h3>Turer fra ${esc(kommune.kilde.navn)}</h3>`;
+const kommuneKilde = (kommune) =>
+	`<p class="muted">Turene <a href="${esc(kommune.kilde.lenke)}" target="_blank" rel="noopener">kommunen beskriver</a>, delt inn som der. Appen har lest stien ut av kommunens turkart; starten er P-merket i kartet og er omtrentlig. ${kommune.turer.length} av ${kommune.antall_hos_kommunen} turer er med: de der appen fant stien og lengden stemmer med kommunens.</p>`;
+
+/** Lista etter slag: ett nedtrekk per gruppe. Et søk eller et valg åpner gruppene med treff (`data-åpnet-av-søk`, se åpneGrupper). */
+function grupperteTurerHtml(turer, data, kommune, åpne, filtrert) {
+	const grupper = turgrupper(data, kommune)
+		.map((g) => ({ ...g, turer: turer.filter(g.har) }))
+		.filter((g) => g.turer.length);
+	const nedtrekk = (g) => {
+		const selvÅpnet = åpne.has(g.id);
+		const åpen = selvÅpnet ? " open" : filtrert || grupper.length === 1 ? " open data-åpnet-av-søk" : "";
+		return `<details class="vannliste-gruppe tur-gruppe" data-gruppe="${esc(g.id)}"${åpen}>
+			<summary>${g.navn} <small>${g.turer.length} ${g.turer.length === 1 ? "tur" : "turer"}</small></summary>
+			<ul class="turliste">${g.turer.map((x) => RAD[x.slag](x)).join("")}</ul>
+			${g.om ? `<p class="muted">${g.om}</p>` : ""}
+		</details>`;
+	};
+	const bygder = grupper.filter((g) => g.kommune);
+	const etter = grupper.findIndex((g) => ["felles", "merkede"].includes(g.id));
+	const før = grupper.slice(0, etter < 0 ? undefined : etter).filter((g) => !g.kommune);
+	const sist = etter < 0 ? [] : grupper.slice(etter);
+	return [
+		...før.map(nedtrekk),
+		...(bygder.length ? [kommuneOverskrift(kommune), ...bygder.map(nedtrekk), kommuneKilde(kommune)] : []),
+		...sist.map(nedtrekk),
+	].join("");
 }
 
 /**
  * Turlista: dine egne turer (tabellen egne_turer, `egne`), turforslagene (`forslag`, se lastTurforslag),
- * kommunens turer (`kommune`, se lastKommuneturer), turer brukerne har delt (`felles`, deling.js) og
- * Kartverkets navngitte ruter. Knappene har
- * `data-egen-tur` (id), `data-forslag` (id til et turforslag eller en av kommunens turer), `data-felles-tur` (id),
- * `data-tur-del` og `data-tur-rute` (stibit og rutenummer) og `data-ny-tur`.
+ * turer brukerne har delt (`felles`, deling.js), kommunens turer (`kommune`, se lastKommuneturer) og
+ * Kartverkets navngitte ruter (`data`). Med `nær` ({ lng, lat }) er det én liste med turene som starter
+ * nærmest deg først, og bare de ANTALL_FØRST første til `visAlle`; uten står de etter slag i nedtrekk,
+ * der `åpne` er id-ene til dem brukeren har åpnet. `søk` og `valg` (id i TURVALG) begrenser lista.
+ *
+ * Knappene har `data-egen-tur` (id), `data-forslag` (id til et turforslag eller en av kommunens turer),
+ * `data-felles-tur` (id), `data-tur-del` og `data-tur-rute` (stibit og rutenummer) og `data-vis-alle-turer`.
  */
-export function turlisteHtml(data, egne, forslag = null, felles = [], kommune = null) {
-	const mine = egne.length
-		? `<ul class="turliste">${egne
-				.map((t) => RAD.egen(t))
-				.join("")}</ul>`
-		: `<p class="muted">Ingen ennå. Trykk «Lag egen tur», trykk i kartet der du vil gå, og lagre turen med et navn.</p>`;
-	const merkede = data
-		? `<ul class="turliste">${navngitteRuter(data)
-				.map((r) => RAD.rute(r))
-				.join("")}</ul>
-			<p class="muted">Rutene som lag og foreninger har meldt inn til <a href="${TUR_KILDER.turrutebasen}" target="_blank" rel="noopener">Kartverkets turrutebase</a>. Mange stier ${esc(I_KOMMUNEN)} er ikke med${andreTurkilderHtml()}.</p>`
-		: `<p class="muted">Turene hentes fra nettet. Prøv igjen når du har dekning.</p>`;
-	const forslagHtml = forslag?.turer.length
-		? `<h3>Turforslag</h3>
-			<ul class="turliste">${forslag.turer
-				.map((t) => RAD.forslag(t))
-				.join("")}</ul>
-			<p class="muted">Kjente turer fra DNT og andre. Traseen er regnet ut av appen gjennom stedene, ikke turens eget spor.</p>`
-		: "";
-	// Turer andre har laget og delt, godkjent av eieren (deling.js): egen prikk, aldri lik Kartverkets
-	const delte = felles.length
-		? `<h3>Meldt av brukere</h3><ul class="turliste">${felles
-				.map((t) => RAD.felles(t))
-				.join("")}</ul>
-			<p class="muted">Turer andre har laget i appen og delt. Appens eier har sett på dem, men de er ikke merkede stier.</p>`
-		: "";
-	return `<h3>Mine turer</h3>
-		${mine}
-		<div class="actions"><button type="button" data-ny-tur>Lag egen tur</button></div>
-		${forslagHtml}
-		${kommuneturerHtml(kommune)}
-		${delte}
-		<h3>Merkede turer (Kartverket)</h3>
-		${merkede}`;
+export function turlisteHtml(data, egne, forslag = null, felles = [], kommune = null, { nær = null, søk = "", valg = null, visAlle = false, åpne = new Set() } = {}) {
+	const alle = alleTurer(data, egne, forslag, felles, kommune);
+	const uten = data ? "" : `<p class="muted">De merkede turene hentes fra nettet. Prøv igjen når du har dekning.</p>`;
+	if (!alle.length) return uten || `<p class="muted">Appen har ingen turer ${esc(I_KOMMUNEN)} ennå.</p>`;
+	const ord = forenkle(søk).split(/\s+/).filter(Boolean);
+	const har = TURVALG.find((v) => v.id === valg)?.har ?? (() => true);
+	const turer = alle.filter((x) => {
+		const tekst = forenkle(`${x.t.navn} ${x.gruppe ?? ""}`);
+		return har(x) && ord.every((o) => tekst.includes(o));
+	});
+	if (!turer.length) return `<p class="muted">Ingen turer passer til søket eller valget.</p>${uten}`;
+	if (!nær) return grupperteTurerHtml(turer, data, kommune, åpne, ord.length > 0 || valg !== null) + uten;
+	const sortert = slåSammenBygder(turer).map((x) => ({ ...x, meter: meterTilStart(x, data, nær) })).sort((a, b) => a.meter - b.meter);
+	const vist = visAlle ? sortert : sortert.slice(0, ANTALL_FØRST);
+	return `<ul class="turliste">${vist.map((x) => RAD[x.slag](x)).join("")}</ul>
+		${vist.length < sortert.length ? `<div class="actions"><button type="button" class="secondary" data-vis-alle-turer>Vis alle ${sortert.length} turene</button></div>` : ""}
+		<p class="muted">Avstanden er i luftlinje til starten av turen.${data ? " Kartverkets ruter har ingen oppgitt start; for dem gjelder den enden som er nærmest deg." : ""}</p>${uten}`;
 }

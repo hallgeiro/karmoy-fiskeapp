@@ -97,7 +97,6 @@ export function tegnforklaringHtml({ rader, antall, skjulte, visFersk = true, an
 export function toppValgHtml(visTopper, antallTopper = 0, visStier = true) {
 	return (
 		tilleggRad("legend-topp", "data-topp", visTopper, "pin-topp", "Topper og topptelling", `Navngitte topper fra Kartverket${antallTopper ? ` (${antallTopper})` : ""}, merk dem du har vært på`) +
-		`<li class="legend-vannliste"><button type="button" class="lenke-knapp" data-toppliste aria-controls="toppliste">Velg topp fra liste …</button></li>` +
 		tilleggRad("legend-stilag", "data-stilag", visStier, "pin-stilag", "Stier på flyfoto", "De stiplede stiene i kartet, lagt over flyfotoet og 3D")
 	);
 }
