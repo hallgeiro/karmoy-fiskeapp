@@ -333,9 +333,11 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
   egen vei, hovedvalget, små knapper på én linje: «Fra meg», «Fra sist», «Velg i kart», «Skjul») står rett under
   stedsnavnet med den lille lenken «Kjør hit i Google Maps» under (bilkjøring med stemmenavigasjon),
   og «Gode tider i dag» står i Info-fanen under fiskefigurene (eieren 2026-12-21).
-- **Fiskesilhuetter:** egne tegninger (inline SVG) for ørret, røye, laks/sjøørret, gjedde, abbor,
-  ål og karpe, pluss en generell fisk. Størrelse: gjedde og laks 100 %, middels arter 60 %,
-  karpe 40 %. Under hver art: nyeste år med funn i GBIF, eller «Fiskekartet».
+- **Fiskesilhuetter:** egne tegninger (inline SVG) for ferskvannsartene (ørret, sjøørret, regnbueørret,
+  røye, laks, gjedde, abbor, ål, karpe, karuss, suter, trepigget og nipigget stingsild) og sjøfiskene, pluss en
+  generell fisk. Form, farger og øyestørrelse følger plansjen over norsk ferskvannsfisk (eieren 2026-12-18); artene som
+  ikke står der, er kontrollert mot bilder og tekst i Store norske leksikon der de finnes. Ingen bilder er kopiert.
+  Størrelse: gjedde og laks 100 %, middels arter 60 %, stingsild 40 %. Under hver art: nyeste år med funn i GBIF, eller «Fiskekartet».
 - **Regler & kort:** barn under 16 år, de fire sonene med grunneierlag og kjøpesteder,
   smittevern (vasspest), laks og sjøørret (fiskeravgift).
 - **Redigering:** hvert kort i fangstlista, erfaringslista og Min logg har ✏️ som åpner samme skjema ferdig utfylt. Bildet beholdes, byttes eller fjernes (det gamle slettes fra OPFS først etter at raden er lagret), og posisjonen kan beholdes, byttes eller fjernes.
