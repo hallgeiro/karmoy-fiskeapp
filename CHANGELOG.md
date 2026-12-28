@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.28** (v1.0.781):
+- **2026.12.28** (v1.0.786):
   **Måkene ved sjøfiskeplassene ser mer ut som ekte måker.** De har fått hode med nebb, hale, grå rygg, hvit bakkant på vingene og
   svarte vingespisser med hvite flekker. Det kommer fire slag: gråmåke, fiskemåke (minst), svartbak (størst, mørk rygg) og
   brun ung gråmåke. De er like små som før.
@@ -12,6 +12,15 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   **De flyr også mer som måker.** Vingen bøyes i håndleddet på vei opp og strekkes på vei ned, noen slag om gangen, og så
   glir måken videre. Den flyr i en rolig bue i stedet for en rett strek, og kaster en svak skygge under seg. Gjelder kartet og
   3D. Ikke prøvd på telefon.
+
+- **2026.12.28** (v1.0.783):
+  **Vakene holder seg i vannet, og ser mer ut som ekte vak.** Før hadde ringene samme størrelse på skjermen uansett vann, så i
+  små og smale vann gikk de langt inn på land. Nå måler appen hvor langt det er til land i Kartverkets kart, og vaket blir aldri
+  større enn det er plass til. Ringene ligger fast i vannet når du zoomer. I de minste tjernene, der det ikke er plass, kommer det ikke noe vak.
+
+  **Selve vaket er tegnet på nytt:** et lite plask med dråper (noen ganger bare et rolig sug), og så tynne ringer med en lys og en
+  mørk side som brer seg utover og dør ut. Av og til vaker fisken igjen like ved litt etterpå. Gjelder kartet, flyfotoet og 3D.
+  Ikke prøvd på telefon.
 
 - **2026.12.28** (v1.0.779):
   **Fiskene spinner ikke lenger rundt i tegnefilmene.** Makrell, sei og stingsild slo en saltomortale. Nå svømmer de en
