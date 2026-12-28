@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { antallForslag, arterVedPlassen, minstemålHtml, sjøArterHtml, sjøInfoHtml, underMinstemål } from "../public/sjofiske.js";
+import { antallForslag, arterVedPlassen, minstemålHtml, sjøArterHtml, sjøInfoHtml, sjøMerkeHtml, underMinstemål } from "../public/sjofiske.js";
 import { KOMMUNER } from "../public/kommuner.js";
 import { SJØ_ARTER } from "../public/lister.js";
 
@@ -96,14 +96,23 @@ describe("sjøfiskeplassene i kommunene", () => {
 	it("viser kilden i stedet for nummeret i fiskekartet, og fredningen når plassen har en", () => {
 		const p = { id: "sjo-401", navn: "Otertong", annet: "Sjøørret i vikene.", adkomst: "", kilde: "Vindafjord kommune: Fiske i sjø", lenke: "https://example.no/<x>", regel: "Fredningssone 15. april–15. oktober." };
 		const html = sjøInfoHtml(p);
-		expect(html).toContain("≈ Sjøfiskeplass · Vindafjord kommune: Fiske i sjø");
-		expect(html).not.toContain("nr.");
+		expect(sjøMerkeHtml(p)).toContain("≈ Sjøfiskeplass · Vindafjord kommune: Fiske i sjø");
+		expect(sjøMerkeHtml(p) + html).not.toContain("nr.");
 		expect(html).toContain('class="sjo-sone"');
 		expect(html).toContain("https://example.no/&lt;x&gt;");
 		expect(html).toContain("Fra det kilden sier om plassen.");
 		expect(arterVedPlassen(p)).toEqual(["Sjøørret"]);
 		// Karmøys plasser er som før
-		expect(sjøInfoHtml({ id: "sjo-1", nr: 1, navn: "A", annet: "", adkomst: "" })).toContain("Sjøfiskeplass nr. 1 i kommunens tur- og fiskekart");
+		expect(sjøMerkeHtml({ id: "sjo-1", nr: 1, navn: "A", annet: "", adkomst: "" })).toContain("Sjøfiskeplass nr. 1 i kommunens tur- og fiskekart");
+	});
+
+	it("har fiskene først i Info-fanen, og sier fra når teksten ikke nevner noen art", () => {
+		const p = { id: "sjo-1", nr: 1, navn: "A", annet: "Her er det lyr.", adkomst: "" };
+		const html = sjøInfoHtml(p, { etterArter: "<p>TIDER</p>" });
+		expect(html.trim().startsWith("<div data-sjo-arter>")).toBe(true);
+		expect(html.indexOf("Lyr")).toBeLessThan(html.indexOf("TIDER"));
+		expect(html).not.toContain("Arter ikke kjent");
+		expect(sjøInfoHtml({ ...p, annet: "" })).toContain("Arter ikke kjent");
 	});
 
 	it("merker forslag uten kilde for fiske tydelig, og nevner ingen arter ved dem", () => {
@@ -114,10 +123,10 @@ describe("sjøfiskeplassene i kommunene", () => {
 			// Ingen kilde sier at det fiskes der, så teksten skal ikke gi inntrykk av kjente arter eller fredning
 			expect(arterVedPlassen(p), p.navn).toEqual([]);
 			const html = sjøInfoHtml(p);
-			expect(html, p.navn).toContain("Forslag · ingen kilde for fiske");
+			expect(sjøMerkeHtml(p), p.navn).toContain("Forslag · ingen kilde for fiske");
 			expect(html, p.navn).toContain("Ikke en bekreftet fiskeplass");
 			expect(html, p.navn).toContain("som ikke sier noe om fiske");
-			expect(html, p.navn).not.toContain("≈ Sjøfiskeplass");
+			expect(sjøMerkeHtml(p) + html, p.navn).not.toContain("≈ Sjøfiskeplass");
 		}
 		expect(antallForslag([{ forslag: true }, {}, { forslag: false }])).toBe(1);
 	});

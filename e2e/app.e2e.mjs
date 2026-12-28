@@ -669,6 +669,39 @@ test("artene i infoboksen spiller hver sin tegnefilm, og står stille med reduse
 	await expect(page.locator("#sheet-content .art-boks[role=button]")).toHaveCount(0);
 });
 
+test("fiskene på en sjøplass står like høyt som ved et vann, og filmen venter til fisken er på skjermen", async ({ page }) => {
+	const listeTopp = async () => {
+		const liste = page.locator("#sheet-content .arter").first();
+		await expect(liste).toBeVisible();
+		return liste.evaluate((el) => el.getBoundingClientRect().top - document.querySelector("#sheet-content").getBoundingClientRect().top);
+	};
+	await page.goto(`/#vann-${AKSNES}`);
+	const vedVannet = await listeTopp();
+	await page.goto("/#sjo-48");
+	await page.reload();
+	await ventPåVann(page);
+	const vedSjøen = await listeTopp();
+	// Merket under navnet kan gå over én linje mer enn ved vannet
+	expect(Math.abs(vedSjøen - vedVannet)).toBeLessThan(40);
+	// En fisk som ikke er på skjermen, står i første stilling til brukeren blar ned til den
+	await page.evaluate(() => {
+		const boks = document.querySelector("#sheet-content .art-boks").cloneNode(true);
+		const svg = boks.querySelector("svg");
+		delete svg.dataset.spiller;
+		svg.id = "lang-ned";
+		const luft = document.createElement("div");
+		luft.style.height = "3000px";
+		document.querySelector("#sheet-content").append(luft, boks);
+	});
+	const ledd = page.locator("#lang-ned .art-ledd").last();
+	await expect(page.locator("#lang-ned")).toHaveAttribute("data-spiller", "");
+	const start = await ledd.getAttribute("transform");
+	await page.waitForTimeout(500);
+	expect(await ledd.getAttribute("transform")).toBe(start);
+	await page.locator("#lang-ned").evaluate((el) => el.scrollIntoView({ block: "center" }));
+	await expect.poll(() => ledd.getAttribute("transform")).not.toBe(start);
+});
+
 test("fiskepanelet er et ark med lukkekryss, tom logg ber om første fangst, og sonene i reglene åpnes én og én", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);

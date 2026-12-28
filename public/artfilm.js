@@ -163,6 +163,8 @@ function følgEtter(a, p, steg) {
 /** Fiskene i en liste starter én etter én. */
 const VENT_PER_FISK = 0.24;
 const VENT_MAKS = 0.96;
+/** Så stor del av fisken må være på skjermen før filmen starter, så den ikke er ferdig når brukeren blar ned til den. */
+const SYNLIG_ANDEL = 0.5;
 /** Lengste tidssteg mellom to bilder (s): etter en pause skal ikke bølgen gjøre et hopp. */
 const STEG_MAKS = 0.05;
 /** I hvile holder det med hvert tredje bilde: bevegelsen er rolig, og det sparer batteri. */
@@ -227,6 +229,8 @@ function lagAktør(svg, nr) {
 		forrige: null,
 		fase: 0,
 		synlig: true,
+		/** Er fisken kommet til syne? Filmen venter i første stilling til da. */
+		sett: false,
 		deler: {
 			fisk,
 			scene: svg.querySelector(".art-scene"),
@@ -280,6 +284,7 @@ function spillIgjen(a) {
 	a.miljø?.el.setAttribute("opacity", 0);
 	a.roBobler.forEach((boble) => boble.setAttribute("opacity", 0));
 	a.deler.scene.removeAttribute("clip-path");
+	a.sett = true;
 	a.fraStilling = a.forrigeStilling;
 	a.ut = performance.now();
 }
@@ -328,6 +333,7 @@ function bilde(nå) {
 			a.slutt = 1 - a.slutt;
 			settFilm(a);
 		}
+		if (!a.sett) continue;
 		if (a.ut === null) a.start ??= nå + a.vent * 1000;
 		const t = Math.max(0, (nå - a.start) / 1000) * a.tempo;
 		const steg = Math.min(STEG_MAKS, a.forrige === null ? 0 : (nå - a.forrige) / 1000);
@@ -365,8 +371,13 @@ const trykketFisk = (mål) => {
 export function spillFilmer(rot = document) {
 	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 	ser ??= new IntersectionObserver((treff) => {
-		for (const t of treff) for (const a of aktører) if (a.svg === t.target) a.synlig = t.isIntersecting;
-	});
+		for (const t of treff)
+			for (const a of aktører)
+				if (a.svg === t.target) {
+					a.synlig = t.isIntersecting;
+					a.sett ||= t.intersectionRatio >= SYNLIG_ANDEL;
+				}
+	}, { threshold: [0, SYNLIG_ANDEL] });
 	[...rot.querySelectorAll("svg.art-svg[data-film]:not([data-spiller])")].forEach((svg, nr) => {
 		svg.dataset.spiller = "";
 		const a = lagAktør(svg, nr);

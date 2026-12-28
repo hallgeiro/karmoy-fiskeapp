@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.28** (v1.0.776):
+  **Fiskene på sjøfiskeplassene står like høyt oppe som ved vannene.** Merket (for eksempel «Sjøfiskeplass nr. 48») står
+  nå rett under navnet, og fiskene kommer først under «Info & regler». Været og flo og fjære står under «Gode tider i dag».
+  Nevner teksten om plassen ingen fisk, står det nå at artene ikke er kjent.
+
+  **Tegnefilmen venter til du ser fisken.** Før startet den med en gang plassen ble åpnet, også når fisken lå lenger nede
+  enn skjermen, så filmen kunne være ferdig før du bladde ned til den. Gjelder også vannene. Ikke prøvd på telefon.
+
 - **2026.12.28** (v1.0.773):
   **Tegnefilmene av fiskene er bedre.** Trykk på fisken for å se filmen igjen. Hver art har nå to slutter, så flua
   slipper noen ganger unna ørreten, og krabben klyper noen ganger torsken.

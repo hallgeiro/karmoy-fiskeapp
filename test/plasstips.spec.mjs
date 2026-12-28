@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { antallTips, hentPlasstips, sendPlasstips, tipsMerkeHtml, tipsSkjemaHtml, tipsSomPlass } from "../public/plasstips.js";
-import { sjøArterHtml, sjøInfoHtml } from "../public/sjofiske.js";
+import { antallTips, hentPlasstips, sendPlasstips, tipsAdvarselHtml, tipsSkjemaHtml, tipsSomPlass } from "../public/plasstips.js";
+import { sjøArterHtml, sjøInfoHtml, sjøMerkeHtml } from "../public/sjofiske.js";
 import { tegnforklaringHtml, statusRader } from "../public/tegnforklaring.js";
 
 const TIPS = [
@@ -40,12 +40,12 @@ describe("godkjente tips om fiskeplasser", () => {
 	it("vises med eget merke og advarsel, og artene er fra tipset", () => {
 		const p = { ...tipsSomPlass(TIPS[0]), sjø: true };
 		const html = sjøInfoHtml(p);
-		expect(html).toContain("Tips fra en bruker");
+		expect(sjøMerkeHtml(p)).toContain("Tips fra en bruker");
 		expect(html).toContain("Ikke kontrollert mot en kilde");
 		expect(html).toContain("Dypt rett utenfor.");
 		expect(html).not.toContain("kommunens kart");
 		expect(sjøArterHtml(p, [], [])).toContain("Fra tipset om plassen.");
-		expect(tipsMerkeHtml({ dato: "" })).not.toContain("undefined");
+		expect(tipsAdvarselHtml({ dato: "" })).not.toContain("undefined");
 	});
 
 	it("setter teksten fra brukeren inn uten HTML", () => {
