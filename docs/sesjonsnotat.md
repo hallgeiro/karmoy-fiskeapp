@@ -24,7 +24,7 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
-## Fra en parallell tråd 2026-12-28 (turlista etter avstand til starten, v1.0.788)
+## Fra en parallell tråd 2026-12-28 (turlista etter avstand til starten, v1.0.789)
 
 Eieren: «de turene med start nærmest meg [bør] komme øverst» og «en mer oversiktelig måte å vise dem på». Se del F i
 [../plans/turliste.md](../plans/turliste.md). Appen spør nå om posisjonen når turlista åpnes. Testet i Chromium på mobil og bred

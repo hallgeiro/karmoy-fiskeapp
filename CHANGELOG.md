@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.28** (v1.0.788):
+- **2026.12.28** (v1.0.789):
   **Turlista viser turene som starter nærmest deg først.** Appen spør om posisjonen når du åpner «Turer», og sorterer etter
   avstanden til starten, ikke til nærmeste punkt på turen som før. Kartverket oppgir ikke hvor de merkede rutene starter,
   så for dem gjelder den enden som er nærmest deg. Avstanden står til høyre på hver rad.
@@ -14,6 +14,8 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   nedtrekk etter hvor de kommer fra, som også er slik lista ser ut når appen ikke får posisjonen. «Lag egen tur» og «Topper» er
   knapper øverst, og valgene for topper og stier i kartet står under lista. Lukker du en tur, kommer du tilbake til
   samme sted i lista. Ikke prøvd på telefon.
+
+  For testene på GitHub: 3D-testene går i tre deler i stedet for to og har bedre tid, fordi trege maskiner ga tidsavbrudd.
 
 - **2026.12.28** (v1.0.783):
   **Vakene holder seg i vannet, og ser mer ut som ekte vak.** Før hadde ringene samme størrelse på skjermen uansett vann, så i
