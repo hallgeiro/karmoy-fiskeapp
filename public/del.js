@@ -3,14 +3,18 @@
 // kommune de har valgt (?kommune=… leses av db-start.js). Ingenting sendes til appens server.
 import { APP_ADRESSE, APP_NAVN, KOMMUNE_PARAMETER } from "./kommuner.js";
 
+/** Adressene til egne turer og turer fra brukere: id-en gjelder bare på denne enheten (turkart.js). */
+const BARE_HER = /^#(egentur|fellestur)-/;
+
 /**
  * Lenken som deles. `anker` er det som står i adressen (#vann-s123, #tur-3, #forslag-…, #topp-…). Egne
- * turer og turer fra brukere har ingen adresse i kartet, så de deles med `lenke3d`: der står punktene
- * selv i lenken, og turen åpnes i 3D. Gir null når det ikke er noe å dele.
+ * turer og turer fra brukere deles med `lenke3d`: der står punktene
+ * selv i lenken, og turen åpnes i 3D. Adressen de har på enheten (BARE_HER), sier ingenting hos andre. Gir null når det ikke er noe å dele.
  */
 export function delLenke({ kommune, anker, lenke3d }) {
-	if (!anker && !lenke3d) return null;
-	const url = new URL(anker ? `/${anker}` : lenke3d, APP_ADRESSE);
+	const sted = BARE_HER.test(anker) ? "" : anker;
+	if (!sted && !lenke3d) return null;
+	const url = new URL(sted ? `/${sted}` : lenke3d, APP_ADRESSE);
 	url.searchParams.set(KOMMUNE_PARAMETER, kommune);
 	return url.href;
 }

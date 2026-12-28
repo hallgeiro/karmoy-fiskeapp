@@ -205,14 +205,14 @@ test("3D viser en tur fra turlista med navn og hele ruta", async ({ page }) => {
 	await page.goto("/3d.html?tur=0");
 	await expect(page.locator("#vann-status")).toContainText("Merket tur", { timeout: 60000 });
 	await expect(page.locator("#vann-navn")).toHaveText("Fotvatnet rundt");
-	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#tur-0");
+	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#turer");
 	await expect(page.locator(".turmerke3d")).toContainText("Fotvatnet rundt");
 	// Vannet turen går rundt, har navnelapp
 	await expect(page.locator(".nabo3d", { hasText: "Fotvatnet" }).first()).toBeAttached();
 	// En rute som deler stibiten med andre, valgt i lista
 	await page.goto("/3d.html?tur=236&rute=6");
 	await expect(page.locator("#vann-navn")).toHaveText("Per Evan stien", { timeout: 60000 });
-	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#tur-236-6");
+	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#turer");
 });
 
 test("3D viser en topp fra kartet med navn og høyde", async ({ page }) => {
@@ -294,7 +294,8 @@ test("3D: fra en tur til en topp, og tilbake med et trykk på turen", async ({ p
 test("3D viser en gåtur fra kartet med punktene øverst", async ({ page }) => {
 	await page.goto(`/3d.html?gatur=${BUADAL}~5.30000,59.28000`);
 	await expect(page.locator("#vann-navn")).toHaveText("Gåtur", { timeout: 60000 });
-	await expect(page.locator("#vann-status")).toContainText("Nedre Buadalsvatnet → Punkt");
+	// Punkter uten navn står aldri som «Punkt» (eieren 2026-12-28)
+	await expect(page.locator("#vann-status")).not.toContainText("Punkt");
 	await expect(page.locator("#rute3d")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
 });
 
@@ -310,7 +311,21 @@ test("3D viser en egen tur med turens navn og stedsnavn på punktene", async ({ 
 	);
 	await page.goto(`/3d.html?gatur=5.26000,59.27000,Parkeringen~5.30000,59.28000&navn=${encodeURIComponent("Min tur")}`);
 	await expect(page.locator("#vann-navn")).toHaveText("Min tur", { timeout: 60000 });
-	await expect(page.locator("#vann-status")).toContainText("Parkeringen → sør for Vaulen");
+	await expect(page.locator("#vann-status")).toContainText("Parkeringen → Vaulen");
+});
+
+test("en egen tur uten stedsnavn viser ikke «Punkt», og tilbake går til alle turene", async ({ page }) => {
+	// Kartverkets stedsnavn var nede 2026-12-28 (503)
+	await page.context().route((url) => url.hostname === "ws.geonorge.no", (r) => r.fulfill({ status: 503, body: "" }));
+	await page.goto(`/3d.html?gatur=5.219164,59.2513~5.226166,59.250722~5.253895,59.245945~5.286588,59.241263&navn=${encodeURIComponent("Til Sålefjell")}`);
+	await expect(page.locator("#vann-navn")).toHaveText("Til Sålefjell", { timeout: 60000 });
+	await expect(page.locator("#vann-status")).toHaveText("Steinsfjell → Strigvatnet → Søre Sålefjell");
+	await expect(page.locator("#vann-status")).not.toContainText("Punkt");
+	await page.click("#tilbake");
+	await expect(page.locator("#turliste")).toBeVisible({ timeout: 30000 });
+	await expect(page.locator("#turliste-content")).toContainText("Kyststi Åkrasanden–Stavasanden");
+	// Nettleseren skriver selv at Kartverket svarte 503; andre feil skal fortsatt stoppe testen
+	feil = feil.filter((f) => !f.includes("status of 503"));
 });
 
 test("3D viser et turforslag med traseen fra turlista, ikke en ny utregning", async ({ page }) => {
@@ -318,7 +333,7 @@ test("3D viser et turforslag med traseen fra turlista, ikke en ny utregning", as
 	await expect(page.locator("#vann-navn")).toHaveText("Kyststi Åkrasanden–Stavasanden", { timeout: 60000 });
 	await expect(page.locator("#vann-status")).toContainText("Åkrasanden → Stavasanden");
 	await expect(page.locator("#rute3d")).toContainText("Ca. 3,2 km én vei");
-	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#forslag-akrasanden-stavasanden");
+	await expect(page.locator("#tilbake")).toHaveAttribute("href", "/#turer");
 	// Turens navn står i kartet, og punktene og stedene langs turen har navn (eieren 2026-12-23)
 	await expect(page.locator(".turmerke3d")).toContainText("Kyststi Åkrasanden–Stavasanden");
 	await expect(page.locator(".turpunkt3d", { hasText: "Åkrasanden" })).toBeVisible();

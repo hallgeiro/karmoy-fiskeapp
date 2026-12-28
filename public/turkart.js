@@ -8,6 +8,7 @@ import { IMPORT_BOKS } from "/kommune.js";
 import { gåturTilAdresse } from "/gatur.js";
 import { merkEndret } from "/logg.js";
 import { gangtidTekst } from "/rute.js";
+import { punktnavn, stederITuren } from "/stedsnavn.js";
 import { STEDSVÆR_FELT, visStedsvær } from "/stedsvaer.js";
 import { TUR_FARGE, TUR_KANT, forslagFakta, kommuneturLengde, kommuneturOppgitt, lastKommuneturer, lastTurer, lastTurforslag, punkterFor, ruteDeler, ruteNr, turInfoHtml, turKildeHtml, turlisteHtml, turNavn, turerNærHtml } from "/turer.js";
 
@@ -96,9 +97,10 @@ export function stedEtiketter(punkter) {
  * - `lukkAlt()` og `åpnePanel(sel)` lukker alt og åpner et panel
  * - `nyTur()` starter «Lag egen tur», og `endreTur(id)` åpner en lagret tur der
  * - `lastEgneSteder()` leser stedene du har gitt navn på nytt
- * @param {{ map: L.Map, toast: (tekst: string) => void, tømInfoboks: () => void, lukkAlt: () => void, åpnePanel: (sel: string) => void, nyTur: () => void, endreTur: (id: number) => void, lastEgneSteder: () => Promise<void> }} valg
+ * - `kjenteSteder()` gir vannene og toppene, til navn på punkter når Kartverket ikke svarer
+ * @param {{ map: L.Map, toast: (tekst: string) => void, tømInfoboks: () => void, lukkAlt: () => void, åpnePanel: (sel: string) => void, nyTur: () => void, endreTur: (id: number) => void, lastEgneSteder: () => Promise<void>, kjenteSteder: () => Promise<object[]> }} valg
  */
-export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTur, endreTur, lastEgneSteder }) {
+export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTur, endreTur, lastEgneSteder, kjenteSteder }) {
 	let turData = null;
 	let turforslag = null;
 	let kommuneturer = null;
@@ -269,6 +271,20 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		history.replaceState(null, "", `#tur-${i}${egenRute ? `-${n}` : ""}`);
 	}
 
+	/**
+	 * Fyller inn stedene turen går innom (data-tur-steder) når infoboksen er tegnet. Punkter som ble lagret
+	 * uten navn («Punkt 2»), slås opp; finnes det ikke navn, står det ingenting (stederITuren).
+	 */
+	async function visSteder(punkter) {
+		const felt = $("#sheet-content [data-tur-steder]");
+		const vis = (navn) => {
+			const steder = stederITuren(navn);
+			felt.textContent = steder && `${steder}.`;
+		};
+		vis(punkter.map((p) => p.navn));
+		vis(await punktnavn(punkter, kjenteSteder));
+	}
+
 	/** Åpner en egen tur (egne_turer): navnet, lengden og 3D. */
 	function åpneEgenTur(id) {
 		const t = egneTurer.find((x) => x.id === id);
@@ -281,7 +297,7 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		visTurArk(
 			`<h2><span class="prikk-tur prikk-egen"></span>${esc(t.navn)}</h2>
 			<p class="tur-fakta">Ca. ${km} km · ${gangtidTekst(t.km)}</p>
-			<p class="muted">Din egen tur${erEier() ? "" : ", lagret bare på denne enheten"}. ${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
+			<p class="muted">Din egen tur${erEier() ? "" : ", lagret bare på denne enheten"}. <span data-tur-steder></span></p>
 			<div class="actions">
 				${FØLG_KNAPP}
 				<a href="${til3d}&amp;fly=1" class="secondary" data-se-3d>Fly turen i 3D</a>
@@ -300,7 +316,8 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 			<p class="muted">Gangveien er regnet ut fra Kartverkets kart; et forslag, ikke en merket rute. <button type="button" class="lenke-knapp" data-slett-egen-tur="${t.id}">Slett turen</button></p>`,
 			t.linje,
 		);
-		history.replaceState(null, "", location.pathname);
+		visSteder(t.punkter);
+		history.replaceState(null, "", `#egentur-${id}`);
 	}
 
 	/** Åpner et turforslag: kjent tur der appen har regnet gangveien gjennom stedene (turforslag.json). */
@@ -385,7 +402,7 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 			`<h2><span class="prikk-tur prikk-felles"></span>${esc(t.navn)}</h2>
 			<p class="tur-fakta">Ca. ${km} km · ${gangtidTekst(t.km)}</p>
 			<div class="badge badge-meldt">Meldt av en bruker – ikke en merket sti fra Kartverket</div>
-			<p class="muted">${t.punkter.map((p) => esc(p.navn)).join(" → ")}.</p>
+			<p class="muted" data-tur-steder></p>
 			<div class="actions">
 				${FØLG_KNAPP}
 				<a href="${til3d}&amp;fly=1" class="secondary" data-se-3d>Fly turen i 3D</a>
@@ -396,7 +413,8 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 			<p class="muted">Laget i appen av en bruker og godkjent av appens eier ${esc(visDato(t.dato))}. Gangveien er regnet ut fra Kartverkets kart; sjekk terrenget selv.</p>`,
 			t.linje,
 		);
-		history.replaceState(null, "", location.pathname);
+		visSteder(t.punkter);
+		history.replaceState(null, "", `#fellestur-${id}`);
 	}
 
 	/** Sender en egen tur til godkjenning (to trykk: først forklaring, så sending). */
@@ -454,6 +472,19 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		åpneForslag(id);
 	}
 
+	/** Åpner din egen tur fra adressen (#egentur-…), f.eks. når nettleserens tilbakeknapp går hit fra 3D. */
+	async function åpneEgenTurFraAdresse(id) {
+		await lastEgneTurer();
+		åpneEgenTur(id);
+	}
+
+	/** Åpner turen fra en bruker fra adressen (#fellestur-…): kopien på enheten, eller fra nettet når den mangler der. */
+	async function åpneFellesTurFraAdresse(id) {
+		fellesTurer = await lagredeFellesTurer();
+		if (!fellesTurer.some((t) => t.id === id)) fellesTurer = await hentFellesTurer();
+		åpneFellesTur(id);
+	}
+
 	/** Kartverkets merkede turstier som linjer, til gangveien i «Lag egen tur»; null uten turdata. */
 	async function stier() {
 		return (turData ??= await lastTurer())?.deler.map((d) => d.linje) ?? null;
@@ -508,6 +539,8 @@ export function lagTurkart({ map, toast, tømInfoboks, lukkAlt, åpnePanel, nyTu
 		visListe: visTurliste,
 		åpneTurFraAdresse,
 		åpneForslagFraAdresse,
+		åpneEgenTurFraAdresse,
+		åpneFellesTurFraAdresse,
 		delEiersTurer,
 		lagre,
 		stier,

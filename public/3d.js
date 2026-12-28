@@ -5,7 +5,7 @@
 // Sida er delt i flere filer: 3d-felles.js (tilstand og konstanter), 3d-himmel.js (sol og vær),
 // 3d-fliser.js (kartbildene), 3d-ringer.js, 3d-fly.js (veien og kameraet), 3d-turer.js og 3d-navn.js
 // (navnelappene rundt det som vises og langs flyturen).
-import { $, fargeFor, kantFor, prikkStil, FART, FLY_TIL_MS, FLYFOTO_MAKS_ZOOM, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, KOMMUNE_UTSNITT, MELDING_MS, NABO_MIN_ZOOM, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, OVERSIKT_LUFT_PX, PANEL_SAMMEN_NØKKEL, STILAG_PROTOKOLL, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
+import { $, fargeFor, kantFor, prikkStil, FART, FLY_TIL_MS, FLYFOTO_MAKS_ZOOM, FLYFOTO_PROTOKOLL, KARMØY_SENTRUM, KOMMUNE_UTSNITT, MELDING_MS, NABO_MIN_ZOOM, NATTLYS_MAKS_ZOOM, NATTLYS_PROTOKOLL, NÆRBILDE, OVERSIKT, OVERSIKT_LUFT_PX, PANEL_SAMMEN_NØKKEL, settTilbake, STILAG_PROTOKOLL, TERRENG_FORSTERKNING, TERRENG_MAKS_ZOOM, TERRENG_PROTOKOLL, tilstand, TREFF_PX, visMelding } from "/3d-felles.js";
 import { hentFlyfoto, hentNattlys, hentTerreng } from "/3d-fliser.js";
 import { byttAvstand, flyr, flyrVeien, lesAvstand, lesFart, RUTE_FARGE_3D, RUTE_KANT_3D_OPASITET, ruteFraAdressen, settAvstand, startFly, startTid, startVeiFly, stoppFly, stoppTid, stoppVeiFly, tidRaf, vei, veiFra, velgFart, visVeien, visVeiValg } from "/3d-fly.js";
 import { kobleNavn, skjulNavn, visNavnRundt } from "/3d-navn.js";
@@ -123,7 +123,7 @@ function visValgt(v) {
 	$("#vann-status").innerHTML = v ? `<span class="status-prikk${v.egen ? " egen" : ""}" style="${esc(prikkStil(v))}"></span>${esc(statusTekst(v))}` : "Trykk på et vann";
 	document.title = v ? `${v.navn} i 3D – ${APP_NAVN}` : `Se i 3D – ${APP_NAVN}`;
 	// Tilbake til kartet med samme vann åpent (app.js åpner #vann-<id>)
-	$("#tilbake").href = !v ? "/" : v.sjø ? `/#${encodeURIComponent(v.id)}` : `/#vann-${encodeURIComponent(v.id)}`;
+	settTilbake(!v ? "/" : v.sjø ? `/#${encodeURIComponent(v.id)}` : `/#vann-${encodeURIComponent(v.id)}`);
 	tilstand.markør?.remove();
 	tilstand.markør = null;
 	if (tilstand.kart.getLayer("vann-ring")) tilstand.kart.setFilter("vann-ring", ["!=", ["get", "id"], v?.id ?? ""]);

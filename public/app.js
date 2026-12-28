@@ -623,6 +623,8 @@ function klargjørInfoboks() {
 	oppfrisk(forrige);
 }
 
+/** Vannene og toppene med navn og punkt; punktene i en tur får navn etter dem når Kartverkets stedsnavn ikke svarer. */
+const kjenteSteder = async () => [...alleVann, ...(await toppkart.alle())];
 const turkart = lagTurkart({
 	map,
 	toast,
@@ -636,6 +638,7 @@ const turkart = lagTurkart({
 	nyTur: () => egentur.startNy(),
 	endreTur: (id) => egentur.endre(id),
 	lastEgneSteder: () => egentur.lastSteder(),
+	kjenteSteder,
 });
 
 // ---------- Sjøfiske fra land (valg i tegnforklaringen, se sjofiske.js) ----------
@@ -899,7 +902,7 @@ const toppkart = lagToppkart({
 	åpneTur: (id) => turkart.åpneForslagFraAdresse(id),
 });
 
-const egentur = lagEgenTur({ map, toast, turkart, toppkart, lukkAlt, skjulVei: () => vei.skjul() });
+const egentur = lagEgenTur({ map, toast, turkart, toppkart, kjenteSteder, lukkAlt, skjulVei: () => vei.skjul() });
 
 // ---------- Infoboks for ett vann ----------
 function oppfrisk(id) {
@@ -1436,10 +1439,17 @@ async function init() {
 	await tegnFriluft();
 	await tegnSkalldyr();
 	visTegnforklaring(alleVann);
-	// Fra 3D («tilbake» fra en tur): åpne turen; #turer åpner turlista
+	// Fra 3D: tilbake fra en tur går til turlista (#turer). Nettleserens egen tilbakeknapp går til turen som var åpen
 	const tur = location.hash.match(/^#tur-(\d+)(?:-(\d+))?$/);
 	if (tur) await turkart.åpneTurFraAdresse(Number(tur[1]), tur[2] ? Number(tur[2]) : -1);
-	if (location.hash === "#turer") veksle("#turliste");
+	const brukertur = location.hash.match(/^#(egentur|fellestur)-(\d+)$/);
+	if (brukertur?.[1] === "egentur") await turkart.åpneEgenTurFraAdresse(Number(brukertur[2]));
+	if (brukertur?.[1] === "fellestur") await turkart.åpneFellesTurFraAdresse(Number(brukertur[2]));
+	if (location.hash === "#turer") {
+		veksle("#turliste");
+		// Lista er åpnet; adressen skal ikke åpne den igjen når den er lukket
+		history.replaceState(null, "", location.pathname);
+	}
 	if (location.hash === "#vannliste") veksle("#vannliste");
 	if (location.hash === "#toppliste") veksle("#toppliste");
 	const forslag = location.hash.match(/^#forslag-([a-z0-9-]+)$/);

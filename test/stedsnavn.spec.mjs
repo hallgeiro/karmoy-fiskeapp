@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { erNummerNavn, navnFraTreff, stedVed } from "../public/stedsnavn.js";
+import { erNummerNavn, navnFraTreff, navnVed, punktnavn, stederITuren, stedVed } from "../public/stedsnavn.js";
 
 const treff = (navn, meter, nord, øst, type = "Vann") => ({
 	meterFraPunkt: meter,
@@ -51,5 +51,28 @@ describe("erNummerNavn", () => {
 		expect(erNummerNavn("Punkt")).toBe(true);
 		expect(erNummerNavn("Punktet")).toBe(false);
 		expect(erNummerNavn("sør for Strigvatnet")).toBe(false);
+	});
+});
+
+describe("når Kartverket ikke svarer", () => {
+	const nede = async () => ({ ok: false });
+	const steder = async () => [{ navn: "Strigvatnet", lng: 5.27, lat: 59.2413 }, { navn: "Langt unna", lng: 5.4, lat: 59.3 }];
+
+	it("får punktet navn etter nærmeste vann eller topp i appen", async () => {
+		expect(await navnVed(punkt, steder, nede)).toEqual({ navn: "sør for Strigvatnet", sted: { navn: "Strigvatnet", lng: 5.27, lat: 59.2413 } });
+		expect((await navnVed({ lng: 5.27, lat: 59.2414 }, steder, nede)).navn).toBe("Strigvatnet");
+	});
+
+	it("beholder punktet nummeret når appen ikke har et sted innen 500 meter", async () => {
+		expect(await navnVed({ lng: 5.2, lat: 59.2 }, steder, nede)).toBeNull();
+		expect(await punktnavn([{ lng: 5.2, lat: 59.2, navn: "Punkt 1" }, { ...punkt, navn: "Punkt 2" }, { ...punkt, navn: "Hytta" }], steder, nede)).toEqual(["Punkt 1", "sør for Strigvatnet", "Hytta"]);
+	});
+});
+
+describe("stederITuren", () => {
+	it("viser aldri punkter uten navn, og samme sted etter hverandre én gang uten retningen", () => {
+		expect(stederITuren(["Åkrehamn", "Punkt 2", "nordvest for Steinsfjell", "sør for Steinsfjell", "Kinnebu"])).toBe("Åkrehamn → Steinsfjell → Kinnebu");
+		expect(stederITuren(["Punkt", "Punkt", "Punkt"])).toBe("");
+		expect(stederITuren(["Punkt 1", "Kinnebu"])).toBe("");
 	});
 });

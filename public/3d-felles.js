@@ -169,6 +169,14 @@ export const lysPunkt = () => {
 	return sted ? [sted.lat, sted.lng] : [KARMØY_SENTRUM[1], KARMØY_SENTRUM[0]];
 };
 
+/** Hvor tilbakeknappen øverst går, og hva den heter for skjermlesere. */
+export function settTilbake(adresse, tekst = "Tilbake til kartet") {
+	const knapp = $("#tilbake");
+	knapp.href = adresse;
+	knapp.title = tekst;
+	knapp.setAttribute("aria-label", tekst);
+}
+
 /** Viser en melding øverst; med `ms` forsvinner den av seg selv. */
 export function visMelding(tekst, ms = 0) {
 	const el = $("#melding3d");

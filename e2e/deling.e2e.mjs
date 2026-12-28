@@ -158,6 +158,23 @@ test("bruk telles uten personopplysninger, og ikke når nettleseren ber om å sl
 	expect(tellinger.length).toBe(før);
 });
 
+test("nettleserens tilbakeknapp fra 3D åpner turen igjen, og punkter uten navn står ikke som «Punkt»", async ({ page }) => {
+	await page.route("**/api/turer", (r) => r.fulfill({ json: { turer: [{ ...FELLES_TUR, punkter: FELLES_TUR.punkter.map((p, i) => ({ ...p, navn: `Punkt ${i + 1}` })) }] } }));
+	await page.goto("/");
+	await ventPåVann(page);
+	await page.click("#turer-knapp");
+	await page.locator("[data-felles-tur]").click();
+	await expect(page.locator("#sheet-content h2")).toHaveText("Rundt Aksnesvatnet");
+	await expect(page.locator("#sheet-content")).not.toContainText("Punkt 1");
+	expect(new URL(page.url()).hash).toBe("#fellestur-7");
+	await page.goto("/godkjenn.html");
+	await page.goBack();
+	await expect(page.locator("#sheet-content h2")).toHaveText("Rundt Aksnesvatnet", { timeout: 30000 });
+	// Lukkes turen, kommer turlista
+	await page.locator("#sheet [data-lukk]").click();
+	await expect(page.locator("#turliste")).toBeVisible();
+});
+
 test("på eierens enhet deles egne turer med alle uten godkjenning", async ({ page }) => {
 	const sendt = [];
 	await page.route("**/api/tur", (r) => {
