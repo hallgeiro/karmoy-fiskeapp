@@ -33,6 +33,13 @@ ikke svarer, og `stederITuren` skriver aldri «Punkt». Det andre: `#tilbake` i 
 alle turer til `/#turer`. Egne turer og brukernes turer har fått adresser (`#egentur-…`, `#fellestur-…`) som bare gjelder
 på enheten; `del.js` deler dem ikke. Testet i Chromium, ikke bekreftet av eieren på telefon.
 
+## Fra en parallell tråd 2026-12-28 (sjøfiskene like høyt som ved vannene, v1.0.776)
+
+Eieren: «Fiskene på sjøfiske ligger mye lengre nede i bildet enn ferskvannsfiske … settes opp så likt som mulig med
+ferskvannsfiske som mal, jeg ser ikke fiskeanimasjonene før de er ferdige». `sjøArkHtml` følger nå rekkefølgen i
+`vannArkHtml`, og `artfilm.js` starter filmen først når halve fisken er på skjermen (`SYNLIG_ANDEL`). Advarselen for
+forslag uten kilde står fortsatt øverst i Info-fanen. Testet i Chromium på mobil og bred skjerm; ikke prøvd på telefon.
+
 ## Fra en parallell tråd 2026-12-28 (bedre tegnefilmer, v1.0.773)
 
 Eieren fikk seks forslag og svarte «Jeg vil ha alle punktene»: egne filmer for ål, karpe, karuss, suter, torsk, leppefisk og røye,

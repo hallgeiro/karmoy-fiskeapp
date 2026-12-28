@@ -13,7 +13,7 @@ import { artSvg } from "./arter.js";
 import { MELDT_KILDE, meldteArter, meldtMerke, sammeArt } from "./deling.js";
 import { esc, visDato } from "./felles.js";
 import { DATA_MAPPE, KILDER, KOMMUNE_ID, KOMMUNENR, SJØFISKE, TEKST } from "./kommune.js";
-import { hentPlasstips, tipsMerkeHtml } from "./plasstips.js";
+import { TIPS_MERKE, hentPlasstips, tipsAdvarselHtml } from "./plasstips.js";
 
 // ---------- Kilder ----------
 export const SJØ_KILDER = {
@@ -162,21 +162,29 @@ export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
 		<p class="arter-kilde">${kilde}</p></section>`;
 }
 
+/** Står der fiskene ellers står når teksten om plassen ikke nevner noen art, som «Arter ikke registrert» for vannene. */
+const ARTER_IKKE_NEVNT = `<section class="arter-blokk" aria-label="Fisk som nevnes her"><p class="muted arter-ukjent">Arter ikke kjent – teksten om plassen nevner ingen fisk.</p></section>`;
+
+/** Merket under navnet i infoboksen: hvor plassen er hentet fra, eller at den er et forslag eller et tips. */
+export function sjøMerkeHtml(p) {
+	if (p.forslag) return `<div class="badge badge-forslag">? Forslag · ingen kilde for fiske</div>`;
+	if (p.tips) return TIPS_MERKE;
+	return `<div class="badge badge-sjo">${p.kilde ? `≈ Sjøfiskeplass · ${esc(p.kilde)}` : `≈ Sjøfiskeplass nr. ${esc(p.nr)} i kommunens tur- og fiskekart`}</div>`;
+}
+
 /**
  * Infoteksten for en sjøfiskeplass (uten veivalg og knapper, som legges til i app.js). Fiskene vises
  * alltid, slik som for ferskvann (eieren 2026-12-21; før bare når «Sjøfiske fra land» var på); dine
  * egne arter fylles inn etterpå i [data-sjo-arter] (app.js, fra loggen). `etterArter` er HTML som skal stå rett
- * under fiskene («Gode tider i dag»).
+ * under fiskene («Gode tider i dag», været og flo og fjære). Merket står under navnet (sjøMerkeHtml).
  */
 export function sjøInfoHtml(p, { etterArter = "" } = {}) {
 	if (p.forslag) return forslagInfoHtml(p, etterArter);
 	if (p.tips) return tipsInfoHtml(p, etterArter);
-	const merke = p.kilde ? `≈ Sjøfiskeplass · ${esc(p.kilde)}` : `≈ Sjøfiskeplass nr. ${esc(p.nr)} i kommunens tur- og fiskekart`;
 	const forbehold = p.kilde
 		? `Appens sammendrag av <a href="${esc(p.lenke)}" target="_blank" rel="noopener">${esc(p.kilde)}</a> – kan være utdatert. Posisjonen er fra Kartverkets stedsnavn eller kildens kart og kan ligge et stykke fra der du fisker.`
 		: "Tekst fra kommunens kart – kan være utdatert. Plassen er lest av kommunens kart og rettet mot Kartverkets kystlinje; den kan ligge noen titalls meter feil.";
-	return `<div class="badge badge-sjo">${merke}</div>
-		<div data-sjo-arter>${sjøArterHtml(p)}</div>
+	return `<div data-sjo-arter>${sjøArterHtml(p) || ARTER_IKKE_NEVNT}</div>
 		${etterArter}
 		${p.annet ? `<p class="sjo-annet">${esc(p.annet)}</p>` : ""}
 		${p.regel ? `<p class="sjo-sone"><strong>Fredning:</strong> ${esc(p.regel)}</p>` : ""}
@@ -195,8 +203,7 @@ export const antallForslag = (plasser) => plasser.filter((p) => p.forslag).lengt
  * står øverst, og kilden som nevnes, gjelder bare beskrivelsen av stedet og adkomsten.
  */
 function forslagInfoHtml(p, etterArter) {
-	return `<div class="badge badge-forslag">? Forslag · ingen kilde for fiske</div>
-		<div class="alert alert-usikkert"><span class="icon" aria-hidden="true">?</span><div><strong>Ikke en bekreftet fiskeplass</strong>
+	return `<div class="alert alert-usikkert"><span class="icon" aria-hidden="true">?</span><div><strong>Ikke en bekreftet fiskeplass</strong>
 			<p>Appen har ikke funnet noen kilde som sier at det fiskes her. Stedet er foreslått fordi det er offentlig tilgjengelig
 			og ligger ved sjøen. Se selv om det går an å fiske trygt, og om det er skilt eller forbud på stedet.</p></div></div>
 		<div data-sjo-arter>${sjøArterHtml(p)}</div>
@@ -211,12 +218,12 @@ function forslagInfoHtml(p, etterArter) {
 }
 
 /**
- * Infoteksten for en plass en bruker har tipset om: merket og advarselen står øverst, og teksten er
+ * Infoteksten for en plass en bruker har tipset om: advarselen står rett under fiskene, og teksten er
  * brukerens egen (godkjent av eieren), ikke en kildes.
  */
 function tipsInfoHtml(p, etterArter) {
-	return `${tipsMerkeHtml(p, visDato)}
-		<div data-sjo-arter>${sjøArterHtml(p)}</div>
+	return `<div data-sjo-arter>${sjøArterHtml(p) || ARTER_IKKE_NEVNT}</div>
+		${tipsAdvarselHtml(p, visDato)}
 		${etterArter}
 		<p class="sjo-annet">${esc(p.annet)}</p>
 		<section class="sjo-regler" aria-label="Regler for fiske i sjøen"><h3>Fiske i sjøen</h3>${sjøReglerHtml()}</section>`;

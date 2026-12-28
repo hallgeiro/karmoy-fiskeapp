@@ -11,7 +11,7 @@ import { SONEMERKING, TEKST } from "/kommune.js";
 import { BARN_INFO, KILDER, salgHtml, soneNavn } from "/regler.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
 import { STEDSVÆR_FELT } from "/stedsvaer.js";
-import { SJØ_KILDER, arterVedPlassen, sjøInfoHtml } from "/sjofiske.js";
+import { SJØ_KILDER, arterVedPlassen, sjøInfoHtml, sjøMerkeHtml } from "/sjofiske.js";
 
 export { soneNavn };
 
@@ -153,13 +153,17 @@ const fellesNåBlokk = (id, kjente) => `<section class="felles-naa" aria-label="
 /** Godkjente rettinger og «Meld feil eller mangel» (deling.js); fylles på nytt i app.js. */
 const rettingBlokk = (id) => `<section class="rettinger" aria-label="Rettinger fra brukere" data-rettinger>${rettingerHtml(id)}</section>`;
 
-/** Infoboksen for en sjøfiskeplass: veien under navnet, flo og fjære, kommunens tekst og regler og knapperaden. */
+/** Flo og fjære; fylles av app.js når Kartverket har svart. */
+const TIDEVANN_FELT = `<section class="sjo-tidevann" aria-label="Flo og fjære"><h3>Flo og fjære</h3><div data-tidevann><p class="muted">Henter fra Kartverket …</p></div></section>`;
+
+/**
+ * Infoboksen for en sjøfiskeplass, i samme rekkefølge som for et vann (eieren 2026-12-28): merket under navnet,
+ * veien, loggknappen, og i Info-fanen fiskene først, så «Gode tider i dag», været, flo og fjære, tekst og regler.
+ */
 export function sjøArkHtml(p, { veiValg, se3d, område = null }) {
 	const norgeskart = `https://norgeskart.no/#!?project=norgeskart&layers=1002&zoom=15&lat=${p.lat}&lon=${p.lng}&markerLat=${p.lat}&markerLon=${p.lng}`;
 	const info = `
-		${STEDSVÆR_FELT}
-		<section class="sjo-tidevann" aria-label="Flo og fjære"><h3>Flo og fjære</h3><div data-tidevann><p class="muted">Henter fra Kartverket …</p></div></section>
-		${sjøInfoHtml(p, { etterArter: fisketidKortHtml(p) })}
+		${sjøInfoHtml(p, { etterArter: `${fisketidKortHtml(p)}${STEDSVÆR_FELT}${TIDEVANN_FELT}` })}
 		<div class="actions">
 			<a href="${norgeskart}" target="_blank" rel="noopener" class="secondary">Norgeskart</a>
 			${p.tips ? "" : p.lenke ? `<a href="${esc(p.lenke)}" target="_blank" rel="noopener" class="secondary">Kilden</a>` : `<a href="${SJØ_KILDER.fiskekart}" target="_blank" rel="noopener" class="secondary">Kommunens fiskekart</a>`}
@@ -170,6 +174,7 @@ export function sjøArkHtml(p, { veiValg, se3d, område = null }) {
 	// Samme faner og loggknapp som for vannene (eieren 2026-12-18: «Ta loggføring neste»)
 	return `
 		<div class="ark-tittel"><h2>${esc(p.navn)}</h2>${knapp3dHtml(se3d)}</div>
+		<div class="status-topp">${sjøMerkeHtml(p)}</div>
 		${veiValg}
 		${kjørLenkeHtml(p)}
 		<button type="button" class="knapp-stor logg-hurtig" data-ny="fangst">+ Logg fangst</button>

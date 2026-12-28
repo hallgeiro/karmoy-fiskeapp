@@ -184,10 +184,12 @@ export function lagPlasstips({ kommune, boks, dialog, innhold, toast, merk = () 
 
 // ---------- Tekst ----------
 
-/** Merket og advarselen øverst i infoboksen for en plass som er et tips fra en bruker. */
-export function tipsMerkeHtml(p, visDato = (d) => d) {
-	return `<div class="badge badge-tips">✎ Tips fra en bruker</div>
-		<div class="alert alert-info"><span class="icon" aria-hidden="true">ℹ</span><div><strong>Ikke kontrollert mot en kilde</strong>
+/** Merket under navnet i infoboksen for en plass som er et tips fra en bruker. */
+export const TIPS_MERKE = `<div class="badge badge-tips">✎ Tips fra en bruker</div>`;
+
+/** Advarselen i Info-fanen for et tips, rett under fiskene. */
+export function tipsAdvarselHtml(p, visDato = (d) => d) {
+	return `<div class="alert alert-info"><span class="icon" aria-hidden="true">ℹ</span><div><strong>Ikke kontrollert mot en kilde</strong>
 			<p>En bruker har tipset om plassen, og appens eier har godkjent tipset${p.dato ? ` ${esc(visDato(p.dato))}` : ""}. Se selv om det går an å fiske trygt,
 			og om det er skilt eller forbud på stedet. Punktet er satt av brukeren og kan ligge et stykke fra der du fisker.</p></div></div>`;
 }

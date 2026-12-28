@@ -327,6 +327,9 @@ er en del av Stiklevatnet og hører til Vest-Karmøy, mens resten av vannet er �
 - **Lakseelver** (`public/lakseelver.js`): `LAKSEELVER` i kommunefila. `elvStatus` sier «åpen» bare i året forskriften er lest for,
   og ikke på dager der forskriften og elveeierlaget (`egenTid`) er uenige.
 - **Bunnmeny:** «Min logg», «Fisketider», «Regler & kort». Fanen «Kart» (tegnforklaringen) ble fjernet i v1.0.371 da fiske fikk eget ikon (eieren 2026-12-21).
+- **Infoboks for en sjøplass** (eieren 2026-12-28): samme rekkefølge som for et vann, så fiskene står like høyt: merket under navnet,
+  veien, loggknappen, faner, fiskene, «Gode tider i dag», været, flo og fjære, teksten og reglene. For et forslag uten kilde står
+  advarselen før fiskene. Tegnefilmene (`artfilm.js`) starter først når halve fisken er på skjermen.
 - **Infoboks for et vann:** advarsel øverst ved forbud, «+ Logg fangst», faner
   «Info & fiskekort», «Erfaringer (n)», «Fangster (n)». Info-fanen viser arter med silhuetter,
   status, grunneierlag, Vipps/kjøpesteder, adkomst og knappene Norgeskart, «© Kilder» og
