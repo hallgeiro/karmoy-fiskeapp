@@ -4,6 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.28** (v1.0.778):
+  **Vakene holder seg i vannet, og ser mer ut som ekte vak.** Før hadde ringene samme størrelse på skjermen uansett vann, så i
+  små og smale vann gikk de langt inn på land. Nå måler appen hvor langt det er til land i Kartverkets kart, og vaket blir aldri
+  større enn det er plass til. Ringene ligger fast i vannet når du zoomer. I de minste tjernene, der det ikke er plass, kommer det ikke noe vak.
+
+  **Selve vaket er tegnet på nytt:** et lite plask med dråper (noen ganger bare et rolig sug), og så tynne ringer med en lys og en
+  mørk side som brer seg utover og dør ut. Av og til vaker fisken igjen like ved litt etterpå. Gjelder kartet, flyfotoet og 3D.
+  Ikke prøvd på telefon.
+
 - **2026.12.28** (v1.0.776):
   **Fiskene på sjøfiskeplassene står like høyt oppe som ved vannene.** Merket (for eksempel «Sjøfiskeplass nr. 48») står
   nå rett under navnet, og fiskene kommer først under «Info & regler». Været og flo og fjære står under «Gode tider i dag».

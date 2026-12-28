@@ -2,39 +2,66 @@
 // (gjennomgangen 2026-12-21).
 import { tilstand } from "/3d-felles.js";
 import { kameraGår } from "/3d-fly.js";
-import { finnRingSteder, RINGER_HTML, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
+import { lagVak, nesteVak, ringerAv, ÅPNE_VENT } from "/ringer.js";
 import { finnGlitter, GLITTER_HTML, GLITTER_TID_MAKS, GLITTER_TID_MIN, GLITTER_VENT_MAKS, måkePause, slippMåke } from "/sjopynt.js";
+import { finnVaksted, finnVaksteder, RADIUS_SKALA_3D } from "/vaksted.js";
 import * as maplibregl from "/vendor/maplibre/maplibre-gl.mjs";
 
-// Når kameraet har kommet fram til vannet, brer ringer seg ut ved vannet og et par steder til. I 3D
-// ligger ringene flatt på vannflaten (pitchAlignment «map»), så de følger perspektivet.
-/**
- * I 3D er ringene mindre og saktere (3d.css), og stedene må ha vann helt ut til kanten av ringene.
- * Strengere sjekk, så flere punkter prøves.
- */
-const RINGER_3D_VALG = { kant: 24, minPx: 30, maksPx: 90, antall: 60 };
-/** Hvor lenge ringene på ett sted står i 3D (må være minst like lang som den lengste ringen i 3d.css). */
-const RINGER_3D_TID = 4000;
+// Når kameraet har kommet fram til vannet, vaker det noen steder i vannet. I 3D ligger ringene flatt
+// på vannflaten (pitchAlignment «map»), så de følger perspektivet.
+/** Punktene som måler skjermens målestokk ved et vak, ligger så mange meter til hver side. */
+const MÅL_M = 20;
 let ringer3d = [];
 export let ringerFor3d = null;
 
-/**
- * Legg ringer (eller glitter, med `slag`) på ett sted, med forsinkelse `vent` sekunder. Uten
- * `slag.tid` blir markøren stående til et annet vann velges. Glitteret står rett mot kameraet.
- */
-function ringerVed3d([lng, lat], vent = 0, slag = { klasse: "vann-ringer", html: RINGER_HTML, tid: RINGER_3D_TID, flat: true }) {
-	const el = document.createElement("div");
-	el.className = slag.klasse;
-	el.innerHTML = slag.html;
-	el.style.setProperty("--sted-vent", `${vent}s`);
-	const m = new maplibregl.Marker({ element: el, ...(slag.flat ? { pitchAlignment: "map", rotationAlignment: "map" } : {}) }).setLngLat([lng, lat]).addTo(tilstand.kart);
+/** Legg et vak på `sted` ({ lng, lat, radiusM } fra finnVaksted), med forsinkelse `vent` sekunder. */
+function visVak3d({ lng, lat, radiusM }, vent = 0) {
+	const { el, start } = lagVak(vent);
+	const sted = document.createElement("div");
+	sted.className = "vak-sted";
+	sted.append(el);
+	const m = new maplibregl.Marker({ element: sted, pitchAlignment: "map", rotationAlignment: "map" }).setLngLat([lng, lat]).addTo(tilstand.kart);
 	ringer3d.push(m);
-	if (!slag.tid) return el;
-	setTimeout(() => {
-		m.remove();
-		ringer3d = ringer3d.filter((r) => r !== m);
-	}, slag.tid + vent * 1000);
-	return el;
+	start(
+		() => radiusM / meterPerPxVed([lng, lat]),
+		() => {
+			m.remove();
+			ringer3d = ringer3d.filter((r) => r !== m);
+		},
+	);
+}
+
+/** Legg et solglimt på [lng, lat]. Det står rett mot kameraet, til et annet sted velges. */
+function visGlitter3d(lngLat) {
+	const el = document.createElement("div");
+	el.className = "sjo-glitter";
+	el.innerHTML = GLITTER_HTML;
+	el.style.setProperty("--glitter-vent", `${(Math.random() * GLITTER_VENT_MAKS).toFixed(2)}s`);
+	el.style.setProperty("--glitter-tid", `${(GLITTER_TID_MIN + Math.random() * (GLITTER_TID_MAKS - GLITTER_TID_MIN)).toFixed(2)}s`);
+	ringer3d.push(new maplibregl.Marker({ element: el }).setLngLat(lngLat).addTo(tilstand.kart));
+}
+
+const METER_PER_GRAD = 111_320;
+
+/** Punktet `øst` og `nord` meter fra [lng, lat]. */
+const flyttMeter = ([lng, lat], øst, nord) => [lng + øst / (METER_PER_GRAD * Math.cos((lat * Math.PI) / 180)), lat + nord / METER_PER_GRAD];
+
+/**
+ * Meter per skjermpiksel på tvers ved [lng, lat], målt mellom to punkter på vannet til venstre og
+ * høyre for stedet sett fra kameraet. Lenger unna er det flere meter per piksel, så et vak langt
+ * borte blir mindre.
+ */
+function meterPerPxVed(sted) {
+	const b = (tilstand.kart.getBearing() * Math.PI) / 180;
+	const [øst, nord] = [Math.cos(b) * MÅL_M, -Math.sin(b) * MÅL_M];
+	const [v, h] = [tilstand.kart.project(flyttMeter(sted, -øst, -nord)), tilstand.kart.project(flyttMeter(sted, øst, nord))];
+	return (2 * MÅL_M) / Math.max(1, Math.abs(h.x - v.x));
+}
+
+/** Meter per skjermpiksel på tvers midt i bildet ved [lng, lat]. */
+function meterPerPx3d([lng, lat]) {
+	const midt = tilstand.kart.project([lng, lat]);
+	return tilstand.kart.unproject([midt.x + 50, midt.y]).distanceTo(tilstand.kart.unproject([midt.x - 50, midt.y])) / 100;
 }
 
 /**
@@ -42,21 +69,10 @@ function ringerVed3d([lng, lat], vent = 0, slag = { klasse: "vann-ringer", html:
  * kameraet så rett ned: piksler blir meter etter målestokken midt i bildet, dreid etter kompasset.
  * Uten dette strekker perspektivet avstandene oppover i bildet, og stedene havnet langt unna.
  */
-/** Meter per skjermpiksel på tvers midt i bildet ved [lng, lat]. */
-function meterPerPx3d([lng, lat]) {
-	const midt = tilstand.kart.project([lng, lat]);
-	return tilstand.kart.unproject([midt.x + 50, midt.y]).distanceTo(tilstand.kart.unproject([midt.x - 50, midt.y])) / 100;
-}
-
-function bakkePunkt([lng, lat]) {
-	const meterPerPx = meterPerPx3d([lng, lat]);
+function bakkePunkt(senter) {
+	const meterPerPx = meterPerPx3d(senter);
 	const b = (tilstand.kart.getBearing() * Math.PI) / 180;
-	const meterPerGrad = 111_320;
-	return (dx, dy) => {
-		const øst = (dx * Math.cos(b) - dy * Math.sin(b)) * meterPerPx;
-		const nord = (-dx * Math.sin(b) - dy * Math.cos(b)) * meterPerPx;
-		return [lng + øst / (meterPerGrad * Math.cos((lat * Math.PI) / 180)), lat + nord / meterPerGrad];
-	};
+	return (dx, dy) => flyttMeter(senter, (dx * Math.cos(b) - dy * Math.sin(b)) * meterPerPx, (-dx * Math.sin(b) - dy * Math.cos(b)) * meterPerPx);
 }
 
 let vakTidtaker3d = null;
@@ -83,24 +99,23 @@ function planleggMåke3d(v, første = true) {
 }
 
 /**
- * Fiskevak i 3D: så lenge vannet `v` er valgt, kommer et enkelt ringsett et tilfeldig sted i vannet
- * med ujevne mellomrom. Hopper over mens kameraet beveger seg («Fly rundt», «Fly veien»), og stopper
- * når et annet vann velges.
+ * Fiskevak i 3D: så lenge vannet `v` er valgt, kommer et vak et tilfeldig sted i vannet med ujevne
+ * mellomrom, av og til like ved det forrige (`forrige`). Hopper over mens kameraet beveger seg («Fly
+ * rundt», «Fly veien»), og stopper når et annet vann velges.
  */
-function planleggVak3d(v) {
+function planleggVak3d(v, forrige = null) {
 	clearTimeout(vakTidtaker3d);
+	const { igjen, pause } = nesteVak();
 	vakTidtaker3d = setTimeout(async () => {
 		if (ringerFor3d !== v.id || ringerAv()) return;
-		if (!kameraGår()) {
-			const [sted] = await finnRingSteder([v.lng, v.lat], bakkePunkt([v.lng, v.lat]), { ...RINGER_3D_VALG, ...VAK_VALG, maksPx: RINGER_3D_VALG.maksPx * 1.4 });
-			if (ringerFor3d !== v.id) return;
-			if (sted && !kameraGår()) ringerVed3d(sted);
-		}
-		planleggVak3d(v);
-	}, vakPause());
+		const sted = kameraGår() ? null : await finnVaksted([v.lng, v.lat], meterPerPxVed([v.lng, v.lat]), { nær: igjen ? forrige : null, skala: RADIUS_SKALA_3D });
+		if (ringerFor3d !== v.id) return;
+		if (sted && !kameraGår()) visVak3d(sted);
+		planleggVak3d(v, sted);
+	}, pause);
 }
 
-/** Ringer ved vannet `v` når kameraet står stille (etter flyturen dit). */
+/** Vak i vannet `v` når kameraet står stille (etter flyturen dit). */
 export function visRinger3d(v) {
 	if (!v || ringerAv()) return;
 	ringerFor3d = v.id;
@@ -112,19 +127,14 @@ export function visRinger3d(v) {
 		// Sjøfiskeplassene ligger på land: solglitter på sjøen og måker, ingen ringer eller fiskevak
 		if (v.sjø) {
 			planleggMåke3d(v);
-			const steder = await finnGlitter([v.lng, v.lat], bakkePunkt([v.lng, v.lat]));
+			const steder = await finnGlitter(bakkePunkt([v.lng, v.lat]));
 			if (ringerFor3d !== v.id) return;
-			for (const p of steder) {
-				const el = ringerVed3d(p, 0, { klasse: "sjo-glitter", html: GLITTER_HTML, tid: 0 });
-				el.style.setProperty("--glitter-vent", `${(Math.random() * GLITTER_VENT_MAKS).toFixed(2)}s`);
-				el.style.setProperty("--glitter-tid", `${(GLITTER_TID_MIN + Math.random() * (GLITTER_TID_MAKS - GLITTER_TID_MIN)).toFixed(2)}s`);
-			}
+			for (const p of steder) visGlitter3d(p);
 			return;
 		}
-		ringerVed3d([v.lng, v.lat]);
-		const steder = await finnRingSteder([v.lng, v.lat], bakkePunkt([v.lng, v.lat]), RINGER_3D_VALG);
+		const steder = await finnVaksteder([v.lng, v.lat], meterPerPxVed([v.lng, v.lat]), ÅPNE_VENT.length, { skala: RADIUS_SKALA_3D });
 		if (ringerFor3d !== v.id) return;
-		steder.forEach((p, i) => ringerVed3d(p, RINGER_VENT[i]));
+		steder.forEach((sted, i) => visVak3d(sted, ÅPNE_VENT[i]));
 		planleggVak3d(v);
 	};
 	if (tilstand.kart.isMoving()) tilstand.kart.once("moveend", vis);

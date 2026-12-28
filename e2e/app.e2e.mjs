@@ -769,3 +769,22 @@ test("stiene fra kartet ligger over flyfotoet, og punktene i en egen tur flyttes
 	};
 	for (const [, lat] of punkter) expect(Math.abs(rad(lat) - STI_AVSTAND / 2 - 0.5)).toBeLessThan(1);
 });
+
+test("vakene kommer i vannet når det åpnes, og aldri når kartet viser land", async ({ page }) => {
+	const hoder = { "Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin" };
+	const vann = lagPng(256, [209, 245, 255, 255]);
+	let erVann = true;
+	await page.context().route(
+		(url) => url.pathname.startsWith("/fliser/topo/"),
+		(rute) => (erVann ? rute.fulfill({ status: 200, contentType: "image/png", headers: hoder, body: vann }) : rute.fallback()),
+	);
+	await page.goto(`/#vann-${AKSNES}`);
+	await expect(page.locator("canvas.vak")).toHaveCount(3, { timeout: 15000 });
+	// Vakene tegnes og blir borte igjen av seg selv
+	await expect.poll(() => page.locator("canvas.vak").first().evaluate((el) => el.offsetWidth), { timeout: 10000 }).toBeGreaterThan(8);
+	erVann = false;
+	await page.reload();
+	await expect(page.locator("#sheet")).toBeVisible();
+	await page.waitForTimeout(2500);
+	await expect(page.locator("canvas.vak")).toHaveCount(0);
+});
