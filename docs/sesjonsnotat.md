@@ -24,7 +24,7 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
-## Fra en parallell tråd 2026-12-28 («Punkt → Punkt» og tilbake til turlista, v1.0.759)
+## Fra en parallell tråd 2026-12-28 («Punkt → Punkt» og tilbake til turlista, v1.0.763)
 
 Eieren: «Hvis beskrivelsen bare er punkt -> punkt så ser ikke det bra ut» og «når jeg trykker tilbake fra tur så skulle
 jeg komme tilbake til alle turene». Årsaken til det første: `ws.geonorge.no/stedsnavn` svarte 503 den 28.12, og
