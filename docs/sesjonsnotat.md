@@ -24,6 +24,13 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-28 (vakene holder seg i vannet, v1.0.783)
+
+Eieren: «Vakanimasjonen på vann kan få en opp-pusning, de går ofte inn på land i flyfotobildene og kunne gjerne vært mer
+realistiske de også» og «også i 3D». `vaksted.js` regner avstanden til land i Kartverkets kart og gir vaket en radius i meter;
+`ringer.js` tegner bølgene på et lerret. Målt på de 134 vannene i `seed.sql` for Karmøy: i kartet på nivå 14 rører 10 av 289 vak så
+vidt land (før: ringen ved markøren gikk inn på land i alle), i 3D ingen av 365 (før: 64 vann). Testet i Chromium; ikke prøvd på telefon.
+
 ## Fra en parallell tråd 2026-12-28 («Punkt → Punkt» og tilbake til turlista, v1.0.763)
 
 Eieren: «Hvis beskrivelsen bare er punkt -> punkt så ser ikke det bra ut» og «når jeg trykker tilbake fra tur så skulle

@@ -11,8 +11,9 @@ import { DATAFILER, kobleKommunevalg, settKommunetekster } from "/kommunevalg.js
 import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { lagFlyfotoLag } from "/flyfotolag.js";
 import { lagreVisStilag, lagStilag, visStilagValgt } from "/stilag.js";
-import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VALG, vakPause } from "/ringer.js";
+import { lagVak, nesteVak, ringerAv, ÅPNE_VENT } from "/ringer.js";
 import { måkePause, slippMåke } from "/sjopynt.js";
+import { finnVaksted, finnVaksteder, meterPerPiksel } from "/vaksted.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { filtrerVannliste, vannlisteHtml, åpneGrupper } from "/vannliste.js";
 import { RUTE_FARGE, RUTE_KANT, heleLinja, hentPosisjon, lesStartsted, områdeMedRute, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
@@ -490,7 +491,7 @@ $("#legend").addEventListener("click", (e) => {
 	visTegnforklaring(alleVann);
 });
 
-// ---------- Ringer i vannet (se ringer.js) ----------
+// ---------- Vak i vannet (se ringer.js og vaksted.js) ----------
 // Eget, ikke-klikkbart lag under markøren for hvert sted; fjernes når ringene er borte.
 
 /** Minste zoom kartet flyr til når et vann åpnes. */
@@ -500,25 +501,23 @@ const vannZoom = () => Math.max(map.getZoom(), VANN_ZOOM);
 let ringer = [];
 let ringerFor = null;
 
-/**
- * Legg ringer (eller skum, med `slag`) på ett sted, med forsinkelse `vent` sekunder. Uten `slag.tid`
- * blir laget stående til nyeRinger fjerner det (skummet går så lenge plassen står åpen).
- */
-function ringerVed(lat, lng, vent = 0, slag = { klasse: "vann-ringer", html: RINGER_HTML, tid: RINGER_TID }) {
+/** Legg et vak på `sted` ({ lng, lat, radiusM } fra finnVaksted), med forsinkelse `vent` sekunder. */
+function visVak({ lng, lat, radiusM }, vent = 0) {
+	const { el, start } = lagVak(vent);
 	const lag = L.marker([lat, lng], {
-		icon: L.divIcon({ className: slag.klasse, html: slag.html, iconSize: [0, 0] }),
+		icon: L.divIcon({ className: "vak-sted", html: el, iconSize: [0, 0] }),
 		interactive: false,
 		keyboard: false,
 		zIndexOffset: -1000,
 	}).addTo(map);
-	lag.getElement()?.style.setProperty("--sted-vent", `${vent}s`);
 	ringer.push(lag);
-	if (!slag.tid) return lag;
-	setTimeout(() => {
-		lag.remove();
-		ringer = ringer.filter((r) => r !== lag);
-	}, slag.tid + vent * 1000);
-	return lag;
+	start(
+		() => radiusM / meterPerPiksel(map.getZoom(), lat),
+		() => {
+			lag.remove();
+			ringer = ringer.filter((r) => r !== lag);
+		},
+	);
 }
 
 let vakTidtaker = null;
@@ -539,27 +538,20 @@ function nyeRinger(id) {
 }
 
 /**
- * Fiskevak: så lenge vannet `v` står åpent, kommer et enkelt ringsett et tilfeldig sted i vannet med
- * ujevne mellomrom (vakPause). Stopper når infoboksen lukkes eller et annet vann åpnes.
+ * Fiskevak: så lenge vannet `v` står åpent, kommer et vak et tilfeldig sted i vannet med ujevne
+ * mellomrom (nesteVak), av og til like ved det forrige (`forrige`). Stopper når infoboksen lukkes
+ * eller et annet vann åpnes.
  */
-function planleggVak(v) {
+function planleggVak(v, forrige = null) {
 	clearTimeout(vakTidtaker);
+	const { igjen, pause } = nesteVak();
 	vakTidtaker = setTimeout(async () => {
-		const åpent = () => stårÅpen(v.id);
-		if (!åpent()) return;
-		const midt = map.latLngToLayerPoint([v.lat, v.lng]);
-		const [sted] = await finnRingSteder(
-			[v.lng, v.lat],
-			(dx, dy) => {
-				const q = map.layerPointToLatLng(midt.add([dx, dy]));
-				return [q.lng, q.lat];
-			},
-			VAK_VALG,
-		);
-		if (!åpent()) return;
-		if (sted) ringerVed(sted[1], sted[0]);
-		planleggVak(v);
-	}, vakPause());
+		if (!stårÅpen(v.id)) return;
+		const sted = await finnVaksted([v.lng, v.lat], meterPerPiksel(map.getZoom(), v.lat), { nær: igjen ? forrige : null });
+		if (!stårÅpen(v.id)) return;
+		if (sted) visVak(sted);
+		planleggVak(v, sted);
+	}, pause);
 }
 
 /** Står plassen eller vannet `id` fortsatt åpent i infoboksen? */
@@ -595,19 +587,14 @@ function planleggMåke(p, første = true) {
 /** Første måke kommer litt etter at plassen er åpnet (om lag 1–4 s). */
 const FØRSTE_MÅKE_MS = 2500;
 
+/** Noen vak når vannet `v` åpnes, og så et nytt av og til så lenge det står åpent. */
 async function visRinger(v) {
 	if (ringerAv()) return;
 	nyeRinger(v.id);
-	ringerVed(v.lat, v.lng);
-	// Pikslene regnes på zoomen kartet flyr til (åpneVann), ikke den det står på nå.
-	const zoom = vannZoom();
-	const midt = map.project([v.lat, v.lng], zoom);
-	const steder = await finnRingSteder([v.lng, v.lat], (dx, dy) => {
-		const p = map.unproject(midt.add([dx, dy]), zoom);
-		return [p.lng, p.lat];
-	});
+	// Størrelsen regnes på zoomen kartet flyr til (åpneVann), ikke den det står på nå.
+	const steder = await finnVaksteder([v.lng, v.lat], meterPerPiksel(vannZoom(), v.lat), ÅPNE_VENT.length);
 	if (ringerFor !== v.id) return; // et annet vann er åpnet i mellomtiden
-	steder.forEach(([lng, lat], i) => ringerVed(lat, lng, RINGER_VENT[i]));
+	steder.forEach((sted, i) => visVak(sted, ÅPNE_VENT[i]));
 	planleggVak(v);
 }
 
