@@ -24,6 +24,15 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-28 («Punkt → Punkt» og tilbake til turlista, v1.0.763)
+
+Eieren: «Hvis beskrivelsen bare er punkt -> punkt så ser ikke det bra ut» og «når jeg trykker tilbake fra tur så skulle
+jeg komme tilbake til alle turene». Årsaken til det første: `ws.geonorge.no/stedsnavn` svarte 503 den 28.12, og
+`stedVed` ga da null for alle punktene. `navnVed` i `stedsnavn.js` bruker nå vannene og toppene i appen når Kartverket
+ikke svarer, og `stederITuren` skriver aldri «Punkt». Det andre: `#tilbake` i 3D ble aldri satt for `?gatur=`; nå går
+alle turer til `/#turer`. Egne turer og brukernes turer har fått adresser (`#egentur-…`, `#fellestur-…`) som bare gjelder
+på enheten; `del.js` deler dem ikke. Testet i Chromium, ikke bekreftet av eieren på telefon.
+
 ## Fra en parallell tråd 2026-12-26 (hele turen fyller skjermen, v1.0.757)
 
 Eieren: «Når hele karmøy marsjen skal [v]ises så zoomes det veldig langt ut». Kartet: `visHeleTuren` i `turkart.js` lar

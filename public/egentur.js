@@ -7,7 +7,7 @@ import { esc } from "/felles.js";
 import { gåturTekst, gåturTilAdresse, lagGåtur } from "/gatur.js";
 import { merkEndret } from "/logg.js";
 import { RUTE_FARGE, RUTE_KANT } from "/rute.js";
-import { stedVed } from "/stedsnavn.js";
+import { navnVed } from "/stedsnavn.js";
 import { stiVed } from "/stilag.js";
 import { toppTekst } from "/topper.js";
 import { stedEtiketter, visHeleTuren } from "/turkart.js";
@@ -19,10 +19,11 @@ const $ = (sel) => document.querySelector(sel);
  * - `toast(tekst)` viser en kort melding
  * - `turkart` (turkart.js) har turstiene, de lagrede turene og lagringen
  * - `toppkart` (toppkart.js) har toppene, til «Mente du toppen …?» og «Lag tur hit»
+ * - `kjenteSteder()` gir vannene og toppene, til navn på punkter når Kartverket ikke svarer
  * - `lukkAlt()` lukker infoboks og paneler, `skjulVei()` tar bort veien som vises
- * @param {{ map: L.Map, toast: (tekst: string) => void, turkart: object, toppkart: object, lukkAlt: () => void, skjulVei: () => void }} valg
+ * @param {{ map: L.Map, toast: (tekst: string) => void, turkart: object, toppkart: object, kjenteSteder: () => Promise<object[]>, lukkAlt: () => void, skjulVei: () => void }} valg
  */
-export function lagEgenTur({ map, toast, turkart, toppkart, lukkAlt, skjulVei }) {
+export function lagEgenTur({ map, toast, turkart, toppkart, kjenteSteder, lukkAlt, skjulVei }) {
 	let gåturLag = null;
 	const gåtur = lagGåtur({
 		tegn: tegnGåtur,
@@ -69,8 +70,8 @@ export function lagEgenTur({ map, toast, turkart, toppkart, lukkAlt, skjulVei })
 		}
 		const punkt = { lng, lat, navn: `Punkt ${gåtur.punkter.length + 1}` };
 		leggTilGåtur(punkt, stiVedTrykk(punkt));
-		// Punktet får navn etter nærmeste stedsnavn hos Kartverket, f.eks. «sør for Strigvatnet»
-		stedVed(punkt).then((treff) => {
+		// Punktet får navn etter nærmeste stedsnavn, f.eks. «sør for Strigvatnet»
+		navnVed(punkt, kjenteSteder).then((treff) => {
 			// Har du gitt punktet et eget navn i mellomtiden, står det
 			if (!treff || !gåtur.punkter.includes(punkt) || punkt.egetNavn) return;
 			Object.assign(punkt, { navn: treff.navn, sted: treff.sted ?? undefined });
