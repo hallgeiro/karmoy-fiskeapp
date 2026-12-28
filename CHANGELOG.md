@@ -4,6 +4,13 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.28** (v1.0.779):
+  **Fiskene spinner ikke lenger rundt i tegnefilmene.** Makrell, sei og stingsild slo en saltomortale. Nå svømmer de en
+  runde i stedet: de snur, svømmer tilbake litt lenger bak og kommer hjem igjen.
+
+  **Svømmeturen kan dukke opp hos alle artene.** Hvilken film du får se, er tilfeldig, men aldri den samme to ganger på
+  rad når du trykker på fisken. Ikke prøvd på telefon.
+
 - **2026.12.28** (v1.0.776):
   **Fiskene på sjøfiskeplassene står like høyt oppe som ved vannene.** Merket (for eksempel «Sjøfiskeplass nr. 48») står
   nå rett under navnet, og fiskene kommer først under «Info & regler». Været og flo og fjære står under «Gode tider i dag».

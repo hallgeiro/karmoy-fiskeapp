@@ -84,7 +84,7 @@ Nettleser – kartet (index.html)
 ├── kommunevalg.js         Kommuneknappen i tittelen, lista over kommuner og tekstene som følger kommunen
 ├── arter.js               Fisketegningene (inline SVG) og riggen til tegnefilmene (tegningen delt i ledd som kan bølge)
 ├── artfilm.js             Avspilleren til tegnefilmene: én felles løkke setter stillingen på fiskene, med etterslep i finner og hale; trykk spiller igjen
-├── artfilmer.js           Filmene: hver er en funksjon av tiden som gir en stilling, med to slutter per art, og miljøet rundt fisken
+├── artfilmer.js           Filmene: hver er en funksjon av tiden som gir en stilling, med to slutter per art og en rundtur alle kan få, og miljøet rundt fisken
 ├── felles.js, nokler.js   Det kartet og 3D deler (esc, statusnavn, kartområdet); offentlige nøkler (Esri)
 ├── sidezoom.js            Hindrer at hele siden zoomes med to fingre i Safari
 ├── plasstips.js           Tips om sjøfiskeplasser fra brukerne: skjemaet, innsendingen og de godkjente tipsene som sjøplasser
