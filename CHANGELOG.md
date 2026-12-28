@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.28** (v1.0.789):
+- **2026.12.28** (v1.0.794):
   **Turlista viser turene som starter nærmest deg først.** Appen spør om posisjonen når du åpner «Turer», og sorterer etter
   avstanden til starten, ikke til nærmeste punkt på turen som før. Kartverket oppgir ikke hvor de merkede rutene starter,
   så for dem gjelder den enden som er nærmest deg. Avstanden står til høyre på hver rad.
@@ -16,6 +16,15 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   samme sted i lista. Ikke prøvd på telefon.
 
   For testene på GitHub: 3D-testene går i tre deler i stedet for to og har bedre tid, fordi trege maskiner ga tidsavbrudd.
+
+- **2026.12.28** (v1.0.787):
+  **Måkene ved sjøfiskeplassene ser mer ut som ekte måker.** De har fått hode med nebb, hale, grå rygg, hvit bakkant på vingene og
+  svarte vingespisser med hvite flekker. Det kommer fire slag: gråmåke, fiskemåke (minst), svartbak (størst, mørk rygg) og
+  brun ung gråmåke. Måkene blir litt større når du zoomer inn og litt mindre når du zoomer ut, også i 3D og mens de flyr.
+
+  **De flyr også mer som måker.** Vingen bøyes i håndleddet på vei opp og strekkes på vei ned, noen slag om gangen, og så
+  glir måken videre. Den flyr i en rolig bue i stedet for en rett strek, og kaster en svak skygge under seg. Gjelder kartet og
+  3D. Ikke prøvd på telefon.
 
 - **2026.12.28** (v1.0.783):
   **Vakene holder seg i vannet, og ser mer ut som ekte vak.** Før hadde ringene samme størrelse på skjermen uansett vann, så i
@@ -385,6 +394,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Haugesund»), Sveio (Nipastien) og Etne (hytte til hytte i Etnefjellene). Flerdagersturene i
   Etnefjellene er ikke lagt inn som turforslag: de går over kommunegrensa, og dagsetappene ligger alt i
   lista som merkede turer fra Kartverket.
+
 - **2026.12.22** (v1.0.648):
   **Farten i «Fly rundt» byttes med en gang.** Trykket du på fartsknappen (Sakte, Normal, Rask) mens
   kameraet gikk rundt et vann i 3D, fortsatte det i gammel fart i opptil 15 sekunder før den nye
@@ -528,6 +538,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   **Tysvær:** det er ikke funnet noen offisiell kilde for fiskekort, så alle vann står som
   «kontakt grunneier».
+
 - **2026.12.22** (v1.0.587):
   **Haugesund, Sveio og Utsira** kan nå velges i kommunevalget.
 
@@ -558,6 +569,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   sjøfiskeplasser i kartet eller turforslag ennå. Navn og telefonnummer til privatpersoner vises ikke.
 
   De største vannene (Kartverkets type «innsjø», som Vigdarvatnet) manglet i importen og er nå med.
+
 - **2026.12.22** (v1.0.578):
   **Søk i alle kommunene.** Kommunevalget (kommunenavnet øverst) har fått et søkefelt: skriv navnet
   på et vann eller en topp, og du får treff fra alle kommunene som er klare. Trykker du på et treff
@@ -637,6 +649,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   og dermed er de tre alvorlige sårbarhetene `npm audit` meldte (i `ws`, brukt av `miniflare`), borte.
   `typescript` er fjernet fra `package.json` fordi ingenting bruker det. `vite` står igjen: vitest
   krever at den er installert (uten den starter ikke testene).
+
 - **2026.12.22** (v1.0.523):
   Bare dokumentasjon: planen for den felles appen for Haugalandet har fått med det nye navnet og
   domenene `turogfisk.no` og `turogfisk.com`.
@@ -704,6 +717,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 - **2026.12.21** (v1.0.495):
   Bare dokumentasjon: sesjonsnotatet sier at eieren har bekreftet at «Fly veien» til Kalstø ser bra ut
   etter v1.0.468. Appen er ikke endret.
+
 - **2026.12.21** (v1.0.487):
   Går noe galt i appen som ingen del av den tar seg av, får du nå en kort melding («Noe gikk galt i
   appen …») i stedet for at appen bare slutter å svare. Det gjelder både kartet og 3D. Eieren ser
@@ -791,10 +805,12 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   Et kartbilde eller en høydeflis som ikke får svar innen 15 sekunder, gis opp, så én forespørsel som
   henger ikke kan holde flyturen igjen. Om natta ble alle kartrutene som nattlyset bruker til å finne
   vann, liggende i minnet (ca. 150 MB etter 20 km); nå huskes de 150 siste.
+
 - **2026.12.21** (v1.0.465):
   Bare dokumentasjon: sesjonsnotatet oppsummerer hele økta 2026-12-21 (turdelen, serverdelen,
   sjøarter, «Fly veien», mellomlagring, fiskeknappen, infoboksen, `kommune.js`, Bokn og Google 3D),
   hva som gjenstår, og at neste økt starter med en gjennomgang av hele appen. Appen er ikke endret.
+
 - **2026.12.21** (v1.0.457):
   Ingen endring i appen. Nettlesertesten for «Fortsett» i «Fly veien» venter ikke lenger på at
   kameraet har begynt å fly: uten skjermkort på GitHubs maskiner kunne det ta over et minutt, og
@@ -829,6 +845,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   Tur til en topp: hver topp har knappen «Lag tur hit». Trykk så i kartet der du starter (eller på et av
   stedene dine), og appen regner gangveien til toppen. Turen kan lagres og flys i 3D som andre egne turer.
+
 - **2026.12.21** (v1.0.437):
   Plan, ingen endring i appen: «Flytt til ny telefon» skal mellomlagre i EU i stedet for i Nord-Amerika
   (`plans/overforing-eu.md`). Ikke gjort ennå.
@@ -865,6 +882,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
 
   3D viser navnet på turen din og stedsnavnene øverst, ikke «Gåtur» og «Punkt → Punkt → Punkt».
   Turer du har lagret før, får stedsnavn i 3D når du åpner dem.
+
 - **2026.12.21** (v1.0.401):
   Flytt til ny telefon: under «Backup» i Min logg kan du sende loggen og bildene til en ny telefon med
   en kode. Den gamle telefonen krypterer alt før det sendes og viser en kode på tolv tegn; på den nye
@@ -907,6 +925,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   3D: når en tur vises, virker «Veien» også. «Fra meg», «Sist valgte» og «Velg i kartet» viser veien
   fra stedet og fram til der turen starter, og så hele turen. «Fly veien» flyr først veien og så turen.
   Før kom meldingen «Velg et vann først». «Skjul» tar bort veien og lar turen stå.
+
 - **2026.12.21** (v1.0.375):
   Værvarselet og flo og fjære hentes nå via appens egen server, som deler samme svar mellom alle i en
   kort stund (været i 15 minutter, tidevannet i 6 timer). Du merker ingen forskjell, men færre kall går
@@ -941,6 +960,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   30 dager (høyder og nattlys i ett år). Før ba NASA og kommunens stikart telefonen om aldri å lagre
   bildene, og stikartet ble tegnet på nytt hver gang. Flyfotoet fra Esri hentes som før og lagres
   ikke, for Esris vilkår tillater ikke det.
+
 - **2026.12.21** (v1.0.355):
   Knappen for gåtur (den gående figuren) er tatt bort fra kartet. Det samme gjør du nå fra Turer med
   «Lag egen tur»: trykk i kartet der du vil gå, se lengden, fly turen i 3D og lagre den med navn.
@@ -979,6 +999,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   ikke lenger som oppgitt lengde) og Dueglåp 2,6 km rundtur.
 
   Lukker du en tur (× eller Esc), kommer du tilbake til turlista i stedet for helt ut til kartet.
+
 - **2026.12.21** (v1.0.333):
   «Fly veien» og «Fly turen» går jevnt igjen. Forrige versjon lot kameraet vente underveis når
   kartbildene ikke var lastet, men det skjer nesten hele tiden mens kameraet flyr, så turen gikk i rykk
@@ -1110,6 +1131,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   horngjel (nebb). Infoboksen for en sjøfiskeplass viser «Fisk som nevnes her» med fiskene kommunens
   tekst nevner for plassen, og arter du selv har logget der, merket «Din fangst». Listen vises bare
   når «Sjøfiske fra land» er slått på. Fangster av sjøfisk i loggen får også riktig tegning.
+
 - **2026.12.18** (v1.0.250):
   Høydene i 3D er mindre overdrevne: forsterket ×1,2 i stedet for ×1,8, så åser og knauser ser mer ut
   som i virkeligheten, men fortsatt synes på flate Karmøy.

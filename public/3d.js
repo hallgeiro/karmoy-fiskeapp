@@ -24,7 +24,7 @@ import { APP_NAVN } from "/kommune.js";
 import { avstandM, RUTE_KANT } from "/rute.js";
 import { hindreSidezoom } from "/sidezoom.js";
 import { lastSjøplasser } from "/sjofiske.js";
-import { glitterSkala } from "/sjopynt.js";
+import { glitterSkala, MÅKE_FULL_ZOOM_3D, settMåkeZoom } from "/sjopynt.js";
 import { lastTopper, TOPP_BESØKT_FARGE, TOPP_FARGE, TOPP_MIN_ZOOM } from "/topper.js";
 import { hentStiflis, STILAG_MAKS_ZOOM_3D, STILAG_MIN_ZOOM, visStilagValgt } from "/stilag.js";
 import { TUR_FARGE, TUR_KANT } from "/turer.js";
@@ -360,6 +360,9 @@ function lagKart(vann, start) {
 	const skalerGlitter = () => tilstand.kart.getContainer().style.setProperty("--glitter-skala", glitterSkala(tilstand.kart.getZoom()).toFixed(2));
 	tilstand.kart.on("zoom", skalerGlitter);
 	tilstand.kart.once("load", skalerGlitter);
+	const skalerMåker = () => settMåkeZoom(tilstand.kart.getContainer(), tilstand.kart.getZoom(), MÅKE_FULL_ZOOM_3D);
+	tilstand.kart.on("zoom", skalerMåker);
+	tilstand.kart.once("load", skalerMåker);
 	for (const lag of ["vann-ring", "sjo-ring", "tur", "topp"]) {
 		tilstand.kart.on("mouseenter", lag, () => (tilstand.kart.getCanvas().style.cursor = "pointer"));
 		tilstand.kart.on("mouseleave", lag, () => (tilstand.kart.getCanvas().style.cursor = ""));
