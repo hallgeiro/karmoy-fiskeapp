@@ -12,7 +12,7 @@ import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { lagFlyfotoLag } from "/flyfotolag.js";
 import { lagreVisStilag, lagStilag, visStilagValgt } from "/stilag.js";
 import { lagVak, nesteVak, ringerAv, ÅPNE_VENT } from "/ringer.js";
-import { måkePause, slippMåke } from "/sjopynt.js";
+import { måkePause, settMåkeZoom, slippMåke } from "/sjopynt.js";
 import { finnVaksted, finnVaksteder, meterPerPiksel } from "/vaksted.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { filtrerVannliste, vannlisteHtml, åpneGrupper } from "/vannliste.js";
@@ -219,6 +219,10 @@ function initMap() {
 	const settMerkeTrinn = () => (map.getContainer().dataset.merker = merkeTrinn(map.getZoom()));
 	map.on("zoomend", settMerkeTrinn);
 	settMerkeTrinn();
+	// Måkene ved sjøfiskeplassene vokser når du zoomer inn; zoomanim sier fra om den nye zoomen med en gang
+	map.on("zoom", () => settMåkeZoom(map.getContainer(), map.getZoom()));
+	map.on("zoomanim", (e) => settMåkeZoom(map.getContainer(), e.zoom));
+	settMåkeZoom(map.getContainer(), map.getZoom());
 
 	// Kartverkets topografiske kart (CC BY 4.0), mellomlagret via vår Worker (worker/fliser.js).
 	// Kildene vises bak knappen «© Kilder» ved kartknappene (se index.html)

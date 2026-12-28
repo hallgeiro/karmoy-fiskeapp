@@ -1,6 +1,6 @@
 // Måkene ved sjøfiskeplassene (public/sjopynt.js): banen og vingeslagene som regnes ut for hver flytur.
 import { describe, expect, it } from "vitest";
-import { måkeBane, MÅKER, måkeVinger } from "../public/sjopynt.js";
+import { måkeBane, MÅKE_FULL_ZOOM, MÅKER, måkeVinger, måkeZoomSkala } from "../public/sjopynt.js";
 
 describe("måkeBane", () => {
 	it("har hodet i flyretningen hele veien", () => {
@@ -31,6 +31,16 @@ describe("måkeVinger", () => {
 				expect(tider).toEqual([...tider].sort((a, b) => a - b));
 			}
 		}
+	});
+});
+
+describe("måkeZoomSkala", () => {
+	it("vokser innover, er full der plassen åpnes, og blir aldri for liten eller for stor", () => {
+		const skalaer = [9, 12, 13, 14, 15, 16, 18].map((z) => måkeZoomSkala(z));
+		expect(skalaer).toEqual([...skalaer].sort((a, b) => a - b));
+		expect(måkeZoomSkala(MÅKE_FULL_ZOOM)).toBe(1);
+		expect(måkeZoomSkala(5)).toBe(0.7);
+		expect(måkeZoomSkala(22)).toBe(1.4);
 	});
 });
 

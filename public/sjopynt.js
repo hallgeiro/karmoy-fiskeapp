@@ -31,8 +31,9 @@ export const GLITTER_VENT_MAKS = 6;
 // ---------- Måker: utseende ----------
 /**
  * Måkene som kan komme, sett ovenfra (eieren 2026-12-28: mer realistisk preg). `andel` er hvor ofte de kommer, og
- * `skala` er størrelsen: svartbaken er størst og fiskemåken minst. Aldri under halv eller over full størrelse
- * (28 px mellom vingespissene, eieren). `flekk` er de hvite flekkene på vingespissen, som ungfuglen ikke har.
+ * `skala` er størrelsen: svartbaken er størst og fiskemåken minst. Full størrelse
+ * er 28 px mellom vingespissene når plassen åpnes, og følger så zoomen (måkeZoomSkala). `flekk` er de
+ * hvite flekkene på vingespissen, som ungfuglen ikke har.
  */
 export const MÅKER = [
 	{ navn: "gråmåke", andel: 0.45, skala: [0.7, 0.95], rygg: "#a7b0b8", spiss: "#24272b", kropp: "#fbfcfc", hale: "#fbfcfc", bakkant: "#fbfcfc", nebb: "#e9b52f", flekk: true },
@@ -192,8 +193,25 @@ export async function finnGlitter(tilLngLat) {
 		.slice(0, GLITTER_ANTALL);
 }
 
-/** Utenfor kanten av kartet (piksler) der måken starter og slutter. */
-const MÅKE_UTENFOR_PX = 40;
+/** Zoomen der måkene har full størrelse: om lag der en sjøfiskeplass åpnes, i kartet og i 3D. */
+export const MÅKE_FULL_ZOOM = 14;
+export const MÅKE_FULL_ZOOM_3D = 14.6;
+/**
+ * Så mange zoomtrinn skal til for at måken dobles, og minste og største skala. Bare litt (eieren 2026-12-28: «ikke
+ * mye større», et lite påskeegg), så den følger ikke målestokken i kartet.
+ */
+const MÅKE_DOBLES = 5;
+const MÅKE_ZOOM_MIN = 0.7;
+const MÅKE_ZOOM_MAKS = 1.4;
+
+/** Hvor store måkene er på zoom `z` (1 = full størrelse): litt større jo lenger inne man er (eieren 2026-12-28). */
+export const måkeZoomSkala = (z, full = MÅKE_FULL_ZOOM) => Math.max(MÅKE_ZOOM_MIN, Math.min(MÅKE_ZOOM_MAKS, 2 ** ((z - full) / MÅKE_DOBLES)));
+
+/** La måkene i `beholder` følge zoomen `z`, også dem som er i lufta. */
+export const settMåkeZoom = (beholder, z, full) => beholder.style.setProperty("--maake-zoom", måkeZoomSkala(z, full).toFixed(2));
+
+/** Utenfor kanten av kartet (piksler) der måken starter og slutter: også den største, med skyggen, er helt ute. */
+const MÅKE_UTENFOR_PX = 60;
 /** Hvor langt fra plassen (piksler) banen kan gå forbi. */
 const MÅKE_FORBI_PX = 70;
 /** Banen er en rolig bue: så langt ut til siden (andel av lengden) og så mange svinger på veien. */
@@ -223,7 +241,8 @@ export function måkeBane(fra, til, bue, svinger, fase) {
  * Send en måke over kartet i `beholder` (kartets element), forbi `plass` (skjermpiksler).
  * Første måke kommer fra siden; senere kommer hver måke fra en ny, tilfeldig retning (minst
  * MÅKE_NY_RETNING grader fra `forrigeRetning`), som en tilfeldig måke (MÅKER) med
- * tilfeldig fart. Måken flyr i en rolig bue med hodet i flyretningen og fjernes når den er over. Gir retningen (grader), til neste gang.
+ * tilfeldig fart. Måken flyr i en rolig bue med hodet i flyretningen og fjernes når den er over.
+ * Gir retningen (grader), til neste gang.
  */
 export function slippMåke(beholder, plass, forrigeRetning = null) {
 	const { clientWidth: bredde, clientHeight: høyde } = beholder;
@@ -255,12 +274,13 @@ export function slippMåke(beholder, plass, forrigeRetning = null) {
 	const spill = (velger, bilder) => {
 		for (const del of el.querySelectorAll(velger)) del.animate(bilder, { duration: tid, fill: "both" });
 	};
-	el.animate(bane.map((p) => ({ offset: p.t, transform: `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)` })), { duration: tid, fill: "both" });
+	const flytur = el.animate(bane.map((p) => ({ offset: p.t, transform: `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)` })), { duration: tid, fill: "both" });
 	spill("svg", bane.map((p) => ({ offset: p.t, transform: `rotate(${p.vinkel.toFixed(2)}deg)` })));
 	const vinger = måkeVinger(tid, mellom(-4, 16), sein);
 	spill(".maake-arm", vinger.arm);
 	spill(".maake-haand", vinger.hånd);
 	spill(".maake-lys", vinger.lys);
-	setTimeout(() => el.remove(), tid);
+	// Når flyturen er over, ikke etter en klokke: den kan gå fra animasjonen, og da forsvinner måken midt i bildet
+	flytur.onfinish = () => el.remove();
 	return retning;
 }
