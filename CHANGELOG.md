@@ -12,6 +12,12 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   **Selve vaket er tegnet på nytt:** et lite plask med dråper (noen ganger bare et rolig sug), og så tynne ringer med en lys og en
   mørk side som brer seg utover og dør ut. Av og til vaker fisken igjen like ved litt etterpå. Gjelder kartet, flyfotoet og 3D.
   Ikke prøvd på telefon.
+- **2026.12.28** (v1.0.779):
+  **Fiskene spinner ikke lenger rundt i tegnefilmene.** Makrell, sei og stingsild slo en saltomortale. Nå svømmer de en
+  runde i stedet: de snur, svømmer tilbake litt lenger bak og kommer hjem igjen.
+
+  **Svømmeturen kan dukke opp hos alle artene.** Hvilken film du får se, er tilfeldig, men aldri den samme to ganger på
+  rad når du trykker på fisken. Ikke prøvd på telefon.
 
 - **2026.12.28** (v1.0.776):
   **Fiskene på sjøfiskeplassene står like høyt oppe som ved vannene.** Merket (for eksempel «Sjøfiskeplass nr. 48») står
