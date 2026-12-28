@@ -663,6 +663,7 @@ test("artene i infoboksen spiller hver sin tegnefilm, og står stille med reduse
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(`/#vann-${GROD}`);
 	await page.reload();
+	await ventPåVann(page); // appen starter på nytt; en treg testmaskin bruker mer enn fem sekunder
 	await expect(page.locator("#sheet-content .arter-blokk svg.art-svg[data-film]").first()).toBeVisible();
 	await expect(page.locator("#sheet-content svg.art-svg[data-spiller]")).toHaveCount(0);
 	await expect(page.locator("#sheet-content .art-boks[role=button]")).toHaveCount(0);

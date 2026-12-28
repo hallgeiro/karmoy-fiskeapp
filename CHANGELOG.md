@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.28** (v1.0.772):
+- **2026.12.28** (v1.0.773):
   **Tegnefilmene av fiskene er bedre.** Trykk på fisken for å se filmen igjen. Hver art har nå to slutter, så flua
   slipper noen ganger unna ørreten, og krabben klyper noen ganger torsken.
 
