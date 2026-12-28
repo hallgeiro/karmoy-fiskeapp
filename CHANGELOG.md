@@ -14,6 +14,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   nedtrekk etter hvor de kommer fra, som også er slik lista ser ut når appen ikke får posisjonen. «Lag egen tur» og «Topper» er
   knapper øverst, og valgene for topper og stier i kartet står under lista. Lukker du en tur, kommer du tilbake til
   samme sted i lista. Ikke prøvd på telefon.
+
 - **2026.12.28** (v1.0.779):
   **Fiskene spinner ikke lenger rundt i tegnefilmene.** Makrell, sei og stingsild slo en saltomortale. Nå svømmer de en
   runde i stedet: de snur, svømmer tilbake litt lenger bak og kommer hjem igjen.
