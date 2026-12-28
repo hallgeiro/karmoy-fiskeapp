@@ -886,11 +886,16 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .meld-retting button { min-height: var(--trykk-min); font: inherit; font-size: var(--tekst-s); padding: 8px 14px; border-radius: var(--radius-rund); border: 1px solid var(--knapp-kant); background: var(--surface); color: var(--accent); font-weight: 600; cursor: pointer; }
 /* Tegnefilmene til artene (artfilm.js): hver art spiller en liten film når artslista vises, og
    puster rolig videre etterpå. Bevegelsen settes av skriptet; her står bare det som gjelder utseendet.
-   Filmen går utenfor tegningens egen ramme (hopp, flue, bobler), og tar ikke imot trykk. */
+   Filmen går utenfor tegningens egen ramme (hopp, flue, bobler), og tar ikke imot trykk der; boksen
+   rundt fisken er en knapp som spiller filmen igjen. */
 .art-svg[data-film] { overflow: visible; pointer-events: none; }
+.art-boks[role="button"] { cursor: pointer; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.art-boks[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.art-svg[data-film] .art-lys { opacity: calc(var(--styrke) * 0.6); }
+@media (prefers-color-scheme: dark) { .art-svg[data-film] .art-lys { opacity: calc(var(--styrke) * 0.13); } }
 .art-svg[data-film] .art-flue-kropp { fill: var(--text); }
 .art-svg[data-film] .art-flue-hale, .art-svg[data-film] .art-gnist { stroke: var(--text); }
-/* Boblene er mørkere blå i lyst tema (BOBLEFARGE i artfilm.js); i mørkt tema lysere, så de synes like godt */
+/* Boblene er mørkere blå i lyst tema (BOBLEFARGE i artfilmer.js); i mørkt tema lysere, så de synes like godt */
 @media (prefers-color-scheme: dark) { .art-svg[data-film] .art-boble { stroke: #6fb3e6; fill: #6fb3e6; } }
 .arter-kilde a { color: inherit; }
 

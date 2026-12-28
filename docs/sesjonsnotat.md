@@ -33,6 +33,13 @@ ikke svarer, og `stederITuren` skriver aldri «Punkt». Det andre: `#tilbake` i 
 alle turer til `/#turer`. Egne turer og brukernes turer har fått adresser (`#egentur-…`, `#fellestur-…`) som bare gjelder
 på enheten; `del.js` deler dem ikke. Testet i Chromium, ikke bekreftet av eieren på telefon.
 
+## Fra en parallell tråd 2026-12-28 (bedre tegnefilmer, v1.0.773)
+
+Eieren fikk seks forslag og svarte «Jeg vil ha alle punktene»: egne filmer for ål, karpe, karuss, suter, torsk, leppefisk og røye,
+miljø rundt fisken, trykk for å se igjen, to slutter per art, mykere bevegelse og to rettede feil. Testet i Chromium på mobil
+og bred skjerm, også med redusert bevegelse; ikke prøvd på telefon eller i Safari. Lærdom: et regulært uttrykk i `rigg()` stoppet
+ved feil `</g>`, så figurene foran fisken havnet inni den; enhetstesten teller nå åpne og lukkede grupper.
+
 ## Fra en parallell tråd 2026-12-26 (hele turen fyller skjermen, v1.0.757)
 
 Eieren: «Når hele karmøy marsjen skal [v]ises så zoomes det veldig langt ut». Kartet: `visHeleTuren` i `turkart.js` lar
@@ -250,7 +257,7 @@ Lim inn dette i en ny økt:
 > avsnitt 10; domenene: `docs/domene.md`). Utseendet: bruk `--tekst-*`, `--radius-*`, `--trykk-min`
 > i `style.css` og `ikon()` fra `public/ikoner.js` (DESIGN.md, «Utseende»; `plans/design.md`).
 > Lister: `public/vannliste.js` (vann) og `public/toppliste.js` (topper). Vannfargen i flyfotoet:
-> `public/vannflate.js`. Tips om sjøfiskeplasser: `public/plasstips.js`. Tegnefilmene: `public/artfilm.js`.
+> `public/vannflate.js`. Tips om sjøfiskeplasser: `public/plasstips.js`. Tegnefilmene: `public/artfilmer.js` (filmene) og `public/artfilm.js` (avspilleren).
 > Kjør `git fetch --unshallow origin main` før du teller commits til versjonen.
 > Grensesnitt og hastighet: `plans/grensesnitt.md`. Felles lister (arter, varsler, rettinger):
 > `public/lister.js`. Sjekken etter publisering: `scripts/sjekk-publisert.mjs`.

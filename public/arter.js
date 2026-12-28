@@ -407,8 +407,14 @@ export function silhuettNøkkel(art) {
 // bevegelsen står i artfilm.js; her ligger hvilken film arten har, og «riggen»: tegningen delt i
 // ledd som kan bølge fra hode til hale, med brystfinne, øyne og munn som egne deler.
 
-/** Film per silhuett: hopp, flue (snapper en flue), lur (gjedde), bobler, grav (flyndre) eller svøm (stim). */
-const ANIMASJON = { laks: "hopp", ørret: "flue", abbor: "flue", gjedde: "lur", røye: "bobler", karpe: "bobler", ål: "bobler", stingsild: "svøm", sjøørret: "hopp", regnbueørret: "flue", karuss: "bobler", suter: "bobler", "nipigget stingsild": "svøm", torsk: "bobler", lyr: "flue", sei: "svøm", makrell: "svøm", leppefisk: "bobler", flyndre: "grav", steinbit: "lur", horngjel: "hopp", fisk: "svøm" };
+/**
+ * Film per silhuett (artfilmer.js): hopp, flue (snapper en flue), lur (venter på et bytte), rot (roter i
+ * bunnen), bunn (leter med skjeggtråden), plukk (skjell av en stein), dyp, hule (ål), grav eller svøm (stim).
+ */
+const ANIMASJON = { laks: "hopp", ørret: "flue", abbor: "flue", gjedde: "lur", røye: "dyp", karpe: "rot", ål: "hule", stingsild: "svøm", sjøørret: "hopp", regnbueørret: "flue", karuss: "rot", suter: "rot", "nipigget stingsild": "svøm", torsk: "bunn", lyr: "flue", sei: "svøm", makrell: "svøm", leppefisk: "plukk", flyndre: "grav", steinbit: "lur", horngjel: "hopp", fisk: "svøm" };
+
+/** Miljøet bak fisken mens filmen går (miljøHtml i artfilmer.js). De andre har bare vann og lys. */
+const MILJØ = { laks: "flate", sjøørret: "flate", horngjel: "flate", gjedde: "siv", abbor: "siv", karpe: "mudder", karuss: "mudder", suter: "mudder", ål: "sand", røye: "dyp", stingsild: "siv", "nipigget stingsild": "siv", torsk: "tang", lyr: "tang", leppefisk: "tang", steinbit: "tang", flyndre: "sand" };
 
 /** Munnen (x, y i viewBox) per silhuett: der fluen forsvinner og boblene starter. */
 const MUNN = { ørret: [4, 27.4], sjøørret: [4, 27.4], regnbueørret: [4, 27.4], røye: [4, 27], laks: [4, 26.6], gjedde: [2.6, 25.2], abbor: [5.4, 30], ål: [2, 26], karpe: [5, 30], karuss: [26.4, 27.6], suter: [5, 28.8], stingsild: [4, 26.4], "nipigget stingsild": [4, 26.4], torsk: [6.4, 29.2], lyr: [2.6, 26.2], sei: [3.6, 26.8], makrell: [3.4, 26], leppefisk: [5, 28.2], flyndre: [12, 27], steinbit: [5.4, 27], horngjel: [1.6, 25.8], fisk: [5, 27.4] };
@@ -430,7 +436,7 @@ const KLIPP = { venstre: -8, høyre: 128, topp: -40, høyde: 130 };
  */
 function rigg(k, id) {
 	const løse = [];
-	const fast = SILHUETT[k](id).replace(/<g class="art-(?:bryst|øye)"[^>]*>.*?<\/g>/gs, (del) => (løse.push(del), ""));
+	const fast = SILHUETT[k](id).replace(/<g class="art-bryst">.*?<\/g>|<g class="art-øye"[^>]*>.*?<\/g><\/g>/gs, (del) => (løse.push(del), ""));
 	const fra = BØLGE_FRA[k] ?? BØLGE_FRA_VANLIG;
 	const grenser = [KLIPP.venstre, fra];
 	while (grenser.at(-1) + LEDD_BREDDE < KLIPP.høyre - LEDD_BREDDE / 2) grenser.push(grenser.at(-1) + LEDD_BREDDE);
@@ -441,10 +447,11 @@ function rigg(k, id) {
 		.map(({ x0, x1 }, i) => `<clipPath id="${id}-k${i}"><rect x="${x0 - (i ? LEDD_OVERLAPP : 0)}" y="${KLIPP.topp}" width="${x1 - x0 + (i ? 2 : 1) * LEDD_OVERLAPP}" height="${KLIPP.høyde}"/></clipPath>`)
 		.join("")}</defs>
 		<g class="art-bak"></g>
-		<g class="art-fisk">${ledd.map(({ x0, x1 }, i) => `<g class="art-ledd" data-x="${x0} ${x1}" clip-path="url(#${id}-k${i})"><use href="#${id}-t"/></g>`).join("")}
+		<g class="art-scene"><g class="art-fisk">${ledd.map(({ x0, x1 }, i) => `<g class="art-ledd" data-x="${x0} ${x1}" clip-path="url(#${id}-k${i})"><use href="#${id}-t"/></g>`).join("")}
+			<g class="art-kul" opacity="0"><path fill="${FARGER[k].rygg}"/><path fill="none" stroke-width=".8"/><path fill="${FARGER[k].buk}"/><path fill="none" stroke-width=".8"/></g>
 			<path class="art-gap" d="M${mx + 0.3} ${my - 2} Q${mx + 3.4} ${my - 1.2} ${mx + 6.5} ${my + 0.4} Q${mx + 3.4} ${my + 1.6} ${mx + 0.3} ${my + 2.2} Z" fill="#3a1614" opacity="0"/>
 			<path class="art-smil" d="M${mx + 7.2} ${my + 1.3} q2.4 0.6 3.2 -2.2" fill="none" stroke="#000" stroke-opacity=".55" stroke-width=".9" stroke-linecap="round" opacity="0"/>
-			${løse.join("")}</g>
+			${løse.join("")}</g></g>
 		<g class="art-foran"></g>`;
 }
 
@@ -464,6 +471,6 @@ export function artSvg(art, størrelse = 96, { film = false } = {}) {
 	const k = silhuettNøkkel(art);
 	const b = Math.round(størrelse * STØRRELSE[k]);
 	const id = `art-farge-${++tegningNr}`;
-	const filmdata = film ? ` data-film="${film === true ? ANIMASJON[k] : film}" data-munn="${MUNN[k].join(" ")}" data-skala="${STØRRELSE[k]}" data-bolge-fra="${BØLGE_FRA[k] ?? BØLGE_FRA_VANLIG}"` : "";
+	const filmdata = film ? ` data-film="${film === true ? ANIMASJON[k] : film}"${film === true ? ` data-miljo="${MILJØ[k] ?? "lys"}"` : ""} data-munn="${MUNN[k].join(" ")}" data-skala="${STØRRELSE[k]}" data-bolge-fra="${BØLGE_FRA[k] ?? BØLGE_FRA_VANLIG}"` : "";
 	return `<span class="art-boks" style="width:${størrelse}px;height:${Math.round(størrelse * 0.4)}px"><svg class="art-svg" viewBox="0 0 120 48" width="${b}" height="${Math.round(b * 0.4)}" fill="${FARGE[k]}" color="${FARGE[k]}" role="img" aria-label="${k === "fisk" ? "Fisk" : k}"${filmdata}>${film ? rigg(k, id) : `<g class="art-fisk">${SILHUETT[k](id)}</g>`}</svg></span>`;
 }
