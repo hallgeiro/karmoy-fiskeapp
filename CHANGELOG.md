@@ -14,6 +14,11 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   **Tilbake fra en tur i 3D går til alle turene.** Pila øverst til venstre åpner turlista for alle slags turer. Før
   gikk den helt ut til kartet for egne turer og turer meldt av brukere, og til den ene turen for resten. Nettleserens
   egen tilbakeknapp åpner turen du kom fra, også for egne turer. Ikke prøvd på telefon.
+- **2026.12.28** (v1.0.600):
+  **Abbor og ørret ligner mer på de ekte fiskene.** De er tegnet på nytt etter plansjen over norsk ferskvannsfisk.
+  Abboren har fått spiss snute, pukkel i nakken, stor ryggfinne med svart flekk, rød hale og røde bukfinner. Ørreten
+  er gyllen med oransje buk og finner, har flere mørke og røde prikker og en hale som er nesten rett bak. Øynene er
+  mindre og har artens egen farge i stedet for hvitt. Regnbueørret bruker fortsatt ørretens tegning. Ikke prøvd på telefon.
 
 - **2026.12.26** (v1.0.757):
   **Hele turen fyller skjermen bedre.** Når en tur åpnes, zoomer kartet så nært det går mens hele turen synes. Før
