@@ -261,6 +261,7 @@ export function tegnMiljø(deler, t) {
 // filmen fyller ut, og f(velger) finner filmens egne figurer. scene = { munn, fx, mal, slutt } der
 // fx er størrelsen på småfigurene (større for små fisker, så flua er like stor på skjermen), mal er
 // id-en til tegningen, og slutt (0 eller 1) er hvilken av de to sluttene som spilles (eieren 2026-12-28).
+// lagFilm() nederst gir filmen, og legger til rundturen som alle artene kan få.
 
 /**
  * Flue: en flue danser ned foran fisken, som følger den med blikket, tar sats og snapper.
@@ -862,6 +863,47 @@ function filmGrav({ munn, slutt }) {
 	};
 }
 
+/** Runden, sett litt ovenfra: når den går, hvor langt ut til sidene, og hvor mye høyere og mindre fisken er bakerst. */
+const RUNDE = { fra: 1.35, til: 4.3, bredde: 30, opp: 9, mindre: 0.28 };
+/** Så smal er fisken når den snur og vender mot oss eller bort fra oss. */
+const SMALEST = 0.24;
+const vinkelIRunden = spor([[RUNDE.fra, 0], [RUNDE.til, 2 * Math.PI, "innut"]]);
+
+/** Fisken svømmer en runde: ut til venstre, snur, tilbake lenger bak, snur igjen og hjem på plassen sin. */
+function svømRunde(p, t) {
+	if (t <= RUNDE.fra || t >= RUNDE.til) return;
+	const v = vinkelIRunden(t);
+	const bak = (1 - Math.cos(v)) / 2;
+	const størrelse = 1 - RUNDE.mindre * bak;
+	const snur = Math.abs(Math.sin(v)) ** 3;
+	p.x = -RUNDE.bredde * Math.sin(v);
+	p.y = -RUNDE.opp * bak;
+	p.sx = størrelse * Math.sign(Math.cos(v)) * Math.max(SMALEST, Math.abs(Math.cos(v)) ** 0.6);
+	p.sy = størrelse;
+	p.bøy = 4 * snur;
+	p.bølge = PUST.bølge + 1.8 * støt(t, RUNDE.fra, RUNDE.til);
+	p.takt = 2.4;
+	p.bryst = PUST.bryst + 20 * snur;
+}
+
+/** Rundtur: fisken svømmer inn, tar en runde og smiler. Kan dukke opp hos alle artene (eieren 2026-12-28). */
+function filmRundtur({ munn, fx }) {
+	const INN = 1.25;
+	return {
+		lengde: 5.4,
+		figurer: { foran: bobleHtml(1, "rap") },
+		tegn(t, p, f) {
+			if (t < INN) svømInn(p, t, INN);
+			svømRunde(p, t);
+			if (t < RUNDE.til) p.blikk = [-0.7, -0.2];
+			p.blunk = støt(t, 4.55, 4.8);
+			p.smil = spor([[4.2, 0], [4.45, 1], [4.95, 1], [5.3, 0]])(t);
+			const [bx, by] = munnI(p, munn);
+			tegnBoble(f(".rap"), (t - 4.4) / 0.9, bx - 2, by, 2 * fx);
+		},
+	};
+}
+
 /**
  * Svøm: fisken kommer i stim. To til av samme art glir forbi bak og videre, den nærmeste blir igjen.
  * Slutt 0: den svømmer en runde: snur, svømmer tilbake lenger bak og snur igjen (eieren 2026-12-28:
@@ -869,11 +911,6 @@ function filmGrav({ munn, slutt }) {
  */
 function filmSvøm({ mal, slutt }) {
 	const INN = 1.25;
-	/** Runden, sett litt ovenfra: når den går, hvor langt ut til sidene, og hvor mye høyere og mindre fisken er bakerst. */
-	const RUNDE = { fra: 1.35, til: 4.3, bredde: 30, opp: 9, mindre: 0.28 };
-	/** Så smal er fisken når den snur og vender mot oss eller bort fra oss. */
-	const SMALEST = 0.24;
-	const vinkel = spor([[RUNDE.fra, 0], [RUNDE.til, 2 * Math.PI, "innut"]]);
 	const følge = [
 		{ skala: 0.62, y: -9, start: 0.0, fart: 68 },
 		{ skala: 0.5, y: 13, start: 0.45, fart: 60 },
@@ -897,20 +934,7 @@ function filmSvøm({ mal, slutt }) {
 				}
 			}
 			p.sy = 1 / p.sx;
-			if (!slutt && t > RUNDE.fra && t < RUNDE.til) {
-				const v = vinkel(t);
-				const bak = (1 - Math.cos(v)) / 2;
-				const størrelse = 1 - RUNDE.mindre * bak;
-				const snur = Math.abs(Math.sin(v)) ** 3;
-				p.x = -RUNDE.bredde * Math.sin(v);
-				p.y = -RUNDE.opp * bak;
-				p.sx = størrelse * Math.sign(Math.cos(v)) * Math.max(SMALEST, Math.abs(Math.cos(v)) ** 0.6);
-				p.sy = størrelse;
-				p.bøy = 4 * snur;
-				p.bølge = PUST.bølge + 1.8 * støt(t, RUNDE.fra, RUNDE.til);
-				p.takt = 2.4;
-				p.bryst = PUST.bryst + 20 * snur;
-			}
+			if (!slutt) svømRunde(p, t);
 			const glad = slutt ? 0.8 : 1.8;
 			p.smil = spor([[2.4 + glad, 0], [2.6 + glad, 1], [3.1 + glad, 1], [3.4 + glad, 0]])(t);
 			if (t < (slutt ? 2.8 : RUNDE.til)) p.blikk = [-0.8, -0.3];
@@ -944,3 +968,22 @@ function filmHåv() {
 }
 
 export const FILMER = { flue: filmFlue, hopp: filmHopp, lur: filmLur, rot: filmRot, bunn: filmBunn, plukk: filmPlukk, dyp: filmDyp, hule: filmHule, grav: filmGrav, svøm: filmSvøm, håv: filmHåv };
+
+/** Slutten som er en rundtur i stedet for artens egen film. */
+const RUNDTUR = 2;
+/** Filmene som ikke får rundturen: stimen har den alt, og i håven er fisken fanget. */
+const UTEN_RUNDTUR = new Set(["svøm", "håv"]);
+
+/** Hvilken slutt som spilles nå: tilfeldig, men aldri den samme to ganger på rad. tall: 0..1 fra Math.random. */
+export function velgSlutt(film, forrige = null, tall = Math.random()) {
+	const valg = [0, 1, RUNDTUR].filter((s) => s !== forrige && !(s === RUNDTUR && UTEN_RUNDTUR.has(film)));
+	return valg[Math.floor(tall * valg.length)];
+}
+
+/** Filmen til en art med slutten scene.slutt: artens egen (0 eller 1) eller rundturen. */
+export function lagFilm(film, scene) {
+	const egen = (FILMER[film] ?? FILMER.svøm)({ ...scene, slutt: scene.slutt === RUNDTUR ? 0 : scene.slutt });
+	if (scene.slutt !== RUNDTUR) return egen;
+	// Hvilen etterpå skal være artens egen, så flyndra blir liggende på bunnen
+	return { ...filmRundtur(scene), påBunnen: egen.påBunnen, rundtur: true };
+}

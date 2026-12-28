@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { artSvg, silhuettNøkkel } from "../public/arter.js";
 import { bølgeI, fjærSteg, tempoFor } from "../public/artfilm.js";
-import { FILMER, hvile, munnTil, roligStilling, spor } from "../public/artfilmer.js";
+import { FILMER, hvile, lagFilm, munnTil, roligStilling, spor, velgSlutt } from "../public/artfilmer.js";
 
 const ARTER = ["ørret", "røye", "laks", "gjedde", "abbor", "ål", "karpe", "stingsild", "nipigget stingsild", "sjøørret", "regnbueørret", "karuss", "suter", "torsk", "lyr", "sei", "makrell", "leppefisk", "flyndre", "steinbit", "horngjel", "ukjent art"];
 
@@ -51,8 +51,8 @@ describe("tegnefilmene til artene", () => {
 	});
 
 	it("hver film slutter i ro på plassen sin, så overgangen til hvile ikke gjør et hopp", () => {
-		for (const [navn, lagFilm] of Object.entries(FILMER)) for (const slutt of [0, 1]) {
-			const film = lagFilm({ munn: [4, 26], fx: 1, mal: "mal", slutt });
+		for (const navn of Object.keys(FILMER)) for (const slutt of [0, 1, 2]) {
+			const film = lagFilm(navn, { munn: [4, 26], fx: 1, mal: "mal", slutt });
 			for (let t = 0; t <= film.lengde; t += 0.05) {
 				const p = roligStilling();
 				film.tegn(t, p, finn);
@@ -88,14 +88,21 @@ describe("tegnefilmene til artene", () => {
 	});
 
 	it("ingen fisk spinner rundt: den vris aldri så mye som 90 grader", () => {
-		for (const [navn, lagFilm] of Object.entries(FILMER)) for (const slutt of [0, 1]) {
-			const film = lagFilm({ munn: [4, 26], fx: 1, mal: "mal", slutt });
+		for (const navn of Object.keys(FILMER)) for (const slutt of [0, 1, 2]) {
+			const film = lagFilm(navn, { munn: [4, 26], fx: 1, mal: "mal", slutt });
 			for (let t = 0; t < film.lengde; t += 0.02) {
 				const p = roligStilling();
 				film.tegn(t, p, finn);
 				expect(Math.abs(p.rot), `${navn} ${slutt} ved ${t.toFixed(2)} s`).toBeLessThan(90);
 			}
 		}
+	});
+
+	it("rundturen kan komme hos alle artene, og samme slutt kommer aldri to ganger på rad", () => {
+		const mulige = (film, forrige) => new Set(Array.from({ length: 30 }, (_, i) => velgSlutt(film, forrige, i / 30)));
+		for (const film of Object.keys(FILMER)) expect(mulige(film), film).toEqual(new Set(["svøm", "håv"].includes(film) ? [0, 1] : [0, 1, 2]));
+		for (const forrige of [0, 1, 2]) expect(mulige("flue", forrige).has(forrige)).toBe(false);
+		expect(lagFilm("grav", { munn: [4, 26], fx: 1, mal: "mal", slutt: 2 }).påBunnen).toBe(true);
 	});
 
 	it("munnTil flytter fisken slik at munnen treffer punktet, også når fisken er vridd", () => {

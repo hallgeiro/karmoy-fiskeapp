@@ -48,7 +48,8 @@ og bred skjerm, også med redusert bevegelse; ikke prøvd på telefon eller i Sa
 ved feil `</g>`, så figurene foran fisken havnet inni den; enhetstesten teller nå åpne og lukkede grupper.
 
 Eieren etterpå: «det at fisker spinner rundt i animasjonene ser rart ut, svømme rundt hadde vært bedre». Saltomortalen i `filmSvøm` er
-byttet med en runde (v1.0.778). Ikke la fisken rotere helt rundt i nye filmer; en enhetstest passer på det.
+byttet med en runde (v1.0.779). Ikke la fisken rotere helt rundt i nye filmer; en enhetstest passer på det.
+Runden var «mye bedre» (eieren) og kan nå komme tilfeldig hos alle artene (`filmRundtur`, `velgSlutt`).
 
 ## Fra en parallell tråd 2026-12-26 (hele turen fyller skjermen, v1.0.757)
 

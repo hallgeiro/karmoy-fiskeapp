@@ -1,9 +1,9 @@
 // Avspilleren til tegnefilmene av fiskeartene: hver art spiller en liten film når artslista vises
 // (infoboksen, sjøfiskeplassene og håven), og puster rolig videre etterpå. Et trykk på fisken spiller
-// filmen igjen med den andre slutten. arter.js lager «riggen» (tegningen delt i ledd, med brystfinne,
+// filmen igjen med en annen slutt. arter.js lager «riggen» (tegningen delt i ledd, med brystfinne,
 // øyne og gap som egne deler), artfilmer.js har filmene, og her settes stillingen på tegningen.
 // Én felles løkke (requestAnimationFrame) tegner alle fiskene som er på siden og synlige.
-import { FILMER, GJEMT_FRA, MIDT, RO_BOBLE, begrens, bobleHtml, hvile, innUt, miljøHtml, roligStilling, støt, tegnBoble, tegnMiljø } from "./artfilmer.js";
+import { GJEMT_FRA, MIDT, RO_BOBLE, begrens, bobleHtml, hvile, innUt, lagFilm, miljøHtml, roligStilling, støt, tegnBoble, tegnMiljø, velgSlutt } from "./artfilmer.js";
 
 // ---------- Fra stilling til tegning ----------
 
@@ -180,11 +180,11 @@ let ser = null;
 /** Gjør aktøren klar til å spille artens film med slutten a.slutt: nye figurer og nytt miljø. */
 function settFilm(a) {
 	const { svg } = a;
-	const lagFilm = FILMER[svg.dataset.film] ?? FILMER.svøm;
-	a.film = lagFilm({ munn: a.munn, fx: a.fx, mal: a.mal, slutt: a.slutt });
+	a.film = lagFilm(svg.dataset.film, { munn: a.munn, fx: a.fx, mal: a.mal, slutt: a.slutt });
 	const bak = svg.querySelector(".art-bak");
 	const foran = svg.querySelector(".art-foran");
-	const miljø = svg.dataset.miljo;
+	// Uten hopp er det ingen vannflate å vise
+	const miljø = a.film.rundtur && svg.dataset.miljo === "flate" ? "lys" : svg.dataset.miljo;
 	const gjem = a.film.gjemt ? `<defs><clipPath id="${a.mal}-gjem"><rect x="-60" y="-60" width="${GJEMT_FRA + 60}" height="180"/></clipPath></defs>` : "";
 	bak.innerHTML = `${gjem}${miljø ? `<g class="art-miljø" opacity="0">${miljøHtml(miljø, a.mal)}</g>` : ""}${a.film.figurer.bak ?? ""}`;
 	foran.innerHTML = `${a.film.figurer.foran ?? ""}${bobleHtml(2, "ro")}`;
@@ -218,8 +218,8 @@ function lagAktør(svg, nr) {
 		tempo: tempoFor(skala),
 		taktfaktor: taktFor(skala),
 		stivhet: stivhetFor(skala),
-		// Hvilken slutt som spilles først er tilfeldig; hvert trykk gir den andre
-		slutt: Math.random() < 0.5 ? 0 : 1,
+		// Hvilken slutt som spilles er tilfeldig, men aldri den samme to ganger på rad
+		slutt: velgSlutt(svg.dataset.film),
 		ut: null,
 		forrigeStilling: null,
 		bølgeFra: Number(svg.dataset.bolgeFra),
@@ -277,7 +277,7 @@ function utStilling(fra, u) {
 	return p;
 }
 
-/** Spill filmen til en fisk om igjen, med den andre slutten: fisken svømmer ut, og så starter den på nytt. */
+/** Spill filmen til en fisk om igjen, med en annen slutt: fisken svømmer ut, og så starter den på nytt. */
 function spillIgjen(a) {
 	if (a.ut !== null) return;
 	a.film.tegn(a.film.lengde + ETTER_FILMEN, roligStilling(), a.finn);
@@ -330,7 +330,7 @@ function bilde(nå) {
 		if (a.ut !== null && nå - a.ut >= UT_TID * 1000) {
 			a.ut = null;
 			a.vent = 0;
-			a.slutt = 1 - a.slutt;
+			a.slutt = velgSlutt(a.svg.dataset.film, a.slutt);
 			settFilm(a);
 		}
 		if (!a.sett) continue;
