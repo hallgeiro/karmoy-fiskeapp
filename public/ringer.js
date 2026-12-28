@@ -6,7 +6,7 @@
 // nett blir det bare ringer ved markøren. Utformingen står i style.css under «Ringer i vannet».
 // Ved sjøfiskeplassene er det skumkant, solglitter og måker i stedet (sjopynt.js).
 
-import { erVannVed } from "/vannkart.js";
+import { erVannVed } from "./vannkart.js";
 
 // ---------- Konstanter ----------
 /** Innholdet i ett sted med ringer (tre ringer med ulik størrelse, fart og forsinkelse i CSS). */

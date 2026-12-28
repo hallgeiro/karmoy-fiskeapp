@@ -4,6 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.28** (v1.0.781):
+  **Måkene ved sjøfiskeplassene ser mer ut som ekte måker.** De har fått hode med nebb, hale, grå rygg, hvit bakkant på vingene og
+  svarte vingespisser med hvite flekker. Det kommer fire slag: gråmåke, fiskemåke (minst), svartbak (størst, mørk rygg) og
+  brun ung gråmåke. De er like små som før.
+
+  **De flyr også mer som måker.** Vingen bøyes i håndleddet på vei opp og strekkes på vei ned, noen slag om gangen, og så
+  glir måken videre. Den flyr i en rolig bue i stedet for en rett strek, og kaster en svak skygge under seg. Gjelder kartet og
+  3D. Ikke prøvd på telefon.
+
 - **2026.12.28** (v1.0.779):
   **Fiskene spinner ikke lenger rundt i tegnefilmene.** Makrell, sei og stingsild slo en saltomortale. Nå svømmer de en
   runde i stedet: de snur, svømmer tilbake litt lenger bak og kommer hjem igjen.

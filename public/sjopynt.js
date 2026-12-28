@@ -5,7 +5,7 @@
 // tatt bort igjen (eieren: ser ikke bra ut). Utformingen står i style.css under «Liv ved
 // sjøfiskeplassene». Ingenting ved redusert bevegelse (ringerAv i ringer.js).
 
-import { finnRingSteder } from "/ringer.js";
+import { finnRingSteder } from "./ringer.js";
 
 // ---------- Konstanter ----------
 /** Solglitter i 3D: så mange glimt, og bare når sola står over denne høyden (grader). */
@@ -20,47 +20,131 @@ export const GLITTER_TID_MIN = 5;
 export const GLITTER_TID_MAKS = 9;
 export const GLITTER_VENT_MAKS = 6;
 
-// ---------- Måker ----------
+// ---------- Måker: utseende ----------
 /**
- * Venstre vinge og vingespiss for hver måkesilhuett (sett ovenfra, hodet opp, kroppen midt på x = 28).
- * Høyre vinge er speilbildet. Eieren 2026-12-18: flere ulike silhuetter.
- * - glid: lange, smale vinger svakt bøyd i albuen (glideflukt)
- * - albue: tydelig knekk i albuen og spissene trukket bakover (som når den svinger eller bremser)
- * - seil: brede, nesten rette vinger (seiler på oppvinden)
- * - slag: kortere vinger på vei ned i et vingeslag
+ * Måkene som kan komme, sett ovenfra (eieren 2026-12-28: mer realistisk preg). `andel` er hvor ofte de kommer, og
+ * `skala` er størrelsen: svartbaken er størst og fiskemåken minst. Aldri under halv eller over full størrelse
+ * (28 px mellom vingespissene, eieren). `flekk` er de hvite flekkene på vingespissen, som ungfuglen ikke har.
  */
-const MÅKE_VINGER = {
-	glid: ["M27 9 C22 6.2 17 5.4 12 6.4 C8 7.2 4 7.6 0.5 6.6 C4 9.6 9 10.4 14 9.8 C18.5 9.3 23 10.4 26.5 12 Z", "M0.5 6.6 C2.6 7.6 5 7.8 7.4 7.4 L6.6 9.6 C4.2 9.4 2.2 8.4 0.5 6.6 Z"],
-	albue: ["M27 9 C23.5 5.5 19 3.6 14.5 4.2 C10.5 4.8 6 8 2 11.6 C6.5 11.4 10.5 9.6 14.5 8.6 C19 7.8 23 10 26.5 12 Z", "M2 11.6 C3.8 10.2 5.8 8.8 7.8 7.8 L8.8 9.8 C6.8 10.6 4.4 11.4 2 11.6 Z"],
-	seil: ["M27 8.6 C21 7.4 12 7 0.5 8.6 C2 9.6 3.4 10 5 10.1 C12 10.2 19.5 10.4 26.5 12 Z", "M0.5 8.6 C3 8.1 5.6 7.8 8 7.7 L8 10.1 C6.8 10.1 5.8 10.1 5 10.1 C3.4 10 2 9.6 0.5 8.6 Z"],
-	slag: ["M27 9 C23 7.4 19 7 15 7.8 C12 8.4 9 9.6 6.5 11.6 C10 12 13.5 11 16.5 10.6 C20 10.2 23.5 10.8 26.5 12 Z", "M6.5 11.6 C7.8 10.4 9.2 9.4 10.8 8.8 L11.6 10.9 C10 11.4 8.2 11.7 6.5 11.6 Z"],
-};
-const MÅKE_SLAG = Object.keys(MÅKE_VINGER);
+export const MÅKER = [
+	{ navn: "gråmåke", andel: 0.45, skala: [0.7, 0.95], rygg: "#a7b0b8", spiss: "#24272b", kropp: "#fbfcfc", hale: "#fbfcfc", bakkant: "#fbfcfc", nebb: "#e9b52f", flekk: true },
+	{ navn: "fiskemåke", andel: 0.25, skala: [0.5, 0.68], rygg: "#96a2ae", spiss: "#1f2226", kropp: "#fbfcfc", hale: "#fbfcfc", bakkant: "#fbfcfc", nebb: "#cdbf45", flekk: true },
+	{ navn: "svartbak", andel: 0.15, skala: [0.85, 1], rygg: "#3d4248", spiss: "#1b1d20", kropp: "#fbfcfc", hale: "#fbfcfc", bakkant: "#fbfcfc", nebb: "#e9b52f", flekk: true },
+	{ navn: "ung gråmåke", andel: 0.15, skala: [0.7, 0.95], rygg: "#a3937f", spiss: "#4a4038", kropp: "#d3c8b9", hale: "#6b5d50", bakkant: "#8a7b6a", nebb: "#4b4440", flekk: false },
+];
 
-/** SVG for en måke av slaget `slag` (se MÅKE_VINGER). Liten: om lag 28 px bred. */
-function måkeSvg(slag) {
-	const [vinge, spiss] = MÅKE_VINGER[slag];
-	const halv = `<path d="${vinge}"/><path class="maake-spiss" d="${spiss}"/>`;
-	return `<svg viewBox="0 0 56 20" aria-hidden="true">
-	<g class="maake-vinge maake-venstre">${halv}</g>
-	<g class="maake-vinge maake-hoyre"><g transform="matrix(-1 0 0 1 56 0)">${halv}</g></g>
-	<path class="maake-kropp" d="M28 5.6 C29.6 5.6 30.4 7.4 30.4 9.4 C30.4 12 29.6 14 28 16.6 C26.4 14 25.6 12 25.6 9.4 C25.6 7.4 26.4 5.6 28 5.6 Z"/>
-</svg>`;
+/** Skulder og håndledd i vingen (tegningens enheter, om lag cm, fra midten av kroppen). Vingen bøyes i disse to. */
+const SKULDER = [4, -9];
+const HÅNDLEDD = [30, -17];
+/** Omrisset av høyre vinge: armen (skulder til håndledd) og hånden (håndledd til spiss). Venstre er speilbildet. */
+const ARM = "M2 -13 C9 -14.5 18 -20 28 -20.5 C32 -20.5 35 -18 36 -14 L35.5 -5 C27 -3 15 -1.5 3 5 Z";
+const HÅND = "M27 -20.4 C40 -20.5 57 -11 70 2.5 C60 -0.5 48 -3.6 35 -4.4 L26 -5 Z";
+/** Kantlinjene langs vingen er åpne, så skjøten i håndleddet ikke synes. */
+const ARM_KANT = "M2 -13 C9 -14.5 18 -20 28 -20.5 M35.5 -5 C27 -3 15 -1.5 3 5";
+const HÅND_KANT = "M28 -20.5 C40 -20.5 57 -11 70 2.5 C60 -0.5 48 -3.6 35 -4.4";
+const KROPP = "M0 -27.4 C3.4 -27.4 4.9 -25 4.9 -22.4 C4.9 -20 5.1 -17.5 5.8 -14 C7 -8 6.6 1 4.4 9 C3.6 12 3.4 13.5 3.6 15 L-3.6 15 C-3.4 13.5 -3.6 12 -4.4 9 C-6.6 1 -7 -8 -5.8 -14 C-5.1 -17.5 -4.9 -20 -4.9 -22.4 C-4.9 -25 -3.4 -27.4 0 -27.4 Z";
+const HALE = "M-3.4 11 L-7.6 26 Q0 29.5 7.6 26 L3.4 11 Z";
+const RYGG = "M0 -16.5 C3.5 -16.5 6 -15 9 -14 L9 0.5 C6.6 2 5.4 4.5 3.8 7.8 Q0 10.8 -3.8 7.8 C-5.4 4.5 -6.6 2 -9 0.5 L-9 -14 C-6 -15 -3.5 -16.5 0 -16.5 Z";
+
+/** SVG med begge vingene av `vinge` (innholdet i arm og hånd) og `kropp` over dem, hodet opp. */
+const fuglSvg = (klasse, hånd, arm, kropp) => {
+	const vinge = `<g class="maake-arm"><g class="maake-haand">${hånd}</g>${arm}</g>`;
+	return `<svg class="${klasse}" viewBox="0 0 144 64" aria-hidden="true"><g transform="translate(72 32)"><g>${vinge}</g><g transform="scale(-1 1)">${vinge}</g>${kropp}</g></svg>`;
+};
+
+/** Skyggen måken kaster ned på sjøen: samme omriss, uten farger. */
+const skyggeSvg = () => fuglSvg("maake-skygge", `<path d="${HÅND}"/>`, `<path d="${ARM}"/>`, `<path d="${KROPP}"/><path d="${HALE}"/>`);
+
+/** Tegningen av måken `m` (se MÅKER). «maake-lys» er skyggen som legger seg på vingen når den løftes. */
+function måkeSvg(m) {
+	const hånd = `<path class="maake-kant" d="${HÅND_KANT}"/>
+		<path fill="${m.rygg}" d="${HÅND}"/>
+		<path fill="${m.bakkant}" d="M26 -7.6 C38 -7 48 -5.6 57 -2.6 L55 -1.8 C48 -3.6 42 -4 35 -4.4 L26 -5 Z"/>
+		<path fill="${m.spiss}" d="M70 2.5 C64 -3.6 57 -9.2 49.5 -13.4 C51.5 -9.5 51.5 -6 49 -3 C56 -1.7 63 0.4 70 2.5 Z"/>
+		${m.flekk ? '<ellipse cx="64.6" cy="-0.8" rx="2.5" ry="1.3" transform="rotate(38 64.6 -0.8)" fill="#fff"/>' : ""}
+		<path class="maake-lys" d="${HÅND}"/>`;
+	const arm = `<path class="maake-kant" d="${ARM_KANT}"/>
+		<path fill="${m.rygg}" d="${ARM}"/>
+		<path fill="${m.bakkant}" d="M35.7 -8 C27 -6 15 -4.8 3 1.4 L3 5 C15 -1.5 27 -3 35.5 -5 Z"/>
+		<path class="maake-lys" d="${ARM}"/>`;
+	const kropp = `<path fill="${m.nebb}" d="M-1.5 -26 L-0.9 -31 Q0 -32 0.9 -31 L1.5 -26 Z"/>
+		<path class="maake-kant" d="${HALE}"/><path class="maake-kant" d="${KROPP}"/>
+		<path fill="${m.hale}" d="${HALE}"/><path fill="${m.kropp}" d="${KROPP}"/>
+		<path fill="${m.rygg}" d="${RYGG}"/>
+		<circle cx="-3.4" cy="-24" r="0.8" fill="#23262a"/><circle cx="3.4" cy="-24" r="0.8" fill="#23262a"/>`;
+	return fuglSvg("maake-fugl", hånd, arm, kropp);
 }
 
+/** Et tilfeldig tall mellom `fra` og `til`. */
+const mellom = (fra, til) => fra + Math.random() * (til - fra);
+
+/** Trekk en måke etter `andel`. */
+function trekkMåke() {
+	let r = Math.random();
+	return MÅKER.find((m) => (r -= m.andel) < 0) ?? MÅKER[0];
+}
+
+// ---------- Måker: vingeslag ----------
+/** Ett vingeslag (ms), hvor mange det er i en omgang, og hvor lenge måken glir mellom omgangene (ms). */
+const SLAG_MS = 620;
+const SLAG_ANTALL = [3, 6];
+const GLI_MS = [2200, 5200];
+/** De seine måkene seiler mest: så mye lenger glir de mellom omgangene. */
+const GLI_SEIN = 1.7;
+/** Hånden henger så mye etter armen (andel av et slag). Det er dette som gjør slaget mykt. */
+const HÅND_ETTER = 0.14;
+/** Hvor tett vingene tegnes opp (ms) i slagene og i glideflukten. */
+const SLAG_STEG_MS = 62;
+const GLI_STEG_MS = 400;
+
+/** Hvor mye vingen er trukket inn (0 = strakt ut, 1 = på vei opp) `u` slag ut i en omgang på `antall` slag. */
+const innfelt = (u, antall) => (u <= 0 || u >= antall ? 0 : (1 - Math.cos(2 * Math.PI * u)) / 2);
+
+/** Drei og krymp (langs vingen) rundt leddet [x, y]. */
+const ledd = ([x, y], grader, skala) => `translate(${x}px, ${y}px) rotate(${grader.toFixed(2)}deg) scaleX(${skala.toFixed(3)}) translate(${-x}px, ${-y}px)`;
+
+/**
+ * Vingeslagene for en hel flytur på `tid` ms, som nøkkelbilder for arm, hånd og skyggen på vingen: noen slag, så
+ * glideflukt, og så videre med ujevne mellomrom. På vei opp bøyes håndleddet og spissen trekkes bakover, på vei ned er
+ * vingen strakt. `sveip` er hvor mye spissene peker bakover i glideflukt (grader), så silhuettene blir ulike.
+ */
+export function måkeVinger(tid, sveip, sein = false) {
+	const [arm, hånd, lys] = [[], [], []];
+	const fase = Math.random() * 7;
+	const legg = (t, u, antall) => {
+		const [a, h] = [innfelt(u, antall), innfelt(u - HÅND_ETTER, antall)];
+		const offset = t / tid;
+		// I glideflukt retter måken seg litt etter vinden hele tiden
+		const vind = Math.sin(t / 1100 + fase);
+		arm.push({ offset, transform: ledd(SKULDER, -7 * a + vind * 1.2, 1 - 0.16 * a) });
+		hånd.push({ offset, transform: ledd(HÅNDLEDD, sveip + vind * 3 + 23 * h, 1 - 0.2 * h) });
+		lys.push({ offset, opacity: (0.2 * h).toFixed(3) });
+	};
+	let t = 0;
+	let gli = Math.random() < 0.5;
+	while (t < tid) {
+		const antall = gli ? 0 : Math.round(mellom(...SLAG_ANTALL));
+		const varighet = gli ? mellom(...GLI_MS) * (sein ? GLI_SEIN : 1) : (antall + HÅND_ETTER) * SLAG_MS;
+		const steg = gli ? GLI_STEG_MS : SLAG_STEG_MS;
+		for (let i = 0; i < varighet && t + i < tid; i += steg) legg(t + i, i / SLAG_MS, antall);
+		t += varighet;
+		gli = !gli;
+	}
+	legg(tid, 0, 0);
+	return { arm, hånd, lys };
+}
+
+// ---------- Måker: når og hvor de flyr ----------
 /** Pause mellom måkene (ms): ujevn, så de bare dukker opp av og til. */
 const MÅKE_PAUSE_MIN = 9000;
 const MÅKE_PAUSE_MAKS = 26000;
-/** Hvor lenge en måke bruker over kartet (ms), satt som --maake-tid i CSS. Saktere enn før (eieren). */
+/** Hvor lenge en måke bruker over kartet (ms), fra kant til kant. Saktere enn før (eieren). */
 const MÅKE_TID_MIN = 13000;
 const MÅKE_TID_MAKS = 18000;
 /** Noen måker (andelen MÅKE_SEIN_ANDEL) seiler enda saktere, 20–25 s over skjermen (eieren). */
 const MÅKE_SEIN_ANDEL = 0.35;
 const MÅKE_SEIN_MIN = 20000;
 const MÅKE_SEIN_MAKS = 25000;
-/** Størrelse per måke: fra halvparten av full størrelse (28 px) og opp til full, aldri større (eieren). */
-const MÅKE_SKALA_MIN = 0.5;
-const MÅKE_SKALA_MAKS = 1;
 /** Ny retning skal skille seg minst så mye (grader) fra forrige måke. */
 const MÅKE_NY_RETNING = 70;
 
@@ -87,12 +171,34 @@ export const finnGlitter = (senter, tilLngLat) => finnRingSteder(senter, tilLngL
 const MÅKE_UTENFOR_PX = 40;
 /** Hvor langt fra plassen (piksler) banen kan gå forbi. */
 const MÅKE_FORBI_PX = 70;
+/** Banen er en rolig bue: så langt ut til siden (andel av lengden) og så mange svinger på veien. */
+const MÅKE_BUE = [0.025, 0.06];
+const MÅKE_SVINGER = [0.6, 1.3];
+const MÅKE_BANE_STEG = 48;
+
+/**
+ * Banen fra `fra` til `til` (piksler) som punkter med flyretning: en rolig bue med utslag `bue` piksler og `svinger`
+ * bølger, forskjøvet med `fase` (radianer). `vinkel` er graden tegningen (hodet opp) skal dreies for å peke framover.
+ */
+export function måkeBane(fra, til, bue, svinger, fase) {
+	const [dx, dy] = [til.x - fra.x, til.y - fra.y];
+	const lengde = Math.hypot(dx, dy);
+	const [ux, uy] = [dx / lengde, dy / lengde];
+	const bølge = 2 * Math.PI * svinger;
+	const retning = (Math.atan2(dy, dx) * 180) / Math.PI;
+	return Array.from({ length: MÅKE_BANE_STEG + 1 }, (_, i) => {
+		const t = i / MÅKE_BANE_STEG;
+		const side = bue * Math.sin(bølge * t + fase);
+		const stigning = (bue * bølge * Math.cos(bølge * t + fase)) / lengde;
+		return { t, x: fra.x + dx * t - uy * side, y: fra.y + dy * t + ux * side, vinkel: retning + 90 + (Math.atan(stigning) * 180) / Math.PI };
+	});
+}
 
 /**
  * Send en måke over kartet i `beholder` (kartets element), forbi `plass` (skjermpiksler).
  * Første måke kommer fra siden; senere kommer hver måke fra en ny, tilfeldig retning (minst
- * MÅKE_NY_RETNING grader fra `forrigeRetning`), med en tilfeldig silhuett og fart. Måken vender
- * hodet i flyretningen og fjernes når den er over. Gir retningen (grader), til neste gang.
+ * MÅKE_NY_RETNING grader fra `forrigeRetning`), som en tilfeldig måke (MÅKER) med
+ * tilfeldig fart. Måken flyr i en rolig bue med hodet i flyretningen og fjernes når den er over. Gir retningen (grader), til neste gang.
  */
 export function slippMåke(beholder, plass, forrigeRetning = null) {
 	const { clientWidth: bredde, clientHeight: høyde } = beholder;
@@ -110,23 +216,26 @@ export function slippMåke(beholder, plass, forrigeRetning = null) {
 	const lengde = Math.hypot(bredde, høyde) / 2 + MÅKE_UTENFOR_PX + Math.hypot(midt.x - bredde / 2, midt.y - høyde / 2);
 	const fra = { x: midt.x - ux * lengde, y: midt.y - uy * lengde };
 	const til = { x: midt.x + ux * lengde, y: midt.y + uy * lengde };
-	// Flyturen er én lineær flytting på grafikkbrikken (translate3d), så en sein måke hakker ikke mer enn en rask
 	const sein = Math.random() < MÅKE_SEIN_ANDEL;
-	const tid = sein ? MÅKE_SEIN_MIN + Math.random() * (MÅKE_SEIN_MAKS - MÅKE_SEIN_MIN) : MÅKE_TID_MIN + Math.random() * (MÅKE_TID_MAKS - MÅKE_TID_MIN);
+	const tid = sein ? mellom(MÅKE_SEIN_MIN, MÅKE_SEIN_MAKS) : mellom(MÅKE_TID_MIN, MÅKE_TID_MAKS);
+	const måke = trekkMåke();
 	const el = document.createElement("div");
 	el.className = "maake";
 	el.setAttribute("aria-hidden", "true");
-	el.innerHTML = måkeSvg(MÅKE_SLAG[Math.floor(Math.random() * MÅKE_SLAG.length)]);
-	el.style.setProperty("--fra-x", `${fra.x}px`);
-	el.style.setProperty("--fra-y", `${fra.y}px`);
-	el.style.setProperty("--til-x", `${til.x}px`);
-	el.style.setProperty("--til-y", `${til.y}px`);
-	el.style.setProperty("--maake-tid", `${Math.round(tid)}ms`);
-	el.style.setProperty("--maake-skala", (MÅKE_SKALA_MIN + Math.random() * (MÅKE_SKALA_MAKS - MÅKE_SKALA_MIN)).toFixed(2));
-	// Tegningen har hodet opp; drei den så hodet peker i flyretningen
-	el.style.setProperty("--maake-vinkel", `${retning + 90}deg`);
-	el.style.setProperty("--slag-vent", `${(-Math.random() * 2).toFixed(2)}s`);
+	el.innerHTML = skyggeSvg() + måkeSvg(måke);
+	el.style.setProperty("--maake-skala", mellom(...måke.skala).toFixed(2));
 	beholder.append(el);
+	// Flytting og dreining går på grafikkbrikken (bare transform), så en sein måke hakker ikke mer enn en rask
+	const bane = måkeBane(fra, til, mellom(...MÅKE_BUE) * 2 * lengde, mellom(...MÅKE_SVINGER), Math.random() * 2 * Math.PI);
+	const spill = (velger, bilder) => {
+		for (const del of el.querySelectorAll(velger)) del.animate(bilder, { duration: tid, fill: "both" });
+	};
+	el.animate(bane.map((p) => ({ offset: p.t, transform: `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0)` })), { duration: tid, fill: "both" });
+	spill("svg", bane.map((p) => ({ offset: p.t, transform: `rotate(${p.vinkel.toFixed(2)}deg)` })));
+	const vinger = måkeVinger(tid, mellom(-4, 16), sein);
+	spill(".maake-arm", vinger.arm);
+	spill(".maake-haand", vinger.hånd);
+	spill(".maake-lys", vinger.lys);
 	setTimeout(() => el.remove(), tid);
 	return retning;
 }
