@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { artSvg } from "../public/arter.js";
+import { artSvg, silhuettNøkkel } from "../public/arter.js";
 import { FILMER, bølgeI, hvile, roligStilling, spor } from "../public/artfilm.js";
 
-const ARTER = ["ørret", "røye", "laks", "gjedde", "abbor", "ål", "karpe", "stingsild", "torsk", "lyr", "sei", "makrell", "leppefisk", "flyndre", "steinbit", "horngjel", "ukjent art"];
+const ARTER = ["ørret", "røye", "laks", "gjedde", "abbor", "ål", "karpe", "stingsild", "nipigget stingsild", "sjøørret", "regnbueørret", "karuss", "suter", "torsk", "lyr", "sei", "makrell", "leppefisk", "flyndre", "steinbit", "horngjel", "ukjent art"];
 
 /** En figur som tar imot alt filmen setter på den, uten nettleser. */
 const figur = () => ({ setAttribute() {}, getAttribute: () => "0", children: Array.from({ length: 7 }, () => ({ setAttribute() {} })) });
@@ -39,6 +39,14 @@ describe("tegnefilmene til artene", () => {
 			expect(html.match(/class="art-øye"/g).length, art).toBe(art === "flyndre" ? 2 : 1);
 		}
 		expect(artSvg("ørret", 40)).not.toContain("data-film");
+	});
+
+	it("arter med egen tegning får den, og ikke tegningen til en art med kortere navn", () => {
+		for (const art of ["Sjøørret", "Regnbueørret", "Karuss", "Suter", "Nipigget stingsild"]) expect(silhuettNøkkel(art)).toBe(art.toLowerCase());
+		expect(silhuettNøkkel("sjøaure")).toBe("sjøørret");
+		expect(silhuettNøkkel("trepigget stingsild")).toBe("stingsild");
+		expect(silhuettNøkkel("liten regnbueørret")).toBe("regnbueørret");
+		expect(silhuettNøkkel("ørret")).toBe("ørret");
 	});
 
 	it("hver film slutter i ro på plassen sin, så overgangen til hvile ikke gjør et hopp", () => {

@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.28** (v1.0.761):
+  **Resten av fiskene er tegnet på nytt og ligner mer på de ekte.** Laks, røye, gjedde, ål og trepigget stingsild følger
+  plansjen over norsk ferskvannsfisk. Karpe, torsk, lyr, sei, makrell, leppefisk, flyndre, steinbit og horngjel er
+  tegnet etter hvordan arten ser ut. Alle har fått mindre øyne i artens egen farge, unntatt stingsilden, som har store øyne.
+
+  **Fem arter har fått egen tegning:** sjøørret (brukte laksens), regnbueørret (brukte ørretens), nipigget stingsild
+  (brukte den trepiggede), karuss og suter (ble vist som en vanlig, blå fisk). Tegnefilmene er de samme. Ikke prøvd på telefon.
+
 - **2026.12.28** (v1.0.600):
   **Abbor og ørret ligner mer på de ekte fiskene.** De er tegnet på nytt etter plansjen over norsk ferskvannsfisk.
   Abboren har fått spiss snute, pukkel i nakken, stor ryggfinne med svart flekk, rød hale og røde bukfinner. Ørreten

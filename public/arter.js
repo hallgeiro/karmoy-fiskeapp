@@ -7,12 +7,17 @@
 
 // ---------- Byggeklosser ----------
 
-/** Fargeovergang rygg → side → buk for kroppen. */
-const overgang = (id, { rygg, side, buk }) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
-	<stop offset="0" stop-color="${rygg}"/><stop offset=".5" stop-color="${side}"/><stop offset="1" stop-color="${buk}"/></linearGradient></defs>`;
+/** Fargeovergang rygg → side → buk for kroppen. stopp: hvor i høyden (0 øverst, 1 nederst) de tre fargene ligger. */
+const overgang = (id, { rygg, side, buk }, stopp = [0, 0.5, 1]) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+	<stop offset="${stopp[0]}" stop-color="${rygg}"/><stop offset="${stopp[1]}" stop-color="${side}"/><stop offset="${stopp[2]}" stop-color="${buk}"/></linearGradient></defs>`;
 
 /** Kroppen med fargeovergang og kontur. */
 const kropp = (id, d, kontur) => `<path d="${d}" fill="url(#${id})" stroke="${kontur}" stroke-width=".8" stroke-linejoin="round"/>`;
+
+/** Kroppen med et mønster av skjell bak gjellelokket. skjellfelt: området skjellene vises i (klippet til kroppen). */
+const kroppMedSkjell = (id, d, kontur, skjellfelt) => `${kropp(id, d, kontur)}
+	<defs><pattern id="${id}-s" width="4.4" height="4.4" patternUnits="userSpaceOnUse"><path d="M0 0 Q2.6 1.1 0 2.2 M2.2 2.2 Q4.8 3.3 2.2 4.4 M4.4 0 Q7 1.1 4.4 2.2" fill="none" stroke="${kontur}" stroke-opacity=".5" stroke-width=".55"/></pattern><clipPath id="${id}-sk"><path d="${d}"/></clipPath></defs>
+	<path d="${skjellfelt}" fill="url(#${id}-s)" clip-path="url(#${id}-sk)"/>`;
 
 /** Finne med noen tynne finnestråler (stråler: liste av [x1, y1, x2, y2]). */
 const finne = (d, farge, stråler = [], opasitet = 0.92) =>
@@ -20,15 +25,12 @@ const finne = (d, farge, stråler = [], opasitet = 0.92) =>
 		.map(([x1, y1, x2, y2]) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#000" stroke-opacity=".18" stroke-width=".5"/>`)
 		.join("")}`;
 
-/** Hvitt øye, som i en tegnefilm. Artene som er tegnet etter plansjen, har artens egen irisfarge. */
-const ØYEHVITT = "#f4f1e6";
-
 /**
  * Øye med pupill og et lite lysglimt. Egen gruppe med midtpunkt og radius (data-oye), så
- * tegnefilmen (artfilm.js) kan flytte pupillen og blunke. kant: mørk ring rundt en farget iris.
+ * tegnefilmen (artfilm.js) kan flytte pupillen og blunke. iris er artens egen øyefarge, kant en mørk ring rundt.
  */
-const øye = (x, y, r = 2.4, { iris = ØYEHVITT, kant } = {}) =>
-	`<g class="art-øye" data-oye="${x} ${y} ${r}"><circle cx="${x}" cy="${y}" r="${r}" fill="${iris}"${kant ? ` stroke="${kant}" stroke-width=".5"` : ""}/><g class="art-pupill"><circle cx="${x - 0.3}" cy="${y}" r="${r * 0.55}" fill="#15171a"/><circle cx="${x - 0.9}" cy="${y - 0.7}" r="${r * 0.2}" fill="#fff"/></g></g>`;
+const øye = (x, y, r, { iris, kant }) =>
+	`<g class="art-øye" data-oye="${x} ${y} ${r}"><circle cx="${x}" cy="${y}" r="${r}" fill="${iris}" stroke="${kant}" stroke-width=".5"/><g class="art-pupill"><circle cx="${x - 0.3}" cy="${y}" r="${r * 0.55}" fill="#15171a"/><circle cx="${x - 0.9}" cy="${y - 0.7}" r="${r * 0.2}" fill="#fff"/></g></g>`;
 
 /** Brystfinnen: egen gruppe, så tegnefilmen kan vifte med den rundt festet (første punkt i tegningen). */
 const bryst = (finneHtml) => `<g class="art-bryst">${finneHtml}</g>`;
@@ -46,52 +48,37 @@ const hode = (gjelle, munn) =>
 /** Sidelinja langs kroppen. */
 const sidelinje = (d) => `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/>`;
 
-const prikker = (liste, farge, r, opasitet = 0.75) => liste.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${farge}" fill-opacity="${opasitet}"/>`).join("");
-
 /** Mange runde prikker i én figur (billigere å tegne enn én sirkel per prikk når kroppen bølger). */
 const prikkestrøk = (liste, farge, bredde, opasitet = 1) =>
 	`<path d="${liste.map(([x, y]) => `M${x} ${y}h0`).join("")}" fill="none" stroke="${farge}" stroke-opacity="${opasitet}" stroke-width="${bredde}" stroke-linecap="round"/>`;
-
-// ---------- Laksefisk (røye, laks) ----------
-// Spoleformet kropp, fettfinne, kløftet hale. gaffel = hvor dypt halen er kløftet.
-const laksefiskKropp = (gaffel) =>
-	`M4 26 C6 20 14 14.5 28 13 C44 11.5 62 12.5 78 16 C86 18 92 20 97 21.5 C102 19 107 ${14 - gaffel} 110.5 ${11 - gaffel} Q113.5 ${8.5 - gaffel} 113.2 ${11.5 - gaffel} Q${110.5 - gaffel} 18 ${107 - gaffel} 25 Q${110.5 - gaffel} 32 113.2 ${38.5 + gaffel} Q113.5 ${41.5 + gaffel} 110.5 ${39 + gaffel} C107 ${34 + gaffel} 102 31 97 28.5 C90 31 80 35 66 37 C50 39 30 38 18 35 C10 33 5 30 4 26 Z`;
-
-const laksefisk = (id, farger, { gaffel = 0, finnefarge, flekker = "", bukfinner, øyeR = 2.4 }) => `${overgang(id, farger)}
-	${rygg(finne("M46 13.5 C48 7.5 53 3.5 57.5 3.5 Q61 3.6 61.8 7 L64 13 Z", finnefarge, [[50, 12, 52, 6], [54, 12, 56, 4.5], [58, 12.5, 60, 4.5]]))}
-	${rygg(finne("M82 16.8 Q84.5 13 86.5 14.5 Q87.8 15.8 88.5 18 Z", finnefarge))}
-	${hale(finne(`M98 22 L111 ${11.5 - gaffel} L${108 - gaffel} 25 L111 ${38.5 + gaffel} L98 28 Z`, finnefarge, [[100, 23, 111, 13 - gaffel], [102, 25, 108, 25], [100, 27, 111, 37 + gaffel]], 0.5))}
-	${finne("M58.2 37.4 Q56 37.5 57.2 39.3 L58.8 41.7 Q60 43.5 61.4 41.8 L64.1 38.7 Q65.5 37 63.3 37.1 Z", bukfinner ?? finnefarge)}
-	${finne("M74.2 34.7 Q72 35 73.3 36.8 L75.2 39.7 Q76.5 41.5 77.9 39.8 L81.6 35.2 Q83 33.5 80.8 33.8 Z", bukfinner ?? finnefarge)}
-	${kropp(id, laksefiskKropp(gaffel), farger.rygg)}
-	${sidelinje("M20 24 C40 22 66 22.5 96 24.5")}
-	${flekker}
-	${bryst(finne("M22 30 Q29 32 33.5 36.5 Q34.5 38.2 32 37.6 Q26.5 36.3 21.5 32.5 Z", bukfinner ?? finnefarge, [[24, 31.5, 31, 36]]))}
-	${hode("M18 16.5 Q23 25 18.5 33.5", "M4.5 26.5 L12 27.5")}
-	${øye(13, 22.5, øyeR)}`;
 
 // ---------- Tegningene ----------
 // Hver tegning er en funksjon av gradient-id-en, så hver svg får sin egen.
 
 const FARGER = {
 	ørret: { rygg: "#4a4420", side: "#c8932f", buk: "#f6b944" },
-	laks: { rygg: "#3d5266", side: "#a3b2bf", buk: "#f1f4f6" },
-	røye: { rygg: "#3c4a36", side: "#8c6d4c", buk: "#dc6a2e" },
-	gjedde: { rygg: "#33501f", side: "#76963f", buk: "#ebe8c6" },
+	laks: { rygg: "#22303d", side: "#8ea2b2", buk: "#f3f5f6" },
+	sjøørret: { rygg: "#2f3f49", side: "#a9b4bc", buk: "#f3f3f1" },
+	røye: { rygg: "#2f3a26", side: "#a8934c", buk: "#e2542a" },
+	regnbueørret: { rygg: "#46544c", side: "#b9c0c4", buk: "#f3f2f0" },
+	gjedde: { rygg: "#2f3b1c", side: "#75763a", buk: "#d9d0a0" },
 	abbor: { rygg: "#2f3d22", side: "#a9ad6c", buk: "#f5eed6" },
-	ål: { rygg: "#332d1f", side: "#6d6143", buk: "#cdc192" },
-	karpe: { rygg: "#5e4614", side: "#b48a36", buk: "#efdc98" },
-	stingsild: { rygg: "#45431f", side: "#b2b192", buk: "#f4f3ec" },
+	ål: { rygg: "#3c3b18", side: "#7f7c34", buk: "#ebe4bc" },
+	karpe: { rygg: "#4a3a18", side: "#a9853c", buk: "#ecd59a" },
+	karuss: { rygg: "#3e3216", side: "#b9893a", buk: "#f0c878" },
+	suter: { rygg: "#2c3218", side: "#6c6d30", buk: "#c4a850" },
+	stingsild: { rygg: "#37331f", side: "#8f8a6c", buk: "#f4f2ee" },
+	"nipigget stingsild": { rygg: "#2c4a42", side: "#8fa898", buk: "#f1f3e6" },
 	// Sjøfisk (vises når «Sjøfiske fra land» er slått på, og for fangster i sjøen)
-	torsk: { rygg: "#4f4a2a", side: "#9a8a55", buk: "#efe8d2" },
-	lyr: { rygg: "#4a3f24", side: "#a38b4f", buk: "#e9dfc3" },
-	sei: { rygg: "#2d3a34", side: "#6f7f78", buk: "#d9dfdc" },
-	makrell: { rygg: "#1f5a6e", side: "#6a9fb0", buk: "#eef3f5" },
-	leppefisk: { rygg: "#3e5a3a", side: "#7f8c4c", buk: "#d9a46a" },
-	flyndre: { rygg: "#6a5a3e", side: "#8f7c56", buk: "#a8946a" },
-	steinbit: { rygg: "#3a3e44", side: "#7a8088", buk: "#c8ccd0" },
-	horngjel: { rygg: "#1f5a52", side: "#6fa89a", buk: "#eef4f0" },
-	fisk: { rygg: "#2f4c63", side: "#6d8da5", buk: "#e1e9ef" },
+	torsk: { rygg: "#574a26", side: "#a8925a", buk: "#f3edda" },
+	lyr: { rygg: "#3c341c", side: "#a0803c", buk: "#efe6cc" },
+	sei: { rygg: "#1f2a2a", side: "#6d7b7a", buk: "#eef1f0" },
+	makrell: { rygg: "#1c5a68", side: "#6fa8ae", buk: "#f3f6f6" },
+	leppefisk: { rygg: "#3c4026", side: "#87804c", buk: "#e6d3b2" },
+	flyndre: { rygg: "#6a5026", side: "#a07c42", buk: "#84652f" },
+	steinbit: { rygg: "#3a434c", side: "#76818a", buk: "#bcc3c6" },
+	horngjel: { rygg: "#184f52", side: "#7fb0a8", buk: "#f3f7f5" },
+	fisk: { rygg: "#33444f", side: "#8c9ca6", buk: "#eef1f2" },
 };
 
 // Ørretens prikker: mørke på hode, rygg og sider, og røde med lys ring langs sida
@@ -113,36 +100,6 @@ const SILHUETT = {
 		${bryst(finne("M30 30.6 Q36 29.8 41 32.6 Q43 34.4 40.6 35.6 Q34.6 36.6 30.4 33.6 Z", "#a5682c", [[32.4, 32, 40, 33.4], [32.4, 33, 38.6, 35]]))}
 		${hode("M26 16.6 Q31 25 26.4 34.6", "M4.4 27.6 L15.6 29.4")}
 		${øye(14, 23, 1.8, { iris: "#c98a35", kant: "#2a2412" })}`,
-	laks: (id) =>
-		laksefisk(id, FARGER.laks, {
-			gaffel: 3,
-			øyeR: 1.7, // laksen tegnes størst, så øyet må være mindre i viewBox
-			finnefarge: "#56697a",
-			flekker: [[36, 16.5], [46, 15.5], [55, 17.5], [64, 16.5], [72, 19]]
-				.map(([x, y]) => `<path d="M${x - 0.8} ${y - 0.8} L${x + 0.8} ${y + 0.8} M${x + 0.8} ${y - 0.8} L${x - 0.8} ${y + 0.8}" stroke="#1d2833" stroke-opacity=".75" stroke-width=".7" stroke-linecap="round"/>`)
-				.join(""),
-		}),
-	røye: (id) =>
-		laksefisk(id, FARGER.røye, {
-			gaffel: 0,
-			finnefarge: "#4a5640",
-			bukfinner: "#c9512a",
-			flekker: `${prikker([[28, 18], [38, 16.5], [48, 18.5], [58, 17], [68, 19], [76, 20], [44, 23], [56, 23.5], [34, 22]], "#f4e2b8", 1.2, 0.8)}
-				<path d="M56.2 37.8 L60 43.5 M72.2 35.3 L76.5 41.5 M22 30.3 Q29 32.3 33.5 36.7" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>`,
-		}),
-	gjedde: (id) => `${overgang(id, FARGER.gjedde)}
-		${rygg(finne("M78 17.5 C82 11.5 87 9.2 92 9.8 Q95 10.5 95.6 13.5 L97.5 21 Z", "#4d6a2a", [[83, 16, 85, 11], [88, 17, 90, 10], [93, 19, 94, 11]]))}
-		${finne("M80 32 C84 37.5 88.5 39 92.5 38.6 Q95.4 38 95.8 35 L97.5 28 Z", "#4d6a2a", [[85, 33, 87, 38], [90, 31, 92, 38.5]])}
-		${hale(finne("M100 22 C105 18 110 13.5 113.5 12.3 Q117.5 11.4 117.6 15.5 Q117.6 20 116.6 24 Q117.6 28 117.6 32.5 Q117.5 36.6 113.5 35.7 C110 34.5 105 30 100 27 Z", "#4d6a2a", [[102, 23, 115, 15], [102, 24.5, 116.5, 24], [102, 26, 115, 33]], 0.75))}
-		${finne("M54.2 33 Q52 33 53.3 34.7 L55.7 37.8 Q57 39.5 58.4 37.8 L61.1 34.7 Q62.5 33 60.3 33 Z", "#6c8638")}
-		${kropp(id, "M2 25 C4 22 10 20.5 18 20 C30 18 46 16.5 62 16.5 C76 16.5 88 18 96 20.5 L101 22 L101 27 C94 30 82 32.5 66 33 C48 33.5 30 32 18 30 C10 29 5 28 2 26.5 Z", FARGER.gjedde.rygg)}
-		${sidelinje("M22 24.5 C44 23 70 23 99 24.5")}
-		${[[30, 21.5], [40, 20], [50, 21], [60, 19.5], [70, 21], [80, 20.5], [88, 22], [36, 26], [46, 27], [56, 26], [66, 27], [76, 26], [86, 26.5]]
-			.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.2" fill="#eeeac2" fill-opacity=".7"/>`)
-			.join("")}
-		${bryst(finne("M22 28.5 Q28 31 31 34.2 Q32 35.8 29.6 35.2 Q24.6 33.6 21.5 30.5 Z", "#6c8638"))}
-		${hode("M21 20.5 Q25 25 21 29.5", "M2 25.6 L15 26.4")}
-		${øye(15.5, 22.2, 1.6)}`,
 	// Abbor etter plansjen (eieren 2026-12-18): spiss snute og pukkel i nakken, stor, piggete ryggfinne
 	// med svart flekk bakerst, mørke tverrbånd som smalner nedover, rød hale og røde bukfinner
 	abbor: (id) => `${overgang(id, FARGER.abbor)}
@@ -158,184 +115,286 @@ const SILHUETT = {
 		${bryst(finne("M32 29 Q39 27.6 45 30.4 Q47.4 32.4 45 34 Q38 35.6 32.4 32.6 Z", "#d08a4e", [[34.4, 30.4, 44, 31.4], [34.4, 31.8, 42.6, 33.8]], 0.9))}
 		${hode("M26.4 18 Q32 27 27 36", "M5.6 30.2 L13.6 31")}
 		${øye(15.4, 25.4, 1.8, { iris: "#c9a34a", kant: "#1c2018" })}`,
-	ål: (id) => `${overgang(id, FARGER.ål)}
-		<path d="M40 24.9 C52 25.4 62 20.9 74 19.9 C86 18.9 98 20.4 108 21.9 C113 22.7 117 23.6 119.6 25 C117 26.8 113 27.8 108 28.2 C98 29 86 29.2 74 29.7 C64 30.2 58 31.8 50 31.8" fill="none" stroke="${FARGER.ål.side}" stroke-opacity=".6" stroke-width="1.3" stroke-linejoin="round"/>
-		${kropp(id, "M2 24 C4 21.5 8 20.5 13 21 C22 22 30 25 40 25.5 C52 26 62 21.5 74 20.5 C86 19.5 98 21 108 22.5 C113 23.3 117 24 119 25 C117 26.5 113 27.2 108 27.5 C98 28.3 86 28.5 74 29 C62 29.5 52 31.5 40 31 C30 30.5 22 28 13 27.5 C8 27.3 4 26.5 2 26 Z", FARGER.ål.rygg)}
-		${sidelinje("M14 24.4 C26 25.6 32 28 40 28.2 C54 28.6 62 24.6 74 24.6 C90 24.4 104 25 116 25")}
-		${finne("M14.5 25.5 Q17.5 22 19.4 24.4 Q20.4 26.2 18 26.6 Q16 26.8 14.5 25.5 Z", FARGER.ål.side)}
-		${hode("M12 22 Q13.5 24.3 12 27", "M2 25 L6 25.4")}
-		${øye(6, 23.4, 1.5)}`,
-	karpe: (id) => `${overgang(id, FARGER.karpe)}
-		${rygg(finne("M44.1 7.5 Q42 7 43.6 5.5 L47.4 2 Q49 0.5 51.1 1.1 L85.9 11.4 Q88 12 88.5 14.1 L89 15.9 Q89.5 18 87.4 17.5 Z", "#7a5a1c", [[49, 0.5, 50, 6], [56, 2.6, 57, 7], [64, 5, 65, 9], [72, 7.3, 73, 11], [80, 9.6, 81, 13.5]]))}
-		${hale(finne("M97 23.5 C101 19.5 105.5 15 109 12.8 Q111.8 11.4 111.2 14.6 Q108.5 21 106 28 Q108.5 35 111.2 41.4 Q111.8 44.6 109 43.2 C105.5 41 101 36 97 32 Z", "#8d6a24", [[99, 25, 109.5, 15], [99, 28, 106, 28], [99, 31, 109.5, 41]], 0.85))}
-		${finne("M72.1 41.8 Q70 42.5 71.6 44 L74.4 46.5 Q76 48 77.2 46.2 L81.3 40.3 Q82.5 38.5 80.4 39.2 Z", "#8d6a24")}
-		${finne("M44.2 45.5 Q42 45.5 44 46.5 L45 47 Q47 48 49.1 47.3 L51.9 46.2 Q54 45.5 51.8 45.5 Z", "#8d6a24")}
-		${kropp(id, "M8 28 C8 21 12 15 20 11 C30 6 44 4.5 58 6 C72 7.5 84 13 92 20 L98 23.5 L98 32 C90 38 78 44 62 46 C46 47.5 30 46 20 42 C12 38.5 8 34 8 28 Z", FARGER.karpe.rygg)}
-		${[0, 1, 2, 3, 4]
-			.flatMap((rad) => [0, 1, 2, 3, 4, 5].map((kol) => [32 + kol * 10 + (rad % 2) * 5, 13 + rad * 6.5]))
-			.filter(([x, y]) => x < 92 - Math.abs(y - 26) * 0.6 && x > 26 + Math.abs(y - 26) * 0.4)
-			.map(([x, y]) => `<path d="M${x} ${y - 3} a3.4 3.4 0 0 1 0 6.8" fill="none" stroke="#3a2a08" stroke-opacity=".3" stroke-width=".7"/>`)
-			.join("")}
-		${sidelinje("M24 25 C44 24 70 24.5 96 27")}
-		${bryst(finne("M24 33 Q31 35 34.6 39.4 Q35.6 41.2 33.2 40.6 Q27.6 39.2 23 35.5 Z", "#a88234", [[26, 34.5, 33, 39.5]]))}
-		<path d="M9.5 30.5 q-3.5 2 -5.5 6.5 M11 31.5 q-1.5 2.5 -2 5" fill="none" stroke="${FARGER.karpe.rygg}" stroke-width="1.1" stroke-linecap="round"/>
-		${hode("M23 13 Q29 25 23.5 40", "M8.3 28.5 L13 29.5")}
-		${øye(17.5, 23.5, 2.5)}`,
-	// ---------- Sjøfisk ----------
-	// Torsk: kraftig forkropp, tre ryggfinner og to gattfinner, skjeggtråd under haken, marmorert
-	// brungrønn rygg og en lys sidelinje som buer over brystfinnen.
-	torsk: (id) => `${overgang(id, FARGER.torsk)}
-		${rygg(finne("M34 12.4 C37 6 44 5 48 11.6 Z", "#6b6138", [[38, 11, 40, 7], [43, 11, 44, 6.5]]))}
-		${rygg(finne("M54 12.6 C58 7.4 66 7.4 70 14 Z", "#6b6138", [[58, 12.5, 60, 9], [64, 13, 65, 9]]))}
-		${rygg(finne("M76 16.2 C80 11.8 87 12.2 92 18.8 Z", "#6b6138", [[80, 16, 82, 13], [86, 17, 87, 14]]))}
-		${hale(finne("M99 22 C103 20 108 17 113 15.6 Q115.5 15 115.3 18 L114.6 25 L115.3 32 Q115.5 35 113 34.4 C108 33 103 30 99 28 Z", "#6b6138", [[101, 23, 113, 17.5], [101, 25, 114, 25], [101, 27, 113, 32.5]], 0.85))}
-		${finne("M56 36.6 C60 41 66 41 70 35.2 Z", "#6b6138")}
-		${finne("M76 33.8 C80 38 86 37.6 91 31 Z", "#6b6138")}
-		${kropp(id, "M4 25 C6 18 14 13 28 12 C44 11 62 12.5 78 16 C88 18.5 95 21 100 22.5 L100 27.5 C94 29.5 86 32 76 34 C62 37 44 38 28 37 C14 36 6 31 4 25 Z", FARGER.torsk.rygg)}
-		${prikker([[24, 16], [32, 14.6], [40, 15.6], [48, 14.4], [56, 16.6], [64, 16], [72, 18.6], [80, 19.6], [88, 21.4], [36, 19.6], [52, 19.4], [68, 21.4], [44, 22.6]], "#2e2a14", 1.5, 0.45)}
-		<path d="M16 22.6 C26 18.4 42 18.6 54 21.6 C66 24.4 84 24.8 100 25.2" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".9"/>
-		${bryst(finne("M22 30 Q28 32 32 36.6 Q33 38.2 30.6 37.6 Q25.4 36 21.5 32.4 Z", "#8a7b48", [[24, 31.6, 30, 36]]))}
-		${finne("M24 34.6 L26 40.4 L30 35 Z", "#8a7b48")}
-		<path d="M8.4 28 q1.2 3 -0.4 6.2" fill="none" stroke="${FARGER.torsk.rygg}" stroke-width="1" stroke-linecap="round"/>
-		${hode("M18 15.6 Q23.6 25 18.6 34", "M4.4 25.6 L11.6 27")}
-		${øye(13, 21.6, 2.3)}`,
-	// Lyr: slankere enn torsken, tydelig underbitt (underkjeven stikker fram), mørk, buet sidelinje,
-	// gyllen brungrønn
-	lyr: (id) => `${overgang(id, FARGER.lyr)}
-		${rygg(finne("M34 13.2 C37 7 44 6 48 12.4 Z", "#6a5a30", [[38, 12, 40, 8], [43, 12, 44, 7.5]]))}
-		${rygg(finne("M54 13.4 C58 8.4 66 8.4 70 14.8 Z", "#6a5a30", [[58, 13.4, 60, 10], [64, 14, 65, 10]]))}
-		${rygg(finne("M76 17 C80 12.8 87 13.2 92 19.6 Z", "#6a5a30"))}
-		${hale(finne("M99 22.4 C103 20 108 16.4 113 14.4 Q115.6 13.8 115 16.8 L112.4 25 L115 33.2 Q115.6 36.2 113 35.6 C108 33.6 103 30 99 27.6 Z", "#6a5a30", [[101, 23.4, 112.6, 16.6], [101, 25, 112, 25], [101, 26.6, 112.6, 33.4]], 0.85))}
-		${finne("M54 35.2 C58 39.6 64 39.6 68 34.2 Z", "#6a5a30")}
-		${finne("M74 32.8 C78 37 84 36.6 89 30.6 Z", "#6a5a30")}
-		${kropp(id, "M3 24.6 C6 19 14 14.6 28 13.2 C44 12 62 13 78 16.6 C88 18.8 95 21 100 22.6 L100 27.4 C94 29.4 86 31.4 76 33 C62 35.4 44 36.4 28 35.6 C16 34.8 8 31.4 1.4 27.8 L6.6 26.4 Z", FARGER.lyr.rygg)}
-		<path d="M15 22.6 C24 17.4 40 17.4 52 21 C64 24.4 82 24.8 100 25.2" fill="none" stroke="#2a2210" stroke-opacity=".6" stroke-width="1.1"/>
-		${bryst(finne("M22 29.6 Q28 31.6 32 36 Q33 37.6 30.6 37 Q25.4 35.4 21.5 32 Z", "#8c7640", [[24, 31.2, 30, 35.4]]))}
-		${hode("M17.6 16 Q23 24.6 18.2 33.4", "M1.6 27.6 L10 26.8")}
-		${øye(12.6, 21.6, 2.4)}`,
-	// Sei: som lyren, men mørk grønngrå rygg, lys og nesten rett sidelinje og tydeligere kløftet hale
-	sei: (id) => `${overgang(id, FARGER.sei)}
-		${rygg(finne("M34 13.4 C37 7.4 44 6.4 48 12.6 Z", "#3c4a44", [[38, 12, 40, 8], [43, 12, 44, 7.5]]))}
-		${rygg(finne("M54 13.6 C58 8.6 66 8.6 70 15 Z", "#3c4a44", [[58, 13.4, 60, 10], [64, 14, 65, 10]]))}
-		${rygg(finne("M76 17.2 C80 13 87 13.4 92 19.8 Z", "#3c4a44"))}
-		${hale(finne("M99 22.6 C103 19.6 107 15.4 111.6 12.6 Q114.6 11.6 114 14.8 L109.6 25 L114 35.2 Q114.6 38.4 111.6 37.4 C107 34.6 103 30.4 99 27.4 Z", "#3c4a44", [[101, 23.4, 112, 14.6], [101, 25, 109.4, 25], [101, 26.6, 112, 35.4]], 0.85))}
-		${finne("M54 35 C58 39.4 64 39.4 68 34 Z", "#3c4a44")}
-		${finne("M74 32.6 C78 36.8 84 36.4 89 30.4 Z", "#3c4a44")}
-		${kropp(id, "M2.6 24.8 C6 19 14 14.6 28 13.2 C44 12 62 13 78 16.6 C88 18.8 95 21 100 22.6 L100 27.4 C94 29.4 86 31.4 76 33 C62 35.4 44 36.4 28 35.6 C16 34.8 8 31.2 2 27 L5 26 Z", FARGER.sei.rygg)}
-		${sidelinje("M15 21.6 C40 20.6 70 22.4 100 24.8")}
-		${bryst(finne("M22 29.6 Q28 31.6 32 36 Q33 37.6 30.6 37 Q25.4 35.4 21.5 32 Z", "#56655e", [[24, 31.2, 30, 35.4]]))}
-		${hode("M17.6 16 Q23 24.6 18.2 33.4", "M2.2 26.8 L10 26.6")}
-		${øye(12.6, 21.6, 2.4)}`,
-	// Makrell: slank spole, to ryggfinner langt fra hverandre, småfinner mot halen, dypt kløftet
-	// hale, blågrønn rygg med mørke bølgestriper og sølvblank buk
-	makrell: (id) => `${overgang(id, FARGER.makrell)}
-		${rygg(finne("M36 14.4 C38 9 44 7.6 49 9.6 Q51 10.8 50.4 14.2 Z", "#2a6476", [[39, 13.6, 41, 9.6], [44, 13.6, 45, 8.8]]))}
-		${rygg(finne("M64 15.8 C66 11.6 70 11.2 72.4 16.6 Z", "#2a6476"))}
-		${finne("M64 33.8 C66 38 70 38 72.4 33 Z", "#2a6476")}
-		${[78, 83, 88, 93].map((x) => `${finne(`M${x} ${18.4 + (x - 78) * 0.14} L${x + 2} ${15.8 + (x - 78) * 0.16} L${x + 3.4} ${19 + (x - 78) * 0.13} Z`, "#2a6476")}${finne(`M${x} ${31.4 - (x - 78) * 0.1} L${x + 2} ${34 - (x - 78) * 0.12} L${x + 3.4} ${30.8 - (x - 78) * 0.1} Z`, "#2a6476")}`).join("")}
-		${hale(finne("M100 24 C104 21 108 16 111.6 12.6 Q114 11.6 113.6 14 L109 25.2 L113.6 36.6 Q114 39 111.6 38 C108 34.4 104 29.4 100 26.6 Z", "#2a6476", [[101.6, 24.4, 111.6, 15], [101.6, 26.2, 111.6, 35.6]], 0.9))}
-		${kropp(id, "M3 25 C8 19 18 15 32 14.2 C50 13.6 68 15 82 19 C90 21.2 96 23 101 24 L101 26.6 C96 27.6 90 29 82 31 C68 34.4 50 35.6 32 35.2 C18 34.8 8 31 3 25 Z", FARGER.makrell.rygg)}
-		${[28, 35, 42, 49, 56, 63, 70, 77, 84]
-			.map((x, i) => `<path d="M${x} ${15.2 + i * 0.4} q2.6 2.2 0 4.4 q-2.6 2.2 0 4.4" fill="none" stroke="#0e2f3a" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>`)
-			.join("")}
-		${sidelinje("M18 25 C40 24.4 70 25 100 25.4")}
-		${bryst(finne("M22 28.4 Q28 30.4 31.6 34.6 Q32.6 36.2 30.2 35.6 Q25.4 34 21.5 30.8 Z", "#4d8a9c", [[24, 30, 29.6, 34]]))}
-		${hode("M16.6 17.2 Q21.6 25 17.2 32.6", "M3.4 25.6 L10.4 26.6")}
-		${øye(11.6, 22.6, 2.2)}`,
-	// Leppefisk (berggylt): høy kropp, tykke lepper, lang piggete ryggfinne, avrundet hale, flekket
-	leppefisk: (id) => `${overgang(id, FARGER.leppefisk)}
-		${rygg(finne("M24 10.4 L26 4.6 L29 8.6 L32 3.8 L35 7.8 L38 3.6 L41 7.4 L44 3.4 L47 7.2 L50 3.4 L53 7.2 L56 3.6 L59 7.4 L62 4.2 L65 8 C72 6 80 9 86 15 Z", "#4c6a40", [[29, 8.4, 29.4, 12], [35, 7.6, 35.2, 11], [41, 7.2, 41.2, 10], [47, 7, 47, 9.6], [53, 7, 53, 9.6], [59, 7.2, 59, 9.8]]))}
-		${hale(finne("M97 22 C102 19 108 17 112 18 Q115 20.6 115 27 Q115 33.4 112 36 C108 37 102 35 97 31.6 Z", "#4c6a40", [[99, 23.4, 112, 19.6], [99, 26.6, 114, 26.8], [99, 29.8, 112, 34.4]], 0.85))}
-		${finne("M62 42.6 C68 47 78 45.6 86 37.6 Z", "#c4703c")}
-		${kropp(id, "M8 27 C8 20 12 14 20 10.6 C30 6.6 46 5.6 60 7 C74 8.8 86 14 94 20 L98 22.6 L98 31 C90 37 76 42 60 43.6 C44 44.8 28 43 18 39 C11 36 8 32 8 27 Z", FARGER.leppefisk.rygg)}
-		${prikker([[28, 16], [36, 13.6], [44, 12.6], [52, 13], [60, 14], [68, 16.4], [76, 19.6], [32, 22], [40, 20], [48, 19.6], [56, 20.4], [64, 22], [72, 24.4], [84, 23.6], [36, 28.4], [46, 27.6], [56, 28.4], [66, 30], [76, 30.4], [44, 35], [54, 35.6], [64, 36.6]], "#f1e6b8", 1.2, 0.6)}
-		${finne("M46 42.8 L50 47.6 L55 43.4 Z", "#c4703c")}
-		${bryst(finne("M24 30.6 Q31 32.6 35 37.4 Q36 39 33.6 38.4 Q28 37 23.4 33.4 Z", "#c99a4a", [[26, 32, 32, 36.6]]))}
-		<ellipse cx="8.4" cy="27" rx="3" ry="2.6" fill="#c9875a" stroke="${FARGER.leppefisk.rygg}" stroke-width=".6"/>
-		${hode("M22 14.6 Q28.6 26 22.6 37.6", "M5.6 27.2 L11.6 27.4")}
-		${øye(16.6, 22, 2.5)}`,
-	// Flyndre sett ovenfra (slik den ligger på bunnen): flat og oval, finnekant rundt hele kroppen,
-	// begge øynene på oversiden og oransje flekker (rødspette)
+	// ---------- Laksefamilien (etter plansjen) ----------
+	// Laks: blåsvart rygg over blank, hvit buk, få små flekker over sidelinja, smal haleror og kløftet hale
+	laks: (id) => `${overgang(id, FARGER.laks, [0, 0.36, 0.62])}
+		${rygg(finne("M48 14.4 C50 9.6 53 5 55.6 4.4 Q58.6 6.6 62.4 14.8 Z", "#3b4a56", [[51.4, 13, 54.4, 6.6], [55, 13, 56.6, 6.4], [58.6, 13.4, 58.6, 8.8]]))}
+		${rygg(finne("M82.6 18.6 Q85 15.6 88 16.6 Q89 17.6 87.4 20 Z", "#4c5b66"))}
+		${hale(finne("M96.6 20.4 C102 19 108 14.6 112 11.2 Q114.4 10 113.6 13 Q110.4 19.4 109.8 25 Q110.6 31 114 37 Q114.8 39.8 112.4 38.6 C108 35 102 30.4 96.6 28.2 Z", "#3b4a56", [[100, 21.8, 112, 13.6], [100, 23.4, 110, 20.6], [100, 24.6, 109, 25], [100, 26, 110, 30], [100, 27.2, 112.4, 36.4]], 0.95))}
+		${finne("M57 37.4 Q58.6 42.4 62.2 45.4 Q63.8 45.6 63.8 43 Q63.8 39.6 62.6 36.8 Z", "#7d8b95", [[59.4, 38, 62.2, 44]])}
+		${finne("M77.4 32.6 Q80 37.6 84.6 40.4 Q86.6 40.8 86.8 37.4 Q87.4 32.8 88 28.6 Z", "#7d8b95", [[80.4, 33, 84.4, 39.4], [84, 31.6, 86, 38.4]])}
+		${kropp(id, "M4 25.4 C8 21.4 14 18.6 22 16.4 C32 14 42 13.4 52 13.6 C66 14 82 18.4 97 20.2 Q99 24 97 28 C90 28.4 84 31.2 77 34 C66 38 56 39.4 46 39.2 C32 38.4 16 34.4 6 29 Q3 27 4 25.4 Z", FARGER.laks.rygg)}
+		${prikkestrøk([[13.6, 21.8], [16.4, 23.4], [18.6, 20.4], [20, 23.4], [18, 26]], "#1a242d", 1.3, 0.85)}
+		${prikkestrøk([[28, 18.6], [32.6, 20.8], [36, 17.2], [41, 19.8], [45, 16.8], [49.4, 20.4], [54, 17.6], [59, 20], [64, 18], [68, 20.8], [73, 19.4], [79, 21], [85, 21.4]], "#141d26", 1.1, 0.8)}
+		${sidelinje("M25 24.4 C48 23.4 74 24 96 24.4")}
+		${bryst(finne("M23.6 31 Q29 30.4 33.6 32.8 Q35 34.2 33 34.8 Q27.6 35 23.8 33 Z", "#46555f", [[25.6, 32, 32.6, 33.4]]))}
+		${hode("M21.6 18 Q26.4 26 22.4 34", "M4.4 26.6 L12.6 28.6")}
+		${øye(10.8, 23.9, 1.35, { iris: "#c9a777", kant: "#1a242d" })}`,
+	// Sjøørret: samme art som ørret, men sølvblank med mange mørke flekker, også under sidelinja, og nesten rett hale
+	sjøørret: (id) => `${overgang(id, FARGER.sjøørret, [0, 0.45, 0.9])}
+		${rygg(finne("M49.6 14.6 C52 9 56 3.8 58.8 3.2 Q62.4 6 66 14.8 Z", "#4a5a64", [[53, 13.4, 57, 5.6], [57, 13.4, 59.4, 5.4], [61, 13.6, 62, 8.6]]) + prikkestrøk([[55, 10.6], [58, 7.4], [59, 11], [62, 11.6]], "#1c262c", 1.1, 0.7))}
+		${rygg(finne("M83.4 17.6 Q86 14.2 88.8 15.2 Q90 16.4 88.4 19 Z", "#77706a"))}
+		${hale(finne("M100 19.8 C105 18.4 110 14 113 11 Q115.2 10 114.6 12.8 Q111.8 19 111.6 24.4 Q111.6 31 113.4 36.4 Q113.8 39 111.6 37.8 C108 34.6 104 30.6 100 28.6 Z", "#34424d", [[103, 21.4, 113, 13.4], [103, 23.4, 111.4, 20.4], [103, 24.6, 111, 24.8], [103, 26, 111, 30], [103, 27.4, 112, 35.6]], 0.95))}
+		${finne("M57 35.4 Q58.6 40 63.6 43 Q66 43.4 66.4 40 Q66.8 37 66 34.4 Z", "#7a6a68", [[60, 36.4, 63.6, 42], [63.4, 36, 65.4, 41]])}
+		${finne("M78.6 33 Q82 37.4 88.6 40 Q91 40.2 91.4 36 Q92.2 32 93 28.4 Z", "#66727c", [[82, 33.4, 88, 39], [86.6, 32, 90, 38]])}
+		${kropp(id, "M4 26 C8 21.4 15 18.8 24 16.8 C34 14.4 44 13.6 54 13.8 C70 14.4 86 18 100.6 19.6 Q102.8 24 100.6 28.8 C92 29.2 84 32.6 74 34.8 C60 37.4 44 37.4 30 36 C18 34.8 9 33 5.2 30.4 Q3 28 4 26 Z", FARGER.sjøørret.rygg)}
+		${prikkestrøk([[11, 21.8], [14.4, 23], [15, 20], [17.6, 21.6], [16.6, 25.6], [20.4, 19.6], [20.8, 23.4], [22.4, 26.8], [19.4, 28.4], [28, 18.4], [29.6, 22.6], [28.8, 27], [33, 20], [34, 25], [32.6, 30], [37.4, 17.4], [38.4, 22.4], [39, 28], [42.4, 19.4], [43.4, 25.2], [42.6, 31.4], [47, 17], [47.4, 22.4], [48.4, 28.6], [51.6, 19.8], [52.6, 25.4], [53.4, 31.2], [56.4, 17.4], [57, 22.6], [58, 28.4], [61, 19.6], [62.4, 25.2], [63.6, 30.8], [66, 17.8], [66.6, 22.4], [68, 27.8], [71, 20], [72.4, 25], [74, 29.6], [76, 18.6], [77, 22.6], [79, 27], [81.6, 20.4], [83.4, 24.4], [86, 21.4], [88, 26], [91, 22.4], [95, 24.4]], "#20292f", 1.5, 0.8)}
+		${prikkestrøk([[45, 22.4], [55, 28], [64.6, 21.6], [70, 25.4], [80, 24.6]], "#b5474a", 1.2, 0.75)}
+		${bryst(finne("M27 31 Q33 30.2 38 32.6 Q40 34.4 37.6 35.4 Q31.6 36 27.4 33.6 Z", "#5f5654", [[29.4, 32.2, 37, 33.6]]))}
+		${hode("M23.6 18.6 Q28.4 26 24.4 34.4", "M4.4 27.6 L14.6 29.6")}
+		${øye(11.4, 24.8, 1.55, { iris: "#c9a94f", kant: "#1c262c" })}`,
+	// Røye: olivengrønn rygg, gyllen side, rødoransje buk og røde finner med lys forkant
+	røye: (id) => `${overgang(id, FARGER.røye, [0, 0.52, 0.86])}
+		${rygg(finne("M50.4 15.2 C53 10 56.6 4.4 59.4 3.6 Q63.4 7 67 16.6 Z", "#8a5a34", [[54, 14, 57.6, 6.4], [58, 14, 60, 6], [62, 14.6, 63, 9.6]]))}
+		${rygg(finne("M85 19.4 Q87.6 16.6 90 17.6 Q90.8 18.8 89.4 20.8 Z", "#7a7a44"))}
+		${hale(finne("M99 21.4 C104.6 20 110 15.4 113.4 11.8 Q115.6 10.8 115 13.8 Q111.2 19.6 110.6 25.6 Q111.6 32.4 114.2 38 Q114.8 40.8 112.4 39.4 C108.6 35.6 104 31.8 99 30.2 Z", "#c4472a", [[102, 23, 113, 14.4], [102, 24.6, 111, 21.4], [102, 25.8, 110, 25.8], [102, 27, 110.6, 30.6], [102, 28.6, 112.8, 37.2]], 0.95))}
+		${finne("M57 35.4 Q59 39.6 63.6 43 Q65.6 43.2 65.6 40.4 Q66 37.4 65.4 34.4 Z", "#c93a24", [[60, 36.4, 63.4, 42], [62.8, 36, 65, 41]])}
+		${finne("M78.4 31.6 Q81.4 36 86 38.8 Q88 39 88.2 36 Q88.6 32.8 88.8 29.4 Z", "#c93a24", [[81.6, 32.4, 85.6, 38], [84.8, 31.6, 87.4, 37]])}
+		<path d="M57 36 Q59 40 63.4 43 M78.4 32.4 Q81.4 36.4 85.8 38.8" fill="none" stroke="#fbeee2" stroke-width=".8" stroke-linecap="round"/>
+		${kropp(id, "M4 25.6 C9 20.8 16 17.6 24 15.8 C33 14.2 42 14 52 14.6 C68 16 84 20 99.6 21.2 Q102 25.6 99.6 30.4 C90 30.4 80 32.2 70 34.6 C56 37.2 40 37.4 28 35.6 C18 34 9 32.4 5.4 30.2 Q3 27.6 4 25.6 Z", FARGER.røye.rygg)}
+		${prikkestrøk([[32, 20.4], [35.6, 23.6], [38.4, 19], [42, 22.4], [45.4, 25.4], [47, 19.6], [51, 23], [54.6, 26], [56, 20], [60, 23.4], [64, 20.6], [66.6, 25], [70.4, 22.4], [74.6, 25.4], [77, 22.6], [81.6, 24.4], [86, 23.6], [91, 25]], "#f3d58c", 1.3, 0.8)}
+		${bryst(finne("M29.4 30.2 Q35.4 29 41 31 Q42.8 32.2 40.8 33.4 Q34.6 35.2 29.8 32.8 Z", "#c93a24", [[32, 31.4, 40, 32]]))}
+		${hode("M25 18 Q30.4 26 26 34.4", "M4.4 27 L14 29.2")}
+		${øye(12, 23.6, 1.5, { iris: "#c9a94f", kant: "#23281c" })}`,
+	// ---------- Gjedde og ål (etter plansjen) ----------
+	// Gjedde: flat andenebbsnute, rygg- og gattfinne langt bak, kløftet hale, rødbrune finner og
+	// tette, lysgule flekker på olivengrønn kropp
+	gjedde: (id) => `${overgang(id, FARGER.gjedde, [0, 0.55, 1])}
+		${rygg(finne("M78.4 16.4 C80 11 84 6.6 88.6 6 Q93 6.4 94.6 11 Q95.4 15.4 94 20.6 Z", "#8a5a30", [[82, 15.6, 85.4, 8.4], [86, 16.4, 89, 7.4], [90, 17.6, 92.4, 9.4]]))}
+		${finne("M81 31 Q83.6 36.4 89 38.8 Q93.6 39.2 94.4 35 Q94.8 31.6 94 27.6 Z", "#8a5a30", [[84.6, 31.6, 88.4, 37.8], [89, 30.6, 91.8, 38]])}
+		${hale(finne("M101 21.4 C106 19.6 111 16.4 115 13.4 Q117.4 12.4 116.8 15.2 Q113 20 111.6 25 Q112.6 31 115.4 36 Q116 38.6 113.6 37.4 C110 33.6 105.4 30 101 28.4 Z", "#8a4e2c", [[104, 22.6, 115, 15.4], [104, 24, 112.4, 21.6], [104, 25, 111, 25], [104, 26, 112, 29.4], [104, 27.2, 114, 35.4]], 0.95))}
+		${finne("M59.4 32.4 Q60 36.4 64.6 39.8 Q68.6 40.8 69.2 37.4 Q69 34.4 66.4 32 Z", "#8f4038", [[62.4, 33.6, 66, 39.4], [65, 33.4, 68, 38.4]])}
+		${kropp(id, "M3 23.8 C8 22.4 13 21.4 18 19.4 C24 16.6 32 14.4 42 13.4 C52 12.6 62 13 72 14.6 C82 16.2 90 19.6 97 21 L101.8 21 Q103.2 24.6 101.8 28.8 L94 28.8 C84 31.6 72 33.2 58 33.2 C46 33.2 36 32.4 28 30.4 C20 28.8 10 28.4 4 26.8 Q1.6 25.4 3 23.8 Z", FARGER.gjedde.rygg)}
+		${`<path d="M22.4 19.8 L25 19 M20 24 L23 23.4 M26 23.4 L28.4 22.8 M24 27 L26.6 26.6 M31 17.6h1.6 M36 16.4h1.8 M42 16h1.6 M48 15.8h1.8 M54 15.6h1.6 M60 16h1.8 M66 16.8h1.6 M72 17.8h1.8 M78 19h1.6 M33.6 20.4h1.8 M39 19.4h1.6 M45 19h1.8 M51 18.8h1.6 M57 19h1.8 M63 19.4h1.6 M69 20.4h1.8 M75 21.2h1.6 M81 22h1.8 M87 22.4h1.6 M31.4 23.6h1.6 M36.4 23h1.8 M42 22.4h1.6 M48 22.2h1.8 M54 22.2h1.6 M60 22.6h1.8 M66 23.2h1.6 M72 24h1.8 M78 24.6h1.6 M84 25.2h1.8 M91 24.4h1.6 M33.6 26.6h1.8 M39 26h1.6 M45 25.8h1.8 M51 25.6h1.6 M57 25.8h1.8 M63 26.4h1.6 M69 27h1.8 M75 27.6h1.6 M81 27.6h1.6 M42 29.2h1.6 M48 29.2h1.8 M54 29.2h1.6 M60 29.4h1.8 M66 29.6h1.6 M96 25.4h1.4" fill="none" stroke="#e9dc8e" stroke-opacity=".8" stroke-width="1.2" stroke-linecap="round"/>`}
+		${bryst(finne("M25 29.6 Q29 30.4 30.8 34 Q31.4 38 28 38.2 Q24 37 23.6 32 Z", "#8f4038", [[26, 31.4, 28.6, 36.8]]))}
+		${hode("M28.6 17.6 Q32.4 23.6 28.8 29.8", "M3 25.2 L15.4 25.4")}
+		${øye(18.4, 21.6, 1.5, { iris: "#d2ab45", kant: "#1d2614" })}`,
+	// Ål: olivengrønn med lys buk, liten spiss snute og én sammenhengende finnekant rundt halen
+	ål: (id) => `${overgang(id, FARGER.ål, [0, 0.5, 0.95])}
+		${finne("M35 22.6 C40 19 47 20 53 18.4 C60 16 67 13.6 76 13.6 C92 13.6 107 18.4 118.6 23 Q120.4 24.8 118.4 26.4 C107 30.6 92 31.6 78 31.2 C69 31 62 34.8 53 35 L50 31 Z", "#77684a", [], 0.85)}
+		${kropp(id, "M2.4 24.8 C5 22.4 9 21 14 20.6 C24 20 32 22.2 42 22.6 C54 23 63 18.4 75 17.4 C90 16.6 104 21 117 24.4 C104 27.2 91 27.6 77 27.6 C65 27.8 55 32.4 41 32 C30 31.4 22 29 13 28.4 C8 28.2 4 27.8 2.6 27 Q1.4 25.8 2.4 24.8 Z", FARGER.ål.rygg)}
+		<path d="M17 22.4 C27 22.6 34 24.4 43 24.6 C55 24.8 64 20.4 76 19.8 C90 19.4 103 22.4 113 24.2" fill="none" stroke="#c9d08c" stroke-opacity=".55" stroke-width=".7"/>
+		${bryst(finne("M15.6 25 Q19 22.8 21.8 24.4 Q23 26 21.2 27.2 Q18 27.8 15.6 26.4 Z", "#8a7a5a", [[17, 25.4, 21.4, 25.6]]))}
+		${hode("M13.4 22 Q15 24.6 13.4 27.4", "M2.4 26 L8 26")}
+		${øye(6.8, 23.8, 1.05, { iris: "#8f9ab0", kant: "#26240f" })}`,
+	// ---------- Stingsild (etter plansjen) ----------
+	// Trepigget: stort øye, tre tynne pigger, sølvblanke gjellelokk og sider, gjennomsiktige finner og smal haleror
+	stingsild: (id) => `${overgang(id, FARGER.stingsild, [0, 0.42, 0.72])}
+		${[["M38.6 13 L40 1.6 L41 12.8 Z"], ["M49.6 12.8 L51 2 L52 12.8 Z"], ["M61.8 14 L63.4 8.6 L64 14.2 Z"]].map(([d]) => rygg(finne(d, "#3e3a26"))).join("")}
+		${rygg(finne("M65.4 14.4 C67 8.6 69 5 71.6 4.4 Q80 9 88 20 Z", "#b9b49a", [[69, 14.4, 71.4, 6], [73, 15.6, 76, 8.8], [77.4, 17, 80.4, 12]], 0.55))}
+		${finne("M72 29.6 Q74.6 36.6 78.4 39.6 Q80.4 40 81.8 37 Q85.6 31 91 25.6 Z", "#b9b49a", [[75.6, 30, 78.6, 38.4], [80, 28.8, 82, 35.4], [84.4, 27.6, 85.6, 31]], 0.55)}
+		${hale(finne("M101 21.6 C105 18.6 108.6 15.4 111.6 14 Q114.4 13.4 114.2 16.4 Q113.4 20.6 113.4 23.8 Q113.4 28 114.2 31.4 Q114.2 34.4 111.6 33.4 C108 31.6 104.6 28.8 101 26 Z", "#b9b49a", [[103.4, 22.4, 112, 16], [103.4, 23.8, 112.6, 23.8], [103.4, 25, 112, 31.6]], 0.6))}
+		${finne("M47.4 34.4 L54 41.4 L50 34 Z", "#8a8468")}
+		${kropp(id, "M4 25.6 C7 22 11 19 16 16.6 C22 13.8 30 12.2 40 12 C52 11.6 62 12.6 72 15.4 C82 18.4 92 21.6 101.4 22 L101.4 25.6 C92 25.6 84 25.6 78 27.4 C70 30.2 62 34 50 35.2 C36 36.2 20 34.4 10 30.4 Q3.4 27.4 4 25.6 Z", FARGER.stingsild.rygg)}
+		${[[34, 14, 3], [43, 13.6, 3.2], [52, 13.8, 3], [61, 15, 3], [70, 17.4, 2.6], [78, 19.6, 1.8]].map(([x, y, b]) => `<path d="M${x} ${y} q${b} ${(b * 1.3).toFixed(1)} ${(b * 0.6).toFixed(1)} ${(b * 3).toFixed(1)} q-${b} -${b} -${(b * 1.6).toFixed(1)} -${(b * 2.7).toFixed(1)} Z" fill="#2a2614" fill-opacity=".45"/>`).join("")}
+		<path d="M24 20.4 Q31 18.6 33 24 Q34 30.4 28 33 Q23 32 22.4 27 Q22.2 23 24 20.4 Z" fill="#f4f3f4" fill-opacity=".8"/>
+		<path d="M38 22.4q1.4 5 0 10M42.6 22.4q1.4 5 0 10M47.2 22.4q1.4 5 0 9.6M51.8 22.6q1.4 4.6 0 8.8M56.4 22.8q1.2 4 0 7.6M61 23q1 3.4 0 6.4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/>
+		${bryst(finne("M35 25.6 Q40 25 43.4 28 Q44.4 30.6 42 31.4 Q37.6 31.4 35 28.6 Z", "#cfcbb4", [[36.4, 27, 42.4, 28.6], [36.4, 28, 41.6, 30.4]], 0.75))}
+		${hode("M25 17 Q36 25 28.6 33.4", "M4.2 26.4 L8.4 27.4")}
+		${øye(16.4, 22, 3.7, { iris: "#b4ccd2", kant: "#2a2a20" })}`,
+	// Nipigget: slankere, grønnlig, med ni korte pigger på rad
+	"nipigget stingsild": (id) => `${overgang(id, FARGER["nipigget stingsild"], [0, 0.45, 0.8])}
+		${rygg(finne([31, 35, 39, 43, 47, 51, 55, 59, 63].map((x, i) => `M${x} 14.6 L${x + 1.6} ${i % 2 ? 10.2 : 9.6} L${x + 1.4} 14.8 Z`).join(" "), "#33473c"))}
+		${rygg(finne("M66.4 15.4 C68 10 70 7.4 72.4 7 Q79 11 86.4 20.6 Z", "#b4bfae", [[70, 15.6, 72.2, 8.6], [74, 16.8, 77, 11.4], [78, 18.4, 80.6, 14.4]], 0.55))}
+		${finne("M66 30.4 Q69 36.4 72.6 38.6 Q74.6 38.8 76 36 Q80.6 30 87 25.4 Z", "#b4bfae", [[70, 30.4, 73, 37.4], [75, 29, 76.6, 34.4], [80, 27.4, 81, 30]], 0.55)}
+		${hale(finne("M101 21.4 C105 18.6 108.6 16 111.6 15 Q114.2 14.6 114 17.4 Q113.2 20.6 113.2 23.4 Q113.2 27 114 30 Q114 32.6 111.6 31.8 C108 30.2 104.6 27.6 101 25 Z", "#b4bfae", [[103.4, 22.2, 112, 17], [103.4, 23.2, 112.4, 23.4], [103.4, 24.2, 112, 30]], 0.6))}
+		${finne("M42 33 L45.6 38.6 L44.4 32.8 Z", "#7d8a78")}
+		${kropp(id, "M4 25.6 C8 21 13 18 20 16 C28 14.2 38 13.6 48 13.8 C60 14.2 70 16 79 19 C87 21.4 94 21.8 101.4 21.8 L101.4 24.6 C92 24.8 84 25 76 27.6 C66 31 56 33.4 42 33.6 C28 33.6 16 32 8.6 29.6 Q3.4 27.6 4 25.6 Z", FARGER["nipigget stingsild"].rygg)}
+		${[[32, 15.4], [40, 15], [48, 15.2], [56, 15.8], [64, 17], [71, 18.4]].map(([x, y]) => `<path d="M${x} ${y} q2.4 3.6 1.2 7.6 q-3 -2.6 -3.8 -7 Z" fill="#1c3a34" fill-opacity=".4"/>`).join("")}
+		<path d="M22 20.6 Q29 19.4 30.4 24.4 Q30.8 30 25.6 31.6 Q21 30.4 20.6 26 Q20.4 22.6 22 20.6 Z" fill="#f2f6ec" fill-opacity=".75"/>
+		${bryst(finne("M33 25.6 Q37.6 25 40.6 27.6 Q41.4 29.8 39.4 30.4 Q35.4 30.4 33 28.2 Z", "#ccd3c2", [[34.4, 27, 39.8, 28.4]], 0.75))}
+		${hode("M23 17.4 Q33 25 26 32", "M4.2 26.4 L8.4 27.2")}
+		${øye(14, 22.8, 2.9, { iris: "#a9b99a", kant: "#26302a" })}`,
+	// ---------- Karpefamilien ----------
+	// Karuss (etter plansjen): svært høy og kort, gyllen med mørk rygg, lang buet ryggfinne og rødlige bukfinner
+	karuss: (id) => `${overgang(id, FARGER.karuss, [0, 0.4, 1])}
+		${rygg(finne("M52 8 Q53.4 2.6 57.4 1.2 Q64 1 70 4 Q76.4 8 77.6 13.4 Q77.8 15.8 75.6 16.4 Z", "#4a4038", [[56, 8, 58.6, 2.2], [60.6, 8.6, 63.4, 2.4], [65.4, 10, 68.2, 4.2], [70, 12.4, 72.6, 7], [74, 14.8, 76, 10.6]]))}
+		${hale(finne("M82 18.8 C86 17.6 89.4 15.4 91.6 13.8 Q94 13 93.8 15.6 Q92 20 91.4 24.6 Q91.6 30 93 34.4 Q93.2 37 90.8 36 C88.4 33.4 85.4 31 82 30 Z", "#40383a", [[84.6, 20.6, 92, 15.8], [84.6, 23, 91, 21.6], [84.6, 25, 90.8, 26.6], [84.6, 27.8, 91.4, 34]], 0.95))}
+		${finne("M53 38 Q53.4 43.6 56.4 47 Q60.4 47.6 60.8 43.6 Q60.6 40.4 58.4 37.6 Z", "#c24a2c", [[55, 39, 57.6, 46], [57.4, 39, 59.6, 45]])}
+		${finne("M71 34 Q73.4 38.6 77.8 39.8 Q80.6 39.4 80.6 35.6 Q80.6 32.4 79.6 29.6 Z", "#8a4234", [[74, 34.4, 77.4, 39], [77, 33, 79.4, 38]])}
+		${kroppMedSkjell(id, "M26.4 26.4 C29 21.6 32 17.4 36.4 13.6 C41.4 9.2 47 6.8 53 6.6 C61 6.8 68 10.6 74 14.8 C77.4 17.2 80 18.6 82.8 19 L82.8 29.6 C79 30.2 75.6 32 72 34.4 C66 38 58.6 39.4 52 39 C43 38.2 34 33.6 28.4 29.6 Q25.6 28 26.4 26.4 Z", FARGER.karuss.rygg, "M42.4 9.6 L84 6 L84 40 L42 40 Q46.6 24 42.4 9.6 Z")}
+		${bryst(finne("M43.4 30.4 Q48 30 51 33 Q52 35.6 49.4 36.2 Q45 36 42.8 33.2 Z", "#b5482c", [[44.8, 31.8, 50, 33.8], [44.8, 32.8, 49, 35.4]]))}
+		${hode("M40.6 14 Q46 25 40 34.4", "M26.8 27.6 L30.4 28.2")}
+		${øye(33, 22.6, 1.6, { iris: "#c9943a", kant: "#2a200e" })}`,
+	// Karpe: høy rygg, lang ryggfinne, store skjell, to par skjeggtråder, kløftet hale og rødlige bukfinner
+	karpe: (id) => `${overgang(id, FARGER.karpe, [0, 0.45, 1])}
+		${rygg(finne("M43 9 L46 2.6 Q49.4 3 53 5.4 Q64 7.4 74 11 Q80 13.6 82 17.2 L80 19 Z", "#5e4c2a", [[47.4, 8.4, 49, 3.8], [53, 8.6, 55, 6.4], [59, 9.4, 61, 7.6], [65, 11, 67, 9.2], [71, 13.4, 73, 11.4], [77, 16.4, 78.6, 14]]))}
+		${hale(finne("M95 20.8 C100 19 106 14.8 110 11.6 Q112.6 10.6 112 13.4 Q108.4 19.6 107.4 25.4 Q108.4 31.8 111.4 37.8 Q112 40.6 109.4 39.4 C105.4 35.8 100 32 95 30.4 Z", "#7c4c2c", [[98.4, 22.4, 110, 14], [98.4, 24.4, 107.6, 21.6], [98.4, 25.6, 106.6, 25.8], [98.4, 27, 107.6, 30.4], [98.4, 28.8, 109.4, 37]], 0.95))}
+		${finne("M48.6 38.6 Q50 43.4 54 46.4 Q57.6 46.8 58 43 Q58 40.4 56.4 38 Z", "#a8552e", [[51, 39.4, 54.6, 45.4], [54, 39.4, 57, 44.4]])}
+		${finne("M74.4 35 Q76.4 39.8 80.4 42.4 Q83 42.6 83.2 39 Q83.4 35.4 82.6 31.6 Z", "#a8552e", [[77.4, 35.4, 80.4, 41.4], [80, 34.6, 82.2, 40.4]])}
+		${kroppMedSkjell(id, "M5 29 C8 25 12 21.6 17 18.6 C22 14.4 29 10.4 37 8.8 C47 7 58 8.4 68 12 C78 15.8 86 20 95.6 20.6 L95.6 30.6 C88 30.8 80 34 71 36.6 C60 39.6 46 40.2 34 38.8 C23 37.4 12 34.8 6.6 32 Q3.8 30.6 5 29 Z", FARGER.karpe.rygg, "M27.6 12 L96 4 L96 42 L27 42 Q33 26 27.6 12 Z")}
+		${sidelinje("M30 25.4 C50 25.2 74 25.4 95 25.6")}
+		${bryst(finne("M29 32.6 Q35 32 39 35 Q40.4 37.6 37.6 38.2 Q32 38 28.6 35.2 Z", "#a8552e", [[31, 34, 38, 36], [31, 35, 37, 37.4]]))}
+		<path d="M9 31.6 q-.6 2.4 -2.2 3.8 M12 32 q.6 2.8 -.6 5" fill="none" stroke="${FARGER.karpe.rygg}" stroke-width=".8" stroke-linecap="round"/>
+		${hode("M25.4 16 Q31.4 26 25.4 37", "M5.2 30.2 L10.6 31")}
+		${øye(15, 24, 1.6, { iris: "#c9a045", kant: "#2a200e" })}`,
+	// Suter: tykk, slimete og mørk olivengrønn med gyllent skjær, avrundede mørke finner, liten rød iris og nesten rett hale
+	suter: (id) => `${overgang(id, FARGER.suter, [0, 0.5, 1])}
+		${rygg(finne("M48 11 Q50 4.4 55 2.2 Q61 2 63.6 6.4 Q65 10 65.4 13.4 Z", "#3e4426", [[51.6, 10.4, 54.6, 3.8], [55.6, 10.6, 58.4, 3.4], [60, 11, 62, 5.8]]))}
+		${hale(finne("M96 18.8 C101 17.6 106 14.8 110 13.4 Q112.8 13 112.6 16 Q111.4 20.6 111.2 25 Q111.4 30 112.4 34.4 Q112.6 37.4 109.8 36.8 C105.6 35 101 32.4 96 31.2 Z", "#3e4426", [[99.4, 21, 110.6, 16], [99.4, 23.4, 110.6, 21.4], [99.4, 25, 110.4, 25.4], [99.4, 27, 110.4, 30], [99.4, 29, 110.4, 34.6]], 0.95))}
+		${finne("M47.4 38 Q47.4 43.4 51.4 46.4 Q57 47.4 58.6 43 Q59 40 57.4 37.4 Z", "#3e4426", [[50, 39, 52.6, 45.6], [53.6, 39, 56.4, 45]])}
+		${finne("M73.4 35 Q75 40.4 79.4 42.2 Q84.4 42 85 37.6 Q85 34.4 84 31.6 Z", "#3e4426", [[76.6, 35.6, 79.6, 41], [80.4, 34.6, 83, 40]])}
+		${kropp(id, "M5 27.6 C9 22.6 15 18.4 22 15.2 C31 11.2 41 9.4 52 10 C65 10.8 76 15.4 86 17.8 Q92 18.8 96.6 18.6 L96.6 31.4 C90 31.4 82 33.4 73 36 C62 38.8 48 39.4 36 38 C24 36.6 12 33.8 6.4 30.6 Q3.8 29 5 27.6 Z", FARGER.suter.rygg)}
+		${sidelinje("M27 23.6 C46 26.2 70 25.6 96 25")}
+		${bryst(finne("M28 31.4 Q34 30 39.4 32.8 Q41.4 35.6 38.4 37 Q32 37.4 28 34.4 Z", "#4c4c28", [[30.4, 32.8, 38.6, 34], [30.4, 34, 37, 36]]))}
+		<path d="M8.4 30.6 q-.2 1.6 -1 2.6" fill="none" stroke="${FARGER.suter.rygg}" stroke-width=".7" stroke-linecap="round"/>
+		${hode("M24.4 17 Q30 26 24.6 35.6", "M5.2 28.8 L10 29.8")}
+		${øye(14, 23.2, 1.4, { iris: "#d2502a", kant: "#1c2010" })}`,
+	// ---------- Regnbueørret ----------
+	// Sølvblank med rosa bånd langs sida og små svarte prikker over hele kroppen, ryggfinnen og halen
+	"regnbueørret": (id) => `${overgang(id, FARGER["regnbueørret"], [0, 0.4, 0.85])}
+		${rygg(finne("M47 12.6 C49 7.4 52.6 3.6 56 3.2 Q59.4 4 63 13.6 Z", "#7a817a", [[51, 11.6, 53.4, 5.8], [55, 11.6, 56.6, 4.6], [59, 12, 59.4, 7]]) + prikkestrøk([[52, 9.4], [54.6, 6.4], [56.4, 9.6], [59, 10.6]], "#1c241c", 1, 0.8))}
+		${rygg(finne("M82 18 Q84.4 14.4 87 15 Q88.6 16 87.6 19.2 Z", "#7a817a"))}
+		${hale(finne("M97.4 20.4 C102 18.8 107.6 14.8 111.4 11.8 Q113.8 10.8 113.4 13.6 Q110.8 19.4 110.4 25 Q110.8 31 113.4 36.4 Q113.8 39.2 111.4 38.2 C107.6 35.2 102 31.2 97.4 29.6 Z", "#7a817a", [[101, 22, 111.6, 14.2], [101, 25, 109.6, 25], [101, 28, 111.6, 35.8]], 0.95) + prikkestrøk([[102, 22.6], [105, 20], [108, 17.4], [104.6, 24], [108, 22], [104.6, 27], [108, 28.6], [105, 30.4], [109, 33]], "#1c241c", 1, 0.8))}
+		${finne("M56 35.8 Q57.4 39.8 61.4 42.6 Q64.8 43.4 65.6 40.4 Q66 37.4 65.4 34.8 Z", "#b3a183", [[59, 36.6, 61.8, 41.6], [62.4, 36.2, 64.2, 41]])}
+		${finne("M73 33.4 Q76 38 80.4 40.6 Q83.8 41.4 84.6 38 Q85.4 34 85 30.4 Z", "#b3a183", [[76.6, 33.8, 80, 39.6], [80.4, 32.8, 83, 38.8]])}
+		${kropp(id, "M4 26.4 C7 21.4 14 16.8 24 14 C34 11.6 46 11.2 58 12.6 C72 14.2 86 18.2 98 20.2 Q100.2 25 98 29.8 C88 30.8 78 33.6 67 35.8 C53 38.2 38 38.4 26 36.4 C16 34.6 8 32 5 29.6 Q3.4 28 4 26.4 Z", FARGER["regnbueørret"].rygg)}
+		<path d="M15.4 27.4 C24 23.6 34 22.6 48 22.6 C66 22.6 84 23.2 97.8 24.2 L97.8 25.8 C84 27 66 28.2 48 28.6 C34 29 24 29 15.4 27.4 Z" fill="#d4627a" fill-opacity=".55"/>
+		${prikkestrøk([[12, 20.6], [15.6, 18.4], [18.6, 20.4], [21, 17], [24, 19.4], [26, 15.8], [29, 18.4], [31, 14.6], [33, 20.4], [35, 16.6], [38, 18.8], [40, 13.8], [42, 16.8], [44, 20.4], [46, 14.4], [48.4, 17.8], [51, 15.2], [53, 19.8], [55.4, 16.4], [58, 14.4], [60, 18.6], [63, 16], [65, 20], [68, 17.4], [70.6, 20.4], [73, 17.4], [75.6, 20], [78.6, 18.6], [81, 21.4], [84.4, 20], [87.6, 22], [91, 21.4], [94.6, 22.6], [37, 23], [49, 23], [60.4, 23], [72, 24], [84, 25.4], [30, 23.6], [34, 30], [43, 25], [47, 31], [55, 25.4], [59, 30.6], [67, 25.6], [71, 29.4], [79, 24.6], [82, 28], [90, 26]], "#1c241c", 1, 0.75)}
+		${bryst(finne("M29 31 Q35 30 40 32.6 Q42 34.4 39.6 35.4 Q33.6 36.2 29.4 33.6 Z", "#a08a78", [[31.4, 32.2, 39, 33.6]]))}
+		${hode("M25 16.6 Q30 25 25.4 34.6", "M4.4 27.6 L14.6 29.2")}
+		${øye(13.4, 23.2, 1.75, { iris: "#c9b46a", kant: "#1c241c" })}`,
+	// ---------- Torskefamilien (sjøfisk, ikke på plansjen) ----------
+	// Torsk: kraftig forkropp og overbitt, tre ryggfinner og to gattfinner, skjeggtråd, lys sidelinje i
+	// bue over brystfinnen, flekkete brungrønn og nesten rett hale
+	torsk: (id) => `${overgang(id, FARGER.torsk, [0, 0.5, 0.92])}
+		${rygg(finne("M33 13.6 C35 8 38.6 3.8 41.4 3.6 Q45 6.4 48 13 Z", "#85753a", [[36.6, 12.4, 40, 5.4], [40.6, 12, 42.4, 5.6], [44, 12.2, 45.4, 9]]))}
+		${rygg(finne("M50 13.2 C52 8.6 55.4 5.8 58.4 6 Q65 9.6 70.4 16 Z", "#85753a", [[54, 12.8, 57.4, 7.4], [59, 13, 61.4, 8.4], [64, 14.2, 65.8, 11.6]]))}
+		${rygg(finne("M72 16.6 C74 12.6 77 11 79.6 11.4 Q85.6 15 89.6 20.2 Z", "#85753a", [[75.6, 16.2, 78.4, 12.6], [80, 17, 82, 13.8]]))}
+		${hale(finne("M97.6 21.6 C102 20 107 17 111 15 Q113.6 14.4 113.6 17.2 Q112.8 21.4 112.8 25 Q112.8 29.4 113.6 33 Q113.6 35.8 111 35 C107 33 102 30 97.6 28.4 Z", "#6b5d36", [[101, 23, 111.6, 17.4], [101, 24.4, 112, 22], [101, 25.4, 112, 26.6], [101, 27, 111.6, 32.8]], 0.95))}
+		${finne("M50 35.8 Q53 41 58 42 Q63.4 40.4 67.6 33.6 Z", "#9c8c4c", [[54.4, 36.4, 57.4, 41], [59.6, 35.6, 61.6, 39.8]])}
+		${finne("M70 33 Q73 37.6 77.4 38.4 Q83 36.4 87.4 29.6 Z", "#9c8c4c", [[74, 33.4, 77, 37.6], [79, 32, 81, 36]])}
+		${finne("M23.4 35.4 Q23 39.6 26.4 43.6 Q28.4 42 29 36.4 Z", "#a39468", [[25, 36.6, 26.4, 42]])}
+		${kropp(id, "M4 25.4 C7 20.8 13 17.4 21 15.2 C29 12.8 39 12 49 12.4 C62 13 76 17 88 20.2 Q93 21.4 98.2 21.4 L98.2 28.6 C92 28.6 84 30.2 74 32.6 C62 35.6 50 37.4 38 37.6 C26 37.6 14 35.4 8 31.8 L7.4 29.6 Q3.2 27.4 4 25.4 Z", FARGER.torsk.rygg)}
+		${prikkestrøk([[19.6, 17.0], [24.3, 15.5], [28.3, 14.5], [34.2, 14.9], [38.4, 14.3], [42.6, 14.4], [46.5, 14.2], [51.0, 15.0], [56.5, 15.8], [61.0, 16.1], [64.7, 17.3], [69.9, 18.5], [74.6, 18.7], [78.7, 20.1], [83.0, 20.5], [87.5, 21.3], [92.7, 23.1], [22.3, 19.9], [27.4, 18.5], [31.8, 18.5], [35.7, 18.1], [40.4, 18.1], [44.2, 18.0], [49.7, 17.7], [53.0, 18.5], [57.8, 19.4], [62.7, 20.0], [68.0, 20.7], [71.6, 21.2], [76.4, 22.0], [80.5, 23.1], [84.9, 23.6], [90.3, 24.0], [93.5, 24.6], [20.4, 24.4], [24.1, 22.9], [28.5, 21.8], [32.8, 22.0], [38.6, 22.3], [42.9, 22.3], [46.2, 21.6], [52.2, 22.1], [55.9, 23.0], [60.7, 23.8], [64.7, 23.6], [69.4, 24.0], [73.8, 25.2], [78.2, 24.7], [82.3, 25.3], [88.0, 26.1], [91.7, 26.2], [23.0, 27.0], [26.2, 25.5], [30.5, 25.1], [36.0, 25.0], [39.5, 25.4], [44.3, 25.9], [48.6, 25.4], [54.1, 25.7], [59.0, 26.8], [62.3, 27.0], [66.5, 27.2], [71.3, 28.0], [76.7, 27.8], [80.0, 27.8], [20.7, 31.5], [25.3, 29.8], [29.6, 29.2], [34.0, 29.2], [38.0, 28.6], [42.0, 29.4], [47.6, 29.4], [51.2, 29.2], [56.5, 30.0], [61.0, 30.6], [65.2, 30.8]], "#4a3a18", 1.4, 0.55)}
+		<path d="M21 23 C28 17.4 40 17 50 20 C60 23.4 78 24.8 98 25" fill="none" stroke="#f6efd8" stroke-opacity=".9" stroke-width="1"/>
+		${bryst(finne("M27 27.4 Q33 26.4 38.4 29.4 Q40.4 32 37.6 33 Q31.4 33 27.2 30.6 Z", "#8a7b48", [[29.4, 28.8, 37.6, 30.4], [29.4, 30, 36.4, 32]]))}
+		<path d="M9 32.2 q.6 2.2 -.6 4" fill="none" stroke="${FARGER.torsk.rygg}" stroke-width=".9" stroke-linecap="round"/>
+		${hode("M22.6 17 Q29 26 23.6 36", "M7 29.4 L15 30.4")}
+		${øye(13.6, 22.8, 2, { iris: "#c9b06a", kant: "#2a2412" })}`,
+	// Lyr: tydelig underbitt, stort øye, mørk sidelinje i bratt bue over brystfinnen og bronsegyllen side
+	lyr: (id) => `${overgang(id, FARGER.lyr, [0, 0.42, 0.85])}
+		${rygg(finne("M34 14.2 C36 8.8 39 5.4 41.4 5.2 Q44.6 8 47 13.4 Z", "#5e5230", [[37.4, 13, 40, 6.8], [41.4, 12.8, 42.4, 7]]))}
+		${rygg(finne("M49.6 13.6 C51.6 8.8 54.6 6.2 57.6 6.2 Q65 9.6 71 16.4 Z", "#5e5230", [[53.4, 13.2, 56.6, 7.6], [59, 13.6, 61, 8.8], [64.6, 15, 66.2, 12.2]]))}
+		${rygg(finne("M73 17 C75 13 77.6 11.6 80.4 12 Q86 15.6 90 20.6 Z", "#5e5230", [[76.6, 16.6, 79.4, 13], [81, 17.6, 83, 14.6]]))}
+		${hale(finne("M97.6 21.8 C102 20 107.4 16.2 111.6 13.4 Q114.2 12.6 113.6 15.4 Q111 20.4 110.6 25 Q111 30.6 113.6 35 Q114.2 37.6 111.6 36.8 C107.4 34 102 30.2 97.6 28.2 Z", "#5e5230", [[101, 23, 111.8, 15.6], [101, 24.4, 110.4, 21.8], [101, 25.6, 110, 26.6], [101, 27, 111.8, 34.6]], 0.95))}
+		${finne("M42 36.2 Q46 41.2 51 41.8 Q60 39.6 67.6 32.8 Z", "#7a6c42", [[47, 37, 50.4, 40.8], [53, 36, 55.6, 40], [59.4, 34.8, 61.2, 37]])}
+		${finne("M70.4 32.4 Q73.6 37 78 37.6 Q83.6 35.6 88 29.4 Z", "#7a6c42", [[74.4, 32.8, 77.4, 36.8], [79.4, 31.6, 81.4, 35.4]])}
+		${finne("M25.6 35 L28.6 39.4 L30 35.4 Z", "#9a8a5a")}
+		${kropp(id, "M6 24.4 C10 20.4 16 17.6 23 15.6 C31 13.4 40 12.8 49 13 C62 13.6 76 17.4 88 20.4 Q93 21.6 98.2 21.6 L98.2 28.4 C92 28.4 84 29.8 74 32 C62 34.8 50 36.4 38 36.6 C26 36.6 14 34 6 29.4 Q2 27.4 2.6 26 Q3.6 25 6 24.4 Z", FARGER.lyr.rygg)}
+		<path d="M21 21.4 C25 16.4 35 15.8 42 18.4 C50 22 58 24.6 98 25" fill="none" stroke="#2e2612" stroke-opacity=".75" stroke-width="1.1"/>
+		${prikkestrøk([[34, 23.4], [41, 25.6], [48, 26.6], [56, 28], [64, 28.4], [72, 27.8], [80, 27.4], [52, 18], [62, 19.4], [72, 21]], "#c9963a", 1.8, 0.35)}
+		${bryst(finne("M27.4 26.4 Q32.6 25.4 37 28 Q38.6 30.4 36.2 31.2 Q31 31.2 27.4 29 Z", "#8c7640", [[29.4, 27.6, 36.4, 29], [29.4, 28.8, 35.2, 30.4]]))}
+		${hode("M22.6 17.4 Q28.4 25.6 23.2 34.6", "M3 26 L13 28.4")}
+		${øye(13.4, 22.4, 2.2, { iris: "#cbb878", kant: "#2a2412" })}`,
+	// Sei: kullsvart rygg over blank buk, lys og nesten rett sidelinje, jevnlange kjever og kløftet hale
+	sei: (id) => `${overgang(id, FARGER.sei, [0, 0.42, 0.7])}
+		${rygg(finne("M34 14.6 C36 9.4 39 6.4 41.4 6.2 Q44.6 8.8 47 13.8 Z", "#3a4644", [[37.4, 13.4, 40, 7.8], [41.4, 13.2, 42.4, 8]]))}
+		${rygg(finne("M49.6 14 C51.6 9.6 54.6 7.2 57.6 7.2 Q65 10.4 71 16.8 Z", "#3a4644", [[53.4, 13.6, 56.6, 8.6], [59, 14, 61, 9.8], [64.6, 15.4, 66.2, 12.8]]))}
+		${rygg(finne("M73 17.4 C75 13.6 77.6 12.4 80.4 12.8 Q86 16.2 90 21 Z", "#3a4644", [[76.6, 17, 79.4, 13.8], [81, 18, 83, 15.4]]))}
+		${hale(finne("M97.6 22 C102 19.6 107.4 14.8 112 11.4 Q114.8 10.4 113.8 13.4 Q109.4 19.4 108 25 Q109.4 31 113.8 36.8 Q114.8 39.6 112 38.8 C107.4 35.4 102 30.6 97.6 28 Z", "#3a4644", [[101, 23, 112, 13.8], [101, 24.4, 108.4, 21.6], [101, 25.8, 108.4, 28.6], [101, 27, 112, 36.4]], 0.95))}
+		${finne("M44 35.6 Q48 40.4 52.6 41 Q61 38.8 67.6 32.6 Z", "#7d8886", [[48.6, 36.4, 52, 40], [54.4, 35.4, 57, 39], [60.4, 34.2, 62, 36.4]])}
+		${finne("M70.4 32.2 Q73.6 36.6 78 37.2 Q83.6 35.2 88 29.2 Z", "#7d8886", [[74.4, 32.6, 77.4, 36.4], [79.4, 31.4, 81.4, 35]])}
+		${finne("M26 35 L29 39 L30.4 35.2 Z", "#a3acaa")}
+		${kropp(id, "M3.8 25.4 C8 21.2 15 18 23 16 C31 14 40 13.4 49 13.6 C62 14 76 17.8 88 20.8 Q93 21.8 98.2 21.8 L98.2 28.2 C92 28.2 84 29.6 74 31.8 C62 34.4 50 36 38 36.2 C26 36.2 13 33.4 5.6 29 Q2.6 27 3.8 25.4 Z", FARGER.sei.rygg)}
+		<path d="M23.4 21.6 C44 21.8 70 24.2 98 25" fill="none" stroke="#f4f7f6" stroke-opacity=".9" stroke-width="1"/>
+		${bryst(finne("M27.4 26.4 Q32.6 25.4 37 28 Q38.6 30.2 36.2 31 Q31 31 27.4 29 Z", "#56655e", [[29.4, 27.6, 36.4, 29], [29.4, 28.8, 35.2, 30.2]]))}
+		${hode("M22.6 17.8 Q28.2 25.6 23.2 34", "M3.8 26.8 L12.6 28")}
+		${øye(13, 22.8, 1.9, { iris: "#c4c8b4", kant: "#1c2422" })}`,
+	// ---------- Andre sjøfisk (ikke på plansjen) ----------
+	// Makrell: slank spole, bølgete striper bare på ryggen, to ryggfinner med mellomrom, småfinner og gaffelhale
+	makrell: (id) => `${overgang(id, FARGER.makrell, [0, 0.44, 0.62])}
+		${rygg(finne("M35 16.4 C36.6 11.4 39 8.2 41 8 Q45 11 50.4 15.6 Z", "#4a6a70", [[38.4, 15, 40.4, 9.6], [42, 15, 43, 11], [45.6, 15, 46.4, 13]]))}
+		${rygg(finne("M65 16.8 Q67 12.8 69.4 12.4 Q72 14.8 76 18.2 Z", "#4a6a70", [[68, 16.2, 69.4, 13.6]]))}
+		${finne("M65.4 33 Q67.4 36.8 69.8 37.2 Q72 35 76 31.4 Z", "#9fb0b2")}
+		${finne("M32 34 L36.4 37.4 L36.4 34 Z", "#9fb0b2")}
+		${[78.4, 82.2, 86, 89.8, 93.6].map((x, i) => `<path d="M${x} ${19.4 + i * 0.75} l2.6 -1.8 l.6 2.4 Z M${x} ${30.4 - i * 0.75} l2.6 1.8 l.6 -2.4 Z" fill="#4a6a70"/>`).join("")}
+		${hale(finne("M99.6 23.6 C104 20.4 108.6 15.6 112.4 12 Q115 10.8 114 13.8 Q108.8 19.6 106.4 25 Q108.8 30.6 114 36.4 Q115 39.4 112.4 38.2 C108.6 34.6 104 29.6 99.6 26.6 Z", "#3f5c62", [[102.4, 23.8, 112, 14.4], [102.4, 26.4, 112, 35.8]], 0.95))}
+		${kropp(id, "M3.4 25.4 C10 20.6 18 17.6 28 16 C40 14.6 54 15 66 16.8 C80 19 90 22.6 100.4 23.8 L100.4 26.4 C90 27.8 80 31 67 33 C54 34.8 40 35 28 33.8 C18 32.6 9 29.8 4 26.8 Q2.6 26 3.4 25.4 Z", FARGER.makrell.rygg)}
+		<path d="${[27, 31, 35, 39, 43, 47, 51, 55, 59, 63, 67, 71, 75, 79, 83, 87].map((x) => `M${x} ${(16.6 + (x - 44) ** 2 * (x < 44 ? 0.004 : 0.0034)).toFixed(1)} q2 1.6 .4 3.4 q-1.4 1.8 .6 ${x > 74 ? 1.6 : 4}`).join("")}" fill="none" stroke="#0e2a33" stroke-opacity=".8" stroke-width="1.3" stroke-linecap="round"/>
+		${bryst(finne("M25.4 23.6 Q30 22.8 34 25 Q35 26.6 33 27.2 Q28.4 27.2 25.4 25.6 Z", "#4a6a70", [[27, 24.6, 33, 25.6]]))}
+		${hode("M21 18 Q26 25 21.6 32.4", "M3.6 26 L12 27.8")}
+		${øye(12.8, 23, 1.7, { iris: "#d8d6b4", kant: "#13262c" })}`,
+	// Leppefisk (berggylt): høy kropp, tykke lepper, lang, jevnlav piggfinne som blir høyere bak, avrundet hale,
+	// grønnbrun med lys buk og rustrøde tegninger på hodet og finnene
+	leppefisk: (id) => `${overgang(id, FARGER.leppefisk, [0, 0.5, 1])}
+		${rygg(finne("M28 12 L28.4 8.6 L31.6 8.4 L32.6 6.4 L35.6 7 L36.8 5.2 L39.8 6 L41.2 4.4 L44 5.6 L45.6 4.2 L48.2 5.6 L50 4.6 L52.4 6.2 L54.4 5.4 L56.6 7.2 L58.8 6.8 L61 8.6 C66 5.4 72 5.6 77 9.6 Q81 13.6 81.8 18.4 Z", "#6a7444", [[33, 6.4, 33.6, 11], [37.4, 5.4, 38, 10], [41.6, 4.8, 42, 9.4], [45.8, 4.6, 46, 9], [50, 4.8, 50, 9.4], [54.2, 5.4, 54, 10], [58.4, 6.6, 58, 11], [66, 12, 68, 5.6], [72, 13.6, 74, 8.4]]) + prikkestrøk([[31, 10], [36, 8.4], [42, 7.2], [48, 7.2], [54, 8], [60, 10], [66, 9], [71, 9.4], [75.6, 12.4], [78.6, 15.8]], "#b5502e", 1.6, 0.8))}
+		${hale(finne("M93.6 20.8 C98 18.6 104 15.4 108.6 15 Q112 17.6 112.6 25.4 Q112 33 108.6 35.8 C104 35.4 98 32.6 93.6 31 Z", "#7a7440", [[97, 22.6, 108.6, 17], [97, 24.4, 111, 21.4], [97, 26, 111.6, 26], [97, 27.6, 111, 30.4], [97, 29.2, 108.6, 34]], 0.95) + prikkestrøk([[102, 21.4], [106, 25.6], [102, 29.6], [108, 20.6], [108, 31]], "#b5502e", 1.4, 0.7))}
+		${finne("M61 38.6 L63 42.4 L65.4 40.6 L67.4 43.4 Q74 45 79.4 40.6 Q82 36.4 81.4 32.6 Z", "#b9683c", [[68.6, 38, 70.4, 43], [73.6, 36.8, 76, 42]])}
+		${finne("M39.4 39.6 Q41.4 44 46 46.6 Q48.4 45 47.6 40 Z", "#b9683c", [[42.4, 40.4, 45.8, 45.6]])}
+		${kroppMedSkjell(id, "M6 27.6 C9 23.4 14 19 20 15.4 C27 11.6 35 9.4 44 9.4 C56 9.6 68 13 78 17.4 C84 20 89 20.8 94.2 20.6 L94.2 31.2 C88 31.2 83 32.8 77 35 C66 39 54 40.8 42 40.2 C30 39.4 18 35.8 10 32 Q4.6 29.6 6 27.6 Z", FARGER.leppefisk.rygg, "M30 9 L95 4 L95 42 L30 42 Q35 26 30 9 Z")}
+		<path d="M10.6 25.6 Q14 23 17 24.6 M13 30.4 Q17 27 21.4 29 M20 25.6 Q23.6 24.4 25 28 M14 21.6 Q15.4 19.6 17 18.6 M22.4 21 Q25 21.4 26.4 24 M20 33.4 Q23.6 31.4 26.4 33.6" fill="none" stroke="#b5502e" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+		${prikkestrøk([[34, 32], [39, 35], [45, 33], [51, 36.4], [57, 33.4], [63, 35], [69, 31.6], [75, 32], [82, 29]], "#b5502e", 1.3, 0.55)}
+		${bryst(finne("M31 27.4 Q37 26.2 42 29.4 Q43.8 33 40.4 34 Q34.6 34.2 31 30.8 Z", "#c08a4a", [[33.4, 29, 41, 31], [33.4, 30.4, 39.4, 33]]))}
+		<path d="M5.4 27.8 Q3.6 26.4 5.4 25.4 Q8.4 25 9.6 27.4 Q7.6 28.4 5.4 27.8 Z M5.8 28.4 Q4.4 30.4 6.6 30.8 Q9 30.8 9.8 28.8 Z" fill="#c9a084" stroke="${FARGER.leppefisk.rygg}" stroke-width=".5" transform="translate(1.4 3.6) scale(.86)"/>
+		${hode("M27.4 14.4 Q34 25 27.8 36.6", "M6 28.2 L10.4 28.4")}
+		${øye(18, 20.8, 1.75, { iris: "#c9843a", kant: "#22281a" })}`,
+	// Flyndre (rødspette) med øyesiden opp: høy, rombisk kropp med finnekant helt fra øynene til haleroten,
+	// lite hode, begge øynene på samme side og oransjerøde prikker
 	flyndre: (id) => `${overgang(id, FARGER.flyndre)}
-		${finne("M14 23 C14 13 32 4.4 56 4.4 C80 4.4 98 13 100 23.6 C98 35 80 43.6 56 43.6 C32 43.6 14 35 14 23 Z", "#7c6a44", [[30, 9, 31, 12.6], [42, 5.6, 42.6, 9], [56, 4.6, 56, 8], [70, 5.6, 69.4, 9], [82, 9, 81, 12.4], [30, 39, 31, 35.4], [42, 42.4, 42.6, 39], [56, 43.4, 56, 40], [70, 42.4, 69.4, 39], [82, 39, 81, 35.6]], 0.9)}
-		${hale(finne("M99 24 C103 19 108 17.6 112 18.6 Q115 21 115 24 Q115 27 112 29.4 C108 30.4 103 29 99 24 Z", "#7c6a44", [[101, 23, 112, 20], [101, 24, 114.4, 24], [101, 25, 112, 28]], 0.9))}
-		${kropp(id, "M10 24 C10 15.6 28 8.6 54 8.6 C78 8.6 96 15 99 24 C96 33 78 39.4 54 39.4 C28 39.4 10 32.4 10 24 Z", FARGER.flyndre.rygg)}
-		${prikker([[34, 16], [48, 13.6], [62, 14.4], [76, 17.6], [40, 24.6], [56, 23.4], [70, 25.6], [86, 23.4], [46, 32.4], [62, 33], [78, 30.6]], "#e0682a", 2, 0.85)}
-		${sidelinje("M22 24 C42 22.6 70 22.6 98 24")}
-		<path d="M10.6 24.6 q2.6 1.6 4.6 -0.4" fill="none" stroke="#000" stroke-opacity=".45" stroke-width=".9" stroke-linecap="round"/>
-		${øye(19.6, 19.4, 2)}${øye(23.4, 15.4, 2)}`,
-	// Steinbit: lang og kraftig, stort, butt hode med tenner, lange rygg- og gattfinner og mørke
-	// tverrbånd på grå kropp
-	steinbit: (id) => `${overgang(id, FARGER.steinbit)}
-		${rygg(finne("M26 12.2 C40 8.6 70 11 106 20.6 L106 22.6 C80 18.6 50 14.4 26 13.6 Z", "#5a6068"))}
-		${finne("M44 35.6 C70 33.6 92 30.4 106 28 L106 29.6 C90 32.6 66 36.6 44 37.6 Z", "#5a6068")}
-		${hale(finne("M107 22 Q114 20.6 115.4 24.8 Q114 29.4 107 28 Z", "#5a6068", [[108, 23, 114, 22.8], [108, 25, 115, 25], [108, 27, 114, 27.2]]))}
-		${kropp(id, "M3 24 C4 17 12 12.6 24 12 C40 11.6 60 14 80 17.6 C92 19.6 102 21 108 22.6 L108 27.4 C100 29.6 90 31 78 32.6 C58 35 40 36 24 35.6 C12 35 4 31 3 24 Z", FARGER.steinbit.rygg)}
-		${[30, 40, 50, 60, 70, 80, 90]
-			.map((x, i) => `<path d="M${x} ${13 + i * 0.9} q2 ${10 - i * 0.6} -0.6 ${20 - i * 2}" fill="none" stroke="#1d2024" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>`)
+		${finne("M20 18 C28 9 42 1.6 55 1.4 C69 3 82 11.6 92.6 21 L92.6 27.4 C82 37 69 45 55 46.6 C43 46 32 40.4 24 32.6 Z", "#94713c", [[29, 13.4, 27.4, 10.8], [34.4, 10.4, 33, 7.4], [40, 8, 39, 4.6], [46, 6.6, 45.4, 3], [52, 6, 51.8, 2], [58, 6.4, 58.6, 2.4], [64, 8, 65.4, 4.2], [70, 10.8, 72, 7.4], [76, 14, 78.4, 11], [82, 17.4, 84.4, 15], [34.4, 37, 33, 39.6], [40, 39.6, 39, 43], [46, 41.2, 45.4, 45], [52, 42, 51.8, 46], [58, 41.6, 58.6, 45.6], [64, 40, 65.4, 43.8], [70, 37.4, 72, 40.6], [76, 34.4, 78.4, 37.2], [82, 31, 84.4, 33.2]], 0.95)}
+		${hale(finne("M95.6 21 C100 18.6 105 16 109.4 15.4 Q112.4 18 112.8 24.2 Q112.4 30.4 109.4 33.2 C105 32.4 100 30 95.6 27.4 Z", "#94713c", [[98.6, 22, 109.4, 17.4], [98.6, 23.4, 111.4, 21.4], [98.6, 24.4, 111.8, 25], [98.6, 25.6, 111.4, 28], [98.6, 26.6, 109.4, 31.4]], 0.95) + prikkestrøk([[104, 21.4], [106, 27.4]], "#d8502a", 2, 0.85))}
+		${kropp(id, "M12 25.4 C13.4 22.6 16.6 20.4 20 18.6 C28 11.6 41 5.6 54 5.4 C67 6.4 79 14.4 90 20.4 L96.2 21 L96.2 27.4 L90 28.2 C79 34.4 67 41.6 54 42.4 C41 42 30 36 22.4 30.4 C18 30 14.6 29.2 12.6 28 Q11 26.8 12 25.4 Z", FARGER.flyndre.rygg)}
+		${prikkestrøk([[36, 16], [40, 32], [47, 11.4], [49, 36.4], [55, 18.6], [58, 30], [66, 13.4], [67, 35], [74, 20], [77, 29], [85, 23.4], [46, 22], [62, 23]], "#c9a566", 2.8, 0.55)}
+		${prikkestrøk([[33, 13.6], [38, 36.4], [43, 17], [47, 29], [52, 9.6], [55, 39], [59, 15], [63, 28.6], [69, 17.6], [72, 32.6], [80, 21.4], [88, 25.4], [53, 24]], "#d8502a", 2.4, 0.95)}
+		<path d="M32 24.4 C34 20.4 39 20.2 43 23 C58 24.4 78 24.4 96 24.2" fill="none" stroke="#4a3818" stroke-opacity=".5" stroke-width=".7"/>
+		${bryst(finne("M32.6 26 Q38 25.4 42 27.6 Q43 29.4 41 30 Q36 30 32.6 28.4 Z", "#a07a40", [[34.4, 27, 41, 28.4]]))}
+		${hode("M29 15.4 Q34.4 24 29 32.6", "M12.4 27 Q14.6 27.6 16.4 26")}
+		${øye(19.4, 23.8, 1.5, { iris: "#c9a94f", kant: "#2e2412" })}${øye(23.4, 19.4, 1.5, { iris: "#c9a94f", kant: "#2e2412" })}`,
+	// Steinbit: stort, butt hode med tenner, jevnhøy ryggfinne helt til halen, stor rund brystfinne,
+	// ingen bukfinner og mørke tverrbånd på blågrå kropp
+	steinbit: (id) => `${overgang(id, FARGER.steinbit, [0, 0.55, 1])}
+		${rygg(finne("M24 13.4 C26 8.6 30 7 36 6.8 C54 6.4 78 10.4 98 16.8 Q101.4 18.4 101 22 Z", "#626a72", [[30, 11.6, 31, 7.6], [37, 11.4, 38, 7.2], [44, 11.6, 45, 7.2], [51, 12.2, 52, 7.6], [58, 13, 59, 8.2], [65, 14, 66, 9.2], [72, 15.4, 73, 10.6], [79, 17, 80, 12], [86, 18.6, 87, 13.8], [93, 20.2, 94, 15.8]]))}
+		${finne("M48 36.4 Q51 39.4 56 39.4 C72 38.4 88 35 98 31.4 Q100.6 29.8 100.6 27 Z", "#626a72", [[56, 36, 57, 38.8], [64, 35, 65, 38], [72, 33.8, 73, 36.8], [80, 32.2, 81, 35.4], [88, 30.4, 89, 33.6]])}
+		${hale(finne("M101 22 C104.6 20 108.6 18.6 111.6 18.6 Q114 20.6 114 24.6 Q114 28.6 111.6 30.8 C108.6 30.6 104.6 29 101 27.4 Z", "#565e66", [[103, 23, 111.6, 20.4], [103, 24.6, 113, 24.6], [103, 26.2, 111.6, 29]], 0.95))}
+		${kropp(id, "M5.4 25.6 C5 20.4 8.4 15.8 14 13.6 C21 11.2 32 11 44 11.2 C62 12 82 17.4 101.6 21.8 L101.6 27.6 C84 31 66 35 48 36.4 C36 37.2 23 37 15 34.8 C8.6 32.8 5.6 29.6 5.4 25.6 Z", FARGER.steinbit.rygg)}
+		${[[32, 11.6, 21], [40, 11.6, 21], [48, 12, 20], [56, 13, 18.6], [64, 14.2, 16.6], [72, 15.8, 14], [80, 17.6, 11.4], [88, 19.4, 9], [95.4, 21, 6.4]]
+			.map(([x, y, h]) => `<path d="M${x - 1.7} ${y} L${x + 1.7} ${y + 0.2} Q${x + 2.4} ${y + h * 0.5} ${x} ${y + h} Q${x - 1.6} ${y + h * 0.5} ${x - 1.7} ${y} Z" fill="#1d2329" fill-opacity=".55"/>`)
 			.join("")}
-		${bryst(finne("M20 28 Q27 30.6 31 35.6 Q32 37.2 29.6 36.6 Q24 35 19.4 31 Z", "#6c727a", [[22, 29.6, 28, 34.6]]))}
-		<path d="M3.4 25.6 l1.2 1.8 l1 -1.8 l1 1.8 l1 -1.8 l1 1.8" fill="none" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/>
-		${hode("M16.6 13.6 Q22.6 24 17.6 34.4", "M3.2 25.4 L10.6 25.6")}
-		${øye(11, 19.6, 2.1)}`,
-	// Horngjel: svært slank, lange nebbformede kjever, ryggfinne og gattfinne langt bak, kløftet hale,
-	// grønnblå rygg og sølvblank buk
-	horngjel: (id) => `${overgang(id, FARGER.horngjel)}
-		${rygg(finne("M78 20.6 C82 17.6 88 17.6 92 21.8 Z", "#2c6a62"))}
-		${finne("M76 29 C80 32 86 32 90 28 Z", "#2c6a62")}
-		${hale(finne("M101 23 C104 20 107 16.6 110 14.6 Q112 13.6 111.6 16 L107.6 24.8 L111.6 33.6 Q112 36 110 35 C107 33 104 29.6 101 26.6 Z", "#2c6a62", [[102.6, 23.6, 110.6, 16.4], [102.6, 26, 110.6, 33.4]], 0.9))}
-		${kropp(id, "M1 24.6 L14 23.6 C22 21.6 34 20.2 50 20 C68 19.8 84 20.8 96 22.4 L102 23.2 L102 26.4 L96 27.2 C84 28.8 68 29.6 50 29.6 C34 29.4 22 28.2 14 26 L1 25.4 Z", FARGER.horngjel.rygg)}
-		${sidelinje("M18 25.6 C40 26 70 26 100 25")}
-		${bryst(finne("M24 26.6 Q28 28 30 30.6 Q30.4 31.6 29 31.2 Q26 30.2 23.6 28 Z", "#5c968a"))}
-		${hode("M19.4 21.8 Q21.4 24.8 19.6 27.6", "M2 25 L14 24.8")}
-		${øye(16, 23.6, 1.8)}`,
-	// ---------- Ferskvann igjen ----------
-	// Trepigget stingsild: liten, spiss snute, tre frie pigger foran ryggfinnen, bukpigg,
-	// beinplater langs sida og en svært tynn halerot.
-	stingsild: (id) => `${overgang(id, FARGER.stingsild)}
-		${rygg(finne("M32.5 14.4 Q35 7 37.2 2.8 Q38 2.2 37.9 3.4 L37.4 14 Z", "#6b6740"))}
-		${rygg(finne("M45 14 Q47.5 7.5 49.6 3.8 Q50.4 3.2 50.3 4.4 L49.8 14.4 Z", "#6b6740"))}
-		${rygg(finne("M58 15.6 Q59.6 12.5 61 10.8 Q61.7 10.4 61.6 11.4 L61.6 16.4 Z", "#6b6740"))}
-		${rygg(finne("M64 17 C68 12.8 75 12.6 80.5 17 Q82.6 18.8 83.8 21 Z", "#6b6740", [[68, 16.5, 69.5, 14], [73, 17.5, 74.5, 14], [78, 19, 79.5, 16.5]]))}
-		${finne("M64 33 C68 37.4 75 37.6 80.5 33 Q82.6 31.2 83.8 29.5 Z", "#6b6740", [[68, 33.5, 69.5, 36], [73, 33, 74.5, 36.3]])}
-		${hale(finne("M99.5 24.3 C103.5 21 107.5 18.6 111.6 17.6 Q114.6 17 114.3 20 L113.2 26 L114.3 32 Q114.6 35 111.6 34.4 C107.5 33.4 103.5 31 99.5 27.7 Z", "#7a7550", [[101.5, 25, 112, 19.5], [101.5, 26, 112.5, 26], [101.5, 27, 112, 32.5]], 0.85))}
-		${kropp(id, "M4 26 C8 19 18 15 32 14 C48 13 62 16 74 20 C82 22.5 90 24 100 24.3 L100 27.7 C90 28 82 29.5 74 31 C62 34 48 37 32 37 C18 36.5 8 32 4 26 Z", FARGER.stingsild.rygg)}
-		${[30, 35, 40, 45, 50, 55, 60]
-			.map((x, i) => `<path d="M${x} ${18 + i * 0.3} q1.4 ${7 - i * 0.5} 0 ${14 - i * 1.2}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".7"/>`)
-			.join("")}
-		${[[29, 17.2, 3, 1.6], [40, 16.4, 2.2, 1.3], [51, 16.8, 3.4, 1.8], [63, 18.6, 2.6, 1.4], [73, 21, 2.2, 1.1], [45, 20.2, 1.8, 1.2], [58, 21.4, 2, 1.1]]
-			.map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#2b2913" fill-opacity=".32"/>`)
-			.join("")}
-		${sidelinje("M20 24.5 C44 23.6 70 24.4 98 26")}
-		${finne("M37.5 35.6 Q42 38.6 46 42.2 Q47 43.2 45.6 43 Q41.6 40.6 36.6 37.2 Z", "#6b6740")}
-		${bryst(finne("M24 30 Q29.5 31.6 33.4 35 Q34.2 36.4 32.4 36 Q27.6 34.6 23.4 32.2 Z", "#b3ae86", [[26, 31.4, 31.5, 34.6]]))}
-		${hode("M19 17.5 Q24 25.5 19.5 34", "M4.4 26.3 L10 27.3")}
-		${øye(12.5, 23, 2.6)}`,
-	fisk: (id) => `${overgang(id, FARGER.fisk)}
-		${rygg(finne("M46 12.5 C48 7.5 53 4.3 57.5 4.4 Q61 4.6 62 7.8 L65 13 Z", "#4a6880", [[51, 12, 53, 6], [56, 12, 58, 5.5]]))}
-		${hale(finne("M99 23 C103 19 107 14.5 110 12.8 Q112.6 11.6 112 14.4 L108.5 25 L112 35.6 Q112.6 38.4 110 37.2 C107 35.5 103 31 99 28 Z", "#4a6880", [[101, 24, 110.5, 15], [101, 25.5, 108, 25.5], [101, 27, 110.5, 35]], 0.6))}
-		${finne("M62.2 35.8 Q60 36 61.3 37.8 L63.7 41.2 Q65 43 66.3 41.2 L69.7 36.8 Q71 35 68.8 35.2 Z", "#4a6880")}
-		${kropp(id, "M6 26 C12 15.5 28 11.5 48 11.5 C64 11.5 78 15 90 21 L100 23 L100 28 L90 30 C78 36 62 39 46 38 C28 37 12 34 6 26 Z", FARGER.fisk.rygg)}
-		${sidelinje("M22 24 C44 22.5 70 23 98 25")}
-		${bryst(finne("M26 30 Q32 32 35.6 35.9 Q36.6 37.6 34.2 37.1 Q29.4 35.8 25.5 32.5 Z", "#4a6880", [[28, 31.5, 34, 36]]))}
-		${hode("M21 16 Q26 25 21.5 33.5", "M6.2 26.3 L13 27.3")}
-		${øye(15.5, 22.5)}`,
+		${prikkestrøk([[12, 18], [16, 16], [18, 21], [22, 15.4], [23, 24], [14, 30.4], [20, 31]], "#1d2329", 1.3, 0.45)}
+		${bryst(finne("M25 26 Q31 23.6 36.4 27 Q39 31.4 36 35 Q30.4 36.8 25.6 32.6 Z", "#59616a", [[27.4, 28, 36, 28.4], [27.4, 29.4, 37, 31.4], [27.4, 31, 34.6, 34.6]], 0.95))}
+		<path d="M6.4 27.4 l1 2.2 l.9 -2 l.9 2.2 l.9 -1.9 l.9 2 l.8 -1.8" fill="#fffdf2" stroke="#8b8f8a" stroke-width=".3" stroke-linejoin="round"/>
+		${hode("M23 13.4 Q29 24 23.6 35.4", "M5.8 27.4 Q11 26.8 15.4 28.6")}
+		${øye(13, 19.4, 1.6, { iris: "#b9ab72", kant: "#1d2329" })}`,
+	// Horngjel: pilsmal og lang, tynt nebb, finnene langt bak, blågrønn rygg og sølvblank side
+	horngjel: (id) => `${overgang(id, FARGER.horngjel, [0, 0.42, 0.6])}
+		${rygg(finne("M79 21.4 Q80.6 16.6 83 15.8 Q87 19.4 97 22.4 Z", "#3a6a68", [[81.6, 20.8, 83.2, 17.4], [85.4, 21, 86, 19.4]]))}
+		${finne("M77 28.6 Q79 33.4 81.6 34 Q85 30.8 96.4 27 Z", "#8fa9a4", [[80, 29, 81.6, 32.6], [84, 28.8, 84.6, 30.6]])}
+		${finne("M62 29.4 L66 32.4 L66 29.2 Z", "#8fa9a4")}
+		${hale(finne("M101 23.2 C105 20.4 109 16.8 112.4 14 Q115 13 114 15.8 Q109.4 20.6 108 24.8 Q109.8 30.4 114.4 35.8 Q115.4 38.6 112.8 37.4 C109 33.8 105 29.8 101 26.8 Z", "#3a6a68", [[103.6, 23.8, 112.2, 16], [103.6, 26.2, 112.6, 35]], 0.95))}
+		${kropp(id, "M1 25.6 L16 23.8 C22 22 28 20.8 36 20.4 C54 20.2 74 20.6 88 21.8 L101.6 23.2 L101.6 26.8 L88 28.2 C74 29.4 54 29.8 36 29.6 C28 29.4 22 28.4 16 26.8 L1 26.2 Z", FARGER.horngjel.rygg)}
+		${sidelinje("M30 27.4 C50 28 74 27.4 100 25.6")}
+		${bryst(finne("M30.6 24.6 Q34.6 23.8 37.6 25.6 Q38.4 27 36.6 27.4 Q33 27.4 30.6 26.4 Z", "#5c8a86", [[32, 25.4, 37, 26.2]]))}
+		${hode("M27.4 21.2 Q30.2 25 27.6 29", "M2 25.9 L19 25.6")}
+		${øye(22.4, 23.8, 1.5, { iris: "#d6d8c0", kant: "#14302c" })}`,
+	// En nøytral fisk for artene uten egen tegning
+	fisk: (id) => `${overgang(id, FARGER.fisk, [0, 0.45, 0.85])}
+		${rygg(finne("M46 12 C48 6.6 51.4 3.4 54.6 3 Q59 6 62.6 13 Z", "#5a6a74", [[50, 11, 52.6, 5.2], [54, 11, 56, 4.8], [58, 11.6, 59, 8]]))}
+		${hale(finne("M96 21.4 C101 19.4 107 15 111 11.8 Q113.6 10.8 113 13.6 Q109 19.6 108 25.2 Q109 31.4 113 37.2 Q113.6 40 111 39 C107 35.6 101 31.2 96 29.4 Z", "#5a6a74", [[99.4, 23, 111, 14.2], [99.4, 24.6, 108.6, 21.6], [99.4, 26.2, 108.6, 29.4], [99.4, 27.8, 111, 36.6]], 0.95))}
+		${finne("M50 37 Q51.8 41.6 55.6 44.2 Q58.6 44.4 58.8 41 Q58.8 38.8 57.6 36.6 Z", "#8b98a0", [[53, 38, 55.8, 43.2]])}
+		${finne("M72 33.8 Q74.6 38.4 79 40.4 Q82 40.4 82.8 36.6 Q83.2 33.4 83 30.8 Z", "#8b98a0", [[75.6, 34.4, 79, 39.4], [79.4, 33.2, 81.6, 38.4]])}
+		${kropp(id, "M5 26.4 C9 21.8 15 17.6 23 14.6 C32 11.8 43 10.8 54 11.8 C68 13.2 82 19 96.6 21.2 L96.6 29.6 C84 30.4 72 34.6 60 36.8 C46 38.6 32 38 21 35 C13 32.8 7.4 30.4 5.4 28.6 Q4.2 27.4 5 26.4 Z", FARGER.fisk.rygg)}
+		${sidelinje("M26 25.6 C46 27 72 26 96 25.4")}
+		${bryst(finne("M27 31 Q33 30.2 37.6 32.8 Q39.2 34.8 36.8 35.8 Q31 36 27.2 33.6 Z", "#7d8b95", [[29.4, 32.4, 36.8, 34]]))}
+		${hode("M23.6 16.6 Q29 25.4 23.8 34.6", "M5.2 27.4 L11.6 28.8")}
+		${øye(14, 23, 1.9, { iris: "#c4c0a0", kant: "#1c262e" })}`,
 };
 
 /** Hovedfarge per art (brukes som currentColor og i fallback) – mellomtoner som synes i lyst og mørkt tema. */
-const FARGE = { ørret: "#8a7340", røye: "#b0563a", laks: "#6d7f8f", gjedde: "#5f7d3a", abbor: "#6f7f2a", ål: "#8a7a5c", karpe: "#a07d2c", stingsild: "#7d7a52", torsk: "#8a7b48", lyr: "#8c7640", sei: "#56655e", makrell: "#3f7f93", leppefisk: "#6a7a44", flyndre: "#7c6a44", steinbit: "#5a6068", horngjel: "#3f8478", fisk: "#4f6f86" };
+const FARGE = { ørret: "#8a7340", røye: "#b0563a", laks: "#6d7f8f", gjedde: "#5f7d3a", abbor: "#6f7f2a", ål: "#8a7a5c", karpe: "#a07d2c", stingsild: "#7d7a52", sjøørret: "#6d7f8f", regnbueørret: "#9a6f78", karuss: "#a07d2c", suter: "#6c6d30", "nipigget stingsild": "#5f7d70", torsk: "#8a7b48", lyr: "#8c7640", sei: "#56655e", makrell: "#3f7f93", leppefisk: "#6a7a44", flyndre: "#7c6a44", steinbit: "#5a6068", horngjel: "#3f8478", fisk: "#4f6f86" };
 
-/** Relativ størrelse: gjedde og laks størst, karpe og stingsild minst, de andre i midten. */
-const STØRRELSE = { gjedde: 1, laks: 1, ørret: 0.6, røye: 0.6, abbor: 0.6, ål: 0.6, fisk: 0.6, karpe: 0.4, stingsild: 0.4, torsk: 0.8, lyr: 0.75, sei: 0.75, makrell: 0.6, leppefisk: 0.5, flyndre: 0.6, steinbit: 0.8, horngjel: 0.8 };
+/** Relativ størrelse: gjedde og laks størst, stingsild minst, de andre i midten. Karussen er kort og fyller bare midten av tegneflaten. */
+const STØRRELSE = { gjedde: 1, laks: 1, ørret: 0.6, røye: 0.6, abbor: 0.6, ål: 0.6, fisk: 0.6, karpe: 0.6, stingsild: 0.4, sjøørret: 0.8, regnbueørret: 0.6, karuss: 0.6, suter: 0.5, "nipigget stingsild": 0.4, torsk: 0.8, lyr: 0.75, sei: 0.75, makrell: 0.6, leppefisk: 0.5, flyndre: 0.6, steinbit: 0.8, horngjel: 0.8 };
 
-const ALIAS = { "trepigget stingsild": "stingsild", "nipigget stingsild": "stingsild", aure: "ørret", "sjøørret": "laks", "sjøaure": "laks", "regnbueørret": "ørret", "røyr": "røye", "ål": "ål", "al": "ål", berggylt: "leppefisk", grønngylt: "leppefisk", rødspette: "flyndre", skrubbe: "flyndre", sandflyndre: "flyndre", "sjølaks": "laks" };
+const ALIAS = { "trepigget stingsild": "stingsild", aure: "ørret", "sjøaure": "sjøørret", "røyr": "røye", "ål": "ål", "al": "ål", berggylt: "leppefisk", grønngylt: "leppefisk", rødspette: "flyndre", skrubbe: "flyndre", sandflyndre: "flyndre", "sjølaks": "laks" };
 
 /** Hvilken silhuett passer arten? Ukjente arter får en generell fisk. */
 export function silhuettNøkkel(art) {
 	const n = String(art ?? "").trim().toLowerCase();
 	if (SILHUETT[n]) return n;
 	if (ALIAS[n]) return ALIAS[n];
-	for (const k of Object.keys(SILHUETT)) if (n.includes(k)) return k;
+	// Lengste navn først, så «liten regnbueørret» ikke blir en vanlig ørret
+	for (const k of Object.keys(SILHUETT).sort((a, b) => b.length - a.length)) if (n.includes(k)) return k;
 	return "fisk";
 }
 
@@ -345,13 +404,13 @@ export function silhuettNøkkel(art) {
 // ledd som kan bølge fra hode til hale, med brystfinne, øyne og munn som egne deler.
 
 /** Film per silhuett: hopp, flue (snapper en flue), lur (gjedde), bobler, grav (flyndre) eller svøm (stim). */
-const ANIMASJON = { laks: "hopp", ørret: "flue", abbor: "flue", gjedde: "lur", røye: "bobler", karpe: "bobler", ål: "bobler", stingsild: "svøm", torsk: "bobler", lyr: "flue", sei: "svøm", makrell: "svøm", leppefisk: "bobler", flyndre: "grav", steinbit: "lur", horngjel: "hopp", fisk: "svøm" };
+const ANIMASJON = { laks: "hopp", ørret: "flue", abbor: "flue", gjedde: "lur", røye: "bobler", karpe: "bobler", ål: "bobler", stingsild: "svøm", sjøørret: "hopp", regnbueørret: "flue", karuss: "bobler", suter: "bobler", "nipigget stingsild": "svøm", torsk: "bobler", lyr: "flue", sei: "svøm", makrell: "svøm", leppefisk: "bobler", flyndre: "grav", steinbit: "lur", horngjel: "hopp", fisk: "svøm" };
 
 /** Munnen (x, y i viewBox) per silhuett: der fluen forsvinner og boblene starter. */
-const MUNN = { ørret: [4, 27.4], røye: [4, 26], laks: [4, 26], gjedde: [2, 25], abbor: [5.4, 30], ål: [2, 25], karpe: [8, 28], stingsild: [4, 26], torsk: [4, 26], lyr: [2, 27.4], sei: [2.6, 26], makrell: [3, 25.4], leppefisk: [6, 27], flyndre: [11, 24.4], steinbit: [3, 25], horngjel: [1, 25], fisk: [6, 26] };
+const MUNN = { ørret: [4, 27.4], sjøørret: [4, 27.4], regnbueørret: [4, 27.4], røye: [4, 27], laks: [4, 26.6], gjedde: [2.6, 25.2], abbor: [5.4, 30], ål: [2, 26], karpe: [5, 30], karuss: [26.4, 27.6], suter: [5, 28.8], stingsild: [4, 26.4], "nipigget stingsild": [4, 26.4], torsk: [6.4, 29.2], lyr: [2.6, 26.2], sei: [3.6, 26.8], makrell: [3.4, 26], leppefisk: [5, 28.2], flyndre: [12, 27], steinbit: [5.6, 27.4], horngjel: [1.6, 25.8], fisk: [5, 27.4] };
 
 /** Hvor på kroppen (x i viewBox) svømmebølgen begynner: hodet foran dette står stille. */
-const BØLGE_FRA = { ål: 10, flyndre: 16, gjedde: 36, horngjel: 26, steinbit: 24 };
+const BØLGE_FRA = { ål: 10, flyndre: 26, gjedde: 36, horngjel: 30, steinbit: 26, karuss: 46 };
 const BØLGE_FRA_VANLIG = 30;
 /** Bredden på hvert ledd bak hodet. Smale ledd gir en jevn bølge; flere ledd koster mer å tegne. */
 const LEDD_BREDDE = 13;
