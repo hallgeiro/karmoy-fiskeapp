@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.28** (v1.0.600):
+  **Abbor og ørret ligner mer på de ekte fiskene.** De er tegnet på nytt etter plansjen over norsk ferskvannsfisk.
+  Abboren har fått spiss snute, pukkel i nakken, stor ryggfinne med svart flekk, rød hale og røde bukfinner. Ørreten
+  er gyllen med oransje buk og finner, har flere mørke og røde prikker og en hale som er nesten rett bak. Øynene er
+  mindre og har artens egen farge i stedet for hvitt. Regnbueørret bruker fortsatt ørretens tegning. Ikke prøvd på telefon.
+
 - **2026.12.26** (v1.0.757):
   **Hele turen fyller skjermen bedre.** Når en tur åpnes, zoomer kartet så nært det går mens hele turen synes. Før
   hoppet kartet mellom hele zoomtrinn, og lange turer som Karmøymarsjen ble vist langt unna. Det gjelder alle
