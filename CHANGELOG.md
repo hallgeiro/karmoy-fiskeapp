@@ -4,6 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.28** (v1.0.787):
+  **Måkene ved sjøfiskeplassene ser mer ut som ekte måker.** De har fått hode med nebb, hale, grå rygg, hvit bakkant på vingene og
+  svarte vingespisser med hvite flekker. Det kommer fire slag: gråmåke, fiskemåke (minst), svartbak (størst, mørk rygg) og
+  brun ung gråmåke. Måkene blir litt større når du zoomer inn og litt mindre når du zoomer ut, også i 3D og mens de flyr.
+
+  **De flyr også mer som måker.** Vingen bøyes i håndleddet på vei opp og strekkes på vei ned, noen slag om gangen, og så
+  glir måken videre. Den flyr i en rolig bue i stedet for en rett strek, og kaster en svak skygge under seg. Gjelder kartet og
+  3D. Ikke prøvd på telefon.
+
 - **2026.12.28** (v1.0.783):
   **Vakene holder seg i vannet, og ser mer ut som ekte vak.** Før hadde ringene samme størrelse på skjermen uansett vann, så i
   små og smale vann gikk de langt inn på land. Nå måler appen hvor langt det er til land i Kartverkets kart, og vaket blir aldri

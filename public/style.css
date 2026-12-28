@@ -279,32 +279,20 @@ button[aria-pressed="true"] .filter-tegn { background: var(--accent) url("data:i
 	40% { opacity: 0; transform: scale(0.3) rotate(40deg); }
 }
 .maake {
-	/* --maake-skala (sjopynt.js): hver måke er mellom halv og full størrelse */
-	--maake-b: calc(28px * var(--maake-skala, 1));
-	--maake-h: calc(10px * var(--maake-skala, 1));
+	/* --maake-skala (sjopynt.js): størrelsen på fuglen. --maake-zoom: hvor langt inne kartet er. Bane og vingeslag settes i sjopynt.js */
+	--maake-b: calc(29px * var(--maake-skala, 1) * var(--maake-zoom, 1));
+	--maake-h: calc(var(--maake-b) * 64 / 144);
 	position: absolute; left: 0; top: 0; width: var(--maake-b); height: var(--maake-h);
 	margin: calc(var(--maake-h) / -2) 0 0 calc(var(--maake-b) / -2); z-index: 650; pointer-events: none;
 	/* Eget lag på grafikkbrikken, så flyturen går jevnt (eieren: måken hakket) */
-	will-change: transform, opacity; backface-visibility: hidden;
-	animation: maake-fly var(--maake-tid, 15s) linear both;
+	will-change: transform; backface-visibility: hidden;
+	transition: width 0.25s, height 0.25s, margin 0.25s;
 }
-.maake svg {
-	display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(var(--maake-vinkel, 0deg));
-}
-.maake-vinge path, .maake-kropp { fill: #eef0f1; stroke: #6f767c; stroke-width: 0.8; stroke-linejoin: round; }
-.maake-vinge .maake-spiss { fill: #25282b; stroke: none; }
-.maake-vinge { transform-box: view-box; transform-origin: 28px 9px; animation: maake-slag 2.6s ease-in-out var(--slag-vent, 0s) infinite; }
-@keyframes maake-fly {
-	0% { transform: translate3d(var(--fra-x), var(--fra-y), 0); opacity: 0; }
-	4%, 96% { opacity: 1; }
-	100% { transform: translate3d(var(--til-x), var(--til-y), 0); opacity: 0; }
-}
-/* Tre rolige vingeslag, så glideflukt */
-@keyframes maake-slag {
-	0%, 45%, 100% { transform: none; }
-	8%, 23%, 38% { transform: scaleX(0.8) translateY(0.8px); }
-	15%, 30% { transform: none; }
-}
+.maake svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+/* Skyggen på sjøen ligger et stykke unna, så måken ser ut til å fly høyt over. Ikke filter: det hakker */
+.maake .maake-skygge { left: calc(var(--maake-b) * 0.4); top: calc(var(--maake-b) * 0.62); opacity: 0.16; fill: #0b1c2b; transition: left 0.25s, top 0.25s; }
+.maake-kant { fill: none; stroke: #59636c; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.maake-lys { fill: #16202a; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .vak, .sjo-glitter, .maake { display: none; } }
 /* Vann brukeren har fisket i: lilla ring rundt markøren */
 .vann-marker.fisket::after { content: ""; position: absolute; inset: -5px; border: 3px solid var(--fisket); border-radius: 50%; pointer-events: none; }
