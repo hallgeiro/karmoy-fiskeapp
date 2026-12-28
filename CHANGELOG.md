@@ -4,6 +4,17 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.28** (v1.0.778):
+  **Turlista viser turene som starter nærmest deg først.** Appen spør om posisjonen når du åpner «Turer», og sorterer etter
+  avstanden til starten, ikke til nærmeste punkt på turen som før. Kartverket oppgir ikke hvor de merkede rutene starter,
+  så for dem gjelder den enden som er nærmest deg. Avstanden står til høyre på hver rad.
+
+  **Lista er kortere og enklere å lete i.** Du ser de 10 nærmeste turene, og resten med «Vis alle». Søk på navn, eller vis bare
+  turer under 3 km, 3–6 km, over 6 km eller dine egne. Trykk «Nærmest meg» for å slå av sorteringen; da står turene i
+  nedtrekk etter hvor de kommer fra, som også er slik lista ser ut når appen ikke får posisjonen. «Lag egen tur» og «Topper» er
+  knapper øverst, og valgene for topper og stier i kartet står under lista. Lukker du en tur, kommer du tilbake til
+  samme sted i lista. Ikke prøvd på telefon.
+
 - **2026.12.28** (v1.0.776):
   **Fiskene på sjøfiskeplassene står like høyt oppe som ved vannene.** Merket (for eksempel «Sjøfiskeplass nr. 48») står
   nå rett under navnet, og fiskene kommer først under «Info & regler». Været og flo og fjære står under «Gode tider i dag».

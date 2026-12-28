@@ -1,6 +1,6 @@
 // Kartet, infoboksen, Fisketider, Min logg og oppstart uten nett.
 import { expect, test } from "@playwright/test";
-import { falskeTjenester, lagPng, lagStiKart, samleFeil, STI_AVSTAND, ventPåVann } from "./hjelp.mjs";
+import { falskeTjenester, lagPng, lagStiKart, samleFeil, STI_AVSTAND, ventPåVann, åpneTurgruppe } from "./hjelp.mjs";
 
 /** Aksnesvatnet: godkjent fiskevann med ørret og gjedde. Grodvatnet har ål (fredet). */
 const AKSNES = "s123643";
@@ -98,8 +98,11 @@ test("turer: ingen i kartet før du velger en i turlista, så bare den", async (
 	await expect(turstreker).toHaveCount(0);
 	await page.click("#turer-knapp");
 	await expect(page.locator("#turliste")).toBeVisible();
-	await expect(page.locator("#turliste-content")).toContainText("Ingen ennå");
+	// Uten posisjon står turene etter slag, i lukkede nedtrekk
+	await expect(page.locator("#turliste-status")).toContainText("Fant ikke posisjonen din");
 	await expect(page.locator("#turliste-content [data-tur-rute]")).toHaveCount(12);
+	await expect(page.locator("#turliste-content [data-tur-rute]").first()).toBeHidden();
+	await åpneTurgruppe(page, "Merkede turer");
 	// Per Evan stien deler stier med to andre ruter; lista åpner likevel akkurat den
 	await page.locator("#turliste-content [data-tur-rute]", { hasText: "Per Evan stien" }).click();
 	await expect(page.locator("#turliste")).toBeHidden();
@@ -119,6 +122,7 @@ test("turer: ingen i kartet før du velger en i turlista, så bare den", async (
 	await expect(page.locator("#turliste")).toBeVisible();
 	// Turforslag: regnet ut av appen, med kilden
 	await expect(page.locator("#turliste-content [data-forslag]")).toHaveCount(7);
+	await åpneTurgruppe(page, "Turforslag");
 	await page.click("#turliste-content [data-forslag='martasetra-fra-vea']");
 	await expect(page.locator("#sheet-content h2")).toHaveText("Martasetrå fra Vea");
 	await expect(page.locator("#sheet-content .tur-fakta")).toContainText("Ca. 3,2 km én vei");
@@ -199,12 +203,14 @@ test("lag egen tur: et vann og et trykk i kartet gir gangvei, lengde og «Fly tu
 	await expect(page.locator("#sheet-content .tur-fakta")).toContainText(/Ca\. [\d,]+ km/);
 	await page.click("#turer-knapp");
 	await expect(page.locator("#turliste-content [data-egen-tur]")).toHaveText(/Min testtur/);
+	await åpneTurgruppe(page, "Mine turer");
 	await page.click("#turliste-content [data-egen-tur]");
 	await page.click("[data-slett-egen-tur]");
 	await expect(page.locator("[data-slett-egen-tur]")).toHaveText("Trykk igjen for å slette");
 	await page.click("[data-slett-egen-tur]");
 	await page.click("#turer-knapp");
-	await expect(page.locator("#turliste-content")).toContainText("Ingen ennå");
+	await expect(page.locator("#turliste-content [data-tur-rute]")).toHaveCount(12);
+	await expect(page.locator("#turliste-content [data-egen-tur]")).toHaveCount(0);
 });
 
 test("lag egen tur: et trykk like ved en topp gir «Gå til toppen», og en lagret tur kan forlenges", async ({ page }) => {

@@ -97,9 +97,19 @@
 		<div class="sheet-handle" aria-hidden="true"></div>
 		<button class="sheet-close" data-lukk aria-label="Lukk">×</button>
 		<h2 id="turliste-title">Turer</h2>
-		<ul id="turliste-valg" class="valgliste"></ul>
-		<button type="button" class="naer-knapp" data-naer="#turliste" aria-pressed="false">Nærmest meg</button>
+		<div class="tur-verktøy">
+			<button type="button" class="naer-knapp" data-naer="#turliste" aria-pressed="false">Nærmest meg</button>
+			<button type="button" class="naer-knapp" data-ny-tur>Lag egen tur</button>
+			<button type="button" class="naer-knapp" data-toppliste aria-controls="toppliste">Topper</button>
+		</div>
+		<div id="turliste-filter" hidden>
+			<div class="vannliste-søk"><input type="search" id="turliste-søk" aria-label="Søk etter tur" autocomplete="off" enterkeyhint="search" placeholder="Søk etter tur"></div>
+			<div id="turliste-lengde" class="tur-lengde" role="group" aria-label="Vis bare"></div>
+		</div>
+		<p id="turliste-status" class="muted" role="status" hidden></p>
 		<div id="turliste-content"></div>
+		<h3>Vis i kartet</h3>
+		<ul id="turliste-valg" class="valgliste"></ul>
 	</section>
 
 	<!-- Vannlista: vannene i kommunen gruppert etter fiskerett (åpnes fra fiskepanelet) -->

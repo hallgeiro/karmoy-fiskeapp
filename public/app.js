@@ -15,7 +15,7 @@ import { finnRingSteder, RINGER_HTML, RINGER_TID, RINGER_VENT, ringerAv, VAK_VAL
 import { måkePause, slippMåke } from "/sjopynt.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
 import { filtrerVannliste, vannlisteHtml, åpneGrupper } from "/vannliste.js";
-import { RUTE_FARGE, RUTE_KANT, heleLinja, hentPosisjon, lesStartsted, områdeMedRute, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
+import { RUTE_FARGE, RUTE_KANT, avstandM, heleLinja, hentPosisjon, lesStartsted, områdeMedRute, ruteOverskrift, ruteTekst, stykkeLinje } from "/rute.js";
 import { lagVeivalg } from "/veivalg.js";
 import { lagEgenTur } from "/egentur.js";
 import { visFisketider } from "/fisketider.js";
@@ -634,7 +634,10 @@ const turkart = lagTurkart({
 		klargjørInfoboks();
 	},
 	lukkAlt,
-	åpnePanel,
+	åpneTurliste: () => {
+		lukkAlt();
+		veksle("#turliste");
+	},
 	nyTur: () => egentur.startNy(),
 	endreTur: (id) => egentur.endre(id),
 	lastEgneSteder: () => egentur.lastSteder(),
@@ -1028,7 +1031,7 @@ function veksle(sel) {
 		åpnePanel(sel);
 		if (sel === "#logg") visMinLogg();
 		if (sel === "#fisketider") visFisketider();
-		if (sel === "#turliste") turkart.visListe(nærFra["#turliste"]);
+		if (sel === "#turliste") visTurlista();
 		if (sel === "#vannliste") visVannliste();
 		if (sel === "#toppliste") visToppliste();
 		if (sel === "#regler") history.replaceState(null, "", "#regler");
@@ -1082,6 +1085,10 @@ document.addEventListener("click", async (e) => {
 	const knapp = e.target.closest("[data-naer]");
 	if (!knapp) return;
 	const liste = knapp.dataset.naer;
+	if (liste === "#turliste") {
+		turerNærmestFørst = !nærFra[liste];
+		visTurstatus("");
+	}
 	if (nærFra[liste]) nærFra[liste] = null;
 	else {
 		knapp.disabled = true;
@@ -1093,6 +1100,49 @@ document.addEventListener("click", async (e) => {
 	knapp.setAttribute("aria-pressed", String(nærFra[liste] !== null));
 	await TEGN_LISTE[liste]();
 });
+
+// ---------- Turlista: turene som starter nærmest deg, øverst når lista åpnes (eieren 2026-12-28) ----------
+/** Usann når brukeren selv har slått av «Nærmest meg» i turlista; gjelder til appen lastes på nytt. */
+let turerNærmestFørst = true;
+/** Har du flyttet deg mindre enn dette, tegnes ikke lista på nytt. */
+const FLYTTET_M = 100;
+/** Hvor langt ned i turlista brukeren var da en tur ble åpnet, så «Lukk» kommer tilbake dit. */
+let turlisteRull = 0;
+
+function visTurstatus(tekst) {
+	$("#turliste-status").textContent = tekst;
+	$("#turliste-status").hidden = !tekst;
+}
+
+/**
+ * Tegner turlista med en gang, og sorterer den etter posisjonen når den er funnet. Får ikke appen
+ * posisjonen, blir turene stående etter slag. Åpner brukeren en gruppe imens, flyttes ikke lista.
+ */
+async function visTurlista() {
+	const før = nærFra["#turliste"];
+	const tegnet = turkart.visListe(før);
+	if (!turerNærmestFørst) return tegnet;
+	const knapp = $('[data-naer="#turliste"]');
+	const åpneFør = åpneGrupper($("#turliste-content")).size;
+	if (!før) {
+		knapp.disabled = true;
+		visTurstatus("Finner turene som starter nærmest deg …");
+	}
+	const her = await hentPosisjon().catch(() => null);
+	await tegnet;
+	knapp.disabled = false;
+	// Slått av «Nærmest meg» mens posisjonen ble hentet
+	if (!turerNærmestFørst) return;
+	if (!her) return visTurstatus(før ? "" : "Fant ikke posisjonen din, så turene er gruppert i stedet.");
+	visTurstatus("");
+	if (før ? avstandM(før, her) < FLYTTET_M : åpneGrupper($("#turliste-content")).size > åpneFør) return;
+	nærFra["#turliste"] = her;
+	knapp.setAttribute("aria-pressed", "true");
+	await turkart.visListe(her);
+}
+// I fangefasen: turen åpnes av en lytter på dokumentet, som lukker lista
+$("#turliste-content").addEventListener("click", () => (turlisteRull = $("#turliste").scrollTop), true);
+$("#turliste [data-toppliste]").addEventListener("click", () => veksle("#toppliste"));
 
 // ---------- Topplista (toppliste.js): toppene i kommunen, de med tur øverst ----------
 /** Turene appen har til toppene (turforslag og kommunens turer), regnet ut første gang de trengs. */
@@ -1118,7 +1168,6 @@ $("#toppliste-content").addEventListener("click", async (e) => {
 	åpnetFraListe = "#toppliste";
 });
 $("#turliste-valg").addEventListener("click", (e) => {
-	if (e.target.closest("[data-toppliste]")) return veksle("#toppliste");
 	if (e.target.closest("[data-topp]")) toppkart.veksle();
 	if (e.target.closest("[data-stilag]")) {
 		visStier = !visStier;
@@ -1302,7 +1351,11 @@ function lukkÅpent() {
 	const fraTur = !$("#sheet").hidden && $("#sheet").classList.contains(SHEET_TUR);
 	const fraListe = $("#sheet").hidden ? null : åpnetFraListe;
 	lukkAlt();
-	if (fraTur) veksle("#turliste");
+	if (fraTur) {
+		veksle("#turliste");
+		$("#turliste").scrollTop = turlisteRull;
+		turlisteRull = 0;
+	}
 	if (fraListe) {
 		veksle(fraListe);
 		$(fraListe).scrollTop = listeRull;

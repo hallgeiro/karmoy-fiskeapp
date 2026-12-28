@@ -102,3 +102,10 @@ export function samleFeil(side) {
 export async function ventPåVann(side) {
 	await side.waitForFunction(() => document.querySelectorAll(".leaflet-interactive").length > 50, null, { timeout: 30000 });
 }
+
+/** Åpner nedtrekket `navn` i turlista når det er lukket (uten posisjon står turene etter slag). */
+export async function åpneTurgruppe(side, navn) {
+	const gruppe = side.locator("#turliste-content details").filter({ has: side.locator("summary", { hasText: navn }) });
+	await gruppe.waitFor();
+	if ((await gruppe.getAttribute("open")) === null) await gruppe.locator("summary").click();
+}
