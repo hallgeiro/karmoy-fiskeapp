@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.28** (v1.0.778):
+- **2026.12.28** (v1.0.782):
   **Turlista viser turene som starter nærmest deg først.** Appen spør om posisjonen når du åpner «Turer», og sorterer etter
   avstanden til starten, ikke til nærmeste punkt på turen som før. Kartverket oppgir ikke hvor de merkede rutene starter,
   så for dem gjelder den enden som er nærmest deg. Avstanden står til høyre på hver rad.
@@ -14,6 +14,12 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   nedtrekk etter hvor de kommer fra, som også er slik lista ser ut når appen ikke får posisjonen. «Lag egen tur» og «Topper» er
   knapper øverst, og valgene for topper og stier i kartet står under lista. Lukker du en tur, kommer du tilbake til
   samme sted i lista. Ikke prøvd på telefon.
+- **2026.12.28** (v1.0.779):
+  **Fiskene spinner ikke lenger rundt i tegnefilmene.** Makrell, sei og stingsild slo en saltomortale. Nå svømmer de en
+  runde i stedet: de snur, svømmer tilbake litt lenger bak og kommer hjem igjen.
+
+  **Svømmeturen kan dukke opp hos alle artene.** Hvilken film du får se, er tilfeldig, men aldri den samme to ganger på
+  rad når du trykker på fisken. Ikke prøvd på telefon.
 
 - **2026.12.28** (v1.0.776):
   **Fiskene på sjøfiskeplassene står like høyt oppe som ved vannene.** Merket (for eksempel «Sjøfiskeplass nr. 48») står
