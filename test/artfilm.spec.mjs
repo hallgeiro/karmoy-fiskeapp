@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { artSvg, silhuettNøkkel } from "../public/arter.js";
-import { FILMER, bølgeI, hvile, roligStilling, spor } from "../public/artfilm.js";
+import { bølgeI, fjærSteg, tempoFor } from "../public/artfilm.js";
+import { FILMER, hvile, munnTil, roligStilling, spor } from "../public/artfilmer.js";
 
 const ARTER = ["ørret", "røye", "laks", "gjedde", "abbor", "ål", "karpe", "stingsild", "nipigget stingsild", "sjøørret", "regnbueørret", "karuss", "suter", "torsk", "lyr", "sei", "makrell", "leppefisk", "flyndre", "steinbit", "horngjel", "ukjent art"];
 
 /** En figur som tar imot alt filmen setter på den, uten nettleser. */
 const figur = () => ({ setAttribute() {}, getAttribute: () => "0", children: Array.from({ length: 7 }, () => ({ setAttribute() {} })) });
 /** Hvor mange figurer av hvert slag filmene lager (som i figurene deres). */
-const ANTALL = { ".art-følge": 2, ".blås": 3, ".puff": 3, ".art-plask": 2, ".spor": 4, ".art-sandsky": 4 };
+const ANTALL = { ".art-følge": 2, ".puff": 2, ".art-plask": 3, ".spor": 4, ".art-sandsky": 4, ".art-mudder": 8, ".art-skjell": 3, ".art-dyr": 3 };
 const finn = Object.assign(() => figur(), { alle: (velger) => Array.from({ length: ANTALL[velger] }, figur) });
 
 describe("tegnefilmene til artene", () => {
@@ -50,21 +51,21 @@ describe("tegnefilmene til artene", () => {
 	});
 
 	it("hver film slutter i ro på plassen sin, så overgangen til hvile ikke gjør et hopp", () => {
-		for (const [navn, lagFilm] of Object.entries(FILMER)) {
-			const film = lagFilm({ munn: [4, 26], fx: 1, mal: "mal" });
+		for (const [navn, lagFilm] of Object.entries(FILMER)) for (const slutt of [0, 1]) {
+			const film = lagFilm({ munn: [4, 26], fx: 1, mal: "mal", slutt });
 			for (let t = 0; t <= film.lengde; t += 0.05) {
 				const p = roligStilling();
 				film.tegn(t, p, finn);
 				for (const [felt, verdi] of Object.entries(p)) if (typeof verdi === "number") expect(Number.isFinite(verdi), `${navn} ${felt} ved ${t.toFixed(2)}`).toBe(true);
 			}
-			const slutt = roligStilling();
-			film.tegn(film.lengde - 0.001, slutt, finn);
-			expect(Math.abs(slutt.x), navn).toBeLessThan(0.2);
-			expect(Math.abs(slutt.y), navn).toBeLessThan(0.2);
-			expect(Math.abs(slutt.rot), navn).toBeLessThan(0.5);
-			expect(slutt.sx, navn).toBeCloseTo(1, 1);
-			expect(slutt.synlig, navn).toBe(1);
-			if (navn !== "håv") expect(slutt.gap, navn).toBeLessThan(0.05);
+			const stilling = roligStilling();
+			film.tegn(film.lengde - 0.001, stilling, finn);
+			expect(Math.abs(stilling.x), navn).toBeLessThan(0.2);
+			expect(Math.abs(stilling.y), navn).toBeLessThan(0.2);
+			expect(Math.abs(stilling.rot), navn).toBeLessThan(0.5);
+			expect(stilling.sx, navn).toBeCloseTo(1, 1);
+			expect(stilling.synlig, navn).toBe(1);
+			if (navn !== "håv") expect(stilling.gap, navn).toBeLessThan(0.05);
 		}
 	});
 
@@ -76,5 +77,30 @@ describe("tegnefilmene til artene", () => {
 		expect(Math.max(...blunk)).toBeGreaterThan(0.8);
 		expect(blunk.filter((b) => b === 0).length).toBeGreaterThan(350);
 		expect(hvile(3, 0.3, { påBunnen: true }).y).toBeCloseTo(0);
+	});
+
+	it("figurene rundt fisken ligger utenfor fisken, så de ikke flytter seg med den", () => {
+		for (const art of ARTER) {
+			// Alt som er åpnet når figurene foran begynner, skal være svg-en selv
+			const før = artSvg(art, 112, { film: true }).split('<g class="art-foran">')[0];
+			expect((før.match(/<g[ >]/g) ?? []).length, art).toBe((før.match(/<\/g>/g) ?? []).length);
+		}
+	});
+
+	it("munnTil flytter fisken slik at munnen treffer punktet, også når fisken er vridd", () => {
+		const { x, y } = munnTil([10, 40], [4, 26], 0);
+		expect([x, y]).toEqual([6, 14]);
+		const vridd = munnTil([60, 25], [60, 25], 30);
+		expect(vridd.x).toBeCloseTo(0);
+		expect(vridd.y).toBeCloseTo(0);
+	});
+
+	it("finnene faller til ro der filmen vil ha dem, og små fisker er raskere enn store", () => {
+		const fjær = { verdi: 0, fart: 0 };
+		fjærSteg(fjær, 10, 300, 0.15);
+		expect(fjær.verdi).toBeGreaterThan(5);
+		fjærSteg(fjær, 10, 300, 3);
+		expect(fjær.verdi).toBeCloseTo(10, 2);
+		expect(tempoFor(0.4)).toBeGreaterThan(tempoFor(1));
 	});
 });

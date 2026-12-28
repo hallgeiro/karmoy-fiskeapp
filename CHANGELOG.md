@@ -4,6 +4,19 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.28** (v1.0.769):
+  **Tegnefilmene av fiskene er bedre.** Trykk på fisken for å se filmen igjen. Hver art har nå to slutter, så flua
+  slipper noen ganger unna ørreten, og krabben klyper noen ganger torsken.
+
+  **Flere arter har fått sin egen film.** Ålen bukter seg ut fra en stein, karpe, karuss og suter roter i mudderet, torsken leter på
+  bunnen med skjeggtråden, leppefisken plukker skjell av en stein, og røya snapper små krepsdyr i dypet.
+
+  **Fisken har fått litt natur rundt seg** mens filmen går: lys ovenfra, siv, tang, sand eller mudder. Det toner bort etterpå.
+  Store fisker beveger seg tyngre, små er raskere, og finnene henger litt etter kroppen.
+
+  **To feil er rettet:** flua, byttet, boblene og plasket fulgte med når fisken flyttet seg, og ryggen fikk hakk når gjedda og
+  steinbiten svelget. Ikke prøvd på telefon.
+
 - **2026.12.28** (v1.0.761):
   **Resten av fiskene er tegnet på nytt og ligner mer på de ekte.** Laks, røye, gjedde, ål og trepigget stingsild følger
   plansjen over norsk ferskvannsfisk. Karpe, torsk, lyr, sei, makrell, leppefisk, flyndre, steinbit og

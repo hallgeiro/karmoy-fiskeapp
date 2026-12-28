@@ -650,12 +650,22 @@ test("artene i infoboksen spiller hver sin tegnefilm, og står stille med reduse
 	const hale = fisk.first().locator(".art-ledd").last();
 	const første = await hale.getAttribute("transform");
 	await expect.poll(() => hale.getAttribute("transform")).not.toBe(første);
+	// Et trykk (eller Enter) spiller filmen igjen: miljøet rundt fisken lages på nytt
+	const boks = page.getByRole("button", { name: /^Se filmen med .+ igjen$/ }).first();
+	const miljø = boks.locator(".art-miljø");
+	for (const spill of [() => boks.click(), () => boks.press("Enter")]) {
+		await miljø.evaluate((el) => el.classList.add("gammel"));
+		await spill();
+		await expect(boks.locator(".art-miljø.gammel")).toHaveCount(0);
+		await expect(miljø).toHaveCount(1);
+	}
 	// Med redusert bevegelse er fisken en vanlig, stillestående tegning
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto(`/#vann-${GROD}`);
 	await page.reload();
 	await expect(page.locator("#sheet-content .arter-blokk svg.art-svg[data-film]").first()).toBeVisible();
 	await expect(page.locator("#sheet-content svg.art-svg[data-spiller]")).toHaveCount(0);
+	await expect(page.locator("#sheet-content .art-boks[role=button]")).toHaveCount(0);
 });
 
 test("fiskepanelet er et ark med lukkekryss, tom logg ber om første fangst, og sonene i reglene åpnes én og én", async ({ page }) => {
