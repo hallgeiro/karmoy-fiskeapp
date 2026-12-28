@@ -76,7 +76,7 @@ const FARGER = {
 	makrell: { rygg: "#1c5a68", side: "#6fa8ae", buk: "#f3f6f6" },
 	leppefisk: { rygg: "#3c4026", side: "#87804c", buk: "#e6d3b2" },
 	flyndre: { rygg: "#6a5026", side: "#a07c42", buk: "#84652f" },
-	steinbit: { rygg: "#3a434c", side: "#76818a", buk: "#bcc3c6" },
+	steinbit: { rygg: "#3a3e44", side: "#7a8088", buk: "#c8ccd0" },
 	horngjel: { rygg: "#184f52", side: "#7fb0a8", buk: "#f3f7f5" },
 	fisk: { rygg: "#33444f", side: "#8c9ca6", buk: "#eef1f2" },
 };
@@ -341,21 +341,20 @@ const SILHUETT = {
 		${bryst(finne("M32.6 26 Q38 25.4 42 27.6 Q43 29.4 41 30 Q36 30 32.6 28.4 Z", "#a07a40", [[34.4, 27, 41, 28.4]]))}
 		${hode("M29 15.4 Q34.4 24 29 32.6", "M12.4 27 Q14.6 27.6 16.4 26")}
 		${øye(19.4, 23.8, 1.5, { iris: "#c9a94f", kant: "#2e2412" })}${øye(23.4, 19.4, 1.5, { iris: "#c9a94f", kant: "#2e2412" })}`,
-	// Steinbit: stort, butt hode med tenner, jevnhøy ryggfinne helt til halen, stor rund brystfinne,
-	// ingen bukfinner og mørke tverrbånd på blågrå kropp
-	steinbit: (id) => `${overgang(id, FARGER.steinbit, [0, 0.55, 1])}
-		${rygg(finne("M24 13.4 C26 8.6 30 7 36 6.8 C54 6.4 78 10.4 98 16.8 Q101.4 18.4 101 22 Z", "#626a72", [[30, 11.6, 31, 7.6], [37, 11.4, 38, 7.2], [44, 11.6, 45, 7.2], [51, 12.2, 52, 7.6], [58, 13, 59, 8.2], [65, 14, 66, 9.2], [72, 15.4, 73, 10.6], [79, 17, 80, 12], [86, 18.6, 87, 13.8], [93, 20.2, 94, 15.8]]))}
-		${finne("M48 36.4 Q51 39.4 56 39.4 C72 38.4 88 35 98 31.4 Q100.6 29.8 100.6 27 Z", "#626a72", [[56, 36, 57, 38.8], [64, 35, 65, 38], [72, 33.8, 73, 36.8], [80, 32.2, 81, 35.4], [88, 30.4, 89, 33.6]])}
-		${hale(finne("M101 22 C104.6 20 108.6 18.6 111.6 18.6 Q114 20.6 114 24.6 Q114 28.6 111.6 30.8 C108.6 30.6 104.6 29 101 27.4 Z", "#565e66", [[103, 23, 111.6, 20.4], [103, 24.6, 113, 24.6], [103, 26.2, 111.6, 29]], 0.95))}
-		${kropp(id, "M5.4 25.6 C5 20.4 8.4 15.8 14 13.6 C21 11.2 32 11 44 11.2 C62 12 82 17.4 101.6 21.8 L101.6 27.6 C84 31 66 35 48 36.4 C36 37.2 23 37 15 34.8 C8.6 32.8 5.6 29.6 5.4 25.6 Z", FARGER.steinbit.rygg)}
-		${[[32, 11.6, 21], [40, 11.6, 21], [48, 12, 20], [56, 13, 18.6], [64, 14.2, 16.6], [72, 15.8, 14], [80, 17.6, 11.4], [88, 19.4, 9], [95.4, 21, 6.4]]
-			.map(([x, y, h]) => `<path d="M${x - 1.7} ${y} L${x + 1.7} ${y + 0.2} Q${x + 2.4} ${y + h * 0.5} ${x} ${y + h} Q${x - 1.6} ${y + h * 0.5} ${x - 1.7} ${y} Z" fill="#1d2329" fill-opacity=".55"/>`)
+	// Steinbit: lang og kraftig, stort, butt hode med tenner, lange rygg- og gattfinner og mørke
+	// tverrbånd på grå kropp
+	steinbit: (id) => `${overgang(id, FARGER.steinbit)}
+		${rygg(finne("M26 12.2 C40 8.6 70 11 106 20.6 L106 22.6 C80 18.6 50 14.4 26 13.6 Z", "#5a6068"))}
+		${finne("M44 35.6 C70 33.6 92 30.4 106 28 L106 29.6 C90 32.6 66 36.6 44 37.6 Z", "#5a6068")}
+		${hale(finne("M107 22 Q114 20.6 115.4 24.8 Q114 29.4 107 28 Z", "#5a6068", [[108, 23, 114, 22.8], [108, 25, 115, 25], [108, 27, 114, 27.2]]))}
+		${kropp(id, "M3 24 C4 17 12 12.6 24 12 C40 11.6 60 14 80 17.6 C92 19.6 102 21 108 22.6 L108 27.4 C100 29.6 90 31 78 32.6 C58 35 40 36 24 35.6 C12 35 4 31 3 24 Z", FARGER.steinbit.rygg)}
+		${[30, 40, 50, 60, 70, 80, 90]
+			.map((x, i) => `<path d="M${x} ${13 + i * 0.9} q2 ${10 - i * 0.6} -0.6 ${20 - i * 2}" fill="none" stroke="#1d2024" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>`)
 			.join("")}
-		${prikkestrøk([[12, 18], [16, 16], [18, 21], [22, 15.4], [23, 24], [14, 30.4], [20, 31]], "#1d2329", 1.3, 0.45)}
-		${bryst(finne("M25 26 Q31 23.6 36.4 27 Q39 31.4 36 35 Q30.4 36.8 25.6 32.6 Z", "#59616a", [[27.4, 28, 36, 28.4], [27.4, 29.4, 37, 31.4], [27.4, 31, 34.6, 34.6]], 0.95))}
-		<path d="M6.4 27.4 l1 2.2 l.9 -2 l.9 2.2 l.9 -1.9 l.9 2 l.8 -1.8" fill="#fffdf2" stroke="#8b8f8a" stroke-width=".3" stroke-linejoin="round"/>
-		${hode("M23 13.4 Q29 24 23.6 35.4", "M5.8 27.4 Q11 26.8 15.4 28.6")}
-		${øye(13, 19.4, 1.6, { iris: "#b9ab72", kant: "#1d2329" })}`,
+		${bryst(finne("M20 28 Q27 30.6 31 35.6 Q32 37.2 29.6 36.6 Q24 35 19.4 31 Z", "#6c727a", [[22, 29.6, 28, 34.6]]))}
+		<path d="M3.4 25.6 l1.2 1.8 l1 -1.8 l1 1.8 l1 -1.8 l1 1.8" fill="none" stroke="#fff" stroke-width=".8" stroke-linejoin="round"/>
+		${hode("M16.6 13.6 Q22.6 24 17.6 34.4", "M3.2 25.4 L10.6 25.6")}
+		${øye(11, 19.6, 2.1, { iris: "#f4f1e6", kant: "none" })}`,
 	// Horngjel: pilsmal og lang, tynt nebb, finnene langt bak, blågrønn rygg og sølvblank side
 	horngjel: (id) => `${overgang(id, FARGER.horngjel, [0, 0.42, 0.6])}
 		${rygg(finne("M79 21.4 Q80.6 16.6 83 15.8 Q87 19.4 97 22.4 Z", "#3a6a68", [[81.6, 20.8, 83.2, 17.4], [85.4, 21, 86, 19.4]]))}
@@ -407,10 +406,10 @@ export function silhuettNøkkel(art) {
 const ANIMASJON = { laks: "hopp", ørret: "flue", abbor: "flue", gjedde: "lur", røye: "bobler", karpe: "bobler", ål: "bobler", stingsild: "svøm", sjøørret: "hopp", regnbueørret: "flue", karuss: "bobler", suter: "bobler", "nipigget stingsild": "svøm", torsk: "bobler", lyr: "flue", sei: "svøm", makrell: "svøm", leppefisk: "bobler", flyndre: "grav", steinbit: "lur", horngjel: "hopp", fisk: "svøm" };
 
 /** Munnen (x, y i viewBox) per silhuett: der fluen forsvinner og boblene starter. */
-const MUNN = { ørret: [4, 27.4], sjøørret: [4, 27.4], regnbueørret: [4, 27.4], røye: [4, 27], laks: [4, 26.6], gjedde: [2.6, 25.2], abbor: [5.4, 30], ål: [2, 26], karpe: [5, 30], karuss: [26.4, 27.6], suter: [5, 28.8], stingsild: [4, 26.4], "nipigget stingsild": [4, 26.4], torsk: [6.4, 29.2], lyr: [2.6, 26.2], sei: [3.6, 26.8], makrell: [3.4, 26], leppefisk: [5, 28.2], flyndre: [12, 27], steinbit: [5.6, 27.4], horngjel: [1.6, 25.8], fisk: [5, 27.4] };
+const MUNN = { ørret: [4, 27.4], sjøørret: [4, 27.4], regnbueørret: [4, 27.4], røye: [4, 27], laks: [4, 26.6], gjedde: [2.6, 25.2], abbor: [5.4, 30], ål: [2, 26], karpe: [5, 30], karuss: [26.4, 27.6], suter: [5, 28.8], stingsild: [4, 26.4], "nipigget stingsild": [4, 26.4], torsk: [6.4, 29.2], lyr: [2.6, 26.2], sei: [3.6, 26.8], makrell: [3.4, 26], leppefisk: [5, 28.2], flyndre: [12, 27], steinbit: [3, 25], horngjel: [1.6, 25.8], fisk: [5, 27.4] };
 
 /** Hvor på kroppen (x i viewBox) svømmebølgen begynner: hodet foran dette står stille. */
-const BØLGE_FRA = { ål: 10, flyndre: 26, gjedde: 36, horngjel: 30, steinbit: 26, karuss: 46 };
+const BØLGE_FRA = { ål: 10, flyndre: 26, gjedde: 36, horngjel: 30, steinbit: 24, karuss: 46 };
 const BØLGE_FRA_VANLIG = 30;
 /** Bredden på hvert ledd bak hodet. Smale ledd gir en jevn bølge; flere ledd koster mer å tegne. */
 const LEDD_BREDDE = 13;
