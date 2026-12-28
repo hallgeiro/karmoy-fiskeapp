@@ -4,6 +4,17 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.28** (v1.0.763):
+  **Beskrivelsen av en tur viser ikke lenger «Punkt → Punkt → Punkt».** Navnene på punktene i egne turer kommer fra
+  Kartverkets stedsnavn, og den tjenesten er nede i dag. Når den ikke svarer, bruker appen nå vannene og toppene den
+  har selv, og teksten viser bare stedene: «Steinsfjell → Strigvatnet → Søre Sålefjell». Punkter uten noe navn i nærheten
+  hoppes over, og finnes det ikke minst to steder, viser 3D lengden og gangtiden i stedet. Det gjelder også infoboksen for egne turer og turer meldt av
+  brukere i kartet, og nye punkter i «Lag egen tur».
+
+  **Tilbake fra en tur i 3D går til alle turene.** Pila øverst til venstre åpner turlista for alle slags turer. Før
+  gikk den helt ut til kartet for egne turer og turer meldt av brukere, og til den ene turen for resten. Nettleserens
+  egen tilbakeknapp åpner turen du kom fra, også for egne turer. Ikke prøvd på telefon.
+
 - **2026.12.28** (v1.0.600):
   **Abbor og ørret ligner mer på de ekte fiskene.** De er tegnet på nytt etter plansjen over norsk ferskvannsfisk.
   Abboren har fått spiss snute, pukkel i nakken, stor ryggfinne med svart flekk, rød hale og røde bukfinner. Ørreten

@@ -45,5 +45,9 @@ describe("lenken som deles", () => {
 	it("bruker 3D-lenken for turer uten adresse i kartet", () => {
 		expect(delLenke({ kommune: "bokn", anker: "", lenke3d: "/3d.html?gatur=5.3,59.2&navn=Min%20tur" })).toContain("/3d.html?gatur=5.3%2C59.2&navn=Min+tur&kommune=bokn");
 		expect(delLenke({ kommune: "bokn", anker: "" })).toBeNull();
+		// Id-en til en egen tur eller en tur fra en bruker gjelder bare på enheten, så punktene deles
+		for (const anker of ["#egentur-3", "#fellestur-3"]) {
+			expect(delLenke({ kommune: "bokn", anker, lenke3d: "/3d.html?gatur=5.3,59.2" })).toBe("https://turogfisk.no/3d.html?gatur=5.3%2C59.2&kommune=bokn");
+		}
 	});
 });
