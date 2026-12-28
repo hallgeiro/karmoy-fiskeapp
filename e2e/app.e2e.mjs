@@ -224,7 +224,8 @@ test("lag egen tur: et trykk like ved en topp gir «Gå til toppen», og en lagr
 	await page.mouse.click(merke.x - 14, merke.y + 8);
 	await expect(page.locator("#gatur-boks .topp-forslag")).toContainText("Mente du toppen Søre Sålefjell, ca. 132 moh.?", { timeout: 30000 });
 	await page.click("[data-gatur-til-topp]");
-	await expect(page.locator("#gatur-boks")).toContainText("Punkt 1 → Søre Sålefjell", { timeout: 30000 });
+	// Testen har ingen stedsnavn fra Kartverket, så starten får navn etter nærmeste vann i appen
+	await expect(page.locator("#gatur-boks")).toContainText("nordvest for Vestra Mjåvatnet → Søre Sålefjell", { timeout: 30000 });
 	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
 	await expect(page.locator("#gatur-boks .topp-forslag")).toHaveCount(0);
 	await page.click("[data-gatur-lagre]");
