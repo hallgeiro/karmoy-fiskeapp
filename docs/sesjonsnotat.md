@@ -33,7 +33,7 @@ ikke svarer, og `stederITuren` skriver aldri «Punkt». Det andre: `#tilbake` i 
 alle turer til `/#turer`. Egne turer og brukernes turer har fått adresser (`#egentur-…`, `#fellestur-…`) som bare gjelder
 på enheten; `del.js` deler dem ikke. Testet i Chromium, ikke bekreftet av eieren på telefon.
 
-## Fra en parallell tråd 2026-12-28 (bedre tegnefilmer, v1.0.769)
+## Fra en parallell tråd 2026-12-28 (bedre tegnefilmer, v1.0.772)
 
 Eieren fikk seks forslag og svarte «Jeg vil ha alle punktene»: egne filmer for ål, karpe, karuss, suter, torsk, leppefisk og røye,
 miljø rundt fisken, trykk for å se igjen, to slutter per art, mykere bevegelse og to rettede feil. Testet i Chromium på mobil
