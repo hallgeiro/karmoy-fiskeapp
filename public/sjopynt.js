@@ -1,11 +1,11 @@
 // Liv ved sjøfiskeplassene: solglitter på sjøen (3D) og måker som av og til seiler over (kartet og
 // 3D), eieren 2026-12-18. Felles for app.js (Leaflet) og 3d.js (MapLibre); her ligger utvalget av
 // steder og innholdet, mens kartene legger elementene ut og fjerner dem. Sjøen finnes i Kartverkets
-// topografiske kart (vannkart.js), som for ringene i vannet. Brenning langs stranden ble prøvd og
+// topografiske kart (vannkart.js). Brenning langs stranden ble prøvd og
 // tatt bort igjen (eieren: ser ikke bra ut). Utformingen står i style.css under «Liv ved
 // sjøfiskeplassene». Ingenting ved redusert bevegelse (ringerAv i ringer.js).
 
-import { finnRingSteder } from "/ringer.js";
+import { erVannVed } from "/vannkart.js";
 
 // ---------- Konstanter ----------
 /** Solglitter i 3D: så mange glimt, og bare når sola står over denne høyden (grader). */
@@ -13,8 +13,16 @@ export const GLITTER_ANTALL = 7;
 export const GLITTER_MIN_SOLHØYDE = 1;
 /** Ett glimt: en liten firtakket stjerne som blinker (CSS). */
 export const GLITTER_HTML = '<svg viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0 -6 L1 -1 L6 0 L1 1 L0 6 L-1 1 L-6 0 L-1 -1 Z"/></svg>';
-/** Valg for å finne steder i sjøen for glitteret (finnRingSteder): ikke inntil land, og tett rundt plassen (eieren). */
-export const GLITTER_VALG = { kant: 8, minPx: 22, maksPx: 75, antall: 60, medMidt: false, steder: GLITTER_ANTALL };
+/**
+ * Steder i sjøen for glitteret, i skjermpiksler: så langt til land minst, avstanden fra plassen (tett
+ * rundt den, eieren), og hvor mange tilfeldige punkter som prøves.
+ */
+const GLITTER_KANT_PX = 8;
+const GLITTER_AVSTAND_MIN_PX = 22;
+const GLITTER_AVSTAND_MAKS_PX = 75;
+const GLITTER_KANDIDATER = 60;
+/** Zoom for vannsjekken i Kartverkets kart. */
+const GLITTER_SJEKK_ZOOM = 15;
 /** Hvor lenge ett glimt varer (s, tilfeldig mellom), og største forsinkelse før første glimt. Rolig (eieren). */
 export const GLITTER_TID_MIN = 5;
 export const GLITTER_TID_MAKS = 9;
@@ -80,8 +88,25 @@ export function glitterSkala(z) {
 	return GLITTER_MIN_SKALA + (1 - GLITTER_MIN_SKALA) * Math.max(0, Math.min(1, t));
 }
 
-/** Steder for solglitter på sjøen rundt `senter`, se finnRingSteder (tilLngLat som der). */
-export const finnGlitter = (senter, tilLngLat) => finnRingSteder(senter, tilLngLat, GLITTER_VALG);
+/**
+ * Opptil GLITTER_ANTALL steder for solglitter på sjøen rundt plassen. `tilLngLat(dx, dy)` gjør om en
+ * forskyvning i skjermpiksler fra plassen til [lng, lat]. Stedet og fire punkter rundt det må være
+ * vann. Gir [] når kartet ikke kan hentes (uten nett).
+ */
+export async function finnGlitter(tilLngLat) {
+	const kandidater = Array.from({ length: GLITTER_KANDIDATER }, () => {
+		const vinkel = Math.random() * 2 * Math.PI;
+		const px = GLITTER_AVSTAND_MIN_PX + Math.random() * (GLITTER_AVSTAND_MAKS_PX - GLITTER_AVSTAND_MIN_PX);
+		const [dx, dy, k] = [Math.cos(vinkel) * px, Math.sin(vinkel) * px, GLITTER_KANT_PX];
+		return [[0, 0], [k, 0], [-k, 0], [0, k], [0, -k]].map(([kx, ky]) => tilLngLat(dx + kx, dy + ky));
+	});
+	const vannVed = (p) => erVannVed(p, GLITTER_SJEKK_ZOOM).catch(() => null);
+	const iVann = await Promise.all(kandidater.map(async (punkter) => (await Promise.all(punkter.map(vannVed))).every(Boolean)));
+	return kandidater
+		.filter((_, i) => iVann[i])
+		.map(([sted]) => sted)
+		.slice(0, GLITTER_ANTALL);
+}
 
 /** Utenfor kanten av kartet (piksler) der måken starter og slutter. */
 const MÅKE_UTENFOR_PX = 40;

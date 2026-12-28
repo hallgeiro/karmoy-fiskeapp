@@ -4,7 +4,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.28** (v1.0.782):
+- **2026.12.28** (v1.0.788):
   **Turlista viser turene som starter nærmest deg først.** Appen spør om posisjonen når du åpner «Turer», og sorterer etter
   avstanden til starten, ikke til nærmeste punkt på turen som før. Kartverket oppgir ikke hvor de merkede rutene starter,
   så for dem gjelder den enden som er nærmest deg. Avstanden står til høyre på hver rad.
@@ -14,6 +14,15 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   nedtrekk etter hvor de kommer fra, som også er slik lista ser ut når appen ikke får posisjonen. «Lag egen tur» og «Topper» er
   knapper øverst, og valgene for topper og stier i kartet står under lista. Lukker du en tur, kommer du tilbake til
   samme sted i lista. Ikke prøvd på telefon.
+
+- **2026.12.28** (v1.0.783):
+  **Vakene holder seg i vannet, og ser mer ut som ekte vak.** Før hadde ringene samme størrelse på skjermen uansett vann, så i
+  små og smale vann gikk de langt inn på land. Nå måler appen hvor langt det er til land i Kartverkets kart, og vaket blir aldri
+  større enn det er plass til. Ringene ligger fast i vannet når du zoomer. I de minste tjernene, der det ikke er plass, kommer det ikke noe vak.
+
+  **Selve vaket er tegnet på nytt:** et lite plask med dråper (noen ganger bare et rolig sug), og så tynne ringer med en lys og en
+  mørk side som brer seg utover og dør ut. Av og til vaker fisken igjen like ved litt etterpå. Gjelder kartet, flyfotoet og 3D.
+  Ikke prøvd på telefon.
 
 - **2026.12.28** (v1.0.779):
   **Fiskene spinner ikke lenger rundt i tegnefilmene.** Makrell, sei og stingsild slo en saltomortale. Nå svømmer de en
