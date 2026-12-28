@@ -87,6 +87,17 @@ describe("tegnefilmene til artene", () => {
 		}
 	});
 
+	it("ingen fisk spinner rundt: den vris aldri så mye som 90 grader", () => {
+		for (const [navn, lagFilm] of Object.entries(FILMER)) for (const slutt of [0, 1]) {
+			const film = lagFilm({ munn: [4, 26], fx: 1, mal: "mal", slutt });
+			for (let t = 0; t < film.lengde; t += 0.02) {
+				const p = roligStilling();
+				film.tegn(t, p, finn);
+				expect(Math.abs(p.rot), `${navn} ${slutt} ved ${t.toFixed(2)} s`).toBeLessThan(90);
+			}
+		}
+	});
+
 	it("munnTil flytter fisken slik at munnen treffer punktet, også når fisken er vridd", () => {
 		const { x, y } = munnTil([10, 40], [4, 26], 0);
 		expect([x, y]).toEqual([6, 14]);

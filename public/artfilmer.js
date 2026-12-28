@@ -864,21 +864,25 @@ function filmGrav({ munn, slutt }) {
 
 /**
  * Svøm: fisken kommer i stim. To til av samme art glir forbi bak og videre, den nærmeste blir igjen.
- * Slutt 0: en saltomortale. Slutt 1: den spurter etter stimen, ombestemmer seg og glir tilbake.
+ * Slutt 0: den svømmer en runde: snur, svømmer tilbake lenger bak og snur igjen (eieren 2026-12-28:
+ * ikke spinning). Slutt 1: den spurter etter stimen, ombestemmer seg og glir tilbake.
  */
 function filmSvøm({ mal, slutt }) {
 	const INN = 1.25;
+	/** Runden, sett litt ovenfra: når den går, hvor langt ut til sidene, og hvor mye høyere og mindre fisken er bakerst. */
+	const RUNDE = { fra: 1.35, til: 4.3, bredde: 30, opp: 9, mindre: 0.28 };
+	/** Så smal er fisken når den snur og vender mot oss eller bort fra oss. */
+	const SMALEST = 0.24;
+	const vinkel = spor([[RUNDE.fra, 0], [RUNDE.til, 2 * Math.PI, "innut"]]);
 	const følge = [
 		{ skala: 0.62, y: -9, start: 0.0, fart: 68 },
 		{ skala: 0.5, y: 13, start: 0.45, fart: 60 },
 	];
 	return {
-		lengde: slutt ? 4.2 : 3.4,
+		lengde: slutt ? 4.2 : 5.2,
 		figurer: { bak: følge.map(() => `<use class="art-følge" href="#${mal}" opacity="0"/>`).join("") },
 		tegn(t, p, f) {
 			if (t < INN) svømInn(p, t, INN);
-			// Framme: en glad saltomortale. Fisken tar sats, slår en sløyfe bakover og lander på plassen sin
-			const rundt = spor([[1.5, 0], [1.75, -0.04], [2.45, 1, "innut"]])(t);
 			if (slutt) {
 				const spurt = spor([[1.45, 0], [1.7, -0.25], [2.15, 1, "inn"], [2.45, 1.05, "ut"], [3.5, 0]])(t);
 				mot(p, { x: -26, y: -3 }, spurt);
@@ -891,20 +895,25 @@ function filmSvøm({ mal, slutt }) {
 					p.bølge = PUST.bølge + 2.8 * støt(t, 1.6, 2.5);
 					p.takt = t < 2.4 ? 5 : 1.6;
 				}
-			} else if (t > 1.5 && t < 2.45) {
-				p.rot = 360 * rundt;
-				p.x += 7 * Math.sin(2 * Math.PI * rundt);
-				p.y += -8 * (1 - Math.cos(2 * Math.PI * rundt)) / 2;
-				p.bøy = -4 * støt(t, 1.6, 2.45);
-				p.bølge = PUST.bølge + 2 * støt(t, 1.5, 2.45);
-				p.takt = 3.4;
-				p.rygg = 1 + 0.3 * støt(t, 1.5, 2.45);
 			}
-			if (!slutt) p.sx *= 1 - 0.07 * støt(t, 2.45, 2.75);
 			p.sy = 1 / p.sx;
-			const glad = slutt ? 0.8 : 0;
+			if (!slutt && t > RUNDE.fra && t < RUNDE.til) {
+				const v = vinkel(t);
+				const bak = (1 - Math.cos(v)) / 2;
+				const størrelse = 1 - RUNDE.mindre * bak;
+				const snur = Math.abs(Math.sin(v)) ** 3;
+				p.x = -RUNDE.bredde * Math.sin(v);
+				p.y = -RUNDE.opp * bak;
+				p.sx = størrelse * Math.sign(Math.cos(v)) * Math.max(SMALEST, Math.abs(Math.cos(v)) ** 0.6);
+				p.sy = størrelse;
+				p.bøy = 4 * snur;
+				p.bølge = PUST.bølge + 1.8 * støt(t, RUNDE.fra, RUNDE.til);
+				p.takt = 2.4;
+				p.bryst = PUST.bryst + 20 * snur;
+			}
+			const glad = slutt ? 0.8 : 1.8;
 			p.smil = spor([[2.4 + glad, 0], [2.6 + glad, 1], [3.1 + glad, 1], [3.4 + glad, 0]])(t);
-			if (t < (slutt ? 2.8 : 1.5)) p.blikk = [-0.8, -0.3];
+			if (t < (slutt ? 2.8 : RUNDE.til)) p.blikk = [-0.8, -0.3];
 			p.blunk = støt(t, 2.75 + glad, 3.0 + glad);
 			f.alle(".art-følge").forEach((el, i) => {
 				const { skala, y, start, fart } = følge[i];

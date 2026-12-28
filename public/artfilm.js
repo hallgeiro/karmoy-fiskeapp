@@ -147,9 +147,9 @@ function følgEtter(a, p, steg) {
 	const tr = a.treghet;
 	tr.bryst ??= nyFjær(p.bryst);
 	if (tr.x !== null && steg > 0) {
-		const fart = (p.x - tr.x) / steg;
-		// En hel sløyfe går fra 360 til 0 grader uten at fisken har rørt seg
-		const vri = ((((p.rot - tr.rot + 180) % 360) + 360) % 360) - 180;
+		// Finnene legger seg bakover også når fisken har snudd og svømmer mot høyre
+		const fart = ((p.x - tr.x) / steg) * Math.sign(p.sx);
+		const vri = p.rot - tr.rot;
 		fjærSteg(tr.bryst, p.bryst, a.stivhet, steg);
 		fjærSteg(tr.len, begrens(fart * LEN_PER_FART, -LEN_MAKS, LEN_MAKS / 2), a.stivhet, steg);
 		fjærSteg(tr.slep, begrens((-vri / steg) * SLEP_PER_VRI, -SLEP_MAKS, SLEP_MAKS), a.stivhet, steg);
@@ -267,7 +267,7 @@ function utStilling(fra, u) {
 	const igjen = 1 - Math.min(1, u * 3);
 	p.x = (fra?.x ?? 0) * igjen + 6 * støt(u, 0, 0.45) - UT_LANGT * Math.max(0, u - 0.25) ** 2 * 1.78;
 	p.y = (fra?.y ?? 0) * igjen;
-	p.rot = ((((fra?.rot ?? 0) + 180) % 360) - 180) * igjen;
+	p.rot = (fra?.rot ?? 0) * igjen;
 	p.sx = 1 - 0.08 * støt(u, 0, 0.4) + 0.1 * Math.max(0, u - 0.3);
 	p.sy = 1 / p.sx;
 	p.bølge = 1 + 3 * u;
