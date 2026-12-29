@@ -75,6 +75,8 @@ Nettleser – kartet (index.html)
 ├── ringer.js, vaksted.js  Vak i vannet: tegningen av ringene, og steder der de får plass uten å gå på land
 ├── vannkart.js            Vann lest fra Kartverkets kart
 ├── flyfotolag.js          Flyfotolaget i kartet med farget vannflate (vannflate.js)
+├── flisarbeid.js, flisarbeider.js, flisoppgaver.js  Regnearbeidet med kartbildene (vannfarge, høyder, nattlys, stier) i en egen worker, så kartet går jevnt (kart og 3D)
+├── jevnzoom.js            Jevn zoom i Leaflet-kartet med hjul, styreflate og to fingre (kartet lander på hele nivåer, der skriften er skarp)
 ├── stilag.js              De stiplede stiene i Kartverkets kart som eget lag over flyfotoet (kart og 3D), og nærmeste sti til et trykk
 ├── kommuner.js            Felles: appens navn og adresse, lista over kommunene, serverens områder
 ├── kommuner/<id>.js       Alt som gjelder én kommune: navn, område, soner, kjøpesteder, lenker, tekster

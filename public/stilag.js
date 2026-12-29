@@ -4,6 +4,7 @@
 // har nøyaktig de samme stiene, i alle kommunene. Brukes i kartet (Leaflet) og i 3D (MapLibre), og til
 // å flytte punktene i «Lag egen tur» inn på nærmeste sti.
 
+import { flisarbeid } from "./flisarbeid.js";
 import { erVannPiksel, hentKartPiksler, rutePiksel } from "./vannkart.js";
 
 // ---------- Konstanter ----------
@@ -264,15 +265,28 @@ async function stiLerret(z, x, y) {
 	return lerret;
 }
 
+/** Stiene i en kartrute som ImageBitmap, eller null uten stier. Kjøres i flisarbeider.js. */
+export async function stiBilde(z, x, y) {
+	return (await stiLerret(z, x, y))?.transferToImageBitmap() ?? null;
+}
+
+/** Stiene i en kartrute som PNG, gjennomsiktig der det ikke er sti. Kjøres i flisarbeider.js. */
+export async function stiPng(z, x, y) {
+	const lerret = (await stiLerret(z, x, y)) ?? new OffscreenCanvas(FLIS_PX, FLIS_PX);
+	lerret.getContext("2d"); // et lerret uten tegneflate kan ikke lagres som bilde
+	return (await lerret.convertToBlob({ type: "image/png" })).arrayBuffer();
+}
+
 /** Leaflet-laget med stiene, til å legge over flyfotoet. `L` er Leaflet. */
 export function lagStilag(L, valg = {}) {
 	const Lag = L.GridLayer.extend({
 		createTile({ x, y, z }, ferdig) {
 			const flis = document.createElement("canvas");
 			flis.width = flis.height = FLIS_PX;
-			stiLerret(z, x, y).then(
-				(lerret) => {
-					if (lerret) flis.getContext("2d").drawImage(lerret, 0, 0);
+			flisarbeid("stiBilde", z, x, y).then(
+				(bilde) => {
+					if (bilde) flis.getContext("2d").drawImage(bilde, 0, 0);
+					bilde?.close();
 					ferdig(null, flis);
 				},
 				(feil) => ferdig(feil, flis),
@@ -286,9 +300,7 @@ export function lagStilag(L, valg = {}) {
 /** Kilden til stilaget i 3D (MapLibre-protokoll «<navn>://z/x/y»): PNG, gjennomsiktig der det ikke er sti. */
 export async function hentStiflis(params) {
 	const [z, x, y] = params.url.split("://")[1].split("/").map(Number);
-	const lerret = (await stiLerret(z, x, y)) ?? new OffscreenCanvas(FLIS_PX, FLIS_PX);
-	lerret.getContext("2d"); // et lerret uten tegneflate kan ikke lagres som bilde
-	return { data: await (await lerret.convertToBlob({ type: "image/png" })).arrayBuffer() };
+	return { data: await flisarbeid("stiPng", z, x, y) };
 }
 
 /**

@@ -24,6 +24,14 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-29 (jevnere kart og 3D, v1.0.796)
+
+Eieren ønsket «en annen enda mer smooth opplevelse» i kartet og 3D, men var usikker på hva. Målingen viste at utregningen av
+flyfotoene stoppet kartet; den går nå i en worker (`flisarbeid.js`), og zoomen i kartet glir mykt til et helt nivå, der skriften er skarp (`jevnzoom.js`; flyfotoet blir stående der det slippes). Tall og
+hva som ikke er målt: [../plans/jevn-bevegelse.md](../plans/jevn-bevegelse.md). Testet i Chromium; ikke prøvd på telefon.
+Lærdom: turogfisk.no kan åpnes i Claudes nettleser på eierens Mac, og der kan skjermkortet måles med `kart.redraw()`, men
+bilder per sekund stemmer ikke når nettleseren er skjult.
+
 ## Fra en parallell tråd 2026-12-28 (turlista etter avstand til starten, v1.0.794)
 
 Eieren: «de turene med start nærmest meg [bør] komme øverst» og «en mer oversiktelig måte å vise dem på». Se del F i

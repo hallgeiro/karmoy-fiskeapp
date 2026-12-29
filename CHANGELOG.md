@@ -4,6 +4,21 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.29** (v1.0.796):
+  **Kartet og 3D hakker mindre når flyfotoene lastes.** Fargen på vannet, høydene i 3D, nattlyset og stiene over flyfotoet ble
+  regnet ut i samme tråd som flytter kartet, så kartet sto stille hver gang nye bilder kom. Nå gjøres det ved siden av
+  (`flisarbeid.js`). Målt med ekte kartbilder og prosessoren bremset til en fjerdedel: når du drar i flyfotokartet, gikk
+  det tregeste av hvert tjuende bilde fra 123 til 19 millisekunder. I 3D stoppet utregningen kartet i opptil 88 ms om
+  gangen, nå høyst 4. Det vanlige kartet gikk jevnt fra før når du drar i det.
+
+  **Kartet zoomer mykt, og skriften er skarp når det stopper.** Når to fingre slipper kartet, glir det rolig videre i samme
+  retning og lander på nærmeste hele nivå. Der er skriften i Kartverkets kart skarp. Før kunne kartet hoppe tilbake mot
+  bevegelsen. Med mus og styreflate følger det bevegelsen i stedet for å hoppe ett nivå om gangen, og stedet under pekeren
+  blir liggende. Flyfotoet har ikke skrift og blir stående akkurat der du slipper det. Ikke prøvd på telefon.
+
+  For testene på GitHub: testen av «Lag tur hit» ventet på «Punkt 1», som bare står til appen har funnet stedsnavnet, og feilet på
+  trege maskiner. Den venter nå på stedsnavnet.
+
 - **2026.12.28** (v1.0.794):
   **Turlista viser turene som starter nærmest deg først.** Appen spør om posisjonen når du åpner «Turer», og sorterer etter
   avstanden til starten, ikke til nærmeste punkt på turen som før. Kartverket oppgir ikke hvor de merkede rutene starter,
