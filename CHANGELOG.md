@@ -4,6 +4,18 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.29** (v1.0.796):
+  **Kartet og 3D hakker mindre når flyfotoene lastes.** Fargen på vannet, høydene i 3D, nattlyset og stiene over flyfotoet ble
+  regnet ut i samme tråd som flytter kartet, så kartet sto stille hver gang nye bilder kom. Nå gjøres det ved siden av
+  (`flisarbeid.js`). Målt med ekte kartbilder og prosessoren bremset til en fjerdedel: når du drar i flyfotokartet, gikk
+  det tregeste av hvert tjuende bilde fra 123 til 19 millisekunder. I 3D stoppet utregningen kartet i opptil 88 ms om
+  gangen, nå høyst 4. Det vanlige kartet gikk jevnt fra før når du drar i det.
+
+  **Kartet zoomer mykt.** Med to fingre blir kartet stående der du slipper det, i stedet for å gli videre til nærmeste hele
+  nivå. Med mus og styreflate følger det bevegelsen i stedet for å hoppe ett nivå om gangen, og stedet under pekeren
+  blir liggende. Mellom to nivåer kan skriften i kartet bli litt mindre skarp; knappene + og − går fortsatt til hele
+  nivåer. Ikke prøvd på telefon.
+
 - **2026.12.28** (v1.0.794):
   **Turlista viser turene som starter nærmest deg først.** Appen spør om posisjonen når du åpner «Turer», og sorterer etter
   avstanden til starten, ikke til nærmeste punkt på turen som før. Kartverket oppgir ikke hvor de merkede rutene starter,

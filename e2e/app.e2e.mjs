@@ -625,6 +625,54 @@ test("merkene er små når hele Karmøy vises, og får full størrelse når du z
 	await expect.poll(bredde).toBeGreaterThan(liten * 1.5);
 });
 
+/** Avstanden mellom to vannmerker i kartet; dobles for hvert zoomnivå. */
+const merkeavstand = (page) =>
+	page.evaluate(() => {
+		const [a, b] = [...document.querySelectorAll(".vann-marker")].slice(0, 2).map((el) => el.getBoundingClientRect());
+		return Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2);
+	});
+
+test("kartet zoomer jevnt med hjulet, og blir stående mellom to hele nivåer", async ({ page, isMobile }) => {
+	test.skip(isMobile, "hjulet finnes ikke på mobil");
+	await page.goto("/");
+	await ventPåVann(page);
+	const før = await merkeavstand(page);
+	await page.mouse.move(640, 400);
+	await page.mouse.wheel(0, -180);
+	await expect.poll(async () => Math.log2((await merkeavstand(page)) / før)).toBeCloseTo(1.5, 1);
+	// Knappene virker fortsatt etterpå, og går til et helt nivå
+	await page.waitForTimeout(400);
+	await page.locator(".leaflet-control-zoom-in").click();
+	await expect.poll(async () => Math.log2((await merkeavstand(page)) / før)).toBeGreaterThan(1.9);
+	await page.waitForTimeout(400);
+	const nivå = Math.log2((await merkeavstand(page)) / før);
+	expect(Math.abs(nivå - Math.round(nivå))).toBeLessThan(0.05);
+});
+
+test("kartet blir stående der to fingre slipper det", async ({ page, isMobile }) => {
+	test.skip(!isMobile, "to fingre finnes bare på mobil");
+	await page.goto("/");
+	await ventPåVann(page);
+	const før = await merkeavstand(page);
+	const cdp = await page.context().newCDPSession(page);
+	const fingre = (type, avstand) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: avstand ? [{ x: 195, y: 400 - avstand, id: 1 }, { x: 195, y: 400 + avstand, id: 2 }] : [] });
+	await fingre("touchStart", 50);
+	for (let a = 55; a <= 140; a += 5) await fingre("touchMove", a);
+	await page.waitForTimeout(100);
+	await fingre("touchEnd", 0);
+	await page.waitForTimeout(600);
+	// 140 / 50 = 2,8 ganger så stort (1,49 nivåer), ikke 2 eller 4
+	expect(Math.log2((await merkeavstand(page)) / før)).toBeCloseTo(Math.log2(140 / 50), 1);
+});
+
+test("flyfotoene farges i en egen worker, så kartet ikke stopper imens", async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem("kartlag", "Flyfoto"));
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator("#map img.leaflet-tile-loaded").first()).toBeVisible();
+	expect(page.workers().map((w) => new URL(w.url()).pathname)).toContain("/flisarbeider.js");
+});
+
 test("«Henter vannene …» vises mens appen starter og forsvinner når vannene er tegnet", async ({ page }) => {
 	// Holder vanndataene tilbake, så oppstarten varer lenge nok til at meldingen kan ses
 	let slipp;

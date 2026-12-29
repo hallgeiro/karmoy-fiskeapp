@@ -1,0 +1,34 @@
+# Jevnere kart og 3D
+
+> **Status: FERDIG (v1.0.796) – 2026-12-29.** Ikke prøvd på telefon og ikke bekreftet av eieren.
+
+Eieren 2026-12-29: «Jeg er littbusikker på det jeg ønsker å se på flyt i kartet og 3d ønsker en annen enda mer smooth
+opplevelse». Det ble målt først, og bare det som viste seg å hakke, er endret.
+
+## Målt
+Med ekte kartbilder i Chromium på 390 × 844, 80 ms svartid og prosessoren bremset fire ganger (`Emulation.setCPUThrottlingRate`).
+Millisekunder mellom bildene; 95 % av bildene var raskere enn tallet. Én måling per rad, så små forskjeller sier ikke noe.
+
+| Flyfotokartet | Før | Etter |
+|---|---|---|
+| Zoome inn med to fingre | 147 | 31 |
+| Dra | 123 | 19 |
+| Zoome videre inn | 201 | 44 |
+| Dra, nær | 128 | 27 |
+| Zoome ut | 159 | 53 |
+
+- **Kartet uten flyfoto** gikk jevnt fra før (18 ms når det dras, 29–44 ms når det zoomes) og er omtrent likt etterpå.
+- **3D**, kamera 10 km på 15 s: appens utregning av kartbilder stoppet kartet 12–14 ganger i mer enn 8 ms, lengst 88–140 ms.
+  Etterpå ingen over 8 ms, lengst 4.
+- **Skjermkortet er ikke flaskehalsen på en Mac:** på eierens Mac mini (M1, v1.0.794, 1536 × 1152 piksler) tar ett 3D-bilde 6,0 ms
+  ved 72° og 5,4 ms ved 62°, målt med `kart.redraw()` og `readPixels`. 60 bilder i sekundet gir 16,7 ms.
+- **Ikke målt:** en ekte telefon, og 3D i bilder per sekund etter endringen. Skymiljøet har ikke skjermkort, og Claudes
+  nettleser på Mac-en tegner sjelden når den er skjult. Bremsingen gjelder trolig bare hovedtråden, så hvor fort kartbildene
+  blir ferdige på en telefon, er heller ikke målt.
+
+## Gjort
+- `flisarbeid.js` sender utregningen til workeren `flisarbeider.js`; oppgavene står i `flisoppgaver.js`. Virker ikke workeren,
+  gjøres arbeidet i hovedtråden som før. Nye utregninger per kartbilde skal inn der, ikke i tråden som flytter kartet.
+- `jevnzoom.js`: hjul og styreflate følger bevegelsen, og to fingre slipper kartet der det er. Bruker Leaflets indre
+  funksjoner; sjekk den når Leaflet oppdateres.
+- `settMåkeZoom` setter skalaen på måkene, ikke på hele kartet, så nettleseren slipper å regne ut stilen til alle merkene.

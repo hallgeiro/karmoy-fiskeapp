@@ -12,6 +12,7 @@ import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { lagFlyfotoLag } from "/flyfotolag.js";
 import { lagreVisStilag, lagStilag, visStilagValgt } from "/stilag.js";
 import { lagVak, nesteVak, ringerAv, ÅPNE_VENT } from "/ringer.js";
+import { lagJevnZoom } from "/jevnzoom.js";
 import { måkePause, settMåkeZoom, slippMåke } from "/sjopynt.js";
 import { finnVaksted, finnVaksteder, meterPerPiksel } from "/vaksted.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
@@ -215,6 +216,7 @@ let visStilag = () => {};
 /** Lager Leaflet-kartet med Kartverkets kart eller flyfoto og knappen som bytter mellom dem. */
 function initMap() {
 	const map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: kartgrense(), minZoom: MIN_ZOOM }).fitBounds(KARMOY_BOUNDS);
+	lagJevnZoom(L, map);
 	// Størrelsen på vannmerkene følger zoomen (style.css: #map[data-merker])
 	const settMerkeTrinn = () => (map.getContainer().dataset.merker = merkeTrinn(map.getZoom()));
 	map.on("zoomend", settMerkeTrinn);
