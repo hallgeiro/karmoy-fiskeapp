@@ -1,7 +1,7 @@
 // Flyfotolaget i kartet (Leaflet) med farget vannflate, som i 3D (vannflate.js; eieren 2026-12-22:
 // «ikke bare i 3D, men også på flyfoto»). Leaflet setter vanligvis bare adressen på et bilde; her
 // hentes flyfotoet først, vannet farges, og bildet vises fra minnet. Ingenting lagres (Esris vilkår).
-import { flisarbeid } from "./flisarbeid.js";
+import { medVannflate } from "./vannflate.js";
 
 /**
  * Flyfotoet for en flis som adresse til et bilde i minnet (blob), med farget vannflate.
@@ -10,7 +10,7 @@ import { flisarbeid } from "./flisarbeid.js";
 async function fargetFlis(adresse, { z, x, y }, kartUrlMal) {
 	const svar = await fetch(adresse);
 	if (!svar.ok) throw new Error(`Flyfoto ${svar.status}`);
-	const bilde = await flisarbeid("vannflate", await svar.arrayBuffer(), z, x, y, kartUrlMal);
+	const bilde = await medVannflate(await svar.arrayBuffer(), z, x, y, kartUrlMal);
 	return URL.createObjectURL(new Blob([bilde]));
 }
 
