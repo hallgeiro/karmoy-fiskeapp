@@ -330,7 +330,8 @@ test("topp: «Lag tur hit» lar deg velge start, og turen går til toppen", asyn
 	await expect(page.locator("#gatur-boks")).toContainText("Tur til Søre Sålefjell");
 	await expect(page.locator("#gatur-boks")).toContainText("Turen går til Søre Sålefjell.");
 	await page.mouse.click(merke.x - 120, merke.y + 200);
-	await expect(page.locator("#gatur-boks .rute-tittel")).toContainText("Punkt 1 → Søre Sålefjell", { timeout: 30000 });
+	// «Punkt 1» står bare til navnet er slått opp; vent på det som blir stående
+	await expect(page.locator("#gatur-boks .rute-tittel")).toContainText("nordvest for Vestra Mjåvatnet → Søre Sålefjell", { timeout: 30000 });
 	await expect(page.locator("#gatur-boks")).toContainText(/Ca\. [\d,]+ km/, { timeout: 30000 });
 	await expect(page.locator(".gatur-punkt")).toHaveCount(2);
 });

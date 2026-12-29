@@ -16,6 +16,9 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   bevegelsen. Med mus og styreflate følger det bevegelsen i stedet for å hoppe ett nivå om gangen, og stedet under pekeren
   blir liggende. Flyfotoet har ikke skrift og blir stående akkurat der du slipper det. Ikke prøvd på telefon.
 
+  For testene på GitHub: testen av «Lag tur hit» ventet på «Punkt 1», som bare står til appen har funnet stedsnavnet, og feilet på
+  trege maskiner. Den venter nå på stedsnavnet.
+
 - **2026.12.28** (v1.0.794):
   **Turlista viser turene som starter nærmest deg først.** Appen spør om posisjonen når du åpner «Turer», og sorterer etter
   avstanden til starten, ikke til nærmeste punkt på turen som før. Kartverket oppgir ikke hvor de merkede rutene starter,
