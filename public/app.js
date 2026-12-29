@@ -12,6 +12,7 @@ import { ESRI_FLYFOTO_URL } from "/nokler.js";
 import { lagFlyfotoLag } from "/flyfotolag.js";
 import { lagreVisStilag, lagStilag, visStilagValgt } from "/stilag.js";
 import { lagVak, nesteVak, ringerAv, ÅPNE_VENT } from "/ringer.js";
+import { lagJevnZoom } from "/jevnzoom.js";
 import { måkePause, settMåkeZoom, slippMåke } from "/sjopynt.js";
 import { finnVaksted, finnVaksteder, meterPerPiksel } from "/vaksted.js";
 import { KARTVERKET_TOPO_URL } from "/vannkart.js";
@@ -242,6 +243,8 @@ function initMap() {
 		/* privat modus */
 	}
 	kartlag[valgt].addTo(map);
+	// Skriften i Kartverkets kart er bare skarp på hele zoomnivåer; flyfotoet har ikke skrift
+	const jevnZoom = lagJevnZoom(L, map, () => valgt === "Kart");
 
 	// Stiene fra kartet over flyfotoet (stilag.js); i det vanlige kartet er de tegnet fra før
 	const stilag = lagStilag(L, { maxZoom: 18, zIndex: 2 });
@@ -266,6 +269,7 @@ function initMap() {
 		kartlag[valgt].addTo(map);
 		visStilag();
 		visKnapp();
+		jevnZoom.land();
 		try {
 			localStorage.setItem(KARTLAG_NØKKEL, valgt);
 		} catch {

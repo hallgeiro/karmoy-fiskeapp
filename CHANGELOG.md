@@ -4,6 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.29** (v1.0.805):
+  **Den jevnere zoomen og flyttingen av kartbilde-arbeidet er tilbake.** De ble tatt bort i v1.0.800, men det var regnet i 3D som
+  hakket på iPad. Kartet glir mykt når du zoomer og lander der skriften er skarp, og kartbildene regnes ut ved siden av i stedet
+  for i tråden som flytter kartet (se v1.0.796).
+
+  **Kartbildene lages raskere enn sist.** Bildene regnes nå ut uten å gå om skjermkortet, for hvert av dem skal leses tilbake med
+  en gang. I WebKit, motoren i Safari, ble to til tre ganger så mange kartbilder ferdige på samme tid, og et krasj som kunne komme der,
+  er ikke sett siden. Ikke prøvd på iPad ennå.
+
 - **2026.12.29** (v1.0.803):
   **3D skal hakke mindre på iPad når det regner.** Regnet over kartet var tre lag under en maske som dekker hele skjermen, og
   nettleseren måtte tegne alt på nytt for hvert bilde. Nå er det to lag uten maske, og bare de nære dråpene mens kameraet flyr.

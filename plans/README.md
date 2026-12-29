@@ -19,8 +19,7 @@ Sist gått gjennom: 2026-12-23 (v1.0.695).
 
 ## Neste oppgave
 
-- [ ] **Eieren: prøve 3D på iPad med det lettere regnet (v1.0.803)**, gjerne med målingen. Så avgjøres det om den jevnere
-      zoomen og workeren fra v1.0.799 skal tilbake: [jevn-bevegelse.md](jevn-bevegelse.md).
+- [ ] **Eieren: prøve 3D og zoomen på iPad (v1.0.805)**, gjerne med målingen: [jevn-bevegelse.md](jevn-bevegelse.md).
 - [ ] **Før 15.03.2027, eieren: forny Esri-rutenøkkelen.** Da utløper den, og «Vis veien hit» og «Fly veien»
       slutter å virke. Oppskrift: [docs/domene.md](../docs/domene.md), steg 4. Velg gjerne en lengre utløpstid.
 - [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** `turogfisk.no` er lagt inn i `wrangler.jsonc`
@@ -255,7 +254,7 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
 | [«Se i 3D» – prototype](3d-visning.md) | v1.0.81, knapp i infoboksen |
 | [Lys fra bebyggelse om natta i 3D](3d-nattlys.md) | v1.0.89, simulerte lysprikker |
 | [Fly veien i 3D](3d-fly-veien.md) | v1.0.94; skarp og jevn hele veien og «Fortsett» (v1.0.452); lange ruter (v1.0.467) |
-| [Jevnere kart og 3D](jevn-bevegelse.md) | tatt tilbake i v1.0.800: hakket mer på iPad |
+| [Jevnere kart og 3D](jevn-bevegelse.md) | v1.0.805, med lettere regn i 3D (v1.0.803); ikke bekreftet på iPad |
 | [Rydding: dele store filer, veien ett sted](rydding.md) | v1.0.278; runde 2 (v1.0.473): `app.js` delt; runde 3 (v1.0.502): `3d.js` delt |
 | [Ryddigere utseende: 13 forbedringer](design.md) | v1.0.692 |
 | [Grensesnitt og hastighet: fem forbedringer](grensesnitt.md) | v1.0.508–515 (merker, oppstart, «Henter vannene …», toppen på mobil); v1.0.545: Fisketider viser svaret først |

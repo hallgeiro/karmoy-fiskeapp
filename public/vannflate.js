@@ -232,7 +232,7 @@ const breddegrad = (z, y) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + 0.5))
 
 const somLerret = (piksler, størrelse) => {
 	const lerret = new OffscreenCanvas(størrelse, størrelse);
-	lerret.getContext("2d").putImageData(new ImageData(piksler, størrelse, størrelse), 0, 0);
+	lerret.getContext("2d", { willReadFrequently: true }).putImageData(new ImageData(piksler, størrelse, størrelse), 0, 0);
 	return lerret;
 };
 
@@ -272,7 +272,7 @@ async function hentVannlag(z, x, y, kartUrlMal) {
 function utsnittHarVann(lag, { fraX, fraY, side }) {
 	if (side === FLIS_PX) return true;
 	const s = Math.max(1, Math.round(side));
-	const data = lag.getContext("2d").getImageData(Math.round(fraX), Math.round(fraY), s, s).data;
+	const data = lag.getContext("2d", { willReadFrequently: true }).getImageData(Math.round(fraX), Math.round(fraY), s, s).data;
 	for (let p = 3; p < data.length; p += 16) if (data[p] > 0) return true;
 	return false;
 }
@@ -292,7 +292,7 @@ export async function medVannflate(foto, z, x, y, kartUrlMal) {
 		if (!lag || !utsnittHarVann(lag, utsnitt)) return foto;
 		const bilde = await createImageBitmap(new Blob([foto]));
 		const vann = new OffscreenCanvas(FLIS_PX, FLIS_PX);
-		const v = vann.getContext("2d");
+		const v = vann.getContext("2d", { willReadFrequently: true });
 		v.imageSmoothingQuality = "high";
 		v.drawImage(lag, utsnitt.fraX, utsnitt.fraY, utsnitt.side, utsnitt.side, 0, 0, FLIS_PX, FLIS_PX);
 		// Bølgene bare der det er vann («source-atop»), flyttet så mønsteret ligger fast i terrenget
@@ -308,7 +308,7 @@ export async function medVannflate(foto, z, x, y, kartUrlMal) {
 		}
 		const { width: bredde, height: høyde } = bilde;
 		const lerret = new OffscreenCanvas(bredde, høyde);
-		const ctx = lerret.getContext("2d");
+		const ctx = lerret.getContext("2d", { willReadFrequently: true });
 		ctx.drawImage(bilde, 0, 0);
 		bilde.close();
 		// «screen» lyser opp det mørke vannet til fargen, men lar alt som er lysere enn den, stå

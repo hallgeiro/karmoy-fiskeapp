@@ -26,6 +26,7 @@ hva som ble gjort, testet og lært i hver økt.
 
 ## Fra en parallell tråd 2026-12-29 (jevnere kart og 3D, v1.0.796)
 
+**Tilbake i v1.0.805**, med raskere utregning og uten krasjet som kunne komme i WebKit. Ikke bekreftet på iPad.
 **Tatt tilbake i v1.0.800:** eieren prøvde Karmøymarsjen på iPad, og det hakket vesentlig mer enn før. Lærdom: mål i Safari før publisering.
 Hovedårsaken var regnet i 3D (eieren: «Ja flyr mye roligere uten regn»); det er gjort lettere i v1.0.803, ikke bekreftet på iPad. En måling eieren kan kjøre på iPad-en, kom i v1.0.802 ([../plans/jevn-bevegelse.md](../plans/jevn-bevegelse.md)).
 

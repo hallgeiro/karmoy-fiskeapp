@@ -1,7 +1,7 @@
 # Jevnere kart og 3D
 
-> **Status: TATT TILBAKE (v1.0.800) – 2026-12-29.** Var ute i v1.0.799. Eieren samme dag: «Prøvde på ipad, den hakker vesentlig
-> mer nå» og «Testet karmøymarsjen». Tallene under er fra Chromium og sa altså ikke noe om Safari på iPad.
+> **Status: FERDIG (v1.0.805) – 2026-12-29.** Ute i v1.0.799, tatt tilbake i v1.0.800 da eieren meldte at 3D hakket på iPad, og lagt inn
+> igjen da det viste seg å være regnet (v1.0.803). Ikke bekreftet på iPad.
 
 Eieren 2026-12-29: «Jeg er littbusikker på det jeg ønsker å se på flyt i kartet og 3d ønsker en annen enda mer smooth
 opplevelse». Det ble målt først, og bare det som viste seg å hakke, er endret.
@@ -55,14 +55,19 @@ Målt i WebKitGTK 2.52.6 uten skjermkort (500 × 612, 20 s av Karmøymarsjen, to
 Regnet koster altså fortsatt noe. Hvor mye det er på en iPad med skjermkort, er ikke målt. Hakker det fortsatt der, er neste steg å
 skjule regnet mens kameraet flyr.
 
-I samme miljø var det ingen tydelig forskjell på v1.0.794 og v1.0.799 på samme tur, men i én av tre flyturer med workeren krasjet en
-WebKit-tråd (for få forsøk til å si om det henger sammen).
+## Krasjet i WebKit (v1.0.805)
+Med workeren krasjet nettsiden av og til i WebKitGTK. Kjernefila viser et stopp i en worker-tråd, kalt fra JavaScript i WebKits
+tegnekode. Uten symboler er det ikke sikkert hva det var, men det ligner feil i minnet for bilder på skjermkortet. Lerretene i
+`vannflate.js`, `stilag.js` og `nattlys.js` lages derfor med `willReadFrequently`, så nettleseren holder dem utenom skjermkortet, der
+de likevel ikke hører hjemme: hvert bilde leses tilbake med en gang.
+
+Målt med 10 oppgaver om gangen i 40 sekunder, seks runder av hver: 1481–2024 kartbilder før og ett krasj, 3060–3366 etter og ingen
+krasj. Nye lerret i `flisoppgaver.js` sine oppgaver skal ha det samme valget.
 
 **Målingen (`3d-maling.js`, `/3d.html?forslag=karmoymarsjen&maling=1`)** kjøres på iPad-en: 30 sekunder av samme tur seks ganger. Første tur
-teller ikke, så kommer «uten regn», «med regn», «uten regn, egen tråd (v1.0.799)», «med regn» og «uten regn». Slik leses tallene:
-- «Med regn» klart dårligere: regnlaget (`.regn3d`) må bli lettere å tegne. Det er tre lag i bevegelse under en maske over hele skjermen.
-- «Egen tråd» klart dårligere enn «uten regn»: workeren gjorde det verre.
+teller ikke, så kommer «uten regn», «med regn», «uten regn, kartbildene regnet ut i siden», «med regn» og «uten regn». Slik leses tallene:
+- «Med regn» klart dårligere: skjul regnet mens kameraet flyr.
+- «Regnet ut i siden» klart bedre enn «uten regn»: workeren gjør det verre på iPad.
 - Flere hakk med nye kartbilder enn ellers: hakkene kommer når kartbildene leveres til kartet, så leveringen må fordeles.
 
-Zoomen (`jevnzoom.js`) og workeren kan vurderes på nytt når målingen er kjørt på iPad-en. Zoomen hører til kartet, ikke 3D. Den kan komme tilbake for seg, men må prøves på iPad først.
-Når det er avgjort: ta bort målingen, og workeren hvis den ikke skal brukes.
+Når eieren er fornøyd på iPad: ta bort målingen.

@@ -261,7 +261,7 @@ async function stiLerret(z, x, y) {
 	const piksler = kart && stilagPiksler(finnStier(kart));
 	if (!piksler) return null;
 	const lerret = new OffscreenCanvas(FLIS_PX, FLIS_PX);
-	lerret.getContext("2d").putImageData(new ImageData(piksler, FLIS_PX, FLIS_PX), 0, 0);
+	lerret.getContext("2d", { willReadFrequently: true }).putImageData(new ImageData(piksler, FLIS_PX, FLIS_PX), 0, 0);
 	return lerret;
 }
 
@@ -271,9 +271,10 @@ export function lagStilag(L, valg = {}) {
 		createTile({ x, y, z }, ferdig) {
 			const flis = document.createElement("canvas");
 			flis.width = flis.height = FLIS_PX;
-			stiLerret(z, x, y).then(
-				(lerret) => {
-					if (lerret) flis.getContext("2d").drawImage(lerret, 0, 0);
+			flismåte.gjør("stiBilde", stiBilde, z, x, y).then(
+				(bilde) => {
+					if (bilde) flis.getContext("2d").drawImage(bilde, 0, 0);
+					bilde?.close();
 					ferdig(null, flis);
 				},
 				(feil) => ferdig(feil, flis),
@@ -284,10 +285,15 @@ export function lagStilag(L, valg = {}) {
 	return new Lag({ minZoom: STILAG_MIN_ZOOM, className: "stilag", ...valg });
 }
 
+/** Stiene i en kartrute som ImageBitmap, eller null uten stier. */
+export async function stiBilde(z, x, y) {
+	return (await stiLerret(z, x, y))?.transferToImageBitmap() ?? null;
+}
+
 /** Stiene i en kartrute som PNG, gjennomsiktig der det ikke er sti. */
 export async function stiPng(z, x, y) {
 	const lerret = (await stiLerret(z, x, y)) ?? new OffscreenCanvas(FLIS_PX, FLIS_PX);
-	lerret.getContext("2d"); // et lerret uten tegneflate kan ikke lagres som bilde
+	lerret.getContext("2d", { willReadFrequently: true }); // et lerret uten tegneflate kan ikke lagres som bilde
 	return (await lerret.convertToBlob({ type: "image/png" })).arrayBuffer();
 }
 

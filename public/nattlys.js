@@ -153,7 +153,7 @@ export async function lagNattlysFlis(urlMal, z, x, y, kartUrlMal) {
 	const oy = (y - ((y >> d) << d)) * del;
 
 	const lerret = new OffscreenCanvas(FLIS_PX, FLIS_PX);
-	const ctx = lerret.getContext("2d");
+	const ctx = lerret.getContext("2d", { willReadFrequently: true });
 	// Gløden: utsnittet av NASA-flisen, forstørret og farget varm («source-in» beholder styrken)
 	ctx.globalAlpha = DIS_STYRKE;
 	ctx.imageSmoothingQuality = "high";
@@ -178,7 +178,7 @@ export async function lagNattlysFlis(urlMal, z, x, y, kartUrlMal) {
 /** Fjerner alt lys (prikker, glød og dis) som ligger over vann i Kartverkets kart. */
 function viskUtVann(ctx, kart) {
 	const maske = new OffscreenCanvas(FLIS_PX, FLIS_PX);
-	maske.getContext("2d").putImageData(new ImageData(vannMaske(kart), FLIS_PX, FLIS_PX), 0, 0);
+	maske.getContext("2d", { willReadFrequently: true }).putImageData(new ImageData(vannMaske(kart), FLIS_PX, FLIS_PX), 0, 0);
 	ctx.globalCompositeOperation = "destination-out";
 	ctx.drawImage(maske, 0, 0);
 	ctx.globalCompositeOperation = "source-over";
