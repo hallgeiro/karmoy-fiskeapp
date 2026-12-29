@@ -401,3 +401,10 @@ test("3D zoomer ikke helt inn på en kort stibit (Etne), og viser fjellvann der"
 	await page.goto(`/3d.html?vann=${SAUANUTVATNET}`);
 	await expect(page.locator("#vann-navn")).toHaveText("Sauanutvatnet", { timeout: 60000 });
 });
+
+test("målingen av hakking (?maling=1) venter på «Start målingen» og flyr så turen", async ({ page }) => {
+	await page.goto("/3d.html?forslag=karmoymarsjen&maling=1");
+	await page.locator(".maling3d").getByRole("button", { name: "Start målingen" }).click({ timeout: 60000 });
+	await expect(page.locator(".maling3d")).toContainText("Måler: tur 1 av 6", { timeout: 60000 });
+	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true", { timeout: 60000 });
+});

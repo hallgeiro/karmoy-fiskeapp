@@ -109,6 +109,8 @@ Nettleser – 3D (3d.html, krever nett)
 ├── 3d-fly.js              Veien til vannet, «Fly veien», «Fly rundt», «Spill av dagen», farten og kameraavstanden («Høyt / Nært»)
 ├── 3d-turer.js            Gåtur, turforslag, merkede turer og topper
 ├── 3d-navn.js             Navnelappene (vann, sjøplasser, topper) rundt det som vises og langs «Fly veien»
+├── flismaate.js           Hvor kartbildene regnes ut: i siden, eller der målingen vil
+├── 3d-maling.js           Måling av hakking i 3D på enheten (`?maling=1`), med `maaltall.js`, `flisarbeid.js`, `flisarbeider.js` og `flisoppgaver.js`
 ├── flislast.js            Kartbildene langs veien hentes foran kameraet i «Fly veien» (bare i minnet)
 ├── 3d-lys.js              Lys, skygger, sol- og værtekst og regn (rene beregninger)
 ├── vannflate.js           Farget vannflate i flyfotoet (3D og kartet): blått, grunt mot land, bølger

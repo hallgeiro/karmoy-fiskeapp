@@ -3,6 +3,7 @@
 // rette linjer (i Karmsundet sør for Kopervik og lenger sør på begge sider av øya). Kartet tegnet dem
 // som dype groper som så ut som en stiplet strek over vannet (eieren 2026-12-17: «annen type
 // striper»). Slike punkter byttes ut med medianen av gyldige naboer; fliser uten feil går urørt videre.
+import { flismåte } from "./flismaate.js";
 
 // ---------- Konstanter ----------
 const FLIS_PX = 256;
@@ -105,7 +106,7 @@ export function lagTerrengFlis(urlMal, z, x, y) {
 	const nøkkel = `${z}/${x}/${y}`;
 	let flis = huskede.get(nøkkel);
 	if (!flis) {
-		flis = rettFlis(urlMal.replace("{z}", z).replace("{x}", x).replace("{y}", y));
+		flis = flismåte.gjør("terreng", rettTerrengFlis, urlMal.replace("{z}", z).replace("{x}", x).replace("{y}", y));
 		flis.catch(() => huskede.delete(nøkkel));
 		huskede.set(nøkkel, flis);
 		if (huskede.size > HUSK_FLISER) huskede.delete(huskede.keys().next().value);
@@ -113,7 +114,7 @@ export function lagTerrengFlis(urlMal, z, x, y) {
 	return flis;
 }
 
-async function rettFlis(url) {
+export async function rettTerrengFlis(url) {
 	const svar = await fetch(url, { signal: AbortSignal.timeout(FLIS_TIDSFRIST_MS) });
 	if (!svar.ok) throw new Error(`Høydeflis ${svar.status}`);
 	const data = await svar.arrayBuffer();

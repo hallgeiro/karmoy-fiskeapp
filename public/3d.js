@@ -470,6 +470,7 @@ async function start() {
 		visMelding("Fant ikke listen over vann. Last siden på nytt, eller åpne det vanlige kartet først.");
 	}
 	const søk = new URLSearchParams(location.search);
+	if (søk.has("maling")) (await import("/3d-maling.js")).startMåling();
 	const id = søk.get("vann");
 	tilstand.startRute = ruteFraAdressen(søk);
 	const gatur = søk.get("gatur");

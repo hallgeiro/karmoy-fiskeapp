@@ -297,3 +297,23 @@
 /* ---------- Vak i vannet ----------
    Uten sol lyser ikke ringene (sol-oppe settes av 3d-himmel.js). */
 .maplibregl-map:not(.sol-oppe) .vak { opacity: 0.45; }
+
+/* ---------- Måling av hakking (?maling=1, 3d-maling.js) ---------- */
+.maling3d {
+	position: fixed;
+	top: calc(76px + var(--safe-top));
+	left: 12px;
+	z-index: 20;
+	width: min(460px, calc(100vw - 84px));
+	max-height: 60vh;
+	overflow: auto;
+	padding: 12px 16px;
+	background: var(--surface);
+	color: var(--text);
+	border-radius: 16px;
+	box-shadow: var(--shadow);
+	font-size: 0.92rem;
+}
+.maling3d p { margin: 6px 0 10px; }
+.maling3d pre { margin: 8px 0 10px; font: inherit; font-size: 0.82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.maling3d .liten-knapp { padding: 0 16px; }

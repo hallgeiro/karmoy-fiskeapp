@@ -4,6 +4,7 @@
 // har nøyaktig de samme stiene, i alle kommunene. Brukes i kartet (Leaflet) og i 3D (MapLibre), og til
 // å flytte punktene i «Lag egen tur» inn på nærmeste sti.
 
+import { flismåte } from "./flismaate.js";
 import { erVannPiksel, hentKartPiksler, rutePiksel } from "./vannkart.js";
 
 // ---------- Konstanter ----------
@@ -283,12 +284,17 @@ export function lagStilag(L, valg = {}) {
 	return new Lag({ minZoom: STILAG_MIN_ZOOM, className: "stilag", ...valg });
 }
 
+/** Stiene i en kartrute som PNG, gjennomsiktig der det ikke er sti. */
+export async function stiPng(z, x, y) {
+	const lerret = (await stiLerret(z, x, y)) ?? new OffscreenCanvas(FLIS_PX, FLIS_PX);
+	lerret.getContext("2d"); // et lerret uten tegneflate kan ikke lagres som bilde
+	return (await lerret.convertToBlob({ type: "image/png" })).arrayBuffer();
+}
+
 /** Kilden til stilaget i 3D (MapLibre-protokoll «<navn>://z/x/y»): PNG, gjennomsiktig der det ikke er sti. */
 export async function hentStiflis(params) {
 	const [z, x, y] = params.url.split("://")[1].split("/").map(Number);
-	const lerret = (await stiLerret(z, x, y)) ?? new OffscreenCanvas(FLIS_PX, FLIS_PX);
-	lerret.getContext("2d"); // et lerret uten tegneflate kan ikke lagres som bilde
-	return { data: await (await lerret.convertToBlob({ type: "image/png" })).arrayBuffer() };
+	return { data: await flismåte.gjør("stiPng", stiPng, z, x, y) };
 }
 
 /**

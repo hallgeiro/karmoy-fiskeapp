@@ -27,6 +27,7 @@ hva som ble gjort, testet og lært i hver økt.
 ## Fra en parallell tråd 2026-12-29 (jevnere kart og 3D, v1.0.796)
 
 **Tatt tilbake i v1.0.800:** eieren prøvde Karmøymarsjen på iPad, og det hakket vesentlig mer enn før. Lærdom: mål i Safari før publisering.
+Årsaken er ikke funnet. En måling eieren kan kjøre på iPad-en, kom i v1.0.802 ([../plans/jevn-bevegelse.md](../plans/jevn-bevegelse.md)).
 
 Eieren ønsket «en annen enda mer smooth opplevelse» i kartet og 3D, men var usikker på hva. Målingen viste at utregningen av
 flyfotoene stoppet kartet; den går nå i en worker (`flisarbeid.js`), og zoomen i kartet glir mykt til et helt nivå, der skriften er skarp (`jevnzoom.js`; flyfotoet blir stående der det slippes). Tall og

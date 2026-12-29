@@ -37,3 +37,18 @@ Millisekunder mellom bildene; 95 % av bildene var raskere enn tallet. Én målin
   nivå, videre i samme retning når det er kommet mer enn 0,3 forbi. Flyfotoet blir stående der det slippes, og lander når
   brukeren bytter til kart. **Valgt bort:** bilder fra nivået under, forminsket. Det er skarpt, men skriften blir opptil halvparten så stor.
 - `settMåkeZoom` setter skalaen på måkene, ikke på hele kartet, så nettleseren slipper å regne ut stilen til alle merkene.
+
+## Etterpå: hvorfor hakket det mer på iPad?
+Årsaken er ikke funnet. Prøvd 2026-12-29 i WebKitGTK 2.52.6 i skymiljøet (samme motor som Safari, men uten skjermkort):
+- **36 kartbilder hver for seg:** lengste stans for ett flyfoto 238 ms før og 31 ms med workeren, men alt tok 1995 og 2269 ms.
+- **«Fly turen» på Karmøymarsjen:** ingen tydelig forskjell (95 % av bildene under 242–316 ms før, 202–396 ms med workeren). I én av tre
+  flyturer med workeren krasjet en WebKit-tråd; det skjedde ikke i de to uten. For få forsøk til å si om det henger sammen.
+
+**Målingen (`3d-maling.js`, `/3d.html?forslag=karmoymarsjen&maling=1`)** kjøres på iPad-en: 30 sekunder av samme tur seks ganger. Første tur
+teller ikke, så kommer «som nå», «egen tråd (v1.0.799)», «uten farge på vannet», «egen tråd» og «som nå». Slik leses tallene:
+- «Egen tråd» klart dårligere: workeren er årsaken. Likt: se etter noe annet i v1.0.799 (måkenes skala, oppstarten etter en ny versjon).
+- «Uten farge på vannet» klart bedre enn «som nå»: utregningen må bli billigere, ikke bare flyttes.
+- Flere hakk med nye kartbilder enn ellers: hakkene kommer når kartbildene leveres til kartet, så leveringen må fordeles.
+
+Zoomen (`jevnzoom.js`) hører til kartet, ikke 3D. Den kan komme tilbake for seg, men må prøves på iPad først.
+Når årsaken er funnet: ta bort målingen og workeren hvis den ikke skal brukes.

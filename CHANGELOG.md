@@ -4,6 +4,12 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.29** (v1.0.802):
+  **En måling av hvor jevnt 3D går på din egen enhet.** Åpne `turogfisk.no/3d.html?forslag=karmoymarsjen&maling=1` og trykk «Start
+  målingen»: appen flyr starten av Karmøymarsjen seks ganger og viser bilder per sekund og hvor ofte det hakker, med kartbildene
+  laget på tre måter. Tallene sendes ikke noe sted; du kan kopiere dem. Laget for å finne ut hvorfor 3D hakket mer på iPad.
+  Uten denne adressen er kartet og 3D som før.
+
 - **2026.12.29** (v1.0.800):
   **Den jevnere zoomen og flyttingen av kartbilde-arbeidet er tatt tilbake.** På iPad hakket appen mer enn før (eieren 2026-12-29,
   på turen Karmøymarsjen), så kartet og 3D er som i v1.0.794 til årsaken er funnet.
