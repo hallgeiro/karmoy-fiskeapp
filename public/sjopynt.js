@@ -207,18 +207,8 @@ const MÅKE_ZOOM_MAKS = 1.4;
 /** Hvor store måkene er på zoom `z` (1 = full størrelse): litt større jo lenger inne man er (eieren 2026-12-28). */
 export const måkeZoomSkala = (z, full = MÅKE_FULL_ZOOM) => Math.max(MÅKE_ZOOM_MIN, Math.min(MÅKE_ZOOM_MAKS, 2 ** ((z - full) / MÅKE_DOBLES)));
 
-/** Skalaen måkene i hvert kart har nå (beholder → tekst), så nye måker får den med seg. */
-const måkeZoom = new WeakMap();
-/**
- * La måkene i `beholder` følge zoomen `z`, også dem som er i lufta. Verdien settes på måkene og ikke på
- * kartet: der måtte nettleseren regne ut stilen til alle merkene på nytt i hvert bilde av en zoom.
- */
-export function settMåkeZoom(beholder, z, full) {
-	const skala = måkeZoomSkala(z, full).toFixed(2);
-	if (måkeZoom.get(beholder) === skala) return;
-	måkeZoom.set(beholder, skala);
-	for (const måke of beholder.querySelectorAll(":scope > .maake")) måke.style.setProperty("--maake-zoom", skala);
-}
+/** La måkene i `beholder` følge zoomen `z`, også dem som er i lufta. */
+export const settMåkeZoom = (beholder, z, full) => beholder.style.setProperty("--maake-zoom", måkeZoomSkala(z, full).toFixed(2));
 
 /** Utenfor kanten av kartet (piksler) der måken starter og slutter: også den største, med skyggen, er helt ute. */
 const MÅKE_UTENFOR_PX = 60;
@@ -278,7 +268,6 @@ export function slippMåke(beholder, plass, forrigeRetning = null) {
 	el.setAttribute("aria-hidden", "true");
 	el.innerHTML = skyggeSvg() + måkeSvg(måke);
 	el.style.setProperty("--maake-skala", mellom(...måke.skala).toFixed(2));
-	el.style.setProperty("--maake-zoom", måkeZoom.get(beholder) ?? "1");
 	beholder.append(el);
 	// Flytting og dreining går på grafikkbrikken (bare transform), så en sein måke hakker ikke mer enn en rask
 	const bane = måkeBane(fra, til, mellom(...MÅKE_BUE) * 2 * lengde, mellom(...MÅKE_SVINGER), Math.random() * 2 * Math.PI);

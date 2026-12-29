@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.29** (v1.0.800):
+  **Den jevnere zoomen og flyttingen av kartbilde-arbeidet er tatt tilbake.** På iPad hakket appen mer enn før (eieren 2026-12-29,
+  på turen Karmøymarsjen), så kartet og 3D er som i v1.0.794 til årsaken er funnet.
+
 - **2026.12.29** (v1.0.796):
   **Kartet og 3D hakker mindre når flyfotoene lastes.** Fargen på vannet, høydene i 3D, nattlyset og stiene over flyfotoet ble
   regnet ut i samme tråd som flytter kartet, så kartet sto stille hver gang nye bilder kom. Nå gjøres det ved siden av

@@ -1,6 +1,7 @@
 # Jevnere kart og 3D
 
-> **Status: FERDIG (v1.0.796) – 2026-12-29.** Ikke prøvd på telefon og ikke bekreftet av eieren.
+> **Status: TATT TILBAKE (v1.0.800) – 2026-12-29.** Var ute i v1.0.799. Eieren samme dag: «Prøvde på ipad, den hakker vesentlig
+> mer nå» og «Testet karmøymarsjen». Tallene under er fra Chromium og sa altså ikke noe om Safari på iPad.
 
 Eieren 2026-12-29: «Jeg er littbusikker på det jeg ønsker å se på flyt i kartet og 3d ønsker en annen enda mer smooth
 opplevelse». Det ble målt først, og bare det som viste seg å hakke, er endret.
