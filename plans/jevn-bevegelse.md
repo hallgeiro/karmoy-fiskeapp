@@ -29,6 +29,10 @@ Millisekunder mellom bildene; 95 % av bildene var raskere enn tallet. Én målin
 ## Gjort
 - `flisarbeid.js` sender utregningen til workeren `flisarbeider.js`; oppgavene står i `flisoppgaver.js`. Virker ikke workeren,
   gjøres arbeidet i hovedtråden som før. Nye utregninger per kartbilde skal inn der, ikke i tråden som flytter kartet.
-- `jevnzoom.js`: hjul og styreflate følger bevegelsen, og to fingre slipper kartet der det er. Bruker Leaflets indre
-  funksjoner; sjekk den når Leaflet oppdateres.
+- `jevnzoom.js`: hjul, styreflate og to fingre flytter kartet med en fjær, så farten går jevnt over i landingen. Bruker Leaflets
+  indre funksjoner; sjekk den når Leaflet oppdateres.
+- **Skarp skrift (eieren 2026-12-29: «Kan det med skriften under zoom stop fikses»):** Kartverkets kart er ferdige bilder på
+  256 piksler (`WMTSCapabilities` har ingen større), så skriften er bare skarp på hele nivåer. Kartet lander derfor på et helt
+  nivå, videre i samme retning når det er kommet mer enn 0,3 forbi. Flyfotoet blir stående der det slippes, og lander når
+  brukeren bytter til kart. **Valgt bort:** bilder fra nivået under, forminsket. Det er skarpt, men skriften blir opptil halvparten så stor.
 - `settMåkeZoom` setter skalaen på måkene, ikke på hele kartet, så nettleseren slipper å regne ut stilen til alle merkene.

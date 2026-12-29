@@ -216,7 +216,6 @@ let visStilag = () => {};
 /** Lager Leaflet-kartet med Kartverkets kart eller flyfoto og knappen som bytter mellom dem. */
 function initMap() {
 	const map = L.map("map", { zoomControl: true, attributionControl: false, maxBounds: kartgrense(), minZoom: MIN_ZOOM }).fitBounds(KARMOY_BOUNDS);
-	lagJevnZoom(L, map);
 	// Størrelsen på vannmerkene følger zoomen (style.css: #map[data-merker])
 	const settMerkeTrinn = () => (map.getContainer().dataset.merker = merkeTrinn(map.getZoom()));
 	map.on("zoomend", settMerkeTrinn);
@@ -244,6 +243,8 @@ function initMap() {
 		/* privat modus */
 	}
 	kartlag[valgt].addTo(map);
+	// Skriften i Kartverkets kart er bare skarp på hele zoomnivåer; flyfotoet har ikke skrift
+	const jevnZoom = lagJevnZoom(L, map, () => valgt === "Kart");
 
 	// Stiene fra kartet over flyfotoet (stilag.js); i det vanlige kartet er de tegnet fra før
 	const stilag = lagStilag(L, { maxZoom: 18, zIndex: 2 });
@@ -268,6 +269,7 @@ function initMap() {
 		kartlag[valgt].addTo(map);
 		visStilag();
 		visKnapp();
+		jevnZoom.land();
 		try {
 			localStorage.setItem(KARTLAG_NØKKEL, valgt);
 		} catch {

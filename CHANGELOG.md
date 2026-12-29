@@ -11,10 +11,10 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   det tregeste av hvert tjuende bilde fra 123 til 19 millisekunder. I 3D stoppet utregningen kartet i opptil 88 ms om
   gangen, nå høyst 4. Det vanlige kartet gikk jevnt fra før når du drar i det.
 
-  **Kartet zoomer mykt.** Med to fingre blir kartet stående der du slipper det, i stedet for å gli videre til nærmeste hele
-  nivå. Med mus og styreflate følger det bevegelsen i stedet for å hoppe ett nivå om gangen, og stedet under pekeren
-  blir liggende. Mellom to nivåer kan skriften i kartet bli litt mindre skarp; knappene + og − går fortsatt til hele
-  nivåer. Ikke prøvd på telefon.
+  **Kartet zoomer mykt, og skriften er skarp når det stopper.** Når to fingre slipper kartet, glir det rolig videre i samme
+  retning og lander på nærmeste hele nivå. Der er skriften i Kartverkets kart skarp. Før kunne kartet hoppe tilbake mot
+  bevegelsen. Med mus og styreflate følger det bevegelsen i stedet for å hoppe ett nivå om gangen, og stedet under pekeren
+  blir liggende. Flyfotoet har ikke skrift og blir stående akkurat der du slipper det. Ikke prøvd på telefon.
 
 - **2026.12.28** (v1.0.794):
   **Turlista viser turene som starter nærmest deg først.** Appen spør om posisjonen når du åpner «Turer», og sorterer etter
