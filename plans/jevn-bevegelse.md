@@ -55,6 +55,21 @@ Målt i WebKitGTK 2.52.6 uten skjermkort (500 × 612, 20 s av Karmøymarsjen, to
 Regnet koster altså fortsatt noe. Hvor mye det er på en iPad med skjermkort, er ikke målt. Hakker det fortsatt der, er neste steg å
 skjule regnet mens kameraet flyr.
 
+## Målt på eierens iPad (2026-12-29, v1.0.804)
+Målingen under, 30 s av Karmøymarsjen per tur. Safari 27.2, 1194 × 702, tetthet 2, skjerm med opptil 120 bilder i sekundet.
+
+| Tur | Bilder per sekund | 95 % (ms) | Lengst (ms) | Hakk per minutt |
+|---|---|---|---|---|
+| Uten regn | 96 | 25 | 58 | 6 |
+| Med regn | 93 | 26 | 64 | 8 |
+| Uten regn, egen tråd (v1.0.799) | 116 | 11 | 25 | 0 |
+| Med regn | 93 | 25 | 65 | 12 |
+| Uten regn | 96 | 25 | 58 | 8 |
+
+- Det lettere regnet koster nesten ingenting på iPad-en.
+- Alle hakkene som var igjen, kom sammen med nye kartbilder, og med workeren var det ingen. v1.0.799 var altså ikke årsaken.
+- Egen tråd er bare målt én gang, og `willReadFrequently` (v1.0.805) er ikke målt på iPad.
+
 ## Krasjet i WebKit (v1.0.805)
 Med workeren krasjet nettsiden av og til i WebKitGTK. Kjernefila viser et stopp i en worker-tråd, kalt fra JavaScript i WebKits
 tegnekode. Uten symboler er det ikke sikkert hva det var, men det ligner feil i minnet for bilder på skjermkortet. Lerretene i
@@ -62,7 +77,7 @@ tegnekode. Uten symboler er det ikke sikkert hva det var, men det ligner feil i 
 de likevel ikke hører hjemme: hvert bilde leses tilbake med en gang.
 
 Målt med 10 oppgaver om gangen i 40 sekunder, seks runder av hver: 1481–2024 kartbilder før og ett krasj, 2598–3366 etter og ingen
-krasj. Nye lerret i `flisoppgaver.js` sine oppgaver skal ha det samme valget.
+krasj. Deretter 8 runder og 4 flyturer til med rettingen uten krasj, mens begge flyturene uten den krasjet. Nye lerret i `flisoppgaver.js` sine oppgaver skal ha det samme valget.
 
 **Målingen (`3d-maling.js`, `/3d.html?forslag=karmoymarsjen&maling=1`)** kjøres på iPad-en: 30 sekunder av samme tur seks ganger. Første tur
 teller ikke, så kommer «uten regn», «med regn», «uten regn, kartbildene regnet ut i siden», «med regn» og «uten regn». Slik leses tallene:
