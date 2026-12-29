@@ -1,8 +1,9 @@
 // Måling av hvor jevnt «Fly turen» går på enheten den kjøres på (/3d.html?forslag=karmoymarsjen&maling=1).
 // Laget fordi 3D hakket mer på eierens iPad etter en endring som så bedre ut i målingene ellers
-// (2026-12-29, plans/jevn-bevegelse.md). Flyr det samme stykket flere ganger og bytter hvor kartbildene
-// regnes ut. Tallene vises på skjermen og sendes ikke noe sted; brukeren kan kopiere dem.
+// (2026-12-29, plans/jevn-bevegelse.md). Flyr det samme stykket flere ganger og bytter om det
+// regner i 3D og hvor kartbildene regnes ut. Tallene vises på skjermen og sendes ikke noe sted; brukeren kan kopiere dem.
 import { $, tilstand } from "/3d-felles.js";
+import { settFastNedbør } from "/3d-himmel.js";
 import { flisarbeid } from "/flisarbeid.js";
 import { flismåte } from "/flismaate.js";
 import { bildeTall, turTekst } from "/maaltall.js";
@@ -15,17 +16,20 @@ const MÅL_MS = 30000;
 const START_FRIST_MS = 90000;
 const SPØR_MS = 200;
 const LAGRE_NØKKEL = "3d-maling";
-/** Måtene å lage kartbildene på. */
+/** Så mye regn (mm i timen) vises i turene med regn: fullt regnbilde (REGN_FULL_MM i 3d-himmel.js). */
+const REGN_MM = 3;
+const iSiden = (navn, direkte, ...args) => direkte(...args);
+/** Det som sammenlignes: med og uten regn over kartet, og kartbildene regnet ut i egen tråd som i v1.0.799. */
 const MÅTER = {
-	siden: { navn: "Som nå", gjør: (navn, direkte, ...args) => direkte(...args) },
-	tråd: { navn: "Egen tråd (v1.0.799)", gjør: (navn, direkte, ...args) => flisarbeid(navn, ...args) },
-	uten: { navn: "Uten farge på vannet", gjør: (navn, direkte, ...args) => (navn === "vannflate" ? args[0] : direkte(...args)) },
+	tørt: { navn: "Uten regn", regn: 0, gjør: iSiden },
+	regn: { navn: "Med regn", regn: REGN_MM, gjør: iSiden },
+	tråd: { navn: "Uten regn, egen tråd (v1.0.799)", regn: 0, gjør: (navn, direkte, ...args) => flisarbeid(navn, ...args) },
 };
 /**
  * Den første turen teller ikke: den fyller lageret med kartbilder, så de neste har like vilkår. Resten går
  * fram og tilbake, så en enhet som blir varm og treg underveis, ikke gir den siste måten skylda.
  */
-const TURER = ["siden", "siden", "tråd", "uten", "tråd", "siden"];
+const TURER = ["tørt", "tørt", "regn", "tråd", "regn", "tørt"];
 
 // ---------- Gangen i målingen ----------
 // sessionStorage: siden lastes på nytt for hver flytur, så hver måte begynner med tomt minne
@@ -122,6 +126,7 @@ export async function startMåling() {
 	// Samme fart og høyde for alle, uten å endre valgene brukeren har lagret
 	tilstand.fart = "sakte";
 	tilstand.avstandValgt = "høyt";
+	settFastNedbør(MÅTER[måte].regn);
 	lagre({ ...m, igang: true });
 	visKort(`<strong>Måler: tur ${nr + 1} av ${TURER.length}</strong>`);
 	const lås = await navigator.wakeLock?.request("screen").catch(() => null);

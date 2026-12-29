@@ -38,17 +38,31 @@ Millisekunder mellom bildene; 95 % av bildene var raskere enn tallet. Én målin
   brukeren bytter til kart. **Valgt bort:** bilder fra nivået under, forminsket. Det er skarpt, men skriften blir opptil halvparten så stor.
 - `settMåkeZoom` setter skalaen på måkene, ikke på hele kartet, så nettleseren slipper å regne ut stilen til alle merkene.
 
-## Etterpå: hvorfor hakket det mer på iPad?
-Årsaken er ikke funnet. Prøvd 2026-12-29 i WebKitGTK 2.52.6 i skymiljøet (samme motor som Safari, men uten skjermkort):
-- **36 kartbilder hver for seg:** lengste stans for ett flyfoto 238 ms før og 31 ms med workeren, men alt tok 1995 og 2269 ms.
-- **«Fly turen» på Karmøymarsjen:** ingen tydelig forskjell (95 % av bildene under 242–316 ms før, 202–396 ms med workeren). I én av tre
-  flyturer med workeren krasjet en WebKit-tråd; det skjedde ikke i de to uten. For få forsøk til å si om det henger sammen.
+## Etterpå: regnet hakket på iPad (v1.0.803)
+Eieren etter at v1.0.794 var tilbake: «Hakker fremdeles, kan det være regnet på ipad», og etter å ha satt klokka til en time uten
+regn: «Ja flyr mye roligere uten regn». Regnet var altså hovedårsaken, og v1.0.799 trolig ikke (ikke bevist).
+Regnlaget var tre lag i bevegelse under en maske, med pulserende styrke rundt dem. Nå er det to lag uten maske, med
+gjennomsiktigheten på lagene selv, og ett lag mens kameraet flyr.
+
+Målt i WebKitGTK 2.52.6 uten skjermkort (500 × 612, 20 s av Karmøymarsjen, to turer av hver). Midterste tid mellom bildene i ms:
+
+| Regnet | Uten regn | Med regn | Regnet koster |
+|---|---|---|---|
+| Før: tre lag og maske | 135 og 130 | 183 og 186 | ca. 52 |
+| To lag uten maske | 134 og 126 | 158 og 166 | ca. 32 |
+| Ett lag mens kameraet flyr | 135 og 140 | 157 og 174 | ca. 28 |
+
+Regnet koster altså fortsatt noe. Hvor mye det er på en iPad med skjermkort, er ikke målt. Hakker det fortsatt der, er neste steg å
+skjule regnet mens kameraet flyr.
+
+I samme miljø var det ingen tydelig forskjell på v1.0.794 og v1.0.799 på samme tur, men i én av tre flyturer med workeren krasjet en
+WebKit-tråd (for få forsøk til å si om det henger sammen).
 
 **Målingen (`3d-maling.js`, `/3d.html?forslag=karmoymarsjen&maling=1`)** kjøres på iPad-en: 30 sekunder av samme tur seks ganger. Første tur
-teller ikke, så kommer «som nå», «egen tråd (v1.0.799)», «uten farge på vannet», «egen tråd» og «som nå». Slik leses tallene:
-- «Egen tråd» klart dårligere: workeren er årsaken. Likt: se etter noe annet i v1.0.799 (måkenes skala, oppstarten etter en ny versjon).
-- «Uten farge på vannet» klart bedre enn «som nå»: utregningen må bli billigere, ikke bare flyttes.
+teller ikke, så kommer «uten regn», «med regn», «uten regn, egen tråd (v1.0.799)», «med regn» og «uten regn». Slik leses tallene:
+- «Med regn» klart dårligere: regnlaget (`.regn3d`) må bli lettere å tegne. Det er tre lag i bevegelse under en maske over hele skjermen.
+- «Egen tråd» klart dårligere enn «uten regn»: workeren gjorde det verre.
 - Flere hakk med nye kartbilder enn ellers: hakkene kommer når kartbildene leveres til kartet, så leveringen må fordeles.
 
-Zoomen (`jevnzoom.js`) hører til kartet, ikke 3D. Den kan komme tilbake for seg, men må prøves på iPad først.
-Når årsaken er funnet: ta bort målingen og workeren hvis den ikke skal brukes.
+Zoomen (`jevnzoom.js`) og workeren kan vurderes på nytt når målingen er kjørt på iPad-en. Zoomen hører til kartet, ikke 3D. Den kan komme tilbake for seg, men må prøves på iPad først.
+Når det er avgjort: ta bort målingen, og workeren hvis den ikke skal brukes.

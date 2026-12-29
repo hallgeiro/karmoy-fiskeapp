@@ -4,11 +4,15 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.29** (v1.0.802):
+- **2026.12.29** (v1.0.803):
+  **3D skal hakke mindre på iPad når det regner.** Regnet over kartet var tre lag under en maske som dekker hele skjermen, og
+  nettleseren måtte tegne alt på nytt for hvert bilde. Nå er det to lag uten maske, og bare de nære dråpene mens kameraet flyr.
+  Regnet er litt jevnere enn før, fordi bygene lå i masken. Eieren 2026-12-29: «Hakker fremdeles, kan det være regnet på ipad»
+  og, uten regn: «Ja flyr mye roligere uten regn».
+
   **En måling av hvor jevnt 3D går på din egen enhet.** Åpne `turogfisk.no/3d.html?forslag=karmoymarsjen&maling=1` og trykk «Start
-  målingen»: appen flyr starten av Karmøymarsjen seks ganger og viser bilder per sekund og hvor ofte det hakker, med kartbildene
-  laget på tre måter. Tallene sendes ikke noe sted; du kan kopiere dem. Laget for å finne ut hvorfor 3D hakket mer på iPad.
-  Uten denne adressen er kartet og 3D som før.
+  målingen»: appen flyr starten av Karmøymarsjen seks ganger, med og uten regn, og viser bilder per sekund og hvor ofte det hakker. Tallene sendes ikke noe sted; du kan kopiere dem. Laget for å finne ut hvorfor 3D hakket mer på iPad.
+  Uten denne adressen starter den ikke.
 
 - **2026.12.29** (v1.0.800):
   **Den jevnere zoomen og flyttingen av kartbilde-arbeidet er tatt tilbake.** På iPad hakket appen mer enn før (eieren 2026-12-29,

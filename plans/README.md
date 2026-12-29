@@ -19,8 +19,8 @@ Sist gått gjennom: 2026-12-23 (v1.0.695).
 
 ## Neste oppgave
 
-- [ ] **Finne ut hvorfor 3D hakket mer på iPad (v1.0.799).** Eieren kjører målingen på iPad-en og sender tallene:
-      [jevn-bevegelse.md](jevn-bevegelse.md).
+- [ ] **Eieren: prøve 3D på iPad med det lettere regnet (v1.0.803)**, gjerne med målingen. Så avgjøres det om den jevnere
+      zoomen og workeren fra v1.0.799 skal tilbake: [jevn-bevegelse.md](jevn-bevegelse.md).
 - [ ] **Før 15.03.2027, eieren: forny Esri-rutenøkkelen.** Da utløper den, og «Vis veien hit» og «Fly veien»
       slutter å virke. Oppskrift: [docs/domene.md](../docs/domene.md), steg 4. Velg gjerne en lengre utløpstid.
 - [ ] **Koble til `turogfisk.no` og `turogfisk.com`.** `turogfisk.no` er lagt inn i `wrangler.jsonc`

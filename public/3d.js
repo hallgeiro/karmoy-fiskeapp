@@ -304,7 +304,7 @@ function lagKart(vann, start) {
 	const regnlag = document.createElement("div");
 	regnlag.className = "regn3d";
 	regnlag.hidden = true;
-	regnlag.innerHTML = `<div class="regn-byge"><div class="regn-skrå">${REGN_LAG.map(() => "<i></i>").join("")}</div></div>`;
+	regnlag.innerHTML = `<div class="regn-skrå">${REGN_LAG.map(() => "<i></i>").join("")}</div>`;
 	fargelag.after(regnlag);
 	tilstand.kart.on("rotate", snuVindpil);
 
