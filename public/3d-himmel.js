@@ -40,14 +40,14 @@ const REGN_FULL_MM = 3;
 /** Kraftig regn gjør bakken så mye mørkere. */
 const REGN_MØRKE = 0.25;
 /**
- * Regnlagene fra nær til fjern: flisstørrelse (px, ulike tall så mønstrene ikke går i takt), dråper
+ * Regnlagene, nær og fjern: flisstørrelse (px, ulike tall så mønstrene ikke går i takt), dråper
  * per flis ved kraftig regn, lengde og bredde (px), gjennomsiktighet og tid for ett fall (s).
- * Nære dråper er lengre, sterkere og raskere (eieren 2026-12-17: «for jevnt og uniformt»).
+ * Nære dråper er lengre, sterkere og raskere (eieren 2026-12-17: «for jevnt og uniformt»). Bare to
+ * lag: hvert av dem dekker hele skjermen og koster like mye i hvert bilde (eieren 2026-12-29).
  */
 export const REGN_LAG = [
-	{ str: 223, antall: 8, lengde: [18, 34], bredde: [1, 1.6], alfa: [0.3, 0.65], fall: 0.34 },
-	{ str: 167, antall: 14, lengde: [10, 20], bredde: [0.8, 1.2], alfa: [0.25, 0.5], fall: 0.52 },
-	{ str: 109, antall: 18, lengde: [5, 11], bredde: [0.6, 0.9], alfa: [0.15, 0.35], fall: 0.78 },
+	{ str: 331, antall: 14, lengde: [18, 34], bredde: [1, 1.6], alfa: [0.25, 0.55], fall: 0.5 },
+	{ str: 227, antall: 55, lengde: [5, 18], bredde: [0.6, 1.2], alfa: [0.12, 0.4], fall: 0.75 },
 ];
 /** Svakt regn har så stor andel av dråpene; resten kommer når det regner kraftigere. */
 const REGN_MIN_TETTHET = 0.35;
@@ -61,6 +61,14 @@ const REGN_SVAKEST = 0.45;
 const REGN_SYN_STEG = 0.05;
 /** Værvarselet (varsel.js), eller null. */
 let varsel3d = null;
+/** Nedbøren (mm i timen) målingen (3d-maling.js) vil ha i stedet for varselet, eller null. */
+let fastNedbør = null;
+
+/** Viser regn som ved `mm` nedbør i timen (0 er opphold), uansett varsel. Bare for målingen. */
+export function settFastNedbør(mm) {
+	fastNedbør = mm;
+	oppdaterSol();
+}
 
 // ---------- Sol, himmel og skygger ----------
 const tidFraGlider = () => new Date(tilstand.dagStart.getTime() + Number($("#klokke").value) * MIN_MS);
@@ -139,7 +147,8 @@ function visRegn(regnlag, regn, avspilling) {
 	}
 	regnlag.hidden = false;
 	const synlig = avrund(REGN_SVAKEST + (1 - REGN_SVAKEST) * regn, REGN_SYN_STEG).toFixed(2);
-	if (regnlag.style.opacity !== synlig) regnlag.style.opacity = synlig;
+	// På dråpelagene, ikke rundt dem (se 3d.css)
+	for (const el of regnlag.querySelectorAll(".regn-skrå > i")) if (el.style.opacity !== synlig) el.style.opacity = synlig;
 	if (!avspilling || regnTegnet === null) tegnRegn(regnlag, regn);
 }
 
@@ -166,6 +175,7 @@ export function oppdaterSol({ avspilling = false } = {}) {
 	// Solglitteret ved sjøplassene vises bare når sola er oppe (style.css)
 	tilstand.kart?.getContainer().classList.toggle("sol-oppe", sol.høyde > GLITTER_MIN_SOLHØYDE);
 	tilstand.vær = værVed(varsel3d, tid.getTime());
+	if (fastNedbør !== null) tilstand.vær = { tid: tid.getTime(), ...tilstand.vær, nedbør: fastNedbør };
 	const { sky, regn } = værStyrke();
 	$("#klokke-tekst").textContent = klokke(tid);
 

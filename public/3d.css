@@ -231,30 +231,21 @@
 .vaer3d .vind-tall { font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
 
 /*
- * Regn: tre lag med dråper (nær, midt og fjern) med ulik størrelse, styrke og fart, så det ikke ser
- * jevnt ut. Mønstrene lages i 3d.js (tettere ved kraftig regn). .regn-skrå heller regnet med vinden,
- * .regn-byge lar styrken variere sakte som byger. Bare transform og opacity animeres (billig å tegne).
- * Styrke og helling settes rett på elementene fra 3d.js, ikke som CSS-variabler over dråpelagene:
- * en endret variabel der fikk nettleseren til å regne ut animasjonene på nytt i hvert bilde under
- * «Fly rundt» (hakk på iPad, eieren 2026-12-18).
+ * Regn: to lag med dråper (nær og fjern) med ulik størrelse, styrke og fart. Mønstrene lages i
+ * 3d-himmel.js (tettere ved kraftig regn), og .regn-skrå heller regnet med vinden.
+ * Laget dekker hele skjermen og settes sammen med kartet i hvert bilde, så det må være billig: bare
+ * dråpelagene selv har gjennomsiktighet og bevegelse. Maske eller gjennomsiktighet på et element
+ * RUNDT dem gjør at nettleseren må tegne alt til et eget bilde først, hver gang. Før var det tre lag
+ * under en maske og en pulserende styrke, og 3D hakket på iPad når det regnet (eieren 2026-12-29).
+ * Styrke og helling settes rett på elementene, ikke som CSS-variabler over dråpelagene: en endret
+ * variabel der fikk nettleseren til å regne ut animasjonene på nytt i hvert bilde under «Fly rundt»
+ * (hakk på iPad, eieren 2026-12-18).
  */
 .regn3d {
 	position: absolute;
 	inset: 0;
 	overflow: hidden;
 	pointer-events: none;
-	transition: opacity 1.5s;
-}
-/* Opphold under «Spill av dagen»: lagene blir stående (usynlige og stille), så de ikke lages på nytt */
-.regn3d.opphold { opacity: 0 !important; }
-.regn3d.opphold .regn-skrå > i, .regn3d.opphold .regn-byge { animation-play-state: paused; }
-/* Ujevn tetthet: tettere i noen felt og glissent i andre, som når regnet driver i byger */
-.regn-byge {
-	position: absolute;
-	inset: 0;
-	animation: regn-byge 9s ease-in-out infinite alternate;
-	-webkit-mask-image: radial-gradient(ellipse 55% 40% at 25% 70%, #000 20%, transparent 100%), radial-gradient(ellipse 50% 45% at 80% 35%, #000 15%, transparent 100%), linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45));
-	mask-image: radial-gradient(ellipse 55% 40% at 25% 70%, #000 20%, transparent 100%), radial-gradient(ellipse 50% 45% at 80% 35%, #000 15%, transparent 100%), linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.45));
 }
 /* Bredt nok til hellingen (høyst 35°: tan 35° · halve høyden ≈ 0,35 · høyden på hver side). Var tre
    skjermbredder, som ga om lag 180 MB bildeminne på iPad. */
@@ -264,18 +255,17 @@
 	inset: calc(-1 * var(--h, 128px)) 0 0;
 	background-size: var(--h, 128px) var(--h, 128px);
 	animation: regn-fall var(--fart, 0.5s) linear infinite;
+	transition: opacity 1.5s;
 }
+/* Mens kameraet flyr, tegnes hele kartet på nytt i hvert bilde; da holder det med de nære dråpene */
+body:has(.panel3d.flyr) .regn-skrå > i:last-child { display: none; }
+/* Opphold under «Spill av dagen»: lagene blir stående (usynlige og stille), så de ikke lages på nytt */
+.regn3d.opphold .regn-skrå > i { opacity: 0 !important; animation-play-state: paused; }
 @keyframes regn-fall {
 	to { transform: translate3d(0, var(--h, 128px), 0); }
 }
-@keyframes regn-byge {
-	0% { opacity: 0.65; }
-	35% { opacity: 1; }
-	60% { opacity: 0.8; }
-	100% { opacity: 0.95; }
-}
 @media (prefers-reduced-motion: reduce) {
-	.regn-skrå > i, .regn-byge { animation: none; }
+	.regn-skrå > i { animation: none; }
 }
 .vann3d .fangst-linje { display: block; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -297,3 +287,23 @@
 /* ---------- Vak i vannet ----------
    Uten sol lyser ikke ringene (sol-oppe settes av 3d-himmel.js). */
 .maplibregl-map:not(.sol-oppe) .vak { opacity: 0.45; }
+
+/* ---------- Måling av hakking (?maling=1, 3d-maling.js) ---------- */
+.maling3d {
+	position: fixed;
+	top: calc(76px + var(--safe-top));
+	left: 12px;
+	z-index: 20;
+	width: min(460px, calc(100vw - 84px));
+	max-height: 60vh;
+	overflow: auto;
+	padding: 12px 16px;
+	background: var(--surface);
+	color: var(--text);
+	border-radius: 16px;
+	box-shadow: var(--shadow);
+	font-size: 0.92rem;
+}
+.maling3d p { margin: 6px 0 10px; }
+.maling3d pre { margin: 8px 0 10px; font: inherit; font-size: 0.82rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.maling3d .liten-knapp { padding: 0 16px; }

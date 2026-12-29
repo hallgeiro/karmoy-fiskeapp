@@ -55,8 +55,13 @@ test("«Fly rundt» folder sammen panelet, og Stopp gir det tilbake", async ({ p
 	await åpne3d(page);
 	await page.click("#fly-rundt");
 	await expect(page.locator(".panel3d")).toHaveClass(/flyr/);
+	// Regnet i varselet tegnes med ett lag mens kameraet flyr, to ellers (hakket på iPad, eieren 2026-12-29)
+	const regnlag = page.locator(".regn-skrå > i");
+	await expect(regnlag.first()).toHaveCSS("display", "block");
+	await expect(regnlag.last()).toHaveCSS("display", "none");
 	await expect(page.locator("#stopp-flyging")).toBeVisible();
 	await page.click("#stopp-flyging");
+	await expect(regnlag.last()).toHaveCSS("display", "block");
 	await expect(page.locator(".panel3d")).not.toHaveClass(/flyr/);
 });
 
@@ -400,4 +405,11 @@ test("3D zoomer ikke helt inn på en kort stibit (Etne), og viser fjellvann der"
 	const SAUANUTVATNET = "s792406";
 	await page.goto(`/3d.html?vann=${SAUANUTVATNET}`);
 	await expect(page.locator("#vann-navn")).toHaveText("Sauanutvatnet", { timeout: 60000 });
+});
+
+test("målingen av hakking (?maling=1) venter på «Start målingen» og flyr så turen", async ({ page }) => {
+	await page.goto("/3d.html?forslag=karmoymarsjen&maling=1");
+	await page.locator(".maling3d").getByRole("button", { name: "Start målingen" }).click({ timeout: 60000 });
+	await expect(page.locator(".maling3d")).toContainText("Måler: tur 1 av 6", { timeout: 60000 });
+	await expect(page.locator("#fly-veien")).toHaveAttribute("aria-pressed", "true", { timeout: 60000 });
 });

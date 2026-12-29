@@ -124,6 +124,7 @@ klokkeslettet i panelet (timen nærmest):
   skyggene dempes (`SKY_SKYGGE_DEMP` 0,7) og bakken blir litt mørkere (`SKY_MØRKE`).
 - **Regn** (fra 0,1 mm i timen, fullt ved 3 mm): bakken blir mørkere (`REGN_MØRKE` 0,25) og et lag
   med regnstriper glir nedover (`.regn3d`, bare `transform`, stopper ved «reduser bevegelse»).
+  Lettere fra v1.0.803, fordi det hakket på iPad: [jevn-bevegelse.md](jevn-bevegelse.md).
 - **Vind:** en knapp under kompasset med værikon, en pil som peker dit vinden blåser (snus med
   kartet) og vindstyrken. Trykk gir hele teksten («Vær kl. 13 på Karmøy: overskyet (100 %), regn
   2,4 mm i timen, 6 °C, vind 9 m/s fra sørvest …»).
