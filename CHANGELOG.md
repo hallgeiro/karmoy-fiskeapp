@@ -10,7 +10,7 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   for i tråden som flytter kartet (se v1.0.796).
 
   **Kartbildene lages raskere enn sist.** Bildene regnes nå ut uten å gå om skjermkortet, for hvert av dem skal leses tilbake med
-  en gang. I WebKit, motoren i Safari, ble to til tre ganger så mange kartbilder ferdige på samme tid, og et krasj som kunne komme der,
+  en gang. I WebKit, motoren i Safari, ble omtrent dobbelt så mange kartbilder ferdige på samme tid, og et krasj som kunne komme der,
   er ikke sett siden. Ikke prøvd på iPad ennå.
 
 - **2026.12.29** (v1.0.803):

@@ -61,7 +61,7 @@ tegnekode. Uten symboler er det ikke sikkert hva det var, men det ligner feil i 
 `vannflate.js`, `stilag.js` og `nattlys.js` lages derfor med `willReadFrequently`, så nettleseren holder dem utenom skjermkortet, der
 de likevel ikke hører hjemme: hvert bilde leses tilbake med en gang.
 
-Målt med 10 oppgaver om gangen i 40 sekunder, seks runder av hver: 1481–2024 kartbilder før og ett krasj, 3060–3366 etter og ingen
+Målt med 10 oppgaver om gangen i 40 sekunder, seks runder av hver: 1481–2024 kartbilder før og ett krasj, 2598–3366 etter og ingen
 krasj. Nye lerret i `flisoppgaver.js` sine oppgaver skal ha det samme valget.
 
 **Målingen (`3d-maling.js`, `/3d.html?forslag=karmoymarsjen&maling=1`)** kjøres på iPad-en: 30 sekunder av samme tur seks ganger. Første tur
