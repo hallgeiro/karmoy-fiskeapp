@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.29** (v1.0.808):
+  Bare dokumentasjon: tallene eieren målte på iPad er ført inn i `plans/jevn-bevegelse.md`. Med regn 93 bilder i sekundet, uten regn 96, og
+  116 uten hakk da kartbildene ble regnet ut ved siden av.
+
 - **2026.12.29** (v1.0.805):
   **Den jevnere zoomen og flyttingen av kartbilde-arbeidet er tilbake.** De ble tatt bort i v1.0.800, men det var regnet i 3D som
   hakket på iPad. Kartet glir mykt når du zoomer og lander der skriften er skarp, og kartbildene regnes ut ved siden av i stedet

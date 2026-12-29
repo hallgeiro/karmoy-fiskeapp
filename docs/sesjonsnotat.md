@@ -26,7 +26,8 @@ hva som ble gjort, testet og lært i hver økt.
 
 ## Fra en parallell tråd 2026-12-29 (jevnere kart og 3D, v1.0.796)
 
-**Tilbake i v1.0.805**, med raskere utregning og uten krasjet som kunne komme i WebKit. Ikke bekreftet på iPad.
+**Tilbake i v1.0.805**, med raskere utregning og uten krasjet som kunne komme i WebKit. Eierens måling på iPad (v1.0.804) viste 116 bilder i sekundet og ingen hakk med
+workeren, 96 uten. Selve v1.0.805 er ikke bekreftet på iPad. Lærdom: bruk `?maling=1` på iPad før og etter endringer i 3D.
 **Tatt tilbake i v1.0.800:** eieren prøvde Karmøymarsjen på iPad, og det hakket vesentlig mer enn før. Lærdom: mål i Safari før publisering.
 Hovedårsaken var regnet i 3D (eieren: «Ja flyr mye roligere uten regn»); det er gjort lettere i v1.0.803, ikke bekreftet på iPad. En måling eieren kan kjøre på iPad-en, kom i v1.0.802 ([../plans/jevn-bevegelse.md](../plans/jevn-bevegelse.md)).
 
