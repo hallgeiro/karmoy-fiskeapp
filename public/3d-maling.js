@@ -18,18 +18,18 @@ const SPØR_MS = 200;
 const LAGRE_NØKKEL = "3d-maling";
 /** Så mye regn (mm i timen) vises i turene med regn: fullt regnbilde (REGN_FULL_MM i 3d-himmel.js). */
 const REGN_MM = 3;
-const iSiden = (navn, direkte, ...args) => direkte(...args);
-/** Det som sammenlignes: med og uten regn over kartet, og kartbildene regnet ut i egen tråd som i v1.0.799. */
+const iTråd = (navn, direkte, ...args) => flisarbeid(navn, ...args);
+/** Det som sammenlignes: med og uten regn over kartet, og kartbildene regnet ut i siden som før. */
 const MÅTER = {
-	tørt: { navn: "Uten regn", regn: 0, gjør: iSiden },
-	regn: { navn: "Med regn", regn: REGN_MM, gjør: iSiden },
-	tråd: { navn: "Uten regn, egen tråd (v1.0.799)", regn: 0, gjør: (navn, direkte, ...args) => flisarbeid(navn, ...args) },
+	tørt: { navn: "Uten regn", regn: 0, gjør: iTråd },
+	regn: { navn: "Med regn", regn: REGN_MM, gjør: iTråd },
+	siden: { navn: "Uten regn, kartbildene regnet ut i siden", regn: 0, gjør: (navn, direkte, ...args) => direkte(...args) },
 };
 /**
  * Den første turen teller ikke: den fyller lageret med kartbilder, så de neste har like vilkår. Resten går
  * fram og tilbake, så en enhet som blir varm og treg underveis, ikke gir den siste måten skylda.
  */
-const TURER = ["tørt", "tørt", "regn", "tråd", "regn", "tørt"];
+const TURER = ["tørt", "tørt", "regn", "siden", "regn", "tørt"];
 
 // ---------- Gangen i målingen ----------
 // sessionStorage: siden lastes på nytt for hver flytur, så hver måte begynner med tomt minne

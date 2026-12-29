@@ -1,6 +1,7 @@
-// Sender regnearbeidet med kartbildene til en egen worker. Brukes bare av målingen i 3D (3d-maling.js):
-// da alle kartbildene gikk denne veien (v1.0.799), hakket 3D mer på iPad (eieren 2026-12-29), og den ble
-// tatt tilbake til årsaken er funnet. Virker ikke workeren, gjøres arbeidet i denne tråden.
+// Sender regnearbeidet med kartbildene til en egen worker. Før gikk det i samme tråd som flytter
+// kartet: hvert flyfoto med vann tok 5–10 ms på en Mac og flere ganger så mye på en telefon, og når
+// flere kom samtidig, sto kartet stille imens (eieren 2026-12-29: «enda mer smooth opplevelse»).
+// Virker ikke workeren (gammel nettleser), gjøres arbeidet her som før.
 
 /** Svarer ikke workeren med «klar» innen så lenge, gjøres arbeidet i denne tråden. */
 const KLAR_FRIST_MS = 10000;
