@@ -198,6 +198,34 @@ export const TURLENKER = [
 	{ navn: "Kommunen: Ut på tur", lenke: KILDER.utPåTur },
 ];
 
+// ---------- Vekt på fisken ----------
+
+/**
+ * Vekt på fisken i vannene der en kilde oppgir den (public/snittvekt.js), per vann-id: `snitt` (gram) med
+ * `antall` og `år` er prøvefiske, `fra`–`til` er størrelsen oppgitt på Mittfiske (uten forfatter og dato, lest 2026-12-31).
+ */
+export const SNITTVEKT = {
+	// Stiklevatnet: 94 ørret, 18 612 g
+	s366102: [{ art: "ørret", snitt: 198, antall: 94, år: 1990, kilde: "Persson 1990, Fylkesmannen i Rogaland (via GBIF)", lenke: "https://www.gbif.org/dataset/21f3f476-d23c-4d9a-a803-88cf4c2b24a9" }],
+	// Vaulen: «Vaulen-Tistrei» i kilden, 58 ørret, 13 978 g
+	s910730: [{ art: "ørret", snitt: 241, antall: 58, år: 1990, kilde: "Persson 1990, Fylkesmannen i Rogaland (via GBIF)", lenke: "https://www.gbif.org/dataset/21f3f476-d23c-4d9a-a803-88cf4c2b24a9", merknad: "ett tall for Vaulen og Tistreivatnet sammen" }],
+	// Tistreivatnet
+	s306901: [
+		{ art: "ørret", snitt: 241, antall: 58, år: 1990, kilde: "Persson 1990, Fylkesmannen i Rogaland (via GBIF)", lenke: "https://www.gbif.org/dataset/21f3f476-d23c-4d9a-a803-88cf4c2b24a9", merknad: "ett tall for Vaulen og Tistreivatnet sammen" },
+		{ art: "ørret", fra: 150, til: 300, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/tistreivatnet/" },
+	],
+	// Aureivatnet
+	s548898: [{ art: "ørret", fra: 200, til: 400, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/aureivatnet/" }],
+	// Grodvatnet
+	s730565: [{ art: "ørret", fra: 50, til: 300, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/grodvatnet/" }],
+	// Nedre Helgalandsvatnet
+	s427962: [{ art: "ørret", fra: 200, til: 300, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/nedre-helgalandsvatnet/" }],
+	// Nordre Brekkevatnet
+	s427898: [{ art: "ørret", fra: 50, til: 200, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/nordre-brekkevatnet/" }],
+	// Røyningsvatnet (det nordre, nr. 20 i fiskekartet)
+	s911001: [{ art: "ørret", fra: 50, til: 350, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/royningsvatnet-3/" }],
+};
+
 /** Raden «Fiskekort, soner og forbud» i «© Kilder»: tekst og lenker. */
 export const KILDE_FISKEKORT = {
 	tekst: "Karmøy kommune:",

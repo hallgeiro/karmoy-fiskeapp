@@ -102,6 +102,21 @@ export const LAKSEELVER = [{ navn: "Fjonselva", lat: 59.51179, lng: 5.44063, åp
 /** Lenkene under turlista. Appen har ingen bekreftet turside for Sveio ennå. */
 export const TURLENKER = [{ navn: "DNT: Nipastien", kort: "DNTs omtale av Nipastien", lenke: KILDER.dntNipastien }];
 
+// ---------- Vekt på fisken ----------
+
+/**
+ * Vekt på fisken i vannene der en kilde oppgir den (public/snittvekt.js), per vann-id: `snitt` (gram) med
+ * `antall` og `år` er prøvefiske, `fra`–`til` er størrelsen oppgitt på Mittfiske (uten forfatter og dato, lest 2026-12-31).
+ */
+export const SNITTVEKT = {
+	// Holmavatnet (Vigdarvassdraget)
+	s610145: [{ art: "ørret", fra: 50, til: 200, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/holmavatnet-3/" }],
+	// Krossvikevatnet
+	s913161: [{ art: "ørret", fra: 200, til: 400, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/krossvikevatnet/" }],
+	// Liervatnet
+	s124328: [{ art: "ørret", fra: 200, til: 500, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/liervatnet/" }],
+};
+
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
 	tekst: "Vigdar Grunneigarlag, slik det står på Inatur med grunneierlagets oversikt over fiskeplassene, og Sveio Jakt, Fiske og Naturvern Forening (lest 22.12.2026). Vann de ikke nevner, vises som «kontakt grunneier». Kildene:",

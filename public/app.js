@@ -32,6 +32,7 @@ import { visStedsvær } from "/stedsvaer.js";
 import { kobleFlytting } from "/flytt.js";
 import { artListeHtml, artMenyTittel, artSammendrag, artTelling, filterStatusHtml, lagreSett, lesSett, statusRader, tegnforklaringHtml, toppValgHtml } from "/tegnforklaring.js";
 import { sjøArkHtml, soneNavn, vannArkHtml } from "/infoboks.js";
+import { snittvektHtml } from "/snittvekt.js";
 import { hentTidevann, tidevannHtml } from "/tidevann.js";
 import { lagToppkart } from "/toppkart.js";
 import { lastTopper } from "/topper.js";
@@ -921,6 +922,13 @@ async function oppdaterAntall(v) {
 	for (const el of document.querySelectorAll("#sheet-content [data-antall]")) el.textContent = n[el.dataset.antall] ? `(${n[el.dataset.antall]})` : "";
 }
 
+/** Snittvekten i vannet, med dine egne fangster regnet med (snittvekt.js). */
+async function oppdaterSnittvekt(v) {
+	const fangster = await query("SELECT art, vekt_gram FROM fangster WHERE vann_id = ? AND vekt_gram IS NOT NULL ORDER BY dato DESC", [v.id]);
+	const el = $("#sheet-content [data-snittvekt]");
+	if (el && åpentVann === v) el.innerHTML = snittvektHtml(v.id, fangster);
+}
+
 /** Vis én av fanene i infoarket; Erfaringer og Fangster hentes fra databasen. */
 async function visFane(fane) {
 	const v = åpentVann;
@@ -960,6 +968,7 @@ function åpneVann(v, fane = "info", fraListe = false) {
 	tell("vann", v.id);
 	visFane(fane);
 	oppdaterAntall(v);
+	oppdaterSnittvekt(v);
 	// Ferske varsler og fangstrapport (mellomlagres i ett minutt)
 	hentNå().then((ny) => ny && åpentVann === v && oppdaterFellesNå());
 
@@ -1331,6 +1340,7 @@ async function påEndring({ fane } = {}) {
 		const aktiv = fane ?? $("#sheet-content [aria-selected=true]")?.dataset.fane ?? "info";
 		await visFane(aktiv);
 		await oppdaterAntall(åpentVann);
+		await oppdaterSnittvekt(åpentVann);
 	}
 	if (!$("#logg").hidden) await visMinLogg();
 	await tegnFangstpunkt();

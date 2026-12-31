@@ -116,6 +116,14 @@ export const TURLENKER = [
 	{ navn: "Kommunen: Tur og friluftsliv", kort: "kommunens side om tur og friluftsliv", lenke: KILDER.utPåTur },
 ];
 
+// ---------- Vekt på fisken ----------
+
+/**
+ * Vekt på fisken i vannene der en kilde oppgir den (public/snittvekt.js), per vann-id: `snitt` (gram) med
+ * `antall` og `år` er prøvefiske, `fra`–`til` er størrelsen oppgitt på Mittfiske (uten forfatter og dato, lest 2026-12-31).
+ */
+export const SNITTVEKT = {};
+
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
 	tekst: "Haugesund kommunes side om fiske i ferskvann, og Haugesund og Omegn Jeger- og Fiskerforening og Vigdar Grunneigarlag slik det står på Inatur (lest 22.12.2026). Vann de ikke nevner, vises som «kontakt grunneier». Kildene:",

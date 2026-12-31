@@ -117,6 +117,7 @@ const SHELL_FILES = [
 	"/regler.js",
 	"/veivalg.js",
 	"/infoboks.js",
+	"/snittvekt.js",
 	"/tegnforklaring.js",
 	"/backup.js",
 	"/deling.js",

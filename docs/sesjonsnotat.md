@@ -24,6 +24,12 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-31 (snittvekt i vannene, v1.0.810)
+
+Eieren: «På grunnlag av fangst i vannene eller at det er oppgitt i andre kilder bør snittvekt i vannet komme opp». Infoboksen viser
+snittet av dine veide fangster og vekten fra kilder (`snittvekt.js`, `SNITTVEKT` i kommunefilene), hver for seg. Testet i Chromium på mobil og
+bred skjerm; ikke prøvd på telefon. Lærdom: GBIF har prøvefiske med samlet vekt (`organismQuantityType=biomassG`), og Mittfiske oppgir størrelse for noen vann.
+
 ## Fra en parallell tråd 2026-12-29 (jevnere kart og 3D, v1.0.796)
 
 **Tilbake i v1.0.805**, med raskere utregning og uten krasjet som kunne komme i WebKit. Eierens måling på iPad (v1.0.804) viste 116 bilder i sekundet og ingen hakk med

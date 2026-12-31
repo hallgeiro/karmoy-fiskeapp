@@ -152,6 +152,8 @@ export function reglerHtml(lagring) {
 				${lakseelverHtml(LAKSEELVER, { iKommunen: I_KOMMUNEN })}</li>
 			${TEKST.andreVann ? `<li><h3>${ikon("hus")} Andre vann</h3>
 				<p class="pins-forklaring"><span class="pin pin-ukjent"></span> ${esc(TEKST.andreVann)}</p></li>` : ""}
+			<li><h3>${ikon("vekt")} Snittvekt i vannet</h3>
+				<p>Fører du vekten når du logger en fangst, viser infoboksen for vannet snittvekten av fisken du har veid der. Noen vann har også vekt fra prøvefiske eller en annen kilde, med lenke. Prøvefisket kan være gammelt; årstallet står ved siden av.</p></li>
 			<li><h3>${ikon("del")} Send et sted til en venn</h3>
 				<p>Trykk på delikonet ved siden av krysset når et vann, en sjøfiskeplass, en topp eller en tur er åpen. Vennen får en lenke som åpner stedet i appen, også når de har valgt en annen kommune. En tur du har laget selv, åpnes i 3D; punktene i turen står i lenken, så del den ikke hvis den starter hjemme hos deg og du ikke vil vise det.</p></li>
 			<li><h3>${ikon("del")} Del arter og turer med andre</h3>

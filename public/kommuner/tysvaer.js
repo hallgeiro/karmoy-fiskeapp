@@ -115,6 +115,19 @@ export const LAKSEELVER = [];
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Turforslag på UT.no", kort: "UT.no", lenke: KILDER.utno }];
 
+// ---------- Vekt på fisken ----------
+
+/**
+ * Vekt på fisken i vannene der en kilde oppgir den (public/snittvekt.js), per vann-id: `snitt` (gram) med
+ * `antall` og `år` er prøvefiske, `fra`–`til` er størrelsen oppgitt på Mittfiske (uten forfatter og dato, lest 2026-12-31).
+ */
+export const SNITTVEKT = {
+	// Mosvatnet (det søre)
+	s670204: [{ art: "ørret", fra: 100, til: 350, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/mosvatnet/" }],
+	// Storavatnet (ved Nes)
+	s852719: [{ art: "ørret", fra: 200, til: 500, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/storavatnet/" }],
+};
+
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
 	tekst: "Det er ikke funnet noen offisiell kilde for fiskekort i vannene i Tysvær, så de vises som «kontakt grunneier». Vigdarvatnet på grensa mot Sveio og Haugesund: Vigdar Grunneigarlag på Inatur (lest 22.12.2026). Kilder:",
