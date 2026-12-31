@@ -3,7 +3,7 @@
 // fanene; her lages bare innholdet.
 
 import { artSvg } from "/arter.js";
-import { MELDT_KILDE, fellesNåHtml, meldteArter, meldtMerke, rettingerHtml, sammeArt } from "/deling.js";
+import { MELDT_KILDE, delteVekter, fellesNåHtml, meldteArter, meldtMerke, rettingerHtml, sammeArt } from "/deling.js";
 import { STATUS, esc } from "/felles.js";
 import { ikon } from "/ikoner.js";
 import { fisketidKortHtml } from "/fisketider.js";
@@ -120,7 +120,7 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 			: meldte.length
 				? `<ul class="arter">${meldteLi}</ul><p class="arter-kilde">${KILDER.fiskekart ? "Verken kommunens fiskekart eller GBIF har" : "GBIF har ikke"} arter for vannet. ${MELDT_KILDE}</p>`
 				: `<p class="muted arter-ukjent">Arter ikke registrert – ${KILDER.fiskekart ? "verken kommunens fiskekart eller fiskefunn i GBIF har" : "fiskefunn i GBIF har ikke"} opplysninger om dette vannet.</p>`
-	}<div class="snittvekt" data-snittvekt>${snittvektHtml(v.id, [])}</div></section>`;
+	}<div class="snittvekt" data-snittvekt>${snittvektHtml(v.id, [], { delte: delteVekter(v.id, v.arter) })}</div></section>`;
 	const info = `
 		${arter}
 		${s.forbud ? "" : fisketidKortHtml(v)}

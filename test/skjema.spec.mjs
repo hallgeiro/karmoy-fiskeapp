@@ -13,8 +13,8 @@ const hash = (tekst) => createHash("sha256").update(tekst).digest("hex").slice(0
  * fingeravtrykket av den inn her.
  */
 const PUBLISERT = {
-	enhet: ["ea2f54a2440868cd", "41f8607cf024ecc4"],
-	server: ["ac3f9579aa659920", "faa5b2d75f123002"],
+	enhet: ["ea2f54a2440868cd", "41f8607cf024ecc4", "00173a6b906c48a9"],
+	server: ["ac3f9579aa659920", "faa5b2d75f123002", "368ce373ffd148c9"],
 };
 
 /** Node sin SQLite med de tre kallene oppgraderingen bruker fra SQLite WASM (oo1). */

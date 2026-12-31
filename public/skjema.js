@@ -105,8 +105,15 @@ UPDATE toppbesok SET topp_id = 't56286' WHERE topp_id = 't725414';
 UPDATE toppbesok SET topp_id = 't792333' WHERE topp_id = 't482770';
 UPDATE toppbesok SET topp_id = 't280461' WHERE topp_id = 't523657';`;
 
+/**
+ * Endring 3: om fangsten er delt, og med hvilken vekt (eieren 2026-12-31). NULL = ikke delt herfra (eller delt
+ * før dette ble lagret), 0 = delt uten vekt, ellers vekten som ble sendt. Da telles ikke fisken to ganger i
+ * snittet av alle fangster (snittvekt.js), og den samme fangsten deles ikke på nytt.
+ */
+const ENDRING_3 = "ALTER TABLE fangster ADD COLUMN delt_vekt_gram INTEGER";
+
 /** Alle endringene i rekkefølge. Nummeret er plassen i lista (første er 1). */
-export const ENDRINGER = [ENDRING_1, ENDRING_2];
+export const ENDRINGER = [ENDRING_1, ENDRING_2, ENDRING_3];
 
 // ---------- Oppgradering ----------
 

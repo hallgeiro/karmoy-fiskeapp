@@ -7,8 +7,8 @@ import { artSvg } from "/arter.js";
 import { ikon } from "/ikoner.js";
 import { beregnMerker, målFremdrift, statistikk, årMedData, årsoppsummering } from "/merker.js";
 import { arterVedPlassen, underMinstemål } from "/sjofiske.js";
-import { FERSKVANNSARTER, LOVLIGE_ARTER, SJØ_ARTER } from "/lister.js";
-import { hentToppliste, meldArt, meldAvToppliste, meldToppliste, nyArtHer, oppdaterToppliste, topplisteHtml } from "/deling.js";
+import { FERSKVANNSARTER, LOVLIGE_ARTER, MAKS_DELT_VEKT_GRAM, SJØ_ARTER } from "/lister.js";
+import { hentFellesArter, hentToppliste, meldArt, meldAvToppliste, meldToppliste, nyArtHer, oppdaterToppliste, topplisteHtml } from "/deling.js";
 import { lastTopper, toppTelling } from "/topper.js";
 
 const $ = (sel, rot = document) => rot.querySelector(sel);
@@ -328,6 +328,7 @@ function åpneDialog(html) {
 export function åpneFangstSkjema(vann, rad = null) {
 	const redigerer = !!rad;
 	const verdi = (k) => esc(rad?.[k] ?? "");
+	const erDelt = redigerer && rad.delt_vekt_gram != null;
 	const form = åpneDialog(`<form class="skjema" novalidate>
 		<h2>${redigerer ? "Rediger fangst" : "Logg fangst"}</h2>
 		<label class="felt">Vann ${vannValg(vann?.id, rad)}</label>
@@ -335,6 +336,7 @@ export function åpneFangstSkjema(vann, rad = null) {
 		<label class="felt">Art <input name="art" list="arter" required autocomplete="off" placeholder="f.eks. Ørret" value="${verdi("art")}"></label>
 		${datalist("arter", FERSKVANNSARTER)}${datalist("arter-sjo", SJØ_ARTER)}
 		<label class="bryter del-art" hidden><input type="checkbox" name="del_art"> <span></span></label>
+		${erDelt ? '<p class="muted">Du har delt denne fangsten. Endringer her sendes ikke til andre.</p>' : ""}
 		<div class="to-felt">
 			<label class="felt">Vekt (gram) <input type="number" name="vekt_gram" inputmode="numeric" min="1" step="1" placeholder="450" value="${verdi("vekt_gram")}"></label>
 			<label class="felt">Lengde (cm) <input type="number" name="lengde_cm" inputmode="decimal" min="1" step="0.5" placeholder="32" value="${verdi("lengde_cm")}"></label>
@@ -371,18 +373,23 @@ export function åpneFangstSkjema(vann, rad = null) {
 	form.vann_id.addEventListener("change", oppdaterSjø);
 	oppdaterSjø();
 
-	// Del fangsten med andre (eieren 2026-12-21), av som standard: art, sted og dag til fangstrapporten.
+	// Del fangsten med andre (eieren 2026-12-21), av som standard: art, sted og dag til fangstrapporten, og
+	// i et vann også vekten, til snittet av alle fangster der (eieren 2026-12-31).
 	// En art som er ny for stedet, går i tillegg til eierens godkjenning.
 	const delArt = $(".del-art", form);
 	let nyHer = false;
 	const oppdaterDeling = () => {
 		const art = delbarArt(form.art.value);
 		const v = ctx.vann.get(form.vann_id.value);
-		delArt.hidden = !(art && v);
+		delArt.hidden = !(art && v) || erDelt;
 		if (delArt.hidden) return (form.del_art.checked = false);
 		const kjente = v.sjø ? arterVedPlassen(v) : v.arter ?? [];
 		nyHer = nyArtHer(art, v.id, kjente);
-		$("span", delArt).textContent = `Del fangsten med andre: bare art, sted og dag sendes, og den vises i «Fått her siste 7 dager».${
+		$("span", delArt).textContent = `${
+			v.sjø
+				? "Del fangsten med andre: bare art, sted og dag sendes, og den vises i «Fått her siste 7 dager»."
+				: "Del fangsten med andre: bare art, sted, dag og vekt sendes. Den vises i «Fått her siste 7 dager», og vekten regnes med i snittvekten for vannet."
+		}${
 			nyHer ? ` ${art} er ikke registrert ${v.sjø ? "på" : "i"} ${v.navn} fra før; appens eier godkjenner arten før den vises.` : ""
 		}`;
 	};
@@ -433,12 +440,17 @@ export function åpneFangstSkjema(vann, rad = null) {
 		try {
 			bildeInfo = await bildeVedLagring(form, rad, "fangst");
 			const v = vannFraSkjema(form, rad);
+			const vektGram = tall(form.vekt_gram.value) ? Math.round(tall(form.vekt_gram.value)) : null;
+			const deles = form.del_art.checked && !delArt.hidden && v.id;
+			const deltVekt = !ctx.vann.get(v.id)?.sjø && vektGram <= MAKS_DELT_VEKT_GRAM ? vektGram : null;
+			// Flyttes en delt fangst til et annet vann eller en annen art, er den ikke delt der
+			const sammeSted = redigerer && rad.vann_id === v.id && rad.art === art;
 			const verdier = [
 				v.id,
 				v.navn,
 				form.dato.value,
 				art,
-				tall(form.vekt_gram.value) ? Math.round(tall(form.vekt_gram.value)) : null,
+				vektGram,
 				tall(form.lengde_cm.value) || null,
 				form.redskap.value.trim() || null,
 				form.vaer_vind.value.trim() || null,
@@ -446,17 +458,18 @@ export function åpneFangstSkjema(vann, rad = null) {
 				tall(form.lng.value),
 				bildeInfo.bilde,
 				form.notat.value.trim() || null,
+				deles ? deltVekt ?? 0 : sammeSted ? rad.delt_vekt_gram ?? null : null,
 			];
 			if (redigerer) {
 				await run(
 					`UPDATE fangster SET vann_id = ?, vann_navn = ?, dato = ?, art = ?, vekt_gram = ?, lengde_cm = ?, redskap = ?, vaer_vind = ?,
-					 lat = ?, lng = ?, bilde_filnavn = ?, notat = ? WHERE id = ?`,
+					 lat = ?, lng = ?, bilde_filnavn = ?, notat = ?, delt_vekt_gram = ? WHERE id = ?`,
 					[...verdier, rad.id],
 				);
 			} else {
 				await run(
-					`INSERT INTO fangster (vann_id, vann_navn, dato, art, vekt_gram, lengde_cm, redskap, vaer_vind, lat, lng, bilde_filnavn, notat)
-					 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+					`INSERT INTO fangster (vann_id, vann_navn, dato, art, vekt_gram, lengde_cm, redskap, vaer_vind, lat, lng, bilde_filnavn, notat, delt_vekt_gram)
+					 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 					verdier,
 				);
 				beOmVarigLagring();
@@ -465,9 +478,11 @@ export function åpneFangstSkjema(vann, rad = null) {
 			await merkEndret();
 			await slettBilde(bildeInfo.slett).catch(() => {});
 			$("#skjema").close();
-			const deles = form.del_art.checked && !delArt.hidden && v.id;
 			ctx.toast(`${redigerer ? "Fangsten er oppdatert." : `Fangst lagret: ${art}${v.navn ? ` i ${v.navn}` : ""}.`}${deles ? (nyHer ? " Arten sendes til godkjenning." : " Fangsten er delt.") : ""}`);
-			if (deles) meldArt({ art: delbarArt(art), sted: v.id, stedsnavn: v.navn, dag: form.dato.value.slice(0, 10), ny: nyHer });
+			if (deles)
+				meldArt({ art: delbarArt(art), sted: v.id, stedsnavn: v.navn, dag: form.dato.value.slice(0, 10), ny: nyHer, vekt_gram: deltVekt })
+					.then(() => hentFellesArter(true))
+					.then(() => ctx.påDelt());
 			await ctx.påEndring({ fane: "fangster" });
 		} catch (err) {
 			if (bildeInfo?.nytt) await slettBilde(bildeInfo.bilde).catch(() => {}); // ikke la et bilde bli liggende uten rad
