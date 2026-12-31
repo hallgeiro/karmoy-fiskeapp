@@ -120,6 +120,8 @@ function omgittAvVann(vann, x, y) {
 const MAKS_SAMTIDIGE = 6;
 /** Ventetid før ett nytt forsøk når en kartrute ikke kunne hentes. */
 const NYTT_FORSØK_MS = 400;
+/** En kartrute som ikke er kommet innen dette, regnes som tapt, så den ikke holder plassen i køen. */
+const TIDSFRIST_MS = 15000;
 
 let aktive = 0;
 const kø = [];
@@ -136,7 +138,7 @@ async function iKø(oppgave) {
 }
 
 async function hentPiksler(url) {
-	const svar = await fetch(url);
+	const svar = await fetch(url, { signal: AbortSignal.timeout(TIDSFRIST_MS) });
 	if (!svar.ok) throw new Error(`Kartverket: HTTP ${svar.status}`);
 	const bilde = await createImageBitmap(await svar.blob());
 	const lerret = new OffscreenCanvas(FLIS_PX, FLIS_PX);
