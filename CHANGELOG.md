@@ -4,6 +4,9 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.31** (v1.0.811):
+  Bare test: nettlesertesten av vakene venter til vannene er tegnet etter ny lasting, så den ikke feiler når maskinen er treg.
+
 - **2026.12.31** (v1.0.810):
   **Snittvekt for fisken i vannet.** Under artene i infoboksen står nå snittvekten per art av fangstene du selv har veid i vannet, og
   vekten kilder oppgir. Prøvefiske: Stiklevatnet 198 g og Vaulen og Tistreivatnet 241 g (1990), Løkjelsvatnet 70 g og Grindheimsvatnet

@@ -897,6 +897,7 @@ test("vakene kommer i vannet når det åpnes, og aldri når kartet viser land", 
 	await expect.poll(() => page.locator("canvas.vak").first().evaluate((el) => el.offsetWidth), { timeout: 10000 }).toBeGreaterThan(8);
 	erVann = false;
 	await page.reload();
+	await ventPåVann(page); // oppstarten kan ta over fem sekunder på en travel maskin
 	await expect(page.locator("#sheet")).toBeVisible();
 	await page.waitForTimeout(2500);
 	await expect(page.locator("canvas.vak")).toHaveCount(0);
