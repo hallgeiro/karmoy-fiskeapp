@@ -4,6 +4,10 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.31** (v1.0.814):
+  **Høylandsvatnet i Etne har fått vekt på ørreten:** 200–400 g, oppgitt på Mittfiske. Kilden skriver «2-400 gram», og det står ved siden av.
+  Eieren 2026-12-31: «2-400 menes 200-400».
+
 - **2026.12.31** (v1.0.813):
   **Snittvekten i et vann regnes av alle fangster.** Deler du en fangst i et vann, sendes nå også vekten, og infoboksen viser ett
   snitt per art av fisken du og andre har veid der, med hvor mange som er dine. Det står «Alle fangster» og har prikket lilla kant. En fangst du har delt,
