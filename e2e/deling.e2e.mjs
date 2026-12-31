@@ -70,6 +70,33 @@ test("en fangst kan deles fra loggskjemaet; en ny art går til godkjenning", asy
 	expect(meldt[0]).toEqual({ art: "Abbor", sted: AKSNES, stedsnavn: "Aksnesvatnet", dag: expect.stringMatching(/^\d{4}-\d\d-\d\d$/), ny: true });
 });
 
+test("en delt fangst sendes med vekten, og snittet tar med alle fangster uten å telle din to ganger", async ({ page }) => {
+	let delt = { sum: 900, antall: 2 };
+	await page.route("**/api/arter", (r) => r.fulfill({ json: { steder: {}, vekt: { [AKSNES]: [{ art: "Ørret", ...delt }, { art: "Karpe", sum: 9000, antall: 1 }] } } }));
+	await page.goto(`/#vann-${AKSNES}`);
+	await ventPåVann(page);
+	const vekt = page.locator("#sheet-content [data-snittvekt]");
+	await expect(vekt).toContainText("snitt av 2 veide fisk");
+	await expect(vekt).toContainText("450 g");
+	await expect(vekt).not.toContainText("Karpe"); // ny art som ikke er godkjent ennå
+	await page.click("#sheet-content [data-ny='fangst']");
+	const form = page.locator("#skjema form");
+	await form.locator("input[name=art]").fill("Ørret");
+	await form.locator("input[name=vekt_gram]").fill("300");
+	await expect(form.locator(".del-art")).toContainText("art, sted, dag og vekt");
+	await form.locator("input[name=del_art]").check();
+	delt = { sum: 1200, antall: 3 };
+	await form.locator("button[type=submit]").click();
+	await expect.poll(() => meldt.length).toBe(1);
+	expect(meldt[0]).toMatchObject({ art: "Ørret", sted: AKSNES, ny: false, vekt_gram: 300 });
+	await expect(vekt).toContainText("400 g");
+	await expect(vekt).toContainText("snitt av 3 veide fisk, 1 av dem din");
+	// Den samme fangsten kan ikke deles en gang til
+	await page.locator("#sheet-content [data-rediger=fangst]").first().click();
+	await expect(form).toContainText("Du har delt denne fangsten");
+	await expect(form.locator(".del-art")).toBeHidden();
+});
+
 test("godkjente turer fra brukerne står i turlista under «Meldt av brukere»", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);

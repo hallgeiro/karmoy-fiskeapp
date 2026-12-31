@@ -4,13 +4,26 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.31** (v1.0.813):
+- **2026.12.31** (v1.0.818):
   **Ruter i flyfotokartet blir ikke lenger stående uskarpe.** Zoomet du inn, ut og inn igjen før flyfotoene var kommet, ble noen av dem aldri
   ferdige, og kartet viste et forstørret bilde fra et lavere nivå der til du flyttet eller zoomet videre. Nå hentes de på nytt når du kommer
   tilbake til nivået. Feilen har vært der siden flyfotoet fikk blått vann, og den mykere zoomen gjorde den trolig vanligere. Eieren 2026-12-31: «I
   dag er det noen ruter som forblir veldig uskarpe».
 
   Et flyfoto som feiler eller ikke er kommet etter 15 sekunder, hentes én gang til. Bilder du har zoomet forbi, lastes ikke lenger ferdig.
+
+- **2026.12.31** (v1.0.814):
+  **Høylandsvatnet i Etne har fått vekt på ørreten:** 200–400 g, oppgitt på Mittfiske («2-400 gram»).
+  Eieren 2026-12-31: «2-400 menes 200-400».
+
+- **2026.12.31** (v1.0.813):
+  **Snittvekten i et vann regnes av alle fangster.** Deler du en fangst i et vann, sendes nå også vekten, og infoboksen viser ett
+  snitt per art av fisken du og andre har veid der, med hvor mange som er dine. Det står «Alle fangster» og har prikket lilla kant. En fangst du har delt,
+  telles bare én gang og kan ikke deles på nytt. Fangster du ikke deler, blir på telefonen og teller bare i snittet du selv ser.
+  Fangster som er delt før denne versjonen, ble sendt uten vekt og er ikke med hos andre. På sjøplasser sendes fortsatt ikke vekt. Eieren 2026-12-31:
+  «ja ta med snitt over alle fangster hvert vann».
+
+  To veide fisk av samme art, samme dag og sted blir ikke lenger slått sammen når de deles uten nett.
 
 - **2026.12.31** (v1.0.811):
   Bare test: nettlesertesten av vakene venter til vannene er tegnet etter ny lasting, så den ikke feiler når maskinen er treg.

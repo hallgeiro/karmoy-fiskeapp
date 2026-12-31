@@ -1,4 +1,4 @@
-// Felles data fra brukerne (eieren 2026-12-21): fangster du deler (art, sted og dag), nye arter for
+// Felles data fra brukerne (eieren 2026-12-21): fangster du deler (art, sted, dag og vekten i et vann), nye arter for
 // et sted, varsler om forhold (is, vannstand, sti, parkering) og turer du har laget. Bare det du selv velger å dele, sendes til serverdelen
 // (worker/index.js); eieren godkjenner før noe vises for andre. Resten av loggen blir på enheten.
 import { silhuettNøkkel } from "./arter.js";
@@ -66,7 +66,10 @@ export function sammeArt(a, b) {
 	return x === y || (silhuettNøkkel(x) !== "fisk" && silhuettNøkkel(x) === silhuettNøkkel(y));
 }
 
-let fellesArter = les(ARTER_LAGER, { steder: {} }).steder ?? {};
+const arterKopi = les(ARTER_LAGER, {});
+let fellesArter = arterKopi.steder ?? {};
+/** Samlet vekt av de veide fangstene som er delt, per sted: [{ art, sum, antall }]. */
+let fellesVekt = arterKopi.vekt ?? {};
 
 /**
  * Godkjente arter brukerne har meldt på et sted: [{ art, antall, sist }]. Fra siste henting (også
@@ -74,12 +77,28 @@ let fellesArter = les(ARTER_LAGER, { steder: {} }).steder ?? {};
  */
 export const meldteArter = (stedId) => fellesArter[stedId] ?? [];
 
-/** Henter godkjente arter fra serveren. Feiler stille uten nett; da brukes forrige kopi. */
-export async function hentFellesArter() {
+/**
+ * De veide fangstene som er delt på et sted: summen fra serveren og dine egne som venter på nett. Bare arter
+ * som er kjent for stedet (`kjente`) eller godkjent fra brukerne er med, som i fangstrapporten.
+ */
+export function delteVekter(stedId, kjente = []) {
+	const vises = [...kjente, ...meldteArter(stedId).map((m) => m.art)];
+	return {
+		server: (fellesVekt[stedId] ?? []).filter((f) => vises.some((k) => sammeArt(k, f.art))),
+		kø: les(KØ_LAGER, []).filter((m) => m.sted === stedId && m.vekt_gram > 0),
+	};
+}
+
+/**
+ * Henter godkjente arter og vekter fra serveren. `fersk` går forbi nettleserens mellomlager (etter at du
+ * selv har delt en fangst). Feiler stille uten nett; da brukes forrige kopi.
+ */
+export async function hentFellesArter(fersk = false) {
 	try {
-		const { ok, data } = await api("/arter");
+		const { ok, data } = await api("/arter", fersk ? { cache: "reload" } : {});
 		if (!ok || typeof data?.steder !== "object") return false;
 		fellesArter = data.steder;
+		fellesVekt = data.vekt ?? {};
 		skriv(ARTER_LAGER, data);
 		return true;
 	} catch {
@@ -104,13 +123,16 @@ export function nyArtHer(art, stedId, kjente = []) {
 }
 
 /**
- * Legger en delt fangst i køen og prøver å sende den. Bare art, sted (id og navn), dag og om arten er
- * ny for stedet sendes. Nye arter går til eierens godkjenning; kjente blir fangstrapport med en gang.
- * @param {{ art: string, sted: string, stedsnavn: string, dag: string, ny: boolean }} melding
+ * Legger en delt fangst i køen og prøver å sende den. Bare art, sted (id og navn), dag, om arten er ny for
+ * stedet og vekten når fisken er veid, sendes. Nye arter går til eierens godkjenning; kjente blir
+ * fangstrapport med en gang. To veide fisk samme dag er to fangster; uten vekt slås like meldinger i køen sammen.
+ * @param {{ art: string, sted: string, stedsnavn: string, dag: string, ny: boolean, vekt_gram?: number | null }} melding
  */
-export function meldArt({ art, sted, stedsnavn, dag, ny }) {
+export function meldArt({ art, sted, stedsnavn, dag, ny, vekt_gram }) {
 	const kø = les(KØ_LAGER, []);
-	if (!kø.some((m) => m.art === art && m.sted === sted && m.dag === dag)) kø.push({ art, sted, stedsnavn, dag, ny: !!ny });
+	const veid = vekt_gram > 0;
+	const lik = (m) => m.art === art && m.sted === sted && m.dag === dag && !m.vekt_gram;
+	if (veid || !kø.some(lik)) kø.push({ art, sted, stedsnavn, dag, ny: !!ny, ...(veid && { vekt_gram }) });
 	skriv(KØ_LAGER, kø.slice(-MAKS_KØ));
 	return sendKø();
 }
@@ -133,7 +155,12 @@ export function sendKø() {
 			}
 		}
 		// Nye meldinger kan ha kommet til mens vi sendte
-		const nye = les(KØ_LAGER, []).filter((m) => !kø.some((k) => k.art === m.art && k.sted === m.sted && k.dag === m.dag));
+		const behandlet = kø.map((m) => JSON.stringify(m));
+		const nye = les(KØ_LAGER, []).filter((m) => {
+			const i = behandlet.indexOf(JSON.stringify(m));
+			if (i >= 0) behandlet.splice(i, 1); // to like fisk er to meldinger: ta bort én om gangen
+			return i < 0;
+		});
 		skriv(KØ_LAGER, [...igjen, ...nye]);
 		return { sendt: kø.length - igjen.length, igjen: igjen.length + nye.length };
 	})().finally(() => (sender = null));

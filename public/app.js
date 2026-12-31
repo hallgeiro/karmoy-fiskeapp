@@ -26,7 +26,7 @@ import { FRILUFT_NØKKEL, friluftHtml, lastFriluft } from "/friluft.js";
 import { KARMSUNDET_GRENSER, KARMSUNDET_HTML, SKALLDYR_NØKKEL, artTekst, feltHtml, feltIKommunen, fredetHtml, harLokaltTips, lastSkalldyr } from "/skalldyr.js";
 import { riktigId } from "/samme-sted.js";
 import { antallTips, lagPlasstips } from "/plasstips.js";
-import { fellesNåHtml, hentNå, hentVenterAntall, meldRetting, meldVarsel, rettingerHtml, startDeling, tell, venterTekst } from "/deling.js";
+import { delteVekter, fellesNåHtml, hentNå, hentVenterAntall, meldRetting, meldVarsel, rettingerHtml, startDeling, tell, venterTekst } from "/deling.js";
 import { reglerHtml } from "/regler.js";
 import { visStedsvær } from "/stedsvaer.js";
 import { kobleFlytting } from "/flytt.js";
@@ -922,11 +922,11 @@ async function oppdaterAntall(v) {
 	for (const el of document.querySelectorAll("#sheet-content [data-antall]")) el.textContent = n[el.dataset.antall] ? `(${n[el.dataset.antall]})` : "";
 }
 
-/** Snittvekten i vannet, med dine egne fangster regnet med (snittvekt.js). */
+/** Snittvekten i vannet av dine egne fangster og dem andre har delt (snittvekt.js). */
 async function oppdaterSnittvekt(v) {
-	const fangster = await query("SELECT art, vekt_gram FROM fangster WHERE vann_id = ? AND vekt_gram IS NOT NULL ORDER BY dato DESC", [v.id]);
+	const fangster = await query("SELECT art, vekt_gram, delt_vekt_gram FROM fangster WHERE vann_id = ? AND vekt_gram IS NOT NULL ORDER BY dato DESC", [v.id]);
 	const el = $("#sheet-content [data-snittvekt]");
-	if (el && åpentVann === v) el.innerHTML = snittvektHtml(v.id, fangster);
+	if (el && åpentVann === v) el.innerHTML = snittvektHtml(v.id, fangster, { delte: delteVekter(v.id, kjenteArter(v)) });
 }
 
 /** Vis én av fanene i infoarket; Erfaringer og Fangster hentes fra databasen. */
@@ -1481,9 +1481,12 @@ async function init() {
 	// Sjøplassene er med i loggen (navn, «gå til») også når tillegget er av i kartet
 	sjøPlasser = await lastSjøplasser();
 	const åpne = (v, fane) => (v.sjø ? åpneSjø(v, fane) : åpneVann(v, fane));
-	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, åpneTopp: (id) => toppkart.åpneId(id), toast, lagring: info.lagring, påEndring, visSjø: () => visSjø });
+	initLogg({ map, vann: new Map([...vann, ...sjøPlasser].map((v) => [v.id, v])), åpneVann: åpne, åpneTopp: (id) => toppkart.åpneId(id), toast, lagring: info.lagring, påEndring, påDelt: () => åpentVann && oppdaterSnittvekt(åpentVann), visSjø: () => visSjø });
 	// Godkjente arter, fangstrapporter og varsler fra brukerne, og delte fangster som venter på nett
-	startDeling(oppdaterFellesNå);
+	startDeling(() => {
+		oppdaterFellesNå();
+		if (åpentVann) oppdaterSnittvekt(åpentVann);
+	});
 	visVenter();
 	document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && visVenter());
 	tell("start");

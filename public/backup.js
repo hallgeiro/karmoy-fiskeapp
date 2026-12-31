@@ -84,7 +84,7 @@ export async function eksporterBackup({ toast }) {
 	toast(`Backup laget: ${innhold}.`, 6000);
 }
 
-const FANGST_KOL = ["id", "vann_id", "vann_navn", "dato", "art", "vekt_gram", "lengde_cm", "redskap", "vaer_vind", "lat", "lng", "bilde_filnavn", "notat", "opprettet"];
+const FANGST_KOL = ["id", "vann_id", "vann_navn", "dato", "art", "vekt_gram", "lengde_cm", "redskap", "vaer_vind", "lat", "lng", "bilde_filnavn", "notat", "opprettet", "delt_vekt_gram"];
 const EGEN_SONE_KOL = ["vann_id", "sone", "kilde", "opprettet"];
 const TOPPBESØK_KOL = ["id", "topp_id", "topp_navn", "dato", "notat", "opprettet"];
 const EGEN_TUR_KOL = ["id", "navn", "punkter", "linje", "km", "opprettet"];
