@@ -74,8 +74,6 @@ export function underMinstemål(art, lengdeCm, dato = datoTekst(new Date())) {
 // ---------- Regler per art ----------
 /** Flyndre er flere arter med hvert sitt minstemål. */
 const FLYNDRER = ["Rødspette", "Lomre", "Sandflyndre", "Skrubbe"];
-/** Arter uten minstemål når fisken er til eget bruk (§ 48 for sei og makrell; de andre står ikke i § 47). */
-const UTEN_MINSTEMÅL = ["sei", "makrell", "steinbit", "horngjel"];
 /** Arter teksten om en plass kan nevne, som ikke tegnes, men som har en regel. */
 const REGEL_UTEN_TEGNING = [
 	["Kveite", /\bkveite\b/i],
@@ -85,13 +83,12 @@ const LAKSEFISK = ["laks", "sjøørret"];
 const finnMål = (art) => MINSTEMÅL.find((m) => !m.skall && m.art.toLowerCase() === art.trim().toLowerCase());
 const kildeLenke = (url, tekst) => `<a href="${url}" target="_blank" rel="noopener">${tekst}</a>`;
 
-/** Kort regel som står rett under arten («Minst 40 cm»), eller tom når appen ikke kjenner noen regel. */
+/** Kort regel som står rett under arten («Minst 40 cm»). Tom for arter uten minstemål (eieren 2026-12-31: «trenger det ikke stå noe»). */
 export function artRegelKort(art, nå = new Date()) {
 	const navn = art.trim().toLowerCase();
 	if (navn === "kveite") return "Fredet";
 	if (navn === "flyndre") return "Minstemål etter art";
 	if (navn === "leppefisk") return "Egne regler";
-	if (UTEN_MINSTEMÅL.includes(navn)) return "Ikke minstemål";
 	const mål = finnMål(art);
 	if (!mål) return "";
 	return `Minst ${mål.cm} cm${gjelder(mål, datoTekst(nå)) ? "" : ` fra ${visDato(mål.fra)}`}`;
@@ -105,7 +102,7 @@ export function artReglerHtml(arter, nå = new Date()) {
 	if (navn.has("kveite")) linjer.push(`${FREDET_KVEITE.replace("Kveite er fredet", "<strong>Kveite er fredet</strong>")} ${kildeLenke(SJØ_KILDER.fredet, "Fiskeridirektoratet")}`);
 	const lyr = finnMål("Lyr");
 	if (navn.has("lyr"))
-		linjer.push(`<strong>Lyr:</strong> ${gjelder(lyr, dato) ? `minst ${lyr.cm} cm.` : `nytt minstemål på ${lyr.cm} cm fra ${visDato(lyr.fra)}. Fram til da er det ikke minstemål.`} ${kildeLenke(SJØ_KILDER.lyr, "Lovdata")}`);
+		linjer.push(`<strong>Lyr:</strong> ${gjelder(lyr, dato) ? `minst ${lyr.cm} cm.` : `nytt minstemål på ${lyr.cm} cm fra ${visDato(lyr.fra)}.`} ${kildeLenke(SJØ_KILDER.lyr, "Lovdata")}`);
 	const sild = finnMål("Sild");
 	if (navn.has("sild")) linjer.push(`<strong>Sild:</strong> minst ${sild.cm} cm. ${kildeLenke(SJØ_KILDER.høsting, "Lovdata")}`);
 	if (navn.has("flyndre"))

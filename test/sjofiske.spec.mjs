@@ -68,13 +68,12 @@ describe("fangstregler ved artene på plassen", () => {
 	it("viser minstemålet for lyr, med dato fram til det gjelder", () => {
 		expect(artRegelKort("Lyr", FØR)).toBe("Minst 45 cm fra 1. jan. 2027");
 		expect(artRegelKort("Lyr", ETTER)).toBe("Minst 45 cm");
-		expect(vis("Bra for lyr.", [], FØR)).toContain("Fram til da er det ikke minstemål");
-		expect(vis("Bra for lyr.")).not.toContain("Fram til da");
+		expect(vis("Bra for lyr.", [], FØR)).toContain("nytt minstemål på 45 cm fra 1. jan. 2027.");
+		expect(vis("Bra for lyr.")).toContain("<strong>Lyr:</strong> minst 45 cm.");
 	});
 	it("viser regelen for hver art, også dem du selv har fått", () => {
 		const html = vis("Sei og torsk.", ["Sjøørret"]);
 		expect(html).toContain("Minst 40 cm");
-		expect(html).toContain("Ikke minstemål");
 		expect(html).toContain("<strong>Sjøørret:</strong> minst 35 cm");
 		expect(html).not.toContain("<strong>Lyr:");
 	});
@@ -87,8 +86,9 @@ describe("fangstregler ved artene på plassen", () => {
 		expect(artRegelKort("Ulke")).toBe("");
 		expect(underMinstemål("Laks", 34)).toContain("(35 cm)");
 	});
-	it("har en regel for alle artene appen foreslår i sjøen", () => {
-		for (const art of SJØ_ARTER) expect(artRegelKort(art), art).toBeTruthy();
+	it("viser ingenting ved arter uten minstemål", () => {
+		expect(SJØ_ARTER.filter((art) => !artRegelKort(art))).toEqual(["Sei", "Makrell", "Steinbit", "Horngjel"]);
+		expect(vis("Sei og makrell.")).not.toMatch(/art-regel/);
 	});
 });
 
