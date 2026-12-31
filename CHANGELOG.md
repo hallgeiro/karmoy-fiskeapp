@@ -4,6 +4,16 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.31** (v1.0.811):
+  Bare test: nettlesertesten av vakene venter til vannene er tegnet etter ny lasting, så den ikke feiler når maskinen er treg.
+
+- **2026.12.31** (v1.0.810):
+  **Snittvekt for fisken i vannet.** Under artene i infoboksen står nå snittvekten per art av fangstene du selv har veid i vannet, og
+  vekten kilder oppgir. Prøvefiske: Stiklevatnet 198 g og Vaulen og Tistreivatnet 241 g (1990), Løkjelsvatnet 70 g og Grindheimsvatnet
+  37 g (2003). Størrelse oppgitt på Mittfiske for elleve vann i Karmøy, Sveio og Tysvær, for eksempel 200–400 g i Aureivatnet; appen sier at det ikke er et målt snitt.
+  Dine egne tall har stiplet kant. Vann uten veid fangst og uten kilde viser ingenting. Eieren 2026-12-31: «På grunnlag av fangst
+  i vannene eller at det er oppgitt i andre kilder bør snittvekt i vannet komme opp».
+
 - **2026.12.29** (v1.0.808):
   Bare dokumentasjon: tallene eieren målte på iPad er ført inn i `plans/jevn-bevegelse.md`. Med regn 93 bilder i sekundet, uten regn 96, og
   116 uten hakk da kartbildene ble regnet ut ved siden av.

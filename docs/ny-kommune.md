@@ -292,6 +292,7 @@ laster den ene kommunefila og gir alt videre. Resten av koden importerer bare fr
 | `UTSALG`, `SALG_PER_SONE` | Kjøpesteder og Vipps per sone | «Regler & kort» og importen (kopieres inn i `seed.sql`) |
 | `GRUNNEIERLAG` | Grunneierlaget per sone, `null` der det ikke er oppgitt | `regler.js`, infoboksen |
 | `KILDER`, `TURLENKER`, `KILDE_FISKEKORT` | Kommunens sider, turlenker og kildelinja i «© Kilder» | `regler.js`, `turer.js`, `kommunevalg.js`, importen |
+| `SNITTVEKT` | Vekt på fisken per vann-id der en kilde oppgir den: `snitt`, `antall` og `år` fra prøvefiske, eller `fra` og `til` når kilden bare oppgir størrelsen. Alltid med `kilde` og `lenke`; tomt objekt når ingen kilde er funnet | `snittvekt.js` |
 | `STIKART_WMS` | Kommunens stikart (adresse og lag), eller `null` | `gatur.js`, `turer.js`; `worker/fliser.js` leser Karmøys |
 | `SJØFISKE` | Om kommunen har sjøfiskeplasser (`sjofiske.json`). Karmøys er fra kommunens fiskekart; de andre er skrevet for hånd fra kilder som nevner fiske, med `kilde`, `lenke` og eventuelt `regel` per plass og id fra `sjo-101` (se kildetabellen i DESIGN.md; `forslag: true` er et sted uten kilde for fiske og vises i oransje) | `app.js`, `regler.js`, `sjofiske.js`, tegnforklaringen |
 | `TEKST.sjøregler` | Reglene for fiske i sjøen i kommunen (100-metersonen, vårfredning, fredningssoner), hver med `tekst`, `kildeNavn` og `kildeLenke`. `null` gir Karmøys tekst fra kommunens side, og raden i tegnforklaringen sier da «Kommunens sjøfiskeplasser» | `sjofiske.js`, `regler.js`, `app.js` |

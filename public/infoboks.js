@@ -11,6 +11,7 @@ import { SONEMERKING, TEKST } from "/kommune.js";
 import { BARN_INFO, KILDER, salgHtml, soneNavn } from "/regler.js";
 import { MÅNEDER, sesongListeHtml } from "/sesong.js";
 import { STEDSVÆR_FELT } from "/stedsvaer.js";
+import { snittvektHtml } from "/snittvekt.js";
 import { SJØ_KILDER, arterVedPlassen, sjøInfoHtml, sjøMerkeHtml } from "/sjofiske.js";
 
 export { soneNavn };
@@ -119,7 +120,7 @@ export function vannArkHtml(v, { egen, veiValg, se3d }) {
 			: meldte.length
 				? `<ul class="arter">${meldteLi}</ul><p class="arter-kilde">${KILDER.fiskekart ? "Verken kommunens fiskekart eller GBIF har" : "GBIF har ikke"} arter for vannet. ${MELDT_KILDE}</p>`
 				: `<p class="muted arter-ukjent">Arter ikke registrert – ${KILDER.fiskekart ? "verken kommunens fiskekart eller fiskefunn i GBIF har" : "fiskefunn i GBIF har ikke"} opplysninger om dette vannet.</p>`
-	}</section>`;
+	}<div class="snittvekt" data-snittvekt>${snittvektHtml(v.id, [])}</div></section>`;
 	const info = `
 		${arter}
 		${s.forbud ? "" : fisketidKortHtml(v)}

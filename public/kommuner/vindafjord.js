@@ -164,6 +164,14 @@ export const LAKSEELVER = [
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Turforslag på UT.no", kort: "UT.no", lenke: KILDER.utno }];
 
+// ---------- Vekt på fisken ----------
+
+/**
+ * Vekt på fisken i vannene der en kilde oppgir den (public/snittvekt.js), per vann-id: `snitt` (gram) med
+ * `antall` og `år` er prøvefiske, `fra`–`til` er størrelsen oppgitt på Mittfiske (uten forfatter og dato, lest 2026-12-31).
+ */
+export const SNITTVEKT = {};
+
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
 	tekst: "Vindafjord kommunes side «Fiske i ferskvatn» (sist endret 13.08.2024, lest 22.12.2026; kommunen skriver at lista ikke er komplett) og Vatsvatnet Grunneigarlag på Inatur (lest 22.12.2026). Vann som ikke står der, vises som «kontakt grunneier». Kilder:",

@@ -105,6 +105,14 @@ export const LAKSEELVER = [];
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Kommunen: Friluftsliv", kort: "kommunens side om friluftsliv", lenke: KILDER.utPåTur }];
 
+// ---------- Vekt på fisken ----------
+
+/**
+ * Vekt på fisken i vannene der en kilde oppgir den (public/snittvekt.js), per vann-id: `snitt` (gram) med
+ * `antall` og `år` er prøvefiske, `fra`–`til` er størrelsen oppgitt på Mittfiske (uten forfatter og dato, lest 2026-12-31).
+ */
+export const SNITTVEKT = {};
+
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
 	tekst: "Bokn kommunes svar på e-post til appens eier, desember 2026: fiskekort er pålagt i Vatnalandsvatnet, og Torlandsvatnet er drikkevannskilde med fiskeforbud. De andre vannene vises som fritt fiske ut fra det svaret. Bokn har ikke noe fiskekart. Spørsmål:",

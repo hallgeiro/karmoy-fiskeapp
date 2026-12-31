@@ -89,6 +89,14 @@ export const LAKSEELVER = [];
 /** Lenkene under turlista. */
 export const TURLENKER = [{ navn: "Utsira kommune", kort: "kommunens nettsted", lenke: UTSIRA_KOMMUNE }];
 
+// ---------- Vekt på fisken ----------
+
+/**
+ * Vekt på fisken i vannene der en kilde oppgir den (public/snittvekt.js), per vann-id: `snitt` (gram) med
+ * `antall` og `år` er prøvefiske, `fra`–`til` er størrelsen oppgitt på Mittfiske (uten forfatter og dato, lest 2026-12-31).
+ */
+export const SNITTVEKT = {};
+
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
 	tekst: "Appen har ikke funnet noen kilde for fiskekort eller forbud i ferskvann på Utsira (søkt 22.12.2026): kommunens side om fisking handler om sjøfiske. Laugarvatnet vises som usikkert (drikkevann ifølge kommunens naturmangfoldplan) og Måkskitmyra som «kontakt grunneier». Kildene:",

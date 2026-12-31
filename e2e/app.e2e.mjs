@@ -538,6 +538,29 @@ test("Fisketider: den nederste linja står over bunnmenyen når panelet er rulle
 	expect(linje.y + linje.height).toBeLessThanOrEqual(meny.y);
 });
 
+test("infoboksen viser snittvekt fra kilden og av dine veide fangster", async ({ page }) => {
+	/** Stiklevatnet: prøvefisket i 1990 (SNITTVEKT i kommuner/karmoy.js). */
+	const STIKLE = "s366102";
+	await page.goto(`/#vann-${STIKLE}`);
+	await ventPåVann(page);
+	const vekt = page.locator("#sheet-content [data-snittvekt]");
+	await expect(vekt).toContainText("198 g");
+	await expect(vekt).not.toContainText("Dine fangster");
+	await page.evaluate(async (id) => {
+		const { run } = await import("/db.js");
+		for (const gram of [300, 500, null]) await run("INSERT INTO fangster (vann_id, vann_navn, dato, art, vekt_gram) VALUES (?, 'Stiklevatnet', '2026-06-12T18:30', 'Ørret', ?)", [id, gram]);
+	}, STIKLE);
+	await page.reload();
+	await ventPåVann(page);
+	await expect(vekt).toContainText("400 g");
+	await expect(vekt).toContainText("snitt av 2 veide fisk");
+	// Et vann uten vekt i noen kilde og uten fangster har ingen tom overskrift
+	await page.goto(`/?ny#vann-${AKSNES}`);
+	await ventPåVann(page);
+	await expect(page.locator("#sheet-content h2")).toContainText("Aksnesvatnet");
+	await expect(vekt).toBeHidden();
+});
+
 test("Min logg teller en fangst som ligger i databasen", async ({ page }) => {
 	await page.goto("/");
 	await ventPåVann(page);
@@ -874,6 +897,7 @@ test("vakene kommer i vannet når det åpnes, og aldri når kartet viser land", 
 	await expect.poll(() => page.locator("canvas.vak").first().evaluate((el) => el.offsetWidth), { timeout: 10000 }).toBeGreaterThan(8);
 	erVann = false;
 	await page.reload();
+	await ventPåVann(page); // oppstarten kan ta over fem sekunder på en travel maskin
 	await expect(page.locator("#sheet")).toBeVisible();
 	await page.waitForTimeout(2500);
 	await expect(page.locator("canvas.vak")).toHaveCount(0);

@@ -151,6 +151,19 @@ export const TURLENKER = [
 	{ navn: "Turforslag på UT.no", kort: "UT.no", lenke: KILDER.utno },
 ];
 
+// ---------- Vekt på fisken ----------
+
+/**
+ * Vekt på fisken i vannene der en kilde oppgir den (public/snittvekt.js), per vann-id: `snitt` (gram) med
+ * `antall` og `år` er prøvefiske, `fra`–`til` er størrelsen oppgitt på Mittfiske (uten forfatter og dato, lest 2026-12-31).
+ */
+export const SNITTVEKT = {
+	// Løkjelsvatnet
+	s64495: [{ art: "ørret", snitt: 70, antall: 29, år: 2003, kilde: "Fylkesmannen i Hordaland, MVA-rapport 12/2004", lenke: "https://www.statsforvalteren.no/contentassets/8c0dcd8b3ce34dfcabe512eb8178a00e/mva-rapportarfmho/2004-12_fiskeressursprosjektet.pdf" }],
+	// Grindheimsvatnet («Grindeimsvatnet» i rapporten)
+	s488522: [{ art: "ørret", snitt: 37, antall: 56, år: 2003, kilde: "Fylkesmannen i Hordaland, MVA-rapport 12/2004", lenke: "https://www.statsforvalteren.no/contentassets/8c0dcd8b3ce34dfcabe512eb8178a00e/mva-rapportarfmho/2004-12_fiskeressursprosjektet.pdf" }],
+};
+
 /** Raden «Fiskekort, soner og forbud» i «© Kilder». */
 export const KILDE_FISKEKORT = {
 	tekst: "Stordalsvatnet Fiskelag (Inatur og stordalsvatnet.no), Midtre Etnefjell Jakt- og fiskelag (Inatur, med kart over området), Etne kommunes side «Innlandsfiske» (sist endret 25.08.2023) og etnefjellet.no, alle lest 22.12.2026. Vannene i Midtre Etnefjell er plassert etter grensa i Inaturs kart, som er grovt tegnet: vann nær grensa vises som usikre. Kildene sier ikke hvilke vann som hører til Sørfjellet, så de vises som «kontakt grunneier». Kilder:",
