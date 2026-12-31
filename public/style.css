@@ -838,6 +838,11 @@ body:has(#rute-boks:not([hidden])) .toast { bottom: auto; top: calc(64px + var(-
 .arter-kilde { font-size: var(--tekst-xs); color: var(--muted); margin: 6px 0 0; }
 /* Arter du selv har logget ved en sjøplass: merket så de skilles fra kommunens opplysninger */
 .art-egen { font-size: var(--tekst-xs); font-weight: 600; text-transform: none; color: var(--muted); border: 1px dashed var(--status-fiskekort); border-radius: var(--radius-rund); padding: 0 7px; }
+/* Fangstregler ved artene på sjøfiskeplassene (sjofiske.js) */
+.art-regel { font-size: var(--tekst-xs); font-weight: 600; text-transform: none; color: var(--sjo); background: var(--sjo-bg); border-radius: var(--radius-rund); padding: 1px 8px; }
+.art-regler { margin: 10px 0 0; padding: 8px 10px 8px 26px; border-left: 3px solid var(--sjo); background: var(--sjo-bg); font-size: var(--tekst-s); }
+.art-regler a { color: inherit; }
+.art-regler li + li { margin-top: 4px; }
 /* Arter andre brukere har meldt og eieren godkjent (deling.js): egen farge, aldri lik kildenes */
 .art-meldt { font-size: var(--tekst-xs); font-weight: 600; text-transform: none; color: var(--fisket); border: 1px dotted var(--fisket); border-radius: var(--radius-rund); padding: 0 7px; cursor: help; }
 .del-art { align-items: flex-start; border-top: none; margin-top: 4px; padding-top: 0; color: var(--muted); font-size: var(--tekst-s); }

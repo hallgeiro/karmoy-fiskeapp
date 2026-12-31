@@ -24,6 +24,13 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-31 (fangstregler på sjøfiskeplassene, v1.0.817)
+
+Eieren: minstemålet for lyr «bør vise på sjøfiskeplasser som oppgir Lyr», og «også regler for fangst av andre arter». `sjofiske.js` viser
+regelen ved hver art. Testet i Chromium på mobil og bred skjerm; ikke prøvd på telefon. Lærdom: siden om minstemål hos
+Fiskeridirektoratet sa fortsatt 31.12 at lyr ikke har minstemål, så lyr lenker til Lovdata. Størrelsesgrensene for leppefisk gjelder ett år
+om gangen, og forskriften for 2027 ble ikke funnet; derfor vises ingen tall.
+
 ## Fra en parallell tråd 2026-12-31 (snittvekt i vannene, v1.0.810 og v1.0.813)
 
 Eieren: «På grunnlag av fangst i vannene eller at det er oppgitt i andre kilder bør snittvekt i vannet komme opp». Infoboksen viser
