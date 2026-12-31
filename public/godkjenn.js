@@ -1,7 +1,7 @@
 // Godkjenningssiden (godkjenn.html): eieren ser arter og turer brukerne har meldt inn, og godkjenner
 // eller avviser dem (eieren 2026-12-21). Nøkkelen er hemmeligheten ADMIN_NOKKEL i Cloudflare; den
 // lagres bare i denne nettleseren etter innlogging.
-import { esc, visDato } from "/felles.js";
+import { esc, vekt, visDato } from "/felles.js";
 import { KOMMUNER, STANDARD_KOMMUNE } from "/kommuner.js";
 import { MAKS_TIPSNAVN, MAKS_TIPSTEKST } from "/plasstips.js";
 import { RETTINGSFELT } from "/lister.js";
@@ -125,7 +125,7 @@ async function last() {
 		? data.varsler.map((v) => `<li><strong>${esc(v.navn)}</strong> – ${esc(v.stedsnavn)} <small class="muted">${v.antall} ${v.antall === 1 ? "melding" : "meldinger"}, sist ${esc(visDato(v.sist.slice(0, 10)))}</small> ${slett("varsel", v.id, "Skjul")}</li>`).join("")
 		: `<li class="muted">Ingen varsler nå.</li>`;
 	$("#rapporter").innerHTML = data.rapporter.length
-		? data.rapporter.map((r) => `<li>${esc(r.art)} – ${esc(r.stedsnavn)} <small class="muted">${esc(visDato(r.dag))}</small> ${slett("melding", r.id, "Slett")}</li>`).join("")
+		? data.rapporter.map((r) => `<li>${esc(r.art)} – ${esc(r.stedsnavn)} <small class="muted">${esc(visDato(r.dag))}${r.vekt_gram ? `, ${esc(vekt(r.vekt_gram))}` : ""}</small> ${slett("melding", r.id, "Slett")}</li>`).join("")
 		: `<li class="muted">Ingen ennå.</li>`;
 	$("#vurderte").innerHTML = data.vurderte.length
 		? data.vurderte

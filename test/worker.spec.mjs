@@ -24,7 +24,7 @@ const TUR = {
 
 describe("sjekkArt og sjekkTur", () => {
 	it("godtar en vanlig melding og retter skrivemåten av arten", () => {
-		expect(sjekkArt(SEI, NÅ)).toEqual({ art: "Sei", sted: "sjo-5", stedsnavn: "Sandve", dag: "2026-12-20", ny: true });
+		expect(sjekkArt(SEI, NÅ)).toEqual({ art: "Sei", sted: "sjo-5", stedsnavn: "Sandve", dag: "2026-12-20", ny: true, vekt_gram: null });
 		expect(sjekkArt({ ...SEI, ny: false }, NÅ).ny).toBe(false);
 	});
 	it("avviser ukjent art, sted, dato fram i tid og for gamle datoer", () => {
@@ -50,7 +50,7 @@ describe("artsmeldinger", () => {
 		const env = lagEnv();
 		expect((await kall(env, "POST", "/api/art", SEI)).status).toBe(201);
 		expect((await kall(env, "POST", "/api/art", { ...SEI, dag: "2026-12-19" }, { ip: "5.6.7.8" })).status).toBe(201);
-		expect(await (await kall(env, "GET", "/api/arter")).json()).toEqual({ steder: {} });
+		expect(await (await kall(env, "GET", "/api/arter")).json()).toEqual({ steder: {}, vekt: {} });
 
 		const venter = await (await kall(env, "GET", "/api/admin/venter", undefined, { nøkkel: NØKKEL })).json();
 		expect(venter.arter).toMatchObject([{ sted: "sjo-5", art: "Sei", stedsnavn: "Sandve", antall: 2, forst: "2026-12-19", sist: "2026-12-20" }]);
@@ -58,6 +58,19 @@ describe("artsmeldinger", () => {
 		expect((await kall(env, "POST", "/api/admin/vurder", { type: "art", sted: "sjo-5", art: "Sei", status: "godkjent" }, { nøkkel: NØKKEL })).status).toBe(200);
 		const arter = await (await kall(env, "GET", "/api/arter")).json();
 		expect(arter.steder).toEqual({ "sjo-5": [{ art: "Sei", antall: 2, sist: "2026-12-20" }] });
+	});
+
+	it("summerer vekten av de veide fangstene per sted og art, uten avviste arter", async () => {
+		const env = lagEnv();
+		const ørret = { art: "Ørret", sted: "s123643", stedsnavn: "Aksnesvatnet", dag: "2026-12-20", ny: false };
+		for (const vekt_gram of [300, 500, undefined]) expect((await kall(env, "POST", "/api/art", { ...ørret, vekt_gram })).status).toBe(201);
+		await kall(env, "POST", "/api/art", { ...ørret, art: "Karpe", ny: true, vekt_gram: 900 });
+		await kall(env, "POST", "/api/admin/vurder", { type: "art", sted: "s123643", art: "Karpe", status: "avvist" }, { nøkkel: NØKKEL });
+		expect((await (await kall(env, "GET", "/api/arter")).json()).vekt).toEqual({ s123643: [{ art: "Ørret", sum: 800, antall: 2 }] });
+	});
+
+	it("avviser en vekt som ikke kan stemme", async () => {
+		for (const vekt_gram of [0, -5, 1.5, "300", 60_000]) expect((await kall(lagEnv(), "POST", "/api/art", { ...SEI, vekt_gram })).status).toBe(400);
 	});
 
 	it("avviste arter vises ikke, selv om de meldes igjen", async () => {

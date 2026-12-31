@@ -4,8 +4,8 @@
  * brukerens logg, bilder og erfaringer blir på enheten.
  *
  * Adresser (bare /api/* og /fliser/* kommer hit, se run_worker_first i wrangler.jsonc):
- *   POST /api/art          – meld en art på et sted (art, sted, stedsnavn, dag)
- *   GET  /api/arter        – godkjente arter per sted
+ *   POST /api/art          – meld en art på et sted (art, sted, stedsnavn, dag og vekt når fisken er veid)
+ *   GET  /api/arter        – godkjente arter per sted, og samlet vekt av de veide fangstene per sted og art
  *   POST /api/tur          – meld inn en tur (navn, punkter, linje, km)
  *   GET  /api/turer        – godkjente turer
  *   POST /api/admin/slett-tur – eieren slettet en egen tur: fjern den delte kopien
@@ -42,7 +42,7 @@ import { svarOverføring } from "./overforing.js";
 import { oppgraderSkjema } from "./skjema.js";
 import { svarVær } from "./vaer.js";
 import { KOMMUNER, SERVER_TUR_OMRÅDE } from "../public/kommuner.js";
-import { LOVLIGE_ARTER, RETTINGSFELT, VARSELTYPER } from "../public/lister.js";
+import { LOVLIGE_ARTER, MAKS_DELT_VEKT_GRAM, RETTINGSFELT, VARSELTYPER } from "../public/lister.js";
 
 // ---------- Grenser ----------
 
@@ -123,7 +123,7 @@ export const dagIDag = (nå = new Date()) => nå.toLocaleDateString("sv-SE", { t
 /**
  * Sjekker en artsmelding. Dagen kan være opptil et år tilbake (meldinger i kø uten nett), aldri
  * fram i tid. Kaster Ugyldig med en forklaring.
- * @returns {{ art: string, sted: string, stedsnavn: string, dag: string }}
+ * @returns {{ art: string, sted: string, stedsnavn: string, dag: string, ny: boolean, vekt_gram: number | null }}
  */
 export function sjekkArt(kropp, nå = new Date()) {
 	const { sted, stedsnavn } = sjekkSted(kropp);
@@ -136,7 +136,10 @@ export function sjekkArt(kropp, nå = new Date()) {
 	if (dag > iDag || dag < ettÅrSiden) throw new Ugyldig("Datoen må være innen siste år.");
 	// Eldre versjoner av appen (v1.0.306) sendte bare nye arter og hadde ikke feltet
 	const ny = kropp?.ny === undefined ? true : kropp.ny === true;
-	return { art, sted, stedsnavn, dag, ny };
+	// Vekten er valgfri: en fangst som ikke er veid, og eldre versjoner av appen, sender den ikke
+	const vekt_gram = kropp?.vekt_gram ?? null;
+	if (vekt_gram !== null && !(Number.isInteger(vekt_gram) && vekt_gram > 0 && vekt_gram <= MAKS_DELT_VEKT_GRAM)) throw new Ugyldig("Ugyldig vekt.");
+	return { art, sted, stedsnavn, dag, ny, vekt_gram };
 }
 
 /** Sted-id og navn i en melding. */
@@ -337,7 +340,7 @@ async function meldArt(request, env, nå) {
 	const tilGodkjenning = m.ny && !finnes;
 	if (tilGodkjenning && (await forMyeVenter(db))) return feil("Mange meldinger venter på godkjenning. Prøv igjen senere.", 503);
 	await db.batch([
-		db.prepare("INSERT INTO artsmeldinger (sted, art, dag) VALUES (?, ?, ?)").bind(m.sted, m.art, m.dag),
+		db.prepare("INSERT INTO artsmeldinger (sted, art, dag, vekt_gram) VALUES (?, ?, ?, ?)").bind(m.sted, m.art, m.dag, m.vekt_gram),
 		lagreStedsnavn(db, m),
 		...(tilGodkjenning ? [db.prepare("INSERT OR IGNORE INTO stedsarter (sted, art, stedsnavn) VALUES (?, ?, ?)").bind(m.sted, m.art, m.stedsnavn)] : []),
 	]);
@@ -512,15 +515,29 @@ async function statistikk(_request, env, nå) {
 	return svar({ dager: STATISTIKK_DAGER, perDag: perDag.results, mest: mest.results, feil: feil.results });
 }
 
+/**
+ * Godkjente arter per sted, og `vekt`: summen og antallet av de veide fangstene per sted og art, så appen
+ * kan regne ett snitt av dem og brukerens egne. Avviste arter er ikke med; arter som venter på
+ * godkjenning, viser appen ikke før de er godkjent.
+ */
 async function godkjenteArter(_request, env) {
-	const { results } = await env.DB.prepare(
-		`SELECT s.sted, s.art, COUNT(m.id) AS antall, MAX(m.dag) AS sist
-		 FROM stedsarter s LEFT JOIN artsmeldinger m ON m.sted = s.sted AND m.art = s.art
-		 WHERE s.status = 'godkjent' GROUP BY s.sted, s.art ORDER BY s.sted, s.art`,
-	).all();
+	const [arter, vekter] = await env.DB.batch([
+		env.DB.prepare(
+			`SELECT s.sted, s.art, COUNT(m.id) AS antall, MAX(m.dag) AS sist
+			 FROM stedsarter s LEFT JOIN artsmeldinger m ON m.sted = s.sted AND m.art = s.art
+			 WHERE s.status = 'godkjent' GROUP BY s.sted, s.art ORDER BY s.sted, s.art`,
+		),
+		env.DB.prepare(
+			`SELECT m.sted, m.art, SUM(m.vekt_gram) AS sum, COUNT(*) AS antall FROM artsmeldinger m
+			 LEFT JOIN stedsarter s ON s.sted = m.sted AND s.art = m.art
+			 WHERE m.vekt_gram IS NOT NULL AND COALESCE(s.status, '') <> 'avvist' GROUP BY m.sted, m.art ORDER BY m.sted, m.art`,
+		),
+	]);
 	const steder = {};
-	for (const r of results) (steder[r.sted] ??= []).push({ art: r.art, antall: r.antall, sist: r.sist });
-	return svar({ steder }, 200, { "Cache-Control": `public, max-age=${MELLOMLAGRING_S}` });
+	for (const r of arter.results) (steder[r.sted] ??= []).push({ art: r.art, antall: r.antall, sist: r.sist });
+	const vekt = {};
+	for (const r of vekter.results) (vekt[r.sted] ??= []).push({ art: r.art, sum: r.sum, antall: r.antall });
+	return svar({ steder, vekt }, 200, { "Cache-Control": `public, max-age=${MELLOMLAGRING_S}` });
 }
 
 /**
@@ -597,7 +614,7 @@ async function venter(_request, env) {
 			 ORDER BY vurdert DESC LIMIT 50`,
 		),
 		db.prepare(
-			`SELECT m.id, m.sted, m.art, m.dag, m.mottatt, COALESCE(n.navn, m.sted) AS stedsnavn FROM artsmeldinger m
+			`SELECT m.id, m.sted, m.art, m.dag, m.vekt_gram, m.mottatt, COALESCE(n.navn, m.sted) AS stedsnavn FROM artsmeldinger m
 			 LEFT JOIN steder n ON n.sted = m.sted ORDER BY m.id DESC LIMIT 50`,
 		),
 		db.prepare(

@@ -19,6 +19,9 @@ export const SJØ_ARTER = ["Lyr", "Sei", "Leppefisk", "Flyndre", "Sjøørret", "
 /** Artene som kan deles med serveren: alle fra de to listene over, hver art én gang. */
 export const LOVLIGE_ARTER = [...new Set([...FERSKVANNSARTER, ...SJØ_ARTER])];
 
+/** Tyngste fisk som kan deles med vekt. Den norske rekorden for laks er under 40 kg; tyngre er en skrivefeil. */
+export const MAKS_DELT_VEKT_GRAM = 50_000;
+
 // ---------- Varsler om forhold ----------
 
 /**

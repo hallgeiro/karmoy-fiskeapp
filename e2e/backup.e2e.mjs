@@ -39,7 +39,7 @@ async function fyllLogg(page, merke = "") {
 			const erfaringBilde = await lagreBilde(await bilde("#36c"), "erfaring");
 			await batch([
 				{
-					sql: "INSERT INTO fangster (vann_id, vann_navn, dato, art, vekt_gram, lengde_cm, redskap, vaer_vind, lat, lng, bilde_filnavn, notat) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+					sql: "INSERT INTO fangster (vann_id, vann_navn, dato, art, vekt_gram, lengde_cm, redskap, vaer_vind, lat, lng, bilde_filnavn, notat, delt_vekt_gram) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 450)",
 					bind: [vann, "Aksnesvatnet", "2026-06-12T18:30", "Ørret", 450, 32.5, "Sluk", "Sørvest 4 m/s", 59.3821, 5.3502, fangstBilde, `Tok på første kast${merke}`],
 				},
 				{ sql: "INSERT INTO fangster (vann_id, vann_navn, dato, art) VALUES (?, ?, ?, ?)", bind: ["sjo-5", "Sandve", "2026-07-01T06:10", "Sei"] },
@@ -158,7 +158,7 @@ test("en eldre backup uten de nyere tabellene beholder dem som ligger på enhete
 	await gjenopprett(page, await zip.generateAsync({ type: "nodebuffer" }));
 	await expect(page.locator("#toast")).toContainText("Gjenopprettet 1 fangster, 0 erfaringer.");
 	const etter = await lesLogg(page);
-	expect(etter.fangster).toEqual([gammelFangst]);
+	expect(etter.fangster).toEqual([{ ...gammelFangst, delt_vekt_gram: null }]); // kolonnen kom etter backupen
 	expect(etter.erfaringer).toEqual([]);
 	for (const tabell of ["egne_soner", "toppbesok", "egne_turer", "egne_steder", "mål"]) expect(etter[tabell], tabell).toEqual(før[tabell]);
 	// Bildene hørte til fangsten og erfaringen som ble erstattet

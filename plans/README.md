@@ -232,8 +232,7 @@ Bakgrunn og eierens ord står i [mindre.md](mindre.md).
 
 - [ ] **Snittvekt (v1.0.810), flere vann:** prøvefiskerapportene fra Rogaland 1994–2007 ligger på adresser hos Statsforvalteren som ikke
       kunne hentes herfra. Et søk viser at Stokkadalsvatnet er prøvefisket i 1989, 1991 og 1994; tallene er ikke kontrollert og ikke lagt inn.
-      Høylandsvatnet i Etne («2-400 gram» på Mittfiske) er utelatt fordi tallet er uklart. **Ikke bygd:** snitt av alle brukernes fangster. Delte fangster sendes
-      uten vekt i dag, så det krever at vekten deles også.
+      Høylandsvatnet i Etne («2-400 gram» på Mittfiske) er utelatt fordi tallet er uklart.
 - [ ] **Utseendet (v1.0.692):** eieren 2026-12-23: «ser bra ut» og «Legg resten i to do listen». Resten
       er linja under. Se [design.md](design.md).
 - [ ] **3D-siden og godkjenningssiden** bruker ikke de felles skriftstørrelsene, radiene og

@@ -107,8 +107,11 @@ const ENDRING_2 = [
 	)`,
 ];
 
+/** Endring 3: vekten på en delt fangst (eieren 2026-12-31), til snittet av alle fangster i vannet. NULL når den ikke er veid. */
+const ENDRING_3 = ["ALTER TABLE artsmeldinger ADD COLUMN vekt_gram INTEGER"];
+
 /** Alle endringene i rekkefølge. Nummeret er plassen i lista (første er 1). */
-export const ENDRINGER = [ENDRING_1, ENDRING_2];
+export const ENDRINGER = [ENDRING_1, ENDRING_2, ENDRING_3];
 
 // ---------- Oppgradering ----------
 
