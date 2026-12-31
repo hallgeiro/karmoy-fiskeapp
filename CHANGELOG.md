@@ -5,7 +5,7 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
 - **2026.12.31** (v1.0.814):
-  **Høylandsvatnet i Etne har fått vekt på ørreten:** 200–400 g, oppgitt på Mittfiske. Kilden skriver «2-400 gram», og det står ved siden av.
+  **Høylandsvatnet i Etne har fått vekt på ørreten:** 200–400 g, oppgitt på Mittfiske («2-400 gram»).
   Eieren 2026-12-31: «2-400 menes 200-400».
 
 - **2026.12.31** (v1.0.813):

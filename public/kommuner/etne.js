@@ -161,7 +161,7 @@ export const SNITTVEKT = {
 	// Løkjelsvatnet
 	s64495: [{ art: "ørret", snitt: 70, antall: 29, år: 2003, kilde: "Fylkesmannen i Hordaland, MVA-rapport 12/2004", lenke: "https://www.statsforvalteren.no/contentassets/8c0dcd8b3ce34dfcabe512eb8178a00e/mva-rapportarfmho/2004-12_fiskeressursprosjektet.pdf" }],
 	// Høylandsvatnet: kilden skriver «2-400 gram»; eieren 2026-12-31: «2-400 menes 200-400»
-	s185498: [{ art: "ørret", fra: 200, til: 400, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/hoylandsvatnet/", merknad: "kilden skriver «2-400 gram»" }],
+	s185498: [{ art: "ørret", fra: 200, til: 400, kilde: "Mittfiske", lenke: "https://www.mittfiske.no/fiskevann/hoylandsvatnet/" }],
 	// Grindheimsvatnet («Grindeimsvatnet» i rapporten)
 	s488522: [{ art: "ørret", snitt: 37, antall: 56, år: 2003, kilde: "Fylkesmannen i Hordaland, MVA-rapport 12/2004", lenke: "https://www.statsforvalteren.no/contentassets/8c0dcd8b3ce34dfcabe512eb8178a00e/mva-rapportarfmho/2004-12_fiskeressursprosjektet.pdf" }],
 };
