@@ -30,6 +30,11 @@ Eieren: minstemålet for lyr «bør vise på sjøfiskeplasser som oppgir Lyr», 
 regelen ved hver art. Testet i Chromium på mobil og bred skjerm; ikke prøvd på telefon. Lærdom: siden om minstemål hos
 Fiskeridirektoratet sa fortsatt 31.12 at lyr ikke har minstemål, så lyr lenker til Lovdata. Størrelsesgrensene for leppefisk gjelder ett år
 om gangen, og forskriften for 2027 ble ikke funnet; derfor vises ingen tall.
+## Fra en parallell tråd 2026-12-31 (uskarpe ruter i flyfotokartet, v1.0.818)
+
+Eieren: «I dag er det noen ruter som forblir veldig uskarpe» (Mac). Leaflets `_abortLoading` kjenner uferdige fliser på `img.complete`, men et bilde uten
+adresse er alltid `complete`. Flisene i `flyfotolag.js` får adressen først når flyfotoet er hentet og farget, så de ble koblet fra uten å bli tatt bort. Laget har nå sin egen
+`_abortLoading`. Gjenskapt og testet i Chromium med tregt nett; ikke bekreftet av eieren. Lærdom: et Leaflet-lag som henter bildene selv, må også stoppe dem selv.
 
 ## Fra en parallell tråd 2026-12-31 (snittvekt i vannene, v1.0.810 og v1.0.813)
 

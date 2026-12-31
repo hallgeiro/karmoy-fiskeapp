@@ -11,6 +11,13 @@ oppføringer står i [CLAUDE.md](CLAUDE.md).
   mot ruse for leppefisk, og at kveite er fredet der teksten nevner kveite. Reglene vises også for arter du selv har fått på plassen.
   Loggen varsler nå også for laks under 35 cm og for lomre, sandflyndre, skrubbe og sild. Eieren 2026-12-31: «Det bør vise på
   sjøfiskeplasser som oppgir Lyr» og «også regler for fangst av andre arter bør behandles på den måten».
+- **2026.12.31** (v1.0.818):
+  **Ruter i flyfotokartet blir ikke lenger stående uskarpe.** Zoomet du inn, ut og inn igjen før flyfotoene var kommet, ble noen av dem aldri
+  ferdige, og kartet viste et forstørret bilde fra et lavere nivå der til du flyttet eller zoomet videre. Nå hentes de på nytt når du kommer
+  tilbake til nivået. Feilen har vært der siden flyfotoet fikk blått vann, og den mykere zoomen gjorde den trolig vanligere. Eieren 2026-12-31: «I
+  dag er det noen ruter som forblir veldig uskarpe».
+
+  Et flyfoto som feiler eller ikke er kommet etter 15 sekunder, hentes én gang til. Bilder du har zoomet forbi, lastes ikke lenger ferdig.
 
 - **2026.12.31** (v1.0.814):
   **Høylandsvatnet i Etne har fått vekt på ørreten:** 200–400 g, oppgitt på Mittfiske («2-400 gram»).
