@@ -724,6 +724,43 @@ test("flyfotoet blir stående der to fingre slipper det, og lander når du bytte
 	expect(await nivåerFra(page, før)).toBeCloseTo(1, 1);
 });
 
+test("flyfotoene blir ferdige når du zoomer fram og tilbake mens de lastes", async ({ page, isMobile }) => {
+	test.skip(isMobile, "hjulet finnes bare på bred skjerm");
+	await page.addInitScript(() => localStorage.setItem("kartlag", "Flyfoto"));
+	await page.goto("/");
+	await ventPåVann(page);
+	const uferdige = page.locator("#map .leaflet-tile-pane img:not(.leaflet-tile-loaded)");
+	await expect(uferdige).toHaveCount(0);
+	// Nettet er tregere enn fingrene: neste nivå rekker ikke å komme før kartet er zoomet ut igjen
+	await page.context().route(/World_Imagery/, async (rute) => {
+		await new Promise((klar) => setTimeout(klar, 800));
+		await rute.fallback();
+	});
+	await page.mouse.move(640, 400);
+	for (const hjul of [-120, 120, -120]) {
+		await page.mouse.wheel(0, hjul);
+		await page.waitForTimeout(300);
+	}
+	expect(await uferdige.count(), "bildene er på vei").toBeGreaterThan(0);
+	await expect(uferdige).toHaveCount(0);
+});
+
+test("et flyfoto som feiler, hentes én gang til", async ({ page }) => {
+	const forsøk = new Map();
+	await page.context().route(/World_Imagery/, (rute) => {
+		const url = rute.request().url();
+		forsøk.set(url, (forsøk.get(url) ?? 0) + 1);
+		return forsøk.get(url) === 1 ? rute.abort() : rute.fallback();
+	});
+	await page.addInitScript(() => localStorage.setItem("kartlag", "Flyfoto"));
+	await page.goto("/");
+	await ventPåVann(page);
+	await expect(page.locator("#map .leaflet-tile-pane img.leaflet-tile-loaded").first()).toBeVisible();
+	await expect(page.locator("#map .leaflet-tile-pane img:not(.leaflet-tile-loaded)")).toHaveCount(0);
+	// Nettleseren skriver selv en linje i konsollen for hvert brudd
+	feil = feil.filter((f) => !f.includes("ERR_FAILED"));
+});
+
 test("flyfotoene farges i en egen worker, så kartet ikke stopper imens", async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem("kartlag", "Flyfoto"));
 	await page.goto("/");

@@ -4,6 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2026.12.31** (v1.0.818):
+  **Ruter i flyfotokartet blir ikke lenger stående uskarpe.** Zoomet du inn, ut og inn igjen før flyfotoene var kommet, ble noen av dem aldri
+  ferdige, og kartet viste et forstørret bilde fra et lavere nivå der til du flyttet eller zoomet videre. Nå hentes de på nytt når du kommer
+  tilbake til nivået. Feilen har vært der siden flyfotoet fikk blått vann, og den mykere zoomen gjorde den trolig vanligere. Eieren 2026-12-31: «I
+  dag er det noen ruter som forblir veldig uskarpe».
+
+  Et flyfoto som feiler eller ikke er kommet etter 15 sekunder, hentes én gang til. Bilder du har zoomet forbi, lastes ikke lenger ferdig.
+
 - **2026.12.31** (v1.0.814):
   **Høylandsvatnet i Etne har fått vekt på ørreten:** 200–400 g, oppgitt på Mittfiske («2-400 gram»).
   Eieren 2026-12-31: «2-400 menes 200-400».

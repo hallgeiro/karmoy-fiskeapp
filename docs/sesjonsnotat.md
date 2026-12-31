@@ -24,6 +24,12 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-31 (uskarpe ruter i flyfotokartet, v1.0.818)
+
+Eieren: «I dag er det noen ruter som forblir veldig uskarpe» (Mac). Leaflets `_abortLoading` kjenner uferdige fliser på `img.complete`, men et bilde uten
+adresse er alltid `complete`. Flisene i `flyfotolag.js` får adressen først når flyfotoet er hentet og farget, så de ble koblet fra uten å bli tatt bort. Laget har nå sin egen
+`_abortLoading`. Gjenskapt og testet i Chromium med tregt nett; ikke bekreftet av eieren. Lærdom: et Leaflet-lag som henter bildene selv, må også stoppe dem selv.
+
 ## Fra en parallell tråd 2026-12-31 (snittvekt i vannene, v1.0.810 og v1.0.813)
 
 Eieren: «På grunnlag av fangst i vannene eller at det er oppgitt i andre kilder bør snittvekt i vannet komme opp». Infoboksen viser
