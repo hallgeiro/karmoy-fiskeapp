@@ -22,6 +22,10 @@ export const SJØ_KILDER = {
 	minstemål: "https://www.fiskeridir.no/fritidsfiske/minstemaal",
 	fredet: "https://www.fiskeridir.no/fritidsfiske/freda-og-delvis-freda-artar",
 	fritidsfiske: "https://www.fiskeridir.no/fritidsfiske",
+	leppefisk: "https://www.fiskeridir.no/fritidsfiske/artar/leppefisk",
+	høsting: "https://lovdata.no/dokument/SF/forskrift/2021-12-23-3910",
+	lyr: "https://lovdata.no/dokument/SF/forskrift/2026-12-21-3142",
+	laksefisk: "https://lovdata.no/dokument/SF/forskrift/2003-06-20-736",
 };
 const DATA_URL = `${DATA_MAPPE}/sjofiske.json`;
 
@@ -30,8 +34,9 @@ const I_ROGALAND = KOMMUNENR.startsWith("11");
 
 /**
  * Minstemål i cm for vanlige arter sør for 62° N, fra Fiskeridirektoratet og høstingsforskriften § 47
- * (lest 2026-12-23). `fra` er datoen minstemålet begynner å gjelde. Krabbe måles over skallet og kan ikke
- * logges som fisk (`skall`). Sei og makrell til eget bruk har ikke minstemål (§ 48).
+ * (lest 2026-12-31). Laks og sjøørret: åpningsforskriften § 3. `fra` er datoen minstemålet begynner å gjelde.
+ * Krabbe måles over skallet og kan ikke logges som fisk (`skall`). Sei og makrell til eget bruk har ikke
+ * minstemål (§ 48). `bareVedArt` er mål som vises ved arten og i loggen, men ikke i den korte lista over vanlige arter.
  */
 const MINSTEMÅL = [
 	{ art: "Torsk", cm: 40 },
@@ -39,7 +44,12 @@ const MINSTEMÅL = [
 	{ art: "Hyse", cm: 32 },
 	{ art: "Hvitting", cm: 32 },
 	{ art: "Sjøørret", cm: 35 },
+	{ art: "Laks", cm: 35 },
 	{ art: "Rødspette", cm: 29 },
+	{ art: "Lomre", cm: 25, bareVedArt: true },
+	{ art: "Sandflyndre", cm: 23, bareVedArt: true },
+	{ art: "Skrubbe", cm: 20, bareVedArt: true },
+	{ art: "Sild", cm: 20, bareVedArt: true },
 	{ art: "Krabbe", cm: I_ROGALAND ? 11 : 13, skall: true },
 ];
 /** Kveite er fredet hele året sør for 62° N (høstingsforskriften § 39), så minstemålet på 84 cm er ikke tatt med. */
@@ -59,6 +69,53 @@ export function underMinstemål(art, lengdeCm, dato = datoTekst(new Date())) {
 	const mål = MINSTEMÅL.find((m) => !m.skall && m.art.toLowerCase() === navn);
 	if (!mål || !gjelder(mål, dato) || !(lengdeCm > 0) || lengdeCm >= mål.cm) return "";
 	return `Under minstemålet for ${navn} (${mål.cm} cm) – fisken skal settes ut igjen.`;
+}
+
+// ---------- Regler per art ----------
+/** Flyndre er flere arter med hvert sitt minstemål. */
+const FLYNDRER = ["Rødspette", "Lomre", "Sandflyndre", "Skrubbe"];
+/** Arter teksten om en plass kan nevne, som ikke tegnes, men som har en regel. */
+const REGEL_UTEN_TEGNING = [
+	["Kveite", /\bkveite\b/i],
+	["Sild", /\bsild\b/i],
+];
+const LAKSEFISK = ["laks", "sjøørret"];
+const finnMål = (art) => MINSTEMÅL.find((m) => !m.skall && m.art.toLowerCase() === art.trim().toLowerCase());
+const kildeLenke = (url, tekst) => `<a href="${url}" target="_blank" rel="noopener">${tekst}</a>`;
+
+/** Kort regel som står rett under arten («Minst 40 cm»). Tom for arter uten minstemål (eieren 2026-12-31: «trenger det ikke stå noe»). */
+export function artRegelKort(art, nå = new Date()) {
+	const navn = art.trim().toLowerCase();
+	if (navn === "kveite") return "Fredet";
+	if (navn === "flyndre") return "Minstemål etter art";
+	if (navn === "leppefisk") return "Egne regler";
+	const mål = finnMål(art);
+	if (!mål) return "";
+	return `Minst ${mål.cm} cm${gjelder(mål, datoTekst(nå)) ? "" : ` fra ${visDato(mål.fra)}`}`;
+}
+
+/** Reglene som trenger mer enn den korte teksten under arten, som avsnitt med kilde. Tom når ingen av artene har noen. */
+export function artReglerHtml(arter, nå = new Date()) {
+	const navn = new Set(arter.map((a) => a.trim().toLowerCase()));
+	const dato = datoTekst(nå);
+	const linjer = [];
+	if (navn.has("kveite")) linjer.push(`${FREDET_KVEITE.replace("Kveite er fredet", "<strong>Kveite er fredet</strong>")} ${kildeLenke(SJØ_KILDER.fredet, "Fiskeridirektoratet")}`);
+	const lyr = finnMål("Lyr");
+	if (navn.has("lyr"))
+		linjer.push(`<strong>Lyr:</strong> ${gjelder(lyr, dato) ? `minst ${lyr.cm} cm.` : `nytt minstemål på ${lyr.cm} cm fra ${visDato(lyr.fra)}.`} ${kildeLenke(SJØ_KILDER.lyr, "Lovdata")}`);
+	const sild = finnMål("Sild");
+	if (navn.has("sild")) linjer.push(`<strong>Sild:</strong> minst ${sild.cm} cm. ${kildeLenke(SJØ_KILDER.høsting, "Lovdata")}`);
+	if (navn.has("flyndre"))
+		linjer.push(`<strong>Flyndre:</strong> ${FLYNDRER.map((a) => `${a.toLowerCase()} minst ${finnMål(a).cm} cm`).join(", ")}. ${kildeLenke(SJØ_KILDER.høsting, "Lovdata")}`);
+	if (navn.has("leppefisk"))
+		linjer.push(`<strong>Leppefisk:</strong> ikke lov å fiske med ruse. Størrelsesgrensene settes for ett år om gangen; sjekk dem hos ${kildeLenke(SJØ_KILDER.leppefisk, "Fiskeridirektoratet")}`);
+	const laksefisk = LAKSEFISK.filter((a) => navn.has(a));
+	if (laksefisk.length) {
+		const hvem = laksefisk.join(" og ");
+		const fredning = TEKST.sjøregler?.some((r) => r.laksefredning) ? " Kan være fredet i mars og april, se «Fiske i sjøen» lenger ned." : "";
+		linjer.push(`<strong>${hvem[0].toUpperCase()}${hvem.slice(1)}:</strong> minst ${finnMål("Laks").cm} cm. Hold minst 100 m avstand til munningen når elva er stengt for fiske.${fredning} ${kildeLenke(SJØ_KILDER.laksefisk, "Lovdata")}`);
+	}
+	return linjer.length ? `<ul class="art-regler" aria-label="Regler for fisken her">${linjer.map((l) => `<li>${l}</li>`).join("")}</ul>` : "";
 }
 
 // ---------- Data ----------
@@ -98,7 +155,7 @@ export function sjøReglerHtml() {
  */
 export function minstemålHtml(nå = new Date()) {
 	const dato = datoTekst(nå);
-	const liste = (mål) => mål.map((m) => `${m.art} ${m.cm} cm`).join(", ");
+	const liste = (mål) => mål.filter((m) => !m.bareVedArt).map((m) => `${m.art} ${m.cm} cm`).join(", ");
 	const kommer = MINSTEMÅL.filter((m) => !gjelder(m, dato));
 	const nye = kommer.map((m) => `<strong>Nytt fra ${visDato(m.fra)}:</strong> ${m.art} ${m.cm} cm. `).join("");
 	const uten = new Intl.ListFormat("nb").format(["makrell", "sei", ...kommer.map((m) => m.art.toLowerCase())]);
@@ -128,18 +185,21 @@ const ARTER_I_TEKST = [
 	["Horngjel", /horngjel/i],
 ];
 
+const stedTekst = (p) => `${p.annet ?? ""} ${p.adkomst ?? ""}`;
+
 /** Artene kommunens tekst nevner for plassen, i rekkefølgen over. */
 export function arterVedPlassen(p) {
-	const tekst = `${p.annet ?? ""} ${p.adkomst ?? ""}`;
+	const tekst = stedTekst(p);
 	return ARTER_I_TEKST.filter(([, mønster]) => mønster.test(tekst)).map(([navn]) => navn);
 }
 
 /**
  * Tegninger med animasjon av fisken ved plassen (samme stil som «Arter i vannet»): artene kommunens
  * tekst nevner, og arter du selv har logget her (`egne`, fra loggen), merket «Din fangst» så de
- * skilles fra kommunens opplysninger (eieren 2026-12-18). Tom når det ikke er noe å vise.
+ * skilles fra kommunens opplysninger (eieren 2026-12-18). Minstemål og andre fangstregler står ved hver
+ * art (eieren 2026-12-31). Tom når det ikke er noe å vise.
  */
-export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
+export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id), nå = new Date()) {
 	const kommunens = arterVedPlassen(p);
 	const fellesMeldte = meldte.filter((m) => !kommunens.some((k) => sammeArt(k, m.art)));
 	const kjente = [...kommunens, ...fellesMeldte.map((m) => m.art)];
@@ -153,12 +213,19 @@ export function sjøArterHtml(p, egne = [], meldte = meldteArter(p.id)) {
 		fellesMeldte.length ? MELDT_KILDE : "",
 		dine.length ? "«Din fangst» er fra loggen din." : "",
 	].filter(Boolean).join(" ");
+	const regel = (art) => {
+		const kort = artRegelKort(art, nå);
+		return kort ? `<small class="art-regel">${esc(kort)}</small>` : "";
+	};
+	const tekst = stedTekst(p);
+	const bareRegel = REGEL_UTEN_TEGNING.filter(([, mønster]) => mønster.test(tekst)).map(([navn]) => navn);
 	return `<section class="arter-blokk" aria-label="${tittel}"><h3>${tittel}</h3>
 		<ul class="arter">${[
-			...kommunens.map((a) => `<li>${artSvg(a, 112, { film: true })}<span>${esc(a)}</span></li>`),
-			...fellesMeldte.map((m) => `<li>${artSvg(m.art, 112, { film: true })}<span>${esc(m.art)}</span>${meldtMerke(m)}</li>`),
-			...dine.map((a) => `<li>${artSvg(a, 112, { film: true })}<span>${esc(a)}</span><small class="art-egen">Din fangst</small></li>`),
+			...kommunens.map((a) => `<li>${artSvg(a, 112, { film: true })}<span>${esc(a)}</span>${regel(a)}</li>`),
+			...fellesMeldte.map((m) => `<li>${artSvg(m.art, 112, { film: true })}<span>${esc(m.art)}</span>${regel(m.art)}${meldtMerke(m)}</li>`),
+			...dine.map((a) => `<li>${artSvg(a, 112, { film: true })}<span>${esc(a)}</span>${regel(a)}<small class="art-egen">Din fangst</small></li>`),
 		].join("")}</ul>
+		${artReglerHtml([...bareRegel, ...kjente, ...dine], nå)}
 		<p class="arter-kilde">${kilde}</p></section>`;
 }
 

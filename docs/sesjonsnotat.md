@@ -24,6 +24,13 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2026-12-31 (fangstregler på sjøfiskeplassene, v1.0.823)
+
+Eieren: minstemålet for lyr «bør vise på sjøfiskeplasser som oppgir Lyr», og «også regler for fangst av andre arter». `sjofiske.js` viser
+regelen ved hver art. Testet i Chromium på mobil og bred skjerm; ikke prøvd på telefon. Lærdom: siden om minstemål hos
+Fiskeridirektoratet sa fortsatt 31.12 at lyr ikke har minstemål, så lyr lenker til Lovdata. Størrelsesgrensene for leppefisk gjelder ett år
+om gangen, og forskriften for 2027 ble ikke funnet; derfor vises ingen tall.
+
 ## Fra en parallell tråd 2026-12-31 (uskarpe ruter i flyfotokartet, v1.0.818)
 
 Eieren: «I dag er det noen ruter som forblir veldig uskarpe» (Mac). Leaflets `_abortLoading` kjenner uferdige fliser på `img.complete`, men et bilde uten

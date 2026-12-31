@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { antallForslag, arterVedPlassen, minstemålHtml, sjøArterHtml, sjøInfoHtml, sjøMerkeHtml, underMinstemål } from "../public/sjofiske.js";
+import { antallForslag, artRegelKort, artReglerHtml, arterVedPlassen, minstemålHtml, sjøArterHtml, sjøInfoHtml, sjøMerkeHtml, underMinstemål } from "../public/sjofiske.js";
 import { KOMMUNER } from "../public/kommuner.js";
 import { SJØ_ARTER } from "../public/lister.js";
 
@@ -57,6 +57,38 @@ describe("sjøArterHtml med arter fra brukerne", () => {
 	});
 	it("tar ikke med en meldt art som kommunen alt nevner", () => {
 		expect(sjøArterHtml(plass, [], [{ art: "Lyr", antall: 1, sist: "2026-12-20" }])).not.toContain("Meldt av brukere");
+	});
+});
+
+describe("fangstregler ved artene på plassen", () => {
+	const FØR = new Date(2026, 11, 31, 12);
+	const ETTER = new Date(2027, 0, 1, 0, 5);
+	const vis = (annet, egne = [], nå = ETTER) => sjøArterHtml({ id: "sjo-99", annet, adkomst: "" }, egne, [], nå);
+
+	it("viser minstemålet for lyr, med dato fram til det gjelder", () => {
+		expect(artRegelKort("Lyr", FØR)).toBe("Minst 45 cm fra 1. jan. 2027");
+		expect(artRegelKort("Lyr", ETTER)).toBe("Minst 45 cm");
+		expect(vis("Bra for lyr.", [], FØR)).toContain("nytt minstemål på 45 cm fra 1. jan. 2027.");
+		expect(vis("Bra for lyr.")).toContain("<strong>Lyr:</strong> minst 45 cm.");
+	});
+	it("viser regelen for hver art, også dem du selv har fått", () => {
+		const html = vis("Sei og torsk.", ["Sjøørret"]);
+		expect(html).toContain("Minst 40 cm");
+		expect(html).toContain("<strong>Sjøørret:</strong> minst 35 cm");
+		expect(html).not.toContain("<strong>Lyr:");
+	});
+	it("sier at kveite er fredet når teksten nevner den, men ikke for stedsnavnet Kveitevik", () => {
+		expect(vis("Her finnes både kveite og steinbit.")).toContain("<strong>Kveite er fredet</strong> hele året");
+		expect(vis("Steinbit ved Kveitevik.")).not.toContain("fredet");
+	});
+	it("viser målene for flyndrene, og finner ikke på mål for arter uten kjent regel", () => {
+		expect(artReglerHtml(["Flyndre"])).toContain("rødspette minst 29 cm, lomre minst 25 cm, sandflyndre minst 23 cm, skrubbe minst 20 cm");
+		expect(artRegelKort("Ulke")).toBe("");
+		expect(underMinstemål("Laks", 34)).toContain("(35 cm)");
+	});
+	it("viser ingenting ved arter uten minstemål", () => {
+		expect(SJØ_ARTER.filter((art) => !artRegelKort(art))).toEqual(["Sei", "Makrell", "Steinbit", "Horngjel"]);
+		expect(vis("Sei og makrell.")).not.toMatch(/art-regel/);
 	});
 });
 

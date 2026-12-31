@@ -165,6 +165,6 @@ export const TEKST = {
 	/** «Regler & kort» og infoboksen for en sjøfiskeplass: reglene for fiske i sjøen her, hver med kilde. `null` når kommunen ikke har egne sjøregler i appen. */
 	sjøregler: [
 		{ tekst: "Ved elver og bekker med laks eller sjøørret er alt fiske forbudt de første 100 m fra munningen. Unntaket er stangfiske fra land i den tida elva er åpen for fiske.", kildeNavn: "Forskrift om fiske etter anadrome laksefisk i sjøen § 3", kildeLenke: "https://lovdata.no/dokument/SF/forskrift/2021-03-15-797" },
-		{ tekst: "1. mars–30. april er fiske etter laks og sjøørret forbudt i Ryfylkefjordene innenfor en linje mellom Tungenes og Kårstø. Skjoldafjorden nord for Borgøyna er unntatt. Appen har ikke kontrollert linja mot kart.", kildeNavn: "Forskrift om fiske etter anadrome laksefisk i sjøen § 2", kildeLenke: "https://lovdata.no/dokument/SF/forskrift/2021-03-15-797" },
+		{ laksefredning: true, tekst: "1. mars–30. april er fiske etter laks og sjøørret forbudt i Ryfylkefjordene innenfor en linje mellom Tungenes og Kårstø. Skjoldafjorden nord for Borgøyna er unntatt. Appen har ikke kontrollert linja mot kart.", kildeNavn: "Forskrift om fiske etter anadrome laksefisk i sjøen § 2", kildeLenke: "https://lovdata.no/dokument/SF/forskrift/2021-03-15-797" },
 	],
 };
