@@ -4,13 +4,14 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
-- **2026.12.31** (v1.0.817):
+- **2026.12.31** (v1.0.822):
   **Fangstregler ved fiskene på sjøfiskeplassene.** Under hver art plassen oppgir, står nå minstemålet: «Minst 40 cm» for torsk, og for lyr
   «Minst 45 cm fra 1. jan. 2027» (fra nyttår bare «Minst 45 cm»). Sei, makrell, steinbit og horngjel har «Ikke minstemål». Under fiskene står
   resten av reglene med kilde: målene for flyndrene, 100 m avstand til elver som er stengt, og fredning i mars og april der kommunen har det, for laks og sjøørret, forbudet
   mot ruse for leppefisk, og at kveite er fredet der teksten nevner kveite. Reglene vises også for arter du selv har fått på plassen.
   Loggen varsler nå også for laks under 35 cm og for lomre, sandflyndre, skrubbe og sild. Eieren 2026-12-31: «Det bør vise på
   sjøfiskeplasser som oppgir Lyr» og «også regler for fangst av andre arter bør behandles på den måten».
+
 - **2026.12.31** (v1.0.818):
   **Ruter i flyfotokartet blir ikke lenger stående uskarpe.** Zoomet du inn, ut og inn igjen før flyfotoene var kommet, ble noen av dem aldri
   ferdige, og kartet viste et forstørret bilde fra et lavere nivå der til du flyttet eller zoomet videre. Nå hentes de på nytt når du kommer
