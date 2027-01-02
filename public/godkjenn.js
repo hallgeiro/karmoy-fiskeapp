@@ -119,6 +119,7 @@ async function last() {
 	tips.forEach((t, i) => tegnTipskart($(`[data-tipskart="${i}"]`), t));
 	$("#turer").innerHTML = data.turer.length ? data.turer.map(turKort).join("") : `<p class="muted">Ingen turer venter.</p>`;
 	data.turer.forEach((t, i) => tegnTurkart($(`[data-turkart="${i}"]`), t));
+	lastTing();
 	lastStatistikk();
 	const slett = (type, id, tekst) => `<button type="button" class="lenkeknapp" data-slett data-type="${type}" data-id="${id}">${tekst}</button>`;
 	$("#varsler").innerHTML = data.varsler.length
@@ -191,6 +192,55 @@ async function lastStatistikk() {
 	}
 }
 
+// ---------- Ting å prøve (worker/prove.js) ----------
+
+function tingKort(t) {
+	const svart = t.svar === "virker" ? `<span class="godkjent">Virker</span>` : t.svar === "feil" ? `<span class="avvist">Feil</span>` : "";
+	return `<div class="kort" data-ting="${esc(t.id)}"><h3>${esc(t.tittel)} ${svart}</h3>
+		<p>${esc(t.prove)}</p>
+		<p class="muted">Kom ${esc(visDato(t.dato))}.</p>
+		${t.merknad ? `<p>Du skrev: ${esc(t.merknad)}</p>` : ""}
+		<div class="knapper">${t.svar ? `<button type="button" class="lenkeknapp" data-prove="angre">Angre</button>` : `<button type="button" data-prove="virker">Virker</button>
+			<button type="button" class="sekundær" data-prove="feil">Feil</button>`}</div></div>`;
+}
+
+async function lastTing() {
+	try {
+		const { ting } = await api("/prove");
+		const åpne = ting.filter((t) => t.svar !== "virker");
+		const ferdige = ting.filter((t) => t.svar === "virker");
+		$("#prove-antall").textContent = åpne.length ? `(${åpne.length})` : "";
+		$("#prove").innerHTML =
+			(åpne.length ? åpne.map(tingKort).join("") : `<p class="muted">Alt er prøvd.</p>`) +
+			(ferdige.length ? `<details><summary>Bekreftet (${ferdige.length})</summary>${ferdige.map(tingKort).join("")}</details>` : "");
+	} catch (e) {
+		$("#prove").textContent = `Klarte ikke hente lista: ${e.message}`;
+	}
+}
+
+/** «Feil» spør først hva som er galt; svaret lagres når merknaden sendes. */
+async function svarTing(knapp) {
+	const kort = knapp.closest("[data-ting]");
+	const valg = knapp.dataset.prove;
+	if (valg === "feil") {
+		kort.querySelector(".knapper").innerHTML = `<label class="felt" style="flex: 1 1 100%">Hva er feil? <textarea name="merknad" rows="3" maxlength="1000"></textarea></label>
+			<button type="button" data-prove="send">Lagre</button><button type="button" class="sekundær" data-prove="avbryt">Avbryt</button>`;
+		return kort.querySelector("textarea").focus();
+	}
+	if (valg === "avbryt") return lastTing();
+	knapp.disabled = true;
+	const svar = valg === "angre" ? null : valg === "send" ? "feil" : "virker";
+	try {
+		await api("/prove", { method: "POST", body: JSON.stringify({ id: kort.dataset.ting, svar, merknad: kort.querySelector("textarea")?.value }) });
+	} catch (e) {
+		// Merknaden blir stående, så den kan sendes på nytt
+		knapp.disabled = false;
+		return visStatus(`Klarte ikke lagre: ${e.message}`);
+	}
+	visStatus("");
+	await lastTing();
+}
+
 async function vurder(kropp) {
 	try {
 		await api("/vurder", { method: "POST", body: JSON.stringify(kropp) });
@@ -201,6 +251,8 @@ async function vurder(kropp) {
 }
 
 document.addEventListener("click", (e) => {
+	const prøvd = e.target.closest("[data-prove]");
+	if (prøvd) return svarTing(prøvd);
 	const b = e.target.closest("[data-vurder]");
 	if (b) {
 		b.disabled = true;

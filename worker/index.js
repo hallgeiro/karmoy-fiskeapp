@@ -22,6 +22,7 @@
  *   GET  /api/admin/venter – det som venter på godkjenning (krever nøkkelen)
  *   GET  /api/admin/venter-antall – bare tallet, til knappen på kartet hos eieren (krever nøkkelen)
  *   POST /api/admin/vurder – godkjenn eller avvis (krever nøkkelen)
+ *   GET/POST /api/admin/prove – «Ting å prøve» og svarene på dem (worker/prove.js, krever nøkkelen)
  *   GET  /api/vaer         – værvarselet for ?kommune=… fra Open-Meteo, mellomlagret 15 min (worker/vaer.js)
  *                            eller for ett sted med ?lat=…&lon=… (med vindkast)
  *   GET  /api/farevarsel   – farevarslene fra Meteorologisk institutt for ?lat=…&lon=…, mellomlagret 5 min (worker/vaer.js)
@@ -39,6 +40,7 @@
 
 import { svarFlis } from "./fliser.js";
 import { svarOverføring } from "./overforing.js";
+import { hentTing, lagreSvar } from "./prove.js";
 import { oppgraderSkjema } from "./skjema.js";
 import { svarVær } from "./vaer.js";
 import { KOMMUNER, SERVER_TUR_OMRÅDE } from "../public/kommuner.js";
@@ -671,6 +673,14 @@ async function vurder(request, env) {
 	return svar({ ok: true });
 }
 
+const tingÅPrøve = async (_request, env) => svar({ ting: await hentTing(env.DB) });
+
+async function svarPåTing(request, env, nå) {
+	const melding = await lagreSvar(env.DB, await lesKropp(request), nå);
+	if (melding) throw new Ugyldig(melding);
+	return svar({ ok: true });
+}
+
 // ---------- Inngang ----------
 
 const RUTER = {
@@ -692,6 +702,8 @@ const RUTER = {
 	"GET /api/admin/venter-antall": venterAntall,
 	"POST /api/admin/vurder": vurder,
 	"POST /api/admin/slett-tur": slettTur,
+	"GET /api/admin/prove": tingÅPrøve,
+	"POST /api/admin/prove": svarPåTing,
 };
 
 /**

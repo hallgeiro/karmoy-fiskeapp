@@ -4,6 +4,11 @@ Nyeste øverst. Hver oppføring har dato og versjonen endringen kom i
 (`1.0.<antall commits>`, vises under tittelen i appen). Regelen for nye
 oppføringer står i [CLAUDE.md](CLAUDE.md).
 
+- **2027.01.02** (v1.0.825):
+  **«Ting å prøve» på godkjenningssiden.** Øverst på eierens side står nyhetene han ikke har bekreftet, med hva han skal gjøre for å prøve
+  dem, og knappene «Virker» og «Feil». «Feil» ber om en kort merknad, og svaret kan angres. Lista starter med 14 nyheter fra 24. til 31. desember.
+  Samme ordning som i Filmtip og Samler. Ny tabell i D1 (`prove_svar`), ingen andre data røres. Brukerne av appen ser ingen forskjell.
+
 - **2026.12.31** (v1.0.823):
   **Fangstregler ved fiskene på sjøfiskeplassene.** Under hver art plassen oppgir, står nå minstemålet: «Minst 40 cm» for torsk, og for lyr
   «Minst 45 cm fra 1. jan. 2027» (fra nyttår bare «Minst 45 cm»). Ved arter uten minstemål, som sei og makrell, står det ingenting. Under fiskene står

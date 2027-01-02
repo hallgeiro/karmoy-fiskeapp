@@ -412,6 +412,36 @@ test("flytt til ny telefon: loggen sendes kryptert med en kode og hentes med sam
 	feil.length = 0;
 });
 
+test("«Ting å prøve»: «Feil» ber om en merknad, og svaret sendes", async ({ page }) => {
+	const ting = [{ id: "v1", dato: "2026-12-31", tittel: "Nye <b>regler</b>", prove: "Åpne en plass.", svar: null, merknad: "" }];
+	const sendt = [];
+	await page.route("**/api/admin/venter", (r) => r.fulfill({ json: { arter: [], turer: [], rettinger: [], kallenavn: [], varsler: [], rapporter: [], vurderte: [] } }));
+	await page.route("**/api/admin/statistikk", (r) => r.fulfill({ json: { dager: 30, perDag: [], mest: [], feil: [] } }));
+	await page.route("**/api/admin/prove", (r) => {
+		if (r.request().method() === "POST") {
+			const k = r.request().postDataJSON();
+			sendt.push(k);
+			Object.assign(ting[0], { svar: k.svar, merknad: k.merknad ?? "" });
+			return r.fulfill({ json: { ok: true } });
+		}
+		return r.fulfill({ json: { ting } });
+	});
+	await page.goto("/godkjenn.html");
+	await page.fill("#innlogging [name=nokkel]", "hemmelig");
+	await page.click("#innlogging button");
+	await expect(page.locator("#prove h3")).toContainText("Nye <b>regler</b>");
+	await expect(page.locator("#prove-antall")).toHaveText("(1)");
+	await page.click("#prove [data-prove=feil]");
+	await page.fill("#prove textarea", "Mangler torsk");
+	await page.click("#prove [data-prove=send]");
+	await expect(page.locator("#prove")).toContainText("Du skrev: Mangler torsk");
+	expect(sendt).toEqual([{ id: "v1", svar: "feil", merknad: "Mangler torsk" }]);
+	await page.click("#prove [data-prove=angre]");
+	await page.click("#prove [data-prove=virker]");
+	await expect(page.locator("#prove details summary")).toHaveText("Bekreftet (1)");
+	await expect(page.locator("#prove-antall")).toHaveText("");
+});
+
 test("godkjenningssiden virker med strenge sikkerhetsregler, og sier fra om feil nøkkel og for mange forsøk", async ({ page }) => {
 	let svar = { status: 401, json: { feil: "Feil nøkkel." } };
 	await page.route("**/api/admin/venter", (r) => r.fulfill(svar));

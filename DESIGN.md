@@ -121,6 +121,7 @@ Nettleser – 3D (3d.html, krever nett)
 Cloudflare Worker (worker/index.js, bare /api/* og /fliser/*)
 ├── worker/index.js         Alle /api/-adressene: deling, godkjenning, varsler, rettinger, tips om fiskeplasser, toppliste, telling
 ├── worker/skjema.js        Tabellene i D1 som nummererte endringer
+├── worker/prove.js         «Ting å prøve»: lista over det eieren ikke har bekreftet, og svarene
 ├── worker/vaer.js          Værvarsel og flo og fjære hentet én gang og mellomlagret (/api/vaer, /api/tidevann)
 ├── worker/overforing.js    «Flytt til ny telefon»: kryptert kopi i R2 i høyst 24 timer (/api/overforing)
 ├── worker/fliser.js        Kartbilder mellomlagret i Cloudflare (/fliser/)
@@ -165,6 +166,7 @@ alle, så en liten Worker er tilbake, men bare for det brukeren selv velger å d
 | `GET /api/admin/statistikk` | Telling per dag siste 30 dager, de mest åpnede stedene og feil per fil, bare for eieren (nøkkel). |
 | `POST /api/admin/slett-tur` | Eieren slettet en egen tur i appen: den delte kopien (samme navn og linje) slettes. Uten nett ligger slettingen i kø i `localStorage` (`eierSlettedeTurer`). |
 | `GET /api/admin/venter`, `POST /api/admin/vurder` | Eierens godkjenningsside `godkjenn.html`, med nøkkelen `ADMIN_NOKKEL` (Bearer). |
+| `GET /api/admin/prove`, `POST /api/admin/prove` | «Ting å prøve» på godkjenningssiden: lista i `worker/prove.js` med svarene «Virker» og «Feil» (tabellen `prove_svar`), bare for eieren (nøkkel). |
 | `GET /api/admin/venter-antall` | `{ antall, maks }`: tallet på knappen i kartet hos eieren (`hentVenterAntall` i `deling.js`). En nøkkel serveren avviser, prøves ikke igjen fra appen, siden feil nøkler telles (20 per døgn). |
 
 - **Godkjenning:** en art godkjennes per sted én gang (tabellen `stedsarter`); nye meldinger av

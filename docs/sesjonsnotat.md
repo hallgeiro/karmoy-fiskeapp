@@ -24,6 +24,12 @@ for hva som ikke er prøvd på telefon.
 [../plans/README.md](../plans/README.md). Skriv det ikke om igjen her; oppsummeringene under sier
 hva som ble gjort, testet og lært i hver økt.
 
+## Fra en parallell tråd 2027-01-02 («Ting å prøve», v1.0.825)
+
+Eieren sa ja til å få «Ting å prøve» fra Filmtip også her. Lista står øverst på `/godkjenn.html`, innholdet i `worker/prove.js`, og svarene i
+den nye tabellen `prove_svar` (endring 4). Fra nå legges alt nytt som ikke er bekreftet, inn der i samme pull request. Testet i
+Chromium med etterlignet server og mot D1 i enhetstestene; ikke prøvd på telefon.
+
 ## Fra en parallell tråd 2026-12-31 (fangstregler på sjøfiskeplassene, v1.0.823)
 
 Eieren: minstemålet for lyr «bør vise på sjøfiskeplasser som oppgir Lyr», og «også regler for fangst av andre arter». `sjofiske.js` viser
