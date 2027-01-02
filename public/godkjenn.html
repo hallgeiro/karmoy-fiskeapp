@@ -27,6 +27,8 @@
 		.lenkeknapp { background: none; color: var(--accent); font: inherit; cursor: pointer; }
 		.innlogging { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; }
 		.innlogging .felt { flex: 1 1 220px; margin: 0; }
+		#prove textarea { width: 100%; box-sizing: border-box; font: inherit; }
+		#prove summary { cursor: pointer; padding: 11px 0; }
 		.vurdert { font-size: 0.9rem; }
 		.vurdert li { margin: 4px 0; }
 		.godkjent { color: var(--status-fiskekort); font-weight: 600; }
@@ -51,6 +53,9 @@
 		<p id="status" class="alert alert-info" role="status"></p>
 
 		<section id="innhold" hidden>
+			<h2>Ting å prøve <span id="prove-antall"></span></h2>
+			<p class="muted">Nyheter du ikke har bekreftet ennå. Prøv dem gjerne på telefonen, og trykk «Virker» eller «Feil».</p>
+			<div id="prove"></div>
 			<h2>Arter som venter</h2>
 			<div id="arter"></div>
 			<h2>Turer som venter</h2>

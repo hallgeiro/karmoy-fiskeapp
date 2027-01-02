@@ -110,8 +110,18 @@ const ENDRING_2 = [
 /** Endring 3: vekten på en delt fangst (eieren 2026-12-31), til snittet av alle fangster i vannet. NULL når den ikke er veid. */
 const ENDRING_3 = ["ALTER TABLE artsmeldinger ADD COLUMN vekt_gram INTEGER"];
 
+/** Endring 4: svarene på «Ting å prøve» (worker/prove.js, eieren 2027-01-02). Ny tabell, rører ingen andre data. */
+const ENDRING_4 = [
+	`CREATE TABLE IF NOT EXISTS prove_svar (
+		id      TEXT PRIMARY KEY,
+		svar    TEXT NOT NULL CHECK (svar IN ('virker', 'feil')),
+		merknad TEXT NOT NULL DEFAULT '',
+		svart   TEXT NOT NULL
+	)`,
+];
+
 /** Alle endringene i rekkefølge. Nummeret er plassen i lista (første er 1). */
-export const ENDRINGER = [ENDRING_1, ENDRING_2, ENDRING_3];
+export const ENDRINGER = [ENDRING_1, ENDRING_2, ENDRING_3, ENDRING_4];
 
 // ---------- Oppgradering ----------
 

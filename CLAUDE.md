@@ -118,6 +118,10 @@ i `public/vendor/` (Leaflet, SQLite WASM, JSZip, MapLibre).
   (og en egen planfil når de trenger mer plass). Lag ikke en egen liste i sesjonsnotatet eller i en
   planfil: lenk til `plans/README.md`.
 
+- **Nytt som eieren ikke har bekreftet → «Ting å prøve»** (eieren 2027-01-02). Legg en linje øverst i `TING_Å_PRØVE` i
+  `worker/prove.js` i samme pull request, med en ny, fast id og hva eieren skal gjøre på telefonen. Les svarene ved start
+  av en økt (`SELECT * FROM prove_svar` i D1 `karmoy-fiskevann-db`): «feil» er oppgaver, «virker» betyr bekreftet.
+
 - **Ny kommune → fem steder.** `public/kommuner/<id>.js`, `scripts/kommuner/<id>.mjs`,
   `public/data/<id>/` (`seed.sql`, `turer.json`, `topper.json`, `turforslag.json`; tom liste der kilden mangler; `sok.json` lages med `npm run sok:lag`), `klar: true` og
   `værpunkt` i `public/kommuner.js`, og kommunefila i `SHELL_FILES` i `public/sw.js` og i `FILER` i
